@@ -1,0 +1,1269 @@
+{
+  "attempts": [
+    {
+      "id": "P01",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:39:54.954491800Z",
+      "ms": 10394,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P02",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:16.304935600Z",
+      "ms": 19143,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P03",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:35.458191100Z",
+      "ms": 7678,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P04",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:43.138621100Z",
+      "ms": 12057,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P05",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:55.197839300Z",
+      "ms": 7988,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P06",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:03.186984200Z",
+      "ms": 11130,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P07",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:14.319940400Z",
+      "ms": 8548,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P08",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:22.870345900Z",
+      "ms": 16910,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P09",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:39.781583600Z",
+      "ms": 7441,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P10",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:47.225070600Z",
+      "ms": 6824,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P11",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:54.050987300Z",
+      "ms": 7464,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P12",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:01.517145200Z",
+      "ms": 15981,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P13",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:17.501512500Z",
+      "ms": 7401,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P14",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:24.904915Z",
+      "ms": 14204,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P15",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:39.111300900Z",
+      "ms": 6509,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P16",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:45.621661200Z",
+      "ms": 10108,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P17",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:55.731585700Z",
+      "ms": 6579,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P18",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:43:02.312646600Z",
+      "ms": 8944,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P19",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:43:11.258469100Z",
+      "ms": 7886,
+      "status": "COMPLETED",
+      "reason": null
+    },
+    {
+      "id": "P20",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:43:19.146294700Z",
+      "ms": 7725,
+      "status": "COMPLETED",
+      "reason": null
+    }
+  ],
+  "failures": [],
+  "modelReports": [
+    {
+      "id": "P01",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:39:54.954491800Z",
+      "ms": 10394,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "bmi",
+        "facts": [
+          "F4",
+          "F7"
+        ],
+        "tip": "T01",
+        "summary": "BMI 项目表现突出，可作为优势继续保持；短跑项目相对仍有提升空间，建议参考对应建议加强速度方面的练习。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:40:05",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F4",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "60.0",
+              "text": "50 米跑：60.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "BMI",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P02",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:16.304935600Z",
+      "ms": 19143,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "sit_reach",
+        "strength": "bmi",
+        "facts": [
+          "F4",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "身体质量指数表现突出，坐位体前屈相对偏弱，日常可适当增加柔韧性练习，保持各项素质均衡发展。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:40:35",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F4",
+              "kind": "CURRENT",
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "points": "76.0",
+              "text": "坐位体前屈：76.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "坐位体前屈",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P03",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:35.458191100Z",
+      "ms": 7678,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "jump",
+        "strength": "bmi",
+        "facts": [
+          "F1",
+          "F7"
+        ],
+        "tip": "T03",
+        "summary": "体重指数表现较佳，立定跳远得分相对偏弱，可作为下一阶段重点提升方向。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:40:43",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F1",
+              "kind": "CURRENT",
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "points": "0.0",
+              "text": "立定跳远：0.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "60.0",
+              "text": "BMI：60.0 分"
+            }
+          ],
+          "focusName": "立定跳远",
+          "strengthName": "BMI",
+          "tipTitle": "下肢力量基础",
+          "tipText": "可安排深蹲、台阶走和提踵练习，每周 2 次，动作缓慢可控，逐步增加次数。"
+        }
+      }
+    },
+    {
+      "id": "P04",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:43.138621100Z",
+      "ms": 12057,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "jump",
+        "facts": [
+          "F1",
+          "F2"
+        ],
+        "tip": "T01",
+        "summary": "各项表现均衡，立定跳远为优势项目，短跑可重点关注，建议参考提示进行针对性练习。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:40:55",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F1",
+              "kind": "CURRENT",
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "points": "100.0",
+              "text": "立定跳远：100.0 分"
+            },
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "100.0",
+              "text": "50 米跑：100.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "立定跳远",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P05",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:40:55.197839300Z",
+      "ms": 7988,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "sit_reach",
+        "strength": "bmi",
+        "facts": [
+          "F5",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "柔韧性项目得分相对偏低，建议日常坚持拉伸练习逐步改善；体质指数表现突出，可作为优势继续保持。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:41:03",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F5",
+              "kind": "CURRENT",
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "points": "60.0",
+              "text": "坐位体前屈：60.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "坐位体前屈",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P06",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:03.186984200Z",
+      "ms": 11130,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "jump",
+        "facts": [
+          "F1",
+          "F2"
+        ],
+        "tip": "T01",
+        "summary": "整体表现均衡出色，立定跳远可作为优势项目继续保持，同时可适当关注短跑项目，稳步提升综合体能。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:41:14",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F1",
+              "kind": "CURRENT",
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "points": "100.0",
+              "text": "立定跳远：100.0 分"
+            },
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "100.0",
+              "text": "50 米跑：100.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "立定跳远",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P07",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:14.319940400Z",
+      "ms": 8548,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "pullup",
+        "facts": [
+          "F2",
+          "F4"
+        ],
+        "tip": "T01",
+        "summary": "上肢力量项目表现突出，短跑成绩相对靠后，建议按提示加强速度练习，稳步提升。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:41:22",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "pullup",
+              "itemName": "引体向上",
+              "points": "100.0",
+              "text": "引体向上：100.0 分"
+            },
+            {
+              "code": "F4",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "78.0",
+              "text": "50 米跑：78.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "引体向上",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P08",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:22.870345900Z",
+      "ms": 16910,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "situp",
+        "strength": "bmi",
+        "facts": [
+          "F5",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "体重指数项目表现突出值得保持，仰卧起坐相对薄弱，建议作为可关注项目，加强核心力量锻炼。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:41:39",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F5",
+              "kind": "CURRENT",
+              "itemCode": "situp",
+              "itemName": "1 分钟仰卧起坐",
+              "points": "0.0",
+              "text": "1 分钟仰卧起坐：0.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "80.0",
+              "text": "BMI：80.0 分"
+            }
+          ],
+          "focusName": "1 分钟仰卧起坐",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P09",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:39.781583600Z",
+      "ms": 7441,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "jump",
+        "facts": [
+          "F1",
+          "F4"
+        ],
+        "tip": "T01",
+        "summary": "立定跳远表现突出，短跑项目可继续关注提升，坚持锻炼保持均衡发展。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:41:47",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F1",
+              "kind": "CURRENT",
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "points": "100.0",
+              "text": "立定跳远：100.0 分"
+            },
+            {
+              "code": "F4",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "100.0",
+              "text": "50 米跑：100.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "立定跳远",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P10",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:47.225070600Z",
+      "ms": 6824,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "bmi",
+        "facts": [
+          "F2",
+          "F7"
+        ],
+        "tip": "T01",
+        "summary": "身体质量指数表现突出，五十米短跑相对靠后仍有提升空间，建议加强速度与爆发力训练并保持规律锻炼。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:41:54",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "60.0",
+              "text": "50 米跑：60.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "80.0",
+              "text": "BMI：80.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "BMI",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P11",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:41:54.050987300Z",
+      "ms": 7464,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "pullup",
+        "strength": "bmi",
+        "facts": [
+          "F2",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "上肢力量耐力相对薄弱，建议循序渐进开展相关练习；身体形态表现稳定，宜继续保持并均衡发展各项素质。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:42:01",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "pullup",
+              "itemName": "引体向上",
+              "points": "0.0",
+              "text": "引体向上：0.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "80.0",
+              "text": "BMI：80.0 分"
+            }
+          ],
+          "focusName": "引体向上",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P12",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:01.517145200Z",
+      "ms": 15981,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "sit_reach",
+        "strength": "bmi",
+        "facts": [
+          "F4",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "坐位体前屈得分相对偏低，可作为近期重点提升方向；体质指数表现突出，继续保持即可。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:42:17",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F4",
+              "kind": "CURRENT",
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "points": "0.0",
+              "text": "坐位体前屈：0.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "坐位体前屈",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P13",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:17.501512500Z",
+      "ms": 7401,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "jump",
+        "strength": "pullup",
+        "facts": [
+          "F1",
+          "F2"
+        ],
+        "tip": "T03",
+        "summary": "引体向上表现突出，可作为优势继续保持；立定跳远相对偏弱，建议加强下肢爆发力方面的针对性练习。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:42:24",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F1",
+              "kind": "CURRENT",
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "points": "60.0",
+              "text": "立定跳远：60.0 分"
+            },
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "pullup",
+              "itemName": "引体向上",
+              "points": "100.0",
+              "text": "引体向上：100.0 分"
+            }
+          ],
+          "focusName": "立定跳远",
+          "strengthName": "引体向上",
+          "tipTitle": "下肢力量基础",
+          "tipText": "可安排深蹲、台阶走和提踵练习，每周 2 次，动作缓慢可控，逐步增加次数。"
+        }
+      }
+    },
+    {
+      "id": "P14",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:24.904915Z",
+      "ms": 14204,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run800",
+        "strength": "bmi",
+        "facts": [
+          "F3",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "体重指数优势明显，可作为强项继续保持；耐力跑是当前最值得关注的项目，建议循序渐进地加强练习。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:42:39",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F3",
+              "kind": "CURRENT",
+              "itemCode": "run800",
+              "itemName": "800 米跑",
+              "points": "30.0",
+              "text": "800 米跑：30.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "800 米跑",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P15",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:39.111300900Z",
+      "ms": 6509,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "jump",
+        "strength": "vital_capacity",
+        "facts": [
+          "F1",
+          "F6"
+        ],
+        "tip": "T03",
+        "summary": "立定跳远目前相对偏弱，可作为近期重点练习方向；肺活量表现突出，是当前优势项目，建议继续保持规律锻炼。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:42:45",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F1",
+              "kind": "CURRENT",
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "points": "10.0",
+              "text": "立定跳远：10.0 分"
+            },
+            {
+              "code": "F6",
+              "kind": "CURRENT",
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "points": "100.0",
+              "text": "肺活量：100.0 分"
+            }
+          ],
+          "focusName": "立定跳远",
+          "strengthName": "肺活量",
+          "tipTitle": "下肢力量基础",
+          "tipText": "可安排深蹲、台阶走和提踵练习，每周 2 次，动作缓慢可控，逐步增加次数。"
+        }
+      }
+    },
+    {
+      "id": "P16",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:45.621661200Z",
+      "ms": 10108,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "run50",
+        "strength": "bmi",
+        "facts": [
+          "F2",
+          "F7"
+        ],
+        "tip": "T01",
+        "summary": "体重指数表现突出，短跑成绩相对偏弱，建议参考提示加强速度练习，逐步均衡提升体能。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:42:55",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "points": "68.0",
+              "text": "50 米跑：68.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "50 米跑",
+          "strengthName": "BMI",
+          "tipTitle": "短跑专项练习",
+          "tipText": "可采用 30 米加速跑与短距离间歇跑，每周安排 2 至 3 次，重点体会起跑反应和途中跑节奏。"
+        }
+      }
+    },
+    {
+      "id": "P17",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:42:55.731585700Z",
+      "ms": 6579,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "bmi",
+        "strength": "pullup",
+        "facts": [
+          "F7",
+          "F2"
+        ],
+        "tip": "T05",
+        "summary": "力量素质表现突出，体重相关指标相对薄弱，建议在保持优势的同时关注体重管理，均衡提升整体体能水平。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:43:02",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "60.0",
+              "text": "BMI：60.0 分"
+            },
+            {
+              "code": "F2",
+              "kind": "CURRENT",
+              "itemCode": "pullup",
+              "itemName": "引体向上",
+              "points": "85.0",
+              "text": "引体向上：85.0 分"
+            }
+          ],
+          "focusName": "BMI",
+          "strengthName": "引体向上",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P18",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:43:02.312646600Z",
+      "ms": 8944,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "sit_reach",
+        "strength": "run800",
+        "facts": [
+          "F3",
+          "F4"
+        ],
+        "tip": "T05",
+        "summary": "你的耐力跑表现突出，可作为优势项目保持；坐位体前屈得分相对偏低，建议日常增加拉伸练习，逐步提升柔韧性。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:43:11",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F3",
+              "kind": "CURRENT",
+              "itemCode": "run800",
+              "itemName": "800 米跑",
+              "points": "100.0",
+              "text": "800 米跑：100.0 分"
+            },
+            {
+              "code": "F4",
+              "kind": "CURRENT",
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "points": "72.0",
+              "text": "坐位体前屈：72.0 分"
+            }
+          ],
+          "focusName": "坐位体前屈",
+          "strengthName": "800 米跑",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P19",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:43:11.258469100Z",
+      "ms": 7886,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "vital_capacity",
+        "strength": "bmi",
+        "facts": [
+          "F6",
+          "F7"
+        ],
+        "tip": "T05",
+        "summary": "肺活量得分相对较低，建议作为重点提升项目；体重指数表现突出，可继续保持良好习惯。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:43:19",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F6",
+              "kind": "CURRENT",
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "points": "30.0",
+              "text": "肺活量：30.0 分"
+            },
+            {
+              "code": "F7",
+              "kind": "CURRENT",
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "points": "100.0",
+              "text": "BMI：100.0 分"
+            }
+          ],
+          "focusName": "肺活量",
+          "strengthName": "BMI",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    },
+    {
+      "id": "P20",
+      "model": "glm-5.3-flash",
+      "started": "2026-12-26T17:43:19.146294700Z",
+      "ms": 7725,
+      "status": "COMPLETED",
+      "reason": null,
+      "report": {
+        "focus": "vital_capacity",
+        "strength": "run800",
+        "facts": [
+          "F3",
+          "F6"
+        ],
+        "tip": "T05",
+        "summary": "耐力跑表现突出，是你的优势项目；肺活量相对偏弱，建议按提示加强心肺锻炼，逐步提升。",
+        "source": "MODEL",
+        "promptVersion": "v1",
+        "generatedAt": "2026-12-27T01:43:26",
+        "resolved": {
+          "facts": [
+            {
+              "code": "F3",
+              "kind": "CURRENT",
+              "itemCode": "run800",
+              "itemName": "800 米跑",
+              "points": "100.0",
+              "text": "800 米跑：100.0 分"
+            },
+            {
+              "code": "F6",
+              "kind": "CURRENT",
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "points": "78.0",
+              "text": "肺活量：78.0 分"
+            }
+          ],
+          "focusName": "肺活量",
+          "strengthName": "800 米跑",
+          "tipTitle": "规律运动与恢复",
+          "tipText": "保持每周规律的中等强度运动，并保证充足睡眠，训练与恢复同样重要。"
+        }
+      }
+    }
+  ],
+  "blindMap": [
+    {
+      "code": "V01",
+      "id": "P08",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V02",
+      "id": "P01",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V03",
+      "id": "P02",
+      "source": "MODEL"
+    },
+    {
+      "code": "V04",
+      "id": "P07",
+      "source": "MODEL"
+    },
+    {
+      "code": "V05",
+      "id": "P18",
+      "source": "MODEL"
+    },
+    {
+      "code": "V06",
+      "id": "P04",
+      "source": "MODEL"
+    },
+    {
+      "code": "V07",
+      "id": "P20",
+      "source": "MODEL"
+    },
+    {
+      "code": "V08",
+      "id": "P16",
+      "source": "MODEL"
+    },
+    {
+      "code": "V09",
+      "id": "P13",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V10",
+      "id": "P06",
+      "source": "MODEL"
+    },
+    {
+      "code": "V11",
+      "id": "P17",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V12",
+      "id": "P14",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V13",
+      "id": "P09",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V14",
+      "id": "P12",
+      "source": "MODEL"
+    },
+    {
+      "code": "V15",
+      "id": "P10",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V16",
+      "id": "P03",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V17",
+      "id": "P15",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V18",
+      "id": "P19",
+      "source": "MODEL"
+    },
+    {
+      "code": "V19",
+      "id": "P11",
+      "source": "MODEL"
+    },
+    {
+      "code": "V20",
+      "id": "P05",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V21",
+      "id": "P20",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V22",
+      "id": "P08",
+      "source": "MODEL"
+    },
+    {
+      "code": "V23",
+      "id": "P03",
+      "source": "MODEL"
+    },
+    {
+      "code": "V24",
+      "id": "P11",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V25",
+      "id": "P10",
+      "source": "MODEL"
+    },
+    {
+      "code": "V26",
+      "id": "P18",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V27",
+      "id": "P01",
+      "source": "MODEL"
+    },
+    {
+      "code": "V28",
+      "id": "P13",
+      "source": "MODEL"
+    },
+    {
+      "code": "V29",
+      "id": "P15",
+      "source": "MODEL"
+    },
+    {
+      "code": "V30",
+      "id": "P05",
+      "source": "MODEL"
+    },
+    {
+      "code": "V31",
+      "id": "P14",
+      "source": "MODEL"
+    },
+    {
+      "code": "V32",
+      "id": "P04",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V33",
+      "id": "P07",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V34",
+      "id": "P17",
+      "source": "MODEL"
+    },
+    {
+      "code": "V35",
+      "id": "P19",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V36",
+      "id": "P06",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V37",
+      "id": "P02",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V38",
+      "id": "P16",
+      "source": "TEMPLATE"
+    },
+    {
+      "code": "V39",
+      "id": "P09",
+      "source": "MODEL"
+    },
+    {
+      "code": "V40",
+      "id": "P12",
+      "source": "TEMPLATE"
+    }
+  ]
+}
