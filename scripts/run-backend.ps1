@@ -1,4 +1,4 @@
-# Builds and runs the Spring Boot backend using environment variables from the project .env file.
+﻿# Builds and runs the Spring Boot backend using environment variables from the project .env file.
 # Usage:  powershell -ExecutionPolicy Bypass -File scripts\run-backend.ps1
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -16,16 +16,18 @@ Get-Content $envFile -Encoding UTF8 | ForEach-Object {
         [Environment]::SetEnvironmentVariable($key, $value, "Process")
     }
 }
-# 高德 Key 按 application.yml 约定优先读取 AMAP_WEB_KEY，未配置时回退 GAODE_API_KEY。
-# 从已有终端/IDE 启动时 GAODE_API_KEY 会随进程继承；若当前终端未继承到系统级变量（例如在
-# 长时间运行的宿主进程中启动），这里补读 Windows 用户级/机器级环境变量，避免误判为未配置。
-if (-not [Environment]::GetEnvironmentVariable("GAODE_API_KEY")) {
-    $systemGaodeKey = [Environment]::GetEnvironmentVariable("GAODE_API_KEY", "Machine")
-    if (-not $systemGaodeKey) {
-        $systemGaodeKey = [Environment]::GetEnvironmentVariable("GAODE_API_KEY", "User")
-    }
-    if ($systemGaodeKey) {
-        [Environment]::SetEnvironmentVariable("GAODE_API_KEY", $systemGaodeKey, "Process")
+# 高德/模型密钥不写入仓库：按 application.yml 约定读取环境变量。
+# 从已有终端/IDE 启动时这些变量通常会随进程继承；若从长时间运行的宿主进程启动而拿不到
+# Windows 用户级/机器级变量，这里补读，避免误判为未配置。
+foreach ($keyName in @('GAODE_API_KEY', 'AMAP_WEB_KEY', 'MODEL_API_KEY', 'DEEPSEEK_API_KEY', 'MODEL_FALLBACK_1_API_KEY', 'ZAI_API_KEY')) {
+    if (-not [Environment]::GetEnvironmentVariable($keyName)) {
+        $systemValue = [Environment]::GetEnvironmentVariable($keyName, "Machine")
+        if (-not $systemValue) {
+            $systemValue = [Environment]::GetEnvironmentVariable($keyName, "User")
+        }
+        if ($systemValue) {
+            [Environment]::SetEnvironmentVariable($keyName, $systemValue, "Process")
+        }
     }
 }
 Push-Location (Join-Path $projectRoot "backend")
