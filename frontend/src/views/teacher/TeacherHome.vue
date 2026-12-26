@@ -396,8 +396,8 @@ onMounted(loadAll)
       <div v-else-if="rosterStudents.length === 0" class="roster-empty">该班级暂未分配学生。</div>
       <el-table v-else :data="rosterStudents" size="small" max-height="360" border>
         <el-table-column type="index" label="序号" width="64" />
-        <el-table-column prop="login" label="学号" min-width="130" />
-        <el-table-column prop="displayName" label="姓名" min-width="110" />
+        <el-table-column prop="login" label="学号" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="displayName" label="姓名" min-width="110" show-overflow-tooltip />
         <el-table-column label="账号状态" width="90">
           <template #default="{ row }">
             <el-tag :type="row.userEnabled ? 'success' : 'info'" size="small">{{ row.userEnabled ? '启用' : '停用' }}</el-tag>

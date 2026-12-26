@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { ElIcon } from 'element-plus'
 import { describe, expect, it } from 'vitest'
 import ReportPanel from '@/components/ReportPanel.vue'
 import type { ReportResponse } from '@/api/types'
@@ -39,7 +40,7 @@ function report(overrides: Partial<ReportResponse> = {}): ReportResponse {
 
 describe('ReportPanel 报告预览与回退展示', () => {
   it('模板回退报告：显示回退标识、事实编号、程序填入的分数与建议原文', () => {
-    const wrapper = mount(ReportPanel, { props: { report: report(), demo: true, showTechnical: true } })
+    const wrapper = mount(ReportPanel, { global: { components: { ElIcon } }, props: { report: report(), demo: true, showTechnical: true } })
     const text = wrapper.text()
     expect(text).toContain('固定模板报告')
     expect(text).toContain('模拟数据')
@@ -63,7 +64,7 @@ describe('ReportPanel 报告预览与回退展示', () => {
       errorDetail: null,
       content: { ...report().content!, source: 'MODEL', summary: '立定跳远表现较好，可优先关注短跑表现。' },
     })
-    const wrapper = mount(ReportPanel, { props: { report: modelReport, showTechnical: true } })
+    const wrapper = mount(ReportPanel, { global: { components: { ElIcon } }, props: { report: modelReport, showTechnical: true } })
     const text = wrapper.text()
     expect(text).toContain('模型生成报告')
     expect(text).toContain('已通过字段、事实归属、强弱排序与建议白名单校验')
@@ -72,10 +73,10 @@ describe('ReportPanel 报告预览与回退展示', () => {
   })
 
   it('待生成中显示加载状态；未生成时显示空状态并允许通过插槽触发操作', () => {
-    const pending = mount(ReportPanel, { props: { report: report({ status: 'PENDING', content: null }) } })
+    const pending = mount(ReportPanel, { global: { components: { ElIcon } }, props: { report: report({ status: 'PENDING', content: null }) } })
     expect(pending.text()).toContain('报告生成中')
 
-    const empty = mount(ReportPanel, {
+    const empty = mount(ReportPanel, { global: { components: { ElIcon } },
       props: { report: null },
       slots: { 'empty-action': '<button class="gen-btn">生成解释报告</button>' },
     })

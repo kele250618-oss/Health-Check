@@ -15,7 +15,8 @@
 - `V11__national_standard_rule_set.sql`：`users` 增加 `sex/grade`；写入 GB_2014 大学组正式规则集（8 分组、1004 条规则，含派生/加分/封顶/等级配置）。
 - `V12__dish_nutrition_facts.sql`：`dishes` 补充每份营养成分字段（份量克重、能量、蛋白质、脂肪、碳水、钠，未维护保持 NULL）。
 - `V13__food_library.sql`：新增通用食物营养库 `food_library`（校内外通用，每 100 克营养、常见份量、过敏原、来源 `SEED/ADMIN/LLM` 与模型名）。
-- 合计：**13 个迁移、38 张业务表**（不含 `flyway_schema_history`）：V1 14 张 + V3 13 张 + V6 8 张 + V8 2 张 + V13 1 张。
+- `V14__notifications.sql`：新增站内通知表 `notifications`（EXAM-04，2026-12-27）：`user_id` FK CASCADE、`type` CHECK（`REPORT_PUBLISHED/EXEMPTION_REVIEWED/MAKEUP_CREATED/SYSTEM`）、`title/content/link`、`read_at`、按用户时间与按用户未读两个索引；通知删除随用户级联。
+- 合计：**14 个迁移、39 张业务表**（不含 `flyway_schema_history`）：V1 14 张 + V3 13 张 + V6 8 张 + V8 2 张 + V13 1 张 + V14 1 张。
 - 应用配置 `spring.flyway.clean-disabled=true`；测试环境才允许 Flyway clean，且只作用于 `TEST_DB_URL` 指向的独立测试库。
 
 ## 1. ER 图
@@ -284,7 +285,7 @@ erDiagram
 
 ---
 
-## 5. 扩展（ext）与 V2.1 增量表（V6～V13）
+## 5. 扩展（ext）与 V2.1 增量表（V6～V14）
 
 > 第三轮文档同步补录；V6/V8 建表脚本未改动 V1/V2/V3 既有表结构（仅 V10/V12 修改 CHECK/新增列）。
 
@@ -303,11 +304,12 @@ erDiagram
 | V8 | `ext_feature_flag` | 灰度开关（按业务类型/班级或全局，10 秒 TTL） |
 | V8 | `ext_health_screening` | 12 项健康筛查持久化与 `LOW/MEDIUM/HIGH` 分级（V2.1 要求 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结计划，当前尚未完整实现） |
 
-### 5.2 V9～V13 增量说明
+### 5.2 V9～V14 增量说明
 
 - **V9**：`items` 补充国标项目元数据、单位、精度与适用人群（`run50` 进位、其他小数 `HALF_UP`、整数截断由 `MeasurementPrecision` 执行；校方口径待 RES-01 确认）。
 - **V10**：`growth_consents.purpose` CHECK 扩展为 6 类，为 SCREENING/PSYCHOLOGY 授权预留；当前应用标签仍为 4 类。
 - **V11**：`users` 增加 `sex/grade`；`rule_sets` 新增 `GB_2014`（8 分组）与 1004 条 `rules`；`DEMO_2024` 6 条保留用于回归。
 - **V12**：`dishes` 新增 `serving_size_g/energy_kcal/protein_g/fat_g/carb_g/sodium_mg`（可空，未维护为 NULL）。
 - **V13**：新增 `food_library`（含别名、类别、每 100 克营养、默认份量/常见份量 JSON、过敏原、完整性、来源、模型名、启用、乐观锁）；与 `dishes` 无外键，供校内外食物与未来通用身份复用。
+- **V14**：新增 `notifications` 站内通知表（用户维度单表，类型 CHECK 约束，已读时间戳；`notify()` 写入为尽力而为，随调用方事务回滚）；为 EXAM-04 通知中心提供持久化（详见 `docs/api.md` §15.1）。
 - **风险提示**：`ext_ai_audit_log` 与业务 `audit_logs.reason` 仍存自由文本/脱敏副本；`growth_plans.freeze_reason VARCHAR(40)` 可容纳 `HIGH_RISK_SCREENING`，AI-04/AI-05 低成本包无需新迁移（详见 `docs/剩余缺口落地影响面与RES-01用例计划.md`）。

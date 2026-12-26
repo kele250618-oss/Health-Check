@@ -400,7 +400,7 @@ export interface RescheduleRequest {
   expectedVersion?: number
 }
 
-// ============ 食堂搭配 ============
+// ============ 食堂选餐 ============
 export interface MealQueryRequest {
   date?: string
   mealType?: string

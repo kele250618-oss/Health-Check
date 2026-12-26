@@ -41,7 +41,7 @@ function hasScore(item: ScoreItemView): boolean {
 const chartItems = computed(() => [...(detail.value?.results || [])].reverse())
 const scoredItemCount = computed(() => (detail.value?.results || []).filter((item) => hasScore(item)).length)
 const unscoredItemCount = computed(() => (detail.value?.results.length || 0) - scoredItemCount.value)
-const itemChartHeight = computed(() => `${Math.max(220, chartItems.value.length * 34 + 48)}px`)
+const itemChartHeight = computed(() => `${Math.max(200, chartItems.value.length * 30 + 44)}px`)
 
 const chartOption = computed<EChartsOption>(() => {
   const items = chartItems.value
@@ -207,8 +207,11 @@ async function loadDetailOnly() {
   }
 }
 
-function scrollToBlock(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// 成绩下钻改为页签切换：单项得分与薄弱项 / 教师解读报告
+const detailTab = ref<'breakdown' | 'report'>('breakdown')
+
+function openDetailTab(tab: 'breakdown' | 'report') {
+  detailTab.value = tab
 }
 
 // ---------- 免测申请 ----------
@@ -300,11 +303,11 @@ async function loadGrowthEntry() {
 </script>
 
 <template>
-  <div class="page-wrap page-stack">
+  <div class="page-wrap page-stack home-stack">
     <PageHeader
       eyebrow="学生端 · 个人体质档案"
       :title="`你好，${auth.user?.displayName || '同学'}`"
-      description="只展示你本人当前已发布的成绩。每一次总分都可以下钻到原始值、规则区间、权重与贡献分。"
+      description="只展示本人已发布的成绩，总分可下钻到原始值、规则区间、权重与贡献分。"
     >
       <template #actions>
         <el-button v-if="latestTest" plain :icon="RefreshRight" :loading="detailLoading" @click="loadDetailOnly">刷新成绩</el-button>
@@ -338,8 +341,7 @@ async function loadGrowthEntry() {
         </section>
         <template v-else>
           <div class="hero-grid">
-            <article class="hero-card">
-              <div class="hero-card__top">
+            <article class="hero-card">              <div class="hero-card__top">
                 <div>
                   <div class="hero-card__eyebrow">最近一次已发布成绩 · 修订 {{ latestTest.revision }}</div>
                   <h2>{{ latestTest.batchName }}</h2>
@@ -370,8 +372,8 @@ async function loadGrowthEntry() {
               <div class="hero-card__foot">
                 <span>依据规则 {{ latestTest.ruleSetCode }} 冻结计算，总分与明细已随发布锁定。</span>
                 <div class="hero-card__actions">
-                  <button type="button" class="ghost-btn" @click="scrollToBlock('score-breakdown')">查看单项拆解</button>
-                  <button type="button" class="ghost-btn ghost-btn--accent" @click="scrollToBlock('report-panel')">阅读解读报告</button>
+                  <button type="button" class="ghost-btn" @click="openDetailTab('breakdown')">查看单项拆解</button>
+                  <button type="button" class="ghost-btn ghost-btn--accent" @click="openDetailTab('report')">阅读解读报告</button>
                 </div>
               </div>
             </article>
@@ -402,42 +404,37 @@ async function loadGrowthEntry() {
             </article>
           </div>
 
-          <GradeScaleBand
-            v-if="detail"
-            :level-info="detail.levelInfo"
-            :total="detail.total"
-            :is-demo="detail.isDemo"
-            :rule-label="`${detail.ruleSetName} v${detail.ruleSetVersion}`"
-          />
-
-          <section id="score-breakdown" class="block">
+          <section class="block">
             <div class="block__head">
               <div>
-                <div class="eyebrow"><span class="eyebrow__line"></span>评分依据</div>
-                <h2>逐项得分与规则依据</h2>
-                <p>每项展示原始值、命中规则区间（左闭右开）、得分、权重与贡献分；总分仅在汇总后四舍五入到一位小数。</p>
+                <div class="eyebrow"><span class="eyebrow__line"></span>成绩下钻</div>
+                <h2>单项得分与解读报告</h2>
+                <p>逐项拆解含原始值、规则区间、权重与贡献分；报告只依据已冻结的评分事实生成。</p>
               </div>
             </div>
-            <StatePanel v-if="detailError" type="error" compact title="成绩详情加载失败" :description="detailError" @retry="loadDetailOnly" />
-            <div v-else-if="detail" class="hc-card hc-card--padded">
-              <ScoreBreakdown :results="detail.results" :breakdown="detail.breakdown" :item-names="itemNameMap" />
-            </div>
-          </section>
-
-          <section id="report-panel" class="block">
-            <div class="block__head">
-              <div>
-                <div class="eyebrow"><span class="eyebrow__line"></span>反馈报告</div>
-                <h2>教师已复核的解读报告</h2>
-                <p>报告只依据本次已冻结的评分事实生成；模型不可用时由固定模板回退，数字与建议原文由程序填入。</p>
-              </div>
-            </div>
-            <ReportPanel
-              :report="detail?.report || null"
-              :demo="detail?.isDemo"
-              :empty-title="detailError ? '暂时无法读取报告' : '本次成绩暂未附带报告'"
-              :empty-description="detailError ? '请点击上方重试，或稍后刷新成绩。' : '教师已发布成绩，但报告仍在生成或未随本次发布提供；可联系任课教师确认。'"
-            />
+            <el-tabs v-model="detailTab" class="detail-tabs">
+              <el-tab-pane label="单项得分与薄弱项" name="breakdown">
+                <GradeScaleBand
+                  v-if="detail"
+                  :level-info="detail.levelInfo"
+                  :total="detail.total"
+                  :is-demo="detail.isDemo"
+                  :rule-label="`${detail.ruleSetName} v${detail.ruleSetVersion}`"
+                />
+                <StatePanel v-if="detailError" type="error" compact title="成绩详情加载失败" :description="detailError" @retry="loadDetailOnly" />
+                <div v-else-if="detail" class="hc-card hc-card--padded">
+                  <ScoreBreakdown :results="detail.results" :breakdown="detail.breakdown" :item-names="itemNameMap" />
+                </div>
+              </el-tab-pane>
+              <el-tab-pane label="教师解读报告" name="report">
+                <ReportPanel
+                  :report="detail?.report || null"
+                  :demo="detail?.isDemo"
+                  :empty-title="detailError ? '暂时无法读取报告' : '本次成绩暂未附带报告'"
+                  :empty-description="detailError ? '请点击上方重试，或稍后刷新成绩。' : '教师已发布成绩，但报告仍在生成或未随本次发布提供；可联系任课教师确认。'"
+                />
+              </el-tab-pane>
+            </el-tabs>
           </section>
         </template>
       </template>
@@ -466,13 +463,13 @@ async function loadGrowthEntry() {
 
       <!-- 批次与免测 -->
       <section class="block">
-        <div class="block__head block__head--row">
-          <div>
-            <div class="eyebrow"><span class="eyebrow__line"></span>测试安排</div>
-            <h2>我的体测批次与免测申请</h2>
-            <p>免测申请由学生本人提交，任课教师审核；审核通过后该批次按免测处理，无需录入体测成绩。</p>
-          </div>
-        </div>
+            <div class="block__head block__head--row">
+              <div>
+                <div class="eyebrow"><span class="eyebrow__line"></span>测试安排</div>
+                <h2>我的体测批次与免测申请</h2>
+                <p>免测申请由本人提交、任课教师审核，通过后该批次按免测处理。</p>
+              </div>
+            </div>
 
         <StatePanel
           v-if="batches.length === 0"
@@ -522,7 +519,7 @@ async function loadGrowthEntry() {
                 v-if="batch.hasPublished && batch.testId"
                 text
                 type="primary"
-                @click="scrollToBlock('score-breakdown')"
+                @click="openDetailTab('breakdown')"
               >
                 查看本次成绩
               </el-button>
@@ -571,6 +568,11 @@ async function loadGrowthEntry() {
 </template>
 
 <style scoped>
+/* 本页信息块较多，收紧纵向节奏 */
+.home-stack.page-stack {
+  gap: 12px;
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
@@ -581,8 +583,8 @@ async function loadGrowthEntry() {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 26px 28px 20px;
+  gap: 16px;
+  padding: 22px 24px 16px;
   border-radius: var(--radius-lg);
   color: var(--color-bg-surface);
   background: var(--color-primary);
@@ -670,7 +672,7 @@ async function loadGrowthEntry() {
   flex: 1;
   min-width: 230px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 12px 18px;
   padding-bottom: 6px;
 }
@@ -781,6 +783,28 @@ async function loadGrowthEntry() {
   scroll-margin-top: 88px;
 }
 
+.detail-tabs :deep(.el-tabs__header) {
+  margin-bottom: 12px;
+}
+
+.detail-tabs :deep(.el-tab-pane) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 首页页签内压缩单项拆解行距（仅作用于本页，不影响历史页与教师端） */
+.detail-tabs :deep(.score-row) {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.detail-tabs :deep(.summary__formula),
+.detail-tabs :deep(.summary__total) {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
 .block__head h2 {
   margin-top: 6px;
   font-size: var(--text-md);
@@ -843,10 +867,10 @@ async function loadGrowthEntry() {
 }
 
 .batch-card {
-  padding: 18px 20px 14px;
+  padding: 14px 16px 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .batch-card__top {
@@ -903,7 +927,7 @@ async function loadGrowthEntry() {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: var(--radius-lg);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
@@ -952,8 +976,8 @@ async function loadGrowthEntry() {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 36px;
-  padding-top: 10px;
+  min-height: 32px;
+  padding-top: 8px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -1051,7 +1075,7 @@ async function loadGrowthEntry() {
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  padding: 20px 24px;
+  padding: 16px 20px;
   border-left: 3px solid var(--color-primary);
 }
 

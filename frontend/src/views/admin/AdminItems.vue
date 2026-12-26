@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { Plus, RefreshRight, Search } from '@element-plus/icons-vue'
+import { Plus, RefreshRight, Search, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -58,6 +58,9 @@ const loading = ref(true)
 const loadError = ref('')
 const items = ref<Item[]>([])
 const keyword = ref('')
+const PAGE_SIZES = [10, 20, 50, 100]
+const page = ref(1)
+const size = ref(10)
 
 const filteredItems = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
@@ -70,6 +73,14 @@ const filteredItems = computed(() => {
       (item.standardSource || '').toLowerCase().includes(kw) ||
       stageLabel(item.stageScope).includes(kw),
   )
+})
+
+const pagedItems = computed(() =>
+  filteredItems.value.slice((page.value - 1) * size.value, page.value * size.value),
+)
+
+watch(keyword, () => {
+  page.value = 1
 })
 
 async function loadItems(showLoading = true) {
@@ -235,17 +246,24 @@ onMounted(() => loadItems())
       title="体测项目与计量单位"
       description="依据《国家学生体质健康标准（2014年修订）》维护项目类型、计量单位、精度、成绩方向与适用人群；评分规则、成绩录入单位和 CSV 预检均以项目字典为依据。"
     >
+      <template #title-right>
+        <el-popover trigger="click" width="440" placement="bottom-start" :show-arrow="false">
+          <template #reference>
+            <button type="button" class="constraint-badge" aria-label="查看维护约束">
+              <el-icon><Warning /></el-icon>
+              <span>维护约束</span>
+            </button>
+          </template>
+          <div class="constraint-detail">
+            项目一旦被评分规则引用，计量单位固定不可修改，且不能停用；成绩录入仍由评分规则版本与人工复核门控决定，不因字典补全而自动套用国标评分表。
+          </div>
+        </el-popover>
+      </template>
       <template #actions>
         <el-button plain :icon="RefreshRight" :loading="loading" @click="loadItems()">刷新</el-button>
         <el-button type="primary" :icon="Plus" @click="openCreate">新建项目</el-button>
       </template>
     </PageHeader>
-
-    <div class="demo-strip">
-      <span>
-        <strong>维护约束：</strong>项目一旦被评分规则引用，计量单位固定不可修改，且不能停用；成绩录入仍由评分规则版本与人工复核门控决定，不因字典补全而自动套用国标评分表。
-      </span>
-    </div>
 
     <section class="hc-card hc-card--padded">
       <div class="toolbar">
@@ -262,46 +280,60 @@ onMounted(() => loadItems())
         description="调整筛选条件后重试。"
       />
       <div v-else class="table-shell">
-        <el-table :data="filteredItems" row-key="id" style="width: 100%">
-          <el-table-column label="项目编码" min-width="136">
+        <el-table :data="pagedItems" row-key="id" style="width: 100%">
+          <el-table-column label="项目编码" min-width="152">
             <template #default="{ row }"><code class="item-code mono">{{ row.code }}</code></template>
           </el-table-column>
-          <el-table-column label="项目名称" min-width="136">
+          <el-table-column label="项目名称" min-width="120">
             <template #default="{ row }"><strong>{{ row.name }}</strong></template>
           </el-table-column>
-          <el-table-column label="计量单位" min-width="96">
-            <template #default="{ row }"><span class="unit-chip mono">{{ row.unit }}</span></template>
+          <el-table-column label="单位 / 精度" min-width="108">
+            <template #default="{ row }">
+              <div class="cell-stack">
+                <span class="unit-chip mono">{{ row.unit }}</span>
+                <span class="meta-text">{{ precisionLabel(row) }}</span>
+              </div>
+            </template>
           </el-table-column>
-          <el-table-column label="精度" min-width="96">
-            <template #default="{ row }"><span class="meta-text">{{ precisionLabel(row) }}</span></template>
-          </el-table-column>
-          <el-table-column label="成绩方向" min-width="108">
+          <el-table-column label="成绩方向" min-width="92">
             <template #default="{ row }"><span class="meta-text">{{ directionLabels[row.direction] || row.direction || '—' }}</span></template>
           </el-table-column>
-          <el-table-column label="适用性别" min-width="86">
-            <template #default="{ row }"><span class="meta-text">{{ sexLabels[row.sexScope] || row.sexScope || '—' }}</span></template>
+          <el-table-column label="适用人群" min-width="126">
+            <template #default="{ row }">
+              <div class="cell-stack">
+                <span class="meta-text">{{ sexLabels[row.sexScope] || row.sexScope || '—' }}</span>
+                <span class="meta-text">{{ stageLabel(row.stageScope) }}</span>
+              </div>
+            </template>
           </el-table-column>
-          <el-table-column label="适用学段" min-width="130">
-            <template #default="{ row }"><span class="meta-text">{{ stageLabel(row.stageScope) }}</span></template>
-          </el-table-column>
-          <el-table-column prop="category" label="分类" min-width="96" />
-          <el-table-column label="标准来源" min-width="200" show-overflow-tooltip>
+          <el-table-column prop="category" label="分类" min-width="80" />
+          <el-table-column label="标准来源" min-width="130" show-overflow-tooltip>
             <template #default="{ row }"><span class="meta-text">{{ row.standardSource || '—' }}</span></template>
           </el-table-column>
-          <el-table-column label="说明" min-width="260" show-overflow-tooltip>
+          <el-table-column label="说明" min-width="138" show-overflow-tooltip>
             <template #default="{ row }"><span class="desc-text">{{ row.description || '—' }}</span></template>
           </el-table-column>
-          <el-table-column label="状态" min-width="96">
+          <el-table-column label="状态" min-width="78">
             <template #default="{ row }">
               <StatusTag :status="row.enabled ? 'ENABLED' : 'CLOSED'" :label="row.enabled ? '已启用' : '已停用'" />
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="84" fixed="right">
+          <el-table-column label="操作" width="66" fixed="right">
             <template #default="{ row }">
               <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
             </template>
           </el-table-column>
         </el-table>
+      </div>
+      <div v-if="!loading && !loadError && filteredItems.length > 0" class="pagination-bar">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="PAGE_SIZES"
+          :total="filteredItems.length"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+        />
       </div>
     </section>
 
@@ -377,6 +409,31 @@ onMounted(() => loadItems())
 </template>
 
 <style scoped>
+.constraint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-demo-bg);
+  border: 1px solid var(--color-demo-border);
+  color: var(--color-demo-fg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.constraint-badge .el-icon {
+  font-size: var(--text-base);
+}
+.constraint-badge:hover {
+  background: var(--color-demo-border);
+}
+.constraint-detail {
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -391,12 +448,26 @@ onMounted(() => loadItems())
   color: var(--color-text-tertiary);
 }
 
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
 .item-code {
   font-size: var(--text-xs);
   padding: 2px 7px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-muted);
   color: var(--color-text-secondary);
+  white-space: nowrap;
 }
 
 .unit-chip {
@@ -407,6 +478,13 @@ onMounted(() => loadItems())
   color: var(--color-primary-hover);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .meta-text {
@@ -459,5 +537,25 @@ onMounted(() => loadItems())
   font-size: var(--text-2xs);
   color: var(--color-text-tertiary);
   line-height: 1.5;
+}
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+.table-shell :deep(.cell) {
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell-stack > *) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell > .meta-text) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { ElIcon } from 'element-plus'
 import { describe, expect, it } from 'vitest'
 import ScoreBreakdown from '@/components/ScoreBreakdown.vue'
 import type { BreakdownView, ScoreItemView } from '@/api/types'
@@ -56,7 +57,7 @@ const breakdown: BreakdownView = {
 
 describe('ScoreBreakdown 评分拆解展示', () => {
   it('展示原始值、命中区间、权重、贡献分、加权算式与最终总分', () => {
-    const wrapper = mount(ScoreBreakdown, { props: { results: items, breakdown } })
+    const wrapper = mount(ScoreBreakdown, { global: { components: { ElIcon } }, props: { results: items, breakdown } })
     const text = wrapper.text()
     expect(text).toContain('50 米跑')
     expect(text).toContain('8.0')
@@ -85,7 +86,7 @@ describe('ScoreBreakdown 评分拆解展示', () => {
       { ...items[0], points: null, ruleId: null, lower: null, upper: null, weight: null, contribution: null },
     ]
     const draftBreakdown: BreakdownView = { ...breakdown, rawTotal: null, total: null }
-    const wrapper = mount(ScoreBreakdown, {
+    const wrapper = mount(ScoreBreakdown, { global: { components: { ElIcon } },
       props: {
         results: draftItems,
         breakdown: draftBreakdown,

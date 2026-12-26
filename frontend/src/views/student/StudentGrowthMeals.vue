@@ -270,6 +270,17 @@ const outsideAvoidAllergens = ref<string[]>([])
 const outsidePicks = ref<OutsidePick[]>([])
 let outsideSeq = 0
 
+// 与「账号与角色」页一致的分页范式：食物卡片客户端分页，避免整页长滚动
+const OUTSIDE_PAGE_SIZES = [6, 12, 24]
+const outsidePage = ref(1)
+const outsideSize = ref(6)
+const pagedOutsideFoods = computed(() =>
+  outsideFoods.value.slice((outsidePage.value - 1) * outsideSize.value, outsidePage.value * outsideSize.value),
+)
+watch(outsideSize, () => {
+  outsidePage.value = 1
+})
+
 function round1(value: number): number {
   return Math.round(value * 10) / 10
 }
@@ -284,6 +295,7 @@ async function loadOutsideFoods() {
       keyword: outsideKeyword.value.trim() || undefined,
       category: outsideCategory.value || undefined,
     })
+    outsidePage.value = 1
     outsideFoodsLoaded.value = true
   } catch (e) {
     if (e instanceof ApiError) {
@@ -442,7 +454,7 @@ onMounted(async () => {
     <PageHeader
       eyebrow="学生端 · 营养参考"
       title="饮食营养参考"
-      description="不只服务食堂：外出就餐、外卖或宿舍自选时，从后台食物营养库点选食物与份量组合这一餐，查看合计营养与过敏原提示；也可直接输入吃过的食物查询；在校食堂选餐搭配作为可选功能保留。仅作一般参考，不构成营养、医疗、减重或补剂建议。"
+      description="外出就餐、外卖或自选时点选食物组合这一餐，或直接输入食物查询营养与过敏原；在校食堂可按预算搭配在售菜品。数据仅作一般参考，不构成营养、医疗、减重或补剂建议。"
     >
       <template #actions>
         <el-button plain :icon="ArrowLeft" @click="router.push('/student/growth')">返回工作台</el-button>
@@ -457,8 +469,7 @@ onMounted(async () => {
         <el-tab-pane label="食堂选餐（可选）" name="canteen" />
       </el-tabs>
       <p class="muted mode-tabs__desc">
-        外出就餐：适合校外餐馆、外卖、宿舍自选，点选食物并调整份量即可组合这一餐（不保存）。
-        自由查询：直接输入吃了什么与份量。食堂选餐：只有在校内食堂吃饭时才需要。
+        外出就餐：点选食物并调整份量组合这一餐（不保存）；自由查询：直接输入吃了什么与份量；食堂选餐：仅在校内食堂吃饭时需要。
       </p>
     </section>
 
@@ -470,14 +481,13 @@ onMounted(async () => {
             <div class="eyebrow"><span class="eyebrow__line"></span>外出就餐</div>
             <h2>不在食堂吃：点选食物，组合这一餐</h2>
             <p>
-              食物与营养数据全部来自后台「食物营养库」（管理员可手动维护或调用大模型检索入库，不写死在校代码里），
-              支持按名称或别名搜索、按类别筛选；加入这一餐后按份量实时折算能量、蛋白质、脂肪、碳水与钠，并给出过敏原提醒。
+              从后台「食物营养库」搜索食物，加入这一餐后按份量实时折算能量、蛋白质、脂肪、碳水与钠，并给出过敏原提醒。
             </p>
           </div>
         </div>
 
         <div class="hc-card hc-card--padded outside-avoid">
-          <span class="outside-avoid__label">我忌口的过敏原（仅本次在页面高亮提醒，不保存、不强制过滤）：</span>
+          <span class="outside-avoid__label">我忌口的过敏原（仅本次高亮提醒，不保存、不强制过滤）：</span>
           <el-checkbox-group v-model="outsideAvoidAllergens">
             <el-checkbox v-for="a in allergenOptions" :key="a.value" :value="a.value">{{ a.label }}</el-checkbox>
           </el-checkbox-group>
@@ -532,7 +542,7 @@ onMounted(async () => {
         />
         <div v-else class="outside-grid">
           <div class="outside-list">
-            <article v-for="f in outsideFoods" :key="f.id" class="outside-food hc-card">
+            <article v-for="f in pagedOutsideFoods" :key="f.id" class="outside-food hc-card">
               <div class="outside-food__head">
                 <div class="outside-food__title">
                   <strong>{{ f.name }}</strong>
@@ -542,7 +552,8 @@ onMounted(async () => {
               </div>
               <p v-if="f.aliases && f.aliases.length" class="muted outside-food__alias">别名：{{ f.aliases.join('、') }}</p>
               <p class="outside-food__meta">
-                每 100 克：{{ f.energyKcal100g }} 千卡 · 蛋白质 {{ f.proteinG100g }}g · 脂肪 {{ f.fatG100g }}g · 碳水 {{ f.carbG100g }}g · 钠 {{ fmtNum(f.sodiumMg100g) }}mg
+                <span class="outside-food__energy">每 100 克：{{ f.energyKcal100g }} 千卡</span>
+                <span class="outside-food__macro">蛋白质 {{ f.proteinG100g }}g · 脂肪 {{ f.fatG100g }}g · 碳水 {{ f.carbG100g }}g · 钠 {{ fmtNum(f.sodiumMg100g) }}mg</span>
               </p>
               <p class="outside-food__meta">{{ outsideServingText(f) }}</p>
               <p class="outside-food__tags">
@@ -551,6 +562,17 @@ onMounted(async () => {
                 </el-tag>
               </p>
             </article>
+            <div class="pagination-bar">
+              <el-pagination
+                v-model:current-page="outsidePage"
+                v-model:page-size="outsideSize"
+                :page-sizes="OUTSIDE_PAGE_SIZES"
+                :total="outsideFoods.length"
+                background
+                size="small"
+                layout="total, sizes, prev, pager, next"
+              />
+            </div>
           </div>
 
           <aside class="outside-tray hc-card hc-card--padded">
@@ -641,8 +663,7 @@ onMounted(async () => {
           <div class="eyebrow"><span class="eyebrow__line"></span>食物营养查询</div>
           <h2>校内外食物都能查</h2>
           <p>
-            用顿号、逗号分隔，最多 8 项，可带份量（如「米饭一碗」「鸡胸肉 150 克」「兰州拉面一碗」「苹果两个」）。
-            优先按后台食物营养库（每 100 克）折算份量，未收录时才由大模型估算；查询不保存输入内容、不写日志，也不改变食堂推荐结果。
+            用顿号、逗号分隔，最多 8 项，可带份量（如「米饭一碗」「鸡胸肉 150 克」）。优先按后台食物营养库折算份量，未收录时才由大模型估算。
           </p>
         </div>
       </div>
@@ -681,7 +702,8 @@ onMounted(async () => {
             {{ nutritionSourceLabel(nutritionByKey['text']) }}
           </el-tag>
         </div>
-        <el-table :data="nutritionByKey['text'].items" size="small" border class="nutrition-table">
+        <div class="table-shell">
+          <el-table :data="nutritionByKey['text'].items" size="small" border class="nutrition-table">
           <el-table-column label="食物" min-width="150">
             <template #default="{ row }">
               <div>{{ row.name }}</div>
@@ -719,6 +741,7 @@ onMounted(async () => {
             </template>
           </el-table-column>
         </el-table>
+        </div>
         <p v-if="nutritionByKey['text'].items.some((i) => !i.known)" class="muted nutrition-missing-note">
           未收录的食物显示为 —，不计入合计；可请管理员在管理端「食物营养库」中检索或补充。
         </p>
@@ -1260,6 +1283,18 @@ onMounted(async () => {
   --el-table-tr-bg-color: transparent;
   --el-table-header-bg-color: transparent;
 }
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+.nutrition-table :deep(.cell) {
+  white-space: nowrap;
+}
+
+.nutrition-table :deep(.cell > div) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .nutrition-sub {
   font-size: var(--text-2xs);
   line-height: 1.5;
@@ -1336,13 +1371,24 @@ onMounted(async () => {
 .outside-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 8px;
+}
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 .outside-food {
-  padding: 12px 14px;
+  padding: 11px 14px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 .outside-food__head {
   display: flex;
@@ -1361,7 +1407,18 @@ onMounted(async () => {
   margin: 0;
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: 1.5;
+}
+.outside-food__energy {
+  display: block;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.outside-food__macro {
+  display: block;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
 }
 .outside-food__tags,
 .tray-item__allergen {
@@ -1431,14 +1488,14 @@ onMounted(async () => {
   line-height: 1.65;
 }
 .outside-warn--danger {
-  background: var(--color-danger-soft, #fef0f0);
-  color: var(--color-danger, #c45656);
-  border: 1px solid var(--color-danger-border, #fbc4c4);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger-border);
 }
 .outside-warn--warning {
-  background: var(--color-warning-soft, #fdf6ec);
-  color: var(--color-warning, #b88230);
-  border: 1px solid var(--color-warning-border, #f5dab1);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning-border);
 }
 .outside-tray__actions {
   display: flex;

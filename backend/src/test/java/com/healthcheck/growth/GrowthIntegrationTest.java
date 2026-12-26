@@ -14,6 +14,10 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
@@ -26,6 +30,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,6 +56,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @TestPropertySource(properties = {"app.growth.enabled=true"})
+@Import(GrowthIntegrationTest.FixedClockConfig.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class GrowthIntegrationTest {
@@ -66,6 +75,8 @@ class GrowthIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
+    private Clock clock;
+    @Autowired
     private ModelRouteRegistry routeRegistry;
 
     private Session admin, teacher1, teacher2, studentA, studentB, studentC;
@@ -76,6 +87,21 @@ class GrowthIntegrationTest {
     private long reviewAId;
     private String previewC1, previewC2;
     private String templateCode = "TEST_TMPL";
+
+    /**
+     * 将“今天”固定在测试周（2026-12-21 ~ 12-27）内的 12-25（周五）：
+     * 周报统计、课次到期、改期与未来周校验都依赖 {@code LocalDate.now(clock)}。
+     * 若使用真实系统时钟，日期越过 12-26 后 A3 课次（12-27）也会“到期”，
+     * 使 A8/A9 的 dueSessions 由 2 变为 3，并连锁导致 A6 的“数据版本”断言失败。
+     */
+    @TestConfiguration
+    static class FixedClockConfig {
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(Instant.parse("2026-12-25T04:00:00Z"), ZoneId.of("Asia/Shanghai"));
+        }
+    }
 
     // =====================================================================
     // 会话与请求工具
@@ -560,7 +586,9 @@ class GrowthIntegrationTest {
         // 过期预览：学生乙创建预览后把过期时间改到过去 → 409 PREVIEW_EXPIRED
         JsonNode previewB = expectOk(doPost(studentB, GROWTH + "/me/plans/preview", previewReq(3)));
         String previewNoB = previewB.path("previewNo").asText();
-        jdbc.update("UPDATE plan_previews SET expires_at = DATE_SUB(NOW(3), INTERVAL 5 MINUTE) WHERE preview_no = ?", previewNoB);
+        // 与 GrowthPlanService 使用同一测试时钟，避免数据库实际日期晚于固定测试周。
+        assertThat(jdbc.update("UPDATE plan_previews SET expires_at = ? WHERE preview_no = ?",
+                LocalDateTime.now(clock).minusMinutes(5), previewNoB)).isEqualTo(1);
         expectError(doPost(studentB, GROWTH + "/me/plans/confirm", map("previewId", previewNoB, "idempotencyKey", "B-EXPIRED")),
                 409, "PREVIEW_EXPIRED");
 

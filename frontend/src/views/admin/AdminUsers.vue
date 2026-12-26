@@ -5,7 +5,8 @@ import { Plus, RefreshRight, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
-import { createUser, listUsers, setUserEnabled, updateUserProfile } from '@/api/admin'
+import { createUser, importUsers, listUsers, previewUserImport, setUserEnabled, updateUserProfile } from '@/api/admin'
+import type { UserImportPreviewResponse } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { UserView } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
@@ -185,6 +186,57 @@ async function submitCreate() {
   }
 }
 
+// ---------- CSV 批量导入（EXAM-07）：预检 → 确认导入，两阶段均由后端校验 ----------
+const IMPORT_TEMPLATE =
+  '登录名,姓名,角色,密码,性别,年级\nimp_stu1,导入学生一,STUDENT,Demo@1234,MALE,UG1\nimp_tea1,导入教师一,TEACHER,Demo@1234,,'
+const importVisible = ref(false)
+const importContent = ref('')
+const importPreview = ref<UserImportPreviewResponse | null>(null)
+const importPreviewing = ref(false)
+const importSubmitting = ref(false)
+const importError = ref('')
+
+function openImport() {
+  importContent.value = ''
+  importPreview.value = null
+  importError.value = ''
+  importVisible.value = true
+}
+
+async function runImportPreview() {
+  if (importPreviewing.value || !importContent.value.trim()) {
+    if (!importContent.value.trim()) importError.value = '请粘贴或填入 CSV 内容后再预检'
+    return
+  }
+  importPreviewing.value = true
+  importError.value = ''
+  try {
+    importPreview.value = await previewUserImport(importContent.value)
+  } catch (error) {
+    importError.value = error instanceof ApiError ? error.message : '预检失败，请稍后重试'
+    importPreview.value = null
+  } finally {
+    importPreviewing.value = false
+  }
+}
+
+async function confirmImport() {
+  if (importSubmitting.value || !importPreview.value || importPreview.value.validCount === 0) return
+  importSubmitting.value = true
+  importError.value = ''
+  try {
+    const result = await importUsers(importContent.value)
+    ElMessage.success(`批量导入完成：创建 ${result.created} 个账号，跳过 ${result.skipped} 行无效内容`)
+    importVisible.value = false
+    page.value = 1
+    await loadUsers(false)
+  } catch (error) {
+    importError.value = error instanceof ApiError ? error.message : '导入失败，请稍后重试'
+  } finally {
+    importSubmitting.value = false
+  }
+}
+
 // ---------- 设置学生性别 / 年级 ----------
 const profileVisible = ref(false)
 const profileSubmitting = ref(false)
@@ -258,6 +310,7 @@ onBeforeUnmount(() => {
     >
       <template #actions>
         <el-button plain :icon="RefreshRight" :loading="loading" @click="loadUsers()">刷新</el-button>
+        <el-button plain @click="openImport">批量导入</el-button>
         <el-button type="primary" :icon="Plus" @click="openCreate">新建账号</el-button>
       </template>
     </PageHeader>
@@ -293,11 +346,13 @@ onBeforeUnmount(() => {
         <el-table :data="users" style="width: 100%">
           <el-table-column label="账号" min-width="150">
             <template #default="{ row }">
-              <strong class="mono">{{ row.login }}</strong>
-              <span v-if="row.id === auth.user?.id" class="self-tag">当前账号</span>
+              <span class="account-cell">
+                <strong class="mono account-login" :title="row.login">{{ row.login }}</strong>
+                <span v-if="row.id === auth.user?.id" class="self-tag">当前账号</span>
+              </span>
             </template>
           </el-table-column>
-          <el-table-column prop="displayName" label="姓名" min-width="140" />
+          <el-table-column prop="displayName" label="姓名" min-width="140" show-overflow-tooltip />
           <el-table-column label="角色" min-width="110">
             <template #default="{ row }">
               <span class="role-chip" :class="`role-chip--${row.role.toLowerCase()}`">{{ ROLE_LABELS[row.role] || row.role }}</span>
@@ -427,6 +482,59 @@ onBeforeUnmount(() => {
         <el-button type="primary" :loading="profileSubmitting" @click="submitProfile">保存</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="importVisible" title="批量导入账号（CSV）" width="720px" destroy-on-close>
+      <div class="dialog-hint">
+        支持 CSV 两阶段导入：先「预检」得到逐行校验结果（不写库），确认后「导入」创建有效行。
+        列序：<code>登录名,姓名,角色,密码,性别,年级</code>；首行表头可保留（自动识别），性别/年级仅学生填写、
+        可留空；单次最多 500 行。校验规则与「新建账号」一致，无效行会被跳过并在明细中给出原因。
+      </div>
+      <div v-if="importError" class="dialog-error" role="alert">{{ importError }}</div>
+      <el-input
+        v-model="importContent"
+        type="textarea"
+        :rows="6"
+        :placeholder="IMPORT_TEMPLATE"
+        class="import-textarea"
+        spellcheck="false"
+      />
+      <div class="import-actions">
+        <el-button :loading="importPreviewing" :disabled="!importContent.trim()" @click="runImportPreview">
+          预检（不写库）
+        </el-button>
+        <el-button link @click="importContent = IMPORT_TEMPLATE">填入示例</el-button>
+      </div>
+      <template v-if="importPreview">
+        <div class="import-summary">
+          <span>共 {{ importPreview.total }} 行</span>
+          <el-tag size="small" type="success" effect="light">有效 {{ importPreview.validCount }}</el-tag>
+          <el-tag size="small" type="danger" effect="light">无效 {{ importPreview.invalidCount }}</el-tag>
+        </div>
+        <el-table :data="importPreview.rows" size="small" max-height="260" stripe>
+          <el-table-column prop="line" label="行" width="56" />
+          <el-table-column prop="login" label="登录名" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="displayName" label="姓名" min-width="100" show-overflow-tooltip />
+          <el-table-column prop="role" label="角色" width="84" />
+          <el-table-column label="校验结果" min-width="220" show-overflow-tooltip>
+            <template #default="{ row }">
+              <el-tag v-if="row.valid" size="small" type="success" effect="light">通过</el-tag>
+              <span v-else class="import-errors">{{ row.errors.join('；') }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
+      <template #footer>
+        <el-button @click="importVisible = false">取消</el-button>
+        <el-button
+          type="primary"
+          :loading="importSubmitting"
+          :disabled="!importPreview || importPreview.validCount === 0"
+          @click="confirmImport"
+        >
+          导入有效行
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -450,6 +558,35 @@ onBeforeUnmount(() => {
 .toolbar__count {
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
+}
+
+/* 批量导入对话框 */
+.import-textarea :deep(textarea) {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.import-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.import-errors {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+  line-height: 1.6;
 }
 
 .pagination-bar {
@@ -498,14 +635,30 @@ onBeforeUnmount(() => {
   background: var(--color-primary);
 }
 
+.account-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.account-login {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .self-tag {
-  margin-left: 6px;
+  flex: 0 0 auto;
   font-size: var(--text-2xs);
   font-weight: 600;
+  line-height: 1.6;
   padding: 1px 6px;
   border-radius: var(--radius-lg);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
+  white-space: nowrap;
 }
 
 .role-chip {

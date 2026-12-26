@@ -13,7 +13,10 @@ withDefaults(
   <header class="page-head">
     <div class="page-head__text">
       <div v-if="eyebrow" class="eyebrow"><span class="eyebrow__line"></span>{{ eyebrow }}</div>
-      <h1>{{ title }}</h1>
+      <h1>
+        <span>{{ title }}</span>
+        <slot name="title-right" />
+      </h1>
       <p v-if="description">{{ description }}</p>
     </div>
     <div v-if="$slots.actions" class="page-head__actions">
@@ -40,6 +43,10 @@ withDefaults(
 
 .page-head h1 {
   margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
   font-size: var(--text-xl);
   line-height: 1.3;
   font-weight: 600;

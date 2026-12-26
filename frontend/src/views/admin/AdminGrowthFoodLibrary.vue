@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { MagicStick, Plus, RefreshRight, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -240,6 +240,18 @@ const listLoading = ref(true)
 const listError = ref('')
 const foods = ref<FoodView[]>([])
 
+// 与「账号与角色」页一致的分页范式：客户端分页，避免整表长滚动
+const PAGE_SIZES = [5, 10, 20, 50, 100]
+const page = ref(1)
+const size = ref(5)
+const pagedFoods = computed(() => foods.value.slice((page.value - 1) * size.value, page.value * size.value))
+watch(size, () => {
+  page.value = 1
+})
+watch(keyword, () => {
+  page.value = 1
+})
+
 async function loadLabels() {
   try {
     labels.value = await getGrowthLabels()
@@ -259,6 +271,7 @@ async function loadFoods() {
       return
     }
     foods.value = await listFoodLibrary({ keyword: kw || undefined, category: categoryFilter.value || undefined })
+    page.value = 1
   } catch (e) {
     listError.value = describeError(e, '食物营养库加载失败，请稍后重试')
     foods.value = []
@@ -496,17 +509,17 @@ onMounted(async () => {
     />
 
     <div v-else class="hc-card table-shell">
-      <el-table :data="foods" stripe>
-        <el-table-column label="食物" min-width="170">
+      <el-table :data="pagedFoods" stripe>
+        <el-table-column label="食物" min-width="130">
           <template #default="{ row }">
             <strong>{{ row.name }}</strong>
             <div class="muted">{{ row.aliases.length ? `别名：${row.aliases.join('、')}` : '无别名' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="类别" min-width="96">
+        <el-table-column label="类别" min-width="76">
           <template #default="{ row }">{{ categoryLabel(row.category) }}</template>
         </el-table-column>
-        <el-table-column label="每 100 克营养成分" min-width="230">
+        <el-table-column label="每 100 克营养成分" min-width="184">
           <template #default="{ row }">
             <div class="num">能量 {{ fmtNutri(row.energyKcal100g) }} 千卡</div>
             <div class="muted num">
@@ -515,13 +528,13 @@ onMounted(async () => {
             <div class="muted num">钠 {{ row.sodiumMg100g === null || row.sodiumMg100g === undefined ? '—' : `${row.sodiumMg100g} mg` }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="常见份量" min-width="170">
+        <el-table-column label="常见份量" min-width="128">
           <template #default="{ row }">
             <div>默认：{{ row.servingLabel || '一份' }} ≈ {{ row.defaultServingG }} 克</div>
             <div class="muted">{{ row.servings.length ? servingsText(row.servings) : '未配置其他份量' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="过敏原 / 完整性" min-width="170">
+        <el-table-column label="过敏原 / 完整性" min-width="126">
           <template #default="{ row }">
             <div>{{ allergenText(row) }}</div>
             <el-tag size="small" :type="row.allergenInfoComplete ? 'success' : 'danger'" effect="plain">
@@ -529,7 +542,7 @@ onMounted(async () => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="来源" min-width="120">
+        <el-table-column label="来源" min-width="84">
           <template #default="{ row }">
             <el-tag size="small" :type="row.source === 'LLM' ? 'warning' : row.source === 'ADMIN' ? 'success' : 'info'" effect="light">
               {{ row.sourceLabel || row.source }}
@@ -537,23 +550,33 @@ onMounted(async () => {
             <div v-if="row.modelName" class="muted">{{ row.modelName }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" min-width="84">
+        <el-table-column label="状态" min-width="68">
           <template #default="{ row }">
             <el-tag size="small" :type="row.enabled ? 'success' : 'info'" effect="light">{{ row.enabled ? '启用' : '停用' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="最近更新" min-width="150">
+        <el-table-column label="最近更新" min-width="112">
           <template #default="{ row }">
             <div>{{ formatDateTime(row.updatedAt) }}</div>
             <div class="muted">版本 {{ row.lockVersion }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" min-width="86" fixed="right">
+        <el-table-column label="操作" min-width="72" fixed="right">
           <template #default="{ row }">
             <el-button size="small" @click="openEdit(row)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
+      <div class="pagination-bar">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="PAGE_SIZES"
+          :total="foods.length"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+        />
+      </div>
     </div>
 
     <!-- 手动新增 / 编辑弹窗 -->
@@ -728,6 +751,20 @@ onMounted(async () => {
   font-size: var(--text-xs);
   padding-bottom: 8px;
 }
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  padding: 0 24px 20px 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  width: fit-content;
+  margin-left: auto;
+}
 .form-row {
   display: flex;
   gap: var(--space-3);
@@ -847,5 +884,24 @@ onMounted(async () => {
   .draft-grid--allergen {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+.table-shell :deep(.cell) {
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell > div),
+.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > strong) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > strong) {
+  display: block;
 }
 </style>

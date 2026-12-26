@@ -175,7 +175,7 @@ onMounted(loadLatest)
         <template v-else>
           <div class="panel__head">
             <div>
-              <h2>本次参考区间</h2>
+              <h2>本次参考结果</h2>
               <p>{{ formatDateTime(advice.createdAt) }} · 算法版本 {{ advice.calcAlgoVersion }}</p>
             </div>
             <div class="result-badges">
@@ -185,50 +185,62 @@ onMounted(loadLatest)
             </div>
           </div>
 
-          <div class="calc-strip">
-            <div class="calc-item">
-              <span>基础代谢 BMR</span>
-              <strong>{{ trimNumber(target.bmr, 1) }} <small>kcal</small></strong>
+          <section class="result-block">
+            <div class="block-head">
+              <div>
+                <h3>每日参考目标</h3>
+                <p class="block-head__hint">按当前身高、体重、体脂率与训练负荷计算的一般参考区间</p>
+              </div>
             </div>
-            <div class="calc-item">
-              <span>每日总消耗 TDEE</span>
-              <strong>{{ trimNumber(target.tdee, 1) }} <small>kcal</small></strong>
-            </div>
-            <div class="calc-item">
-              <span>BMI</span>
-              <strong>{{ trimNumber(target.inputs.bmi, 1) }}</strong>
-            </div>
-            <div class="calc-item">
-              <span>活动系数</span>
-              <strong>{{ target.activityFactor }}</strong>
-            </div>
-          </div>
+            <el-table :data="[
+              { name: '每日能量', unit: 'kcal', range: target.energyKcal },
+              { name: '蛋白质', unit: 'g', range: target.proteinG },
+              { name: '脂肪', unit: 'g', range: target.fatG },
+              { name: '碳水化合物', unit: 'g', range: target.carbG },
+            ]" size="small" border>
+              <el-table-column prop="name" label="营养指标" min-width="110" />
+              <el-table-column label="参考区间" min-width="150">
+                <template #default="{ row }">
+                  <span class="mono">{{ trimNumber(row.range.low, 1) }} ~ {{ trimNumber(row.range.high, 1) }}</span>
+                  <span class="unit">{{ row.unit }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+          </section>
 
-          <el-table :data="[
-            { name: '每日能量', unit: 'kcal', range: target.energyKcal },
-            { name: '蛋白质', unit: 'g', range: target.proteinG },
-            { name: '脂肪', unit: 'g', range: target.fatG },
-            { name: '碳水化合物', unit: 'g', range: target.carbG },
-          ]" size="small" border>
-            <el-table-column prop="name" label="一般参考目标" min-width="110" />
-            <el-table-column label="目标区间" min-width="150">
-              <template #default="{ row }">
-                <span class="mono">{{ trimNumber(row.range.low, 1) }} ~ {{ trimNumber(row.range.high, 1) }}</span>
-                <span class="unit">{{ row.unit }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <div class="rationale">
-            <h3>计算依据</h3>
-            <ul>
+          <section class="result-block">
+            <div class="block-head">
+              <h3>计算依据</h3>
+            </div>
+            <div class="calc-strip">
+              <div class="calc-item">
+                <span>基础代谢 BMR</span>
+                <strong>{{ trimNumber(target.bmr, 1) }} <small>kcal</small></strong>
+              </div>
+              <div class="calc-item">
+                <span>每日总消耗 TDEE</span>
+                <strong>{{ trimNumber(target.tdee, 1) }} <small>kcal</small></strong>
+              </div>
+              <div class="calc-item">
+                <span>BMI</span>
+                <strong>{{ trimNumber(target.inputs.bmi, 1) }}</strong>
+              </div>
+              <div class="calc-item">
+                <span>活动系数</span>
+                <strong>{{ target.activityFactor }}</strong>
+              </div>
+            </div>
+            <ul class="rationale">
               <li v-for="(r, i) in target.rationale" :key="i">{{ r }}</li>
             </ul>
-          </div>
+          </section>
 
-          <div v-if="combos" class="combos">
-            <div class="combos__head">
-              <h3>三餐可替换搭配参考</h3>
+          <section v-if="combos" class="result-block">
+            <div class="block-head">
+              <div>
+                <h3>三餐可替换搭配参考</h3>
+                <p class="block-head__hint">在参考区间内给出的示例组合，可替换</p>
+              </div>
               <span v-if="advice.providerCode" class="model-note">{{ advice.providerCode }} / {{ advice.actualModelVersion || '—' }}</span>
               <span v-else class="model-note">无 AI 生成 · 规则模板</span>
             </div>
@@ -255,10 +267,13 @@ onMounted(loadLatest)
               <span class="mono">脂肪 {{ trimNumber(combos.total.fatG, 1) }} g</span>
               <span class="mono">碳水 {{ trimNumber(combos.total.carbG, 1) }} g</span>
             </div>
-            <ul class="tips">
-              <li v-for="(t, i) in combos.tips" :key="i">{{ t }}</li>
-            </ul>
-          </div>
+            <div v-if="combos.tips && combos.tips.length" class="tips-box">
+              <div class="tips-box__head"><el-icon><InfoFilled /></el-icon><strong>搭配建议</strong></div>
+              <ul class="tips">
+                <li v-for="(t, i) in combos.tips" :key="i">{{ t }}</li>
+              </ul>
+            </div>
+          </section>
 
           <p class="disclaimer">
             <el-icon><InfoFilled /></el-icon>
@@ -445,15 +460,37 @@ onMounted(loadLatest)
   color: var(--color-text-tertiary);
 }
 
-.rationale h3,
-.combos h3 {
+.result-block {
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.result-block:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+.block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.block-head h3 {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
-  margin-bottom: 4px;
+}
+.block-head__hint {
+  margin-top: 2px;
+  font-size: var(--text-2xs);
+  color: var(--color-text-tertiary);
 }
 
-.rationale ul {
+.rationale {
+  margin: 0;
   padding-left: 16px;
   display: flex;
   flex-direction: column;
@@ -461,22 +498,6 @@ onMounted(loadLatest)
   font-size: var(--text-xs);
   line-height: 1.65;
   color: var(--color-text-secondary);
-}
-
-.combos {
-  border-top: 1px solid var(--color-border-light);
-  padding-top: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.combos__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
 }
 
 .model-note {
@@ -551,7 +572,28 @@ onMounted(loadLatest)
   font-size: var(--text-sm);
 }
 
+.tips-box {
+  border: 1px solid var(--color-primary-border);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tips-box__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.tips-box__head .el-icon {
+  font-size: 16px;
+}
 .tips {
+  margin: 0;
   padding-left: 16px;
   font-size: var(--text-xs);
   line-height: 1.7;
@@ -561,12 +603,24 @@ onMounted(loadLatest)
 .disclaimer {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--text-xs);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   line-height: 1.6;
-  border-top: 1px dashed var(--color-border);
-  padding-top: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-info-soft);
+  border: 1px solid var(--color-info-border);
+}
+.disclaimer .el-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--color-info);
+}
+.disclaimer strong {
+  font-weight: 600;
+  color: var(--color-info);
 }
 
 @media (max-width: 1100px) {

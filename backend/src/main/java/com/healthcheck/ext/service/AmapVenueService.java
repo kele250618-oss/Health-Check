@@ -30,6 +30,8 @@ public class AmapVenueService {
     private static final String DEFAULT_LABEL = "示意图/暂无图片";
     /** 未指定类型时默认只搜索体育休闲服务与公园广场类 POI，避免「附近运动场所」返回餐饮、住宅等无关结果 */
     private static final String DEFAULT_SPORT_TYPES = "080000|110100|110101";
+    /** 页码上限：防止异常大的 page / offset 触发高德超范围查询。 */
+    private static final int MAX_PAGE = 1000;
 
     private final AmapClient amapClient;
     private final ExtVenueCacheMapper cacheMapper;
@@ -48,7 +50,7 @@ public class AmapVenueService {
     }
 
     public record SearchRequest(Double longitude, Double latitude, Integer radius, String keywords,
-                                String types, Integer limit, String coordinateSystem) {
+                                String types, Integer limit, Integer page, Integer offset, String coordinateSystem) {
     }
 
     public record VenueItem(String poiId, String name, String typeCode, String typeName, String address,
@@ -59,7 +61,12 @@ public class AmapVenueService {
 
     public record SearchResult(boolean amapConfigured, boolean degraded, boolean cacheUsed, String dataSource,
                                String coordinateSystem, String message,
-                               double longitude, double latitude, int radius, List<VenueItem> venues) {
+                               double longitude, double latitude, int radius, List<VenueItem> venues,
+                               PageInfo page) {
+    }
+
+    /** 分页信息：总数 / 当前页 / 每页条数 / 总页数 / 是否有上一页 / 下一页。 */
+    public record PageInfo(int page, int pageSize, int total, int totalPages, boolean hasNext, boolean hasPrev) {
     }
 
     public record PlaceholderUpdateRequest(String poiTypeName, String localImagePath, String labelText,
@@ -99,10 +106,11 @@ public class AmapVenueService {
         if (radius < 100 || radius > 50000) {
             throw ApiException.unprocessable("INVALID_RADIUS", "搜索半径需在 100~50000 米之间");
         }
-        int limit = req.limit() == null ? amap.getMaxResults() : req.limit();
-        if (limit < 1 || limit > 50) {
+        int pageSize = req.limit() == null ? amap.getMaxResults() : req.limit();
+        if (pageSize < 1 || pageSize > 50) {
             throw ApiException.unprocessable("INVALID_LIMIT", "返回条数需在 1~50 之间");
         }
+        int pageNo = normalizePage(req.page(), req.offset(), pageSize);
         String keywords = trimToEmpty(req.keywords());
         boolean defaultTypesApplied = trimToEmpty(req.types()).isEmpty();
         String types = defaultTypesApplied ? DEFAULT_SPORT_TYPES : trimToEmpty(req.types());
@@ -116,11 +124,11 @@ public class AmapVenueService {
         }
         if (amapClient.isConfigured()) {
             try {
-                List<RawPoi> raw = amapClient.searchAround(lng, lat, radius, keywords, types, limit);
+                AmapClient.SearchPage rawPage = amapClient.searchAround(lng, lat, radius, keywords, types, pageNo, pageSize);
                 List<VenueItem> items = new ArrayList<>();
                 List<ExtVenuePlaceholderCfg> placeholders = placeholderMapper.findEnabled();
                 LocalDateTime expireAt = now.plusMinutes(Math.max(1, amap.getCacheTtlMinutes()));
-                for (RawPoi poi : raw) {
+                for (RawPoi poi : rawPage.items()) {
                     int distance = haversineMeters(lng, lat, poi.longitude(), poi.latitude());
                     ExtVenueCache cache = new ExtVenueCache();
                     cache.setPoiId(poi.poiId());
@@ -141,26 +149,24 @@ public class AmapVenueService {
                     }
                 }
                 items.sort(Comparator.comparingInt(VenueItem::distanceM).thenComparing(VenueItem::poiId));
-                if (items.size() > limit) {
-                    items = new ArrayList<>(items.subList(0, limit));
-                }
+                int total = rawPage.total() >= 0 ? rawPage.total() : (pageNo - 1) * pageSize + items.size();
                 return new SearchResult(true, false, false, "AMAP_V5", "GCJ02",
                         (defaultTypesApplied
                                 ? "已通过高德 v5 周边搜索并按当前坐标重新计算距离并排序（未选类型，默认筛选体育休闲 / 公园广场类场所）"
                                 : "已通过高德 v5 周边搜索并按当前坐标重新计算距离并排序") + coordNote,
-                        lng, lat, radius, items);
+                        lng, lat, radius, items, pageInfo(pageNo, pageSize, total));
             } catch (AmapException ex) {
-                return fallbackCache(lng, lat, radius, keywords, types, limit, now, true, true,
+                return fallbackCache(lng, lat, radius, keywords, types, pageNo, pageSize, now, true, true,
                         "AMAP_V5_FAILED_CACHE", ex.getMessage() + "，已降级使用本地缓存（非实时高德数据）" + coordNote);
             }
         }
-        return fallbackCache(lng, lat, radius, keywords, types, limit, now, false, true,
+        return fallbackCache(lng, lat, radius, keywords, types, pageNo, pageSize, now, false, true,
                 "LOCAL_CACHE_NO_KEY",
                 "未配置高德 Web 服务 Key（AMAP_WEB_KEY），当前为本地缓存降级模式（非实时高德数据）" + coordNote);
     }
 
     private SearchResult fallbackCache(double lng, double lat, int radius, String keywords, String types,
-                                       int limit, LocalDateTime now, boolean configured, boolean degraded,
+                                       int page, int pageSize, LocalDateTime now, boolean configured, boolean degraded,
                                        String dataSource, String message) {
         List<ExtVenuePlaceholderCfg> placeholders = placeholderMapper.findEnabled();
         List<ExtVenueCache> cached = cacheMapper.findUnexpired(now);
@@ -186,13 +192,43 @@ public class AmapVenueService {
             items.add(toItem(row, distance, placeholders, true));
         }
         items.sort(Comparator.comparingInt(VenueItem::distanceM).thenComparing(VenueItem::poiId));
-        if (items.size() > limit) {
-            items = new ArrayList<>(items.subList(0, limit));
-        }
+        int total = items.size();
+        int offset = (page - 1) * pageSize;
+        List<VenueItem> window = offset < total
+                ? new ArrayList<>(items.subList(offset, Math.min(offset + pageSize, total)))
+                : new ArrayList<>();
         if (items.isEmpty()) {
             message = message + "，但当前范围内没有可用缓存";
         }
-        return new SearchResult(configured, degraded, !items.isEmpty(), dataSource, "GCJ02", message, lng, lat, radius, items);
+        return new SearchResult(configured, degraded, !window.isEmpty(), dataSource, "GCJ02", message, lng, lat, radius,
+                window, pageInfo(page, pageSize, total));
+    }
+
+    private int normalizePage(Integer page, Integer offset, int pageSize) {
+        if (page != null) {
+            if (page < 1 || page > MAX_PAGE) {
+                throw ApiException.unprocessable("INVALID_PAGE", "页码需在 1~" + MAX_PAGE + " 之间");
+            }
+            return page;
+        }
+        if (offset != null) {
+            if (offset < 0) {
+                throw ApiException.unprocessable("INVALID_OFFSET", "偏移量需 >= 0");
+            }
+            long p = (long) offset / pageSize + 1L;
+            if (p > MAX_PAGE) {
+                throw ApiException.unprocessable("INVALID_OFFSET", "偏移量超出范围（对应页码超过 " + MAX_PAGE + "）");
+            }
+            return (int) p;
+        }
+        return 1;
+    }
+
+    private static PageInfo pageInfo(int page, int pageSize, int total) {
+        int totalPages = total <= 0 ? 0 : (int) Math.ceil((double) total / pageSize);
+        boolean hasNext = page < totalPages;
+        boolean hasPrev = page > 1;
+        return new PageInfo(page, pageSize, total, totalPages, hasNext, hasPrev);
     }
 
     private static String normalizeCoordinateSystem(String raw) {

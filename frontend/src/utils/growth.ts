@@ -105,6 +105,33 @@ export const GROWTH_STATUS_TONE: Record<string, string> = {
   WITHDRAWN: 'warning',
 }
 
+/** 计划状态中文标签（与后端 GrowthLabels.PLAN_STATUS_LABELS 保持一致） */
+export const GROWTH_PLAN_STATUS_LABELS: Record<string, string> = {
+  ACTIVE: '执行中',
+  PAUSED: '已暂停',
+  FROZEN: '已冻结',
+  COMPLETED: '已完成',
+  CANCELLED: '已取消',
+}
+
+/** 打卡完成情况中文标签 */
+export const GROWTH_OUTCOME_LABELS: Record<string, string> = {
+  DONE: '已完成',
+  PARTIAL: '部分完成',
+  SKIPPED: '未进行',
+  ABORTED: '中途停止',
+}
+
+export function planStatusLabel(status: string | null | undefined): string {
+  if (!status) return '—'
+  return GROWTH_PLAN_STATUS_LABELS[status] || status
+}
+
+export function outcomeLabel(outcome: string | null | undefined): string {
+  if (!outcome) return '—'
+  return GROWTH_OUTCOME_LABELS[outcome] || outcome
+}
+
 export function genIdempotencyKey(): string {
   const c = typeof crypto !== 'undefined' ? (crypto as Crypto) : null
   if (c && typeof c.randomUUID === 'function') return c.randomUUID()

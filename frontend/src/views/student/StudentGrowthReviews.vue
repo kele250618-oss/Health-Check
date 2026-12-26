@@ -9,7 +9,7 @@ import { ApiError } from '@/api/http'
 import { generateWeeklyReview, getWeeklyReview, listReviewHistory, revokeReview } from '@/api/growth'
 import type { ReviewView, WeeklyResponse } from '@/api/growth'
 import { formatDateTime, formatSigned } from '@/utils/format'
-import { GROWTH_STATUS_TONE, mondayOf, todayIso, toneToTagType } from '@/utils/growth'
+import { GROWTH_STATUS_TONE, mondayOf, outcomeLabel, todayIso, toneToTagType } from '@/utils/growth'
 
 const router = useRouter()
 const pickedDate = ref(todayIso())
@@ -105,6 +105,9 @@ const canRevoke = computed(() => {
   return s === 'PENDING_REVIEW' || s === 'APPROVED'
 })
 
+// 训练档案页签：本周课次明细 / 复测对比 / 历史周报
+const archiveTab = ref<'sessions' | 'retest' | 'history'>('sessions')
+
 onMounted(load)
 </script>
 
@@ -113,7 +116,7 @@ onMounted(load)
     <PageHeader
       eyebrow="学生端 · 综合提升"
       title="每周复盘周报"
-      description="周报只统计你本周已到期的课次：到期的“部分完成”单独列出，不折算成完成率；周报解释由规则或模型给出候选结论，须经教师复核后才会展示。"
+      description="周报只统计本周已到期课次，「部分完成」单列不折算完成率；解释由规则或模型给出候选结论，经教师复核后展示。"
     >
       <template #actions>
         <el-button plain :icon="ArrowLeft" @click="router.push('/student/growth')">返回工作台</el-button>
@@ -191,7 +194,7 @@ onMounted(load)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>周报解释与复核</div>
             <h2>教师复核通过后才展示解释内容</h2>
-            <p>解释只引用上方事实卡片中的编号，不给出加量、节食或减重建议；复核人可驳回或由你撤回。</p>
+            <p>解释只引用事实卡片编号，不给加量、节食或减重建议；可驳回或由你撤回。</p>
           </div>
         </div>
         <div class="hc-card hc-card--padded review-card">
@@ -247,87 +250,82 @@ onMounted(load)
         </div>
       </section>
 
-      <section v-if="weekly.sessions.length" class="block">
+      <section
+        v-if="weekly.sessions.length || weekly.retestOptions.length >= 2 || history.length"
+        class="block"
+      >
         <div class="section-head">
           <div>
-            <h3>本周课次明细</h3>
-            <p>仅展示课次与打卡结果；改期与调整记录以计划页为准。</p>
+            <div class="eyebrow"><span class="eyebrow__line"></span>训练档案</div>
+            <h2>课次明细、复测对比与历史周报</h2>
+            <p>改期与调整记录以计划页为准；复测对比按「较早 → 较新」比较原始值与得分，不构成医疗诊断。</p>
           </div>
         </div>
-        <div class="hc-card table-shell">
-          <el-table :data="weekly.sessions" stripe>
-            <el-table-column prop="date" label="日期" min-width="110" />
-            <el-table-column prop="name" label="课次" min-width="150" />
-            <el-table-column label="安排" min-width="150">
-              <template #default="{ row }">{{ row.startTime }} · {{ row.durationMinutes }} 分钟 · 强度 {{ row.intensityLow }}–{{ row.intensityHigh }}</template>
-            </el-table-column>
-            <el-table-column label="状态" min-width="100">
-              <template #default="{ row }">
-                <el-tag v-if="row.status === 'CANCELLED'" size="small" type="info" effect="plain">已取消</el-tag>
-                <el-tag v-else-if="row.log" size="small" :type="row.log.outcome === 'DONE' ? 'success' : row.log.outcome === 'PARTIAL' ? 'warning' : 'danger'" effect="light">
-                  {{ row.log.outcome }}
-                </el-tag>
-                <el-tag v-else size="small" type="info" effect="plain">未打卡</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="反馈" min-width="170">
-              <template #default="{ row }">
-                <span v-if="row.log">
-                  {{ row.log.actualMinutes ?? '—' }} 分钟 · RPE {{ row.log.rpe ?? '—' }}
-                  <el-tag v-if="row.log.discomfort" size="small" type="danger" effect="plain">不适</el-tag>
-                </span>
-                <span v-else class="muted">—</span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </section>
-
-      <section v-if="weekly.retestOptions.length >= 2" class="block">
-        <div class="section-head">
-          <div>
-            <h3>可用于复测对比的已发布成绩</h3>
-            <p>生成周报时，若存在最近两份已发布成绩，会自动按“较早 → 较新”比较；可比性仍按规则分组、版本、项目集合与单位判断。</p>
-          </div>
-        </div>
-        <div class="hc-card hc-card--padded retest-list">
-          <div v-for="t in weekly.retestOptions" :key="t.testId" class="retest-row">
-            <span>{{ t.batchName }} · 修订 {{ t.revision }}</span>
-            <span class="num">总分 {{ t.total }} 分</span>
-            <span class="muted">发布 {{ formatDateTime(t.publishedAt) }}</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="block">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow"><span class="eyebrow__line"></span>历史周报</div>
-            <h2>我的周报记录</h2>
-            <p>包括待复核、已通过、已驳回与已撤回的记录；未通过复核的解释内容不会展示。</p>
-          </div>
-        </div>
-        <div v-if="history.length" class="hc-card table-shell">
-          <el-table :data="history" stripe>
-            <el-table-column prop="weekStart" label="周起始" min-width="110" />
-            <el-table-column label="状态" min-width="110">
-              <template #default="{ row }">
-                <el-tag size="small" :type="statusTone(row.status)" effect="light">{{ row.statusLabel }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="modelSource" label="来源" min-width="100" />
-            <el-table-column label="生成时间" min-width="150">
-              <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
-            </el-table-column>
-            <el-table-column label="复核信息" min-width="200">
-              <template #default="{ row }">
-                <span v-if="row.reviewedAt">{{ formatDateTime(row.reviewedAt) }} {{ row.reviewComment || '' }}</span>
-                <span v-else class="muted">—</span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-        <StatePanel v-else type="empty" compact title="暂无历史周报" description="生成并提交第一份周报后会出现在这里。" />
+        <el-tabs v-model="archiveTab" class="archive-tabs">
+          <el-tab-pane label="本周课次明细" name="sessions">
+            <div v-if="weekly.sessions.length" class="hc-card table-shell">
+              <el-table :data="weekly.sessions" stripe>
+                <el-table-column prop="date" label="日期" min-width="110" />
+                <el-table-column prop="name" label="课次" min-width="150" />
+                <el-table-column label="安排" min-width="150">
+                  <template #default="{ row }">{{ row.startTime }} · {{ row.durationMinutes }} 分钟 · 强度 {{ row.intensityLow }}–{{ row.intensityHigh }}</template>
+                </el-table-column>
+                <el-table-column label="状态" min-width="100">
+                  <template #default="{ row }">
+                    <el-tag v-if="row.status === 'CANCELLED'" size="small" type="info" effect="plain">已取消</el-tag>
+                    <el-tag v-else-if="row.log" size="small" :type="row.log.outcome === 'DONE' ? 'success' : row.log.outcome === 'PARTIAL' ? 'warning' : 'danger'" effect="light">
+                      {{ outcomeLabel(row.log.outcome) }}
+                    </el-tag>
+                    <el-tag v-else size="small" type="info" effect="plain">未打卡</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column label="反馈" min-width="170">
+                  <template #default="{ row }">
+                    <span v-if="row.log">
+                      {{ row.log.actualMinutes ?? '—' }} 分钟 · RPE {{ row.log.rpe ?? '—' }}
+                      <el-tag v-if="row.log.discomfort" size="small" type="danger" effect="plain">不适</el-tag>
+                    </span>
+                    <span v-else class="muted">—</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+            <StatePanel v-else type="empty" compact title="本周暂无到期课次" description="生成计划并到期后，课次与打卡明细会出现在这里。" />
+          </el-tab-pane>
+          <el-tab-pane label="复测对比" name="retest">
+            <div v-if="weekly.retestOptions.length >= 2" class="hc-card hc-card--padded retest-list">
+              <div v-for="t in weekly.retestOptions" :key="t.testId" class="retest-row">
+                <span>{{ t.batchName }} · 修订 {{ t.revision }}</span>
+                <span class="num">总分 {{ t.total }} 分</span>
+                <span class="muted">发布 {{ formatDateTime(t.publishedAt) }}</span>
+              </div>
+            </div>
+            <StatePanel v-else type="empty" compact title="暂无可对比的复测成绩" description="存在最近两份已发布成绩后，生成周报时会自动按「较早 → 较新」比较。" />
+          </el-tab-pane>
+          <el-tab-pane label="历史周报" name="history">
+            <div v-if="history.length" class="hc-card table-shell">
+              <el-table :data="history" stripe>
+                <el-table-column prop="weekStart" label="周起始" min-width="110" />
+                <el-table-column label="状态" min-width="110">
+                  <template #default="{ row }">
+                    <el-tag size="small" :type="statusTone(row.status)" effect="light">{{ row.statusLabel }}</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="modelSource" label="来源" min-width="100" />
+                <el-table-column label="生成时间" min-width="150">
+                  <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
+                </el-table-column>
+                <el-table-column label="复核信息" min-width="200">
+                  <template #default="{ row }">
+                    <span v-if="row.reviewedAt">{{ formatDateTime(row.reviewedAt) }} {{ row.reviewComment || '' }}</span>
+                    <span v-else class="muted">—</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+            <StatePanel v-else type="empty" compact title="暂无历史周报" description="生成并提交第一份周报后会出现在这里。" />
+          </el-tab-pane>
+        </el-tabs>
       </section>
     </template>
 
@@ -369,10 +367,18 @@ onMounted(load)
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-3);
+}
+.archive-tabs :deep(.el-tabs__header) {
+  margin-bottom: 12px;
+}
+.archive-tabs :deep(.el-tab-pane) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .metric-card {
-  padding: var(--space-4);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -382,7 +388,7 @@ onMounted(load)
   color: var(--color-text-tertiary);
 }
 .metric-card strong {
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 600;
   color: var(--color-text-primary);
   line-height: 1.2;
@@ -394,11 +400,11 @@ onMounted(load)
 }
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
   gap: var(--space-3);
 }
 .fact-card {
-  padding: var(--space-4);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -1,6 +1,7 @@
 import { http } from './http'
 import type {
   AuditLogView,
+  BatchSummary,
   ClassCandidatesResponse,
   ClassMembersResponse,
   ClassView,
@@ -201,5 +202,66 @@ export async function listAuditLogs(limit = 150): Promise<AuditLogView[]> {
 
 export async function listAllExemptions(status?: string): Promise<ExemptionView[]> {
   const { data } = await http.get<ExemptionView[]>('/admin/exemptions', { params: status ? { status } : {} })
+  return data
+}
+
+/* ---------------- 批量导入（EXAM-07）：CSV 预检 + 导入 ---------------- */
+
+export interface UserImportRowResult {
+  line: number
+  login: string | null
+  displayName: string | null
+  role: string | null
+  sex: string | null
+  grade: string | null
+  valid: boolean
+  errors: string[]
+}
+
+export interface UserImportPreviewResponse {
+  rows: UserImportRowResult[]
+  total: number
+  validCount: number
+  invalidCount: number
+}
+
+export interface UserImportResultResponse {
+  created: number
+  skipped: number
+  rows: UserImportRowResult[]
+}
+
+export async function previewUserImport(content: string): Promise<UserImportPreviewResponse> {
+  const { data } = await http.post<UserImportPreviewResponse>('/admin/users/import/preview', { content })
+  return data
+}
+
+export async function importUsers(content: string): Promise<UserImportResultResponse> {
+  const { data } = await http.post<UserImportResultResponse>('/admin/users/import', { content })
+  return data
+}
+
+/* ---------------- 国标上报样例导出（EXAM-05 样例部分） ---------------- */
+
+export interface NationalExport {
+  fileName: string
+  csv: string
+  warnings: string[]
+  rowCount: number
+  ruleSetCode: string | null
+  ruleSetVersion: number | null
+  generatedAt: string
+  scopeNote: string
+}
+
+export async function exportNationalCsv(batchId: number): Promise<NationalExport> {
+  const { data } = await http.get<NationalExport>(`/admin/batches/${batchId}/national-export`)
+  return data
+}
+
+/* ---------------- 管理端批次只读列表（AUD-10 过渡项，复用教师端 GET /batches 的 ADMIN 权限） ---------------- */
+
+export async function listAllBatches(): Promise<BatchSummary[]> {
+  const { data } = await http.get<BatchSummary[]>('/batches')
   return data
 }

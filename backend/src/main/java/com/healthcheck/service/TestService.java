@@ -36,6 +36,7 @@ public class TestService {
     private final ReportService reportService;
     private final AccessService accessService;
     private final AuditService auditService;
+    private final NotificationService notificationService;
     private final StudentGroupResolver studentGroupResolver;
 
     public List<TestListRow> listBatchTests(Long batchId, String status, String keyword) {
@@ -106,6 +107,14 @@ public class TestService {
         auditService.log(actor.getId(), "TEST_CREATE", "TEST", test.getId(),
                 ("MAKEUP".equals(attemptType) ? "创建补测草稿" : "创建体测草稿") + "，批次=" + batchId
                         + "，修订=" + test.getRevision() + "，基准版本=" + baseTestId);
+        if ("MAKEUP".equals(attemptType)) {
+            // 站内通知（EXAM-04）：补测安排告知学生本人；写失败不影响主流程
+            notificationService.notify(student.getId(), NotificationService.TYPE_MAKEUP_CREATED,
+                    "补测安排已创建",
+                    "教师为你在批次「" + batch.getName() + "」创建了补测记录（修订 " + test.getRevision()
+                            + "），完成录入评分并发布后可在历史成绩中查看。",
+                    "/student/history");
+        }
         return testQueryService.buildStaffDetail(testMapper.findById(test.getId()));
     }
 
@@ -368,6 +377,13 @@ public class TestService {
         testMapper.publish(testId, actor.getId());
         auditService.log(actor.getId(), "TEST_PUBLISHED", "TEST", testId,
                 "发布修订 " + test.getRevision() + (oldId == null ? "（首次发布）" : "，替代旧版 " + oldId));
+        Batch publishBatch = batchMapper.findById(test.getBatchId());
+        // 站内通知（EXAM-04）：成绩发布告知学生本人；写失败不影响发布主流程
+        notificationService.notify(test.getStudentId(), NotificationService.TYPE_REPORT_PUBLISHED,
+                "体测成绩已发布",
+                "批次「" + (publishBatch == null ? String.valueOf(test.getBatchId()) : publishBatch.getName())
+                        + "」修订 " + test.getRevision() + " 的成绩已发布，可查看报告与历史成绩。",
+                "/student/history");
         return testQueryService.buildStaffDetail(testMapper.findById(testId));
     }
 

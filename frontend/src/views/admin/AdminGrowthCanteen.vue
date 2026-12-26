@@ -704,4 +704,23 @@ onMounted(async () => {
   font-size: var(--text-sm);
   color: var(--color-danger);
 }
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+.table-shell :deep(.cell) {
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell > div),
+.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > strong) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > strong) {
+  display: block;
+}
 </style>

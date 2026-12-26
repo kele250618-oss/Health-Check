@@ -32,7 +32,7 @@ import type {
   SessionView,
 } from '@/api/growth'
 import { formatDateTime, formatScore, trimNumber } from '@/utils/format'
-import { GROWTH_STATUS_TONE, WEEKDAY_LABELS, genIdempotencyKey, todayIso } from '@/utils/growth'
+import { GROWTH_STATUS_TONE, WEEKDAY_LABELS, genIdempotencyKey, outcomeLabel, planStatusLabel, todayIso } from '@/utils/growth'
 
 const router = useRouter()
 
@@ -469,11 +469,6 @@ function openReplan() {
   if (!previewForm.focus && focusOptions.value.length) previewForm.focus = focusOptions.value[0].value
 }
 
-function outcomeLabel(outcome: string): string {
-  const map: Record<string, string> = { DONE: '已完成', PARTIAL: '部分完成', SKIPPED: '未进行', ABORTED: '中途停止' }
-  return map[outcome] || outcome
-}
-
 function sessionStatusLabel(s: SessionView): string {
   if (s.status === 'CANCELLED') return '已取消'
   if (s.log) return outcomeLabel(s.log.outcome)
@@ -766,7 +761,7 @@ onMounted(loadAll)
             <el-table-column prop="goalItemName" label="关注项目" min-width="120" />
             <el-table-column prop="status" label="状态" min-width="100">
               <template #default="{ row }">
-                <el-tag size="small" :type="statusTone(row.status)" effect="light">{{ row.status }}</el-tag>
+                <el-tag size="small" :type="statusTone(row.status)" effect="light">{{ planStatusLabel(row.status) }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="version" label="版本" min-width="70" />

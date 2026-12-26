@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   FALLBACK_REASON_LABELS,
+  auditActionLabel,
   fieldErrorMap,
   firstFieldError,
   fixed,
@@ -31,6 +32,26 @@ describe('格式化与区间工具', () => {
     expect(trimNumber(0.4, 4)).toBe('0.4')
     expect(formatDateTime('2026-12-24T18:30:05')).toBe('2026-12-24 18:30')
     expect(formatDateTime(null)).toBe('—')
+  })
+
+  it('审计动作码均映射为中文标签', () => {
+    const actions = [
+      'ANALYTICS_OVERVIEW_VIEW',
+      'ANALYTICS_BATCH_VIEW',
+      'ANALYTICS_SMALL_SAMPLE_VIEW',
+      'GROWTH_CLASS_SUMMARY_SMALL_GROUP_VIEW',
+      'GROWTH_CONSENT_GRANT',
+      'GROWTH_TEMPLATE_SUBMIT',
+      'GROWTH_REVIEW_REVIEW',
+      'FEATURE_FLAG_CHANGE',
+      'MODEL_ROUTE_SWITCH',
+      'USER_PROFILE_UPDATE',
+    ]
+    for (const action of actions) {
+      expect(auditActionLabel(action)).not.toBe(action)
+      expect(auditActionLabel(action)).toMatch(/[\u4e00-\u9fa5]/)
+    }
+    expect(auditActionLabel('CUSTOM_UNKNOWN')).toBe('CUSTOM_UNKNOWN')
   })
 
   it('字段错误列表转换为字段映射，模型回退原因具备中文说明', () => {

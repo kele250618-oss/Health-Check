@@ -2228,6 +2228,48 @@ onMounted(() => {
   line-height: 1.5;
 }
 
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+.table-shell :deep(.cell) {
+  white-space: nowrap;
+}
+
+.student-cell div {
+  min-width: 0;
+}
+
+.student-cell strong,
+.student-cell small {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-shell :deep(.cell > strong),
+.table-shell :deep(.cell > div.muted) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-shell :deep(.reason-text) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-meta span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .review-meta__comment {
   color: var(--color-text-secondary);
 }

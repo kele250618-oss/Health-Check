@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { EChartsOption } from 'echarts'
 import {
@@ -150,8 +150,15 @@ function goHome() {
 }
 
 function printPage() {
-  window.print()
+  // 打印前展开「口径说明」，避免折叠内容缺失；打印仍为同步调用
+  notesOpen.value = ['notes']
+  return nextTick().then(() => {
+    window.print()
+  })
 }
+
+// 口径说明默认折叠，节省版面；打印时自动展开
+const notesOpen = ref<string[]>([])
 
 const averageTotalText = computed(() => {
   const value = metrics.value?.averageTotal
@@ -1016,6 +1023,7 @@ onMounted(load)
       <StatePanel
         v-if="suppressed"
         type="empty"
+        compact
         :title="suppressedTitle"
         :description="suppressionDescription"
       />
@@ -1161,7 +1169,7 @@ onMounted(load)
                 :data-table="gradeTable"
                 :aria-description="gradeDescription"
                 :export-name="exportNames.grade"
-                height="252px"
+                height="228px"
                 aria-label="全校等级构成条形图"
               />
               <StatePanel
@@ -1199,7 +1207,7 @@ onMounted(load)
               :data-table="bandTable"
               :aria-description="bandDescription"
               :export-name="exportNames.band"
-              :height="bandRows.length > 5 ? '276px' : '252px'"
+              :height="bandRows.length > 5 ? '252px' : '228px'"
               aria-label="全校总分数段分布条形图"
             />
             <StatePanel
@@ -1280,7 +1288,7 @@ onMounted(load)
 
       <!-- 治理信息：即使小样本抑制，也保留规则版本覆盖与模型质量等非个人聚合 -->
       <section class="charts-grid governance-grid" aria-label="治理与质量">
-        <article class="hc-card chart-card chart-card--wide">
+        <article class="hc-card chart-card">
           <div class="section-head">
             <div>
               <h3>规则版本覆盖</h3>
@@ -1328,19 +1336,25 @@ onMounted(load)
       </section>
 
       <section v-if="notes.length" class="hc-card notes-card" aria-label="口径说明">
-        <div class="section-head">
-          <div>
-            <h3>口径说明</h3>
-            <p>以下口径由服务端随分析结果返回，页面不改写统计数字。</p>
-          </div>
-        </div>
-        <ul class="notes-list">
-          <li v-for="(note, index) in notes" :key="index">{{ note }}</li>
-        </ul>
-        <p class="notes-card__extra">
-          指标口径：应测 = 在册学生记录数 − 已批准免测；已测 = 具有当前发布版成绩的记录数；待补测 = 应测 − 已测；
-          有效样本 n = 当前发布版中总分非空且未批准免测的记录数；单项比例分母为该项已有有效得分的学生数。
-        </p>
+        <el-collapse v-model="notesOpen" class="notes-collapse">
+          <el-collapse-item name="notes">
+            <template #title>
+              <div class="section-head notes-collapse__head">
+                <div>
+                  <h3>口径说明</h3>
+                  <p>以下口径由服务端随分析结果返回，页面不改写统计数字；点击展开全部口径。</p>
+                </div>
+              </div>
+            </template>
+            <ul class="notes-list">
+              <li v-for="(note, index) in notes" :key="index">{{ note }}</li>
+            </ul>
+            <p class="notes-card__extra">
+              指标口径：应测 = 在册学生记录数 − 已批准免测；已测 = 具有当前发布版成绩的记录数；待补测 = 应测 − 已测；
+              有效样本 n = 当前发布版中总分非空且未批准免测的记录数；单项比例分母为该项已有有效得分的学生数。
+            </p>
+          </el-collapse-item>
+        </el-collapse>
       </section>
     </template>
   </div>
@@ -1350,8 +1364,8 @@ onMounted(load)
 .analytics-toolbar {
   display: grid;
   grid-template-columns: repeat(4, minmax(160px, 1fr));
-  gap: 16px 20px;
-  padding: 18px 22px;
+  gap: 12px 20px;
+  padding: 14px 20px;
   align-items: start;
 }
 
@@ -1410,8 +1424,8 @@ onMounted(load)
 }
 
 .kpi-grid :deep(.metric) {
-  min-height: 118px;
-  padding: 14px 16px;
+  min-height: 104px;
+  padding: 12px 14px;
 }
 
 .kpi-grid :deep(.metric__value) {
@@ -1419,10 +1433,10 @@ onMounted(load)
 }
 
 .context-card {
-  padding: 16px 22px;
+  padding: 14px 22px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .context-card__row {
@@ -1486,12 +1500,12 @@ onMounted(load)
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
   align-items: start;
 }
 
 .chart-card {
-  padding: 18px 20px 14px;
+  padding: 14px 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1571,7 +1585,21 @@ onMounted(load)
 }
 
 .notes-card {
-  padding: 18px 22px 16px;
+  padding: 8px 22px 10px;
+}
+
+.notes-collapse :deep(.el-collapse-item__header) {
+  height: auto;
+  padding: 10px 0;
+}
+
+.notes-collapse :deep(.el-collapse-item__content) {
+  padding-bottom: 14px;
+}
+
+.notes-collapse__head .section-head,
+.notes-collapse .section-head {
+  margin: 0;
 }
 
 .notes-list {

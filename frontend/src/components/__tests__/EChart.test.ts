@@ -14,8 +14,9 @@ const mocks = vi.hoisted(() => ({
   getDataURL: vi.fn(),
 }))
 
-vi.mock('echarts', () => ({
+vi.mock('echarts/core', () => ({
   init: mocks.init,
+  use: vi.fn(),
 }))
 
 const baseOption: EChartsOption = {

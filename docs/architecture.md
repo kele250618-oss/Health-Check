@@ -32,7 +32,7 @@ flowchart LR
         Mapper["MyBatis Mapper<br/>核心 + growth 13 Mapper + ext 扩展表"]
         Flyway["Flyway V1～V13 迁移<br/>V1/V2 核心 · V3～V5 growth · V6～V10 ext/灰度/元数据 · V11 GB_2014 · V12/V13 营养"]
         Growth["growth 模块<br/>开关/分用途授权 · 画像模拟 · 计划 · 打卡决策 · 饮食营养参考（外出就餐/自由查询/食堂选餐） · 周报复核"]
-        Ext["ext 模块（V2.0/V2.1）<br/>健康筛查 · FITT-VP 处方 · 分层报告/综评 · 营养 · 高德场所 · 模型控制台"]
+        Ext["ext 模块（V2.0/V2.1）<br/>健康筛查 · FITT-VP 处方 · 分层报告/综评 · 营养 · 高德场所 · 模型控制台与灰度开关回退"]
         Analytics["FR-06 统计分析<br/>教师批次分析 / 管理员全局分析 / 小样本抑制"]
     end
 
@@ -56,7 +56,7 @@ flowchart LR
     Report --> Mapper
 ```
 
-**模块与迁移基线（2026-12-26 第三轮文档同步）**：Flyway 共 13 个迁移、38 张业务表（不含 `flyway_schema_history`）。V1/V2 为核心体测；V3～V5 为 growth（13 表）；V6～V10 为 ext 扩展（V6 8 表、V8 2 表，共 10 张 `ext_*` 表；V7 场所占位种子、V9 国标项目元数据、V10 允许 `SCREENING/PSYCHOLOGY` 授权 purpose）；V11 为 GB_2014 国标规则集（1004 条）；V12 为菜品每份营养字段；V13 为通用 `food_library` 食物营养库。24 个 Controller、139 个映射注解 / 140 条唯一路径；`views` 下 38 个 `.vue`（36 页面 + 2 嵌入组件）。扩展分层报告/综合评分目前生成即见（冲突提示、规则层兜底），V2.1 的复核队列、强制 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结联动尚未实现，列为后续。
+**模块与迁移基线（2026-12-26 22:39 AUD-05 更新）**：Flyway 共 13 个迁移、38 张业务表（不含 `flyway_schema_history`）。V1/V2 为核心体测；V3～V5 为 growth（13 表）；V6～V10 为 ext 扩展（V6 8 表、V8 2 表，共 10 张 `ext_*` 表；V7 场所占位种子、V9 国标项目元数据、V10 允许 `SCREENING/PSYCHOLOGY` 授权 purpose）；V11 为 GB_2014 国标规则集（1004 条）；V12 为菜品每份营养字段；V13 为通用 `food_library` 食物营养库。24 个 Controller、139 个映射注解 / 140 条唯一路径；`views` 下 39 个 `.vue`（36 页面 + 3 嵌入组件：`GrowthModelRoute`、`AdminExtFeatureFlags`、`EntryActions`）。管理端 `/admin/ext/model-console` 的「灰度开关与回退」面板（`AdminExtFeatureFlags.vue`，AUD-05，2026-12-26 22:39）调用 `GET/PUT /ext/admin/flags`，支持 5 个已知开关与未知行原样展示、GLOBAL/CLASS 启停与停用回退（无删除接口）、保存前二次确认、403/422/网络错误区分；未新增路由，不改后端权限/错误结构。扩展分层报告/综合评分目前生成即见（冲突提示、规则层兜底），V2.1 的复核队列、强制 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结联动尚未实现，列为后续。
 
 设计要点：
 

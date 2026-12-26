@@ -39,6 +39,9 @@ import { gradeReferenceLines } from '@/utils/analytics'
 
 const router = useRouter()
 
+// 页签默认「成绩对比」；只有一条记录时仅剩「全部记录」页签
+const activeTab = ref('compare')
+
 const loading = ref(true)
 const loadError = ref('')
 const tests = ref<MyTestSummary[]>([])
@@ -212,6 +215,10 @@ async function loadTests() {
     tests.value = await listMyTests()
     comparison.value = null
     trend.value = null
+    // 少于两条记录时「成绩对比」「可比趋势」页签不渲染，需把默认页签落到「全部记录」，否则无页签高亮、内容区空白
+    if (tests.value.length < 2) {
+      activeTab.value = 'records'
+    }
     if (tests.value.length >= 2) {
       baseId.value = tests.value[1].id
       otherId.value = tests.value[0].id
@@ -404,8 +411,10 @@ onMounted(loadTests)
         </div>
       </section>
 
-      <!-- 对比结果 -->
-      <section v-if="tests.length >= 2" class="compare-result">
+      <!-- 成绩对比 / 可比趋势 / 全部记录 三页签；对比选择器常驻页签上方，页签内容默认急渲染不影响可达性 -->
+      <el-tabs v-model="activeTab" class="history-tabs">
+        <el-tab-pane v-if="tests.length >= 2" label="成绩对比" name="compare">
+          <div class="compare-result">
         <StatePanel v-if="compLoading" type="loading" compact title="正在核对两次记录的可比性" />
         <StatePanel v-else-if="compError" type="error" compact title="对比数据加载失败" :description="compError" @retry="loadComparison" />
 
@@ -485,7 +494,15 @@ onMounted(loadTests)
               </table>
             </div>
           </div>
+        </template>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane v-if="tests.length >= 2" label="可比趋势" name="trend">
+          <div class="compare-result">
+        <StatePanel v-if="compLoading" type="loading" compact title="正在核对两次记录的可比性" />
+        <StatePanel v-else-if="compError" type="error" compact title="对比数据加载失败" :description="compError" @retry="loadComparison" />
 
+        <template v-else-if="comparison">
           <!-- 趋势 -->
           <div class="trend-card hc-card">
             <div class="section-head">
@@ -541,8 +558,9 @@ onMounted(loadTests)
             </div>
           </div>
         </template>
-      </section>
-
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="全部记录" name="records">
       <!-- 历史记录列表 -->
       <section class="history-section">
         <div class="section-head">
@@ -590,6 +608,8 @@ onMounted(loadTests)
           </article>
         </div>
       </section>
+        </el-tab-pane>
+      </el-tabs>
     </template>
 
     <!-- 详情抽屉 -->
@@ -659,6 +679,10 @@ onMounted(loadTests)
   height: 2px;
   background: var(--color-border-strong);
   border-radius: 0;
+}
+
+.history-tabs :deep(.el-tabs__content) {
+  padding-top: 6px;
 }
 
 .compare-picker {

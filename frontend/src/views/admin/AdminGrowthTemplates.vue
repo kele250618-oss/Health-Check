@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -18,6 +18,9 @@ const loading = ref(true)
 const error = ref('')
 const items = ref<TemplateView[]>([])
 const testItems = ref<Item[]>([])
+const PAGE_SIZES = [10, 20, 50, 100]
+const page = ref(1)
+const size = ref(10)
 
 const statusOptions = [
   { value: '', label: '全部' },
@@ -226,6 +229,14 @@ function statusLabel(value: string): string {
   return statusOptions.find((o) => o.value === value)?.label || value
 }
 
+const pagedItems = computed(() =>
+  items.value.slice((page.value - 1) * size.value, page.value * size.value),
+)
+
+watch(status, () => {
+  page.value = 1
+})
+
 onMounted(async () => {
   try {
     testItems.value = await listItems()
@@ -263,7 +274,7 @@ onMounted(async () => {
     <StatePanel v-else-if="!items.length" type="empty" title="没有符合条件的模板" description="点击右上角“新建模板”录入草稿。" />
 
     <div v-else class="hc-card table-shell">
-      <el-table :data="items" stripe>
+      <el-table :data="pagedItems" stripe>
         <el-table-column label="编码 / 版本" min-width="150">
           <template #default="{ row }">
             <span class="mono">{{ row.code }}</span>
@@ -308,6 +319,16 @@ onMounted(async () => {
           </template>
         </el-table-column>
       </el-table>
+      <div v-if="!loading && !error && items.length > 0" class="pagination-bar">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="PAGE_SIZES"
+          :total="items.length"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+        />
+      </div>
     </div>
 
     <el-dialog v-model="dialog" :title="editingId ? '编辑模板草稿' : '新建模板草稿'" width="720px" :close-on-click-modal="false">
@@ -401,6 +422,18 @@ onMounted(async () => {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   font-weight: 500;
+}
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding: 0 24px 20px 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 .row-actions {
   display: flex;

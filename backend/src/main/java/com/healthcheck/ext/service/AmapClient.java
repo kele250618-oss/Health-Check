@@ -41,13 +41,20 @@ public class AmapClient {
                          boolean photoFieldPresent, boolean photoUrlValid, String photoStatus) {
     }
 
+    /** 一次周边搜索的分页结果：当前页条目 + 高德返回的匹配总数（未返回 count 时为 -1）。 */
+    public record SearchPage(List<RawPoi> items, int total) {
+    }
+
+    private record PageResult(List<RawPoi> items, int total) {
+    }
+
     public boolean isConfigured() {
         String key = appProperties.getExtV2().getAmap().getApiKey();
         return key != null && !key.isBlank();
     }
 
-    public List<RawPoi> searchAround(double longitude, double latitude, int radius, String keywords,
-                                     String types, int limit) {
+    public SearchPage searchAround(double longitude, double latitude, int radius, String keywords,
+                                   String types, int page, int pageSize) {
         AppProperties.Amap amap = appProperties.getExtV2().getAmap();
         if (!isConfigured()) {
             throw new AmapException("AMAP_NOT_CONFIGURED", "未配置高德 Web 服务 Key");
@@ -55,14 +62,41 @@ public class AmapClient {
         if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90) {
             throw new AmapException("INVALID_COORDINATES", "经纬度超出合法范围");
         }
-        int pageSize = Math.max(1, Math.min(25, limit));
+        // 高德 v5 单页最多 25 条；pageSize 超过 25 时按 2 页组装（服务层已限制 pageSize<=50）。
+        int perPage = Math.max(1, Math.min(25, pageSize));
+        int amapPages = (int) Math.ceil((double) pageSize / perPage);
+        int startPageNum = (page - 1) * amapPages + 1;
+        List<RawPoi> collected = new ArrayList<>();
+        int total = -1;
+        for (int i = 0; i < amapPages; i++) {
+            PageResult pr = fetchPage(longitude, latitude, radius, keywords, types, perPage, startPageNum + i);
+            if (i == 0) {
+                total = pr.total();
+            }
+            if (pr.items().isEmpty()) {
+                break;
+            }
+            collected.addAll(pr.items());
+            if (pr.items().size() < perPage) {
+                break;
+            }
+        }
+        if (collected.size() > pageSize) {
+            collected = new ArrayList<>(collected.subList(0, pageSize));
+        }
+        return new SearchPage(collected, total);
+    }
+
+    private PageResult fetchPage(double longitude, double latitude, int radius, String keywords,
+                                 String types, int pageSize, int pageNum) {
+        AppProperties.Amap amap = appProperties.getExtV2().getAmap();
         Map<String, String> params = new LinkedHashMap<>();
         params.put("key", amap.getApiKey().trim());
         params.put("location", formatCoord(longitude) + "," + formatCoord(latitude));
         params.put("show_fields", "photos,business");
         params.put("sortrule", "distance");
         params.put("page_size", String.valueOf(pageSize));
-        params.put("page_num", "1");
+        params.put("page_num", String.valueOf(pageNum));
         params.put("radius", String.valueOf(radius));
         if (keywords != null && !keywords.isBlank()) {
             params.put("keywords", keywords.trim());
@@ -95,7 +129,7 @@ public class AmapClient {
         }
     }
 
-    private List<RawPoi> parseResponse(String body) {
+    private PageResult parseResponse(String body) {
         try {
             JsonNode root = objectMapper.readTree(body);
             String status = root.path("status").asText("");
@@ -106,8 +140,9 @@ public class AmapClient {
             }
             List<RawPoi> result = new ArrayList<>();
             JsonNode pois = root.path("pois");
+            int total = parseCount(root);
             if (!pois.isArray()) {
-                return result;
+                return new PageResult(result, total);
             }
             for (JsonNode poi : pois) {
                 String id = poi.path("id").asText("").trim();
@@ -173,11 +208,27 @@ public class AmapClient {
                         address.length() > 255 ? address.substring(0, 255) : address, lng, lat, apiDist,
                         valid ? photoUrl : (photoUrl == null ? null : photoUrl), photoFieldPresent, valid, photoStatus));
             }
-            return result;
+            return new PageResult(result, total);
         } catch (AmapException ex) {
             throw ex;
         } catch (Exception ex) {
             throw new AmapException("AMAP_INVALID_RESPONSE", "高德响应解析失败");
+        }
+    }
+
+    private static int parseCount(JsonNode root) {
+        JsonNode count = root.get("count");
+        if (count == null || count.isNull()) {
+            return -1;
+        }
+        try {
+            if (count.isNumber()) {
+                return Math.max(0, count.asInt());
+            }
+            String text = count.asText("").trim();
+            return text.isEmpty() ? -1 : Math.max(0, Integer.parseInt(text));
+        } catch (NumberFormatException ex) {
+            return -1;
         }
     }
 

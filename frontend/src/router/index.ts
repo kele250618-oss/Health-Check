@@ -227,6 +227,18 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/admin/AdminExtModelConsole.vue'),
         meta: { roles: ['ADMIN'], title: '模型接入与切换控制台', eyebrow: '管理端 · 模型治理' },
       },
+      {
+        path: 'admin/overview',
+        name: 'admin-ops-overview',
+        component: () => import('@/views/admin/AdminOpsOverview.vue'),
+        meta: { roles: ['ADMIN'], title: '免测与批次总览', eyebrow: '管理端 · 运营总览' },
+      },
+      {
+        path: 'notifications',
+        name: 'notifications',
+        component: () => import('@/views/NotificationCenter.vue'),
+        meta: { roles: ['STUDENT', 'TEACHER', 'ADMIN'], title: '通知中心', eyebrow: '站内消息', hideInMenu: true },
+      },
     ],
   },
   {

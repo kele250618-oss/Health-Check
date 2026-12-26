@@ -27,9 +27,19 @@ vi.mock('@/api/analytics', () => ({
 }))
 
 // 使用真实 EChart 组件 + mock ECharts 实例，端到端验证“导出 PNG”按钮点击与下载行为。
-vi.mock('echarts', () => ({
+// R10 按需引入后 EChart 从 echarts/core 与子路径模块导入，需同步 mock 各入口。
+vi.mock('echarts/core', () => ({
   init: mocks.init,
+  use: vi.fn(),
 }))
+vi.mock('echarts/charts', () => ({ BarChart: vi.fn(), LineChart: vi.fn() }))
+vi.mock('echarts/components', () => ({
+  GridComponent: vi.fn(),
+  LegendComponent: vi.fn(),
+  MarkLineComponent: vi.fn(),
+  TooltipComponent: vi.fn(),
+}))
+vi.mock('echarts/renderers', () => ({ CanvasRenderer: vi.fn() }))
 
 const gbLevel = {
   levelsEnabled: true,

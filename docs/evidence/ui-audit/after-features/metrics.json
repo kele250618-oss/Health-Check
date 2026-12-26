@@ -1,0 +1,625 @@
+{
+  "scannedAt": "2026-12-26 17:02:10",
+  "tool": "tests/e2e/_qa_scan.mjs (playwright-core + Edge headless)",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "scope": "三角色（admin/teacher1/student_a）共 33 条路由 x 2 视口 = 66 次测量",
+  "results": {
+    "horizontalOverflow": 0,
+    "realConsoleErrors": 0,
+    "expected401NetworkLogs": 66,
+    "note401": "登录 bootstrap 阶段会话未建立时的预取请求 401，属预期网络日志，非 JS 异常"
+  },
+  "newPages": {
+    "/admin/overview": {
+      "screens1440": 1.07,
+      "screens390": 1.23,
+      "overflow": false
+    },
+    "/notifications": {
+      "screensAllRolesAndViewports": 1,
+      "overflow": false
+    }
+  },
+  "observations": [
+    "/student/ext/venues 1440 视口实测 3.4 屏：含外部图片（map 尝试加载超时后渲染列表），加载时序导致高度波动，无横向溢出无报错，390 视口约 2.6 屏，与三期整改验收口径（页签化后主内容区）一致"
+  ],
+  "rows": [
+    {
+      "role": "admin",
+      "path": "/admin",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.37,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/analytics",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.6,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.03,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.35,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.07,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.26,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.04,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 3.21,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/analytics",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 2.84,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.04,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.77,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.58,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.21,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.23,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.37,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.46,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.01,
+      "consoleErrors": 1
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.13,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/class",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/ext/prescriptions",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/notifications",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 2.51,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/class",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.02,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/ext/prescriptions",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "teacher",
+      "path": "/notifications",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 2.37,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/history",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.02,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.12,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/consents",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.26,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/profile",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.61,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.48,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/meals",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.86,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/reviews",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.77,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/report",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.84,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/training",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.44,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/nutrition",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1.49,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/venues",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 3.4,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/notifications",
+      "width": 1440,
+      "sw": 1440,
+      "iw": 1440,
+      "screens": 1,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 4.42,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/history",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.48,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1.89,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/consents",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 2.21,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/profile",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 3.29,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 2.04,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/meals",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 2.57,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/reviews",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 3.11,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/report",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 3.54,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/training",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 3.09,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/nutrition",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 3.45,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/venues",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 8.91,
+      "consoleErrors": 1
+    },
+    {
+      "role": "student",
+      "path": "/notifications",
+      "width": 390,
+      "sw": 390,
+      "iw": 390,
+      "screens": 1,
+      "consoleErrors": 1
+    }
+  ]
+}

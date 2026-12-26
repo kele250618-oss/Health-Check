@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -15,6 +15,9 @@ const status = ref('PENDING')
 const loading = ref(true)
 const error = ref('')
 const items = ref<TemplateView[]>([])
+const PAGE_SIZES = [10, 20, 50, 100]
+const page = ref(1)
+const size = ref(10)
 
 const statusOptions = [
   { value: 'PENDING', label: '待审核' },
@@ -24,6 +27,14 @@ const statusOptions = [
   { value: 'REJECTED', label: '已驳回' },
   { value: '', label: '全部' },
 ]
+
+const pagedItems = computed(() =>
+  items.value.slice((page.value - 1) * size.value, page.value * size.value),
+)
+
+watch(status, () => {
+  page.value = 1
+})
 
 const dialog = ref(false)
 const target = ref<TemplateView | null>(null)
@@ -134,7 +145,7 @@ onMounted(load)
     <StatePanel v-else-if="!items.length" type="empty" title="该状态下没有模板" description="切换状态筛选或联系管理员录入新模板。" />
 
     <div v-else class="template-list">
-      <article v-for="t in items" :key="`${t.id}`" class="hc-card template-card">
+      <article v-for="t in pagedItems" :key="`${t.id}`" class="hc-card template-card">
         <div class="template-card__head">
           <div>
             <span class="mono template-card__code">{{ t.code }} · v{{ t.version }}</span>
@@ -176,6 +187,17 @@ onMounted(load)
       </article>
     </div>
 
+    <div v-if="!loading && !error && items.length > 0" class="pagination-bar">
+      <el-pagination
+        v-model:current-page="page"
+        v-model:page-size="size"
+        :page-sizes="PAGE_SIZES"
+        :total="items.length"
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+      />
+    </div>
+
     <el-dialog v-model="dialog" :title="form.decision === 'APPROVE' ? '通过并启用模板' : '驳回模板'" width="480px" :close-on-click-modal="false">
       <p v-if="target" class="dialog-tip">
         {{ target.code }} v{{ target.version }} · {{ target.name }}。
@@ -210,6 +232,17 @@ onMounted(load)
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   font-weight: 500;
+}
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 .template-list {
   display: flex;

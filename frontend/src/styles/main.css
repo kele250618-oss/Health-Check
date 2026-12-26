@@ -579,14 +579,20 @@ button {
   flex-wrap: wrap;
 }
 
-/* ---------- Transitions：位移 ≤4px、时长 160ms ---------- */
+/* ---------- Transitions：仅保留极轻淡入（去位移、去中间空白帧） ----------
+   路由出口整页替换：旧页立即消失、新页 120ms 淡入，避免 out-in 切换时的
+   “内容消失—上移淡入”造成页面每次跳转/刷新都像在抽搐。 */
 .fade-up-enter-active {
-  transition: opacity 0.16s ease, transform 0.16s ease;
+  transition: opacity 0.12s ease;
 }
 
 .fade-up-enter-from {
   opacity: 0;
-  transform: translateY(4px);
+}
+
+/* 离开阶段不设动画：Transition 的 out-in 会立即切换到新页面，消除中间空白帧 */
+.fade-up-leave-active {
+  transition: none;
 }
 
 @keyframes hc-spin {

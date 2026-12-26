@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { Aim, Location, Search, Warning } from '@element-plus/icons-vue'
@@ -26,7 +26,7 @@ const form = reactive({
   radius: 3000,
   keywords: '',
   types: '',
-  limit: 12,
+  limit: 20,
   coordinateSystem: 'GCJ02' as 'GCJ02' | 'WGS84',
 })
 
@@ -36,11 +36,17 @@ const locating = ref(false)
 const consentRequired = ref(false)
 const result = ref<VenueSearchResult | null>(null)
 
+// 服务端分页：page 为当前页码，form.limit 为每页条数（page size，默认 20）
+const PAGE_SIZES = [10, 20, 50]
+const page = ref(1)
+const total = computed(() => result.value?.page?.total ?? result.value?.venues.length ?? 0)
+const totalPages = computed(() => result.value?.page?.totalPages ?? 0)
+
 function errorMessage(err: unknown): string {
   return err instanceof ApiError ? err.message : '请求失败，请稍后重试'
 }
 
-async function handleSearch() {
+async function load() {
   if (loading.value) return
   if (Number.isNaN(Number(form.longitude)) || Number.isNaN(Number(form.latitude))) {
     ElMessage.warning('请输入合法的经纬度')
@@ -59,9 +65,12 @@ async function handleSearch() {
       radius: Number(form.radius),
       keywords: form.keywords.trim() || undefined,
       types: form.types || undefined,
-      limit: Number(form.limit) || 12,
+      limit: Number(form.limit) || 20,
+      page: page.value,
       coordinateSystem: form.coordinateSystem,
     })
+    // 以后端返回的分页为准（例如每页条数变化后回落到第 1 页）
+    page.value = result.value.page?.page ?? 1
     consentRequired.value = false
   } catch (err) {
     if (err instanceof ApiError && err.code === 'CONSENT_REQUIRED') {
@@ -75,6 +84,22 @@ async function handleSearch() {
   } finally {
     loading.value = false
   }
+}
+
+function handleSearch() {
+  page.value = 1
+  load()
+}
+
+function onPageChange(p: number) {
+  page.value = p
+  load()
+}
+
+function onSizeChange(size: number) {
+  form.limit = size
+  page.value = 1
+  load()
 }
 
 function useMyLocation() {
@@ -166,7 +191,7 @@ onMounted(() => {
           <el-input v-model="form.keywords" maxlength="30" placeholder="例如：篮球、游泳、健身步道" clearable />
         </label>
         <label class="field">
-          <span>返回条数</span>
+          <span>每页条数</span>
           <el-input-number v-model="form.limit" :min="1" :max="50" controls-position="right" />
         </label>
       </div>
@@ -201,7 +226,7 @@ onMounted(() => {
     </StatePanel>
     <StatePanel v-else-if="error" type="error" title="场所搜索失败" :description="error" @retry="handleSearch" />
     <StatePanel
-      v-else-if="result && result.venues.length === 0"
+      v-else-if="result && total === 0"
       type="empty"
       title="附近没有找到符合条件的运动场所"
       description="可以尝试扩大搜索半径、更换场所类型或调整中心点经纬度。"
@@ -210,7 +235,7 @@ onMounted(() => {
     <template v-else-if="result">
       <div class="result-meta">
         <span><el-icon><Location /></el-icon>中心点（{{ result.coordinateSystem || 'GCJ-02' }}）{{ Number(result.longitude).toFixed(6) }}, {{ Number(result.latitude).toFixed(6) }} · 半径 {{ result.radius }} 米</span>
-        <span>共 {{ result.venues.length }} 个结果{{ result.cacheUsed ? ' · 含缓存数据' : '' }}</span>
+        <span>共 {{ total }} 个结果{{ result.cacheUsed ? ' · 含缓存数据' : '' }}</span>
         <span class="source-chip" :class="result.dataSource === 'AMAP_V5' ? 'source-chip--live' : 'source-chip--fallback'">
           数据来源：{{ result.dataSource === 'AMAP_V5' ? '高德 v5 接口' : result.amapConfigured ? '高德异常 · 本地缓存降级' : '未配置 Key · 本地缓存降级' }}
         </span>
@@ -242,6 +267,19 @@ onMounted(() => {
           </div>
         </article>
       </div>
+
+      <div v-if="totalPages > 1" class="pagination-bar">
+        <el-pagination
+          :current-page="page"
+          :page-size="form.limit"
+          :page-sizes="PAGE_SIZES"
+          :total="total"
+          background
+          layout="total, sizes, prev, pager, next"
+          @current-change="onPageChange"
+          @size-change="onSizeChange"
+        />
+      </div>
     </template>
   </div>
 </template>
@@ -257,7 +295,7 @@ onMounted(() => {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   box-shadow: var(--shadow-card);
 }
 
@@ -285,7 +323,7 @@ onMounted(() => {
 }
 
 .filter-actions {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
@@ -293,7 +331,7 @@ onMounted(() => {
 }
 
 .privacy-hint {
-  margin-top: var(--space-2);
+  margin-top: 6px;
   font-size: var(--text-2xs);
   line-height: 1.6;
   color: var(--color-text-tertiary);
@@ -451,6 +489,19 @@ onMounted(() => {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--color-text-placeholder);
+}
+
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 @media (max-width: 1100px) {

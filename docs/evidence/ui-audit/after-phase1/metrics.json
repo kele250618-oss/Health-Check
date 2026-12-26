@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "path": "/admin/audit",
+      "h": 2043,
+      "viewports": "2.3"
+    },
+    {
+      "path": "/admin/growth/foods",
+      "h": 2485,
+      "viewports": "2.8"
+    },
+    {
+      "path": "/admin/ext/model-console",
+      "h": 900,
+      "viewports": "1.0"
+    },
+    {
+      "path": "/student/growth/meals",
+      "h": 2660,
+      "viewports": "3.0"
+    }
+  ],
+  "topbar390": "OK"
+}

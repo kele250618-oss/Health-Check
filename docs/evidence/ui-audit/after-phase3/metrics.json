@@ -1,0 +1,205 @@
+[
+  {
+    "role": "student",
+    "path": "/student",
+    "h": 2132,
+    "viewports": 2.4,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/history",
+    "h": 1682,
+    "viewports": 1.9,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth",
+    "h": 1012,
+    "viewports": 1.1,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth/consents",
+    "h": 1133,
+    "viewports": 1.3,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth/profile",
+    "h": 1706,
+    "viewports": 1.9,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth/plan",
+    "h": 1331,
+    "viewports": 1.5,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth/meals",
+    "h": 2013,
+    "viewports": 2.2,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth/reviews",
+    "h": 1594,
+    "viewports": 1.8,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/ext/report",
+    "h": 1688,
+    "viewports": 1.9,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/ext/training",
+    "h": 1295,
+    "viewports": 1.4,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/ext/nutrition",
+    "h": 1218,
+    "viewports": 1.4,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/ext/venues",
+    "h": 1269,
+    "viewports": 1.4,
+    "innerScroll": 0
+  },
+  {
+    "role": "teacher1",
+    "path": "/teacher",
+    "h": 1014,
+    "viewports": 1.1,
+    "innerScroll": 0
+  },
+  {
+    "role": "teacher1",
+    "path": "/teacher/growth/adjustments",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "teacher1",
+    "path": "/teacher/growth/reviews",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "teacher1",
+    "path": "/teacher/growth/class",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "teacher1",
+    "path": "/teacher/growth/templates",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "teacher1",
+    "path": "/teacher/ext/prescriptions",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin",
+    "h": 1441,
+    "viewports": 1.6,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/analytics",
+    "h": 1440,
+    "viewports": 1.6,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/users",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/classes",
+    "h": 923,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/items",
+    "h": 1117,
+    "viewports": 1.2,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/rules",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/audit",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/growth/templates",
+    "h": 1197,
+    "viewports": 1.3,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/growth/canteen",
+    "h": 1155,
+    "viewports": 1.3,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/growth/foods",
+    "h": 1490,
+    "viewports": 1.7,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/ext/model-console",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  }
+]

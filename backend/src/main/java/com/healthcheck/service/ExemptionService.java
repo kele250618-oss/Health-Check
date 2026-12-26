@@ -31,6 +31,7 @@ public class ExemptionService {
     private final TestMapper testMapper;
     private final AccessService accessService;
     private final AuditService auditService;
+    private final NotificationService notificationService;
 
     @Transactional
     public ExemptionView apply(Long batchId, ExemptionApplyRequest request) {
@@ -147,6 +148,12 @@ public class ExemptionService {
         }
         auditService.log(actor.getId(), approved ? "EXEMPTION_APPROVE" : "EXEMPTION_REJECT", "EXEMPTION", id,
                 (comment == null ? "无补充意见" : comment));
+        // 站内通知（EXAM-04）：免测审核结果告知学生本人；写失败不影响审核主流程
+        notificationService.notify(exemption.getStudentId(), NotificationService.TYPE_EXEMPTION_REVIEWED,
+                approved ? "免测申请已通过" : "免测申请未通过",
+                "批次「" + batch.getName() + "」的免测申请已" + (approved ? "通过，该批次无需参加体测。"
+                        : "未通过。") + (comment == null || comment.isBlank() ? "" : "审核意见：" + comment),
+                "/student");
         return exemptionMapper.findViewByBatchAndStudent(exemption.getBatchId(), exemption.getStudentId());
     }
 }

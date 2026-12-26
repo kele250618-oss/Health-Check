@@ -221,7 +221,12 @@ export interface VenueSearchRequest {
   radius?: number
   keywords?: string
   types?: string
+  /** 每页条数（page size），默认 20，后端限制 1~50 */
   limit?: number
+  /** 页码（1 起始），与 offset 二选一；同时传时以 page 为准 */
+  page?: number
+  /** 偏移量（0 起始），等价于 page = offset / limit + 1 */
+  offset?: number
   /** 输入坐标系：浏览器定位为 WGS84，手动输入默认 GCJ02；后端统一转换后按 GCJ02 查询高德 v5 */
   coordinateSystem?: 'GCJ02' | 'WGS84'
 }
@@ -242,6 +247,15 @@ export interface VenueItem {
   fromCache: boolean
 }
 
+export interface VenuePageInfo {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+  hasNext: boolean
+  hasPrev: boolean
+}
+
 export interface VenueSearchResult {
   amapConfigured: boolean
   degraded: boolean
@@ -255,6 +269,8 @@ export interface VenueSearchResult {
   latitude: number
   radius: number
   venues: VenueItem[]
+  /** 分页信息（总数 / 当前页 / 每页条数 / 总页数 / 是否有上一页与下一页） */
+  page: VenuePageInfo
 }
 
 // ============ F9 / F10 模型接入与切换控制台 ============

@@ -7,6 +7,11 @@
     <meta name="theme-color" content="#0E5C4F" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>体测析 · 体质健康测试系统</title>
+    <!-- 防 FOUC 临界样式：dev 下样式由 JS 延迟注入，刷新瞬间先给 body 应用与
+         main.css(--color-bg-page #F4F6F5)一致的背景，避免“白屏→整页弹出”的闪烁 -->
+    <style>
+      body { background: #F4F6F5; }
+    </style>
   </head>
   <body>
     <div id="app"></div>

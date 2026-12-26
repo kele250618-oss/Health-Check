@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RefreshRight, Search } from '@element-plus/icons-vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { RefreshRight, Search, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { listAuditLogs } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { AuditLogView } from '@/api/types'
+import { auditReasonSummary, parseAuditReason } from '@/utils/auditReason'
 import { auditActionLabel, formatDateTime } from '@/utils/format'
 
 const loading = ref(true)
@@ -29,6 +30,21 @@ const filteredLogs = computed(() => {
   })
 })
 
+// 与「账号与角色」页一致的分页范式：过滤结果客户端分页，避免整表长滚动；
+// 审计行默认 10/页并配合单行紧凑单元格，保证整页约 1.2 屏内读完
+const PAGE_SIZES = [10, 20, 50, 100]
+const page = ref(1)
+const size = ref(10)
+const pagedLogs = computed(() =>
+  filteredLogs.value.slice((page.value - 1) * size.value, page.value * size.value),
+)
+watch([keyword, actionFilter], () => {
+  page.value = 1
+})
+watch(size, () => {
+  page.value = 1
+})
+
 async function loadLogs() {
   loading.value = true
   loadError.value = ''
@@ -42,6 +58,23 @@ async function loadLogs() {
 }
 
 onMounted(loadLogs)
+
+// 审计说明详情抽屉：右侧结构化展示字段与风险提示
+const detailVisible = ref(false)
+const selectedLog = ref<AuditLogView | null>(null)
+const parsed = computed(() => parseAuditReason(selectedLog.value?.reason))
+
+function openDetail(log: AuditLogView) {
+  selectedLog.value = log
+  detailVisible.value = true
+}
+
+// 字段值展示：布尔、null/空统一为可读文本
+function fieldValue(key: string, value: string): string {
+  if (key === 'suppressed') return value === 'true' ? '是' : '否'
+  if (value === '' || value === 'null' || value === 'undefined') return '—'
+  return value
+}
 </script>
 
 <template>
@@ -64,7 +97,7 @@ onMounted(loadLogs)
             <el-option label="全部动作" value="ALL" />
             <el-option v-for="action in actionOptions" :key="action" :label="auditActionLabel(action)" :value="action" />
           </el-select>
-          <span class="toolbar__count">显示 {{ filteredLogs.length }} / {{ logs.length }} 条（最近 300 条）</span>
+          <span class="toolbar__count">共 {{ filteredLogs.length }} 条（{{ logs.length }} 条中筛选，最近 300 条）</span>
         </div>
       </div>
 
@@ -77,33 +110,113 @@ onMounted(loadLogs)
         description="调整筛选条件后重试。"
       />
       <div v-else class="table-shell">
-        <el-table :data="filteredLogs" style="width: 100%">
+        <el-table :data="pagedLogs" style="width: 100%">
           <el-table-column label="时间" min-width="160">
             <template #default="{ row }"><span class="num">{{ formatDateTime(row.createdAt) }}</span></template>
           </el-table-column>
-          <el-table-column label="操作人" min-width="150">
+          <el-table-column label="操作人" min-width="140">
             <template #default="{ row }">
-              <strong>{{ row.actorName || '系统任务' }}</strong>
-              <div v-if="row.actorLogin" class="sub mono">{{ row.actorLogin }}</div>
+              <span
+                class="actor-cell"
+                :title="`${row.actorName || '系统任务'}${row.actorLogin ? ' ' + row.actorLogin : ''}`"
+              >
+                <strong>{{ row.actorName || '系统任务' }}</strong>
+                <span v-if="row.actorLogin" class="sub mono">{{ row.actorLogin }}</span>
+              </span>
             </template>
           </el-table-column>
-          <el-table-column label="动作" min-width="150">
+          <el-table-column label="动作" min-width="130">
             <template #default="{ row }">
-              <span class="action-chip">{{ auditActionLabel(row.action) }}</span>
-              <div class="sub mono">{{ row.action }}</div>
+              <span class="action-chip" :title="row.action">{{ auditActionLabel(row.action) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="对象" min-width="130">
             <template #default="{ row }">
-              <span class="mono">{{ row.targetType }}<template v-if="row.targetId"> #{{ row.targetId }}</template></span>
+              <span class="mono target-cell">{{ row.targetType }}<template v-if="row.targetId"> #{{ row.targetId }}</template></span>
             </template>
           </el-table-column>
-          <el-table-column label="说明 / 原因" min-width="320">
-            <template #default="{ row }"><span class="reason">{{ row.reason || '—' }}</span></template>
+          <el-table-column label="说明 / 原因" min-width="300">
+            <template #default="{ row }">
+              <div class="reason-cell">
+                <span class="reason" :title="auditReasonSummary(row.reason)">{{ auditReasonSummary(row.reason) }}</span>
+                <el-button
+                  v-if="row.reason && row.reason.trim().length > 0"
+                  link
+                  type="primary"
+                  class="reason-link"
+                  :icon="View"
+                  @click="openDetail(row)"
+                >
+                  详情
+                </el-button>
+              </div>
+            </template>
           </el-table-column>
         </el-table>
       </div>
+      <div v-if="!loading && !loadError && filteredLogs.length > 0" class="pagination-bar">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="PAGE_SIZES"
+          :total="filteredLogs.length"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+        />
+      </div>
     </section>
+
+    <el-drawer v-model="detailVisible" size="min(560px, 96vw)" class="audit-drawer" destroy-on-close>
+      <template #header>
+        <div class="drawer-head">
+          <div class="eyebrow">审计详情</div>
+          <h3>{{ selectedLog ? auditActionLabel(selectedLog.action) : '审计详情' }}</h3>
+          <p v-if="selectedLog" class="mono">{{ selectedLog.action }}</p>
+        </div>
+      </template>
+
+      <div v-if="selectedLog" class="drawer-body">
+        <section class="drawer-section">
+          <h4>基本信息</h4>
+          <dl class="audit-meta">
+            <dt>时间</dt>
+            <dd class="num">{{ formatDateTime(selectedLog.createdAt) }}</dd>
+            <dt>操作人</dt>
+            <dd>
+              {{ selectedLog.actorName || '系统任务' }}
+              <span v-if="selectedLog.actorLogin" class="mono sub">{{ selectedLog.actorLogin }}</span>
+            </dd>
+            <dt>对象</dt>
+            <dd class="mono">
+              {{ selectedLog.targetType }}<template v-if="selectedLog.targetId"> #{{ selectedLog.targetId }}</template>
+            </dd>
+          </dl>
+        </section>
+
+        <section v-if="parsed.riskText || parsed.suppressed" class="drawer-section">
+          <h4>风险提示</h4>
+          <div class="risk-banner">
+            <p v-if="parsed.riskText">{{ parsed.riskText }}</p>
+            <p v-if="parsed.suppressed" class="risk-note">已触发小样本抑制：有效样本不足 5 人，汇总指标与图表被隐藏。</p>
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <h4>详细资料</h4>
+          <template v-if="parsed.structured && parsed.entries.length > 0">
+            <dl class="audit-fields">
+              <template v-for="e in parsed.entries" :key="e.key">
+                <dt>{{ e.label }}</dt>
+                <dd :class="{ 'is-warning': e.key === 'suppressed' && e.value === 'true' }">
+                  {{ fieldValue(e.key, e.value) }}
+                </dd>
+              </template>
+            </dl>
+          </template>
+          <p v-else class="reason">{{ selectedLog.reason || '—' }}</p>
+        </section>
+      </div>
+    </el-drawer>
   </div>
 </template>
 
@@ -129,18 +242,53 @@ onMounted(loadLogs)
   color: var(--color-text-tertiary);
 }
 
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
 .action-chip {
-  display: inline-flex;
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
   padding: 2px 9px;
   border-radius: var(--radius-lg);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   font-size: var(--text-xs);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.actor-cell {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.target-cell {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sub {
-  margin-top: 2px;
+  margin-left: 6px;
   font-size: var(--text-2xs);
   color: var(--color-text-tertiary);
 }
@@ -150,5 +298,114 @@ onMounted(loadLogs)
   line-height: 1.65;
   color: var(--color-text-secondary);
   word-break: break-word;
+}
+
+/* ---------- 审计详情抽屉 ---------- */
+.reason-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.reason-cell .reason {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+}
+
+.reason-link {
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  font-size: var(--text-xs);
+}
+
+.drawer-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-head h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.drawer-head p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.drawer-section h4 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.audit-meta,
+.audit-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.audit-meta dt,
+.audit-fields dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.audit-meta dd,
+.audit-fields dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  word-break: break-word;
+}
+
+.audit-fields dd.is-warning {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.risk-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+}
+
+.risk-banner p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-warning);
+  font-weight: 500;
+}
+
+.risk-banner .risk-note {
+  color: var(--color-text-secondary);
+  font-weight: 400;
 }
 </style>

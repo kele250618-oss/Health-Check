@@ -29,6 +29,8 @@ const loading = ref(true)
 const loadError = ref('')
 const consoleState = ref<ConsoleState | null>(null)
 const busyKey = ref('')
+// 页签布局：控制台原来所有面板纵向堆叠超 3 屏，改为页签切换减少长滚动
+const activeTab = ref('channels')
 
 const providerDialogVisible = ref(false)
 const editingId = ref<number | null>(null)
@@ -318,9 +320,6 @@ onMounted(loadConsole)
       </template>
     </PageHeader>
 
-    <GrowthModelRoute />
-    <AdminExtFeatureFlags />
-
     <StatePanel v-if="loading && !consoleState" type="loading" />
     <StatePanel v-else-if="loadError" type="error" title="控制台加载失败" :description="loadError" @retry="loadConsole" />
 
@@ -345,6 +344,8 @@ onMounted(loadConsole)
         <span>未检测到高德 Web Key，学生端「附近运动场所」将只能从本地缓存降级返回；可在后端 .env 配置 AMAP_WEB_KEY 后重启生效。</span>
       </div>
 
+      <el-tabs v-model="activeTab" class="console-tabs">
+        <el-tab-pane label="模型渠道" name="channels">
       <section class="panel">
         <div class="panel__head">
           <div>
@@ -408,12 +409,14 @@ onMounted(loadConsole)
           </el-table-column>
         </el-table>
       </section>
+        </el-tab-pane>
 
-      <div class="two-col">
-        <section class="panel">
-          <div class="panel__head">
-            <div>
-              <h2>手动路由与热切换</h2>
+        <el-tab-pane label="模型路由" name="routing">
+          <GrowthModelRoute />
+      <section class="panel">
+        <div class="panel__head">
+          <div>
+            <h2>手动路由与热切换</h2>
               <p>GLOBAL 指向全局默认；CLASS 按班级 ID 覆盖；BIZ 按业务类型覆盖。热切换即时生效，无需重启后端。</p>
             </div>
           </div>
@@ -478,12 +481,18 @@ onMounted(loadConsole)
               </template>
             </el-table-column>
           </el-table>
-        </section>
+      </section>
+        </el-tab-pane>
 
-        <section class="panel">
-          <div class="panel__head">
-            <div>
-              <h2>场所占位图配置</h2>
+        <el-tab-pane label="灰度开关" name="flags">
+          <AdminExtFeatureFlags />
+        </el-tab-pane>
+
+        <el-tab-pane label="占位图与日志" name="logs">
+      <section class="panel">
+        <div class="panel__head">
+          <div>
+            <h2>场所占位图配置</h2>
               <p>图片三态为：真实图有效 / 加载失败 / 缺失占位图；占位图路径须位于前端 /static/placeholders/。</p>
             </div>
           </div>
@@ -510,7 +519,6 @@ onMounted(loadConsole)
             </el-table-column>
           </el-table>
         </section>
-      </div>
 
       <div class="two-col">
         <section class="panel">
@@ -521,30 +529,30 @@ onMounted(loadConsole)
             </div>
           </div>
           <StatePanel v-if="consoleState.switchLogs.length === 0" type="empty" compact title="暂无切换日志" />
-          <el-table v-else :data="consoleState.switchLogs" size="small">
-            <el-table-column label="时间" min-width="130">
-              <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
-            </el-table-column>
-            <el-table-column label="类型" width="110">
-              <template #default="{ row }">
-                <StatusTag
-                  :status="row.switchType === 'RECOVER' ? 'PUBLISHED' : row.switchType === 'HOT_SWAP' ? 'PENDING' : 'DRAFT'"
-                  :label="SWITCH_TYPE_LABELS[row.switchType] || row.switchType"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="范围" min-width="120">
-              <template #default="{ row }"><span class="mono">{{ row.scopeType }}{{ row.scopeValue ? `:${row.scopeValue}` : '' }}</span></template>
-            </el-table-column>
-            <el-table-column label="变更" min-width="200">
+          <el-table v-else :data="consoleState.switchLogs" size="small" max-height="320">
+            <el-table-column label="时间 / 类型" min-width="118">
               <template #default="{ row }">
                 <div class="cell-main">
-                  <span class="mono">{{ row.fromProvider || '—' }} → {{ row.toProvider }}/{{ row.toModel }}</span>
+                  <span>{{ formatDateTime(row.createdAt) }}</span>
+                  <StatusTag
+                    :status="row.switchType === 'RECOVER' ? 'PUBLISHED' : row.switchType === 'HOT_SWAP' ? 'PENDING' : 'DRAFT'"
+                    :label="SWITCH_TYPE_LABELS[row.switchType] || row.switchType"
+                  />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="范围" min-width="96">
+              <template #default="{ row }"><span class="mono cell-sub">{{ row.scopeType }}{{ row.scopeValue ? `:${row.scopeValue}` : '' }}</span></template>
+            </el-table-column>
+            <el-table-column label="变更" min-width="220">
+              <template #default="{ row }">
+                <div class="cell-main">
+                  <span class="mono cell-sub">{{ row.fromProvider || '—' }} → {{ row.toProvider }}/{{ row.toModel }}</span>
                   <span class="cell-sub">{{ row.triggerReason }}</span>
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="operatorName" label="操作人" width="110" />
+            <el-table-column prop="operatorName" label="操作人" width="80" />
           </el-table>
         </section>
 
@@ -556,11 +564,11 @@ onMounted(loadConsole)
             </div>
           </div>
           <StatePanel v-if="consoleState.auditLogs.length === 0" type="empty" compact title="暂无审计记录" />
-          <el-table v-else :data="consoleState.auditLogs" size="small">
-            <el-table-column label="时间" min-width="130">
+          <el-table v-else :data="consoleState.auditLogs" size="small" max-height="320">
+            <el-table-column label="时间" min-width="118">
               <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
             </el-table-column>
-            <el-table-column label="事件" min-width="120">
+            <el-table-column label="事件" min-width="96">
               <template #default="{ row }">
                 <StatusTag
                   :status="row.eventType === 'CONFLICT_DETECTED' ? 'PENDING' : row.eventType === 'FALLBACK_RULE' ? 'FALLBACK' : 'PUBLISHED'"
@@ -568,12 +576,12 @@ onMounted(loadConsole)
                 />
               </template>
             </el-table-column>
-            <el-table-column label="渠道 / 模型" min-width="180">
+            <el-table-column label="渠道 / 模型" min-width="150">
               <template #default="{ row }">
                 <span class="mono cell-sub">{{ row.providerCode || '—' }} / {{ row.actualModelVersion || '—' }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="复核人 / 动作" min-width="130">
+            <el-table-column label="复核人 / 动作" min-width="132">
               <template #default="{ row }">
                 <span class="cell-sub">{{ row.reviewerName || '—' }}{{ row.reviewAction ? ` · ${row.reviewAction}` : '' }}</span>
               </template>
@@ -581,6 +589,8 @@ onMounted(loadConsole)
           </el-table>
         </section>
       </div>
+        </el-tab-pane>
+      </el-tabs>
     </template>
 
     <el-dialog v-model="providerDialogVisible" :title="editingId === null ? '新增模型渠道' : `编辑模型渠道 #${editingId}`" width="620px" append-to-body>
@@ -675,6 +685,16 @@ onMounted(loadConsole)
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.console-tabs :deep(.el-tab-pane) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.console-tabs :deep(.el-tabs__header) {
+  margin-bottom: 0;
 }
 
 .summary-strip {
@@ -873,5 +893,17 @@ onMounted(loadConsole)
   .dialog-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+:deep(.el-table .cell) {
+  white-space: nowrap;
+}
+
+:deep(.el-table .cell-main > *) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

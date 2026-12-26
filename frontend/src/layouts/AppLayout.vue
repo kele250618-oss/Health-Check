@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Apple,
   ArrowLeft,
+  Bell,
   Bowl,
   Calendar,
   Collection,
@@ -25,12 +26,14 @@ import {
   Odometer,
   Setting,
   SwitchButton,
+  Tickets,
   TrendCharts,
   User,
   UserFilled,
 } from '@element-plus/icons-vue'
 import AppLogo from '@/components/AppLogo.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
+import { getUnreadCount } from '@/api/notification'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS } from '@/utils/format'
 
@@ -47,6 +50,32 @@ const router = useRouter()
 const auth = useAuthStore()
 const mobileOpen = ref(false)
 const loggingOut = ref(false)
+const unreadCount = ref(0)
+
+/** 通知未读角标（EXAM-04）：进入应用与切换页面时刷新，通知中心内操作后回到任意页会自动同步。 */
+async function refreshUnread() {
+  if (!auth.isAuthenticated) return
+  try {
+    const result = await getUnreadCount()
+    unreadCount.value = result.unreadCount
+  } catch {
+    // 角标获取失败保持原值，不打扰主流程
+  }
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    mobileOpen.value = false
+    refreshUnread()
+  },
+)
+
+onMounted(refreshUnread)
+
+function goNotifications() {
+  void router.push('/notifications')
+}
 
 const role = computed(() => auth.role)
 
@@ -86,6 +115,7 @@ const menus = computed<MenuItem[]>(() => {
       { to: '/admin/items', label: '项目字典', icon: Notebook, match: '/admin/items' },
       { to: '/admin/rules', label: '评分规则版本', icon: Setting, match: '/admin/rules' },
       { to: '/admin/audit', label: '审计日志', icon: Document, match: '/admin/audit' },
+      { to: '/admin/overview', label: '免测与批次总览', icon: Tickets, match: '/admin/overview' },
       { to: '/admin/growth/templates', label: '训练模板录入', icon: Memo, match: '/admin/growth/templates' },
       { to: '/admin/growth/canteen', label: '食堂菜品与供应', icon: Bowl, match: '/admin/growth/canteen' },
       { to: '/admin/growth/foods', label: '食物营养库', icon: Food, match: '/admin/growth/foods' },
@@ -115,6 +145,7 @@ function isActive(item: MenuItem): boolean {
         return !route.path.startsWith('/admin/growth')
           && !route.path.startsWith('/admin/ext')
           && !route.path.startsWith('/admin/analytics')
+          && !route.path.startsWith('/admin/overview')
       }
       return !route.path.startsWith(item.match + '/growth')
     }
@@ -122,13 +153,6 @@ function isActive(item: MenuItem): boolean {
   }
   return route.path.startsWith(item.match + '/')
 }
-
-watch(
-  () => route.fullPath,
-  () => {
-    mobileOpen.value = false
-  },
-)
 
 async function handleLogout() {
   if (loggingOut.value) return
@@ -214,6 +238,16 @@ async function handleLogout() {
         </div>
 
         <div class="topbar__right">
+          <button
+            class="topbar__bell"
+            type="button"
+            aria-label="打开通知中心"
+            :title="unreadCount > 0 ? `${unreadCount} 条未读通知` : '通知中心'"
+            @click="goNotifications"
+          >
+            <el-icon><Bell /></el-icon>
+            <span v-if="unreadCount > 0" class="topbar__bell-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+          </button>
           <span class="topbar__role">{{ roleLabel }}</span>
           <div class="topbar__user">
             <span class="topbar__avatar">{{ userInitial }}</span>
@@ -448,22 +482,32 @@ async function handleLogout() {
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
   white-space: nowrap;
+  min-width: 0;
 }
 
 .topbar__crumb i {
   font-style: normal;
   color: var(--color-border-strong);
+  flex-shrink: 0;
+}
+
+.topbar__crumb > span {
+  flex-shrink: 0;
 }
 
 .topbar__crumb strong {
   color: var(--color-text-primary);
   font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar__right {
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  flex-shrink: 0;
 }
 
 .topbar__role {
@@ -475,12 +519,51 @@ async function handleLogout() {
   font-weight: 500;
 }
 
+/* 通知铃铛：与角色胶囊同排，未读数为胶囊角标 */
+.topbar__bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.topbar__bell:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.topbar__bell-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  padding: 0 4px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger, var(--color-primary));
+  color: var(--color-bg-surface);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .topbar__user {
   display: flex;
   align-items: center;
   gap: 8px;
   padding-left: var(--space-4);
   border-left: 1px solid var(--color-border);
+  min-width: 0;
 }
 
 .topbar__avatar {
@@ -506,6 +589,10 @@ async function handleLogout() {
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-primary);
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar__user-text small {

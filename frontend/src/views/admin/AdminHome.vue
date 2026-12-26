@@ -12,6 +12,7 @@ import { fetchDashboard } from '@/api/auth'
 import { listAuditLogs, listRuleSets } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { AuditLogView, RuleSetSummary } from '@/api/types'
+import { auditReasonSummary } from '@/utils/auditReason'
 import { auditActionLabel, formatDateTime } from '@/utils/format'
 
 const router = useRouter()
@@ -46,6 +47,24 @@ function goRule(id: number) {
 function copyRule(rule: RuleSetSummary) {
   router.push({ path: `/admin/rules/${rule.id}`, query: { cloneHint: '1' } })
   ElMessage.info('可在规则详情页点击“复制为新版本”进行修订')
+}
+
+// 分组展示：超过 2 组时折叠，避免一长串分组编码铺满卡片
+function groupsLabel(groups: string[]): string {
+  if (!groups || groups.length === 0) return '—'
+  if (groups.length <= 2) return groups.join('、')
+  return `${groups.slice(0, 2).join('、')} 等 ${groups.length} 组`
+}
+
+// 审计时间线圆点按操作语义分色：登录灰、查看蓝、发布/批准绿、驳回/停用红，其余主色
+const NEGATIVE_ACTIONS = ['_DISABLE', '_REJECT', '_REVOKE', '_WITHDRAW', '_FREEZE', '_PAUSE', '_DELETE', '_ARCHIVED', '_CLOSE']
+const POSITIVE_ACTIONS = ['_PUBLISH', '_PUBLISHED', '_APPROVE', '_ENABLE', '_REVIEWED', '_RESUME', '_GRANT', '_CONFIRM']
+function auditTone(action: string): string {
+  if (action === 'LOGIN' || action === 'LOGOUT') return 'neutral'
+  if (action.endsWith('_VIEW')) return 'info'
+  if (NEGATIVE_ACTIONS.some((s) => action.endsWith(s))) return 'danger'
+  if (POSITIVE_ACTIONS.some((s) => action.endsWith(s))) return 'success'
+  return 'primary'
 }
 
 const quickLinks = [
@@ -127,7 +146,7 @@ onMounted(loadAll)
                   <span class="rule-row__ver mono">{{ rule.code }} · v{{ rule.version }}</span>
                 </div>
                 <h3>{{ rule.name }}</h3>
-                <p>{{ rule.scope }} · {{ rule.ruleCount }} 条区间 / {{ rule.itemCount }} 个项目 / 分组 {{ rule.groups.join('、') || '—' }}</p>
+                <p>{{ rule.scope }} · {{ rule.ruleCount }} 条区间 / {{ rule.itemCount }} 个项目 / 分组 {{ groupsLabel(rule.groups) }}</p>
               </div>
               <div class="rule-row__meta">
                 <span>启用 {{ formatDateTime(rule.publishedAt) }}</span>
@@ -150,10 +169,10 @@ onMounted(loadAll)
           <StatePanel v-if="audits.length === 0" type="empty" compact title="暂无审计记录" />
           <ul v-else class="audit-list">
             <li v-for="log in audits" :key="log.id">
-              <span class="audit-list__dot"></span>
+              <span class="audit-list__dot" :class="`audit-list__dot--${auditTone(log.action)}`"></span>
               <div>
                 <strong>{{ auditActionLabel(log.action) }}</strong>
-                <p>{{ log.reason || '—' }}</p>
+                <p v-if="log.reason">{{ auditReasonSummary(log.reason) }}</p>
                 <small>{{ log.actorName || '系统' }} · {{ formatDateTime(log.createdAt) }}</small>
               </div>
             </li>
@@ -313,13 +332,31 @@ onMounted(loadAll)
   background: var(--color-primary);
 }
 
+.audit-list__dot--neutral {
+  background: var(--color-text-tertiary);
+}
+
+.audit-list__dot--info {
+  background: var(--color-info);
+}
+
+.audit-list__dot--success {
+  background: var(--color-success);
+}
+
+.audit-list__dot--danger {
+  background: var(--color-danger);
+}
 .audit-list div {
   min-width: 0;
 }
 
 .audit-list strong {
+  display: block;
   font-size: var(--text-sm);
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .audit-list p {
@@ -406,7 +443,7 @@ onMounted(loadAll)
 
 @media (max-width: 1000px) {
   .home-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .quick-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

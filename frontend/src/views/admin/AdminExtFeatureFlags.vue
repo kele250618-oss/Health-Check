@@ -310,7 +310,8 @@ onMounted(loadFlags)
           <template #default="{ row }">
             <div class="cell-main">
               <strong>{{ flagDisplayName(row.flagKey) }}</strong>
-              <span class="mono cell-sub">{{ row.flagKey }}{{ isKnownFlag(row.flagKey) ? '' : ' · 未登记开关' }}</span>
+              <span v-if="isKnownFlag(row.flagKey)" class="mono cell-sub">{{ row.flagKey }}</span>
+              <span v-else class="cell-sub">未登记开关 · 超出已知清单，按原样展示与操作</span>
             </div>
           </template>
         </el-table-column>
@@ -469,7 +470,7 @@ onMounted(loadFlags)
 
 .known-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: var(--space-3);
 }
 
@@ -494,6 +495,7 @@ onMounted(loadFlags)
 .cell-main strong {
   font-size: var(--text-sm);
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .cell-sub {
@@ -589,5 +591,25 @@ onMounted(loadFlags)
   .flag-form__grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+:deep(.el-table .cell) {
+  white-space: nowrap;
+}
+
+:deep(.el-table .cell-main > *) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:deep(.el-table .cell > .cell-sub) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

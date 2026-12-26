@@ -63,6 +63,24 @@ const form = reactive({
 })
 const rows = ref<RuleRowForm[]>([])
 
+// 大规则集（如 GB_2014 共 1004 条区间）分页渲染：避免一次挂载数千个输入框导致页面卡顿与超长滚动
+const RULE_PAGE_SIZES = [20, 50, 100]
+const rulePage = ref(1)
+const rulePageSize = ref(20)
+const rulePageBase = computed(() => (rulePage.value - 1) * rulePageSize.value)
+const pagedRows = computed(() => rows.value.slice(rulePageBase.value, rulePageBase.value + rulePageSize.value))
+
+watch(rulePageSize, () => {
+  rulePage.value = 1
+})
+watch(
+  () => rows.value.length,
+  (length) => {
+    const maxPage = Math.max(1, Math.ceil(length / rulePageSize.value))
+    if (rulePage.value > maxPage) rulePage.value = maxPage
+  },
+)
+
 const isNew = computed(() => ruleSet.value === null)
 const readonly = computed(() => ruleSet.value?.status === 'ENABLED')
 const editable = computed(() => !readonly.value)
@@ -129,6 +147,7 @@ function resetForm() {
   form.formalConfigText = ''
   form.notes = ''
   rows.value = []
+  rulePage.value = 1
   validation.value = null
   actionError.value = ''
   actionFields.value = []
@@ -182,6 +201,7 @@ async function loadPage() {
       const id = Number(idParam)
       const detail = await getAdminRuleSet(id)
       ruleSet.value = detail
+      rulePage.value = 1
       fillForm(detail)
       validation.value = null
     }
@@ -205,6 +225,7 @@ function addRow() {
   if (readonly.value) return
   const group = rows.value[rows.value.length - 1]?.groupCode || 'DEMO'
   rows.value.push(newRow(group))
+  rulePage.value = Math.max(1, Math.ceil(rows.value.length / rulePageSize.value))
 }
 
 function removeRow(index: number) {
@@ -585,7 +606,7 @@ onMounted(loadPage)
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(row, index) in rows" :key="row._key">
+              <tr v-for="(row, index) in pagedRows" :key="row._key">
                 <td>
                   <el-input v-model="row.groupCode" :disabled="readonly" maxlength="30" placeholder="DEMO" style="width: 104px" />
                 </td>
@@ -657,11 +678,22 @@ onMounted(loadPage)
                   />
                 </td>
                 <td v-if="editable">
-                  <el-button link type="danger" :disabled="readonly" @click="removeRow(index)">删除</el-button>
+                  <el-button link type="danger" :disabled="readonly" @click="removeRow(rulePageBase + index)">删除</el-button>
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+        <div v-if="rows.length > RULE_PAGE_SIZES[0]" class="pagination-bar rules-pager">
+          <el-pagination
+            v-model:current-page="rulePage"
+            v-model:page-size="rulePageSize"
+            :page-sizes="RULE_PAGE_SIZES"
+            :total="rows.length"
+            :pager-count="5"
+            background
+            layout="total, sizes, prev, pager, next, jumper"
+          />
         </div>
         <p class="table-note">
           示例：50 米跑 8.0 秒命中 <code>[8.0, 9.0)</code> 得 80 分，205 厘米命中 <code>[200, +∞)</code> 得 90 分；总分 80×0.40 + 90×0.60 = 86.0。
@@ -727,7 +759,7 @@ onMounted(loadPage)
                     <StatusTag :status="row.passed ? 'APPROVED' : 'REJECTED'" :label="row.passed ? '通过' : '未通过'" />
                   </template>
                 </el-table-column>
-                <el-table-column prop="note" label="说明" min-width="260" />
+                <el-table-column prop="note" label="说明" min-width="260" show-overflow-tooltip />
               </el-table>
             </div>
           </div>
@@ -1081,6 +1113,21 @@ onMounted(loadPage)
 
 .upper-clear:hover {
   color: var(--color-danger);
+}
+
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  width: fit-content;
+  margin-left: auto;
 }
 
 .table-note {

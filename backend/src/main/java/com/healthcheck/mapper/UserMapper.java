@@ -72,4 +72,16 @@ public interface UserMapper {
 
     @Select("SELECT COUNT(*) FROM users")
     long countAll();
+
+    /** 批量导入预检：一次取回候选登录名中已存在的，避免逐行 COUNT。 */
+    @Select("""
+            <script>
+            SELECT login FROM users
+            WHERE login IN
+            <foreach collection="logins" item="l" open="(" separator="," close=")">
+                #{l}
+            </foreach>
+            </script>
+            """)
+    List<String> findExistingLogins(@Param("logins") List<String> logins);
 }

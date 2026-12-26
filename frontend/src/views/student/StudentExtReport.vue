@@ -392,7 +392,7 @@ onMounted(() => {
         <div class="panel__head">
           <div>
             <h2>综合素质发展性参考描述（F7）</h2>
-            <p>结合体测结果与自报锻炼、劳动实践做发展性描述，仅供综合素质评价参考，不作为评价结论，不构成心理或医疗诊断。</p>
+            <p>结合体测与自报锻炼、劳动实践做发展性描述，仅供综合素质评价参考，不作为评价结论，不构成心理或医疗诊断。</p>
           </div>
         </div>
 
@@ -403,7 +403,7 @@ onMounted(() => {
               <el-input
                 v-model="qualityForm.psychologicalSelfAssessment"
                 type="textarea"
-                :rows="3"
+                :rows="2"
                 maxlength="500"
                 show-word-limit
                 placeholder="例如：最近学习压力较大，希望规律运动改善状态"
@@ -501,7 +501,7 @@ onMounted(() => {
 .ext-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 12px;
   min-width: 0;
 }
 
@@ -513,10 +513,10 @@ onMounted(() => {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
-  padding: var(--space-3);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .provenance-block__head {
@@ -543,8 +543,8 @@ onMounted(() => {
 
 .provenance-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px var(--space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px var(--space-3);
   margin: 0;
 }
 
@@ -587,7 +587,7 @@ onMounted(() => {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-4);
+  padding: 10px 16px;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -624,7 +624,7 @@ onMounted(() => {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  padding: 14px 18px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -671,13 +671,14 @@ onMounted(() => {
 
 .measured-dict {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
+  min-width: 0;
 }
 
 .measured-dict__tag {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  flex: 0 0 auto;
   padding: 0 5px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-muted);
@@ -685,6 +686,14 @@ onMounted(() => {
   color: var(--color-text-secondary);
   font-size: var(--text-2xs);
   line-height: 1.55;
+  white-space: nowrap;
+}
+
+.measured-dict__tag:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .measured-dict__source {
@@ -693,6 +702,21 @@ onMounted(() => {
   line-height: 1.5;
   color: var(--color-text-tertiary);
   overflow-wrap: anywhere;
+}
+
+/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+.layer-grid :deep(.cell) {
+  white-space: nowrap;
+}
+
+.layer-grid :deep(.cell > strong),
+.layer-grid :deep(.measured-code),
+.layer-grid :deep(.measured-dict__source) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ai-panel__badges {
@@ -844,7 +868,7 @@ onMounted(() => {
 
 .advice__summary p {
   font-size: var(--text-base);
-  line-height: 1.75;
+  line-height: 1.62;
   color: var(--color-text-secondary);
 }
 
@@ -860,7 +884,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 4px;
   font-size: var(--text-sm);
-  line-height: 1.7;
+  line-height: 1.62;
   color: var(--color-text-secondary);
 }
 
@@ -870,7 +894,7 @@ onMounted(() => {
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border-light);
   font-size: var(--text-xs);
-  line-height: 1.7;
+  line-height: 1.62;
   color: var(--color-text-secondary);
 }
 
@@ -884,8 +908,8 @@ onMounted(() => {
 
 .quality-grid {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 .quality-form {

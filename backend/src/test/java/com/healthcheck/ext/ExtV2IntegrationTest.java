@@ -791,6 +791,13 @@ class ExtV2IntegrationTest {
         assertThat(venues.get(1).path("photoStatus").asText()).isEqualTo("MISSING");
         assertThat(venues.get(1).path("photoUrl").isNull()).isTrue();
         assertThat(venues.get(1).path("placeholderPath").asText()).isEqualTo("/static/placeholders/sports_center.png");
+        JsonNode page = result.path("page");
+        assertThat(page.path("page").asInt()).isEqualTo(1);
+        assertThat(page.path("pageSize").asInt()).isEqualTo(10);
+        assertThat(page.path("total").asInt()).isEqualTo(2);
+        assertThat(page.path("totalPages").asInt()).isEqualTo(1);
+        assertThat(page.path("hasNext").asBoolean()).isFalse();
+        assertThat(page.path("hasPrev").asBoolean()).isFalse();
         Integer cached = jdbc.queryForObject("SELECT COUNT(*) FROM ext_venue_cache WHERE ttl_expire_at > NOW(3)", Integer.class);
         assertThat(cached).isEqualTo(2);
 
@@ -805,6 +812,16 @@ class ExtV2IntegrationTest {
         assertThat(wgsQuery).contains("location=119.405443,26.077542");
         expectError(doGet(studentA,
                 "/api/v1/ext/venues/search?longitude=119.40&latitude=26.08&coordinateSystem=BD09"), 422, "INVALID_COORDINATE_SYSTEM");
+
+        // 分页缺省值与非法值：缺省 limit 时 pageSize 回落到默认 20；page/offset 越界返回 422
+        JsonNode defaultSize = expectOk(doGet(studentA,
+                "/api/v1/ext/venues/search?longitude=119.40&latitude=26.08&radius=2000"));
+        assertThat(defaultSize.path("page").path("page").asInt()).isEqualTo(1);
+        assertThat(defaultSize.path("page").path("pageSize").asInt()).isEqualTo(20);
+        expectError(doGet(studentA,
+                "/api/v1/ext/venues/search?longitude=119.40&latitude=26.08&radius=2000&page=0"), 422, "INVALID_PAGE");
+        expectError(doGet(studentA,
+                "/api/v1/ext/venues/search?longitude=119.40&latitude=26.08&radius=2000&offset=-1"), 422, "INVALID_OFFSET");
 
         amapMode = "FAIL";
         JsonNode degraded;

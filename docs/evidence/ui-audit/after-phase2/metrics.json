@@ -1,0 +1,44 @@
+[
+  {
+    "role": "student",
+    "path": "/student",
+    "h": 2068,
+    "viewports": 2.3,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/growth/reviews",
+    "h": 1594,
+    "viewports": 1.8,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/ext/venues",
+    "h": 1269,
+    "viewports": 1.4,
+    "innerScroll": 0
+  },
+  {
+    "role": "student",
+    "path": "/student/ext/report",
+    "h": 1688,
+    "viewports": 1.9,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/analytics",
+    "h": 1440,
+    "viewports": 1.6,
+    "innerScroll": 0
+  },
+  {
+    "role": "admin",
+    "path": "/admin/ext/model-console",
+    "h": 900,
+    "viewports": 1,
+    "innerScroll": 0
+  }
+]

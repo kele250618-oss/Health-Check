@@ -3,6 +3,9 @@ package com.healthcheck.controller;
 import com.healthcheck.dto.CreateUserRequest;
 import com.healthcheck.dto.EnabledRequest;
 import com.healthcheck.dto.PageResponse;
+import com.healthcheck.dto.UserImportRequest;
+import com.healthcheck.dto.UserImportResultResponse;
+import com.healthcheck.dto.UserImportPreviewResponse;
 import com.healthcheck.dto.UserProfileRequest;
 import com.healthcheck.dto.UserView;
 import com.healthcheck.service.UserAdminService;
@@ -41,5 +44,17 @@ public class UserAdminController {
     @PutMapping("/{id}/profile")
     public UserView updateProfile(@PathVariable Long id, @Valid @RequestBody UserProfileRequest request) {
         return userAdminService.updateProfile(id, request);
+    }
+
+    /** CSV 批量导入预检：只校验不写库（EXAM-07）。 */
+    @PostMapping("/import/preview")
+    public UserImportPreviewResponse previewImport(@Valid @RequestBody UserImportRequest request) {
+        return userAdminService.previewImport(request.content());
+    }
+
+    /** CSV 批量导入：有效行创建账号，无效行跳过并返回行级错误（EXAM-07）。 */
+    @PostMapping("/import")
+    public UserImportResultResponse importUsers(@Valid @RequestBody UserImportRequest request) {
+        return userAdminService.importUsers(request.content());
     }
 }

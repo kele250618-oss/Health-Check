@@ -275,4 +275,18 @@ describe('StudentHistory 可比趋势与不可比提示', () => {
     expect(bodyText).toContain('≥ 90 分')
     wrapper.unmount()
   })
+
+  it('仅一条记录时只剩「全部记录」页签且默认选中，避免无高亮与内容空白', async () => {
+    mocks.listMyTests.mockResolvedValue([tests[0]])
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    // 只有「全部记录」一个页签，且它是激活态（默认 activeTab 已从 compare 落到 records）
+    const tabItems = wrapper.findAll('.el-tabs__item')
+    expect(tabItems).toHaveLength(1)
+    expect(tabItems[0].text()).toContain('全部记录')
+    expect(tabItems[0].classes()).toContain('is-active')
+    wrapper.unmount()
+  })
 })

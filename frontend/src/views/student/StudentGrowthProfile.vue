@@ -132,18 +132,6 @@ onMounted(async () => {
       </template>
     </PageHeader>
 
-    <section v-if="tests.length > 1" class="hc-card hc-card--padded filter-bar">
-      <span class="filter-bar__label">查看哪一次已发布成绩</span>
-      <el-select v-model="testId" placeholder="默认最新一次" clearable style="width: 340px" @clear="testId = null">
-        <el-option
-          v-for="t in tests"
-          :key="t.id"
-          :label="`${t.batchName} · 修订 ${t.revision} · ${formatScore(t.total)} 分`"
-          :value="t.id"
-        />
-      </el-select>
-    </section>
-
     <StatePanel v-if="loading" type="loading" title="正在生成体质画像" description="正在读取评分明细与维度配置。" />
     <StatePanel
       v-else-if="error"
@@ -168,6 +156,17 @@ onMounted(async () => {
             <h2>{{ profile.batchName }}</h2>
             <p>{{ profile.term }} · 分组 {{ profile.groupCode }} · 修订 {{ profile.revision }} · 规则 {{ profile.ruleSetCode }} v{{ profile.ruleSetVersion }}</p>
           </div>
+          <label v-if="tests.length > 1" class="summary-card__switch">
+            <span>查看哪一次已发布成绩</span>
+            <el-select v-model="testId" placeholder="默认最新一次" clearable style="width: 280px" @clear="testId = null">
+              <el-option
+                v-for="t in tests"
+                :key="t.id"
+                :label="`${t.batchName} · 修订 ${t.revision} · ${formatScore(t.total)} 分`"
+                :value="t.id"
+              />
+            </el-select>
+          </label>
           <div class="summary-card__score">
             <DemoBadge v-if="profile.demo" />
             <span>体测总分</span>
@@ -212,34 +211,6 @@ onMounted(async () => {
         </div>
       </section>
 
-      <section v-if="profile.bodyDimensions.length" class="block">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow"><span class="eyebrow__line"></span>身体形态</div>
-            <h2>单列展示，不参与优势/关注排名</h2>
-          </div>
-        </div>
-        <div class="dim-grid dim-grid--body">
-          <article v-for="d in profile.bodyDimensions" :key="d.code" class="dim-card hc-card">
-            <div class="dim-card__head">
-              <div>
-                <span class="dim-card__code">{{ d.code }}</span>
-                <h3>{{ d.label }}</h3>
-              </div>
-              <el-tag :type="statusTagType(d.status)" size="small" effect="light">{{ d.statusLabel }}</el-tag>
-            </div>
-            <div v-if="d.evidences.length" class="dim-card__items">
-              <div v-for="e in d.evidences" :key="e.itemCode" class="dim-item">
-                <span>{{ e.itemName }}</span>
-                <strong class="num">{{ trimNumber(e.value, 2) }} {{ e.unit }}</strong>
-                <em class="num">{{ e.points === null ? '—' : `${formatScore(e.points)} 分` }}</em>
-              </div>
-            </div>
-            <p v-if="d.note" class="dim-card__note">{{ d.note }}</p>
-          </article>
-        </div>
-      </section>
-
       <div class="two-col">
         <section class="hc-card hc-card--padded">
           <div class="section-head">
@@ -276,6 +247,32 @@ onMounted(async () => {
           <StatePanel v-else type="empty" compact title="暂无可比较项目" />
           <p v-if="profile.focusNote" class="focus-note" :class="{ 'focus-note--tie': profile.focusTie }">{{ profile.focusNote }}</p>
         </section>
+        <section v-if="profile.bodyDimensions.length" class="hc-card hc-card--padded body-col">
+          <div class="section-head">
+            <div>
+              <h3>身体形态</h3>
+              <p>单独展示，不参与优势/关注排名。</p>
+            </div>
+          </div>
+          <div v-for="d in profile.bodyDimensions" :key="d.code" class="body-col__dim">
+            <div class="dim-card__head">
+              <div>
+                <span class="dim-card__code">{{ d.code }}</span>
+                <h3>{{ d.label }}</h3>
+              </div>
+              <el-tag :type="statusTagType(d.status)" size="small" effect="light">{{ d.statusLabel }}</el-tag>
+            </div>
+            <div v-if="d.evidences.length" class="dim-card__items">
+              <div v-for="e in d.evidences" :key="e.itemCode" class="dim-item">
+                <span>{{ e.itemName }}</span>
+                <strong class="num">{{ trimNumber(e.value, 2) }} {{ e.unit }}</strong>
+                <em class="num">{{ e.points === null ? '—' : `${formatScore(e.points)} 分` }}</em>
+              </div>
+            </div>
+            <p v-else class="dim-card__empty">{{ d.note || '暂无该项目数据' }}</p>
+            <p v-if="d.evidences.length && d.note" class="dim-card__note">{{ d.note }}</p>
+          </div>
+        </section>
       </div>
 
       <section class="block">
@@ -287,7 +284,7 @@ onMounted(async () => {
           </div>
         </div>
         <div v-if="profile.baselineComparable && profile.changes.length" class="hc-card table-shell">
-          <el-table :data="profile.changes" stripe>
+          <el-table :data="profile.changes" stripe size="small">
             <el-table-column prop="itemName" label="项目" min-width="110" />
             <el-table-column label="基准值" min-width="110">
               <template #default="{ row }"><span class="num">{{ trimNumber(row.baseValue, 2) }} {{ row.unit }}</span></template>
@@ -379,22 +376,20 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-.filter-bar__label {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  font-weight: 500;
-}
 .summary-card__head {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: var(--space-4);
   flex-wrap: wrap;
+}
+.summary-card__switch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-weight: 500;
 }
 .summary-card h2 {
   margin-top: 4px;
@@ -434,21 +429,18 @@ onMounted(async () => {
   padding-left: 18px;
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .dim-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
 }
-.dim-grid--body {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
 .dim-card {
-  padding: var(--space-4);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 .dim-card__head {
   display: flex;
@@ -506,8 +498,21 @@ onMounted(async () => {
 }
 .two-col {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
+}
+.body-col__dim {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.body-col__dim + .body-col__dim {
+  margin-top: var(--space-2);
+}
+.body-col .dim-card__head h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
 }
 .rank-list {
   list-style: none;
@@ -521,7 +526,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
@@ -684,6 +689,12 @@ onMounted(async () => {
 .sim-result__time {
   font-size: var(--text-2xs);
 }
+@media (max-width: 1240px) {
+  .two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 960px) {
   .two-col,
   .sim-grid {

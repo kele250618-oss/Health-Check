@@ -2,7 +2,7 @@
 
 统一前缀：`/api/v1`。请求/响应除文件上传/下载外均为 UTF-8 JSON。
 
-> **文档覆盖说明（2026-12-26 第三轮文档同步）**：全系统 24 个 Controller、139 个映射注解 / 140 条唯一路径。本文正文覆盖认证/账号（含 `PUT /admin/users/{id}/profile`）/项目/规则/批次/CSV/报告/学生/免测/审计、growth（第 12 节）、FR-06（第 13 节），并新增第 14 节补录 ext（V2.0/V2.1）6 个控制器 27 条路径；由此 140 条唯一路径已在本文有对应说明。接口字段、权限与错误码以当前源码和 `docs/需求实现文档.md` 为准；本文不替代运行验证。
+> **文档覆盖说明（2026-12-26 第三轮文档同步）**：全系统 24 个 Controller、139 个映射注解 / 140 条唯一路径。本文正文覆盖认证/账号（含 `PUT /admin/users/{id}/profile`）/项目/规则/批次/CSV/报告/学生/免测/审计、growth（第 12 节）、FR-06（第 13 节），并新增第 14 节补录 ext（V2.0/V2.1）6 个控制器 27 条路径；由此 140 条唯一路径已在本文有对应说明。**2026-12-27 功能补齐后为 26 个 Controller、146 个映射注解 / 147 条唯一路径**（新增通知中心 4 条、账号导入 2 条、上报导出 1 条，见第 15 节）。接口字段、权限与错误码以当前源码和 `docs/需求实现文档.md` 为准；本文不替代运行验证。
 
 ## 1. 认证、会话与 CSRF
 
@@ -817,8 +817,10 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | POST | `/ext/admin/routes/clear` | 清除手动路由，恢复自动路由 |
 | GET | `/ext/admin/placeholders` | 场所占位图配置列表 |
 | PUT | `/ext/admin/placeholders/{poiTypeCode}` | 修改某 POI 类型占位图配置 |
-| GET | `/ext/admin/flags` | 灰度开关列表 |
-| PUT | `/ext/admin/flags/{flagKey}` | 修改灰度开关（10 秒 TTL，仅管理员可写并留审计） |
+| GET | `/ext/admin/flags` | 灰度开关列表（管理端控制台「灰度开关与回退」面板调用，返回 `id/flagKey/scopeType/scopeKey/enabled/description/updatedBy/lockVersion/createdAt/updatedAt`；未知 `flagKey` 也原样返回展示） |
+| PUT | `/ext/admin/flags/{flagKey}` | 修改灰度开关（body `scopeType/scopeKey/enabled/description`；仅 `GLOBAL/CLASS`，`GLOBAL` 的 `scopeKey` 固定 `*`，`CLASS` 为正整数班级 ID；停用 `enabled=false` 即回退纯规则、无删除接口；10 秒 TTL，仅管理员可写并留审计；管理端保存前二次确认） |
+
+> 管理端入口（AUD-05，2026-12-26 22:39）：既有管理员路由 `/admin/ext/model-console` 的「灰度开关与回退」面板（`AdminExtFeatureFlags.vue`）调用上述两条接口，前端封装为 `getExtFeatureFlags()` / `updateExtFeatureFlag(flagKey, payload)`；后端权限门禁与错误结构不变，前端区分 403 权限不足、422 参数错误与网络失败并可重试，未新增路由。未配置开关键默认启用，CLASS 优先于 GLOBAL；无百分比灰度。
 
 ### 14.2 `/ext/students/me`（扩展报告/综评，仅学生本人）
 
@@ -859,9 +861,39 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/ext/venues/search?longitude=&latitude=&radius=&keywords=&types=&limit=` | 高德 v5 周边 POI 搜索；需学生本人并具备 `LOCATION` 授权（否则 `403 CONSENT_REQUIRED`）；WGS-84→GCJ-02，坐标仅当次请求使用不落库；来源 `AMAP_V5` / `AMAP_V5_FAILED_CACHE` / `LOCAL_CACHE_NO_KEY`，地点照片三态（真实图/占位图/无图）与缓存见 `ext_venue_cache` |
+| GET | `/ext/venues/search?longitude=&latitude=&radius=&keywords=&types=&limit=&page=&offset=` | 高德 v5 周边 POI 搜索；需学生本人并具备 `LOCATION` 授权（否则 `403 CONSENT_REQUIRED`）；WGS-84→GCJ-02，坐标仅当次请求使用不落库；来源 `AMAP_V5` / `AMAP_V5_FAILED_CACHE` / `LOCAL_CACHE_NO_KEY`，地点照片三态（真实图/占位图/无图）与缓存见 `ext_venue_cache`。分页：`limit` 为每页条数（默认 20，1~50），`page`（1 起始）与 `offset`（0 起始）二选一、同时传以 `page` 为准；返回体含 `page{page,pageSize,total,totalPages,hasNext,hasPrev}` |
 
 ### 14.7 与 growth 模型路由的边界（AUD-04）
 
 - `GET /api/v1/growth/ai/model`：已登录可读（受 `GROWTH_ENABLED` 约束）；`POST /api/v1/growth/ai/model`：**仅 ADMIN** 可切换成长模型路由（`AUTO/MANUAL`）并写审计；学生端饮食页仅只读显示“当前模型”，管理端在 `/admin/ext/model-console` 与成长模型路由入口操作。
 - 模型热切换状态仅存内存，重启恢复 `AUTO`；手动模式只调用所选模型、不回退备用；**不返回任何密钥或 Base URL**。
+
+## 15. 通知中心、账号批量导入与国标上报样例导出（2026-12-27 功能补齐，EXAM-04/05/07）
+
+> CSRF：所有 POST 均需 `X-XSRF-TOKEN`；登录后令牌轮换需重新 `GET /auth/csrf`。通知写入为尽力而为（失败不影响业务主流程，记 `log.warn`）。
+
+### 15.1 站内通知中心（EXAM-04，三角色）
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/notifications?limit=` | 已登录 | 本人最近通知（`limit` 默认 20、上限 100）；每条含 `type`（REPORT_PUBLISHED / EXEMPTION_REVIEWED / MAKEUP_CREATED / SYSTEM）、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
+| GET | `/notifications/unread-count` | 已登录 | 未读数 `{count}`，顶栏铃铛轮询/路由切换刷新 |
+| POST | `/notifications/{id}/read` | 已登录 | 标记单条已读；仅本人未读可标记（他人/不存在统一 404，幂等重复标记成功） |
+| POST | `/notifications/read-all` | 已登录 | 全部已读，返回 `{updated}` |
+
+事件来源：教师创建补测（MAKEUP_CREATED，通知该学生）、管理员发布批次报告（REPORT_PUBLISHED，通知批次全体有成绩学生，链接 `/student/history`）、免测审核完成（EXEMPTION_REVIEWED，通知申请学生，含批次名与审核意见）。
+
+### 15.2 账号 CSV 批量导入（EXAM-07，ADMIN）
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/admin/users/import/preview` | ADMIN | 两阶段预检：解析 multipart CSV 文件（≤500 行），逐行返回 `row/valid/error`；校验表头自动识别、登录名唯一（文件内 + 库内已有，单次 IN 查询）、角色/性别/年级枚举、非学生不得填性别/年级、密码 8~72；**预检不写库** |
+| POST | `/admin/users/import` | ADMIN | 正式导入：仅写入预检有效行（文件内重复/库内冲突跳过），返回 `{created, skipped, rows[]}`（不含密码回显）；写 USER_IMPORT 审计 |
+
+CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可省略性别/年级（后续维护），教师/管理员不得携带。前端入口：`/admin/users`「批量导入」对话框（预检表格行级错误 → 导入有效行）。
+
+### 15.3 国标上报样例导出（EXAM-05，ADMIN）
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/admin/batches/{batchId}/national-export` | ADMIN | 按批次导出**已发布当前记录**（`PUBLISHED` + `is_current=1`）CSV：BOM + CRLF + 引号转义；列含学号/姓名/性别与年级中文/分组/类别/修订标记/总分/等级/各项目值与单位/缺测标注/规则版本/生成时间；`warnings[]` 数据校验告警（演示规则标记、性别或年级缺失、未发布记录数、免测通过数、空批次）；`scopeNote` 明确为**样例格式、非官方口径**（官方模板未确认前不对接）。写 NATIONAL_EXPORT 审计。前端入口：`/admin/overview` 导出弹窗 |

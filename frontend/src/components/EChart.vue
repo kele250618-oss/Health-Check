@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { BarChart, LineChart } from 'echarts/charts'
+import { GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
 import { ArrowDown, ArrowRight, Download } from '@element-plus/icons-vue'
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
+
+// FR-06 R10：ECharts 按需注册（柱状/折线 + 网格/悬浮提示/图例/参考线 + Canvas 渲染器），
+// 替代全量 `import * as echarts from 'echarts'`，削减 analytics/student 图表 chunk 体积；
+// 新增图表类型/组件时需在此同步注册，否则运行时静默缺组件。
+echarts.use([BarChart, LineChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, CanvasRenderer])
 
 /**
  * 图表统一封装：
@@ -47,7 +55,7 @@ const tableRows = computed(() => props.dataTable?.rows || [])
 const tableCaption = computed(() => props.dataTable?.caption || `${props.ariaLabel}数据表`)
 
 const el = ref<HTMLDivElement | null>(null)
-let chart: echarts.ECharts | null = null
+let chart: echarts.EChartsType | null = null
 let observer: ResizeObserver | null = null
 
 function render() {

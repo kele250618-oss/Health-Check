@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   createUser: vi.fn(),
   setUserEnabled: vi.fn(),
   updateUserProfile: vi.fn(),
+  previewUserImport: vi.fn(),
+  importUsers: vi.fn(),
 }))
 
 vi.mock('@/api/admin', () => ({
@@ -17,6 +19,8 @@ vi.mock('@/api/admin', () => ({
   createUser: mocks.createUser,
   setUserEnabled: mocks.setUserEnabled,
   updateUserProfile: mocks.updateUserProfile,
+  previewUserImport: mocks.previewUserImport,
+  importUsers: mocks.importUsers,
 }))
 
 function user(id: number, login: string, role: 'ADMIN' | 'TEACHER' | 'STUDENT') {
