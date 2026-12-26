@@ -378,7 +378,11 @@ class GrowthIntegrationTest {
     @Order(5)
     @DisplayName("A7（接口）：价格调整为 2/3/4/5 元；10 元可行、9 元无解；豆腐资料缺失且声明过敏无解；忌口不写日志")
     void a7_mealApi() throws Exception {
-        String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString();
+        // 食堂供应由 V4 迁移在本次测试迁移时以 CURDATE() 写入（今日与明日各一组）；直接取 A7 要调整的
+        // 今日午餐供应（offer 6）的落库日期，避免依赖真实系统时钟或误取明日的 MAX(offer_date)。
+        String today = jdbc.queryForObject(
+                "SELECT DATE_FORMAT(offer_date, '%Y-%m-%d') FROM meal_offers WHERE id = 6", String.class);
+        assertThat(today).isNotBlank();
         // 管理员调整今日午餐供应价格：米饭 2 元(offer 6)、青菜 3 元(offer 7)、鸡蛋 4 元(offer 10)、豆腐 5 元(offer 11)
         for (long offerId : List.of(6L, 7L, 10L, 11L)) {
             JsonNode offers = expectOk(doGet(admin, GROWTH + "/admin/offers?date=" + today + "&mealType=LUNCH"));

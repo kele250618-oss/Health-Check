@@ -1,0 +1,21 @@
+URL http://127.0.0.1:5173/admin/ext/model-console
+REAL_GET_FLAGS_STATUS 200 BODY []
+REAL_UNCONFIGURED_DEFAULT_COUNT 10
+REAL_EMPTY_STATE_AND_KNOWN_FLAGS OK
+SHOT 01-real-empty-panel.png
+GLOBAL_SCOPE_KEY value="*" disabled=true
+SWITCH_TEXT 停用（回退） 启用
+GLOBAL_FIXED_AND_FALLBACK_COPY OK
+SHOT 02-real-form-global-fixed.png
+CLASS_INVALID_ALERT CLASS 作用域键必须为正整数班级 ID（如 1、12）
+SHOT 03-real-class-invalid.png
+CONFIRM_TEXT 确认保存灰度开关 将「分层报告 AI 解读（V2_REPORT_AI）」在 GLOBAL:* 保存为停用（回退纯规则）。保存会覆盖该组合的开关配置并写入审计，清空 10 秒缓存后生效；停用即回退纯规则，不会创建或删除配置行。 取消 确认保存
+SHOT 04-real-confirm-stop-fallback.png
+CONFIRM_CANCELLED PUT_REQUESTS=0
+REAL_FLAGS_AFTER_ACCEPTANCE []
+MOCK_ROWS_AND_UNKNOWN_FLAG_RENDER OK (route-intercepted GET, no DB write)
+SHOT 05-mock-configured-and-unknown-rows.png
+REAL_STATE_RESTORED_AFTER_MOCK OK
+PAGE_ERRORS []
+CONSOLE_ERRORS ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+CONSOLE_WARNINGS_COUNT 0

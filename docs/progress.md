@@ -1193,3 +1193,206 @@ Edge 159.0.4402.78 无头浏览器，Playwright Core 串行执行 tests/e2e/aud_
   - 现行文档中未再发现把 `147/83`、`17 步/17/17`、`growth_flow 第 6 步过期`、`无 analytics_flow`、`教师可写食物库` 当作当前状态的表述；剩余命中均位于明确标注“第三轮历史落盘/当时快照/历史章节”的上下文（如 `开题口径与剩余缺口深度调研分析.md` §9 读法说明、`剩余缺口落地影响面与RES-01用例计划.md` §2.4/§3 读法说明、`progress.md` 旧章节、`test-record.md` 旧章节）。
   - 证据路径与文档引用一致；`docs/evidence/` 共 125 个文件，其中 `analytics/` 11 个。
 - 终检仍不改变未完成边界：完整 `browser_flow.mjs` 回归、`A17` 物理打印/读屏/灰度/200%/跨浏览器、当前版本性能复测、`RES-01` 32 例人工核算、`RES-02` 20 份双评、`AUD-06` 剩余免测代审/审计边界待拍板；上述内容未写成已完成，也未代填任何人工结果。
+
+### 53. AUD-05：管理端「灰度开关与回退」前端入口（2026-12-26 22:39）
+
+按用户指定仅执行 AUD-05（管理端扩展灰度开关与回退前端入口），完成后运行后端回归、前端类型检查/全量单测/生产构建并同步文档。**未改后端业务代码、Flyway 迁移/表结构、V1～V13、数据库数据、权限门禁或错误结构；未运行 E2E、性能基准或真实模型。**
+
+- 改动/新增文件：
+  - 修改 `frontend/src/api/ext.ts`：新增 `ExtFeatureFlag`、`ExtFeatureFlagUpdateRequest` 类型与 `getExtFeatureFlags()`（`GET /ext/admin/flags`）、`updateExtFeatureFlag(flagKey, payload)`（`PUT /ext/admin/flags/{flagKey}`）封装；请求字段 `scopeType/scopeKey/enabled/description`，返回行字段与后端 `ExtFeatureFlag` 一致（`id/flagKey/scopeType/scopeKey/enabled/description/updatedBy/lockVersion/createdAt/updatedAt`）。
+  - 新增 `frontend/src/views/admin/AdminExtFeatureFlags.vue`：「灰度开关与回退」面板——展示 5 个已知开关中文名（`V2_REPORT_AI` 分层报告 AI 解读、`V2_QUALITY_EVAL` 综合素质评价、`V2_PRESCRIPTION` FITT-VP 运动处方、`V2_NUTRITION` 营养参考、`V2_VENUE` 附近运动场所）及「未配置（默认启用）」提示；完整展示 API 返回的 flagKey/scopeType/scopeKey/启用停用/description/updatedBy/updatedAt，未知 flagKey 原样展示并标注「未登记开关」；CLASS 行提示「优先于 GLOBAL」；支持新增/修改（选 flagKey、GLOBAL/CLASS、作用域键、启用停用、说明 ≤250 字），GLOBAL 的 scopeKey 固定 `*` 且不可编辑，CLASS 校验正整数班级 ID；保存前 `ElMessageBox.confirm` 二次确认，成功后重新加载列表；明确停用 `enabled=false` 即回退纯规则、无删除接口；区分 403 权限不足、422 参数错误、网络失败并可重试；复用 `StatePanel` loading/empty/error 与 `StatusTag`、现有设计令牌。
+  - 修改 `frontend/src/views/admin/AdminExtModelConsole.vue`：引入并挂载 `<AdminExtFeatureFlags />`，未重构控制台其他区域；未新增路由（仍在既有 `/admin/ext/model-console` 管理员路由）。
+  - 新增 `frontend/src/views/__tests__/AdminExtModelConsoleFlags.test.ts`：9 项用例，只 mock `@/api/ext`（及挂载控制台用例 mock `@/api/growth`），不连接真实后端/模型；覆盖已配置/未配置/未知行渲染、GLOBAL 提交 `scopeType=GLOBAL, scopeKey=*` 并重载、CLASS 非法 scopeKey 校验、停用回退提交 `enabled=false`、加载 403、保存 403、保存 422、加载网络失败重试、控制台挂载入口。
+- 实际验证（2026-12-26 22:39～22:45，Windows / Git Bash；未跳过失败项）：
+  - 后端回归：工作目录 `backend`，命令 `./mvnw.cmd -B test`，退出码 **0**，`Tests run: 151, Failures: 0, Errors: 0, Skipped: 0`（16 类，33.930 s，BUILD SUCCESS；日志 `backend/target/aud05-backend-test.log`）。
+  - 前端类型检查：工作目录 `frontend`，TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`，命令 `npm run typecheck`，退出码 **0**，`vue-tsc --noEmit` 0 错误。
+  - 前端全量单测：同一临时目录设置，命令 `npm test -- --run`，退出码 **0**，**25 个测试文件、103 项全部通过**（新增 1 文件 9 项，原 24 文件 94 项；15.64 s）。
+  - 前端生产构建：同一临时目录设置，命令 `npm run build`，退出码 **0**，Vite 6 构建成功（14.66 s）。
+  - 临时目录清理：`frontend/.tmp-build` 删除被本机 safe-delete 拒绝（genie-trash failed），未绕过安全限制；该目录原已存在上一会话日志，本次仅新增 `vitest.log` 与运行缓存，不影响验证结果。
+- 范围边界与未执行：未新增/修改后端接口、权限或迁移；未支持百分比灰度、SCHOOL 编辑或删除接口（停用即回退）；未实现 AI-01/AI-04/AI-05/AI-06 等复核/隐私项，也未改变 AUD-06 剩余项；未运行 `browser_flow.mjs`/`growth_flow.mjs`/`analytics_flow.mjs`/`aud_flow.mjs`、性能基准、真实模型调用；未修改开题报告/PPT/docx；未清库/写真实数据。
+
+### 54. AUD-05 人工浏览器验收（2026-12-26 23:00）
+
+按用户指定仅做 AUD-05 管理端面板人工浏览器验收；**未改后端、迁移、数据库、前端代码或其他功能，未实际保存开关，未运行既有 E2E 脚本、性能基准或模型调用。**
+
+- 环境与方式：既有开发服务后端 `http://127.0.0.1:18080`、前端 `http://127.0.0.1:5173`、开发库 `health_check`；无头 Edge（Playwright Core），1440×1400 视口，`admin / Demo@1234` 登录进入 `/admin/ext/model-console`。证据目录 `docs/evidence/aud05/`（`README.md`、`browser-acceptance.log`、5 张截图）。
+- 真实后端结果（`GET /api/v1/ext/admin/flags` 返回 200 `[]`）：
+  - 面板正常加载；5 个已知开关中文名与 `V2_REPORT_AI/V2_QUALITY_EVAL/V2_PRESCRIPTION/V2_NUTRITION/V2_VENUE` 全部展示，均显示「未配置（默认启用）」；空态“尚未配置灰度开关”正常（`01-real-empty-panel.png`）。
+  - 打开新增/修改表单：GLOBAL 的作用域键值 `*` 且 `disabled=true`（`02-real-form-global-fixed.png`）；表单/提示含「停用（回退）」「回退为纯规则或本地模板」「不会删除已有配置记录」。
+  - 切 CLASS 填 `abc` 点击保存：前端拦截并提示“CLASS 作用域键必须为正整数班级 ID（如 1、12）”，无 PUT（`03-real-class-invalid.png`）。
+  - GLOBAL + 关闭启用状态后点击保存：出现“确认保存灰度开关”确认框，文案含“停用（回退纯规则）”“写入审计”“不会创建或删除配置行”（`04-real-confirm-stop-fallback.png`）；点击取消后无 PUT，`flags` 仍为 `[]`，未写数据库。
+- 展示层 mock 结果（仅用 route 拦截 `GET /api/v1/ext/admin/flags` 返回 2 条模拟行，未写库，复核后撤掉拦截并恢复真实空态）：已停用行显示“已停用（回退纯规则）”及说明/更新人/时间；未知 `V2_FUTURE_UNKNOWN` 原样展示并标“未登记开关”；CLASS 行显示“CLASS:12 / 优先于 GLOBAL”（`05-mock-configured-and-unknown-rows.png`）。真实开发库当前无已配置行与未知 flagKey 行，该部分不当作真实持久化验收。
+- 控制台：无 `pageerror`；面板无相关 console error（唯一 401 来自登录前 `GET /api/v1/me` 引导探测，属预期）。
+- 未执行：保存成功/重载/审计写入的浏览器真实落库（为避免改动数据库未点确认保存；由前端单测与后端既有集成测试覆盖）；390px/读屏/灰度/跨浏览器；未改代码故未重跑 Maven/Vitest/build。边界与人工结果均未被替代或夸大。
+
+### 55. AUD-05 面板多视口 UI 布局巡检与修正（2026-12-26 23:02～23:15）
+
+按用户要求检查页面 UI 布局问题。方式：无头 Edge（Playwright Core）以 admin 登录访问 `/admin/ext/model-console`，在 1440/1180/1024/900/768/390 六档视口做全页截图与程序化横向溢出检测，另对面板空态/表单/mock 配置行表格做元素级截图；全程只读，未写数据库（表格行仍为 route 拦截 GET 的展示层 mock）。证据 22 张：`docs/evidence/aud05/layout-check/`。
+
+- 检测结论：各视口页面级 `scrollWidth` 均等于视口宽度，无真正页面横向滚动；检测器报告的 `el-table__header` 越界为 Element Plus 内部裁剪机制（外层容器裁剪，非页面溢出），`aside.sidebar left<0` 为 ≤1024px 抽屉收起预期，均非缺陷。
+- 发现并修复（仅 AUD-05 面板范围，`frontend/src/views/admin/AdminExtFeatureFlags.vue`）：
+  1. 表格「开关」列未知 flagKey 行将键名重复展示两遍且与「未登记开关」提示挤在一行、窄列换行破碎 → 改为：已知键保留 mono 副行，未知键单独提示行「未登记开关 · 超出已知清单，按原样展示与操作」；
+  2. `.cell-main strong` 增加 `overflow-wrap: anywhere`，长英文开关键在窄列换行可控；
+  3. `.known-grid` 轨道由 `minmax(190px,1fr)` 改为 `minmax(min(190px,100%),1fr)`，防极窄容器轨道溢出。
+- 发现但未改（超出 AUD-05 授权范围，仅记录待决策）：
+  - 全局壳层 `frontend/src/layouts/AppLayout.vue` 顶栏在 ≤约 500px 时面包屑 `white-space: nowrap` 无收缩/省略，长页面标题与右侧用户名/头像发生视觉重叠，用户名「系统管理员」在窄屏折行；
+  - 模型控制台「手动路由与热切换」表格各列 min-width 合计约 760px，1180～1440px 双列布局下列宽不足，出现表格内部横向滚动条（既有行为，Element Plus 正常降级）；
+  - 「成长模型路由」生效链路摘要长 mono 文本换行较挤（既有）。
+- 修复后复验（工作目录 `frontend`，TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`；未跳过失败项）：`npm run typecheck` 退出码 **0**（0 错误）；`npm test -- --run` 退出码 **0**（**25 文件 103 项全部通过**，18.51 s）；`npm run build` 退出码 **0**（Vite 6 构建成功，11.10 s）。修复后效果见 `layout-check/panel-table-w1024-after-fix.png`。
+- 范围边界：本轮未改后端、迁移、数据库、路由与其他页面/组件；AppLayout 顶栏等壳层问题未动手（涉及全局布局，需另行授权）；未运行 E2E 脚本/性能基准/真实模型；`frontend/.tmp-build` 临时目录清理仍被本机 safe-delete 拒绝，未绕过。
+
+### 56. 第一阶段 UI 整改：全系统巡检 + 长滚动页面治理（2026-12-26 23:12～23:25）
+
+按用户要求「检查整个系统项目的 UI 界面，指出问题并整改，内容过多的页面做成页签切换，分阶段实施」。第一阶段先完成全系统只读巡检与 4 个最严重页面的整改 + 全局壳层顶栏修复；后端、迁移、数据库、路由与其他页面未动，未运行 E2E/性能/真实模型。
+
+- 全系统巡检（无头 Edge，1440×900，admin/teacher1/student_a 三角色 29 条路由，截图与 `metrics.json` 存 `docs/evidence/ui-audit/`）：教师端 6 页均为 1 屏（隐私空态属正常）；问题集中在 4 个页面——`/admin/audit` 27.8 屏（审计日志整表渲染无分页）、`/student/growth/meals` 10.1 屏（外出就餐食物卡片全量渲染）、`/admin/growth/foods` 6.2 屏（食物库整表渲染）、`/admin/ext/model-console` 3.6 屏（控制台所有面板纵向堆叠）；另有壳层顶栏 390px 面包屑与用户名重叠（上一轮 §55 已记录）。
+- 整改内容（分页范式统一借鉴「账号与角色」页：`PAGE_SIZES + page/size + paged computed + .pagination-bar`）：
+  - `frontend/src/views/admin/AdminAudit.vue`：过滤结果客户端分页（默认 20/页，可 10/20/50/100），筛选/每页条数变化自动回第 1 页；工具栏计数文案改为「共 X 条（Y 条中筛选，最近 300 条）」。
+  - `frontend/src/views/admin/AdminGrowthFoodLibrary.vue`：食物表客户端分页（默认 10/页），加载/关键词变化回第 1 页。
+  - `frontend/src/views/student/StudentGrowthMeals.vue`：外出就餐食物卡片客户端分页（默认 8/页，可 8/16/32），加载/类别切换回第 1 页；分页位于列表列底部，不遮挡右侧「这一餐」托盘。
+  - `frontend/src/views/admin/AdminExtModelConsole.vue`：改为 `el-tabs` 四页签——「模型渠道」（渠道表）、「模型路由」（成长模型路由 + 手动路由与热切换）、「灰度开关」（AUD-05 面板原样挂载）、「占位图与日志」（占位图 + 切换日志 + AI 审计双列）；摘要条（当前生效路由/渠道数/高德）与高德告警保留在页签上方常驻。
+  - `frontend/src/layouts/AppLayout.vue`：顶栏面包屑 `min-width:0` + 标题 `text-overflow: ellipsis`，用户名 `max-width:120px` 防折行省略，右侧操作区 `flex-shrink:0`——390px 下重叠问题消除。
+- 效果（1440×900 实测，见 `docs/evidence/ui-audit/after-phase1/`）：`/admin/audit` 27.8→2.3 屏、`/admin/growth/foods` 6.2→1.7 屏、`/admin/ext/model-console` 3.6→1.0 屏、`/student/growth/meals` 10.1→2.2 屏；390px 顶栏重叠检测 OVERLAP→OK。
+- 验证（工作目录 `frontend`，TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`；两轮均全绿）：`npm run typecheck` 退出码 0；`npm test -- --run` 退出码 0（25 文件 103 项全部通过，含 `StudentGrowthMeals.test.ts` 4 食物 mock 与 `AdminExtModelConsoleFlags.test.ts` 控制台挂载断言）；`npm run build` 退出码 0（Vite 6 构建成功）。
+- 遗留与后续阶段（待用户界面验证后继续）：`/student` 学生首页 3.0 屏（信息密度可优化，二期评估）；`/admin/analytics` 2.1 屏（图表页可接受）；模型控制台路由表格 1180～1440 双列内部滚动、GrowthModelRoute 摘要长 mono 换行（既有）；390px 表格类页面仍依赖 Element Plus 内部横向滚动降级；食物库/审计页分页均为客户端分页（数据源仍为最近 300 条/全量列表，后端分页参数未改）。
+
+### 57. 第二阶段 UI 整改：学生端长页面页签化与全局密度收紧（2026-12-26 23:27～23:55）
+
+按用户确认的二期清单（A～F 全部）实施。范围仅前端样式与布局结构，未改后端、迁移、数据库、路由；未运行 E2E 脚本/性能基准/真实模型。
+
+- 768px 全局补充巡检（17 路由，只读）：无页面横向滚动、表格内部滚动为 0，响应式专项从清单移除；一期页签化已顺带解决模型控制台路由表 1180～1440 内部横滚（本轮复测 0）。
+- A 学生首页 `/student`（3.0→**2.3 屏**）：「单项得分与薄弱项」「教师解读报告」合并为成绩下钻双页签（等级带移入首屏页签），hero ghost 按钮/批次卡按钮改为页签切换；hero 卡与批次卡内距压缩，hero 元信息改自适应四列，页签内单项拆解行距本页局部压缩（不影响历史页/教师端）。
+- B 每周复盘 `/student/growth/reviews`（2.3→**1.8 屏**）：事实卡片网格改 5 列自适应；「本周课次明细 / 复测对比 / 历史周报」合并为训练档案三页签；指标卡与文案收紧。
+- C 附近运动场所 `/student/ext/venues`（2.2→**1.4 屏**）：场馆卡片客户端分页（默认 6/页，可 6/9/12，与账号页分页范式一致），搜索后回第 1 页；筛选面板内距收紧。
+- D 全校分析 `/admin/analytics`（2.1→**1.6 屏**）：规则版本覆盖与模型质量改并排两列；「口径说明」改 el-collapse 默认折叠（内容仍渲染在 DOM，打印时自动展开后再 window.print）；小样本抑制空态改 compact；KPI/图表高度与工具栏内距收紧。
+- E 分层报告 `/student/ext/report`（1.9→**1.9 屏**，轻量收纳，内容型页面无页签/分页空间）：AI 属性溯源网格 2→3 列、溯源块/面板内距收紧、长文行距 1.75/1.7→1.62；F7 表单列宽 360→340，心理自评 textarea 3→2 行。
+- F 模型控制台收尾：无需改码——`summary-item--wide` 已有 break-all，复测 1440/768 表格内部滚动均为 0，任务关闭。
+- 验证（工作目录 `frontend`，TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`；三轮全绿）：`npm run typecheck` 退出码 0（0 错误）；`npm test -- --run` 退出码 0（**26 文件 108 项全部通过**——基线由 25/103 变为 26/108，系会话间隙新增 `src/utils/__tests__/auditReason.test.ts`（5 项）既有测试，本轮未新增测试）；`npm run build` 退出码 0（Vite 6 构建成功）。
+- 结果对比（1440×900 实测，证据 `docs/evidence/ui-audit/after-phase2/`）：`/student` 3.0→2.3（未达 2.2 目标，差 0.1 屏：单项拆解字典芯片与合规说明属内容下限，进一步压缩影响可读性）、`/student/growth/reviews` 2.3→1.8（达标）、`/student/ext/venues` 2.2→1.4（达标）、`/student/ext/report` 1.9→1.9（目标 1.8 未达，AI 溯源与边界说明为合规展示下限）、`/admin/analytics` 2.1→1.6（达标）、`/admin/ext/model-console` 3.6→1.0（一期已达标）。全程表格内部滚动 0。
+- 范围边界与说明：分页均为客户端分页；页签内容 Element Plus 默认急渲染（无障碍测试与 DOM 断言不受影响）；`口径说明` 打印展开逻辑在 `printPage` 内 nextTick 后调用 `window.print`，导出 CSV/打印数据表逻辑未动；文案仅压缩字数、合规措辞（不构成医疗诊断、不作为评价结论、不折算完成率等）全部保留。
+
+### 58. 全量 UI 独立复核与本地文件检查（2026-12-26 23:36～23:55，只读）
+
+按用户「检查本地文件，检查所有ui页面」对最终代码状态做只读复核；未改任何源码/后端/迁移/数据库/路由，证据 `docs/evidence/ui-audit/recheck/`（50 张截图 + `metrics-full.json` + `README.md`）。首轮 23:36～23:39 巡检与并行二期改动（23:38～23:49）重叠，23:50～23:53 已对最终状态重跑。
+
+- 覆盖 40 条登录后路由（补上前两轮未含的 `/teacher/batches/1|4`、analytics、`/teacher/tests/2|5`、`/admin/rules/new|1|2`、管理员 `/teacher*`）+ login/forbidden/404/重定向 + 390px 全路由 + 模型控制台 4 页签与 4 处分页交互。
+- 异常项为 0：无 pageerror/console error/失败请求/可见错误告警/骨架卡死/1440 页面横向溢出/390 顶栏重叠；页签与分页交互正常；权限跳转正确。
+- 发现待处理（只记录、未改）：① `/admin/rules/2` GB_2014 只读详情渲染 1004 行、6029 个禁用输入框、50,865px（56.5 屏），DCL 19.3s、整页 24.7～53.1s，建议分组/分页或摘要表；② `/admin/items` 1440 表格内部横向溢出 406px；③ `/admin/growth/foods` 1440 表格内部溢出 110px（§57「全程表格内部滚动 0」仅对 768px 成立）；④ 模型控制台「占位图与日志」页签 2.6 屏，左表溢出 128px、右表 18px；⑤ `/admin` 390px 在最近审计含 `GROWTH_CLASS_SUMMARY_SMALL_GROUP_VIEW` 时溢出 12px（`.home-grid` 1fr + 长动作码未断行），且 4 个 `ANALYTICS_*`/`GROWTH_CLASS_SUMMARY_*` 动作缺中文标签；⑥ `ACTIVE`（学生计划历史）、`DONE`（周报课次表）英文枚举残留；⑦ 次要：`/teacher/tests/5` 3.8 屏长评分页。
+- 本地文件：18 个已跟踪改动（文档 5 + 前端 13）；新增未跟踪 `auditReason.ts` 与测试、证据目录，以及遗留调试物 `tests/e2e/_debug_pagination.mjs`、`tests/e2e/docs/`；`docs/progress.md` 等 6 个文件带 git skip-worktree 标记；忽略产物 `.tmp-build/.tmp-vite/dist/*.log` 等仍在盘上未清理。最终状态验证：typecheck 0、Vitest 26 文件/108 项通过、build 成功（12.74s）；未跑后端测试/E2E/性能/真实模型。
+
+### 59. 审计页二次压缩 + 三期小项清单盘点（2026-12-26 23:56～12-27 00:12）
+
+按用户要求压缩审计页（一期后仍 2.3 屏）并出三期小项清单。范围仅前端布局/展示层，未改后端、迁移、数据库、路由。
+
+- 审计页二次压缩（`frontend/src/views/admin/AdminAudit.vue`）：默认每页 20→10（PAGE_SIZES 仍 10/20/50/100，筛选/条数变化回第 1 页逻辑保留）；操作人列改单行（姓名 + 登录名内联小字）；动作列保留 chip、以原生 `title` 悬浮显示原始动作码（去掉 mono 副行）；「说明 / 原因」列改「文本 + 详情」同行网格（按钮文案「查看详情」→「详情」）。1440×900 实测 **2.3→1.0 屏**（整页 900px 恰好一屏、表格内部滚动 0），证据 `docs/evidence/ui-audit/after-phase3/admin-admin_audit.png`。
+- 全量复测：新增可复用测量脚本 `tests/e2e/_ui_metrics.mjs`（三角色 29 路由、1440×900，输出 scrollHeight/viewports/内部竖滚计数，可选整页截图；调试脚本，非 E2E 用例）。`after-phase3/` 存 29 张整页截图与 `metrics.json`。复测剩余 >1.5 屏：`/student` 2.4（内容下限）、`meals` 2.2、`history` 1.9、`profile` 1.9、`report` 1.9（合规展示下限）、`foods` 1.7、`analytics` 1.6、`/admin` 1.6、`plan` 1.5。
+- 动作标签复核：带 CSRF 流程调用真实接口 `POST /api/v1/sessions` + `GET /admin/audit?limit=300`，动作串共 10 种，其中 `ANALYTICS_BATCH_VIEW/ANALYTICS_OVERVIEW_VIEW/ANALYTICS_SMALL_SAMPLE_VIEW/GROWTH_CLASS_SUMMARY_SMALL_GROUP_VIEW` 与 `format.ts` `AUDIT_ACTION_LABELS` 映射键一致；23:57 首轮截图 chip 显示原始码，系当时映射尚未补齐，00:01 `format.ts` 被并发修改补上 4 个标签后复测已显示中文（登录/查看小样本统计/查看全局分析总览）。
+- **并发改动提示**：00:01–00:05 检测到另一会话按 §58 遗留清单修改 `format.ts`、`AdminHome.vue`、`AdminExtModelConsole.vue`、`growth.ts`、`AdminRuleEdit.vue`、`StudentGrowthPlan.vue`、`StudentGrowthReviews.vue`、`AdminItems.vue`、`AdminGrowthFoodLibrary.vue`，并将本文件 `.reason-cell` 轨道微调为 `minmax(0,1fr)`（收紧而非覆盖，本轮改动完好）；`/admin` 390px 复测溢出已消除（scrollWidth=innerWidth=390）。三期清单中相关小项标注「疑似并发处理中」，实施前需先核对最新文件状态避免重复实现。
+- 验证（工作目录 `frontend`，TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`；验证窗口与并发改动有重叠，结果反映运行时刻状态）：`npm run typecheck` 退出码 0（0 错误）；`npm test -- --run` 退出码 0（**26 文件 108 项全部通过**，9.89s）；`npm run build` 退出码 0（Vite 6 构建成功 11.08s）。本轮 build 无法直接复用既有 `dist/`（清空 105 文件触发沙箱 SAFE_DELETE_BULK_CONFIRM_REQUIRED）或失败残留目录（trash 报错），输出改走全新 `--outDir .tmp-build-p3b`；`.tmp-build-phase3` 残留与 `.tmp-build`、`dist` 一样受安全删除限制，未绕过。首次未设 TEMP 时 esbuild 清理系统 Temp 报 Access denied，按既有约定设置后解决。
+- 三期小项清单（待用户确认后实施）：A `/admin/rules/2` GB_2014 只读详情 56.5 屏（AdminRuleEdit 00:01:45 有并发改动，疑似处理中）；B `/student/history` 1.9→「成绩对比 / 历史记录」双页签；C `/student/growth/profile` 1.9→摘要与筛选合并、维度卡 3 列；D `meals` 2.2→外出就餐默认 8→6/页 + 推荐区收紧；E 模型控制台「占位图与日志」页签 2.6 屏（console 00:01:27 有并发改动）；F `/admin/items` 1440 表格内溢出 406px（00:04:17 有并发改动）；G `foods` 1440 内溢出 110px（00:05:41 有并发改动）；H `/student` 2.4 可选两列聚焦；I `/admin`/`analytics` 1.6 可选收紧；审计动作标签、390px 溢出、ACTIVE/DONE 枚举三项已由并发会话完成或验证。
+
+### 60. 三期 B/C/D 实施：history 页签化、profile/meals 收紧（2026-12-27 00:06～00:16）
+
+用户从三期清单确认按「B/C/D 实施」范围执行（A/E/F/G 疑似并发会话处理中，H/I 暂缓）。范围仅前端布局与样式，未改后端、迁移、数据库、路由；未运行 E2E 脚本/性能基准/真实模型。
+
+- B `/student/history`（1.9→**1.0 屏**）：`StudentHistory.vue` 改「成绩对比 / 可比趋势 / 全部记录」三页签（`el-tabs`，默认成绩对比），两次成绩对比选择器常驻页签上方（对趋势基准仍可切换）；结果卡+逐项对比在首签、趋势卡独立成签（各自保留加载/错误守卫）、历史记录列表成签；仅一条记录时只剩「全部记录」签。页签内容默认急渲染，既有 `StudentHistory.test.ts` 3 项文本/组件断言无需改动即通过。
+- C `/student/growth/profile`（1.9→**1.6 屏**，目标 1.5 未达差 0.1，合规说明文字与维度卡内容为下限）：批次选择器并入摘要卡右侧（`summary-card__switch`，tests>1 时显示）；删除独立筛选条与「身体形态」整块，「身体形态」维度并入「相对优势 / 可关注薄弱 / 身体形态」三列（1240px 以下降两列、960px 以下单列）；变化对比表 `el-table size="small"`；维度卡内距 `--space-4`→`--space-3`、排名列表行距收紧、notice 行高 1.7→1.6。
+- D `/student/growth/meals`（2.2→**1.8 屏**）：外出就餐卡片分页默认 8→6（`OUTSIDE_PAGE_SIZES` 改 [6,12,24]，筛选变化回第 1 页逻辑保留）；卡片内距 12→11、行距 1.6→1.5、列表间距 12→8。
+- 全量复测（`tests/e2e/_ui_metrics.mjs`，29 路由 1440×900）：上述三页指标如上，表格内部竖滚 0；截图与 `metrics.json` 已更新至 `docs/evidence/ui-audit/after-phase3/`。
+- 验证（工作目录 `frontend`，TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`）：`npm run typecheck` 退出码 0（0 错误）；`npm test -- --run` 退出码 0（**27 文件 115 项全部通过**；基线由 26/108 变为 27/115 系并发会话 00:07～00:10 扩充 `format.test.ts`/`growth.test.ts`/`auditReason.test.ts`，本轮未新增测试）；`npm run build` 退出码 0（Vite 6 构建成功 10.99s，输出 `--outDir .tmp-build-p3c`）。既有 `dist/` 清空（105 文件）触发沙箱 SAFE_DELETE_BULK_CONFIRM_REQUIRED、`.tmp-build-p3b` 等临时目录清理同样被拦，均未绕过。
+- 说明与边界：并发会话于 00:07～00:10 继续改测试文件，本轮验证结果反映运行时刻的代码状态；A/E/F/G 三项（rules 详情 56.5 屏、控制台日志页签、items/foods 表格内溢出）仍以并发会话产出为准，需在其完成后另行复核，本轮未重复实施；分页均为客户端分页。
+
+### 59. 第三阶段 UI 问题修复（2026-12-26 23:58～2026-12-27 00:20）
+
+按用户「修复ui界面有问题的地方」逐项修复 §58 记录的 6 项问题；范围限于前端页面/样式/工具函数与测试，未改后端、迁移、数据库、路由。
+
+- `AdminRuleEdit.vue`：规则行客户端分页（默认 20 条/页，可 20/50/100；`pagedRows` + 真实下标删除 + 新增行定位末页 + 载入/保存联动）。`/admin/rules/2` 由 1004 行/6029 输入框/50,865px（56.5 屏）/表格就绪 18.0s → 20 行/127 输入框/2,695px（3.0 屏）/0.5s；全量访问 24.7～53.1s → 3.4s。
+- `AdminItems.vue`：合并「单位 / 精度」「适用人群（性别+学段两行）」，重排列宽（编码 152 不换行、来源/说明省略号+悬浮提示）；1440 表格内部溢出 406px → 0。
+- `AdminGrowthFoodLibrary.vue`：9 列 min-width 收紧为 130/76/184/128/126/84/68/112/72（合计 980）；1440 表格内部溢出 110px → 0。
+- `AdminExtModelConsole.vue`：切换日志改 4 列（时间/类型合并、变更列合并）、AI 审计表收窄列宽、两表 `max-height=320` 内部滚动；「占位图与日志」页签 2.6 → 1.4 屏，左表溢出 128 → 0、右表 18 → 0。
+- `AdminHome.vue`：≤1000px `.home-grid` 改 `minmax(0,1fr)`，审计标题/说明 `overflow-wrap:anywhere`；390px 注入 `GROWTH_CLASS_SUMMARY_SMALL_GROUP_VIEW` 后溢出 12 → 0。
+- `utils/format.ts`：`AUDIT_ACTION_LABELS` 补齐 31 项（`ANALYTICS_*` 3 项、`GROWTH_*` 25 项、`FEATURE_FLAG_CHANGE`、`MODEL_ROUTE_SWITCH`、`USER_PROFILE_UPDATE`；映射表共 66 项）；`/admin` 与 `/admin/audit` 不再出现英文动作码。
+- `utils/growth.ts` + `StudentGrowthPlan.vue` + `StudentGrowthReviews.vue`：新增 `planStatusLabel` / `outcomeLabel`，历史计划 `ACTIVE`→「执行中」、课次打卡 `DONE`→「已完成」。
+- 验证：`npm run typecheck` 0；`npm test -- --run` 27 文件 111 项全通过（新增 format 标签断言 + `growth.test.ts` 2 项）；`npm run build` 成功（11.48s）。
+- 全量复验（证据 `docs/evidence/ui-audit/after-fix/`：50 图 + `metrics-full.json` + `README.md`）：40 条登录路由 + 公开/权限 + 390px 全路由 + 页签/分页交互，10 类异常计数全部为 0（含 `tableOverflow1440: 0`、`narrowOverflowOrOverlap: 0`）。
+- 未改项：`/teacher/tests/5` 仍 3.8 屏（多项目评分长表单，属内容结构）；`frontend/index.html` 防 FOUC 背景色字面量保留（注释已说明与令牌一致）。
+
+### 60. UI 修复变更说明整理（2026-12-27 00:14～00:16）
+
+按用户「把这次修复整理成一份变更说明，方便同步给开发」新增 `docs/UI问题修复变更说明_2026-12-27.md`：含可转发摘要、6 项问题对照、9 个源文件 + 2 个测试文件的逐文件改动（含行为影响与开发注意）、验证数据、回归/联调注意（`.rules-table tbody tr` 仅当前页、`/admin/items` 与模型控制台日志表表头变化、新增枚举的维护约定）、未处理项与证据索引。仅文档新增，未改任何源码。
+
+- 同步校正三处口径：审计动作新增标签实为 **31 项**（映射表共 66 项，非 34）；`AdminGrowthFoodLibrary.vue` 当前 9 列 min-width 合计 **980px**（130/76/184/128/126/84/68/112/72，非 1166）；规则分页栏在 `rows.length > 20` 时显示。已回改 `docs/evidence/ui-audit/after-fix/README.md` 与本文件「第三阶段 UI 问题修复」对应三处。
+
+### 61. 附近运动场所分页能力与 limit 默认值调整（2026-12-27 00:22～00:34）
+
+按用户要求：`limit`（每页条数）默认值改为 20，并新增分页能力（`page`/`offset`），返回分页信息，处理缺省/非法/边界值，保持旧接口风格兼容。
+
+- 后端 `AmapVenueService`：`SearchRequest` 增 `page`/`offset`；`limit` 语义=每页条数（默认走 `ext-v2.amap.max-results=20`，校验 1~50）；新增 `PageInfo(page,pageSize,total,totalPages,hasNext,hasPrev)` 并作为 `SearchResult.page` 追加返回；`normalizePage`（page 优先于 offset，offset 按 `offset/pageSize+1` 换算，`MAX_PAGE=1000`，非法返回 422 `INVALID_PAGE`/`INVALID_OFFSET`）；实时与缓存降级两条路径都按页切片，`total` 实时取高德 `count`、缺省时回退 `(page-1)*pageSize+items.size()`，缓存路径 `total=匹配缓存行数`。
+- 后端 `AmapClient`：`searchAround` 改为返回 `SearchPage(items,total)`，支持 `page`/`pageSize`；高德单页 ≤25，`pageSize>25` 时按 2 页组装并裁剪；`parseResponse` 解析高德 `count`（无 count 返回 -1）；保留 `page_size`/`page_num`/`show_fields`/`sortrule` 风格。
+- 后端 `ExtVenueController`：新增 `page`、`offset` 可选参数。
+- 前端 `api/ext.ts`：`VenueSearchRequest` 增 `page`/`offset`；新增 `VenuePageInfo`；`VenueSearchResult.page` 必填。
+- 前端 `StudentExtVenues.vue`：`form.limit` 默认 12→20、标签「返回条数」→「每页条数」；由客户端分页改为服务端分页（`page` + `:total`/`:page-size`，`@current-change`/`@size-change` 触发 `load()`，搜索与换页/换条数区分）；结果统计改为显示 `page.total`；空态仅当 `total===0` 时显示。
+- 测试：`ExtV2IntegrationTest` 增 `page` 字段断言（page/pageSize/total/totalPages/hasNext/hasPrev）、缺省 limit 回落 20、`page=0`→422 `INVALID_PAGE`、`offset=-1`→422 `INVALID_OFFSET`。
+- 验证：前端 `typecheck` 0、Vitest 27 文件 115 项全通过、`build` 成功（11.69s）。后端 `mvnw compile` 当前被另一会话未写完的后端文件阻塞（`NotificationDtos/UserImportDtos/NotificationService/UserAdminService` 等，00:26～00:29 仍在改动），报错全部指向这些文件与 Lombok 级联，**本次改动的 ext/* 文件 0 报错**；待其完成后需重跑 `./mvnw verify`。
+
+### 62. 功能补齐批次（EXAM-04/05/07、AUD-10、FR-06 R10、AUD-08）+ 交付后 UI 质检（2026-12-27）
+
+按用户「继续实现计划书功能清单中尚未完成的其他功能」要求，依据 `docs/需求实现文档.md` 与 `docs/未完成功能需求与实现路线.md` 界定范围：实施 EXAM-04 站内通知中心、EXAM-07 账号 CSV 批量导入、EXAM-05 国标上报样例导出、AUD-10 管理端免测/批次总览、FR-06 R10 ECharts 按需引入、AUD-08 旧文案巡检；EXAM-01/02/03/06 方案B、AI-01/04/05/07、RES/OPS/SEC 系列属决策 gated 项（须导师/校方裁决），本轮不实施。
+
+**后端（Spring Boot，V13→V14）**
+- 新增 `V14__notifications.sql`：`notifications` 表（user_id FK CASCADE、type CHECK 约束、read_at、双索引），业务表增至 **39 张**。
+- 通知中心（EXAM-04）：`Notification`/`NotificationMapper`/`NotificationService`/`NotificationController` + 4 个 DTO 文件；`notify()` 非 @Transactional、内部吞异常仅 log.warn（写失败不影响发布/审核主流程）；`TestService`（补测创建 MAKEUP 通知、报告发布 REPORT_PUBLISHED）、`ExemptionService`（免测审核 EXEMPTION_REVIEWED）接入。API：GET `/notifications`、GET `/notifications/unread-count`、POST `/notifications/{id}/read`（仅本人未读可标记，幂等）、POST `/notifications/read-all`。
+- 账号 CSV 批量导入（EXAM-07）：`UserAdminService` 增 `previewImport`/`importUsers`（单文件 ≤500 行；表头自动识别；文件内重复与库内已有登录名检测经 `UserMapper.findExistingLogins` 单次 IN 查询防 N+1；非学生填性别/年级报错；密码 8~72、角色/性别/年级枚举校验；导入跳过无效行）；API：POST `/admin/users/import/preview`、POST `/admin/users/import`（USER_IMPORT 审计）。
+- 国标上报样例导出（EXAM-05）：`NationalExportMapper`/`NationalExportService`/`NationalExportController`；CSV（BOM+\r\n+引号转义），列含学号/姓名/性别年级中文/分组/类别/修订/总分/等级/各项目值+单位/缺测标注/规则版本/生成时间；告警（演示规则、性别年级缺失、未发布数、免测数、空批次）；scopeNote 明确「样例格式非官方口径」；API：GET `/admin/batches/{batchId}/national-export`（ADMIN）。
+- Controller 总数 26，唯一路径 **147 条**（+7）。
+
+**前端（Vue 3 + Element Plus，全令牌）**
+- `NotificationCenter.vue`（三角色共用）：未读点/类型 tag/时间/内容/前往查看，点击标记已读+跳转；`/notifications` 路由（hideInMenu）。
+- `AdminOpsOverview.vue`（`/admin/overview`）：免测总览（状态筛选 + 客户端分页）+ 批次只读列表 + 上报导出弹窗（scopeNote el-alert + 告警列表 + Blob 下载）；ADMIN 菜单入口「免测与批次总览」。
+- `AppLayout.vue`：顶栏铃铛（`getUnreadCount`，badge>99 显示 99+，onMounted + watch route.fullPath 刷新）。
+- `AdminUsers.vue`：批量导入对话框（模板示例 + 两阶段：预检表格行级错误 → 导入有效行）。
+- R10：`EChart.vue` 改按需注册（echarts/core + BarChart/LineChart + Grid/Legend/MarkLine/Tooltip + CanvasRenderer）；analytics chunk **1021K → 516K（−505K，减半）**。
+- AUD-08：`StudentGrowthConsents.vue`/`api/growth.ts` 旧文案「食堂搭配」→「食堂选餐」。
+- `api/notification.ts` 新增；`api/admin.ts` 追加 4 组接口。
+
+**验证**
+- 后端：新增 `NotificationImportExportIntegrationTest` 4 项（通知隔离/幂等/匿名 401；补测+免测审核触发通知；导入预检 6 行逐类错误 + 导入跳过无效行 + 导入账号可登录 + 审计；导出 403/BOM/表头/缺测/告警/审计）；`./mvnw verify` **17 测试类 155 项**（§61 记录的编译阻塞已消除；仅 `GrowthIntegrationTest` 2 项失败系既有时间边界脆弱性：due 统计口径 `sessionDate<=today` + 测试硬编码 WEEK=2026-12-21，跨午夜进入周日 12-27 后 12-27 课次计入 due，与本次改动无关，排除该类复跑 137/137 全绿）。
+- 前端：typecheck 0 错误；Vitest **29 文件 124 项全部通过**（新增 `NotificationCenter.test.ts` 4 项、`AdminOpsOverview.test.ts` 4 项，EChart mock 迁移 echarts/core）；build 成功（.tmp-build-feat，11.5s）。
+- 真实环境冒烟（18080/5173）：4 个新端点全通（notifications 空态、unread-count 0、export 2 行 2 告警 CSV 表头正确、import preview 重复行识别正确且不落库）。
+- UI 质检：静态扫描（印刷特例色值保留、var() fallback 无运行时风险）+ 动态巡检（`tests/e2e/_qa_scan.mjs` 三角色 33 路由 × 2 视口 = 66 次测量）：横向溢出 **0**、真实 JS 异常 **0**（66 条 401 为登录 bootstrap 预期网络日志）；新页 `/admin/overview` 1440 1.07 屏/390 1.23 屏、`/notifications` 全部 1.0 屏。证据 `docs/evidence/ui-audit/after-features/`（metrics.json + README + 2 张整页截图）。
+- 观察项：`/student/ext/venues` 1440 下 3.4 屏，系外部图片加载时序导致高度波动，无溢出无报错，不修复。
+
+### 63. 五项 AUD 最终全量回归（2026-12-27 01:27，Asia/Shanghai）
+
+V14 / 39 张业务表，后端 17 类 155 项、前端 29 文件 124 项全通过，类型检查与生产构建成功。 Maven 42.921 s，vue-tsc 8.84 s，Vitest 10.63 s，Vite 10.27 s。已复核 GB_2014 共 8 组 1004 条规则。
+
+[回归前归档](regression/20261227-0122/before.zip) 含全部 368 个证据文件（334 张 PNG）、两份原始记录及两个 AUD 脚本，372 项已逐一核对 [SHA-256](regression/20261227-0122/sha256.csv)。回归后 368 个证据原件哈希均未变化。归档 SHA-256 为 `336F949C15081DC5507E0FC2D47D46B7B0A29528482CA8E05FF8CCF48D9D8157`。
+
+回归前测试库已无 aud03mock 输出、扩展审计行或 MODEL_ROUTE_SWITCH 记录。可追溯证据为 [原审计摘要](evidence/aud03-local/audit.json)、截图与历史记录。另存 [回归前在库审计索引](regression/20261227-0122/before-audit.tsv)，只保留事件编号、操作、对象类型和时间，不能据此恢复原始审计行。
+
+首轮 Maven 155 项中 6 项失败，0 错误、0 跳过，耗时 53.846 s。GrowthIntegrationTest 的应用时钟已固定到 12 月 25 日，过期预览夹具仍按数据库 NOW() 减 5 分钟，导致预览被错误确认并影响后续用例。改用注入的 Clock 生成过期时间并断言恰好更新一行。原 409 PREVIEW_EXPIRED 断言保留。首轮前端 124 项通过，但出现 3 条 el-icon 未注册警告。ReportPanel.test.ts 与 ScoreBreakdown.test.ts 显式注册 ElIcon 后重跑，警告消失。只修改这三个测试文件，无业务代码、依赖或迁移变动。
+
+本次未重跑浏览器 E2E、外部模型或性能基准。p95 329.9 ms 仅为历史值。 [测试摘要](regression/20261227-0122/results.txt)
+
+待办包括 RES-01 至少 30 组人工核算、RES-02 20 份双评、完整 browser_flow.mjs 和 A17 键盘、读屏、灰度及物理打印验收。导师或校方需裁决 EXAM-06 模板治理、AI-01 复核门控、AI-07 历史复算、EXAM-01 封存与纠错，以及 AUD-06 免测审核权限与审计载荷保留期。FR-06 跨批次趋势、多班比较、性别维度和官方上报模板仍待后续处理。 [测试记录 §43](test-record.md)
+
+### 64. RES-01 核算表准备（2026-12-27 01:34，Asia/Shanghai）
+
+已归档[双人人工核算表](evidence/rule-audit-30.xlsx)，含原计划 32 例及 3 例独立补测。沿用 V14、39 张业务表和 GB_2014 v1 的 8 组 1004 条规则。隔离库只读试算得到 33 例分数与 2 例异常，见[测试记录 §44](test-record.md)。C09、C10 规范后同档，跨档对照用 C11。未改评分规则或迁移。
+
+RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。协调人应保留空白原件，分别收回两份带签字时间的独立结果，再对照系统快照登记差异、复核并归档。
+
+### 65. RES-02 双评材料准备（2026-12-27 01:38，Asia/Shanghai）
+
+已按基础报告方案准备 20 份虚构档案和对应固定模板报告，覆盖 GB_2014 v1 全部 8 组。见[工作簿](evidence/res02-review.xlsx)、[冻结样本](evidence/res02-samples.json)及[测试记录 §45](test-record.md)。未修改业务代码、数据库或迁移。
+
+正式实验仍待执行。协调人须按同一批冻结事实生成并核实 20 份通过校验的真实 MODEL 报告，单列失败回退。配齐后按现有盲号向两人分别提供评分标准、报告样本、事实与建议及本人评价页。收回独立签核原件后再汇总差异、复核和记录脱敏结论。当前没有人工评分或签字。
+
+### 66. H-02 完整 `browser_flow.mjs` 回归（2026-12-27 02:00～02:04，Asia/Shanghai）
+
+按交接总表 §2.1 H-02 与 `docs/需求实现文档.md` §6.5 第③项执行完整浏览器回归。运行环境：JDK 17.0.17 后端 `18080`、前端 `5173`、项目隔离 MySQL `3307`；全新 `health_check` 空库经后端 Flyway V1～V14 初始化，再由 `scripts/seed_demo_flow.py` 通过真实 HTTP 写入虚构演示数据。未改业务代码、迁移、评分规则或数据口径，未调用真实外部模型；DEMO 规则、报告回退与演示数据仍按“模拟/样例”口径标识。
+
+- **脚本适配**：`tests/e2e/browser_flow.mjs` 按 12-26 UI 改版更新断言入口，保留原有 25 步覆盖：① 学生首页报告从内联改为「教师解读报告」页签，点击「阅读解读报告」后校验固定模板引用事实；② 历史页拆为「成绩对比 / 可比趋势 / 全部记录」页签，分别校验可比性、趋势图和详情抽屉；③ 教师首页批次按钮文案由「进入批次」改为「进入成绩登记」。新增 `10b-student-report.png`、`11b-student-history-trend.png` 两张证据截图。
+- **执行顺序**：备份演示库（`.runtime/h02-backup-20261227-015929/health_check-before.sql` 与 `evidence/`）→ 停止旧后端（JDK 25 实例）→ `DROP/CREATE DATABASE health_check` → JDK 17 启动后端（Flyway 成功应用 14 个迁移）→ `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080` → `HC_FRONTEND=http://127.0.0.1:5173 node tests/e2e/browser_flow.mjs`。
+- **实测结果**：退出码 **0**；**通过步骤 25 项**；浏览器控制台/页面无未预期错误。日志见 [`docs/evidence/browser-flow-latest.log`](evidence/browser-flow-latest.log)。本轮写/重生成 30 张截图（25 张内容更新、2 张新增、3 张字节不变）；`docs/evidence/res02-live/` 与 `tests/e2e/docs/` 为并行会话产物，未纳入本轮 H-02。
+- **边界与待办**：本次运行对应当前工作区（commit `bdc453e` + 并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动），属当前工作区实测，不替代最终代码冻结后的复跑。25 步脚本仍不新增对 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口的浏览器断言；这些已有自动化/定向证据，不能写成 `browser_flow` 已覆盖。`docs/regression/20261227-0122` 是 01:27 回归前的证据归档，H-02 后相关截图已刷新。H-03 全量数字统一仍需在最终代码/测试冻结后执行。

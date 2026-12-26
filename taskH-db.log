@@ -1,0 +1,20 @@
+H-01 isolated test database setup
+time=2026-12-27 02:11:59
+database=health_check_test_h01
+create_exit=0
+db_exists=1
+
+Command: mysql root@127.0.0.1:3307 CREATE DATABASE health_check_test_h01 + GRANT health_app
+H-01 isolated test database cleanup
+time=2026-12-27 02:14:14
+database=health_check_test_h01
+drop_exit=0
+db_exists_after=0
+
+Full test run command (from backend):
+.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test
+TEST_DB_URL=jdbc:mysql://127.0.0.1:3307/...
+Result: Tests run 155, Failures 0, Errors 0, Skipped 0; BUILD SUCCESS; EXIT=0
+Log: taskH-backend-full.log
+
+Health_check / health_check_test untouched; 18080 not stopped.

@@ -1,0 +1,28 @@
+2026-12-27 02:13-02:15 Asia/Shanghai | H-04b 冻结前核对 | serial
+说明：本文件记录 H-04b 提交时工作区对应的后端/前端验证与边界；后端全量由外部 H-01 迭代在隔离库执行（未动 health_check / health_check_test），前端由 H-04b 在冻结前工作区执行。
+
+Backend full test (external H-01 run, isolated DB health_check_test_h01, JDK 17.0.17)
+Command: cd backend; .\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test
+Result: Tests run: 155, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT=0
+Total time: 46.876 s; Finished at: 2026-12-27T02:14:03+08:00
+GrowthIntegrationTest: Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.204 s
+Log: taskH-backend-full.log (repo root); DB setup/cleanup record: taskH-db.log
+Code under test: GrowthIntegrationTest.java final a7 fix (mtime 02:13:11, git blob 4e99dc0); no other backend source/test change since bdc453e.
+Note: an earlier external run at 02:12:03 failed 1/155 on GrowthIntegrationTest.a7_mealApi:394 before the final fix; that failed run is not part of this freeze.
+health_check / health_check_test / 18080 untouched; isolated DB dropped at 02:14:14.
+
+Frontend (H-04b run on frozen worktree, Node v22.23.2 / npm 10.9.8; TEMP/TMP/TMPDIR=frontend/.tmp-build-h04b/tmp)
+Command: cd frontend; npm run typecheck
+Result: vue-tsc --noEmit exit 0, 0 errors (24.9 s)
+Command: cd frontend; npm test -- --run
+Result: Test Files 29 passed (29); Tests 124 passed (124); exit 0 (31.4 s)
+Command: cd frontend; npx vite build --outDir .tmp-build-h04b/dist --emptyOutDir
+Result: vite v6.4.6 build success; exit 0 (17.0 s); existing dist/ untouched
+
+Browser E2E (H-02, 2026-12-27 02:03:45-02:04:43; current frontend code unchanged since: AppLayout 01:52:50, EChart 01:50:50, main.css 01:49:51, browser_flow.mjs 02:03:17)
+Command: HC_FRONTEND=http://127.0.0.1:5173 node tests/e2e/browser_flow.mjs
+Result: exit 0; 25 steps passed; no unexpected console/page errors; 30 screenshots (25 updated, 2 new, 3 unchanged)
+Log: docs/evidence/browser-flow-latest.log
+
+Not run in this freeze: performance benchmark (p95 398.5 ms is 00:53 historical log), external model calls, A17 physical print/screen-reader/grayscale/keyboard/cross-browser, RES-01/RES-02 human review.
+Not included in the H-04b commit (left untracked for lead decision): docs/evidence/res02-live/, tests/e2e/docs/.

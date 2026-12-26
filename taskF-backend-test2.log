@@ -1,0 +1,364 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.healthcheck:health-check-backend >----------------
+[INFO] Building health-check-backend 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ health-check-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 17 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ health-check-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ health-check-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ health-check-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ health-check-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.healthcheck.AnalyticsIntegrationTest
+00:50:50.032 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.healthcheck.AnalyticsIntegrationTest]: AnalyticsIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:50:50.176 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.healthcheck.HealthCheckApplication for test class com.healthcheck.AnalyticsIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-27T00:50:50.742+08:00  INFO 20192 --- [health-check-backend] [           main] c.healthcheck.AnalyticsIntegrationTest   : Starting AnalyticsIntegrationTest using Java 17.0.17 with PID 20192 (started by ASUS in C:\Users\ASUS\Desktop\Health Check\backend)
+2026-12-27T00:50:50.745+08:00  INFO 20192 --- [health-check-backend] [           main] c.healthcheck.AnalyticsIntegrationTest   : The following 1 profile is active: "test"
+2026-12-27T00:50:53.440+08:00  INFO 20192 --- [health-check-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://127.0.0.1:3307/health_check_test (MySQL 8.0)
+2026-12-27T00:50:53.531+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.055s)
+2026-12-27T00:50:53.546+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: 14
+2026-12-27T00:50:53.551+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema `health_check_test` is up to date. No migration necessary.
+2026-12-27T00:50:55.504+08:00  INFO 20192 --- [health-check-backend] [           main] c.healthcheck.AnalyticsIntegrationTest   : Started AnalyticsIntegrationTest in 5.198 seconds (process running for 6.357)
+2026-12-27T00:50:55.647+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.001s)
+2026-12-27T00:50:56.105+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.455s)
+2026-12-27T00:50:56.110+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.004s)
+2026-12-27T00:50:56.110+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:50:56.130+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `health_check_test`.`flyway_schema_history` does not exist yet
+2026-12-27T00:50:56.131+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.013s)
+2026-12-27T00:50:56.141+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `health_check_test`.`flyway_schema_history` ...
+2026-12-27T00:50:56.187+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: << Empty Schema >>
+2026-12-27T00:50:56.203+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "1 - core schema"
+2026-12-27T00:50:56.226+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.283+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.303+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.383+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.534+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.584+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "2 - seed demo"
+2026-12-27T00:50:56.629+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "3 - growth schema"
+2026-12-27T00:50:56.690+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.783+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.833+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.905+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:56.905+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.002+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "4 - growth seed"
+2026-12-27T00:50:57.026+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "5 - growth review source fallback"
+2026-12-27T00:50:57.101+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "6 - ext v2 schema"
+2026-12-27T00:50:57.134+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.134+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.180+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.330+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.343+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "7 - ext v2 placeholder seed"
+2026-12-27T00:50:57.357+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "8 - ext feature flag and screening"
+2026-12-27T00:50:57.381+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.404+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.405+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.405+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.405+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.422+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "9 - national items metadata"
+2026-12-27T00:50:57.495+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "10 - ext consent purposes"
+2026-12-27T00:50:57.615+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "11 - national standard rule set"
+2026-12-27T00:50:57.730+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.843+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "12 - dish nutrition facts"
+2026-12-27T00:50:57.917+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "13 - food library"
+2026-12-27T00:50:57.938+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.938+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:50:57.958+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "14 - notifications"
+2026-12-27T00:50:57.996+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `health_check_test`, now at version v14 (execution time 00:01.525s)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.18 s -- in com.healthcheck.AnalyticsIntegrationTest
+[INFO] Running com.healthcheck.ApiIntegrationTest
+2026-12-27T00:51:00.027+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:00.415+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.385s)
+2026-12-27T00:51:00.419+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.003s)
+2026-12-27T00:51:00.419+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:00.433+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `health_check_test`.`flyway_schema_history` does not exist yet
+2026-12-27T00:51:00.433+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.009s)
+2026-12-27T00:51:00.440+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `health_check_test`.`flyway_schema_history` ...
+2026-12-27T00:51:00.467+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: << Empty Schema >>
+2026-12-27T00:51:00.473+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "1 - core schema"
+2026-12-27T00:51:00.495+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:00.561+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:00.588+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:00.665+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:00.806+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:00.842+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "2 - seed demo"
+2026-12-27T00:51:00.876+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "3 - growth schema"
+2026-12-27T00:51:00.919+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.009+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.088+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.174+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.174+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.261+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "4 - growth seed"
+2026-12-27T00:51:01.278+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "5 - growth review source fallback"
+2026-12-27T00:51:01.339+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "6 - ext v2 schema"
+2026-12-27T00:51:01.373+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.373+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.424+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.559+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.566+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "7 - ext v2 placeholder seed"
+2026-12-27T00:51:01.575+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "8 - ext feature flag and screening"
+2026-12-27T00:51:01.598+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.630+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.630+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.630+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.630+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.639+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "9 - national items metadata"
+2026-12-27T00:51:01.686+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "10 - ext consent purposes"
+2026-12-27T00:51:01.742+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "11 - national standard rule set"
+2026-12-27T00:51:01.853+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:01.929+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "12 - dish nutrition facts"
+2026-12-27T00:51:01.993+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "13 - food library"
+2026-12-27T00:51:02.013+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:02.013+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:02.036+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "14 - notifications"
+2026-12-27T00:51:02.071+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `health_check_test`, now at version v14 (execution time 00:01.449s)
+2026-12-27T00:51:05.493+08:00  WARN 20192 --- [health-check-backend] [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/v1/unmapped-test-route
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.496 s -- in com.healthcheck.ApiIntegrationTest
+[INFO] Running com.healthcheck.ext.ExtCoreUnitTest
+2026-12-27T00:51:06.372+08:00  WARN 20192 --- [health-check-backend] [           main] c.h.ext.service.ExtFeatureFlagService    : 读取灰度开关失败，按关闭处理（回退纯规则）：flag=V2_VENUE, classId=null, error=RuntimeException
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.880 s -- in com.healthcheck.ext.ExtCoreUnitTest
+[INFO] Running com.healthcheck.ext.ExtV2IntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-27T00:51:06.519+08:00  INFO 20192 --- [health-check-backend] [           main] c.healthcheck.ext.ExtV2IntegrationTest   : Starting ExtV2IntegrationTest using Java 17.0.17 with PID 20192 (started by ASUS in C:\Users\ASUS\Desktop\Health Check\backend)
+2026-12-27T00:51:06.520+08:00  INFO 20192 --- [health-check-backend] [           main] c.healthcheck.ext.ExtV2IntegrationTest   : The following 1 profile is active: "test"
+2026-12-27T00:51:07.214+08:00  INFO 20192 --- [health-check-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://127.0.0.1:3307/health_check_test (MySQL 8.0)
+2026-12-27T00:51:07.240+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.019s)
+2026-12-27T00:51:07.248+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: 14
+2026-12-27T00:51:07.249+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema `health_check_test` is up to date. No migration necessary.
+2026-12-27T00:51:08.006+08:00  INFO 20192 --- [health-check-backend] [           main] c.healthcheck.ext.ExtV2IntegrationTest   : Started ExtV2IntegrationTest in 1.563 seconds (process running for 18.86)
+2026-12-27T00:51:08.036+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:08.548+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.510s)
+2026-12-27T00:51:08.554+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.005s)
+2026-12-27T00:51:08.554+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:08.576+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `health_check_test`.`flyway_schema_history` does not exist yet
+2026-12-27T00:51:08.578+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.014s)
+2026-12-27T00:51:08.585+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `health_check_test`.`flyway_schema_history` ...
+2026-12-27T00:51:08.621+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: << Empty Schema >>
+2026-12-27T00:51:08.632+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "1 - core schema"
+2026-12-27T00:51:08.653+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:08.717+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:08.746+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:08.855+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.070+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.136+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "2 - seed demo"
+2026-12-27T00:51:09.191+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "3 - growth schema"
+2026-12-27T00:51:09.270+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.408+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.479+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.592+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.592+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.711+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "4 - growth seed"
+2026-12-27T00:51:09.758+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "5 - growth review source fallback"
+2026-12-27T00:51:09.836+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "6 - ext v2 schema"
+2026-12-27T00:51:09.870+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.870+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:09.929+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.089+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.103+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "7 - ext v2 placeholder seed"
+2026-12-27T00:51:10.118+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "8 - ext feature flag and screening"
+2026-12-27T00:51:10.151+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.173+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.174+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.174+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.174+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.188+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "9 - national items metadata"
+2026-12-27T00:51:10.276+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "10 - ext consent purposes"
+2026-12-27T00:51:10.415+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "11 - national standard rule set"
+2026-12-27T00:51:10.538+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.631+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "12 - dish nutrition facts"
+2026-12-27T00:51:10.706+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "13 - food library"
+2026-12-27T00:51:10.729+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.729+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:10.751+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "14 - notifications"
+2026-12-27T00:51:10.795+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `health_check_test`, now at version v14 (execution time 00:01.893s)
+2026-12-27T00:51:11.693+08:00  WARN 20192 --- [health-check-backend] [           main] c.h.ext.service.ExtLlmRouterService      : 模型熔断热切换：deepseek/deepseek-chat -> zhipu/glm-5.3-flash（范围 GLOBAL）
+2026-12-27T00:51:11.985+08:00  WARN 20192 --- [health-check-backend] [           main] c.h.ext.service.ExtLlmRouterService      : 模型熔断热切换：deepseek/deepseek-chat -> zhipu/glm-5.3-flash（范围 GLOBAL）
+2026-12-27T00:51:12.457+08:00  WARN 20192 --- [health-check-backend] [           main] c.h.ext.service.ExtLlmRouterService      : 模型熔断热切换：deepseek/deepseek-chat -> zhipu/glm-5.3-flash（范围 GLOBAL）
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.541 s -- in com.healthcheck.ext.ExtV2IntegrationTest
+[INFO] Running com.healthcheck.growth.FoodLibraryServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in com.healthcheck.growth.FoodLibraryServiceTest
+[INFO] Running com.healthcheck.growth.GrowthDecisionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.healthcheck.growth.GrowthDecisionTest
+[INFO] Running com.healthcheck.growth.GrowthDisabledTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.222 s -- in com.healthcheck.growth.GrowthDisabledTest
+[INFO] Running com.healthcheck.growth.GrowthPlannerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.healthcheck.growth.GrowthPlannerTest
+[INFO] Running com.healthcheck.growth.MealRecommenderTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.healthcheck.growth.MealRecommenderTest
+[INFO] Running com.healthcheck.growth.NutritionEstimatorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.healthcheck.growth.NutritionEstimatorTest
+[INFO] Running com.healthcheck.growth.WeeklyReviewTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.healthcheck.growth.WeeklyReviewTest
+[INFO] Running com.healthcheck.NotificationImportExportIntegrationTest
+2026-12-27T00:51:13.430+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:13.898+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.466s)
+2026-12-27T00:51:13.901+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.003s)
+2026-12-27T00:51:13.901+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:13.913+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `health_check_test`.`flyway_schema_history` does not exist yet
+2026-12-27T00:51:13.914+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.006s)
+2026-12-27T00:51:13.929+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `health_check_test`.`flyway_schema_history` ...
+2026-12-27T00:51:13.958+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: << Empty Schema >>
+2026-12-27T00:51:13.964+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "1 - core schema"
+2026-12-27T00:51:13.987+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.054+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.082+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.177+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.324+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.358+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "2 - seed demo"
+2026-12-27T00:51:14.377+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "3 - growth schema"
+2026-12-27T00:51:14.422+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.499+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.558+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.644+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.644+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.723+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "4 - growth seed"
+2026-12-27T00:51:14.736+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "5 - growth review source fallback"
+2026-12-27T00:51:14.792+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "6 - ext v2 schema"
+2026-12-27T00:51:14.818+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.819+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.865+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.969+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:14.976+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "7 - ext v2 placeholder seed"
+2026-12-27T00:51:14.984+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "8 - ext feature flag and screening"
+2026-12-27T00:51:15.006+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.025+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.025+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.025+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.025+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.034+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "9 - national items metadata"
+2026-12-27T00:51:15.086+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "10 - ext consent purposes"
+2026-12-27T00:51:15.148+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "11 - national standard rule set"
+2026-12-27T00:51:15.244+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.318+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "12 - dish nutrition facts"
+2026-12-27T00:51:15.386+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "13 - food library"
+2026-12-27T00:51:15.407+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.407+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:15.422+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "14 - notifications"
+2026-12-27T00:51:15.453+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `health_check_test`, now at version v14 (execution time 00:01.362s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.486 s -- in com.healthcheck.NotificationImportExportIntegrationTest
+[INFO] Running com.healthcheck.perf.AnalyticsPerformanceBenchmark
+2026-12-27T00:51:15.929+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:16.348+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.418s)
+2026-12-27T00:51:16.351+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `health_check_test` (execution time 00:00.003s)
+2026-12-27T00:51:16.351+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-27T00:51:16.363+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `health_check_test`.`flyway_schema_history` does not exist yet
+2026-12-27T00:51:16.364+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.008s)
+2026-12-27T00:51:16.367+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `health_check_test`.`flyway_schema_history` ...
+2026-12-27T00:51:16.393+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: << Empty Schema >>
+2026-12-27T00:51:16.397+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "1 - core schema"
+2026-12-27T00:51:16.415+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.465+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.487+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.562+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.669+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.700+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "2 - seed demo"
+2026-12-27T00:51:16.718+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "3 - growth schema"
+2026-12-27T00:51:16.761+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.824+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.877+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.945+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:16.946+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.007+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "4 - growth seed"
+2026-12-27T00:51:17.022+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "5 - growth review source fallback"
+2026-12-27T00:51:17.073+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "6 - ext v2 schema"
+2026-12-27T00:51:17.097+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.097+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.170+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.292+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.299+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "7 - ext v2 placeholder seed"
+2026-12-27T00:51:17.308+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "8 - ext feature flag and screening"
+2026-12-27T00:51:17.330+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.353+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.353+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.353+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.353+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.362+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "9 - national items metadata"
+2026-12-27T00:51:17.412+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "10 - ext consent purposes"
+2026-12-27T00:51:17.460+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "11 - national standard rule set"
+2026-12-27T00:51:17.547+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.634+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "12 - dish nutrition facts"
+2026-12-27T00:51:17.710+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "13 - food library"
+2026-12-27T00:51:17.734+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.735+08:00  WARN 20192 --- [health-check-backend] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-27T00:51:17.753+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `health_check_test` to version "14 - notifications"
+2026-12-27T00:51:17.788+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `health_check_test`, now at version v14 (execution time 00:01.265s)
+[PERF] admin-overview:GB:CLASS                  n=30 p50=301.0ms p95=364.5ms max=377.1ms payload=44901B valid=5000 groups=81
+[PERF] admin-overview:GB:GRADE                  n=30 p50=349.6ms p95=398.5ms max=400.8ms payload=10240B valid=5000 groups=4
+[PERF] admin-overview:GB:MAJOR                  n=30 p50=295.9ms p95=371.0ms max=375.7ms payload=10337B valid=5000 groups=4
+[PERF] admin-overview:DEMO:CLASS                n=30 p50=198.9ms p95=227.8ms max=229.9ms payload=32885B valid=5000 groups=81
+[PERF] admin-overview:GB:CLASS:class81          n=30 p50=91.8ms p95=119.2ms max=121.5ms payload=8985B valid=1000 groups=1
+[PERF] teacher-batch:GB:large-class(1000)       n=30 p50=73.5ms p95=79.4ms max=82.1ms payload=3314B valid=1000 groups=-1
+[PERF] teacher-batch:DEMO:regular-class(50)     n=30 p50=7.4ms p95=9.5ms max=9.8ms payload=1976B valid=50 groups=-1
+[PERF] worst p95=398.5ms target=1000ms met=true
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 114.5 s -- in com.healthcheck.perf.AnalyticsPerformanceBenchmark
+[INFO] Running com.healthcheck.report.ConfigurableModelClientTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in com.healthcheck.report.ConfigurableModelClientTest
+[INFO] Running com.healthcheck.report.ReportGeneratorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.healthcheck.report.ReportGeneratorTest
+[INFO] Running com.healthcheck.service.NationalStandardIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-27T00:53:10.578+08:00  INFO 20192 --- [health-check-backend] [           main] c.h.s.NationalStandardIntegrationTest    : Starting NationalStandardIntegrationTest using Java 17.0.17 with PID 20192 (started by ASUS in C:\Users\ASUS\Desktop\Health Check\backend)
+2026-12-27T00:53:10.578+08:00  INFO 20192 --- [health-check-backend] [           main] c.h.s.NationalStandardIntegrationTest    : The following 1 profile is active: "test"
+2026-12-27T00:53:11.066+08:00  INFO 20192 --- [health-check-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://127.0.0.1:3307/health_check_test (MySQL 8.0)
+2026-12-27T00:53:11.081+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.011s)
+2026-12-27T00:53:11.084+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `health_check_test`: 14
+2026-12-27T00:53:11.085+08:00  INFO 20192 --- [health-check-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema `health_check_test` is up to date. No migration necessary.
+2026-12-27T00:53:11.370+08:00  INFO 20192 --- [health-check-backend] [           main] c.h.s.NationalStandardIntegrationTest    : Started NationalStandardIntegrationTest in 0.828 seconds (process running for 142.223)
+2026-12-27T00:53:11.378+08:00  INFO 20192 --- [health-check-backend] [           main] c.h.ext.service.ExtProviderBootstrap     : 已从环境变量导入 2 个 V2.0 模型渠道配置（API Key 已加密，需在管理端探测连通性后再设默认）
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.997 s -- in com.healthcheck.service.NationalStandardIntegrationTest
+[INFO] Running com.healthcheck.service.ScoringEngineTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.healthcheck.service.ScoringEngineTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 137, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:24 min
+[INFO] Finished at: 2026-12-27T00:53:11+08:00
+[INFO] ------------------------------------------------------------------------

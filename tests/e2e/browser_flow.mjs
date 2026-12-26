@@ -156,19 +156,35 @@ try {
     const text = await page.locator('body').innerText()
     ok(text.includes('86.0') && text.includes('模拟数据'), '学生首页显示最近发布成绩 86.0 并标记模拟数据')
     ok(text.includes('[8, 9) s') && text.includes('32.0000') && text.includes('54.0000'), '单项拆解显示命中区间与贡献分')
-    ok(text.includes('固定模板报告') && text.includes('50 米跑：80.0 分'), '模板报告展示引用事实')
     await shot(page, '10-student-home.png', true)
+
+    // 首页成绩下钻已改为「单项得分与薄弱项 / 教师解读报告」页签；点击入口后校验报告事实。
+    await page.getByRole('button', { name: '阅读解读报告' }).click()
+    await page.locator('.report__source').waitFor({ state: 'visible', timeout: 8000 })
+    await page.waitForTimeout(500)
+    const reportText = await page.locator('body').innerText()
+    ok(reportText.includes('固定模板报告') && reportText.includes('50 米跑：80.0 分') && reportText.includes('引用事实'), '模板报告展示引用事实')
+    await shot(page, '10b-student-report.png', true)
     pass('学生首页：最近发布成绩、拆解、报告与免测入口')
 
     await goto(page, '/student/history')
     const historyText = await page.locator('body').innerText()
     ok(historyText.includes('可直接比较'), '同规则版本成绩可直接比较')
     ok(historyText.includes('总分变化') && historyText.includes('+6.0'), '总分变化 +6.0')
-    ok(historyText.includes('可比批次趋势') && historyText.includes('可比记录 2 条'), '可比趋势纳入 2 条记录')
-    ok((await page.locator('.trend-chart canvas').count()) >= 1, '趋势折线图 canvas 已渲染')
     await shot(page, '11-student-history-compare.png', true)
+
+    // 历史页已拆为「成绩对比 / 可比趋势 / 全部记录」页签；趋势只在第二页签渲染。
+    await page.getByRole('tab', { name: '可比趋势' }).click()
+    await page.locator('.trend-chart canvas').first().waitFor({ state: 'visible', timeout: 10000 })
+    await page.waitForTimeout(700)
+    const trendText = await page.locator('body').innerText()
+    ok(trendText.includes('可比批次趋势') && trendText.includes('可比记录 2 条'), '可比趋势纳入 2 条记录')
+    ok((await page.locator('.trend-chart canvas').count()) >= 1, '趋势折线图 canvas 已渲染')
+    await shot(page, '11b-student-history-trend.png', true)
     pass('历史对比：逐项变化与可比批次趋势')
 
+    await page.getByRole('tab', { name: '全部记录' }).click()
+    await page.waitForTimeout(500)
     await page.locator('.history-card__action button').first().click()
     await page.locator('.el-drawer').waitFor({ state: 'visible' })
     await page.waitForTimeout(700)
@@ -275,7 +291,7 @@ try {
       const cards = await page.locator('.batch-row').all()
       for (const card of cards) {
         if ((await card.innerText()).includes('历史对照')) {
-          await card.locator('button', { hasText: '进入批次' }).click()
+          await card.locator('button', { hasText: '进入成绩登记' }).click()
           await page.waitForURL(/\/teacher\/batches\/\d+$/, { timeout: 10000 })
           return page.url().split('/').pop()
         }

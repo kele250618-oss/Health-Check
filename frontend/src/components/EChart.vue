@@ -57,6 +57,7 @@ const tableCaption = computed(() => props.dataTable?.caption || `${props.ariaLab
 const el = ref<HTMLDivElement | null>(null)
 let chart: echarts.EChartsType | null = null
 let observer: ResizeObserver | null = null
+let resizeFrame: number | null = null
 
 function render() {
   if (!el.value) return
@@ -66,8 +67,13 @@ function render() {
   chart.setOption(props.option, true)
 }
 
-function resize() {
-  chart?.resize()
+/** 侧栏宽度过渡/窗口缩放会连续触发 ResizeObserver；合并到同一帧，只 resize 一次。 */
+function scheduleResize() {
+  if (resizeFrame !== null) return
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = null
+    chart?.resize()
+  })
 }
 
 function cellText(value: string | number | null | undefined): string {
@@ -138,10 +144,10 @@ function handleAfterPrint() {
 onMounted(() => {
   render()
   if (typeof ResizeObserver !== 'undefined' && el.value) {
-    observer = new ResizeObserver(() => resize())
+    observer = new ResizeObserver(() => scheduleResize())
     observer.observe(el.value)
   }
-  window.addEventListener('resize', resize)
+  window.addEventListener('resize', scheduleResize)
   window.addEventListener('beforeprint', handleBeforePrint)
   window.addEventListener('afterprint', handleAfterPrint)
 })
@@ -154,7 +160,11 @@ watch(
 
 onBeforeUnmount(() => {
   observer?.disconnect()
-  window.removeEventListener('resize', resize)
+  if (resizeFrame !== null) {
+    cancelAnimationFrame(resizeFrame)
+    resizeFrame = null
+  }
+  window.removeEventListener('resize', scheduleResize)
   window.removeEventListener('beforeprint', handleBeforePrint)
   window.removeEventListener('afterprint', handleAfterPrint)
   chart?.dispose()

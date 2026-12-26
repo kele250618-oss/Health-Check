@@ -1,0 +1,36 @@
+2026-12-27 Asia/Shanghai | health_check_test | serial
+First Maven run
+[ERROR] Tests run: 155, Failures: 6, Errors: 0, Skipped: 0
+[INFO] Total time:  53.846 s
+Final Maven run
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.94 s -- in com.healthcheck.AnalyticsIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.065 s -- in com.healthcheck.ApiIntegrationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.052 s -- in com.healthcheck.ext.ExtCoreUnitTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.792 s -- in com.healthcheck.ext.ExtV2IntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.177 s -- in com.healthcheck.growth.FoodLibraryServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.healthcheck.growth.GrowthDecisionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.220 s -- in com.healthcheck.growth.GrowthDisabledTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.950 s -- in com.healthcheck.growth.GrowthIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.healthcheck.growth.GrowthPlannerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.healthcheck.growth.MealRecommenderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.healthcheck.growth.NutritionEstimatorTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.healthcheck.growth.WeeklyReviewTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.323 s -- in com.healthcheck.NotificationImportExportIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in com.healthcheck.report.ConfigurableModelClientTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.healthcheck.report.ReportGeneratorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.938 s -- in com.healthcheck.service.NationalStandardIntegrationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.healthcheck.service.ScoringEngineTest
+[INFO] Tests run: 155, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  42.921 s
+[INFO] Finished at: 2026-12-27T01:25:21+08:00
+vue-tsc --noEmit: exit 0 (8.837s)
+ ✓ src/views/__tests__/measurement.test.ts (2 tests) 4ms
+ ✓ src/views/__tests__/EntryActions.test.ts (3 tests) 122ms
+ ✓ src/views/__tests__/GrowthModelRoute.test.ts (4 tests) 661ms
+ ✓ src/views/__tests__/StudentExtReport.test.ts (2 tests) 521ms
+ Test Files  29 passed (29)
+      Tests  124 passed (124)
+   Duration  10.63s (transform 18.34s, setup 5.01s, collect 103.35s, tests 22.84s, environment 49.17s, prepare 9.64s)
+✓ built in 10.27s
+MySQL: 14 successful migrations, 39 business tables, GB_2014 v1 8 groups 1004 rules, DEMO_2024 v1 6 rules
