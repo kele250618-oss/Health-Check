@@ -1,5 +1,8 @@
 # 配置、启动与部署说明
 
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+
 ## 1. 环境变量加载
 
 ### 1.1 变量清单（`/.env.example`）
@@ -46,7 +49,7 @@ mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS health_check CHARACTER SET utf
 # 1. 环境变量
 cp .env.example .env    # 修改 DB_URL / DB_USER / DB_PASSWORD / TEST_DB_*（测试库独立）
 
-# 2. 启动后端（Flyway 自动迁移 V1～V13）
+# 2. 启动后端（Flyway 自动迁移 V1～V14）
 cd backend
 ./mvnw -DskipTests package
 java -jar target/health-check-backend-1.0.0.jar
@@ -95,7 +98,7 @@ python scripts/seed_demo_flow.py --base http://127.0.0.1:18080   # 默认 http:/
 # 停止后端后执行（本机隔离实例示例，端口 3307）
 "/d/MySQL/MySQL Server 8.0/bin/mysql.exe" -uroot -h127.0.0.1 -P3307 \
   -e "DROP DATABASE IF EXISTS health_check; CREATE DATABASE health_check CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
-# 重新启动后端即自动迁移 V1～V13（含增长/扩展表、GB_2014 规则集与食物营养库种子）；如需演示数据再运行 scripts/seed_demo_flow.py
+# 重新启动后端即自动迁移 V1～V14（含增长/扩展表、GB_2014 规则集、食物营养库与通知表种子）；如需演示数据再运行 scripts/seed_demo_flow.py
 ```
 
 ### 2.5 综合提升平台（growth 模块）启用、回退与验证
@@ -104,7 +107,7 @@ python scripts/seed_demo_flow.py --base http://127.0.0.1:18080   # 默认 http:/
 # 启用（演示/答辩）：.env 中设置 GROWTH_ENABLED=true 后重启后端；默认 false 时原体测流程不变
 # 回退：将 GROWTH_ENABLED 改回 false 并重启后端，新增菜单页面显示“未启用”说明，原接口不受影响
 
-# 综合提升浏览器端到端（需 GROWTH_ENABLED=true、dev 后端 18080 与 dev server 5173 运行中；开发库已应用 V1～V13）
+# 综合提升浏览器端到端（需 GROWTH_ENABLED=true、dev 后端 18080 与 dev server 5173 运行中；开发库已应用 V1～V14）
 # 2026-12-26 21:55 复跑：13 步 19/19 通过；脚本可重复执行（兼容已完成/已授权，并在验证食堂组合前经管理员界面重新确认当日供应）
 cd tests/e2e && node growth_flow.mjs
 #   - 日志 docs/evidence/growth-flow-latest.log；截图输出 docs/evidence/growth-*.png
@@ -123,9 +126,9 @@ cd tests/e2e && node analytics_flow.mjs
 ```
 
 - 证据：`docs/evidence/analytics/`（`analytics-flow-latest.log`、9 份截图/CSV/PNG、`README.md`）；说明见 `docs/test-record.md` §42。
-- 完整 `browser_flow.mjs` 在 FR-06 后仍未重跑，不属于本次已验证范围。
+- 完整 `browser_flow.mjs` 25/25 已于 2026-12-27 02:04 通过（冻结前前端代码此后未再变；传统主链路，未新增 V14 通知/导入/导出/GB_2014 新入口断言；H-04b 未重跑）。
 
-- 迁移版本（V1～V13，共 38 张业务表）：`V3__growth_schema.sql`（13 表）、`V4__growth_seed.sql`（维度映射/模板/菜品/供应虚构种子）、`V5__growth_review_source_fallback.sql`（CHECK 约束）；`V6__ext_v2_schema.sql`（8 张 ext 表）、`V7`（占位图种子）、`V8`（灰度开关与筛查 2 表）、`V9`（国标项目元数据）、`V10`（6 类同意 purpose）、`V11`（GB_2014 规则集 1004 条与性别/年级字段）、`V12`（菜品每份营养）、`V13`（通用食物营养库）。均不修改已应用的历史迁移，已有库升级时由 Flyway 自动应用。
+- 迁移版本（V1～V14，共 39 张业务表）：`V3__growth_schema.sql`（13 表）、`V4__growth_seed.sql`（维度映射/模板/菜品/供应虚构种子）、`V5__growth_review_source_fallback.sql`（CHECK 约束）；`V6__ext_v2_schema.sql`（8 张 ext 表）、`V7`（占位图种子）、`V8`（灰度开关与筛查 2 表）、`V9`（国标项目元数据）、`V10`（6 类同意 purpose）、`V11`（GB_2014 规则集 1004 条与性别/年级字段）、`V12`（菜品每份营养）、`V13`（通用食物营养库）、`V14__notifications.sql`（站内通知表 `notifications`）。均不修改已应用的历史迁移，已有库升级时由 Flyway 自动应用。
 - 配置项（`application.yml` 的 `app.growth`）：`enabled`、`plan-preview-ttl-minutes=30`、`offer-verify-valid-hours=24`、`small-group-min-students=5`、`resume-requires-confirm=true`、`strategy-version`、`review-prompt-version`、`dimension-version`、`timezone=Asia/Shanghai`。
 - 自动化测试：`application-test.yml` 默认 `app.growth.enabled=false`（验证关闭回退）；`GrowthIntegrationTest` 以测试专用属性单独开启，始终作用于 `TEST_DB_URL` 测试库。
 - 生产建议：未完成 `docs/growth-delivery.md` 第 10 节人工确认前保持 `GROWTH_ENABLED=false`；周报模型默认关闭（`MODEL_EXTERNAL_ENABLED=false`），开启前需完成隐私评估。
@@ -146,7 +149,7 @@ npm run build
 # 浏览器端到端（需前后端已启动，且演示库处于 seed 后未重复操作状态）
 cd tests/e2e
 npm install            # 仅 playwright-core；使用本机 Edge/Chrome，不下载浏览器内核
-npm test               # 25 步基础体测流程（历史记录，FR-06 后未重跑）；可用 HC_FRONTEND / EDGE_PATH 环境变量覆盖
+npm test               # 25 步基础体测流程（2026-12-27 02:04 已通过；传统主链路，未新增 V14/GB 新入口断言）；可用 HC_FRONTEND / EDGE_PATH 环境变量覆盖
 node growth_flow.mjs   # 13 步 19/19 综合提升流程（需 GROWTH_ENABLED=true；21:55 开发库）
 node analytics_flow.mjs # FR-06，10/10（需隔离测试库夹具 + 18090 后端 + 5173 preview；见 2.5）
 ```

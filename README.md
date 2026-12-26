@@ -1,8 +1,11 @@
-# 体测析 · 基于大模型的学生身体素质综合提升平台
+# FitInsight · 基于大模型的学生身体素质综合提升平台
 
 面向高校体育测试场景的前后端分离系统：让每一项体测得分都能查到依据，让学生读懂自己的体测报告，并在体测之后获得可执行、可解释、可回溯的体质提升支持。系统固定采用 **Spring Boot 3 + Vue 3 + MySQL 8**，覆盖角色权限、班级与规则治理、CSV 预检导入、可配置评分、报告生成与校验、复核发布、更正修订、免测审核、补测与班级统计；并通过默认关闭的 **综合提升平台（growth 模块）** 扩展多维度体质画像、目标成绩模拟、个性化训练计划、RPE 打卡与安全暂停、饮食营养参考（校内食堂 / 校外就餐 / 自由查询）、周报与复测对照。
 
 > 所有姓名、账号、成绩、训练模板、菜品与 DEMO 规则均为虚构演示数据；DEMO 规则永久标记“模拟数据”，不能作为正式评分标准。系统仅用于体测反馈与一般性运动/饮食参考，不提供疾病诊断、医疗处方、极端减重或自动加量。
+>
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
 
 ## 功能概览
 
@@ -13,7 +16,7 @@
 - **规则治理**：发布前校验区间连续性、重叠/空档、权重按项目去重求和为 `1.0000`、每段样例命中；启用后只读，修订必须复制为新版本。
 - **报告与模型适配**：统一报告接口，支持固定模板与 OpenAI 兼容模型适配器；默认关闭外部调用（`MODEL_EXTERNAL_ENABLED=false`）；支持**模型路由**：主模型调用失败（余额不足 HTTP 402 / 超时 / 网络异常 / 空响应）时自动按序切换备用模型（默认智谱 `glm-5.3-flash`，密钥取自环境变量 `ZAI_API_KEY`），全部失败才回退模板并记录原因；支持**手动热切换**（管理端「模型接入与切换控制台」的成长模型路由可选择自动或已配置模型，仅管理员可切换、学生与教师只读，立即生效、无需重启；手动指定某模型时仅用该模型、不自动切换备用；状态仅存内存，重启恢复自动路由）。模型超时、非 JSON、未知事实、排序错误或摘要含数字时自动回退模板并记录原因。输入只含项目编码、得分、可比变化与已审核建议编号，不含姓名、学号、班级等实名信息。
 - **学生报告与可视化**：单项原始值、规则区间、权重、贡献分、加权算式与总分；ECharts 单项得分图；历史对比与趋势仅纳入分组、项目定义、规则版本相同的可比记录。
-- **统计分析与可视化（FR-06 阶段 0/1 + 阶段 2 核心）**：教师端新增班级/批次分析看板（`/teacher/batches/:id/analytics`），由服务端聚合当前发布版，展示应测/已测/免测/待补测、完成率、及格率/优秀率（仅规则配置等级时）、等级构成、总分数段、单项得分≥60 比例与数据质量；`validPublished<5` 时整块抑制，不返回个人排名/明细。学生端新增基于 `levelInfo` 的总分等级带、单项图原始值/权重/贡献/区间 tooltip、缺测不补 0、同版本趋势参考线；`EChart.vue` 支持短/长描述、可展开数据表回退与逐图 PNG 导出。管理员端新增 `/admin/analytics` 全局分析页（规则版本/学期/班级/维度筛选、KPI、等级构成、分数段、单项率、分组比较、规则版本覆盖、模型/数据质量、CSV 导出与浏览器打印）；教师分析页也支持 CSV 导出、PNG 与打印；管理员/教师统计访问写入审计日志。管理员聚合接口 `GET /analytics/admin/overview` 已提供。5,000 人/10,000 条性能基准已实测（最差 p95 329.9 ms，目标 ≤1,000 ms，见 `docs/evidence/fr06/analytics-perf-5000.md`）；小样本审计规程的校方确认、完整浏览器回归与 ECharts 按需分包仍属后续工作，不宣称 A16/A17 全部完成。
+- **统计分析与可视化（FR-06 阶段 0/1 + 阶段 2 核心）**：教师端新增班级/批次分析看板（`/teacher/batches/:id/analytics`），由服务端聚合当前发布版，展示应测/已测/免测/待补测、完成率、及格率/优秀率（仅规则配置等级时）、等级构成、总分数段、单项得分≥60 比例与数据质量；`validPublished<5` 时整块抑制，不返回个人排名/明细。学生端新增基于 `levelInfo` 的总分等级带、单项图原始值/权重/贡献/区间 tooltip、缺测不补 0、同版本趋势参考线；`EChart.vue` 支持短/长描述、可展开数据表回退与逐图 PNG 导出。管理员端新增 `/admin/analytics` 全局分析页（规则版本/学期/班级/维度筛选、KPI、等级构成、分数段、单项率、分组比较、规则版本覆盖、模型/数据质量、CSV 导出与浏览器打印）；教师分析页也支持 CSV 导出、PNG 与打印；管理员/教师统计访问写入审计日志。管理员聚合接口 `GET /analytics/admin/overview` 已提供。5,000 人/10,000 条性能基准：冻结提交 `a0f2cc9` 证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告），12-26 01:25 落盘报告最差 p95 329.9 ms 为历史值（目标 ≤1,000 ms，证据 `docs/evidence/fr06/analytics-perf-5000.{md,json}`）；post-freeze 02:21 重跑 469.009 ms 未提交、待 H-04c 复核，不属冻结基线。小样本审计规程的校方确认、A17 物理打印/真实读屏/灰度/键盘全程等仍未闭环，不宣称 A16/A17 全部完成。完整 `browser_flow.mjs` 25 步已于 2026-12-27 02:04 通过（仅传统主链路，未新增 V14/GB 新入口断言）；ECharts 已按 R10 按需引入。
 - **综合提升平台（growth 模块，`GROWTH_ENABLED` 默认 `false`）**：分用途授权与撤回；五维体质画像（缺证据显示「未测」）与不写回成绩的目标模拟；受时间/场地/器材约束的训练计划预览与确认（模板需教师审核，同周唯一生效版本）；打卡与 RPE 决策（不适立即暂停、恢复需教师确认、不自动加量）；**饮食营养参考**（`/student/growth/meals`，不再只服务中心食堂）：营养数据三层取数——菜品档案（每份）→ 后台 `food_library` 食物营养库（每 100 克按份量折算）→ 大模型估算（仅未收录且外部模型启用时），代码内不写死食物表；页面按场景切换「**外出就餐（默认）** / 自由查询 / 食堂选餐（可选）」：外出就餐可从后台启用的食物库搜索/按类别筛选，点选校外餐馆、外卖、宿舍自选食物并按常见份量或自定义克数实时合计能量/蛋白质/脂肪/碳水/钠，勾选忌口过敏原仅做本地命中提醒，组合不保存；自由查询支持最多 8 项带份量输入并显示过敏原列；食堂选餐保留按预算与忌口筛选、锁定两道换一道；管理端「食物营养库」（`/admin/growth/foods`）支持手动新增/编辑/停用与**大模型检索营养草稿**（确认后入库、记录模型名，不自动入库；自 2026-12-26 起写/停用/`llm-lookup` 仅 ADMIN，教师/管理员仅可只读 GET，教师写/检索返回 403）；周报、复测对照与班级小样本抑制（<5 人隐藏），模型默认关闭并支持严格校验回退。详见 [docs/growth-baseline.md](docs/growth-baseline.md)、[docs/growth-delivery.md](docs/growth-delivery.md) 与 [docs/progress.md](docs/progress.md) 第 26～27、47 节。
 - **扩展灰度开关与回退（管理端，AUD-05）**：`/admin/ext/model-console` 控制台新增「灰度开关与回退」面板：展示 `V2_REPORT_AI`（分层报告 AI 解读）、`V2_QUALITY_EVAL`（综合素质评价）、`V2_PRESCRIPTION`（FITT-VP 运动处方）、`V2_NUTRITION`（营养参考）、`V2_VENUE`（附近运动场所）5 个已知开关与「未配置（默认启用）」提示，并原样展示接口返回的全部配置行（含未知 flagKey）；支持 GLOBAL（scopeKey 固定 `*`）/CLASS（正整数班级 ID，优先于 GLOBAL）启停与说明（≤250 字），保存前二次确认、成功重载；停用 `enabled=false` 即回退纯规则、无删除接口；区分 403 权限不足、422 参数错误与网络失败重试。
 - **界面规范（去 AI 味改造）**：浅灰白底、白色卡片、单一深松绿主色 `#0E5C4F`；设计令牌集中在 `frontend/src/styles/main.css`（颜色、圆角 ≤8px、两档阴影、间距、字阶、图表色），页面与组件零硬编码色值；图标统一 `@element-plus/icons-vue` 线性图标，无 emoji、无渐变装饰、无毛玻璃；加载态为骨架屏；详见 [docs/frontend-redesign.md](docs/frontend-redesign.md)。
@@ -147,40 +150,40 @@ python scripts/seed_demo_flow.py --base http://127.0.0.1:8080   # 本机验证�
 - **报告绑定修订**：`reports.test_id` 绑定具体修订；重新评分或修改录入值时旧报告置 `SUPERSEDED`；新修订不复制旧报告。
 - **发布并发**：发布事务锁定该生在本批次的全部记录并校验 `expectedVersion`；两次并发发布仅一次成功，另一次返回 `409 VERSION_CONFLICT`。
 
-## 测试与验证（2026-12-27 更新）
+## 测试与验证（2026-12-27 02:18 冻结更新）
 
-**2026-12-27 01:27（Asia/Shanghai）** V14 / 39 张业务表，后端 17 类 155 项、前端 29 文件 124 项全通过，类型检查与生产构建成功。 后端在 backend、前端在 frontend 运行。后端默认测试会重建 health_check_test，须先备份证据，禁止与 E2E 或性能基准并行。本次未重跑浏览器 E2E、外部模型或性能基准。p95 329.9 ms 仅为历史值。
+**冻结时点（commit `a0f2cc9`，2026-12-27 02:18:06，Asia/Shanghai；非最终工作区冻结，post-freeze 并行改动待 H-04c）**：V14 / 39 张业务表，后端 17 类 155 项（H-01 01:25:21；H-04b 冻结前 02:14:03，46.876 s，`taskH-backend-full.log`）、前端 29 文件 124 项（H-04b 冻结前 typecheck 24.9 s / Vitest 31.4 s / build 17.0 s，`docs/regression/20261227-0214/results.txt`）全通过。完整 `browser_flow.mjs` 25/25 于 2026-12-27 02:04 通过（退出码 0；日志 `docs/evidence/browser-flow-latest.log`，已入库；仅传统主链路，未新增 V14/GB 新入口断言）。后端默认测试会重建 `health_check_test`（冻结前 H-04b 使用隔离库 `health_check_test_h01`），须先备份证据，禁止与 E2E 或性能基准并行。H-04b 未重跑外部模型、性能基准或 browser_flow；性能冻结证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告），12-26 01:25 落盘报告 329.9 ms 为历史值；post-freeze 02:21 报告 469.009 ms（含并行负载）未提交、待 H-04c 复核，不属冻结基线。**H-04c 审计（integrator，02:36）**：post-freeze 工作区前端 32 文件 138 项、typecheck/build 通过；品牌 FitInsight；新增公告弹层/约束说明弹窗；H-02 的 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、尚未重跑；性能 469.009 ms（含并行负载）待 H-04c 最终冻结，不得写成最终基线。
 
-[回归记录](docs/test-record.md) · [测试摘要](docs/regression/20261227-0122/results.txt) · [五项 AUD 截图](docs/evidence/aud-e2e/README.md) · [AUD-03 本地模型审计](docs/evidence/aud03-local/README.md)
+[测试记录](docs/test-record.md)（§43 全量回归、§46 H-02、§47 H-03 文档冻结）· [01:27 回归摘要](docs/regression/20261227-0122/results.txt) · [冻结前核对结果](docs/regression/20261227-0214/results.txt) · [五项 AUD 截图](docs/evidence/aud-e2e/README.md) · [AUD-03 本地模型审计](docs/evidence/aud03-local/README.md)
 
 | 检查项 | 命令 | 实测结果 |
 | --- | --- | --- |
-| 后端全量 | `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 17 类 155 项，0 失败、0 错误、0 跳过，42.921 s |
-| FR-06 性能基准（历史基准，01:25；12-26 未复测） | `cd backend && .\mvnw.cmd -B "-Dtest=AnalyticsPerformanceBenchmark" "-DargLine=-Djdk.attach.allowAttachSelf=true" "-Dperf.report=../docs/evidence/fr06/analytics-perf-5000.json" test` | 历史记录：5,000 名学生 / 10,000 条当前发布成绩 / 20,000 results；管理员 GB 按班级 81 组最差 **p95 329.9 ms**（目标 ≤1,000 ms），教师 1,000 人大班 p95 115.4 ms；未新增索引/缓存；证据 `docs/evidence/fr06/analytics-perf-5000.md`；**当前版本未复测** |
-| 前端类型检查 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 退出码 0，8.84 s |
-| 前端单测 | `node node_modules/vitest/vitest.mjs run` | 29 文件 124 项，0 失败，10.63 s |
-| 前端生产构建 | `node node_modules/vite/bin/vite.js build` | 退出码 0，10.27 s |
+| 后端全量 | `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 17 类 155 项，0 失败、0 错误、0 跳过；H-01 01:25:21（42.921 s，`docs/regression/20261227-0122/results.txt`）；H-04b 冻结前 02:14:03（46.876 s，`taskH-backend-full.log`，隔离库 `health_check_test_h01`） |
+| FR-06 性能基准（不进入默认 `mvn test`） | `cd backend && .\mvnw.cmd -B "-Dtest=AnalyticsPerformanceBenchmark" "-DargLine=-Djdk.attach.allowAttachSelf=true" "-Dperf.report=../docs/evidence/fr06/analytics-perf-5000.json" test` | 5,000 学生 / 10,000 条当前发布成绩 / 20,000 results。**冻结基线（`a0f2cc9`）证据：00:53 独立基准日志 worst p95 398.5 ms**（`taskF-backend-test2.log`，已入库；未更新落盘报告；`GB:GRADE` 398.5、`GB:CLASS` 364.5、教师 1,000 人大班 79.4）；**12-26 01:25 落盘报告最差 p95 329.9 ms 为历史值**（教师 1,000 人大班 115.4 ms）；目标 ≤1,000 ms 达标，未新增索引/缓存；冻结提交内历史证据 `docs/evidence/fr06/analytics-perf-5000.{md,json}`（329.9 ms）；**post-freeze 02:21 报告 worst p95 469.009 ms（含并行负载；工作区 `analytics-perf-5000.{json,md}` 已同步 469.0 ms，未提交、待 H-04c 复核），不属冻结基线、不写成最终最新实测** |
+| 前端类型检查 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 退出码 0；H-01 批次 8.84 s，H-04b 冻结前 24.9 s（`docs/regression/20261227-0214/results.txt`） |
+| 前端单测 | `node node_modules/vitest/vitest.mjs run` | 29 文件 124 项，0 失败；H-01 批次 10.63 s，H-04b 冻结前 31.4 s |
+| 前端生产构建 | `node node_modules/vite/bin/vite.js build` | 退出码 0；H-01 批次 10.27 s，H-04b 冻结前 17.0 s（独立 outDir，未动 dist） |
 | FR-06 接口实测（2026-12-26） | teacher1/admin/student_a 会话 | 教师 `/analytics/teacher/batches/4` 返回 200（**batch 4 为 GB_2014 国标演示批次**，4 名在册、1 人有效，`suppressed=true`、`levelInfo.levelsEnabled=true`）；学生详情返回 `levelInfo`；管理员 `/analytics/admin/overview` 返回 200；teacher2 访问未授权批次 403；证据 `docs/evidence/fr06/`（batch 4 响应见 `teacher-batch4-analytics.json`） |
 | FR-06 浏览器定向 smoke（2026-12-26） | 无头 Edge；教师分析页/学生首页/管理员分析页 | 真实开发库：教师页小样本隐藏、无实际排名、1280/390px 无横向溢出；学生首页 DEMO 显示未配置等级；管理员页抑制态治理区/CSV 入口可见。管理员非抑制态用 6 人 GB_2014 路由拦截响应核查：5 个 PNG 按钮均下载、CSV 下载成功、数据表无姓名/学号/排名列；1280/390px 无横向溢出、无控制台错误；截图 `docs/evidence/fr06/`（`admin-analytics-1280.png` 为 mock 响应）。完整 `browser_flow.mjs` 25 步已于 2026-12-27 02:04 通过（§46） |
 | 营养接口实测（2026-12-25） | 学生 `student_a` + `verify-v14.ps1` | 启用食物库 52 条；`foodText=螺蛳粉一碗、米饭一碗、番茄炒蛋 200 克` 合计 974.4 千卡 / 蛋白 29.4 g，过敏原“花生、大豆（信息不完整）/蛋类”正确返回；学生访问 `/growth/admin/foods` 403 |
 | 审计修复定向 E2E（2026-12-26 20:23） | `cd tests/e2e && node aud_flow.mjs`（需前后端已启动） | **5 项全部通过**（20.9 s，15 张截图，见 `docs/test-record.md` §40）；覆盖 V2.2 录入、国标精度、模型路由只读、冲突提示、未知 API 404 |
 | 本地合成模型 E2E（2026-12-26 20:31） | `cd tests/e2e && node aud03_local.mjs`（需前后端已启动） | **4 个场景全部通过**（8.5 s，4 条输出/6 条审计，模型为本机 OpenAI 兼容 Mock，未调用外部模型），见 `docs/test-record.md` §41、`docs/evidence/aud03-local/` |
-| 浏览器端到端（体测，2026-12-27 02:04） | 重建 `health_check` → JDK 17 后端 Flyway → `python scripts/seed_demo_flow.py` → `cd tests/e2e && node browser_flow.mjs` | **25 个步骤全部通过**，退出码 0，无未预期控制台/页面错误；日志 `docs/evidence/browser-flow-latest.log`，截图 30 张（25 更新/2 新增/3 不变），详见 `docs/test-record.md` §46 |
+| 浏览器端到端（体测，2026-12-27 02:04） | 重建 `health_check` → JDK 17 后端 Flyway → `python scripts/seed_demo_flow.py` → `cd tests/e2e && node browser_flow.mjs` | **25 个步骤全部通过**，退出码 0，无未预期控制台/页面错误；日志 `docs/evidence/browser-flow-latest.log`，截图 30 张（25 更新/2 新增/3 不变；**H-02 截图/日志为更名前旧品牌，post-freeze 未重跑，待 H-04c**），详见 `docs/test-record.md` §46 |
 | FR-06 浏览器真实 E2E（2026-12-26 21:52） | 先跑 `AnalyticsIntegrationTest` 生成 `health_check_test` 夹具；隔离后端 18090 + 5173 preview（proxy 18090，CORS 只允许 5173）；`cd tests/e2e && node analytics_flow.mjs` | **10/10 全部通过**：教师 5 人可看可导出／4 人小样本抑制且导出禁用／未授权 403 错误态；管理员按班级/专业重载、CSV/PNG 真实下载；教师与管理员 390px 无横向溢出、控制台无异常；证据 `docs/evidence/analytics/`（1959 B 日志 + 9 份截图/CSV/PNG 与 `README.md`），详见 `docs/test-record.md` §42 |
 | 浏览器端到端（综合提升，2026-12-26 21:55） | `cd tests/e2e && node growth_flow.mjs`（dev 后端 18080 + dev server 5173，`GROWTH_ENABLED=true`） | **13 步 19/19 项全部通过**：步骤 1/2 幂等兼容；步骤 6 覆盖外出就餐（默认，食物库检索与本地过敏原提示）、自由查询（模型路由只读、无下拉框、不保存说明）、食堂选餐（管理员先重新确认当日午餐供应，再验证锁定换一道）；截图 `docs/evidence/growth-*.png`，日志 `docs/evidence/growth-flow-latest.log` |
 | 历史空库迁移到浏览器流程 | 重建 `health_check` → 启动后端 → 初始化脚本 → 浏览器流程 | 当时开发库升级至 V13（V12 菜品每份营养、V13 `food_library`）；历史空库流程见 `docs/progress.md` |
 | 关闭扩展回退 | `GROWTH_ENABLED=false` 下 `ApiIntegrationTest` + `GrowthDisabledTest` | 全部通过，原 T01～T06 不受影响 |
 
-详细实测记录、T01–T06 / A1–A12 对照、FR-06 A13–A17 状态与未验证项见 [docs/test-record.md](docs/test-record.md) 与 [docs/progress.md](docs/progress.md)（§42～§45 为功能检查、开题口径、代码影响面与第三轮文档优化记录；§47/§48 为 AUD-06 与 AUD-09 第六/七轮收口记录；§49～§51 为 2026-12-26 22:17 第八～十轮纯文档迭代，仅同步旧数字/旧 E2E 描述/交接提示词，未改代码、测试或运行态；§52 为 22:25 纯文档一致性终检，未运行任何验证；§53 为 22:39 AUD-05 管理端灰度开关入口与后端/前端复跑实测）。完整 `browser_flow.mjs` 25 步已于 2026-12-27 02:04 通过；A17 仍未做物理打印/屏幕阅读器/灰度/跨浏览器与当前版本性能复测，不宣称 A17 全部验收。
+详细实测记录、T01–T06 / A1–A12 对照、FR-06 A13–A17 状态与未验证项见 [docs/test-record.md](docs/test-record.md) 与 [docs/progress.md](docs/progress.md)（§42～§45 为功能检查、开题口径、代码影响面与第三轮文档优化记录；§47/§48 为 AUD-06 与 AUD-09 第六/七轮收口记录；§49～§51 为 2026-12-26 22:17 第八～十轮纯文档迭代，仅同步旧数字/旧 E2E 描述/交接提示词，未改代码、测试或运行态；§52 为 22:25 纯文档一致性终检，未运行任何验证；§53 为 22:39 AUD-05 管理端灰度开关入口与后端/前端复跑实测；§63 为 H-01 全量回归，§64～§65 为 RES-01/RES-02 准备，§66 为 H-02 完整浏览器回归，§67 为品牌更名 FitInsight，§68 为 H-03 文档数字/证据时点冻结）。完整 `browser_flow.mjs` 25 步已于 2026-12-27 02:04 通过（仅传统主链路，未新增 V14 通知/导入/导出/GB_2014 新入口断言）；A17 仍未做物理打印/PDF、真实屏幕阅读器、灰度、键盘全程、200%、跨浏览器与当前版本性能复测，不宣称 A17 全部验收；RES-01/RES-02 人工未完成。
 
 ## 文档索引
 
 - [docs/progress.md](docs/progress.md)：分阶段开发进度、实际运行命令、通过与失败项、未验证项与下一步
 - [docs/fr06_execution_plan.md](docs/fr06_execution_plan.md)：FR-06 统计分析与可视化的执行计划、工作量分配、接口契约与验收映射
-- [docs/需求实现文档.md](docs/需求实现文档.md)：项目级需求实现总入口（当前冻结基线、需求状态总表、AUD 新增项、待确认决策、第三轮文档优化登记与下一次接手提示词）
+- [docs/需求实现文档.md](docs/需求实现文档.md)：项目级需求实现总入口（冻结时点基线、需求状态总表、AUD 新增项、待确认决策、第三轮文档优化登记与下一次接手提示词）
 - [docs/功能检查与不足点清单.md](docs/功能检查与不足点清单.md)：2026-12-26 20:33 独立功能复核（逐项需求检查表、不足点、文档旧口径、待确认项）
 - [docs/开题口径与剩余缺口深度调研分析.md](docs/开题口径与剩余缺口深度调研分析.md)：开题报告/PPT 与当前系统逐项口径对照、D1～D12 建议、论文/答辩统一表述、导师确认文案与第三轮文档优化落盘清单
-- [docs/剩余缺口落地影响面与RES-01用例计划.md](docs/剩余缺口落地影响面与RES-01用例计划.md)：AI-04/AI-05/AUD-06/AUD-09 文件与测试改动点、V2.1 任务书依据、EXAM-01/AI-01 成本、32 例 GB_2014 人工核算用例（未填人工结果）
+- [docs/剩余缺口落地影响面与RES-01用例计划.md](docs/剩余缺口落地影响面与RES-01用例计划.md)：AI-04/AI-05/AUD-06/AUD-09 文件与测试改动点、V2.1 任务书依据、EXAM-01/AI-01 成本、32 例 GB_2014 用例 + 3 例补测（工作簿 35 例；人工签核 0 例，未填人工结果）
 - [docs/未完成功能需求与实现路线.md](docs/未完成功能需求与实现路线.md)：整合协作团队产出的未完成功能详细验收、实现路线、优先级、旧差距校正与待确认问题（AI 接手版；旧测试数字为历史）
 - [docs/FR-06_未完成功能需求与验收.md](docs/FR-06_未完成功能需求与验收.md)：FR-06 尚未完成的功能、验收与待确认事项（AI 接手版，含可复制提示词）
 - [docs/论文图形集.md](docs/论文图形集.md) / [docs/evidence/fr06/README.md](docs/evidence/fr06/README.md)：W5 论文图形清单与 FR-06 证据索引（区分真实开发库/测试库/mock）
@@ -190,7 +193,7 @@ python scripts/seed_demo_flow.py --base http://127.0.0.1:8080   # 本机验证�
 - [docs/database.md](docs/database.md)：数据库 ER 图与表说明
 - [docs/api.md](docs/api.md)：REST 接口说明、错误码与请求示例（含 growth、FR-06 与第 14 节 ext 27 条路径速查）
 - [docs/deployment.md](docs/deployment.md)：环境变量加载、本地与生产部署、Nginx/systemd 示例、模型路由与热切换边界
-- [docs/test-record.md](docs/test-record.md)：T01–T06 与自动化/浏览器测试记录、FR-06 A13～A17 对照（§42）、全量回归（§43）、H-02 完整浏览器回归（§46，2026-12-27 02:04）、`analytics_flow`/`growth_flow` 证据与未验证边界
+- [docs/test-record.md](docs/test-record.md)：T01–T06 与自动化/浏览器测试记录、FR-06 A13～A17 对照（§42）、全量回归（§43）、H-02 完整浏览器回归（§46，2026-12-27 02:04）、H-03 文档冻结记录（§47）、`analytics_flow`/`growth_flow` 证据与未验证边界
 - [docs/demo-script.md](docs/demo-script.md)：答辩演示步骤（错误导入、边界评分、复核、学生查询、模型断开模板报告、更正冲突、免测、GB_2014 与饮食营养参考）
 - [docs/report-comparison-plan.md](docs/report-comparison-plan.md)：模板报告 vs 模型报告人工双评方案（已更新模型状态与评阅对象，**尚未实测**）
 - [docs/frontend-redesign.md](docs/frontend-redesign.md)：前端「去 AI 味 + 图标标准化」改造记录（设计令牌、阶段执行、验收清单、前后截图对照）
@@ -201,11 +204,11 @@ python scripts/seed_demo_flow.py --base http://127.0.0.1:8080   # 本机验证�
 
 ## 已知边界与未验证项
 
-- **外部大模型实测（2026-12-25 更新）**：DeepSeek `deepseek-flash` 账户余额不足仍返回 HTTP 402，自动切换智谱备用 `glm-5.3-flash`（密钥取系统环境变量 `ZAI_API_KEY`）；营养查询未收录食物、管理员「食物营养库」大模型检索均走该备用模型。AI 检索实测约 20～23 秒，偶发超时，前端单请求超时已放宽至 60 秒；模型对食物返回的过敏原完整性有时为 false，界面按“信息不完整”如实展示。2026-12-25 的饮食营养参考/外出就餐改造（历史时点）由当时后端 134 项、前端 32 项测试与营养接口实测验证；账号管理分页另新增前端 2 项并完成浏览器核查；**当前基线为后端 155、前端 29 文件/124 项**，旧数字仅作历史记录。内置浏览器本轮视口异常（0x0）未做营养页面浏览器实测，下次会话可重启内置浏览器补测。仍未对真实模型做报告/周报对比评阅（20 份虚构档案、双评阅者 1–5 分），真实模型对中文食物份量的估算准确性也未做人工评阅；给 DeepSeek 充值后主模型路径尚待复测。
+- **外部大模型实测（2026-12-25 更新）**：DeepSeek `deepseek-flash` 账户余额不足仍返回 HTTP 402，自动切换智谱备用 `glm-5.3-flash`（密钥取系统环境变量 `ZAI_API_KEY`）；营养查询未收录食物、管理员「食物营养库」大模型检索均走该备用模型。AI 检索实测约 20～23 秒，偶发超时，前端单请求超时已放宽至 60 秒；模型对食物返回的过敏原完整性有时为 false，界面按“信息不完整”如实展示。2026-12-25 的饮食营养参考/外出就餐改造（历史时点）由当时后端 134 项、前端 32 项测试与营养接口实测验证；账号管理分页另新增前端 2 项并完成浏览器核查；**冻结基线为后端 17 类 155 项、前端 29 文件/124 项（`a0f2cc9`）**，旧数字仅作历史记录。内置浏览器本轮视口异常（0x0）未做营养页面浏览器实测，下次会话可重启内置浏览器补测。仍未对真实模型做报告/周报对比评阅（20 份虚构档案、双评阅者 1–5 分），真实模型对中文食物份量的估算准确性也未做人工评阅；给 DeepSeek 充值后主模型路径尚待复测。
 - **正式评分标准未确认**：系统内置依据公开附表生成的 `GB_2014` 规则集（8 个分组、1004 条规则，含等级/加分/封顶，**已启用**）供规则校验与演示，同时保留 `DEMO_2024` 模拟规则；**校方正式采用、版本、适用范围与等级名称仍待确认**，内置启用不等于校方正式发布。正式规则引擎（派生指标、加分、封顶、等级）已实现并经单元测试；综合提升的目标模拟目前基于 DEMO 规则，S 专项待确认清单见 `docs/growth-baseline.md` 第 7 节。
 - **综合提升内容需专业审核**：12 个训练模板、16 道菜品与过敏原/交叉接触信息、食物营养库预置 50 条（15 条菜品换算 + 35 条校外日常食物）及 AI 检索入库条目均为演示/参考数据，需体育教师与后勤（营养）审核后替换；`<5` 人隐藏汇总、暂停/恢复条件等阈值与流程需学校确认。开发库 `food_library` 另残留一条停用的测试记录「测试校外餐品175231」（`enabled=false`，不影响学生端），可在管理端清理。
 - **饮食营养边界**：外出就餐组合与自由查询输入仅用于页面内参考计算，不落库、不写日志；未实现保存校外就餐记录/历史统计，也未实现普通市民角色与注册登录（`users.role` 仅 `STUDENT/TEACHER/ADMIN`）；食物营养库与营养接口已不依赖食堂、班级或学生身份。
-- **FR-06 统计可视化阶段边界**：阶段 0/1 已实现教师班级/批次分析看板、学生等级带/缺测语义、ECharts 短/长描述与数据表、后端聚合与 `validPublished<5` 抑制；管理员 `/admin/analytics` 分析页、`/analytics/admin/overview` 聚合接口、CSV/PNG/浏览器打印、教师分析页 CSV/PNG/打印与管理员/教师统计访问审计已落地，管理员小样本审计字段与组件测试已覆盖。**尚未完成**：小样本审计规程的校方确认、全站键盘/屏幕阅读器/灰度/物理打印实测；完整 `browser_flow.mjs` 25 步已于 2026-12-27 02:04 通过；ECharts 已按 FR-06 R10 改为按需引入。5,000 人/10,000 条性能基准为 01:25 历史实测（12-26 未复测）：管理员最差 p95 329.9 ms、教师 1,000 人大班 p95 115.4 ms（目标 ≤1,000 ms，证据 `docs/evidence/fr06/analytics-perf-5000.md`）。A16 当前范围已验收（趋势子项待 R04）；A17 部分验证（PNG/CSV/打印、数据表、定向 390px 与性能基准已验证；物理打印/屏幕阅读器/灰度/完整浏览器回归未验证，不宣称 A17 全部完成）。
+- **FR-06 统计可视化阶段边界**：阶段 0/1 已实现教师班级/批次分析看板、学生等级带/缺测语义、ECharts 短/长描述与数据表、后端聚合与 `validPublished<5` 抑制；管理员 `/admin/analytics` 分析页、`/analytics/admin/overview` 聚合接口、CSV/PNG/浏览器打印、教师分析页 CSV/PNG/打印与管理员/教师统计访问审计已落地，管理员小样本审计字段与组件测试已覆盖。**尚未完成**：小样本审计规程的校方确认、全站键盘全程/真实屏幕阅读器/灰度/200% 文本缩放/物理打印实测；完整 `browser_flow.mjs` 25 步已于 2026-12-27 02:04 通过（仅传统主链路，未新增 V14 通知/导入/导出/GB_2014 新入口断言）；ECharts 已按 FR-06 R10 改为按需引入。5,000 人/10,000 条性能基准：冻结基线（`a0f2cc9`）证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告），12-26 01:25 落盘报告 329.9 ms 为历史值；教师 1,000 人大班 115.4 ms（目标 ≤1,000 ms）；post-freeze 02:21 报告 469.009 ms（含并行负载）未提交、待 H-04c 复核，不作冻结基线；**H-04c 审计**：post-freeze 工作区前端 32/138、品牌 FitInsight、H-02 证据为更名前旧品牌截图/日志，均待 H-04c 最终冻结，不作基线。A16 当前范围已验收（趋势子项待 R04）；A17 部分验证（PNG/CSV/浏览器打印、数据表、定向 390px 已验证；物理打印/PDF、真实读屏、灰度、键盘全程、200%、跨浏览器未验证，不宣称 A17 全部完成）。
 - **项目级未完成功能与口径说明（第三轮文档同步）**：FR-06 剩余验收/功能见 `docs/FR-06_未完成功能需求与验收.md`；`需求分析` 中的“提交最终日期/落库封存/纠错申请审批”与“教师教案→管理员审核”已按 2026-12-26 调研在文首第三轮说明中标为**后续规划/待导师确认**（代码未实现、本轮不纳入验收）；训练模板现行 V2.2 为“管理员录入提交→教师审核/下架”；扩展分层报告/综评复核门控、AI-04 分用途授权与 AI-05 自由文本最小化列为低成本代码包/后续。完整清单、证据与建议顺序见 `docs/需求实现文档.md`、`docs/开题口径与剩余缺口深度调研分析.md` 与 `docs/剩余缺口落地影响面与RES-01用例计划.md`。
 - **浏览器兼容性**：端到端验证使用无头 Edge（Chromium 内核）与 390×844 视口，未逐一验证 Firefox/Safari 与真实手机设备。
 - **生产基础设施**：`deploy/` 为配置示例，未在真实服务器上执行 Nginx/systemd 部署；默认使用本地隔离 MySQL 8 实例完成全流程验证。

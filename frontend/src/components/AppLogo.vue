@@ -19,7 +19,7 @@ withDefaults(
       </svg>
     </span>
     <span class="brand__text">
-      <strong>体测析</strong>
+      <strong>FitInsight</strong>
       <span v-if="!compact">体质健康测试系统</span>
     </span>
   </div>

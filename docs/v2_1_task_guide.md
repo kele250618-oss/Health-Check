@@ -1,6 +1,6 @@
 # 现有体质健康测试系统优化升级任务指导书（V2.1 仓库对齐增强版）
 
-- **项目定位**：基于现有已交付系统（体测析 V1–V5 + `growth` 综合提升模块）的**增量增强**（严禁推翻重构、严禁造平行轮子）
+- **项目定位**：基于现有已交付系统（FitInsight V1–V5 + `growth` 综合提升模块）的**增量增强**（严禁推翻重构、严禁造平行轮子）
 - **技术基线**：Java 17 / Spring Boot 3.3.5 / Spring Security（服务端会话 + HttpOnly Cookie + `X-XSRF-TOKEN`）/ MyBatis 3.0.4 / Flyway / MySQL 8.0（`utf8mb4_0900_ai_ci`、`DATETIME(3)`、`BIGINT`）/ Vue 3.5 + Vite 6 + TypeScript + Element Plus + ECharts
 - **预估增量工作量**：**MVP 28 人天 / 全量 52 人天**（以单人到双人协作测算，建议周期 6–10 周；原 V2.0 的 95 人天未扣除仓库已完成部分）
 - **主备模型**：DeepSeek API（主用，`deepseek-flash` / `deepseek-v4-pro`） / 智谱开放平台 API（备选，`glm-5.3-flash`）；均支持 OpenAI 兼容协议动态扩展

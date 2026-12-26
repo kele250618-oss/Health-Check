@@ -6,7 +6,9 @@ import {
   firstFieldError,
   fixed,
   formatDateTime,
+  formatDateTimeSeconds,
   formatRaw,
+  formatRelativeTime,
   formatScore,
   formatSigned,
   intervalLabel,
@@ -65,5 +67,28 @@ describe('格式化与区间工具', () => {
     expect(FALLBACK_REASON_LABELS.TIMEOUT).toContain('超时')
     expect(FALLBACK_REASON_LABELS.UNKNOWN_FACT).toContain('未知事实')
     expect(FALLBACK_REASON_LABELS.INVALID_JSON).toContain('非 JSON')
+  })
+
+  it('公告相对时间按分钟、小时、整天向下取整，非法/空日期回退 —', () => {
+    const now = new Date(2026, 11, 27, 10, 0, 0)
+    expect(formatRelativeTime('2026-12-27T09:59:30', now)).toBe('刚刚')
+    expect(formatRelativeTime('2026-12-27T10:05:00', now)).toBe('刚刚')
+    expect(formatRelativeTime('2026-12-27T09:30:00', now)).toBe('30 分钟前')
+    expect(formatRelativeTime('2026-12-27T08:00:00', now)).toBe('2 小时前')
+    expect(formatRelativeTime('2026-12-25T10:00:00', now)).toBe('2 天前')
+    expect(formatRelativeTime('2026-08-25T10:00:00', now)).toBe('124 天前')
+    expect(formatRelativeTime('', now)).toBe('—')
+    expect(formatRelativeTime(null, now)).toBe('—')
+    expect(formatRelativeTime('not-a-date', now)).toBe('—')
+    expect(formatRelativeTime('2026-02-31T10:00:00', now)).toBe('—')
+  })
+
+  it('公告详情绝对时间按本地时间输出 YYYY/MM/DD HH:mm:ss', () => {
+    expect(formatDateTimeSeconds('2026-12-24T18:29:22')).toBe('2026/12/24 18:29:22')
+    expect(formatDateTimeSeconds('2026-12-24 18:29:22')).toBe('2026/12/24 18:29:22')
+    expect(formatDateTimeSeconds('2026-12-24T18:29:05')).toBe('2026/12/24 18:29:05')
+    expect(formatDateTimeSeconds('')).toBe('—')
+    expect(formatDateTimeSeconds('invalid')).toBe('—')
+    expect(formatDateTimeSeconds('2026-12-24T25:00:00')).toBe('—')
   })
 })

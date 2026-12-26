@@ -39,6 +39,7 @@ const stageOptions = [
 const directionLabels = Object.fromEntries(directionOptions.map((o) => [o.value, o.label])) as Record<string, string>
 const sexLabels = Object.fromEntries(sexOptions.map((o) => [o.value, o.label])) as Record<string, string>
 const stageLabels = Object.fromEntries(stageOptions.map((o) => [o.value, o.label])) as Record<string, string>
+const valueTypeLabels = Object.fromEntries(valueTypeOptions.map((o) => [o.value, o.label])) as Record<string, string>
 
 function precisionLabel(item: Item) {
   if (item.valueType === 'DERIVED') return '派生计算'
@@ -100,6 +101,9 @@ async function loadItems(showLoading = true) {
 }
 
 const dialogVisible = ref(false)
+const detailVisible = ref(false)
+const selectedItem = ref<Item | null>(null)
+const constraintDialogVisible = ref(false)
 const editMode = ref<'create' | 'edit'>('create')
 const editingId = ref<number | null>(null)
 const saving = ref(false)
@@ -155,6 +159,11 @@ function openCreate() {
   submitError.value = ''
   formRef.value?.clearValidate()
   dialogVisible.value = true
+}
+
+function openDetail(item: Item) {
+  selectedItem.value = item
+  detailVisible.value = true
 }
 
 function openEdit(item: Item) {
@@ -244,26 +253,104 @@ onMounted(() => loadItems())
     <PageHeader
       eyebrow="管理端 · 项目字典"
       title="体测项目与计量单位"
-      description="依据《国家学生体质健康标准（2014年修订）》维护项目类型、计量单位、精度、成绩方向与适用人群；评分规则、成绩录入单位和 CSV 预检均以项目字典为依据。"
+      description="维护体测项目的计量单位、精度、成绩方向与适用人群。"
     >
       <template #title-right>
-        <el-popover trigger="click" width="440" placement="bottom-start" :show-arrow="false">
-          <template #reference>
-            <button type="button" class="constraint-badge" aria-label="查看维护约束">
-              <el-icon><Warning /></el-icon>
-              <span>维护约束</span>
-            </button>
-          </template>
-          <div class="constraint-detail">
-            项目一旦被评分规则引用，计量单位固定不可修改，且不能停用；成绩录入仍由评分规则版本与人工复核门控决定，不因字典补全而自动套用国标评分表。
-          </div>
-        </el-popover>
+        <button type="button" class="constraint-badge" aria-label="查看项目字典口径与维护约束" @click="constraintDialogVisible = true">
+          <el-icon><Warning /></el-icon>
+          <span>口径与约束</span>
+        </button>
       </template>
       <template #actions>
         <el-button plain :icon="RefreshRight" :loading="loading" @click="loadItems()">刷新</el-button>
         <el-button type="primary" :icon="Plus" @click="openCreate">新建项目</el-button>
       </template>
     </PageHeader>
+
+    <el-dialog v-model="constraintDialogVisible" title="项目字典口径与维护约束" width="560px">
+      <section class="constraint-section">
+        <h3>标准依据</h3>
+        <p>项目字典须依据《国家学生体质健康标准（2014年修订）》维护，具体标准口径以该标准及校方确认的正式评分依据为准。</p>
+      </section>
+      <section class="constraint-section">
+        <h3>维护字段</h3>
+        <p>项目编码、项目名称、计量单位、分类、值类型、成绩方向、小数位数、适用性别、适用学段、展示顺序、标准来源、说明、启用状态。</p>
+      </section>
+      <section class="constraint-section">
+        <h3>维护约束</h3>
+        <ul>
+          <li>项目编码创建后不可修改；评分规则、成绩录入单位和 CSV 预检均以项目字典为依据。</li>
+          <li>项目一旦被评分规则引用，计量单位固定不可修改，且不能停用。</li>
+          <li>评分仍按批次锁定的规则版本计算，复核与发布继续按既有流程门控；字典补全不会自动套用国标评分表。</li>
+          <li>CSV 预检中单位与项目字典不一致会直接报错，不做自动换算。</li>
+        </ul>
+      </section>
+      <template #footer>
+        <el-button type="primary" @click="constraintDialogVisible = false">知道了</el-button>
+      </template>
+    </el-dialog>
+
+    <el-drawer
+      v-model="detailVisible"
+      direction="rtl"
+      size="min(560px, 96vw)"
+      class="item-drawer"
+      destroy-on-close
+    >
+      <template #header>
+        <div class="item-drawer__head">
+          <div class="eyebrow">项目字典 · 项目详情</div>
+          <div class="item-drawer__title">
+            <h3>{{ selectedItem?.name || '项目详情' }}</h3>
+            <code v-if="selectedItem" class="item-code mono">{{ selectedItem.code }}</code>
+            <StatusTag
+              v-if="selectedItem"
+              :status="selectedItem.enabled ? 'ENABLED' : 'CLOSED'"
+              :label="selectedItem.enabled ? '已启用' : '已停用'"
+            />
+          </div>
+        </div>
+      </template>
+
+      <div v-if="selectedItem" class="item-drawer__body">
+        <section class="detail-section">
+          <h4>基本信息</h4>
+          <dl class="detail-grid">
+            <dt>项目名称</dt>
+            <dd>{{ selectedItem.name }}</dd>
+            <dt>项目编码</dt>
+            <dd><code class="mono">{{ selectedItem.code }}</code></dd>
+            <dt>分类</dt>
+            <dd>{{ selectedItem.category || '—' }}</dd>
+            <dt>单位 / 精度</dt>
+            <dd>
+              <span class="unit-chip mono">{{ selectedItem.unit }}</span>
+              <span class="meta-text">{{ precisionLabel(selectedItem) }}</span>
+            </dd>
+            <dt>值类型</dt>
+            <dd>{{ valueTypeLabels[selectedItem.valueType] || selectedItem.valueType || '—' }}</dd>
+            <dt>成绩方向</dt>
+            <dd>{{ directionLabels[selectedItem.direction] || selectedItem.direction || '—' }}</dd>
+            <dt>适用性别</dt>
+            <dd>{{ sexLabels[selectedItem.sexScope] || selectedItem.sexScope || '—' }}</dd>
+            <dt>适用学段</dt>
+            <dd>{{ stageLabel(selectedItem.stageScope) }}</dd>
+            <dt>展示顺序</dt>
+            <dd>{{ selectedItem.displayOrder ?? '—' }}</dd>
+          </dl>
+        </section>
+
+        <section class="detail-section">
+          <h4>标准来源与说明</h4>
+          <dl class="detail-grid detail-grid--text">
+            <dt>标准来源</dt>
+            <dd class="detail-text">{{ selectedItem.standardSource || '—' }}</dd>
+            <dt>说明</dt>
+            <dd class="detail-text">{{ selectedItem.description || '—' }}</dd>
+          </dl>
+        </section>
+      </div>
+    </el-drawer>
 
     <section class="hc-card hc-card--padded">
       <div class="toolbar">
@@ -318,9 +405,10 @@ onMounted(() => loadItems())
               <StatusTag :status="row.enabled ? 'ENABLED' : 'CLOSED'" :label="row.enabled ? '已启用' : '已停用'" />
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="66" fixed="right">
+          <el-table-column label="操作" width="96" fixed="right">
             <template #default="{ row }">
-              <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+              <el-button link type="primary" :aria-label="`查看 ${row.name} 详情`" @click="openDetail(row)">详情</el-button>
+              <el-button link type="primary" :aria-label="`编辑 ${row.name}`" @click="openEdit(row)">编辑</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -429,11 +517,136 @@ onMounted(() => loadItems())
 .constraint-badge:hover {
   background: var(--color-demo-border);
 }
-.constraint-detail {
+.constraint-section + .constraint-section {
+  margin-top: 18px;
+}
+
+/* ---------- 项目详情右侧抽屉：完整显示长文本，内容区可滚动 ---------- */
+.item-drawer__head {
+  min-width: 0;
+}
+
+.item-drawer__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.item-drawer__title h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.item-drawer__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: calc(100vh - 144px);
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar) transparent;
+}
+
+.item-drawer__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.item-drawer__body::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar);
+  border-radius: var(--radius-pill);
+}
+
+.detail-section + .detail-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.detail-section h4 {
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px 14px;
+  margin: 0;
+  align-items: start;
+}
+
+.detail-grid dt {
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-tertiary);
+}
+
+.detail-grid dd {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.detail-grid dd .meta-text {
+  margin-left: 6px;
+}
+
+.detail-grid--text dt {
+  padding-top: 2px;
+}
+
+.detail-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .detail-grid {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 8px 10px;
+  }
+}
+
+.constraint-section h3 {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.constraint-section p,
+.constraint-section ul {
+  margin: 0;
   font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--color-text-secondary);
 }
+
+.constraint-section ul {
+  padding-left: 20px;
+}
+
+.constraint-section li + li {
+  margin-top: 4px;
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;

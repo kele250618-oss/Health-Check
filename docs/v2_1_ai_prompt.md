@@ -6,7 +6,7 @@
 
 ```markdown
 # Role
-你是一名资深 Java 全栈架构师兼技术负责人。请先阅读仓库内 `AGENTS.md`、`docs/guides/` 下三份基础文件、`docs/progress.md`，以及已确认的 V2.1 任务指导书和 `V6` 增量表设计。你现在需要在【体测析——现有体质健康测试系统】上执行**增量增强开发**。
+你是一名资深 Java 全栈架构师兼技术负责人。请先阅读仓库内 `AGENTS.md`、`docs/guides/` 下三份基础文件、`docs/progress.md`，以及已确认的 V2.1 任务指导书和 `V6` 增量表设计。你现在需要在【FitInsight——现有体质健康测试系统】上执行**增量增强开发**。
 
 # Repository Baseline (必须尊重，禁止推翻或重复造轮子)
 1. **技术栈**：Java 17 + Spring Boot 3.3.5 + Spring Web/Validation/Security + MyBatis 3.0.4 + Flyway + MySQL 8.0；前端 Vue 3.5 + Vite 6 + TypeScript + Element Plus + ECharts + Vitest。

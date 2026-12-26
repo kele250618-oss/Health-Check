@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Check, Pointer } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
   listNotifications,
@@ -77,24 +78,23 @@ onMounted(load)
 
 <template>
   <div class="page">
-    <header class="page-head">
-      <div>
-        <div class="eyebrow"><span class="eyebrow__line"></span>站内消息</div>
-        <h1>通知中心</h1>
-        <p class="page-head__sub">
-          成绩发布、免测审核、补测安排等事件的站内提醒；仅本人可见，外部短信 / 微信渠道未启用。
-        </p>
-      </div>
-      <el-button
-        class="mark-all"
-        :icon="Check"
-        :disabled="unreadCount === 0"
-        :loading="markingAll"
-        @click="markAll"
-      >
-        全部已读{{ unreadCount > 0 ? `（${unreadCount}）` : '' }}
-      </el-button>
-    </header>
+    <PageHeader
+      eyebrow="站内消息"
+      title="通知中心"
+      description="成绩发布、免测审核、补测安排等事件的站内提醒；仅本人可见，外部短信 / 微信渠道未启用。"
+    >
+      <template #actions>
+        <el-button
+          class="mark-all"
+          :icon="Check"
+          :disabled="unreadCount === 0"
+          :loading="markingAll"
+          @click="markAll"
+        >
+          全部已读{{ unreadCount > 0 ? `（${unreadCount}）` : '' }}
+        </el-button>
+      </template>
+    </PageHeader>
 
     <StatePanel
       v-if="loading"
@@ -155,27 +155,6 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.page-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.page-head h1 {
-  margin: 2px 0 0;
-  font-size: var(--text-xl);
-  font-weight: 600;
-}
-
-.page-head__sub {
-  margin: 4px 0 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-tertiary);
-  max-width: 560px;
 }
 
 .mark-all {

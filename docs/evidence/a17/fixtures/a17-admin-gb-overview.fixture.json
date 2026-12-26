@@ -1,0 +1,347 @@
+{
+  "generatedAt": "2026-12-27T02:35:00+08:00",
+  "selectedRuleSetId": 2,
+  "selectedTerm": null,
+  "selectedClassId": null,
+  "dimension": "CLASS",
+  "ruleSet": {
+    "id": 2,
+    "code": "GB_2014",
+    "name": "国家学生体质健康标准（2014年修订）大学组",
+    "version": 1,
+    "demo": false,
+    "levelInfo": {
+      "levelsEnabled": true,
+      "maxTotal": 120,
+      "gradeBands": [
+        {
+          "name": "优秀",
+          "minTotal": 90
+        },
+        {
+          "name": "良好",
+          "minTotal": 80
+        },
+        {
+          "name": "及格",
+          "minTotal": 60
+        },
+        {
+          "name": "不及格",
+          "minTotal": 0
+        }
+      ]
+    }
+  },
+  "sample": {
+    "totalStudents": 13,
+    "exempt": 1,
+    "pendingExemption": 0,
+    "expected": 12,
+    "tested": 11,
+    "validPublished": 11,
+    "pendingMakeup": 1
+  },
+  "metrics": {
+    "completionRate": {
+      "value": 0.9167,
+      "numerator": 11,
+      "denominator": 12
+    },
+    "passRate": {
+      "value": 0.9091,
+      "numerator": 10,
+      "denominator": 11
+    },
+    "goodRate": {
+      "value": 0.5455,
+      "numerator": 6,
+      "denominator": 11
+    },
+    "excellentRate": {
+      "value": 0.2727,
+      "numerator": 3,
+      "denominator": 11
+    },
+    "failRate": {
+      "value": 0.0909,
+      "numerator": 1,
+      "denominator": 11
+    },
+    "averageTotal": 79.8,
+    "note": "A17 合成夹具：用于无障碍与打印布局验收，不代表开发库实时数据。"
+  },
+  "distributions": {
+    "grades": [
+      {
+        "name": "优秀",
+        "count": 3,
+        "ratio": 0.2727
+      },
+      {
+        "name": "良好",
+        "count": 3,
+        "ratio": 0.2727
+      },
+      {
+        "name": "及格",
+        "count": 4,
+        "ratio": 0.3636
+      },
+      {
+        "name": "不及格",
+        "count": 1,
+        "ratio": 0.0909
+      }
+    ],
+    "scoreBands": [
+      {
+        "name": "0–59.9",
+        "count": 1,
+        "ratio": 0.0909
+      },
+      {
+        "name": "60–69.9",
+        "count": 3,
+        "ratio": 0.2727
+      },
+      {
+        "name": "70–79.9",
+        "count": 1,
+        "ratio": 0.0909
+      },
+      {
+        "name": "80–89.9",
+        "count": 3,
+        "ratio": 0.2727
+      },
+      {
+        "name": "90–99.9",
+        "count": 2,
+        "ratio": 0.1818
+      },
+      {
+        "name": "100–109.9",
+        "count": 1,
+        "ratio": 0.0909
+      },
+      {
+        "name": "110–120",
+        "count": 0,
+        "ratio": 0
+      }
+    ]
+  },
+  "items": [
+    {
+      "itemCode": "run50",
+      "itemName": "50 米跑",
+      "unit": "s",
+      "applicable": 11,
+      "n": 11,
+      "missing": 0,
+      "averagePoints": 80.4,
+      "passRate": {
+        "value": 0.8182,
+        "numerator": 9,
+        "denominator": 11
+      }
+    },
+    {
+      "itemCode": "jump",
+      "itemName": "立定跳远",
+      "unit": "cm",
+      "applicable": 11,
+      "n": 10,
+      "missing": 1,
+      "averagePoints": 83.2,
+      "passRate": {
+        "value": 0.8,
+        "numerator": 8,
+        "denominator": 10
+      }
+    },
+    {
+      "itemCode": "pullup",
+      "itemName": "引体向上",
+      "unit": "次",
+      "applicable": 11,
+      "n": 9,
+      "missing": 2,
+      "averagePoints": 68.5,
+      "passRate": {
+        "value": 0.6667,
+        "numerator": 6,
+        "denominator": 9
+      }
+    },
+    {
+      "itemCode": "run1000",
+      "itemName": "1000 米跑",
+      "unit": "s",
+      "applicable": 11,
+      "n": 9,
+      "missing": 2,
+      "averagePoints": 74.1,
+      "passRate": {
+        "value": 0.5556,
+        "numerator": 5,
+        "denominator": 9
+      }
+    }
+  ],
+  "groups": [
+    {
+      "groupId": 1,
+      "key": "CLASS:1",
+      "label": "2024级 社会体育指导与管理 1 班",
+      "subLabel": "2024-2025",
+      "sample": {
+        "totalStudents": 6,
+        "exempt": 0,
+        "pendingExemption": 0,
+        "expected": 6,
+        "tested": 6,
+        "validPublished": 6,
+        "pendingMakeup": 0
+      },
+      "passRate": {
+        "value": 0.8333,
+        "numerator": 5,
+        "denominator": 6
+      },
+      "goodRate": {
+        "value": 0.5,
+        "numerator": 3,
+        "denominator": 6
+      },
+      "excellentRate": {
+        "value": 0.3333,
+        "numerator": 2,
+        "denominator": 6
+      },
+      "averageTotal": 82.5,
+      "suppressed": false
+    },
+    {
+      "groupId": 2,
+      "key": "CLASS:2",
+      "label": "2024级 社会体育指导与管理 2 班",
+      "subLabel": "2024-2025",
+      "sample": {
+        "totalStudents": 7,
+        "exempt": 1,
+        "pendingExemption": 0,
+        "expected": 6,
+        "tested": 5,
+        "validPublished": 5,
+        "pendingMakeup": 1
+      },
+      "passRate": {
+        "value": 0.8,
+        "numerator": 4,
+        "denominator": 5
+      },
+      "goodRate": {
+        "value": 0.4,
+        "numerator": 2,
+        "denominator": 5
+      },
+      "excellentRate": {
+        "value": 0.2,
+        "numerator": 1,
+        "denominator": 5
+      },
+      "averageTotal": 76.3,
+      "suppressed": false
+    }
+  ],
+  "ruleSetCoverage": [
+    {
+      "id": 1,
+      "code": "DEMO_2024",
+      "name": "演示规则（程序联调模拟数据）",
+      "version": 1,
+      "enabled": true,
+      "demo": true,
+      "levelsEnabled": false,
+      "batchCount": 2,
+      "classCount": 1,
+      "validPublished": 2
+    },
+    {
+      "id": 2,
+      "code": "GB_2014",
+      "name": "国家学生体质健康标准（2014年修订）大学组",
+      "version": 1,
+      "enabled": true,
+      "demo": false,
+      "levelsEnabled": true,
+      "batchCount": 1,
+      "classCount": 2,
+      "validPublished": 11
+    },
+    {
+      "id": 3,
+      "code": "DEMO_2024",
+      "name": "演示规则（程序联调模拟数据）",
+      "version": 2,
+      "enabled": true,
+      "demo": true,
+      "levelsEnabled": false,
+      "batchCount": 0,
+      "classCount": 0,
+      "validPublished": 0
+    }
+  ],
+  "dataQuality": {
+    "students": 13,
+    "missingSex": 2,
+    "missingGrade": 3
+  },
+  "modelQuality": {
+    "reportsCompleted": 4,
+    "reportsFallback": 2,
+    "reportsPending": 1,
+    "reportsSuperseded": 0,
+    "aiCalls": 9,
+    "aiFallbacks": 2,
+    "aiConflicts": 1
+  },
+  "classes": [
+    {
+      "id": 1,
+      "label": "2024级 社会体育指导与管理 1 班 · 2024-2025"
+    },
+    {
+      "id": 2,
+      "label": "2024级 社会体育指导与管理 2 班 · 2024-2025"
+    }
+  ],
+  "ruleSets": [
+    {
+      "id": 1,
+      "label": "演示规则（程序联调模拟数据） · DEMO_2024 v1（模拟数据）"
+    },
+    {
+      "id": 2,
+      "label": "国家学生体质健康标准（2014年修订）大学组 · GB_2014 v1"
+    },
+    {
+      "id": 3,
+      "label": "演示规则（程序联调模拟数据） · DEMO_2024 v2（模拟数据）"
+    }
+  ],
+  "terms": [
+    "2026-2027 学年第一学期",
+    "2025-2026 学年第二学期"
+  ],
+  "suppressed": false,
+  "suppressionReason": null,
+  "notes": [
+    "A17 合成夹具（路由拦截）：仅用于无障碍、打印与色觉布局验收，不代表开发库 health_check 实时数据。",
+    "有效样本 n=6（≥5，未触发小样本抑制）；等级阈值与满分来自规则版本 GB_2014 v1，不硬编码。",
+    "占比分母为有效已发布样本数；缺测不进入单项分母、不补 0；不展示个人排名或明细。",
+    "等级与状态同时以文字、数值、顺序/位置与数据表表达，不单靠颜色区分。"
+  ]
+}

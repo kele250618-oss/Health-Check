@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHelpTip from '@/components/PageHelpTip.vue'
+
 withDefaults(
   defineProps<{
     eyebrow?: string
@@ -17,10 +19,12 @@ withDefaults(
         <span>{{ title }}</span>
         <slot name="title-right" />
       </h1>
-      <p v-if="description">{{ description }}</p>
     </div>
-    <div v-if="$slots.actions" class="page-head__actions">
-      <slot name="actions" />
+    <div v-if="description || $slots.actions" class="page-head__side">
+      <PageHelpTip v-if="description" :content="description" />
+      <div v-if="$slots.actions" class="page-head__actions">
+        <slot name="actions" />
+      </div>
     </div>
   </header>
 </template>
@@ -54,11 +58,11 @@ withDefaults(
   color: var(--color-text-primary);
 }
 
-.page-head p {
-  margin-top: 6px;
-  max-width: 720px;
-  color: var(--color-text-tertiary);
-  font-size: var(--text-base);
+.page-head__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
 .page-head__actions {

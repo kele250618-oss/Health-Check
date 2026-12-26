@@ -127,7 +127,7 @@ try {
     await page.goto(BASE + '/login', { waitUntil: 'networkidle' })
     await page.waitForTimeout(500)
     const text = await page.locator('body').innerText()
-    ok(text.includes('体测析') && text.includes('高校体质健康测试成绩记录、评分与解读') && text.includes('开发环境演示账号'), '登录页展示系统名、功能定位与演示账号')
+    ok(text.includes('FitInsight') && text.includes('高校体质健康测试成绩记录、评分与解读') && text.includes('开发环境演示账号'), '登录页展示系统名、功能定位与演示账号')
     ok((await page.locator('.account').count()) >= 3, '演示账号卡片可见')
     await shot(page, '01-login.png', false)
 

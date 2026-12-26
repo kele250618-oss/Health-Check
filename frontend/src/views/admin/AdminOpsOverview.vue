@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
   exportNationalCsv,
@@ -101,15 +102,11 @@ onMounted(load)
 
 <template>
   <div class="page">
-    <header class="page-head">
-      <div>
-        <div class="eyebrow"><span class="eyebrow__line"></span>运营总览（只读）</div>
-        <h1>免测与批次总览</h1>
-        <p class="page-head__sub">
-          全校免测申请与批次的只读总览；支持按批次导出国标上报样例 CSV（官方模板未确认前仅供校内核对）。
-        </p>
-      </div>
-    </header>
+    <PageHeader
+      eyebrow="运营总览（只读）"
+      title="免测与批次总览"
+      description="全校免测申请与批次的只读总览；支持按批次导出国标上报样例 CSV（官方模板未确认前仅供校内核对）。"
+    />
 
     <StatePanel v-if="loading" type="loading" title="正在加载总览" description="正在读取全校免测申请与批次列表。" />
     <StatePanel v-else-if="error" type="error" title="总览加载失败" :description="error" @retry="load" />
@@ -277,27 +274,6 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.page-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.page-head h1 {
-  margin: 2px 0 0;
-  font-size: var(--text-xl);
-  font-weight: 600;
-}
-
-.page-head__sub {
-  margin: 4px 0 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-tertiary);
-  max-width: 620px;
 }
 
 .section-head {

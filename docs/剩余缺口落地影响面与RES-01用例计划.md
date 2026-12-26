@@ -3,7 +3,7 @@
 > **时间**：2026-12-26 21:07（Asia/Shanghai）。
 > **定位**：承接 `docs/开题口径与剩余缺口深度调研分析.md`（20:59），把“建议做什么”下沉为**代码级影响面、测试改动点、验收标准与可直接执行的 RES-01 用例清单**。逐项状态仍以 `docs/功能检查与不足点清单.md`（20:33）为准。
 > **本轮方式**：只读核对代码/测试/迁移/V11 规则与 V2.1 任务书；**未改业务代码、迁移、数据库、测试；未跑 Maven/Vitest/E2E/真实模型；未填写任何人工核算结果**。
-> **基线沿用**：Flyway V13、38 张业务表、后端 151 项/16 类、前端 24 文件 94 项、`aud_flow.mjs` 5 项、`aud03_local.mjs` 4 场景（本地合成模型）。
+> **基线沿用（历史时点 2026-12-26；冻结时点 `a0f2cc9` / 2026-12-27 02:18:06，非最终工作区冻结，post-freeze 待 H-04c（H-04c 审计：post-freeze 工作区前端 32/138、品牌 FitInsight、H-02 证据为更名前旧品牌截图/日志、性能 469.009 ms 含并行负载，不作冻结基线））**：Flyway V13、38 张业务表、后端 151 项/16 类、前端 24 文件 94 项、`aud_flow.mjs` 5 项、`aud03_local.mjs` 4 场景（本地合成模型）。**现行冻结时点基线（`a0f2cc9`）：V1～V14 / 39 表 / 26 Controller / 147 路径 / 17 类 155 项 / 29 文件 124 项 / `browser_flow` 25/25（02:04；传统主链路，未新增 V14/GB 新入口断言）/ 00:53 独立日志 p95 398.5 ms（329.9 历史；post-freeze 02:21 重跑 469.009 ms 未提交、待 H-04c）；RES-01 工作簿共 35 例（C01～C32 + S01～S03），人工签核 0 例；RES-02 基线套缺 20 MODEL、`res02-live/` 20 份未入库/权威套未定、双评 0 组；A17 仍部分/未闭环（task-3 后续产出 `docs/evidence/a17/` 未入库、未合并验收）。**
 
 ---
 
@@ -77,8 +77,8 @@
 
 ### 2.5 若导师坚持 `AI-01` 方案 A/C 或 `EXAM-01`（不推荐答辩前做）
 
-- **AI-01 A/C**：当前 `ext_llm_analysis_output` 无复核状态/复核人字段，`ExtAnalysisService.explainReport/evaluateQuality` 生成即返回；需 V14 迁移（复核状态或独立复核表）+ 教师复核列表/通过/驳回接口 + 前端队列 + 学生端“复核前仅见规则层、CONFLICT 拦截或回退” + 审计与测试。约 **2～4 人天**（A 全量逐份复核）或 **1.5～2.5 人天**（C 仅 CONFLICT 走复核/回退），并需回归 AUD-03 本地验收脚本。改完后 `v2_1_task_guide.md:67-70` 才可写“已实现”。
-- **EXAM-01**：V14 迁移 `batches` 增 deadline/locked_at/lock 状态（或独立 `batch_submissions`）、`correction_requests`；统一 `BatchLockGuard` 管 `TestService`/`ImportService`/`TestQueryService`/`ExemptionService` 与 `TestController` 8 个端点；加定时封存任务、管理员纠错审批页/接口、审计与测试，约 **5～8 人天**。不建议与本次答辩收口并行。
+- **AI-01 A/C**：当前 `ext_llm_analysis_output` 无复核状态/复核人字段，`ExtAnalysisService.explainReport/evaluateQuality` 生成即返回；需 V15+ 迁移（复核状态或独立复核表；V14 已用于 notifications）+ 教师复核列表/通过/驳回接口 + 前端队列 + 学生端“复核前仅见规则层、CONFLICT 拦截或回退” + 审计与测试。约 **2～4 人天**（A 全量逐份复核）或 **1.5～2.5 人天**（C 仅 CONFLICT 走复核/回退），并需回归 AUD-03 本地验收脚本。改完后 `v2_1_task_guide.md:67-70` 才可写“已实现”。
+- **EXAM-01**：V15+ 迁移 `batches` 增 deadline/locked_at/lock 状态（或独立 `batch_submissions`）、`correction_requests`；统一 `BatchLockGuard` 管 `TestService`/`ImportService`/`TestQueryService`/`ExemptionService` 与 `TestController` 8 个端点；加定时封存任务、管理员纠错审批页/接口、审计与测试，约 **5～8 人天**。不建议与本次答辩收口并行。
 
 ---
 

@@ -1,0 +1,210 @@
+{
+  "scope": {
+    "role": "TEACHER",
+    "classId": 1,
+    "className": "2024级 社会体育指导与管理 1 班",
+    "batchId": 1,
+    "batchName": "2026 年秋季学期国家学生体质健康标准实测（A17 合成）",
+    "term": "2026-2027 学年第一学期"
+  },
+  "ruleSet": {
+    "id": 2,
+    "code": "GB_2014",
+    "name": "国家学生体质健康标准（2014年修订）大学组",
+    "version": 1,
+    "demo": false,
+    "levelInfo": {
+      "levelsEnabled": true,
+      "maxTotal": 120,
+      "gradeBands": [
+        {
+          "name": "优秀",
+          "minTotal": 90
+        },
+        {
+          "name": "良好",
+          "minTotal": 80
+        },
+        {
+          "name": "及格",
+          "minTotal": 60
+        },
+        {
+          "name": "不及格",
+          "minTotal": 0
+        }
+      ]
+    }
+  },
+  "generatedAt": "2026-12-27T02:35:00+08:00",
+  "sample": {
+    "totalStudents": 6,
+    "exempt": 0,
+    "pendingExemption": 0,
+    "expected": 6,
+    "tested": 6,
+    "validPublished": 6,
+    "pendingMakeup": 0
+  },
+  "metrics": {
+    "completionRate": {
+      "value": 1,
+      "numerator": 6,
+      "denominator": 6
+    },
+    "passRate": {
+      "value": 0.8333,
+      "numerator": 5,
+      "denominator": 6
+    },
+    "goodRate": {
+      "value": 0.5,
+      "numerator": 3,
+      "denominator": 6
+    },
+    "excellentRate": {
+      "value": 0.3333,
+      "numerator": 2,
+      "denominator": 6
+    },
+    "failRate": {
+      "value": 0.1667,
+      "numerator": 1,
+      "denominator": 6
+    },
+    "averageTotal": 82.5,
+    "note": "A17 合成夹具：用于无障碍与打印布局验收，不代表开发库实时数据。"
+  },
+  "distributions": {
+    "grades": [
+      {
+        "name": "优秀",
+        "count": 2,
+        "ratio": 0.3333
+      },
+      {
+        "name": "良好",
+        "count": 1,
+        "ratio": 0.1667
+      },
+      {
+        "name": "及格",
+        "count": 2,
+        "ratio": 0.3333
+      },
+      {
+        "name": "不及格",
+        "count": 1,
+        "ratio": 0.1667
+      }
+    ],
+    "scoreBands": [
+      {
+        "name": "0–59.9",
+        "count": 1,
+        "ratio": 0.1667
+      },
+      {
+        "name": "60–69.9",
+        "count": 1,
+        "ratio": 0.1667
+      },
+      {
+        "name": "70–79.9",
+        "count": 1,
+        "ratio": 0.1667
+      },
+      {
+        "name": "80–89.9",
+        "count": 1,
+        "ratio": 0.1667
+      },
+      {
+        "name": "90–99.9",
+        "count": 1,
+        "ratio": 0.1667
+      },
+      {
+        "name": "100–109.9",
+        "count": 0,
+        "ratio": 0
+      },
+      {
+        "name": "110–120",
+        "count": 1,
+        "ratio": 0.1667
+      }
+    ]
+  },
+  "items": [
+    {
+      "itemCode": "run50",
+      "itemName": "50 米跑",
+      "unit": "s",
+      "applicable": 6,
+      "n": 6,
+      "missing": 0,
+      "averagePoints": 82.5,
+      "passRate": {
+        "value": 0.8333,
+        "numerator": 5,
+        "denominator": 6
+      }
+    },
+    {
+      "itemCode": "jump",
+      "itemName": "立定跳远",
+      "unit": "cm",
+      "applicable": 6,
+      "n": 6,
+      "missing": 0,
+      "averagePoints": 86,
+      "passRate": {
+        "value": 1,
+        "numerator": 6,
+        "denominator": 6
+      }
+    },
+    {
+      "itemCode": "pullup",
+      "itemName": "引体向上",
+      "unit": "次",
+      "applicable": 6,
+      "n": 5,
+      "missing": 1,
+      "averagePoints": 70,
+      "passRate": {
+        "value": 0.8,
+        "numerator": 4,
+        "denominator": 5
+      }
+    },
+    {
+      "itemCode": "run1000",
+      "itemName": "1000 米跑",
+      "unit": "s",
+      "applicable": 6,
+      "n": 5,
+      "missing": 1,
+      "averagePoints": 76,
+      "passRate": {
+        "value": 0.6,
+        "numerator": 3,
+        "denominator": 5
+      }
+    }
+  ],
+  "suppressed": false,
+  "suppressionReason": null,
+  "dataQuality": {
+    "students": 6,
+    "missingSex": 1,
+    "missingGrade": 2
+  },
+  "notes": [
+    "A17 合成夹具（路由拦截）：仅用于无障碍、打印与色觉布局验收，不代表开发库 health_check 实时数据。",
+    "有效样本 n=6（≥5，未触发小样本抑制）；等级阈值与满分来自规则版本 GB_2014 v1，不硬编码。",
+    "占比分母为有效已发布样本数；缺测不进入单项分母、不补 0；不展示个人排名或明细。",
+    "等级与状态同时以文字、数值、顺序/位置与数据表表达，不单靠颜色区分。"
+  ]
+}

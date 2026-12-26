@@ -1,4 +1,4 @@
-# 体测析 · 前端「去 AI 味 + 图标标准化」改造提示词
+# FitInsight · 前端「去 AI 味 + 图标标准化」改造提示词
 
 > 适用项目：《基于大模型的体质健康测试系统设计与实现》（Health Check），`frontend/` 为 Vue 3 + TypeScript + Vite + Element Plus 2.9 + ECharts 5 + Pinia。
 > 用法：先贴「总控提示词」定调，再按阶段一次只贴一段，改完看效果、跑测试，再进下一阶段。
@@ -9,7 +9,7 @@
 ## 一、总控提示词（每次开工先贴这一段）
 
 ```text
-你现在是前端工程师，负责改造《基于大模型的体质健康测试系统设计与实现》（"体测析"）的 Vue 3 + Element Plus 后台界面。
+你现在是前端工程师，负责改造《基于大模型的体质健康测试系统设计与实现》（"FitInsight"）的 Vue 3 + Element Plus 后台界面。
 
 改造目标：从"AI 生成感 / 文创感"改为"真实的政企信息化产品"，答辩时老师的第一判断是"这像不像一个真跑起来的系统"。
 
@@ -130,7 +130,7 @@ cd frontend && npm run typecheck && npm run test
 1. 所有十六进制色值 → 语义变量；所有 border-radius 数字 → --radius-*（999px 只留给标签/徽章）。
 2. StatusTag 四种成绩状态（草稿 / 已评分 / 已复核 / 已发布）不得只靠颜色区分：文字 + 小圆点/图标同时存在，深浅色盲友好。
 3. StatePanel：loading 的旋转圆环改为 el-skeleton 骨架屏（默认 5 行）；empty 的虚线边框 + 渐变底改纯色 1px 描边；error 的粉色渐变底改 --color-danger-soft 纯色。保留 props 签名（type/title/description/retryText/compact）与 .state-panel 类名。
-4. LoginView：去掉 8 处 gradient 与装饰性大色块；左侧/右侧只留系统名「体测析」+ 一句功能定位「高校体质健康测试成绩记录、评分与解读」，不写口号、不加插画。
+4. LoginView：去掉 8 处 gradient 与装饰性大色块；左侧/右侧只留系统名「FitInsight」+ 一句功能定位「高校体质健康测试成绩记录、评分与解读」，不写口号、不加插画。
 5. ScoreBreakdown：得分条、区间徽标保留数据可视化语义，去掉渐变填充与大圆角；分数与贡献分右对齐、tabular-nums。
 
 第二批（页面：StudentHome、StudentHistory、TeacherHome、TeacherBatch、TeacherTest、AdminHome、AdminUsers、AdminClasses、AdminItems、AdminRules、AdminRuleEdit、AdminAudit）：

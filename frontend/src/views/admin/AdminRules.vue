@@ -17,6 +17,7 @@ const loading = ref(true)
 const loadError = ref('')
 const ruleSets = ref<RuleSetSummary[]>([])
 const cloningId = ref<number | null>(null)
+const constraintDialogVisible = ref(false)
 
 const draftCount = computed(() => ruleSets.value.filter((r) => r.status === 'DRAFT').length)
 const enabledCount = computed(() => ruleSets.value.filter((r) => r.status === 'ENABLED').length)
@@ -68,26 +69,38 @@ onMounted(loadRules)
     <PageHeader
       eyebrow="管理端 · 评分规则版本"
       title="评分规则与版本治理"
-      description="草稿可反复编辑；启用前必须通过区间连续性、权重合计与样例校验。已启用版本只读，修订时复制为新版本；历史批次始终锁定其创建时的版本。"
+      description="维护评分规则草稿、校验与版本启用。"
     >
       <template #title-right>
-        <el-popover trigger="click" width="460" placement="bottom-start" :show-arrow="false">
-          <template #reference>
-            <button type="button" class="constraint-badge" aria-label="查看发布前校验规则">
-              <el-icon><Warning /></el-icon>
-              <span>发布前校验</span>
-            </button>
-          </template>
-          <div class="constraint-detail">
-            区间必须从 0 开始、左闭右开、连续无重叠无空档且最后一段无上界；同一项目权重一致，按项目去重后分组求和必须等于 1.0000；正式规则还必须完整配置封顶、加分上限、等级与派生指标数组。
-          </div>
-        </el-popover>
+        <button type="button" class="constraint-badge" aria-label="查看评分规则校验与版本约束" @click="constraintDialogVisible = true">
+          <el-icon><Warning /></el-icon>
+          <span>校验与约束</span>
+        </button>
       </template>
       <template #actions>
         <el-button plain :icon="RefreshRight" :loading="loading" @click="loadRules">刷新</el-button>
         <el-button type="primary" :icon="Plus" @click="router.push('/admin/rules/new')">新建规则</el-button>
       </template>
     </PageHeader>
+
+    <el-dialog v-model="constraintDialogVisible" title="评分规则校验与版本约束" width="560px">
+      <section class="constraint-section">
+        <h3>版本管理约束</h3>
+        <p>评分规则按版本管理：草稿可编辑；启用前必须通过区间连续性、权重合计与样例校验；已启用版本只读，修订须复制为新版本；历史批次始终锁定其创建时的版本。</p>
+      </section>
+      <section class="constraint-section">
+        <h3>校验与数据约束</h3>
+        <ul>
+          <li>首段区间下限必须 ≤ 0，按左闭右开连续覆盖、无重叠无空档，且最后一段无上界。</li>
+          <li>同一项目各区间的单位须一致且与项目字典一致，权重须一致；按项目去重后分组权重合计必须等于 1.0000。</li>
+          <li>两位小数精度下，每个区间必须存在可录入样例并唯一命中一个区间；分值须在 0～100 之间。</li>
+          <li>正式规则还必须完整配置封顶、加分上限、等级、加分规则数组与派生指标数组，否则禁止启用或发布。</li>
+        </ul>
+      </section>
+      <template #footer>
+        <el-button type="primary" @click="constraintDialogVisible = false">知道了</el-button>
+      </template>
+    </el-dialog>
 
     <div class="summary-row">
       <div class="summary-chip"><span>全部版本</span><strong class="num">{{ ruleSets.length }}</strong></div>
@@ -181,11 +194,34 @@ onMounted(loadRules)
 .constraint-badge:hover {
   background: var(--color-demo-border);
 }
-.constraint-detail {
+.constraint-section + .constraint-section {
+  margin-top: 18px;
+}
+
+.constraint-section h3 {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.constraint-section p,
+.constraint-section ul {
+  margin: 0;
   font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--color-text-secondary);
 }
+
+.constraint-section ul {
+  padding-left: 20px;
+}
+
+.constraint-section li + li {
+  margin-top: 4px;
+}
+
 .summary-row {
   display: flex;
   gap: 12px;

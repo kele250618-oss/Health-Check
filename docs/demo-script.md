@@ -1,13 +1,16 @@
 # 答辩演示步骤
 
-> 演示前确认：后端已启动并连接演示库（本机验证环境为 `http://127.0.0.1:18080`，前端 `http://127.0.0.1:5173` 已代理到它）；如需可重复演示，先按 `docs/deployment.md` 第 2.4 节重建开发库并执行 `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080`，再运行一次 `tests/e2e/browser_flow.mjs`（25 步历史脚本）可得到与历史截图一致的演示库状态（含 `DEMO_2024 v2` 草稿）。
+> 演示前确认：后端已启动并连接演示库（本机验证环境为 `http://127.0.0.1:18080`，前端 `http://127.0.0.1:5173` 已代理到它）；如需可重复演示，先按 `docs/deployment.md` 第 2.4 节重建开发库并执行 `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080`，再运行一次 `tests/e2e/browser_flow.mjs`（25 步；2026-12-27 02:04 已通过，传统主链路，未新增 V14/GB 新入口断言）可得到与历史截图一致的演示库状态（含 `DEMO_2024 v2` 草稿）。
 >
-> 所有账号密码均为 `Demo@1234`；所有姓名、成绩与 DEMO 规则均为虚构演示数据。第三轮文档同步：当前基线为 Flyway V13、38 张业务表、24 Controller，演示库另含 GB_2014 国标批次（batch 4）与食物营养库；`student_e` 为旧浏览器验证产物，当前演示流程不依赖。
+> 所有账号密码均为 `Demo@1234`；所有姓名、成绩与 DEMO 规则均为虚构演示数据。**冻结时点（commit `a0f2cc9`，2026-12-27 02:18:06；非最终工作区冻结，post-freeze 待 H-04c）**：Flyway V1～V14、39 张业务表、26 Controller / 147 条唯一路径；`browser_flow.mjs` 25/25（02:04；传统主链路，未新增 V14/GB 新入口断言）；演示库另含 GB_2014 国标批次（batch 4）与食物营养库；`student_e` 为旧浏览器验证产物，当前演示流程不依赖。
+>
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
 
 ## 0. 演示前检查（1 分钟）
 
 1. 浏览器访问 `http://127.0.0.1:5173/login`，确认登录页展示“演示规则 · 模拟数据”和 6 个内置演示账号卡片。
-2. 如使用全新库，确认后端启动日志中 Flyway 已迁移 `V1`～`V13` 全部 13 个脚本（最终 38 张业务表）。
+2. 如使用全新库，确认后端启动日志中 Flyway 已迁移 `V1`～`V14` 全部 14 个脚本（最终 39 张业务表；V14 为通知表 `notifications`）。
 3. 准备两个浏览器窗口/无痕窗口：一个教师/管理员窗口，一个学生窗口，便于展示发布前后学生可见性差异。
 
 当前本地演示库状态（`seed_demo_flow.py` + 浏览器验证后）：
@@ -90,13 +93,13 @@
 ## 8. 收尾与备选问题
 
 - 明确说明：DEMO_2024 始终标记模拟数据，不能作为正式评分标准；系统已内置 GB_2014 大学组公开规则（1004 条）用于演示与核算，但**校方正式采用范围、等级名称与精度口径仍待确认**；管理端可创建/校验/启用新规则版本。
-- 明确指出未完成项：30 组人工核算与 20 份报告双评阅尚未执行（方案见 `docs/report-comparison-plan.md` 与 `docs/剩余缺口落地影响面与RES-01用例计划.md`）；扩展分层报告/综合评分的 V2.1 教师复核门控、SCREENING/PSYCHOLOGY 强制授权与 HIGH 冻结、自由文本最小化尚未完成；真实 Linux 部署、生产安全项与跨浏览器验证未做；外部模型中智谱可用，DeepSeek 当前 HTTP 402。
+- 明确指出未完成项：RES-01 工作簿 35 例（C01～C32 + S01～S03）人工签核 0 例、RES-02 双评 0 组（基线套缺 20 MODEL；`res02-live/` 20 份未入库/权威套未定）均未完成（方案/交接见 `docs/report-comparison-plan.md`、`docs/剩余缺口落地影响面与RES-01用例计划.md`、`docs/evidence/res01-res02-handoff.md`）；扩展分层报告/综合评分的 V2.1 教师复核门控、SCREENING/PSYCHOLOGY 强制授权与 HIGH 冻结、自由文本最小化尚未完成；真实 Linux 部署、生产安全项与跨浏览器验证未做；外部模型中智谱可用，DeepSeek 当前 HTTP 402。
 - 若时间不足，可按“学生首页/历史 → CSV 错误导入 → 已发布详情与报告回退 → 免测审核 → 管理端规则与审计”顺序演示，对应截图均已保存于 `docs/evidence/`。
 - 演示后如需还原：按 `docs/deployment.md` 2.4 重置开发库、重启后端并运行 `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080`；需要与截图完全一致时再执行一次 `tests/e2e/browser_flow.mjs`。
 
 ## 9. 综合提升平台演示流程（约 10 分钟）
 
-> 演示前检查：`.env` 中 `GROWTH_ENABLED=true`；检查实际可用模型。仅管理员可在「模型接入与切换控制台 → 成长模型路由」选择模型并恢复自动模式，学生端饮食页只显示“当前模型 · 只读”。自动模式全部模型失败时才回退 `FALLBACK / HTTP_ERROR` 或本地食物成分表，不影响流程。若想演示“模型断开”的纯规则回退，把 `MODEL_EXTERNAL_ENABLED` 设为 `false` 并重启后端（即 `FALLBACK / EXTERNAL_DISABLED`）。后端（18080）与前端（5173）已启动；开发库已应用 V1～V13（38 张业务表）。截图为 `docs/evidence/growth-*.png`（2026-12-24/25 历史证据）。截图对应「学生甲已授权、计划已确认、周报已复核」的演示库状态；若需从零重演，可先按 `docs/deployment.md` 2.4 重置开发库 → 重启后端 → `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080` → 用 `student_a` 重新走一遍。`tests/e2e/growth_flow.mjs` 已于 2026-12-26 21:55 更新并 13 步 19/19 通过（可在现有开发库重复执行；脚本会在验证食堂选餐前通过管理员界面重新确认当日供应）；`analytics_flow.mjs` 另需隔离测试库，见 `docs/deployment.md` 2.5。
+> 演示前检查：`.env` 中 `GROWTH_ENABLED=true`；检查实际可用模型。仅管理员可在「模型接入与切换控制台 → 成长模型路由」选择模型并恢复自动模式，学生端饮食页只显示“当前模型 · 只读”。自动模式全部模型失败时才回退 `FALLBACK / HTTP_ERROR` 或本地食物成分表，不影响流程。若想演示“模型断开”的纯规则回退，把 `MODEL_EXTERNAL_ENABLED` 设为 `false` 并重启后端（即 `FALLBACK / EXTERNAL_DISABLED`）。后端（18080）与前端（5173）已启动；开发库已应用 V1～V14（39 张业务表）。截图为 `docs/evidence/growth-*.png`（2026-12-24/25 历史证据）。截图对应「学生甲已授权、计划已确认、周报已复核」的演示库状态；若需从零重演，可先按 `docs/deployment.md` 2.4 重置开发库 → 重启后端 → `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080` → 用 `student_a` 重新走一遍。`tests/e2e/growth_flow.mjs` 已于 2026-12-26 21:55 更新并 13 步 19/19 通过（可在现有开发库重复执行；脚本会在验证食堂选餐前通过管理员界面重新确认当日供应）；`analytics_flow.mjs` 另需隔离测试库，见 `docs/deployment.md` 2.5。
 
 1. **86 分报告与入口（1 分钟）**：`student_a / Demo@1234` 登录 → 「我的体质档案」看到 86.0（50 米 8.00 s 80 分 + 立定跳远 205 cm 90 分）→ 首页「综合提升」入口（`growth-01-home-entry.png`）→ 进入综合提升工作台三栏（`growth-02-overview.png`）→ 「授权设置」开启体质画像 / 个性化训练 / 饮食推荐三项（`growth-03-consents.png`），说明未授权时后端同样返回 403 `CONSENT_REQUIRED`。
 2. **模拟跨档（1.5 分钟）**：体质画像页说明五维：速度、下肢爆发力已测；耐力、柔韧、力量显示「未测」并注明不参与排名；身体形态单列。对 50 米跑模拟 7.99 秒 → 90.0 分、总分 90.0、差 +4.0，页面明确“情景计算不写回成绩、报告或历史记录，也不预测训练效果”（`growth-04-profile.png`）。可补充：8.00 → 8.50 仍 80 分、同档分差 0。
@@ -111,6 +114,6 @@
 ## 10. 国标评分与扩展能力演示备选（按 2026-12-26 基线补充）
 
 1. **GB_2014 规则与等级（1 分钟）**：管理员端「评分规则版本」查看 `GB_2014 v1` 已启用只读（8 个分组、1004 条规则）；用 `student_b` 登录/查看其已发布成绩 **111.0 分、优秀**（`batch 4` 为 GB_2014/FORMAL 批次，含加分/封顶效果）。说明：规则引擎按 `rule_set_id` 执行并冻结原始值、命中规则与贡献分；50 米进位、其他小数 `HALF_UP`、整数截断的精度口径需在 RES-01 人工核算中与校方确认；`DEMO_2024` 仍保留作回归。
-2. **FR-06 统计与小样本抑制（1 分钟）**：教师 `teacher1` 打开批次分析页（`/teacher/batches/{id}/analytics`），当前演示批次有效样本 `<5`，页面显示“小样本已隐藏”属预期；管理员 `/admin/analytics` 可看全局 KPI/分布/模型质量与规则版本覆盖，执行 CSV/PNG/浏览器打印。真实浏览器隔离测试库 `analytics_flow.mjs` 10/10（21:52，含 5 人可导出/4 人小样本/未授权 403/管理员筛选重载/CSV+PNG 真实下载/390px）与历史 PNG/CSV 定向证据见 `docs/evidence/analytics/`、`docs/evidence/fr06/`；小样本审计事件 `ANALYTICS_SMALL_SAMPLE_VIEW`；物理打印/读屏/灰度/跨浏览器未验收。
+2. **FR-06 统计与小样本抑制（1 分钟）**：教师 `teacher1` 打开批次分析页（`/teacher/batches/{id}/analytics`），当前演示批次有效样本 `<5`，页面显示“小样本已隐藏”属预期；管理员 `/admin/analytics` 可看全局 KPI/分布/模型质量与规则版本覆盖，执行 CSV/PNG/浏览器打印。真实浏览器隔离测试库 `analytics_flow.mjs` 10/10（21:52，含 5 人可导出/4 人小样本/未授权 403/管理员筛选重载/CSV+PNG 真实下载/390px）与历史 PNG/CSV 定向证据见 `docs/evidence/analytics/`、`docs/evidence/fr06/`；完整 `browser_flow.mjs` 25/25 已于 2026-12-27 02:04 通过（传统主链路，未新增 V14/GB 新入口断言）；小样本审计事件 `ANALYTICS_SMALL_SAMPLE_VIEW`；物理打印/PDF、真实读屏、灰度、键盘全程/跨浏览器未验收。
 3. **扩展能力（1 分钟，注意如实说明边界）**：`student_a` 登录查看健康筛查/分层报告/综合评分/周边运动场所入口；说明扩展分层报告与综合评分目前生成后即可查看、冲突时以规则层为准并保留 AI 原文（AUD-03 已本地验收）；`SCREENING/PSYCHOLOGY` 单独授权、HIGH 冻结成长计划、V2.1 复核队列与综评自由文本最小化尚未实现，如实列为后续，不宣称“全流程合规”。
 4. **模型状态**：当前演示环境真实模型中智谱 `glm-5.3-flash` 可用（`DEEPSEEK_API_KEY`/`ZAI_API_KEY` 需在启动终端设置；DeepSeek 账户余额不足 HTTP 402）；ext 控制台渠道配置来自数据库，与 growth 模型路由（环境变量配置）是两套入口，演示前分别确认可用状态。

@@ -1,6 +1,6 @@
 # 开发进度记录（docs/progress.md）
 
-- 项目：基于大模型的体质健康测试系统设计与实现（体测析）
+- 项目：基于大模型的体质健康测试系统设计与实现（FitInsight）
 - 记录日期：2026-12-24
 - 架构：Spring Boot 3.3.5（Java 17）+ Vue 3.5 / Vite 6 / TypeScript + MySQL 8.0
 - 说明：Markdown 为设计来源，Word 为提交版；本次未运行 `build.ps1`，未覆盖两份原始 `.docx`。所有数据均为虚构演示数据。
@@ -160,7 +160,7 @@
 **与提示词的必要同步（仅 2 处断言）**
 
 - `src/components/__tests__/StatePanel.test.ts`：loading 断言由 `.state-panel__ring` 改为 `.el-skeleton`（对应阶段 4 明确要求）。
-- `tests/e2e/browser_flow.mjs`：登录页不再有旧口号，断言改为「体测析」+「高校体质健康测试成绩记录、评分与解读」+「开发环境演示账号」。
+- `tests/e2e/browser_flow.mjs`：登录页不再有旧口号，断言改为「FitInsight」+「高校体质健康测试成绩记录、评分与解读」+「开发环境演示账号」。
 - `vitest.config.ts` 增加 `testTimeout/hookTimeout: 30000`，消除并行跑测时动态路由导入偶发超时（基线阶段曾复现，单独运行通过）。
 
 **本次改造未触碰 `backend/`**，因此未重跑 `./mvnw verify`；上次全量结果 31 个测试通过仍有效（见第四节）。本地三服务（3307 MySQL、18080 后端、5173 前端）在改造后均保持运行，演示库已在最终回归前按空库流程重建。
@@ -1395,4 +1395,84 @@ RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。�
 - **脚本适配**：`tests/e2e/browser_flow.mjs` 按 12-26 UI 改版更新断言入口，保留原有 25 步覆盖：① 学生首页报告从内联改为「教师解读报告」页签，点击「阅读解读报告」后校验固定模板引用事实；② 历史页拆为「成绩对比 / 可比趋势 / 全部记录」页签，分别校验可比性、趋势图和详情抽屉；③ 教师首页批次按钮文案由「进入批次」改为「进入成绩登记」。新增 `10b-student-report.png`、`11b-student-history-trend.png` 两张证据截图。
 - **执行顺序**：备份演示库（`.runtime/h02-backup-20261227-015929/health_check-before.sql` 与 `evidence/`）→ 停止旧后端（JDK 25 实例）→ `DROP/CREATE DATABASE health_check` → JDK 17 启动后端（Flyway 成功应用 14 个迁移）→ `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080` → `HC_FRONTEND=http://127.0.0.1:5173 node tests/e2e/browser_flow.mjs`。
 - **实测结果**：退出码 **0**；**通过步骤 25 项**；浏览器控制台/页面无未预期错误。日志见 [`docs/evidence/browser-flow-latest.log`](evidence/browser-flow-latest.log)。本轮写/重生成 30 张截图（25 张内容更新、2 张新增、3 张字节不变）；`docs/evidence/res02-live/` 与 `tests/e2e/docs/` 为并行会话产物，未纳入本轮 H-02。
-- **边界与待办**：本次运行对应当前工作区（commit `bdc453e` + 并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动），属当前工作区实测，不替代最终代码冻结后的复跑。25 步脚本仍不新增对 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口的浏览器断言；这些已有自动化/定向证据，不能写成 `browser_flow` 已覆盖。`docs/regression/20261227-0122` 是 01:27 回归前的证据归档，H-02 后相关截图已刷新。H-03 全量数字统一仍需在最终代码/测试冻结后执行。
+- **边界与待办**：本次运行对应当前工作区（commit `bdc453e` + 并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动），属当前工作区实测，不替代最终代码冻结后的复跑。**H-04c 补注（2026-12-27）**：§66 的 30 张截图与 `browser-flow-latest.log` 为更名前（FitInsight）旧品牌；post-freeze 工作区前端 32 文件 138 项、品牌 FitInsight，尚未重跑 `browser_flow`；待 H-04c 最终冻结。25 步脚本仍不新增对 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口的浏览器断言；这些已有自动化/定向证据，不能写成 `browser_flow` 已覆盖。`docs/regression/20261227-0122` 是 01:27 回归前的证据归档，H-02 后相关截图已刷新。H-03 全量数字统一仍需在最终代码/测试冻结后执行。
+
+### 67. 品牌更名为 FitInsight（2026-12-27，Asia/Shanghai）
+
+> **编号说明**：H-03 文档统一为本文件 §68（原误写为 §67，与品牌更名重号，H-03 收尾时统一重编号；所有“§68/H-03”引用以此为准）。
+
+按用户确认，将产品品牌从“体测析”统一改为纯英文主品牌 **FitInsight**；正式论文题目《基于大模型的体质健康测试系统设计与实现》保持不变，中文“高校体质健康测试成绩记录、评分与解读”保留为功能说明副标题。
+
+- 前端品牌位：`AppLogo.vue`、`LoginView.vue`（h1）、`router/index.ts`（页面标题后缀）、`frontend/index.html`（title/meta）、`AppLayout.vue` 侧栏页脚、`main.css` 注释。
+- 文档与测试：README、`docs/` 中含旧品牌的项目/设计/进度/交接/需求文档同步替换；`tests/e2e/browser_flow.mjs` 登录页品牌断言改为 `FitInsight`。
+- 论文图形：图 2-1 的 Mermaid 源、SVG 与 PNG 已更新并重新导出（PNG 1860×2910，由更新后的 SVG 以 3× 导出）；图题/图号不变。
+- 历史证据：`docs/evidence/` 下既有截图/归档中的旧品牌未重拍（历史时点证据）；`docs/evidence/all-pages/index.html` 与 UI 审计 metrics 仍保留旧品牌字样。
+- 验证：`npm run typecheck` 0 错误；Vitest **32 文件/138 项通过**（当前工作区并发新增测试后）；`npm run build` 成功；临时 Vite 5175 上登录页 `title=登录 · FitInsight`、`h1=FitInsight`、品牌文字 `FitInsight` 已核验（该临时端口因 CSRF/Origin 限制未完成登录，仅验证品牌展示）。
+- 本次未改后端、API、路由路径、数据库、评分算法；未提交/推送，等待与其余并发改动统一分组提交。
+- **H-04c 待收口（不属 `a0f2cc9` 冻结基线）**：post-freeze 工作区前端 **32 文件 138 项**（29/124 + NotificationPanel/AdminItems/AdminRules/format 新增 14 项）、品牌 FitInsight、新增公告弹层/约束说明弹窗；**H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、尚未重跑**；性能最新 02:21 报告 worst 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）。以上均待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+
+**H-04c 审计（integrator，02:36）**：post-freeze 外部改动自洽；当前工作区前端 32 文件 138 项、typecheck/build 通过；新增公告弹层/品牌 FitInsight/约束说明弹窗；H-02 的 30 张截图与 browser-flow 日志为更名前旧品牌、尚未重跑；性能最新 02:21 报告 worst 469.009 ms（含并行负载），398.5 ms 为 `a0f2cc9` 冻结时点独立日志，329.9 ms 历史，报告 md 已同步 469.0；正式冻结 commit 仍 `a0f2cc9`，H-04c 未提交。**以上均不作最终基线。**
+
+
+### 68. H-03 全量文档数字与证据时点统一（2026-12-27 02:37，Asia/Shanghai；仅文档）
+
+按 task-2/H-03 执行全量文档数字、状态与证据时点统一；**未改代码、迁移、测试、证据文件或论文图形，未运行 Maven/Vitest/构建/浏览器/性能/真实模型，未提交**。冻结时点为 commit `a0f2cc9`（2026-12-27 02:18:06，49 files）；**不是最终工作区冻结**：post-freeze 并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；EXAM-04 公告弹层新需求、品牌名 FitInsight、图 2-1 等），待 H-04c 复核，不代表最终冻结基线。
+
+**统一后的冻结时点基线（详见 `docs/需求实现文档.md` §1/§7.3、`docs/test-record.md` §47）**
+- 规模：V1～V14 / 39 张业务表 / 26 Controller / 147 条唯一路径（146 映射注解）/ `views` 41 个 `.vue`（38 页面 + 3 嵌入组件）。
+- 后端：17 类 155 项（H-01 01:25:21，42.921 s；H-04b 冻结前 02:14:03，46.876 s，隔离库 `health_check_test_h01`，`taskH-backend-full.log`）。
+- 前端：29 文件 124 项 + typecheck/build（H-04b 冻结前 24.9 s / 31.4 s / 17.0 s，`docs/regression/20261227-0214/results.txt`）；**post-freeze 工作区为 32 文件 138 项（含 NotificationPanel/AdminItems/AdminRules/format 新增 14 项），typecheck/build 通过；待 H-04c**。
+- 浏览器：`browser_flow.mjs` 25/25（2026-12-27 02:04；`docs/evidence/browser-flow-latest.log` 已入库）；**边界**：传统主链路，未新增 V14 通知/账号导入/样例导出/GB_2014 新入口断言；H-04b 未重跑；**H-02 的 30 张截图与日志为更名前旧品牌；post-freeze 工作区尚未重跑，待 H-04c**。
+- 性能：冻结时点证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告）；329.9 ms 为冻结提交内 12-26 01:25 历史报告；post-freeze 02:21 报告 worst 469.009 ms（含并行负载；工作区 `analytics-perf-5000.{json,md}` 已同步 469.0）未提交、待 H-04c，不作冻结基线。
+- 证据：`a0f2cc9` 时 `git ls-files docs/evidence` = **374**；`docs/regression/20261227-0122`、`docs/regression/20261227-0214` 与关键日志已 `git add -f` 入库；`.gitignore` 未改；`res02-live/`、`tests/e2e/docs/`、`docs/evidence/a17/`、task-4 新文件等未纳入冻结基线。
+- 人工/边界：RES-01 工作簿 35 例（C01～C32 + S01～S03），人工签核 0 例；RES-02 基线套缺 20 MODEL、`res02-live/` 20 份未入库/权威套未定、人工双评 0 组；A17 仍部分（物理打印/PDF、真实读屏、灰度、键盘全程、200%/跨浏览器未闭环；task-3 后续产出不写成已验收）；EXAM-01/06 方案 B、AI-01/04/05/07 等决策项未实施（AI-01 如需新迁移应为 V15+）；V14/GB 新入口未进 browser_flow。
+
+**本轮文档改动（仅文档；未改代码/测试/证据/图；未提交，由 lead/integrator 统一提交）**
+- 核心：`README.md`、`docs/需求实现文档.md`、`docs/未完成功能需求与实现路线.md`、`docs/FR-06_未完成功能需求与验收.md`、`docs/功能检查与不足点清单.md`、`docs/test-record.md`、`docs/论文图形集.md`、`docs/AI交接_未完成子任务清单_2026-12-27.md`；
+- 辅助：`docs/demo-script.md`、`docs/deployment.md`、`docs/architecture.md`、`docs/api.md`、`docs/04_综合提升平台AI提示词.md`、`docs/report-comparison-plan.md`、`docs/fr06_execution_plan.md`、`docs/需求分析.md`、`docs/growth-delivery.md`、`docs/可行性研究与同类系统功能差距分析.md`、`docs/功能实现调研与需求分析及图形可视化优化研究.md`、`docs/UI问题修复变更说明_2026-12-27.md`、`docs/audit/2026-12-26-project-gaps.md`、`docs/audit/2026-12-26-fr06-docs.md`、`docs/开题口径与剩余缺口深度调研分析.md`、`docs/剩余缺口落地影响面与RES-01用例计划.md`；
+- 记录：§67（品牌更名）与本节（§68）、`docs/test-record.md` §47；历史章节（progress §1～§66、test-record §1～§46、功能检查 20:33 快照、历史稿/审计）保留并加历史时点说明；图 3-1 未重画，标时点并列入重绘/图注待办；`docs/evidence/**`、`docs/assets/thesis-figures/**` 未由 H-03 修改。
+
+**验收与残留**
+- grep 核验：旧数字/旧状态只余历史章节/历史快照/历史稿/审计/图 3-1 时点说明/图内文字；`30 组` 仅任务书/历史目标与“至少 30 组”要求（工作簿 35 例）及历史记录；`V1～V13/38 表/140 路径` 仅图 3-1、历史章节/历史稿/审计/开题历史对比；`无 Git 仓库` 仅历史可行性稿（已带历史横幅）；AI-01 的 V14 迁移表述已改 V15+。
+- 未纳入/后续：`res02-live/`、`tests/e2e/docs/`、`docs/evidence/a17/`、task-4 新文件、post-freeze 代码/性能/品牌/图 2-1 与 EXAM-04 公告弹层；H-04c 收口；task-3/task-4 产出合入；最终论文/答辩稿与 W5 其余图形；决策门控项。
+
+### 69. EXAM-04 公告中心弹层与公告详情（交互升级，2026-12-27 02:24～02:41，Asia/Shanghai）
+
+按用户指定与 `docs/需求实现文档.md` §2.6.1 的 N1～N9 实现「顶栏公告红点 → 公告列表弹层 → 公告详情弹窗」。**仅改前端**：未改后端接口、数据库迁移、路由、`/notifications` 页面既有行为与 4 个通知 API 契约；未新增通知类型或公告后台；未触碰并行会话改动，未提交/推送。
+
+**改动文件**
+- 新增 `frontend/src/components/NotificationPanel.vue`：公告列表弹层、公告详情弹窗、每次打开重新 `listNotifications(50)`、头部未读数/全部已读/关闭、骨架/空/错误重试、未读行、标记已读、前往查看（仅站内相对链接）、`unread-change` 即时同步与焦点管理。
+- 修改 `frontend/src/layouts/AppLayout.vue`：铃铛由数字角标改为纯色红点；点击铃铛打开公告弹层而非跳转；统一维护未读数，关闭后焦点回到铃铛；底部「查看全部通知」进入 `/notifications`。
+- 修改 `frontend/src/utils/format.ts`：新增 `formatRelativeTime`（刚刚/分钟/小时/天，空或非法日期 `—`）与 `formatDateTimeSeconds`（本地时间 `YYYY/MM/DD HH:mm:ss`）。
+- 测试：新增 `frontend/src/components/__tests__/NotificationPanel.test.ts`（10 项）；`frontend/src/utils/__tests__/format.test.ts` +2 项；未改 `NotificationCenter.test.ts`（原有 4 项通过）。未改 `api/notification.ts`。
+- 文档：本文件 §69；`docs/需求实现文档.md` §2.6.1 勾验状态、EXAM-04/G8 相关状态与实现落点。未新增 `tests/e2e` 脚本或 `docs/evidence` 归档；浏览器临时截图在 `.runtime/notice-check/`（本地，不提交）。
+
+**实现要点**
+- 铃铛：`unreadCount > 0` 才显示 8px 纯色红点（1px 卡片底色描边），无未读隐藏且不显示数字 0；`aria-label` 含未读数，`title` 保留。
+- 列表：600px 居中、`max-width: calc(100vw - 32px)`、`max-height: 72vh`；头部 36px 主色浅底铃铛方块、标题「公告」、「N 未读」、全部已读、关闭；行内未读/已读图标、标题单行省略、相对时间、未读胶囊、箭头；未读浅主色底 + 2px 主色左竖条，已读白底；支持内部滚动。
+- 详情：540px；未读/已读图标与胶囊、20px 标题、`相对时间 · YYYY/MM/DD HH:mm:ss`、类型、正文保留换行与 `overflow-wrap:anywhere`、无内容兜底「暂无详细内容」；未读主按钮「标记已读」，已读且站内合法 link 显示「前往查看」，否则禁用「已读」。
+- 状态同步：行点击不自动已读；标记已读调用一次 `markNotificationRead(id)` 后更新行、详情、未读数与红点；全部已读成功置全部已读、未读归零、按钮禁用并提示「已标记 N 条通知为已读」，失败提示且状态不变；仅允许 `/` 开头且非 `//` 的站内链接。
+- 视觉/可访问性：全部使用 `main.css` 令牌（松绿主色、危险红、`--radius-sm/md/lg`、`--shadow-popover`，无渐变/毛玻璃/硬编码十六进制或 rgba）；图标仅 `@element-plus/icons-vue`；行/按钮为原生 button，支持 Enter/Space；`prefers-reduced-motion` 下关闭本组件过渡；关闭后焦点回铃铛；弹窗 `role="dialog"` 由 `el-dialog` 提供。
+
+**验证**
+- `npm run typecheck`：退出码 0。
+- `npm test -- --run`：**32 文件 138 项全部通过**（本项新增 `NotificationPanel` 10 项、`format` +2 项；既有 `NotificationCenter` 4 项保持通过；另含并行会话的 `AdminItems`/`AdminRules` 测试）；日志 `.runtime/notice-vitest-final.log`。
+- `npm run build`：成功（约 9.10 s）；日志 `.runtime/notice-build-final.log`。
+- 浏览器实测（无头 Edge；当前 FitInsight 5173 工作区；通知 API 用 Playwright 路由拦截 mock，仅真实登录，未写演示库）：1440/1100/768/390 四视口页面横向溢出均 0；弹层宽 600/600/600/358、详情宽 540/540/540/358；弹层 `max-height` 随 72vh 为 720/648/648/607.68px；12 条列表在 1440×800 下列表体 `clientHeight=460 < scrollHeight=779`、390×700 下 `388 < 779`（内部滚动）；长连续字符正文 `scrollWidth-clientWidth=0` 且换行保留；Tab 顺序含「全部已读」、关闭、列表行且均在 dialog 内，详情内可达操作按钮；Enter 打开、ESC 关闭、关闭后 `document.activeElement` 回到 `.topbar__bell`；标记已读后 `readCalls=1`、未读 2→1、详情/行/铃铛同步且焦点落到「前往查看」；全部已读后未读 0、红点消失、按钮禁用、焦点落到关闭；底部「查看全部通知」进入 `/notifications`；页面无 JS 异常。
+- 原 Vite 5173 曾因 esbuild service 停止而 500，本轮验证前重启了 5173（未改端口/配置）；验证结束后保留运行。上述浏览器验证为 mock 通知响应，不能替代真实数据/真实外部渠道验收。
+
+**边界与待办**
+- 本次改动属 `a0f2cc9` 冻结时点之后的 post-freeze 工作区，尚未提交；与品牌 FitInsight、AdminItems/AdminRules、约束说明弹窗等并行改动一起待 **H-04c** 收口。final 冻结时应重新跑受影响回归并决定是否重跑 H-02/浏览器证据。
+- 未新增 E2E 脚本或 `docs/evidence` 归档；浏览器截图仅在本地 `.runtime/notice-check/`。外部短信/微信/邮件、公告后台发布/编辑、富文本/Markdown、通知删除、未读轮询/WebSocket、通知类型与 API 契约变更均未做（明确不做）。
+- 仍待用户/校方确认的既有决策门控项（EXAM-06、AI-01、AI-07、EXAM-01、AI-09、FR-06 R08/R09）与本项无关，状态不变。
+
+### 70. 项目字典内容区：右侧详情抽屉与长文本滚动（2026-12-27，Asia/Shanghai）
+
+- rontend/src/views/admin/AdminItems.vue：操作列新增“详情”入口（保留“编辑”），新增右侧 el-drawer 项目详情（方向 rtl，大小 min(560px, 96vw)）；分组展示项目编码/名称/分类/单位与精度/值类型/方向/性别/学段/顺序、标准来源与说明；长文本完整换行显示，不再依赖表格单元格省略。
+- 滚动：详情内容区 .item-drawer__body 使用 max-height: calc(100vh - 144px) + overflow-y: auto + scrollbar-width: thin/--color-scrollbar 自定义滚动条；长正文可滚动查看；不写死颜色，沿用设计令牌。
+- 表格：	able-shell 保留既有横向滚动，操作列由 66px 调整为 96px 以容纳“详情/编辑”。
+- 测试：rontend/src/views/__tests__/AdminItems.test.ts 新增“详情抽屉完整展示长文本”用例（共 3 项）；
+pm run typecheck 0 错误；全量 Vitest **33 文件 142 项通过**（当前工作区并发新增测试后）；
+pm run build 成功。
+- 浏览器实测（无头 Edge，/admin/items，mock 长文本响应）：1440 抽屉宽 560px、390 宽 374px，无页面横向溢出；超长说明 scrollHeight=1517 > clientHeight=756，滚动后 scrollTop=761；正文 1440 字完整进入 DOM；无业务控制台错误。
+- 未改后端/API/路由/数据库；当前改动与 FitInsight/其他并发改动均未提交。

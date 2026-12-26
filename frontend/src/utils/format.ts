@@ -4,6 +4,51 @@ export function formatDateTime(value?: string | null): string {
   return normalized.length >= 16 ? normalized.slice(0, 16) : normalized
 }
 
+/** 解析服务端 LocalDateTime 字符串（按本地时间，不引入时区库）；非法日期返回 null。 */
+function parseLocalDateTime(value?: string | null): Date | null {
+  if (!value) return null
+  const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(value.trim())
+  if (!match) return null
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const hour = Number(match[4])
+  const minute = Number(match[5])
+  const second = match[6] ? Number(match[6]) : 0
+  const date = new Date(year, month - 1, day, hour, minute, second)
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    date.getHours() !== hour ||
+    date.getMinutes() !== minute ||
+    date.getSeconds() !== second
+  ) {
+    return null
+  }
+  return date
+}
+
+/** 公告时间：刚刚 / x 分钟前 / x 小时前 / x 天前；空值或非法时间返回 —。 */
+export function formatRelativeTime(value?: string | null, now: Date = new Date()): string {
+  const date = parseLocalDateTime(value)
+  if (!date) return '—'
+  const diffMs = Math.max(0, now.getTime() - date.getTime())
+  if (diffMs < 60_000) return '刚刚'
+  if (diffMs < 3_600_000) return `${Math.floor(diffMs / 60_000)} 分钟前`
+  if (diffMs < 86_400_000) return `${Math.floor(diffMs / 3_600_000)} 小时前`
+  return `${Math.floor(diffMs / 86_400_000)} 天前`
+}
+
+/** 公告详情绝对时间：YYYY/MM/DD HH:mm:ss（本地时间）；空值或非法时间返回 —。 */
+export function formatDateTimeSeconds(value?: string | null): string {
+  const date = parseLocalDateTime(value)
+  if (!date) return '—'
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
 export function formatDate(value?: string | null): string {
   if (!value) return '—'
   return value.slice(0, 10)

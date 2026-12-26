@@ -19,6 +19,7 @@ import {
   Warning,
 } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -1218,10 +1219,12 @@ onMounted(() => {
                 </el-radio-group>
                 <span class="table-toolbar__count">{{ filteredExemptions.length }} 条申请</span>
               </div>
-            </div>
-
-            <div class="exemption-note">
-              免测申请由学生本人在个人首页提交，仅本人、本班授权教师与管理员可见。批准后学生按免测处理，不计入应测人数，且系统会拒绝其体测评分与发布。
+              <div class="table-toolbar__right">
+                <PageHelpTip
+                  label="免测说明"
+                  content="免测申请由学生本人在个人首页提交，仅本人、本班授权教师与管理员可见。批准后学生按免测处理，不计入应测人数，且系统会拒绝其体测评分与发布。"
+                />
+              </div>
             </div>
 
             <StatePanel
@@ -2202,17 +2205,6 @@ onMounted(() => {
 }
 
 /* -------- exemptions -------- */
-.exemption-note {
-  margin-bottom: 14px;
-  padding: 10px 13px;
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
-  font-size: var(--text-xs);
-  line-height: 1.65;
-  color: var(--color-text-tertiary);
-}
-
 .reason-text {
   font-size: var(--text-xs);
   line-height: 1.65;

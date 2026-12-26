@@ -120,7 +120,7 @@ onMounted(loadDemoAccounts)
         <DemoBadge small text="演示规则 · 模拟数据" />
       </header>
       <div class="story__main">
-        <h1>体测析</h1>
+        <h1>FitInsight</h1>
         <p class="story__lead">高校体质健康测试成绩记录、评分与解读</p>
       </div>
     </section>

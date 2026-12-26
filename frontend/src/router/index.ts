@@ -286,7 +286,7 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · 体测析` : '体测析 · 体质健康测试系统'
+  document.title = to.meta.title ? `${to.meta.title} · FitInsight` : 'FitInsight · 体质健康测试系统'
 })
 
 export { homePathForRole }

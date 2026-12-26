@@ -33,6 +33,7 @@ import {
 } from '@element-plus/icons-vue'
 import AppLogo from '@/components/AppLogo.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
+import NotificationPanel from '@/components/NotificationPanel.vue'
 import { getUnreadCount } from '@/api/notification'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS } from '@/utils/format'
@@ -50,6 +51,8 @@ const router = useRouter()
 const auth = useAuthStore()
 const loggingOut = ref(false)
 const unreadCount = ref(0)
+const notificationPanelVisible = ref(false)
+const notificationBellRef = ref<HTMLButtonElement | null>(null)
 
 /** 桌面端侧边栏折叠偏好：首屏渲染前同步读取，避免先展开再折叠的闪烁。 */
 const SIDEBAR_STORAGE_KEY = 'hc.sidebar.collapsed'
@@ -131,7 +134,7 @@ function toggleCollapsed() {
   }, 240)
 }
 
-/** 通知未读角标（EXAM-04）：进入应用与切换页面时刷新，通知中心内操作后回到任意页会自动同步。 */
+/** 公告未读红点（EXAM-04）：进入应用与切换页面时刷新，公告弹层内操作后通过 unread-change 即时同步。 */
 async function refreshUnread() {
   if (!auth.isAuthenticated) return
   try {
@@ -146,9 +149,18 @@ watch(
   () => route.fullPath,
   () => {
     if (mobileOpen.value) closeMobile()
+    if (notificationPanelVisible.value) notificationPanelVisible.value = false
     refreshUnread()
   },
 )
+
+/** 公告弹层关闭后，把焦点交还顶栏铃铛按钮（N8）。 */
+watch(notificationPanelVisible, async (open) => {
+  if (!open) {
+    await nextTick()
+    notificationBellRef.value?.focus()
+  }
+})
 
 onMounted(() => {
   void refreshUnread()
@@ -168,8 +180,17 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleWindowKeydown)
 })
 
-function goNotifications() {
+function openNotifications() {
+  notificationPanelVisible.value = true
+}
+
+function openNotificationCenter() {
+  notificationPanelVisible.value = false
   void router.push('/notifications')
+}
+
+function setUnreadCount(value: number) {
+  unreadCount.value = Math.max(0, value)
 }
 
 const role = computed(() => auth.role)
@@ -340,7 +361,7 @@ async function handleLogout() {
       </div>
 
       <div class="sidebar__foot">
-        <span>体测析 v1.0.0</span>
+        <span>FitInsight v1.0.0</span>
         <span>Spring Boot · Vue 3</span>
       </div>
     </aside>
@@ -379,14 +400,17 @@ async function handleLogout() {
 
         <div class="topbar__right">
           <button
+            ref="notificationBellRef"
             class="topbar__bell"
             type="button"
-            aria-label="打开通知中心"
+            aria-haspopup="dialog"
+            :aria-expanded="notificationPanelVisible"
+            :aria-label="unreadCount > 0 ? `打开公告，${unreadCount} 条未读` : '打开公告'"
             :title="unreadCount > 0 ? `${unreadCount} 条未读通知` : '通知中心'"
-            @click="goNotifications"
+            @click="openNotifications"
           >
             <el-icon><Bell /></el-icon>
-            <span v-if="unreadCount > 0" class="topbar__bell-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+            <span v-if="unreadCount > 0" class="topbar__bell-dot" aria-hidden="true"></span>
           </button>
           <span class="topbar__role">{{ roleLabel }}</span>
           <div class="topbar__user">
@@ -412,6 +436,13 @@ async function handleLogout() {
       </main>
     </div>
   </div>
+
+  <NotificationPanel
+    v-model:visible="notificationPanelVisible"
+    :unread-count="unreadCount"
+    @unread-change="setUnreadCount"
+    @open-all="openNotificationCenter"
+  />
 </template>
 
 <style scoped>
@@ -782,7 +813,7 @@ async function handleLogout() {
   font-weight: 500;
 }
 
-/* 通知铃铛：与角色胶囊同排，未读数为胶囊角标 */
+/* 通知铃铛：与角色胶囊同排，未读以纯色红点提示 */
 .topbar__bell {
   position: relative;
   display: inline-flex;
@@ -802,22 +833,16 @@ async function handleLogout() {
   border-color: var(--color-primary);
 }
 
-.topbar__bell-badge {
+.topbar__bell-dot {
   position: absolute;
-  top: -6px;
-  right: -8px;
-  min-width: 16px;
-  padding: 0 4px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  top: 2px;
+  right: 2px;
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--color-bg-surface);
   border-radius: var(--radius-pill);
-  background: var(--color-danger, var(--color-primary));
-  color: var(--color-bg-surface);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
+  background: var(--color-danger);
 }
 
 .topbar__user {

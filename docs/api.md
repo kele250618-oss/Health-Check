@@ -3,6 +3,9 @@
 统一前缀：`/api/v1`。请求/响应除文件上传/下载外均为 UTF-8 JSON。
 
 > **文档覆盖说明（2026-12-26 第三轮文档同步）**：全系统 24 个 Controller、139 个映射注解 / 140 条唯一路径。本文正文覆盖认证/账号（含 `PUT /admin/users/{id}/profile`）/项目/规则/批次/CSV/报告/学生/免测/审计、growth（第 12 节）、FR-06（第 13 节），并新增第 14 节补录 ext（V2.0/V2.1）6 个控制器 27 条路径；由此 140 条唯一路径已在本文有对应说明。**2026-12-27 功能补齐后为 26 个 Controller、146 个映射注解 / 147 条唯一路径**（新增通知中心 4 条、账号导入 2 条、上报导出 1 条，见第 15 节）。接口字段、权限与错误码以当前源码和 `docs/需求实现文档.md` 为准；本文不替代运行验证。
+>
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
 
 ## 1. 认证、会话与 CSRF
 
@@ -584,7 +587,7 @@ GET  /growth/me/reviews?weekStart=...                 -> explanationVisible=true
 
 ## 13. 统计分析与可视化（FR-06 阶段 1 + 阶段 2 核心）
 
-> 实现说明：教师批次分析、学生等级契约、小样本抑制与后端测试已实现；管理员全局概览接口、规则版本覆盖/模型质量聚合，以及管理员前端分析页 `/admin/analytics`、教师/管理员 CSV/PNG 导出与浏览器打印已随本次代码提供；教师/管理员统计访问和管理员小样本审计字段已落库并由测试覆盖。5,000 人/10,000 条性能基准已实测（管理员最差 p95 329.9 ms，目标 ≤1,000 ms）；审计规程的校方确认与 A16/A17 完整验收仍属后续，不宣称全部完成。
+> 实现说明：教师批次分析、学生等级契约、小样本抑制与后端测试已实现；管理员全局概览接口、规则版本覆盖/模型质量聚合，以及管理员前端分析页 `/admin/analytics`、教师/管理员 CSV/PNG 导出与浏览器打印已随本次代码提供；教师/管理员统计访问和管理员小样本审计字段已落库并由测试覆盖。性能基准：冻结基线（`a0f2cc9`）证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告），12-26 01:25 历史落盘报告 329.9 ms；post-freeze 02:21 重跑 469.009 ms 未提交、待 H-04c；目标 ≤1,000 ms。审计规程的校方确认与 A17 剩余验收仍属后续，不宣称全部完成。
 > 与早期草案的差异：实际路径是 `/analytics/teacher/batches/{batchId}`（不是 `/batches/{id}/analytics`）；学生等级字段是 `levelInfo`（不是 `gradeScale`）；教师聚合返回 `AnalyticsResponse`（不是 `BatchAnalyticsView`）。字段对照见 13.5，前端与测试以本节为准。
 
 ### 13.1 接口
@@ -774,9 +777,9 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 ### 13.6 自动化覆盖
 
 - `backend/src/test/java/com/healthcheck/AnalyticsIntegrationTest.java`（13 项）：DEMO 无等级、GB_2014 有等级与阈值、仅 current published（归档/已复核/已评分/非当前发布/草稿均排除）、小样本 `<5` 抑制、`n=5` 可见、空样本 `n=0` 抑制、无个人信息（教师/管理员响应原文不含账号姓名）、缺测单项不补 0（`n`/`missing`/`averagePoints`/`passRate` 分母）、`0/60/90/100/120` 分数段与等级边界、待审核免测计入应测/待补测、授权/未授权/学生/管理员/401/404 权限矩阵、`levelInfo` 学生详情与趋势、教师/管理员统计访问审计、管理员小样本审计字段、治理聚合与个人明细排除。
-- 运行命令：`.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`（2026-12-26 更新，全量 151 项通过）；`.\mvnw.cmd -B -DskipTests package`。
-- 性能基准（独立运行，**不进入默认 `mvn test`**）：`backend/src/test/java/com/healthcheck/perf/AnalyticsPerformanceBenchmark.java`（类名不以 `Test` 结尾）；命令：`.\mvnw.cmd -B "-Dtest=AnalyticsPerformanceBenchmark" "-DargLine=-Djdk.attach.allowAttachSelf=true" "-Dperf.report=../docs/evidence/fr06/analytics-perf-5000.json" test`。夹具 5,000 学生 / 10,000 条当前发布成绩 / 20,000 results / 10,000 reports / 10,000 AI 审计；结果：管理员最差 p95 329.9ms、教师 1,000 人大班 p95 115.4ms（目标 ≤1,000ms）；证据 `docs/evidence/fr06/analytics-perf-5000.{json,md}`。
-- 前端测试：`npm test -- --run`（24 个测试文件、94 项通过；教师/管理员分析页、筛选、CSV/PNG/打印、学生等级带与 EChart 无障碍）。
+- 运行命令：`.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`（冻结基线 17 类 155 项：H-01 01:25、H-04b 02:14:03；`docs/regression/20261227-0214/results.txt`）；`.\mvnw.cmd -B -DskipTests package`。
+- 性能基准（独立运行，**不进入默认 `mvn test`**）：`backend/src/test/java/com/healthcheck/perf/AnalyticsPerformanceBenchmark.java`（类名不以 `Test` 结尾）；命令：`.\mvnw.cmd -B "-Dtest=AnalyticsPerformanceBenchmark" "-DargLine=-Djdk.attach.allowAttachSelf=true" "-Dperf.report=../docs/evidence/fr06/analytics-perf-5000.json" test`。夹具 5,000 学生 / 10,000 条当前发布成绩 / 20,000 results / 10,000 reports / 10,000 AI 审计；结果：冻结基线（`a0f2cc9`）证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告），12-26 01:25 历史落盘报告 329.9 ms；post-freeze 02:21 重跑 469.009 ms 未提交、待 H-04c；教师 1,000 人大班 79.4/115.4 ms（目标 ≤1,000 ms）；历史证据 `docs/evidence/fr06/analytics-perf-5000.{json,md}`。
+- 前端测试：`npm test -- --run`（冻结基线 29 个测试文件、124 项通过；H-04b 冻结前 31.4 s；教师/管理员分析页、筛选、CSV/PNG/打印、学生等级带与 EChart 无障碍）。
 
 ### 13.7 性能基准与管理员小样本审计（W4-A 实测）
 
@@ -796,7 +799,7 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | 教师 GB 大班（batchId=1081，1,000 有效） | 85.6 | 115.4 | 124.4 | 3,314 |
 | 教师 DEMO 常规班（batchId=1，50 有效） | 10.4 | 12.7 | 14.2 | 1,976 |
 
-- 结论：最差 p95 = 329.9 ms ≤ 1,000 ms 目标；瓶颈为 `findItemStats`（GB 场景 avg 171.9 ms，约占 Mapper 合计 58%），`findGroupStats` 约 37.4 ms，`findScoreBuckets`/`findGradeCounts`/`findRuleSetCoverage` 各约 24~26 ms；未新增索引。更大规模时的优化建议、各 Mapper 明细与限制见 `docs/evidence/fr06/analytics-perf-5000.md` 与原始数据 `analytics-perf-5000.json`。
+- 结论（**12-26 01:25 历史落盘基准**）：最差 p95 = 329.9 ms ≤ 1,000 ms 目标；冻结基线（`a0f2cc9`）以 00:53 独立日志 398.5 ms 为准（post-freeze 02:21 重跑 469.009 ms 未提交、待 H-04c）；瓶颈为 `findItemStats`（GB 场景 avg 171.9 ms，约占 Mapper 合计 58%），`findGroupStats` 约 37.4 ms，`findScoreBuckets`/`findGradeCounts`/`findRuleSetCoverage` 各约 24~26 ms；未新增索引。更大规模时的优化建议、各 Mapper 明细与限制见 `docs/evidence/fr06/analytics-perf-5000.md` 与原始数据 `analytics-perf-5000.json`。
 - **管理员小样本审计**：事件与字段见 13.4；实测 `health_check_test.audit_logs` 41 条 ANALYTICS_* 记录（`ANALYTICS_OVERVIEW_VIEW` 13、`ANALYTICS_BATCH_VIEW` 16、`ANALYTICS_SMALL_SAMPLE_VIEW` 12），覆盖整体抑制、分组抑制、空样本、教师小样本与无覆盖班级；均不含个人明细/提示词/模型内容。证据：`docs/evidence/fr06/admin-small-sample-audit.md` / `admin-small-sample-audit.json`。
 - A16 治理证据（模型质量精确计数、规则版本覆盖、无个人明细/模型文本）见 `docs/evidence/fr06/a16-governance.md`。
 
