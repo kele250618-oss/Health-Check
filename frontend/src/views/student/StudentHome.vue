@@ -1,0 +1,1079 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import type { EChartsOption } from 'echarts'
+import { ArrowRight, Calendar, Document, RefreshRight } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
+import DemoBadge from '@/components/DemoBadge.vue'
+import StatePanel from '@/components/StatePanel.vue'
+import StatusTag from '@/components/StatusTag.vue'
+import ScoreBreakdown from '@/components/ScoreBreakdown.vue'
+import ReportPanel from '@/components/ReportPanel.vue'
+import EChart from '@/components/EChart.vue'
+import GradeScaleBand from '@/components/GradeScaleBand.vue'
+import { applyExemption, listMyBatches, listMyTests, getMyTest } from '@/api/student'
+import { getCurrentPlan, getGrowthStatus } from '@/api/growth'
+import type { GrowthStatus, PlanView } from '@/api/growth'
+import { ApiError } from '@/api/http'
+import type { MyTestSummary, ScoreItemView, StudentBatchView, StudentTestDetailResponse } from '@/api/types'
+import { useAuthStore } from '@/stores/auth'
+import { fixed, formatDate, formatDateTime, formatRaw, formatScore, intervalLabel, trimNumber } from '@/utils/format'
+import { chartPalette, type ChartDataTable } from '@/utils/chart'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+const loading = ref(true)
+const loadError = ref('')
+const tests = ref<MyTestSummary[]>([])
+const batches = ref<StudentBatchView[]>([])
+const detail = ref<StudentTestDetailResponse | null>(null)
+const detailLoading = ref(false)
+const detailError = ref('')
+
+const latestTest = computed(() => tests.value[0] || null)
+
+function hasScore(item: ScoreItemView): boolean {
+  return item.points !== null && item.points !== undefined
+}
+
+const chartItems = computed(() => [...(detail.value?.results || [])].reverse())
+const scoredItemCount = computed(() => (detail.value?.results || []).filter((item) => hasScore(item)).length)
+const unscoredItemCount = computed(() => (detail.value?.results.length || 0) - scoredItemCount.value)
+const itemChartHeight = computed(() => `${Math.max(220, chartItems.value.length * 34 + 48)}px`)
+
+const chartOption = computed<EChartsOption>(() => {
+  const items = chartItems.value
+  const c = chartPalette()
+  return {
+    grid: { left: 4, right: 52, top: 6, bottom: 4, containLabel: true },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: (params: unknown) => {
+        const list = params as { dataIndex: number }[]
+        if (!list?.length) return ''
+        const item = items[list[0].dataIndex]
+        if (!item) return ''
+        const lines = [
+          `原始值：${formatRaw(item.value)} ${item.unit}`,
+          `得分：${hasScore(item) ? `${formatScore(item.points)} 分` : '未测（不计入总分，不补 0）'}`,
+        ]
+        if (item.weight !== null && item.weight !== undefined) lines.push(`权重：${trimNumber(item.weight, 4)}`)
+        if (item.contribution !== null && item.contribution !== undefined) {
+          lines.push(`贡献分：${fixed(item.contribution, 4)}`)
+        }
+        const interval =
+          item.lower !== null || item.upper !== null ? intervalLabel(item.lower, item.upper, item.unit) : '—'
+        lines.push(`规则区间：${interval}`)
+        if (item.derived) lines.push('派生指标：由系统按公式计算')
+        return `${item.itemName}<br/>${lines.join('<br/>')}`
+      },
+    },
+    xAxis: {
+      type: 'value',
+      min: 0,
+      max: 100,
+      axisLabel: { color: c.textSecondary, fontSize: 11 },
+      splitLine: { lineStyle: { color: c.grid } },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'category',
+      data: items.map((item) => (hasScore(item) ? item.itemName : `${item.itemName}（未测）`)),
+      axisLabel: { color: c.textPrimary, fontSize: 12, fontWeight: 500 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    series: [
+      {
+        type: 'bar',
+        barWidth: 16,
+        // 缺测项保留为 null（不补 0），ECharts 不绘制柱体；y 轴标签与数据表显式标注“未测”。
+        data: items.map((item) => ({
+          value: hasScore(item) ? item.points : null,
+          itemStyle: { color: item.derived ? c.tertiary : c.primary, borderRadius: [0, 4, 4, 0] },
+        })),
+        label: {
+          show: true,
+          position: 'right',
+          formatter: (p: unknown) => {
+            const idx = (p as { dataIndex?: number }).dataIndex ?? -1
+            const item = items[idx]
+            return item && hasScore(item) ? `${formatScore(item.points)} 分` : ''
+          },
+          color: c.textPrimary,
+          fontWeight: 500,
+          fontSize: 12,
+        },
+      },
+    ],
+  }
+})
+
+const itemTable = computed<ChartDataTable | null>(() => {
+  const results = detail.value?.results || []
+  if (!results.length) return null
+  return {
+    caption: `单项得分数据表（共 ${results.length} 项，已评分 ${scoredItemCount.value} 项${
+      unscoredItemCount.value ? `，未测 ${unscoredItemCount.value} 项` : ''
+    }；缺测不补 0）`,
+    columns: [
+      { key: 'itemName', label: '项目' },
+      { key: 'raw', label: '原始值（单位）', align: 'right' },
+      { key: 'interval', label: '规则区间' },
+      { key: 'points', label: '得分', align: 'right' },
+      { key: 'weight', label: '权重', align: 'right' },
+      { key: 'contribution', label: '贡献分', align: 'right' },
+    ],
+    rows: results.map((item) => ({
+      itemName: `${item.itemName}${item.derived ? '（派生）' : ''}`,
+      raw: item.value === null || item.value === undefined ? '未测' : `${formatRaw(item.value)} ${item.unit}`,
+      interval:
+        item.lower === null && item.upper === null ? '—' : intervalLabel(item.lower, item.upper, item.unit),
+      points: hasScore(item) ? formatScore(item.points) : '未测',
+      weight: item.weight === null || item.weight === undefined ? '—' : trimNumber(item.weight, 4),
+      contribution:
+        item.contribution === null || item.contribution === undefined ? '—' : fixed(item.contribution, 4),
+    })),
+  }
+})
+
+const itemChartDescription = computed(() => {
+  const results = detail.value?.results || []
+  if (!results.length) return ''
+  const parts = results.map((item) => {
+    if (!hasScore(item)) {
+      return `${item.itemName}未测，不计入总分，不按 0 分绘制`
+    }
+    const interval =
+      item.lower === null && item.upper === null ? '' : `，规则区间 ${intervalLabel(item.lower, item.upper, item.unit)}`
+    const weight = item.weight === null || item.weight === undefined ? '' : `，权重 ${trimNumber(item.weight, 4)}`
+    const contribution =
+      item.contribution === null || item.contribution === undefined ? '' : `，贡献分 ${fixed(item.contribution, 4)}`
+    return `${item.itemName}原始值 ${formatRaw(item.value)} ${item.unit}，得分 ${formatScore(item.points)} 分${interval}${weight}${contribution}`
+  })
+  return `单项得分（共 ${results.length} 项，已评分 ${scoredItemCount.value} 项${
+    unscoredItemCount.value ? `，未测 ${unscoredItemCount.value} 项` : ''
+  }）：${parts.join('；')}。得分满分 100 分；缺测项不绘制、不补 0。`
+})
+
+const itemNameMap = computed(() => {
+  const map: Record<string, string> = {}
+  detail.value?.results.forEach((item) => {
+    map[item.itemCode] = item.itemName
+  })
+  return map
+})
+
+async function loadAll() {
+  loading.value = true
+  loadError.value = ''
+  detailError.value = ''
+  try {
+    const [myTests, myBatches] = await Promise.all([listMyTests(), listMyBatches()])
+    tests.value = myTests
+    batches.value = myBatches
+    detail.value = null
+    if (latestTest.value) {
+      detailLoading.value = true
+      try {
+        detail.value = await getMyTest(latestTest.value.id)
+      } catch (error) {
+        detailError.value = error instanceof ApiError ? error.message : '成绩详情加载失败'
+      } finally {
+        detailLoading.value = false
+      }
+    }
+  } catch (error) {
+    loadError.value = error instanceof ApiError ? error.message : '数据加载失败，请稍后重试'
+  } finally {
+    loading.value = false
+  }
+}
+
+async function loadDetailOnly() {
+  if (!latestTest.value) return
+  detailLoading.value = true
+  detailError.value = ''
+  try {
+    detail.value = await getMyTest(latestTest.value.id)
+  } catch (error) {
+    detailError.value = error instanceof ApiError ? error.message : '成绩详情加载失败'
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+function scrollToBlock(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// ---------- 免测申请 ----------
+const exemptionDialog = ref(false)
+const exemptionTarget = ref<StudentBatchView | null>(null)
+const exemptionFormRef = ref<FormInstance>()
+const exemptionSubmitting = ref(false)
+const exemptionError = ref('')
+const exemptionForm = reactive({ reason: '' })
+const exemptionRules: FormRules = {
+  reason: [
+    { required: true, message: '请填写免测原因', trigger: 'blur' },
+    { max: 500, message: '免测原因不能超过 500 个字符', trigger: 'blur' },
+  ],
+}
+
+function openExemption(batch: StudentBatchView) {
+  exemptionTarget.value = batch
+  exemptionForm.reason = ''
+  exemptionError.value = ''
+  exemptionDialog.value = true
+}
+
+async function submitExemption() {
+  if (!exemptionTarget.value || exemptionSubmitting.value) return
+  exemptionError.value = ''
+  const valid = await exemptionFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  exemptionSubmitting.value = true
+  try {
+    await applyExemption(exemptionTarget.value.batchId, exemptionForm.reason.trim())
+    ElMessage.success('免测申请已提交，等待教师审核')
+    exemptionDialog.value = false
+    batches.value = await listMyBatches()
+  } catch (error) {
+    exemptionError.value = error instanceof ApiError ? error.message : '提交失败，请稍后重试'
+  } finally {
+    exemptionSubmitting.value = false
+  }
+}
+
+function exemptionLabel(status: string | null): string {
+  if (status === 'PENDING') return '免测申请审核中'
+  if (status === 'APPROVED') return '免测申请已通过'
+  if (status === 'REJECTED') return '免测申请已驳回'
+  return '未申请免测'
+}
+
+onMounted(() => {
+  loadAll()
+  loadGrowthEntry()
+})
+
+// ---------- 综合提升入口（今天做什么 → 为什么 → 完成后反馈） ----------
+const growthStatus = ref<GrowthStatus | null>(null)
+const growthPlan = ref<PlanView | null>(null)
+
+const growthEntryText = computed(() => {
+  const status = growthStatus.value
+  if (!status) return ''
+  if (!status.hasPublishedTest) return '发布一次体测成绩后，即可基于最近一次成绩生成体质画像与训练计划。'
+  if (status.eligibilityCode === 'CONSENT_REQUIRED') return '完成三项用途授权后，可生成训练计划、饮食营养参考与每周复盘。'
+  const plan = growthPlan.value
+  if (!plan) return '尚未生成训练计划，可从“体质画像与情景模拟”开始，或直接创建每周计划。'
+  const next = [...plan.sessions].filter((s) => ['SCHEDULED', 'RESCHEDULED'].includes(s.status)).sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))[0]
+  if (plan.status === 'PAUSED') return `计划已暂停${plan.pauseReason === 'DISCOMFORT' ? '（身体不适）' : '（个人原因）'}，可在训练计划页申请恢复。`
+  if (plan.status === 'FROZEN') return '计划已因授权撤回、成绩更新或模板下架被冻结，请到训练计划页查看原因并重新生成。'
+  if (next) return `下一节：${next.date.slice(5)}（${WEEKDAYS[next.day] || ''}）${next.startTime ? next.startTime + ' ' : ''}${next.name} · 当前计划 ${plan.sessions.filter((s) => s.status === 'DONE').length}/${plan.sessions.length} 节已完成`
+  return `本周计划 ${plan.sessions.length} 节已全部处理，去打卡或写周报看看本周反馈。`
+})
+
+const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+
+async function loadGrowthEntry() {
+  try {
+    const status = await getGrowthStatus()
+    growthStatus.value = status
+    if (status.enabled && status.growthModuleVisible) {
+      try {
+        growthPlan.value = await getCurrentPlan()
+      } catch {
+        growthPlan.value = null
+      }
+    }
+  } catch {
+    growthStatus.value = null
+  }
+}
+</script>
+
+<template>
+  <div class="page-wrap page-stack">
+    <PageHeader
+      eyebrow="学生端 · 个人体质档案"
+      :title="`你好，${auth.user?.displayName || '同学'}`"
+      description="只展示你本人当前已发布的成绩。每一次总分都可以下钻到原始值、规则区间、权重与贡献分。"
+    >
+      <template #actions>
+        <el-button v-if="latestTest" plain :icon="RefreshRight" :loading="detailLoading" @click="loadDetailOnly">刷新成绩</el-button>
+        <el-button type="primary" @click="router.push('/student/history')">
+          历史与对比<el-icon class="el-icon--right"><ArrowRight /></el-icon>
+        </el-button>
+      </template>
+    </PageHeader>
+
+    <section v-if="growthStatus?.enabled && growthStatus?.growthModuleVisible" class="growth-entry hc-card">
+      <div class="growth-entry__main">
+        <div class="eyebrow"><span class="eyebrow__line"></span>综合提升 · 今天做什么 → 为什么 → 完成后反馈</div>
+        <h2>把一次体测成绩，变成每周可执行的训练与饮食安排</h2>
+        <p>{{ growthEntryText }}</p>
+      </div>
+      <div class="growth-entry__actions">
+        <el-button type="primary" @click="router.push('/student/growth')">
+          进入综合提升工作台<el-icon class="el-icon--right"><ArrowRight /></el-icon>
+        </el-button>
+      </div>
+    </section>
+
+    <StatePanel v-if="loading" type="loading" title="正在读取你的体质档案" description="正在查询当前已发布成绩、批次与免测状态。" />
+    <StatePanel v-else-if="loadError" type="error" title="档案加载失败" :description="loadError" @retry="loadAll" />
+
+    <template v-else>
+      <!-- 有最新成绩 -->
+      <template v-if="latestTest">
+        <section v-if="detailLoading && !detail" class="hc-card hc-card--padded">
+          <StatePanel type="loading" compact title="正在加载成绩详情" />
+        </section>
+        <template v-else>
+          <div class="hero-grid">
+            <article class="hero-card">
+              <div class="hero-card__top">
+                <div>
+                  <div class="hero-card__eyebrow">最近一次已发布成绩 · 修订 {{ latestTest.revision }}</div>
+                  <h2>{{ latestTest.batchName }}</h2>
+                  <p>{{ latestTest.term }} · {{ latestTest.className }}</p>
+                </div>
+                <div class="hero-card__tags">
+                  <DemoBadge v-if="latestTest.ruleSetDemo || detail?.isDemo" />
+                  <StatusTag v-if="latestTest.attemptType === 'MAKEUP'" status="MAKEUP" />
+                </div>
+              </div>
+
+              <div class="hero-card__score">
+                <div class="score-display">
+                  <span class="score-display__label">体测总分</span>
+                  <div class="score-display__value num">
+                    {{ formatScore(latestTest.total) }}<small>分</small>
+                  </div>
+                  <div v-if="latestTest.grade" class="score-display__grade">等级 · {{ latestTest.grade }}</div>
+                </div>
+                <div class="hero-card__meta">
+                  <div><span>发布日期</span><strong>{{ formatDateTime(latestTest.publishedAt) }}</strong></div>
+                  <div><span>评分规则</span><strong>{{ latestTest.ruleSetName }} v{{ latestTest.ruleSetVersion }}</strong></div>
+                  <div><span>评分项目</span><strong>{{ detail?.results.length || 0 }} 项</strong></div>
+                  <div><span>解释报告</span><strong>{{ detail?.report ? (detail.report.status === 'COMPLETED' ? '模型报告' : '模板报告') : '暂未生成' }}</strong></div>
+                </div>
+              </div>
+
+              <div class="hero-card__foot">
+                <span>依据规则 {{ latestTest.ruleSetCode }} 冻结计算，总分与明细已随发布锁定。</span>
+                <div class="hero-card__actions">
+                  <button type="button" class="ghost-btn" @click="scrollToBlock('score-breakdown')">查看单项拆解</button>
+                  <button type="button" class="ghost-btn ghost-btn--accent" @click="scrollToBlock('report-panel')">阅读解读报告</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="chart-card hc-card">
+              <div class="section-head">
+                <div>
+                  <h3>单项得分一览</h3>
+                  <p>横轴为命中区间后的得分（0–100 分）。</p>
+                </div>
+              </div>
+              <EChart
+                v-if="detail?.results.length"
+                :option="chartOption"
+                :height="itemChartHeight"
+                :data-table="itemTable"
+                :aria-description="itemChartDescription"
+                aria-label="各评分项目得分条形图"
+              />
+              <StatePanel v-else type="empty" compact title="暂无评分明细" />
+              <div class="chart-card__foot">
+                <span><el-icon><Document /></el-icon> 得分 × 权重 = 贡献分；缺测不补 0</span>
+                <span>
+                  <el-icon><Calendar /></el-icon>
+                  已评分 {{ scoredItemCount }}/{{ detail?.results.length || 0 }} 项 · {{ latestTest.ruleSetCode }} v{{ latestTest.ruleSetVersion }} · 发布 {{ formatDate(latestTest.publishedAt) }}
+                </span>
+              </div>
+            </article>
+          </div>
+
+          <GradeScaleBand
+            v-if="detail"
+            :level-info="detail.levelInfo"
+            :total="detail.total"
+            :is-demo="detail.isDemo"
+            :rule-label="`${detail.ruleSetName} v${detail.ruleSetVersion}`"
+          />
+
+          <section id="score-breakdown" class="block">
+            <div class="block__head">
+              <div>
+                <div class="eyebrow"><span class="eyebrow__line"></span>评分依据</div>
+                <h2>逐项得分与规则依据</h2>
+                <p>每项展示原始值、命中规则区间（左闭右开）、得分、权重与贡献分；总分仅在汇总后四舍五入到一位小数。</p>
+              </div>
+            </div>
+            <StatePanel v-if="detailError" type="error" compact title="成绩详情加载失败" :description="detailError" @retry="loadDetailOnly" />
+            <div v-else-if="detail" class="hc-card hc-card--padded">
+              <ScoreBreakdown :results="detail.results" :breakdown="detail.breakdown" :item-names="itemNameMap" />
+            </div>
+          </section>
+
+          <section id="report-panel" class="block">
+            <div class="block__head">
+              <div>
+                <div class="eyebrow"><span class="eyebrow__line"></span>反馈报告</div>
+                <h2>教师已复核的解读报告</h2>
+                <p>报告只依据本次已冻结的评分事实生成；模型不可用时由固定模板回退，数字与建议原文由程序填入。</p>
+              </div>
+            </div>
+            <ReportPanel
+              :report="detail?.report || null"
+              :demo="detail?.isDemo"
+              :empty-title="detailError ? '暂时无法读取报告' : '本次成绩暂未附带报告'"
+              :empty-description="detailError ? '请点击上方重试，或稍后刷新成绩。' : '教师已发布成绩，但报告仍在生成或未随本次发布提供；可联系任课教师确认。'"
+            />
+          </section>
+        </template>
+      </template>
+
+      <!-- 无已发布成绩 -->
+      <section v-else class="welcome-empty">
+        <div class="welcome-empty__art" aria-hidden="true">
+          <svg viewBox="0 0 220 160">
+            <rect x="22" y="20" width="176" height="118" rx="6" class="empty-art__panel" />
+            <rect x="42" y="42" width="66" height="10" rx="4" class="empty-art__accent" />
+            <rect x="42" y="62" width="104" height="8" rx="4" class="empty-art__line" />
+            <rect x="42" y="80" width="84" height="8" rx="4" class="empty-art__line" />
+            <path d="M42 116l24-22 18 14 30-34 26 22" class="empty-art__trend" />
+            <circle cx="140" cy="96" r="6" class="empty-art__dot" />
+          </svg>
+        </div>
+        <div class="welcome-empty__text">
+          <div class="eyebrow"><span class="eyebrow__line"></span>等待成绩发布</div>
+          <h2>还没有已发布的体测成绩</h2>
+          <p>
+            教师完成录入、评分、复核并发布后，你的体测总分、单项规则依据和解读报告会出现在这里。
+            在成绩发布前，可以先查看所在班级的体测批次，或按需提交免测申请。
+          </p>
+        </div>
+      </section>
+
+      <!-- 批次与免测 -->
+      <section class="block">
+        <div class="block__head block__head--row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow__line"></span>测试安排</div>
+            <h2>我的体测批次与免测申请</h2>
+            <p>免测申请由学生本人提交，任课教师审核；审核通过后该批次按免测处理，无需录入体测成绩。</p>
+          </div>
+        </div>
+
+        <StatePanel
+          v-if="batches.length === 0"
+          type="empty"
+          title="暂无体测批次"
+          description="你所在的班级尚未安排体测批次，请关注任课教师通知。"
+        />
+        <div v-else class="batch-grid">
+          <article v-for="batch in batches" :key="batch.batchId" class="batch-card hc-card">
+            <div class="batch-card__top">
+              <div class="batch-card__title">
+                <div class="batch-card__badges">
+                  <StatusTag :status="batch.status" />
+                  <DemoBadge v-if="batch.mode === 'DEMO'" small />
+                </div>
+                <h3>{{ batch.batchName }}</h3>
+                <p>{{ batch.term }} · {{ batch.className }}</p>
+              </div>
+              <div class="batch-card__score">
+                <template v-if="batch.hasPublished">
+                  <span>已发布</span>
+                  <strong class="num">{{ formatScore(batch.total) }}</strong>
+                </template>
+                <template v-else>
+                  <span>成绩状态</span>
+                  <strong class="batch-card__pending">未发布</strong>
+                </template>
+              </div>
+            </div>
+
+            <div class="batch-card__meta">
+              <div><span>评分规则</span><strong>{{ batch.ruleSetName }}</strong></div>
+              <div>
+                <span>免测状态</span>
+                <StatusTag v-if="batch.exemptionStatus" :status="batch.exemptionStatus" :label="exemptionLabel(batch.exemptionStatus)" />
+                <strong v-else class="muted">未申请</strong>
+              </div>
+            </div>
+
+            <div v-if="batch.exemptionReason" class="batch-card__reason">
+              <span>申请原因</span>
+              <p>{{ batch.exemptionReason }}</p>
+            </div>
+
+            <div class="batch-card__foot">
+              <el-button
+                v-if="batch.hasPublished && batch.testId"
+                text
+                type="primary"
+                @click="scrollToBlock('score-breakdown')"
+              >
+                查看本次成绩
+              </el-button>
+              <el-button
+                v-else-if="batch.status === 'OPEN' && !['PENDING', 'APPROVED'].includes(batch.exemptionStatus || '')"
+                type="primary"
+                plain
+                @click="openExemption(batch)"
+              >
+                {{ batch.exemptionStatus === 'REJECTED' ? '重新申请免测' : '申请免测' }}
+              </el-button>
+              <span v-else-if="batch.exemptionStatus === 'PENDING'" class="batch-card__hint">教师审核后将在此更新结果。</span>
+              <span v-else-if="batch.exemptionStatus === 'APPROVED'" class="batch-card__hint batch-card__hint--ok">已批准免测，无需参加本次体测。</span>
+              <span v-else class="batch-card__hint">批次已关闭，如未参加请联系任课教师安排补测。</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </template>
+
+    <!-- 免测申请对话框 -->
+    <el-dialog v-model="exemptionDialog" title="提交免测申请" width="520px" destroy-on-close>
+      <div v-if="exemptionTarget" class="dialog-batch">
+        <strong>{{ exemptionTarget.batchName }}</strong>
+        <span>{{ exemptionTarget.term }} · {{ exemptionTarget.className }}</span>
+      </div>
+      <div v-if="exemptionError" class="dialog-error" role="alert">{{ exemptionError }}</div>
+      <el-form ref="exemptionFormRef" :model="exemptionForm" :rules="exemptionRules" label-position="right" label-width="96px">
+        <el-form-item label="免测原因" prop="reason">
+          <el-input
+            v-model="exemptionForm.reason"
+            type="textarea"
+            :rows="4"
+            maxlength="500"
+            show-word-limit
+            placeholder="请如实说明无法参加本次体测的原因，例如：因伤遵医嘱需暂停剧烈运动（请勿填写无关隐私）"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="exemptionDialog = false">取消</el-button>
+        <el-button type="primary" :loading="exemptionSubmitting" @click="submitExemption">提交申请</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<style scoped>
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+  gap: 18px;
+}
+
+.hero-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 28px 20px;
+  border-radius: var(--radius-lg);
+  color: var(--color-bg-surface);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  overflow: hidden;
+}
+
+.hero-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-card__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-bg-surface);
+  opacity: 0.78;
+}
+
+.hero-card h2 {
+  margin-top: 6px;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-bg-surface);
+}
+
+.hero-card__top p {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-bg-surface);
+  opacity: 0.72;
+}
+
+.hero-card__tags {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hero-card__score {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.score-display__label {
+  font-size: var(--text-xs);
+  color: var(--color-bg-surface);
+  opacity: 0.75;
+}
+
+.score-display__value {
+  margin-top: 2px;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-bg-surface);
+}
+
+.score-display__value small {
+  margin-left: 4px;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.score-display__grade {
+  display: inline-flex;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-hover);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.hero-card__meta {
+  flex: 1;
+  min-width: 230px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+  padding-bottom: 6px;
+}
+
+.hero-card__meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-card__meta span {
+  font-size: var(--text-xs);
+  color: var(--color-bg-surface);
+  opacity: 0.65;
+}
+
+.hero-card__meta strong {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-bg-surface);
+  line-height: 1.5;
+}
+
+.hero-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-primary-hover);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-bg-surface);
+  opacity: 0.8;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-card__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ghost-btn {
+  border: 1px solid var(--color-primary-border);
+  background: transparent;
+  color: var(--color-bg-surface);
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.ghost-btn:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.ghost-btn--accent {
+  background: var(--color-bg-surface);
+  border-color: var(--color-bg-surface);
+  color: var(--color-primary);
+}
+
+.ghost-btn--accent:hover {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.chart-card {
+  padding: 20px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.chart-card .section-head {
+  margin-bottom: 6px;
+}
+
+.chart-card__foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--text-2xs);
+  color: var(--color-text-tertiary);
+}
+
+.chart-card__foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: 88px;
+}
+
+.block__head h2 {
+  margin-top: 6px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.block__head p {
+  margin-top: 6px;
+  max-width: 760px;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-tertiary);
+}
+
+.eyebrow__line {
+  width: 16px;
+  height: 2px;
+  background: var(--color-border-strong);
+  border-radius: 0;
+}
+
+.welcome-empty {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 30px 34px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+}
+
+.welcome-empty__art {
+  flex: none;
+  width: 220px;
+}
+
+.welcome-empty__art svg {
+  width: 100%;
+  display: block;
+}
+
+.welcome-empty__text h2 {
+  margin-top: 6px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.welcome-empty__text p {
+  margin-top: 8px;
+  max-width: 620px;
+  font-size: var(--text-sm);
+  line-height: 1.85;
+  color: var(--color-text-tertiary);
+}
+
+.batch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.batch-card {
+  padding: 18px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.batch-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.batch-card__badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.batch-card__title h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.batch-card__title p {
+  margin-top: 3px;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.batch-card__score {
+  flex: none;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.batch-card__score span {
+  font-size: var(--text-2xs);
+  color: var(--color-text-tertiary);
+}
+
+.batch-card__score strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.batch-card__score .batch-card__pending {
+  font-size: var(--text-base);
+  color: var(--color-text-tertiary);
+  padding-top: 4px;
+}
+
+.batch-card__meta {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+}
+
+.batch-card__meta div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.batch-card__meta span:first-child {
+  font-size: var(--text-2xs);
+  color: var(--color-text-tertiary);
+}
+
+.batch-card__meta strong {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.batch-card__reason {
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-muted);
+  border-left: 2px solid var(--color-primary);
+}
+
+.batch-card__reason span {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+.batch-card__reason p {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.batch-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.batch-card__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  line-height: 1.5;
+}
+
+.batch-card__hint--ok {
+  color: var(--color-success);
+  font-weight: 500;
+}
+
+.dialog-batch {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+}
+
+.dialog-batch strong {
+  font-size: var(--text-sm);
+}
+
+.dialog-batch span {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.dialog-error {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 1020px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-card {
+    padding: 20px 18px 16px;
+  }
+  .welcome-empty {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 18px;
+  }
+  .welcome-empty__art {
+    width: 180px;
+  }
+  .batch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.welcome-empty__art .empty-art__panel {
+  fill: var(--color-bg-muted);
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.welcome-empty__art .empty-art__accent {
+  fill: var(--color-primary-soft);
+}
+
+.welcome-empty__art .empty-art__line {
+  fill: var(--color-border);
+}
+
+.welcome-empty__art .empty-art__trend {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.welcome-empty__art .empty-art__dot {
+  fill: var(--color-primary);
+}
+
+.growth-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-left: 3px solid var(--color-primary);
+}
+
+.growth-entry__main {
+  flex: 1;
+  min-width: 260px;
+}
+
+.growth-entry__main h2 {
+  margin-top: 6px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.growth-entry__main p {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-tertiary);
+}
+
+.growth-entry__actions {
+  flex: none;
+}
+</style>

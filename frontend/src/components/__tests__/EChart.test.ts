@@ -1,0 +1,192 @@
+import { mount } from '@vue/test-utils'
+import ElementPlus from 'element-plus'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import type { EChartsOption } from 'echarts'
+import EChart from '@/components/EChart.vue'
+import type { ChartDataTable } from '@/utils/chart'
+
+const mocks = vi.hoisted(() => ({
+  init: vi.fn(),
+  setOption: vi.fn(),
+  resize: vi.fn(),
+  dispose: vi.fn(),
+  getDataURL: vi.fn(),
+}))
+
+vi.mock('echarts', () => ({
+  init: mocks.init,
+}))
+
+const baseOption: EChartsOption = {
+  xAxis: { type: 'category', data: ['50 米跑'] },
+  yAxis: { type: 'value' },
+  series: [{ type: 'bar', data: [80] }],
+}
+
+function mountChart(props: Record<string, unknown> = {}) {
+  return mount(EChart, {
+    props: { option: baseOption, ...props } as never,
+    global: { plugins: [ElementPlus] },
+  })
+}
+
+describe('EChart 无障碍短/长描述与数据表回退', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.getDataURL.mockReturnValue('data:image/png;base64,AAAA')
+    mocks.init.mockReturnValue({
+      setOption: mocks.setOption,
+      resize: mocks.resize,
+      dispose: mocks.dispose,
+      getDataURL: mocks.getDataURL,
+    })
+  })
+
+  it('保持既有调用兼容：仅传 option/aria-label/height 时保留 role=img 与短描述', () => {
+    const wrapper = mountChart({ ariaLabel: '各评分项目得分条形图', height: '212px' })
+    const canvas = wrapper.find('[role="img"]')
+    expect(canvas.exists()).toBe(true)
+    expect(canvas.attributes('aria-label')).toBe('各评分项目得分条形图')
+    expect(canvas.attributes('style')).toContain('212px')
+    expect(canvas.attributes('aria-describedby')).toBeUndefined()
+    expect(wrapper.find('.echart__description').exists()).toBe(false)
+    expect(wrapper.find('.echart__toggle').exists()).toBe(false)
+    expect(wrapper.find('table').exists()).toBe(false)
+    expect(mocks.init).toHaveBeenCalledTimes(1)
+    expect(mocks.setOption).toHaveBeenCalledWith(baseOption, true)
+    wrapper.unmount()
+  })
+
+  it('长描述以 aria-describedby 关联图表容器，并作为可见文本呈现', () => {
+    const description = '等级构成（有效样本 n=6）：优秀 2 人（33.3%）、良好 3 人（50.0%）。'
+    const wrapper = mountChart({ ariaLabel: '等级构成条形图', ariaDescription: description })
+    const canvas = wrapper.find('[role="img"]')
+    const descId = canvas.attributes('aria-describedby')
+    expect(descId).toBeTruthy()
+    const desc = wrapper.find(`[id="${descId}"]`)
+    expect(desc.exists()).toBe(true)
+    expect(desc.classes()).toContain('echart__description')
+    expect(desc.text()).toBe(description)
+    wrapper.unmount()
+  })
+
+  it('数据表默认收起，可通过按钮展开/收起，含 caption、表头、数据与空值占位', async () => {
+    const dataTable: ChartDataTable = {
+      caption: '单项得分数据表（n=2）',
+      columns: [
+        { key: 'name', label: '项目' },
+        { key: 'points', label: '得分', align: 'right' },
+      ],
+      rows: [
+        { name: '50 米跑', points: '80.0' },
+        { name: '肺活量', points: null },
+      ],
+    }
+    const wrapper = mountChart({ ariaLabel: '各评分项目得分条形图', dataTable })
+
+    const toggle = wrapper.find('.echart__toggle')
+    expect(toggle.exists()).toBe(true)
+    expect(toggle.attributes('type')).toBe('button')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.text()).toContain('查看数据表')
+    expect(toggle.text()).toContain('各评分项目得分条形图')
+
+    const regionId = toggle.attributes('aria-controls')
+    expect(regionId).toBeTruthy()
+    const region = wrapper.find(`[id="${regionId}"]`)
+    expect(region.exists()).toBe(true)
+    expect(region.attributes('role')).toBe('region')
+    expect(region.attributes('aria-label')).toBe('各评分项目得分条形图数据表')
+    expect(region.attributes('tabindex')).toBe('0')
+    expect((region.element as HTMLElement).style.display).toBe('none')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(toggle.text()).toContain('收起数据表')
+    const openRegion = wrapper.find(`[id="${regionId}"]`)
+    expect((openRegion.element as HTMLElement).style.display).not.toBe('none')
+    expect(openRegion.find('caption').text()).toBe('单项得分数据表（n=2）')
+    expect(openRegion.findAll('thead th').map((th) => th.text())).toEqual(['项目', '得分'])
+    expect(openRegion.findAll('thead th')[1].classes()).toContain('is-right')
+    expect(openRegion.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
+      ['50 米跑', '80.0'],
+      ['肺活量', '—'],
+    ])
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.text()).toContain('查看数据表')
+    expect((wrapper.find(`[id="${regionId}"]`).element as HTMLElement).style.display).toBe('none')
+    wrapper.unmount()
+  })
+
+  it('数据表为空时展开显示“暂无数据”，并在卸载时释放 ECharts 实例', async () => {
+    const wrapper = mountChart({
+      dataTable: { columns: [{ key: 'name', label: '项目' }], rows: [] },
+    })
+    await wrapper.find('.echart__toggle').trigger('click')
+    expect(wrapper.find('tbody').text()).toContain('暂无数据')
+    wrapper.unmount()
+    expect(mocks.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it('传入 exportName 时提供逐图 PNG 导出：调用 getDataURL、保留范围/规则/时间文件名并清洗非法字符', async () => {
+    const downloads: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      downloads.push(this.download)
+    })
+    const filename = '全校等级构成_GB_2014-v1_2026-2027_学年第一学期_全部班级_按班级_20261226-0100.png'
+    const wrapper = mountChart({ ariaLabel: '等级构成条形图', exportName: filename })
+    const exportButton = wrapper.findAll('button').find((button) => button.text().includes('导出 PNG'))
+    expect(exportButton).toBeTruthy()
+    // 可访问名称包含图表标签（sr-only 文本），避免多个图的“导出 PNG”重名
+    expect(exportButton!.text()).toContain('等级构成条形图')
+    await exportButton!.trigger('click')
+    expect(mocks.getDataURL).toHaveBeenCalledTimes(1)
+    expect(mocks.getDataURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'png', pixelRatio: 2 }))
+    expect(downloads).toEqual([filename])
+    wrapper.unmount()
+
+    // 未带后缀/含非法字符时自动补 .png 并清洗
+    const wrapper2 = mountChart({ ariaLabel: '规则版本覆盖', exportName: '覆盖/测试:图' })
+    await wrapper2.findAll('button').find((button) => button.text().includes('导出 PNG'))!.trigger('click')
+    expect(downloads[downloads.length - 1]).toBe('覆盖_测试_图.png')
+    wrapper2.unmount()
+  })
+
+  it('仅导出用能力通过 defineExpose 暴露 getDataURL/exportPng，旧调用不出现导出按钮', async () => {
+    const wrapper = mountChart({ ariaLabel: '总分数段分布条形图' })
+    expect(wrapper.findAll('button').some((button) => button.text().includes('导出 PNG'))).toBe(false)
+    expect(mocks.getDataURL).not.toHaveBeenCalled()
+
+    const vm = wrapper.vm as unknown as { getDataURL: () => string | null; exportPng: () => void }
+    expect(typeof vm.getDataURL).toBe('function')
+    expect(typeof vm.exportPng).toBe('function')
+    expect(vm.getDataURL()).toBe('data:image/png;base64,AAAA')
+    expect(mocks.getDataURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'png', pixelRatio: 2 }))
+    wrapper.unmount()
+  })
+
+  it('打印前自动展开数据表、打印后恢复原状态', async () => {
+    const wrapper = mountChart({
+      ariaLabel: '等级构成条形图',
+      exportName: '等级构成.png',
+      dataTable: {
+        columns: [{ key: 'name', label: '等级' }],
+        rows: [{ name: '优秀' }],
+      },
+    })
+    const region = () => wrapper.find('.echart__table-wrap').element as HTMLElement
+    expect(region().style.display).toBe('none')
+
+    window.dispatchEvent(new Event('beforeprint'))
+    await nextTick()
+    expect(region().style.display).not.toBe('none')
+
+    window.dispatchEvent(new Event('afterprint'))
+    await nextTick()
+    expect(region().style.display).toBe('none')
+    wrapper.unmount()
+  })
+})

@@ -1,0 +1,96 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it } from 'vitest'
+import router from '@/router'
+import { useAuthStore } from '@/stores/auth'
+import type { CurrentUser } from '@/api/types'
+
+const student: CurrentUser = { id: 4, login: 'student_a', displayName: '学生甲', role: 'STUDENT' }
+const teacher: CurrentUser = { id: 2, login: 'teacher1', displayName: '王老师', role: 'TEACHER' }
+const admin: CurrentUser = { id: 1, login: 'admin', displayName: '系统管理员', role: 'ADMIN' }
+
+function setUser(user: CurrentUser | null) {
+  const auth = useAuthStore()
+  auth.initialized = true
+  auth.user = user
+}
+
+describe('路由守卫：登录态、角色边界与静态页', () => {
+  beforeEach(async () => {
+    setActivePinia(createPinia())
+    setUser(null)
+    if (router.currentRoute.value.name !== 'login') {
+      await router.replace('/login')
+    }
+  })
+
+  it('未登录访问受保护页面重定向到登录页并携带 redirect', async () => {
+    await router.push('/teacher')
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(router.currentRoute.value.query.redirect).toBe('/teacher')
+  })
+
+  it('学生访问教师端或管理端 -> 403 权限不足页，并记录来源路径', async () => {
+    setUser(student)
+    await router.push('/teacher/batches/1')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    expect(router.currentRoute.value.query.from).toBe('/teacher/batches/1')
+
+    await router.push('/admin/rules')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    expect(router.currentRoute.value.query.from).toBe('/admin/rules')
+  })
+
+  it('教师不能访问学生端与管理端；管理员可进入治理台并可使用教学视角', async () => {
+    setUser(teacher)
+    await router.push('/student/history')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+
+    await router.push('/admin/users')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+
+    await router.push('/teacher')
+    expect(router.currentRoute.value.name).toBe('teacher-home')
+
+    setActivePinia(createPinia())
+    setUser(admin)
+    await router.push('/admin/users')
+    expect(router.currentRoute.value.name).toBe('admin-users')
+
+    await router.push('/teacher')
+    expect(router.currentRoute.value.name).toBe('teacher-home')
+  })
+
+  it('批次分析路由仅教师/管理员可访问，学生访问进入权限不足页', async () => {
+    const resolved = router.resolve('/teacher/batches/1/analytics')
+    expect(resolved.name).toBe('teacher-batch-analytics')
+    expect(resolved.meta.roles).toEqual(['TEACHER', 'ADMIN'])
+    expect(resolved.meta.title).toBe('班级/批次分析')
+
+    setActivePinia(createPinia())
+    setUser(student)
+    await router.push('/teacher/batches/1/analytics')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+    expect(router.currentRoute.value.query.from).toBe('/teacher/batches/1/analytics')
+  })
+
+  it('已登录用户访问登录页会回到对应角色首页；未知路径显示 404', async () => {
+    setUser(null)
+    await router.push('/forbidden')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+
+    setActivePinia(createPinia())
+    setUser(student)
+    await router.push('/login')
+    expect(router.currentRoute.value.path).toBe('/student')
+    expect(router.currentRoute.value.name).toBe('student-home')
+
+    await router.push('/forbidden')
+    setActivePinia(createPinia())
+    setUser(teacher)
+    await router.push('/login')
+    expect(router.currentRoute.value.path).toBe('/teacher')
+
+    await router.push('/no-such-page')
+    expect(router.currentRoute.value.name).toBe('not-found')
+  })
+})

@@ -1,0 +1,133 @@
+﻿{
+    "generatedAt":  "2026-12-26T01:03:41.2315293",
+    "selectedRuleSetId":  1,
+    "selectedTerm":  null,
+    "selectedClassId":  null,
+    "dimension":  "CLASS",
+    "ruleSet":  {
+                    "id":  1,
+                    "code":  "DEMO_2024",
+                    "name":  "演示规则（程序联调模拟数据）",
+                    "version":  1,
+                    "demo":  true,
+                    "levelInfo":  {
+                                      "levelsEnabled":  false,
+                                      "maxTotal":  100,
+                                      "gradeBands":  [
+
+                                                     ]
+                                  }
+                },
+    "sample":  {
+                   "totalStudents":  4,
+                   "exempt":  0,
+                   "pendingExemption":  0,
+                   "expected":  4,
+                   "tested":  1,
+                   "validPublished":  1,
+                   "pendingMakeup":  3
+               },
+    "metrics":  null,
+    "distributions":  {
+                          "grades":  [
+
+                                     ],
+                          "scoreBands":  [
+
+                                         ]
+                      },
+    "items":  [
+
+              ],
+    "groups":  [
+                   {
+                       "groupId":  1,
+                       "key":  "1",
+                       "label":  "2024级 社会体育指导与管理 1 班",
+                       "subLabel":  "2024-2025 · 社会体育指导与管理",
+                       "sample":  {
+                                      "totalStudents":  4,
+                                      "exempt":  0,
+                                      "pendingExemption":  0,
+                                      "expected":  4,
+                                      "tested":  1,
+                                      "validPublished":  1,
+                                      "pendingMakeup":  3
+                                  },
+                       "passRate":  null,
+                       "goodRate":  null,
+                       "excellentRate":  null,
+                       "averageTotal":  null,
+                       "suppressed":  true
+                   }
+               ],
+    "ruleSetCoverage":  [
+                            {
+                                "id":  2,
+                                "code":  "GB_2014",
+                                "name":  "国家学生体质健康标准（2014年修订）大学组",
+                                "version":  1,
+                                "enabled":  true,
+                                "demo":  false,
+                                "levelsEnabled":  true,
+                                "batchCount":  1,
+                                "classCount":  1,
+                                "validPublished":  1
+                            },
+                            {
+                                "id":  1,
+                                "code":  "DEMO_2024",
+                                "name":  "演示规则（程序联调模拟数据）",
+                                "version":  1,
+                                "enabled":  true,
+                                "demo":  true,
+                                "levelsEnabled":  false,
+                                "batchCount":  2,
+                                "classCount":  1,
+                                "validPublished":  3
+                            }
+                        ],
+    "dataQuality":  {
+                        "students":  4,
+                        "missingSex":  3,
+                        "missingGrade":  3
+                    },
+    "modelQuality":  {
+                         "reportsCompleted":  3,
+                         "reportsFallback":  1,
+                         "reportsPending":  0,
+                         "reportsSuperseded":  1,
+                         "aiCalls":  17,
+                         "aiFallbacks":  5,
+                         "aiConflicts":  0
+                     },
+    "classes":  [
+                    {
+                        "id":  1,
+                        "label":  "2024级 社会体育指导与管理 1 班 · 2024-2025"
+                    }
+                ],
+    "ruleSets":  [
+                     {
+                         "id":  2,
+                         "label":  "国家学生体质健康标准（2014年修订）大学组 · GB_2014 v1"
+                     },
+                     {
+                         "id":  1,
+                         "label":  "演示规则（程序联调模拟数据） · DEMO_2024 v1（模拟数据）"
+                     }
+                 ],
+    "terms":  [
+                  "2026-2027 学年第一学期",
+                  "2025-2026 学年第二学期"
+              ],
+    "suppressed":  true,
+    "suppressionReason":  "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+    "notes":  [
+                  "统计范围为当前已发布版本；草稿、归档与已替代修订不纳入。",
+                  "有效样本：当前发布版总分非空且未批准免测的学生；比例分母均为有效样本数。",
+                  "该规则版本为 DEMO 模拟数据，仅用于演示，不能作为正式评分标准。",
+                  "该规则版本未配置等级，等级构成与等级类比率不显示。",
+                  "有效已发布样本不足 5 人，汇总指标与图表已隐藏。"
+              ]
+}

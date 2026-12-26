@@ -1,0 +1,201 @@
+{
+  "mode": "main",
+  "startedAt": "2026-12-25T06:56:44.630Z",
+  "checks": [
+    {
+      "name": "真实渠道探测/设默认已执行（双渠道互切因不健康渠道跳过，见观测）",
+      "ok": true
+    },
+    {
+      "name": "报告已通过浏览器真实打印引擎导出 PDF",
+      "ok": true
+    },
+    {
+      "name": "灰度开关关闭后 10s TTL 内报告页面回退纯规则",
+      "ok": true
+    },
+    {
+      "name": "灰度开关恢复后报告重新走 AI 生成",
+      "ok": true
+    },
+    {
+      "name": "高风险筛查页面提交成功，既有已通过处方撤回为仅转诊建议",
+      "ok": true
+    }
+  ],
+  "observations": {
+    "providersBefore": [
+      {
+        "id": 1,
+        "code": "deepseek",
+        "name": "DeepSeek",
+        "model": "deepseek-flash",
+        "isDefault": false,
+        "isEnabled": true,
+        "healthStatus": "UNHEALTHY"
+      },
+      {
+        "id": 2,
+        "code": "zhipu",
+        "name": "智谱 GLM",
+        "model": "glm-5.3-flash",
+        "isDefault": true,
+        "isEnabled": true,
+        "healthStatus": "HEALTHY"
+      }
+    ],
+    "deepseekProbe": {
+      "status": 200,
+      "healthy": false,
+      "message": "HTTP 402",
+      "latencyMs": 507,
+      "model": "deepseek-flash"
+    },
+    "zhipuProbe": {
+      "status": 200,
+      "healthy": true,
+      "message": "连通性校验通过（HTTP 200）",
+      "latencyMs": 744,
+      "model": "glm-5.3-flash"
+    },
+    "setDefaultZhipu": {
+      "skipped": true,
+      "reason": "already default or disabled"
+    },
+    "defaultAfterFirst": {
+      "code": "zhipu",
+      "model": "glm-5.3-flash"
+    },
+    "reportWithDefault": {
+      "attempt": 1,
+      "status": 200,
+      "aiStatus": "SUCCESS",
+      "aiGenerated": true,
+      "provider": "zhipu",
+      "model": "glm-5.3-flash",
+      "fallbackSwitch": false
+    },
+    "hotSwitchSkipped": {
+      "reason": "not all real providers healthy",
+      "deepseekHealthy": false,
+      "zhipuHealthy": true,
+      "deepseekProbeMessage": "HTTP 402"
+    },
+    "consoleAfterProbe": [
+      {
+        "code": "deepseek",
+        "isDefault": false,
+        "healthStatus": "UNHEALTHY",
+        "lastCheckMessage": "HTTP 402"
+      },
+      {
+        "code": "zhipu",
+        "isDefault": true,
+        "healthStatus": "HEALTHY",
+        "lastCheckMessage": "连通性校验通过（HTTP 200）"
+      }
+    ],
+    "pdf": {
+      "path": "docs/evidence/ext-report-print.pdf",
+      "bytes": 243554
+    },
+    "flagOff": {
+      "status": 200,
+      "data": {
+        "id": 1,
+        "flagKey": "V2_REPORT_AI",
+        "scopeType": "GLOBAL",
+        "scopeKey": "*",
+        "enabled": false,
+        "description": "E2E verification temporary toggle",
+        "updatedBy": 1,
+        "lockVersion": 2,
+        "createdAt": "2026-12-25T14:55:19.767",
+        "updatedAt": "2026-12-25T14:57:15.615"
+      }
+    },
+    "reportFlagOff": {
+      "status": 200,
+      "aiStatus": "FALLBACK_RULE",
+      "aiGenerated": false
+    },
+    "reportFlagOn": {
+      "attempt": 1,
+      "status": 200,
+      "aiStatus": "SUCCESS",
+      "aiGenerated": true,
+      "provider": "zhipu",
+      "model": "glm-5.3-flash",
+      "fallbackSwitch": false
+    },
+    "prescriptionsBeforeHighRisk": [
+      {
+        "id": 4,
+        "state": "APPROVED",
+        "level": "LOW"
+      },
+      {
+        "id": 3,
+        "state": "PENDING_REVIEW",
+        "level": "LOW"
+      },
+      {
+        "id": 2,
+        "state": "DRAFT",
+        "level": "LOW"
+      },
+      {
+        "id": 1,
+        "state": "APPROVED",
+        "level": "LOW"
+      }
+    ],
+    "highRiskCreated": {
+      "id": 5,
+      "state": "REFERRAL_ONLY",
+      "screeningLevel": "HIGH",
+      "hasDraft": false,
+      "referralAdvice": "筛查发现运动前风险因素（运动中或日常出现胸痛、胸闷、晕厥、心悸）。本系统不为高风险个体生成可执行运动处方，请先到校医院或正规医疗机构进行运动风险评估，并携带评估意见咨询体育教师；在获得明确许可前不要自行进行中高强度训练。如出现胸痛、晕厥、呼吸困难等情况请立即就医。"
+    },
+    "prescriptionsAfterHighRisk": [
+      {
+        "id": 5,
+        "state": "REFERRAL_ONLY",
+        "level": "HIGH",
+        "hasDraft": false
+      },
+      {
+        "id": 4,
+        "state": "REFERRAL_ONLY",
+        "level": "LOW",
+        "hasDraft": false
+      },
+      {
+        "id": 3,
+        "state": "REFERRAL_ONLY",
+        "level": "LOW",
+        "hasDraft": false
+      },
+      {
+        "id": 2,
+        "state": "REFERRAL_ONLY",
+        "level": "LOW",
+        "hasDraft": false
+      },
+      {
+        "id": 1,
+        "state": "REFERRAL_ONLY",
+        "level": "LOW",
+        "hasDraft": false
+      }
+    ]
+  },
+  "passed": [
+    "真实渠道探测/设默认已执行（双渠道互切因不健康渠道跳过，见观测）",
+    "报告已通过浏览器真实打印引擎导出 PDF",
+    "灰度开关关闭后 10s TTL 内报告页面回退纯规则",
+    "灰度开关恢复后报告重新走 AI 生成",
+    "高风险筛查页面提交成功，既有已通过处方撤回为仅转诊建议"
+  ],
+  "finishedAt": "2026-12-25T06:58:06.316Z"
+}

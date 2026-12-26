@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healthcheck.mapper.TestMapper">
+
+    <select id="findById" resultType="TestRecord">
+        SELECT * FROM tests WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="TestRecord">
+        SELECT * FROM tests WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="findByBatchAndStudentForUpdate" resultType="TestRecord">
+        SELECT * FROM tests
+        WHERE batch_id = #{batchId} AND student_id = #{studentId}
+        ORDER BY revision, id
+        FOR UPDATE
+    </select>
+
+    <select id="findByBatchAndStudent" resultType="TestRecord">
+        SELECT * FROM tests
+        WHERE batch_id = #{batchId} AND student_id = #{studentId}
+        ORDER BY revision DESC, id DESC
+    </select>
+
+    <select id="findCurrentPublished" resultType="TestRecord">
+        SELECT * FROM tests
+        WHERE batch_id = #{batchId} AND student_id = #{studentId}
+          AND is_current = 1 AND status = 'PUBLISHED'
+        LIMIT 1
+    </select>
+
+    <select id="findCurrentPublishedByBatch" resultType="TestRecord">
+        SELECT * FROM tests
+        WHERE batch_id = #{batchId} AND is_current = 1 AND status = 'PUBLISHED'
+        ORDER BY student_id
+    </select>
+
+    <select id="findPreviousCurrentForChange" resultType="TestRecord">
+        SELECT * FROM tests
+        WHERE batch_id = #{batchId} AND student_id = #{studentId}
+          AND id &lt;&gt; #{excludeTestId}
+          AND is_current = 1 AND status = 'PUBLISHED'
+          AND rule_set_id = #{ruleSetId}
+        ORDER BY revision DESC
+        LIMIT 1
+    </select>
+
+    <select id="findMaxRevision" resultType="int">
+        SELECT COALESCE(MAX(revision), 0) FROM tests
+        WHERE batch_id = #{batchId} AND student_id = #{studentId}
+    </select>
+
+    <select id="findLatestByBatch" resultType="com.healthcheck.dto.TestListRow">
+        SELECT t.id, t.batch_id, t.student_id, u.login AS student_login, u.display_name AS student_name,
+               t.revision, t.status, t.attempt_type, t.total, t.grade, t.is_current, t.lock_version,
+               t.base_test_id, t.created_at, t.updated_at, t.scored_at, t.reviewed_at, t.published_at,
+               t.archived_at, t.bonus_points,
+               rp.status AS latest_report_status,
+               (SELECT COUNT(*) FROM results rc WHERE rc.test_id = t.id) AS result_count
+        FROM tests t
+        JOIN users u ON u.id = t.student_id
+        LEFT JOIN reports rp ON rp.id = (
+            SELECT MAX(r2.id) FROM reports r2 WHERE r2.test_id = t.id AND r2.status &lt;&gt; 'SUPERSEDED'
+        )
+        WHERE t.batch_id = #{batchId}
+          AND NOT EXISTS (
+              SELECT 1 FROM tests t2
+              WHERE t2.batch_id = t.batch_id AND t2.student_id = t.student_id AND t2.revision &gt; t.revision
+          )
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (u.login LIKE CONCAT('%', #{keyword}, '%') OR u.display_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY u.id, t.revision DESC
+    </select>
+
+    <select id="findCurrentPublishedByStudent" resultType="com.healthcheck.dto.MyTestSummary">
+        SELECT t.id, t.batch_id, b.name AS batch_name, b.term, b.mode AS batch_mode,
+               t.rule_set_id, rs.code AS rule_set_code, rs.name AS rule_set_name,
+               rs.version AS rule_set_version, rs.is_demo AS rule_set_demo,
+               c.name AS class_name, t.revision, t.attempt_type, t.total, t.grade,
+               t.published_at, t.created_at,
+               rp.status AS report_status
+        FROM tests t
+        JOIN batches b ON b.id = t.batch_id
+        JOIN classes c ON c.id = b.class_id
+        JOIN rule_sets rs ON rs.id = t.rule_set_id
+        LEFT JOIN reports rp ON rp.id = (
+            SELECT MAX(r2.id) FROM reports r2
+            WHERE r2.test_id = t.id AND r2.status IN ('COMPLETED', 'FALLBACK')
+        )
+        WHERE t.student_id = #{studentId}
+          AND t.is_current = 1 AND t.status = 'PUBLISHED'
+        ORDER BY COALESCE(t.published_at, t.created_at) DESC, t.id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tests(batch_id, student_id, revision, group_code, rule_set_id, status, attempt_type,
+                          total, bonus_points, grade, is_current, base_test_id, lock_version, created_by)
+        VALUES(#{batchId}, #{studentId}, #{revision}, #{groupCode}, #{ruleSetId}, #{status}, #{attemptType},
+               #{total}, #{bonusPoints}, #{grade}, #{isCurrent}, #{baseTestId}, #{lockVersion}, #{createdBy})
+    </insert>
+
+    <update id="resetToDraft">
+        UPDATE tests
+        SET status = 'DRAFT', total = NULL, bonus_points = 0, grade = NULL,
+            scored_at = NULL, reviewed_by = NULL, reviewed_at = NULL, review_comment = NULL,
+            lock_version = lock_version + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateScore">
+        UPDATE tests
+        SET status = 'SCORED', total = #{total}, bonus_points = #{bonusPoints}, grade = #{grade},
+            scored_at = NOW(3), reviewed_by = NULL, reviewed_at = NULL, review_comment = NULL,
+            lock_version = lock_version + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateReviewed">
+        UPDATE tests
+        SET status = 'REVIEWED', reviewed_by = #{reviewerId}, reviewed_at = NOW(3),
+            review_comment = #{comment}, lock_version = lock_version + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="archive">
+        UPDATE tests
+        SET status = 'ARCHIVED', is_current = 0, archived_at = NOW(3), lock_version = lock_version + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="publish">
+        UPDATE tests
+        SET status = 'PUBLISHED', is_current = 1, published_by = #{publisherId}, published_at = NOW(3),
+            lock_version = lock_version + 1
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteDraft">
+        DELETE FROM tests WHERE id = #{id} AND status = 'DRAFT'
+    </delete>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM tests WHERE status = #{status}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM tests
+    </select>
+</mapper>

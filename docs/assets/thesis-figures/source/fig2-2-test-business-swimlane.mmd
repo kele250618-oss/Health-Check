@@ -1,0 +1,26 @@
+swimlane TB
+  subgraph Teacher["教师"]
+    batch[创建批次并锁定规则版本]
+    entry[录入或 CSV 导入成绩]
+    review[复核报告]
+    publish[发布]
+  end
+
+  subgraph System["系统"]
+    validate[校验并评分（锁定规则）]
+    report[生成报告草稿]
+    archive[保存当前发布版与审计]
+  end
+
+  subgraph Student["学生"]
+    view[查看当前发布报告]
+  end
+
+  batch --> entry
+  entry --> validate
+  validate --> report
+  report --> review
+  review -->|通过| publish
+  review -->|退回补录| entry
+  publish --> archive
+  archive --> view

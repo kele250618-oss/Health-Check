@@ -1,0 +1,388 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import * as echarts from 'echarts'
+import type { EChartsOption } from 'echarts'
+import { ArrowDown, ArrowRight, Download } from '@element-plus/icons-vue'
+import { chartPalette, type ChartDataTable } from '@/utils/chart'
+
+/**
+ * 图表统一封装：
+ * - 短描述：ariaLabel（图表容器可访问名称）
+ * - 长描述：ariaDescription（aria-describedby 目标，同时以文本展示，便于读屏与低视力用户）
+ * - 数据表回退：dataTable（可展开/收起，等价数据入口，避免只靠颜色或 Canvas 传达信息）
+ * - PNG 导出：exportName（逐图下载文件名，建议带规则版本/范围/时间）；defineExpose 暴露 getDataURL/exportPng
+ * - 打印：beforeprint 自动展开数据表，打印样式隐藏导出/展开按钮并强制显示数据表
+ * 现有调用（只传 option/height/aria-label）保持兼容；不传 exportName 时不渲染导出按钮。
+ */
+const props = withDefaults(
+  defineProps<{
+    option: EChartsOption
+    height?: string
+    ariaLabel?: string
+    ariaDescription?: string
+    dataTable?: ChartDataTable | null
+    tableToggleLabel?: string
+    exportName?: string
+  }>(),
+  {
+    height: '280px',
+    ariaLabel: '数据图表',
+    ariaDescription: '',
+    dataTable: null,
+    tableToggleLabel: '查看数据表',
+    exportName: '',
+  },
+)
+
+const uid = useId()
+const descriptionId = computed(() => `echart-desc-${uid}`)
+const tableId = computed(() => `echart-table-${uid}`)
+const tableOpen = ref(false)
+
+const hasDescription = computed(() => props.ariaDescription.trim().length > 0)
+const hasDataTable = computed(() => !!props.dataTable && props.dataTable.columns.length > 0)
+const hasExport = computed(() => props.exportName.trim().length > 0)
+const tableColumns = computed(() => props.dataTable?.columns || [])
+const tableRows = computed(() => props.dataTable?.rows || [])
+const tableCaption = computed(() => props.dataTable?.caption || `${props.ariaLabel}数据表`)
+
+const el = ref<HTMLDivElement | null>(null)
+let chart: echarts.ECharts | null = null
+let observer: ResizeObserver | null = null
+
+function render() {
+  if (!el.value) return
+  if (!chart) {
+    chart = echarts.init(el.value)
+  }
+  chart.setOption(props.option, true)
+}
+
+function resize() {
+  chart?.resize()
+}
+
+function cellText(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '—'
+  return String(value)
+}
+
+function alignClass(align?: 'left' | 'right' | 'center'): string {
+  return align === 'right' ? 'is-right' : align === 'center' ? 'is-center' : ''
+}
+
+function toggleTable() {
+  tableOpen.value = !tableOpen.value
+}
+
+/**
+ * 仅导出用能力：返回当前图表的 PNG DataURL。
+ * 背景色取设计令牌 --chart-surface（jsdom/无样式环境则省略，由 ECharts 使用默认背景），不写死色值。
+ */
+function getPngDataURL(): string | null {
+  if (!chart) return null
+  const palette = chartPalette()
+  return chart.getDataURL({
+    type: 'png',
+    pixelRatio: 2,
+    ...(palette.surface ? { backgroundColor: palette.surface } : {}),
+  })
+}
+
+/** 文件名兜底清洗：仅保留安全字符并确保 .png 后缀；调用方通常已带范围/规则版本/时间。 */
+function normalizeExportName(name: string): string {
+  const cleaned = name
+    .trim()
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_')
+    .replace(/\s+/g, '_')
+    .replace(/_+/g, '_')
+  const safe = cleaned || props.ariaLabel || 'chart'
+  return safe.toLowerCase().endsWith('.png') ? safe : `${safe}.png`
+}
+
+/** 逐图导出当前图表为 PNG；不包含页面标题或筛选区，文件名由调用方给出。 */
+function exportPng() {
+  if (!chart || !hasExport.value) return
+  const url = getPngDataURL()
+  if (!url) return
+  const link = document.createElement('a')
+  link.href = url
+  link.download = normalizeExportName(props.exportName)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+// 供页面/测试按需调用：getDataURL() 取 PNG DataURL，exportPng() 触发下载；不改变既有调用方式。
+defineExpose({ getDataURL: getPngDataURL, exportPng })
+
+let tableOpenBeforePrint = false
+function handleBeforePrint() {
+  if (!hasDataTable.value) return
+  tableOpenBeforePrint = tableOpen.value
+  tableOpen.value = true
+}
+function handleAfterPrint() {
+  if (!hasDataTable.value) return
+  tableOpen.value = tableOpenBeforePrint
+}
+
+onMounted(() => {
+  render()
+  if (typeof ResizeObserver !== 'undefined' && el.value) {
+    observer = new ResizeObserver(() => resize())
+    observer.observe(el.value)
+  }
+  window.addEventListener('resize', resize)
+  window.addEventListener('beforeprint', handleBeforePrint)
+  window.addEventListener('afterprint', handleAfterPrint)
+})
+
+watch(
+  () => props.option,
+  () => render(),
+  { deep: true },
+)
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.removeEventListener('resize', resize)
+  window.removeEventListener('beforeprint', handleBeforePrint)
+  window.removeEventListener('afterprint', handleAfterPrint)
+  chart?.dispose()
+  chart = null
+})
+</script>
+
+<template>
+  <figure class="echart">
+    <div
+      ref="el"
+      class="echart__canvas"
+      :style="{ height }"
+      role="img"
+      :aria-label="ariaLabel"
+      :aria-describedby="hasDescription ? descriptionId : undefined"
+    ></div>
+
+    <p v-if="hasDescription" :id="descriptionId" class="echart__description">{{ ariaDescription }}</p>
+
+    <div v-if="hasDataTable || hasExport" class="echart__table-panel">
+      <div v-if="hasExport" class="echart__actions">
+        <button type="button" class="echart__toggle" @click="exportPng">
+          <el-icon class="echart__toggle-icon" aria-hidden="true"><Download /></el-icon>
+          <span>导出 PNG</span>
+          <span class="echart__sr-only">：{{ ariaLabel }}</span>
+        </button>
+      </div>
+      <button
+        v-if="hasDataTable"
+        type="button"
+        class="echart__toggle"
+        :aria-expanded="tableOpen"
+        :aria-controls="tableId"
+        @click="toggleTable"
+      >
+        <el-icon class="echart__toggle-icon" aria-hidden="true">
+          <component :is="tableOpen ? ArrowDown : ArrowRight" />
+        </el-icon>
+        <span>{{ tableOpen ? '收起数据表' : tableToggleLabel }}</span>
+        <span class="echart__sr-only">：{{ ariaLabel }}</span>
+      </button>
+
+      <div
+        v-show="tableOpen"
+        :id="tableId"
+        class="echart__table-wrap"
+        role="region"
+        :aria-label="`${ariaLabel}数据表`"
+        tabindex="0"
+      >
+        <table class="echart__table">
+          <caption>{{ tableCaption }}</caption>
+          <thead>
+            <tr>
+              <th v-for="col in tableColumns" :key="col.key" scope="col" :class="alignClass(col.align)">
+                {{ col.label }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, rowIndex) in tableRows" :key="rowIndex">
+              <td v-for="col in tableColumns" :key="col.key" :class="alignClass(col.align)">
+                {{ cellText(row[col.key]) }}
+              </td>
+            </tr>
+            <tr v-if="tableRows.length === 0">
+              <td :colspan="tableColumns.length" class="echart__empty">暂无数据</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </figure>
+</template>
+
+<style scoped>
+.echart {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.echart__canvas {
+  width: 100%;
+  min-height: 160px;
+}
+
+.echart__description {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--color-text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.echart__table-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.echart__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.echart__toggle:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.echart__toggle-icon {
+  font-size: var(--text-xs);
+}
+
+.echart__table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.echart__table-wrap:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.echart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.echart__table caption {
+  padding: 8px 10px 6px;
+  text-align: left;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  white-space: normal;
+}
+
+.echart__table th,
+.echart__table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.echart__table th {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.echart__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.echart__table .is-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.echart__table .is-center {
+  text-align: center;
+}
+
+.echart__table .echart__empty {
+  text-align: center;
+  color: var(--color-text-tertiary);
+}
+
+.echart__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 打印：隐藏导出/展开按钮，强制展开数据表；配合 beforeprint 事件（不支持事件时也能打印表格）。 */
+@media print {
+  .echart__actions,
+  .echart__toggle {
+    display: none !important;
+  }
+
+  .echart__table-wrap {
+    display: block !important;
+    overflow: visible !important;
+    border-color: var(--color-border-strong);
+  }
+
+  .echart__table {
+    font-size: 10px;
+  }
+
+  .echart__table th,
+  .echart__table td {
+    white-space: normal;
+    padding: 4px 6px;
+  }
+
+  .echart__description {
+    color: var(--color-text-secondary);
+  }
+
+  .echart__canvas {
+    break-inside: avoid;
+  }
+}
+</style>

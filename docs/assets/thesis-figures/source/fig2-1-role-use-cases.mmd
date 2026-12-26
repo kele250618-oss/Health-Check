@@ -1,0 +1,30 @@
+usecase
+direction LR
+actor Student("学生")
+actor Teacher("教师")
+actor Admin("管理员")
+systemBoundary "体测析平台"
+  S1("查看成绩与报告")
+  S2("管理授权与免测")
+  S3("使用综合提升")
+  T1("登记、导入与评分")
+  T2("复核、发布与更正")
+  T3("处理免测与调整")
+  T4("查看班级分析")
+  A1("管理账号、班级与授权")
+  A2("管理项目与规则版本")
+  A3("审核内容与模型治理")
+  A4("查看全局分析与规则覆盖")
+end
+Student -- S1
+Student -- S2
+Student -- S3
+Teacher -- T1
+Teacher -- T2
+Teacher -- T3
+Teacher -- T4
+Admin -- A1
+Admin -- A2
+Admin -- A3
+Admin -- A4
+note for Admin "教学分析为受控运维视角"

@@ -1,0 +1,299 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import ElementPlus from 'element-plus'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import StudentHome from '@/views/student/StudentHome.vue'
+import { useAuthStore } from '@/stores/auth'
+import type { ChartDataTable } from '@/utils/chart'
+import type { RuleLevelInfo, ScoreItemView, StudentTestDetailResponse } from '@/api/types'
+
+const mocks = vi.hoisted(() => ({
+  push: vi.fn(),
+  listMyTests: vi.fn(),
+  listMyBatches: vi.fn(),
+  getMyTest: vi.fn(),
+  applyExemption: vi.fn(),
+  getGrowthStatus: vi.fn(),
+  getCurrentPlan: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: mocks.push }),
+}))
+
+vi.mock('@/api/student', () => ({
+  listMyTests: mocks.listMyTests,
+  listMyBatches: mocks.listMyBatches,
+  getMyTest: mocks.getMyTest,
+  applyExemption: mocks.applyExemption,
+}))
+
+vi.mock('@/api/growth', () => ({
+  getGrowthStatus: mocks.getGrowthStatus,
+  getCurrentPlan: mocks.getCurrentPlan,
+}))
+
+// 用轻量桩替换真实 ECharts 容器，便于检查传给图表的 option / 数据表 / 长描述。
+vi.mock('@/components/EChart.vue', () => ({
+  default: {
+    name: 'EChartStub',
+    props: ['option', 'height', 'ariaLabel', 'ariaDescription', 'dataTable'],
+    template: '<div class="echart-stub" />',
+  },
+}))
+
+const publishedAt = '2026-12-20T10:00:00'
+
+const summary = {
+  id: 101,
+  batchId: 1,
+  batchName: '2026 秋季演示批次',
+  term: '2026-2027-1',
+  batchMode: 'DEMO' as const,
+  ruleSetId: 1,
+  ruleSetCode: 'DEMO_2024',
+  ruleSetName: 'DEMO 演示规则',
+  ruleSetVersion: 1,
+  ruleSetDemo: true,
+  className: '25计科专本7班',
+  revision: 1,
+  attemptType: 'REGULAR' as const,
+  total: 86.0,
+  grade: null,
+  publishedAt,
+  createdAt: publishedAt,
+  reportStatus: 'FALLBACK',
+}
+
+const demoLevelInfo: RuleLevelInfo = { levelsEnabled: false, maxTotal: 100, gradeBands: [] }
+
+const gbLevelInfo: RuleLevelInfo = {
+  levelsEnabled: true,
+  maxTotal: 120,
+  gradeBands: [
+    { name: '优秀', minTotal: 90 },
+    { name: '良好', minTotal: 80 },
+    { name: '及格', minTotal: 60 },
+    { name: '不及格', minTotal: 0 },
+  ],
+}
+
+function item(overrides: Partial<ScoreItemView>): ScoreItemView {
+  return {
+    itemCode: 'run50',
+    itemName: '50 米跑',
+    value: 8.0,
+    unit: 's',
+    ruleId: 1,
+    lower: 8.0,
+    upper: 9.0,
+    points: 80,
+    weight: 0.4,
+    contribution: 32,
+    derived: false,
+    components: [],
+    ...overrides,
+  }
+}
+
+const results: ScoreItemView[] = [
+  item({}),
+  item({
+    itemCode: 'jump',
+    itemName: '立定跳远',
+    value: 205,
+    unit: 'cm',
+    ruleId: 2,
+    lower: 200,
+    upper: null,
+    points: 90,
+    weight: 0.6,
+    contribution: 54,
+  }),
+  // 缺测项：points 保持 null，图表不得补 0
+  item({
+    itemCode: 'vital',
+    itemName: '肺活量',
+    value: null as unknown as number,
+    unit: 'ml',
+    ruleId: null,
+    lower: null,
+    upper: null,
+    points: null,
+    weight: null,
+    contribution: null,
+  }),
+]
+
+function makeDetail(levelInfo: RuleLevelInfo): StudentTestDetailResponse {
+  return {
+    id: 101,
+    batchId: 1,
+    batchName: '2026 秋季演示批次',
+    term: '2026-2027-1',
+    batchMode: 'DEMO',
+    classId: 1,
+    className: '25计科专本7班',
+    revision: 1,
+    attemptType: 'REGULAR',
+    ruleSetId: 1,
+    ruleSetCode: 'DEMO_2024',
+    ruleSetName: 'DEMO 演示规则',
+    ruleSetVersion: 1,
+    isDemo: true,
+    roundingMode: 'SUM_HALF_UP_1',
+    total: 86.0,
+    bonusPoints: 0,
+    grade: null,
+    publishedAt,
+    results,
+    breakdown: {
+      rawTotal: 86,
+      bonusPoints: 0,
+      capApplied: 0,
+      total: 86,
+      grade: null,
+      roundingMode: 'SUM_HALF_UP_1',
+      cap: null,
+      maxBonus: null,
+    },
+    report: null,
+    levelInfo,
+  }
+}
+
+function mountPage() {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().user = { id: 4, login: 'student_a', displayName: '学生甲', role: 'STUDENT' }
+  return mount(StudentHome, {
+    global: { plugins: [pinia, ElementPlus] },
+    attachTo: document.body,
+  })
+}
+
+function flat(wrapper: ReturnType<typeof mountPage>): string {
+  return wrapper.text().replace(/\s+/g, ' ')
+}
+
+describe('StudentHome 学生图表与等级带', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listMyTests.mockResolvedValue([summary])
+    mocks.listMyBatches.mockResolvedValue([])
+    mocks.getGrowthStatus.mockResolvedValue({ enabled: false })
+    mocks.getCurrentPlan.mockResolvedValue(null)
+  })
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('单项图 tooltip 含原始值/单位/得分/权重/贡献/规则区间，缺测不补 0，并提供数据表与长描述', async () => {
+    mocks.getMyTest.mockResolvedValue(makeDetail(demoLevelInfo))
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    expect(mocks.getMyTest).toHaveBeenCalledWith(101)
+    const chart = wrapper.findComponent({ name: 'EChartStub' })
+    expect(chart.exists()).toBe(true)
+    expect(chart.props('ariaLabel')).toBe('各评分项目得分条形图')
+
+    const option = chart.props('option') as {
+      series: {
+        data: { value: number | null }[]
+        label: { formatter: (p: { dataIndex?: number; value?: number | null }) => string }
+      }[]
+      yAxis: { data: string[] }
+      tooltip: { formatter: (params: { dataIndex: number }[]) => string }
+    }
+    // 结果反转为 [肺活量(未测), 立定跳远, 50 米跑]
+    const data = option.series[0].data
+    expect(data).toHaveLength(3)
+    expect(data[0].value).toBeNull()
+    expect(data[0].value).not.toBe(0)
+    expect(data[1].value).toBe(90)
+    expect(data[2].value).toBe(80)
+    expect(option.yAxis.data[0]).toContain('未测')
+    expect(option.yAxis.data[1]).toBe('立定跳远')
+
+    const runTooltip = option.tooltip.formatter([{ dataIndex: 2 }])
+    expect(runTooltip).toContain('50 米跑')
+    expect(runTooltip).toContain('原始值：8.0 s')
+    expect(runTooltip).toContain('得分：80.0 分')
+    expect(runTooltip).toContain('权重：0.4')
+    expect(runTooltip).toContain('贡献分：32.0000')
+    expect(runTooltip).toContain('规则区间：[8, 9) s')
+
+    const jumpTooltip = option.tooltip.formatter([{ dataIndex: 1 }])
+    expect(jumpTooltip).toContain('原始值：205.0 cm')
+    expect(jumpTooltip).toContain('规则区间：[200, +∞) cm')
+
+    const missingTooltip = option.tooltip.formatter([{ dataIndex: 0 }])
+    expect(missingTooltip).toContain('未测（不计入总分，不补 0）')
+    expect(missingTooltip).toContain('规则区间：—')
+    expect(missingTooltip).not.toContain('得分：0')
+    expect(missingTooltip).not.toContain('0.0 分')
+
+    // 缺测项无柱体、无标签，不显示 0 分
+    const label = option.series[0].label.formatter
+    expect(label({ dataIndex: 0, value: null })).toBe('')
+    expect(label({ dataIndex: 2, value: 80 })).toBe('80.0 分')
+
+    // 数据表回退：原始值/单位、区间、得分、权重、贡献；缺测显式写“未测”
+    const table = chart.props('dataTable') as ChartDataTable
+    expect(table.caption).toContain('已评分 2 项')
+    expect(table.caption).toContain('未测 1 项')
+    expect(table.caption).toContain('缺测不补 0')
+    const runRow = table.rows.find((row) => row.itemName === '50 米跑')!
+    expect(runRow.raw).toBe('8.0 s')
+    expect(runRow.interval).toBe('[8, 9) s')
+    expect(runRow.points).toBe('80.0')
+    expect(runRow.weight).toBe('0.4')
+    expect(runRow.contribution).toBe('32.0000')
+    const missingRow = table.rows.find((row) => row.itemName === '肺活量')!
+    expect(missingRow.raw).toBe('未测')
+    expect(missingRow.points).toBe('未测')
+    expect(missingRow.weight).toBe('—')
+    expect(missingRow.contribution).toBe('—')
+
+    const description = chart.props('ariaDescription') as string
+    expect(description).toContain('肺活量未测，不计入总分，不按 0 分绘制')
+    expect(description).toContain('缺测项不绘制、不补 0')
+    expect(description).toContain('规则区间 [8, 9) s')
+
+    // 图表标注 n / 规则版本 / 发布日期
+    const text = flat(wrapper)
+    expect(text).toContain('已评分 2/3 项')
+    expect(text).toContain('DEMO_2024 v1')
+    expect(text).toContain('发布 2026-12-20')
+
+    // DEMO 规则未配置等级：显示提示，不渲染等级带
+    expect(text).toContain('该规则版本未配置等级')
+    expect(text).toContain('DEMO 模拟规则')
+    expect(wrapper.find('.grade-band__track').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('有等级配置时在总分区显示等级带、当前等级与距下一等级差距', async () => {
+    mocks.getMyTest.mockResolvedValue(makeDetail(gbLevelInfo))
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const text = flat(wrapper)
+    expect(text).toContain('等级带与当前分数位置')
+    expect(text).toContain('当前总分 86.0 分')
+    expect(text).toContain('等级 良好')
+    expect(text).toContain('距「优秀」还差 4.0 分')
+    expect(text).toContain('满分 120 分')
+    expect(text).not.toContain('该规则版本未配置等级')
+    expect(wrapper.find('.grade-band__legend-item.is-current').text()).toContain('良好')
+    expect(wrapper.findAll('.grade-band__legend-item')).toHaveLength(4)
+    // 图表仍正常渲染
+    expect(wrapper.findComponent({ name: 'EChartStub' }).exists()).toBe(true)
+    wrapper.unmount()
+  })
+})

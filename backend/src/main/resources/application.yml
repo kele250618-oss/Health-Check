@@ -1,0 +1,125 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: 8h
+      tracking-modes: cookie
+      cookie:
+        name: JSESSIONID
+        http-only: true
+        same-site: lax
+        secure: ${APP_COOKIE_SECURE:false}
+        path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: health-check-backend
+  config:
+    # 支持从项目根目录或 backend 目录的 .env 读取（OS 环境变量优先级更高）
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      pool-name: HealthCheckPool
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+    encoding: UTF-8
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 2MB
+  web:
+    resources:
+      add-mappings: false
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.healthcheck.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 20
+
+app:
+  demo:
+    enabled: ${APP_DEMO_ENABLED:true}
+  security:
+    cookie-secure: ${APP_COOKIE_SECURE:false}
+  model:
+    external-enabled: ${MODEL_EXTERNAL_ENABLED:false}
+    provider: ${MODEL_PROVIDER:}
+    base-url: ${MODEL_BASE_URL:}
+    name: ${MODEL_NAME:template-v1}
+    # 密钥优先读 MODEL_API_KEY；未配置时回退读取系统环境变量 DEEPSEEK_API_KEY（不写入仓库/日志）
+    api-key: ${MODEL_API_KEY:${DEEPSEEK_API_KEY:}}
+    timeout-seconds: ${MODEL_TIMEOUT_SECONDS:8}
+    prompt-version: v1
+    # 模型路由：主模型调用失败（余额不足 HTTP 402 / 超时 / 网络异常等）时按顺序尝试备用模型。
+    # 备用密钥优先读 MODEL_FALLBACK_1_API_KEY；未配置时回退读取系统环境变量 ZAI_API_KEY（智谱开放平台，不写入仓库/日志）
+    fallbacks:
+      - provider: ${MODEL_FALLBACK_1_PROVIDER:zhipu}
+        base-url: ${MODEL_FALLBACK_1_BASE_URL:https://open.bigmodel.cn/api/paas/v4}
+        name: ${MODEL_FALLBACK_1_NAME:glm-5.3-flash}
+        api-key: ${MODEL_FALLBACK_1_API_KEY:${ZAI_API_KEY:}}
+        timeout-seconds: ${MODEL_FALLBACK_1_TIMEOUT_SECONDS:30}
+        enabled: ${MODEL_FALLBACK_1_ENABLED:true}
+  import-config:
+    preview-ttl-minutes: 30
+    max-rows: 2000
+  growth:
+    enabled: ${GROWTH_ENABLED:false}
+    plan-preview-ttl-minutes: 30
+    offer-verify-valid-hours: 24
+    small-group-min-students: 5
+    resume-requires-confirm: true
+    strategy-version: PLAN-STRATEGY-v1
+    review-prompt-version: growth-review-v1
+    dimension-version: v1
+    timezone: Asia/Shanghai
+  ext-v2:
+    enabled: ${EXT_V2_ENABLED:false}
+    super-admin-logins: ${EXT_SUPER_ADMIN_LOGINS:admin}
+    crypto-key: ${EXT_CRYPTO_KEY:}
+    bootstrap-from-env: ${EXT_BOOTSTRAP_FROM_ENV:true}
+    disabled-class-ids: ${EXT_DISABLED_CLASS_IDS:}
+    disabled-biz-types: ${EXT_DISABLED_BIZ_TYPES:}
+    total-budget-ms: ${EXT_MODEL_TOTAL_BUDGET_MS:55000}
+    allow-private-endpoints: ${EXT_ALLOW_PRIVATE_ENDPOINTS:false}
+    flag-cache-ttl-ms: ${EXT_FLAG_CACHE_TTL_MS:10000}
+    prompt-version: ext-v2.0
+    amap:
+      # 密钥只读环境变量：优先 AMAP_WEB_KEY，未配置时回退读取本机系统环境变量 GAODE_API_KEY（不写入仓库/日志）
+      api-key: ${AMAP_WEB_KEY:${GAODE_API_KEY:}}
+      base-url: ${AMAP_BASE_URL:https://restapi.amap.com/v5/place/around}
+      timeout-seconds: ${AMAP_TIMEOUT_SECONDS:8}
+      cache-ttl-minutes: ${AMAP_CACHE_TTL_MINUTES:30}
+      default-radius-meters: 3000
+      max-results: 20
+
+logging:
+  level:
+    root: INFO
+    com.healthcheck: INFO
+    org.springframework.security: WARN
+    org.flywaydb: INFO

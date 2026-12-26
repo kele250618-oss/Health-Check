@@ -1,0 +1,563 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { Plus, RefreshRight, Search } from '@element-plus/icons-vue'
+import PageHeader from '@/components/PageHeader.vue'
+import StatePanel from '@/components/StatePanel.vue'
+import StatusTag from '@/components/StatusTag.vue'
+import { createUser, listUsers, setUserEnabled, updateUserProfile } from '@/api/admin'
+import { ApiError } from '@/api/http'
+import type { UserView } from '@/api/types'
+import { useAuthStore } from '@/stores/auth'
+import { ROLE_LABELS, fieldErrorMap, formatDateTime } from '@/utils/format'
+
+type SexCode = 'MALE' | 'FEMALE'
+type GradeCode = 'UG1' | 'UG2' | 'UG3' | 'UG4'
+
+const SEX_LABELS: Record<SexCode, string> = { MALE: '男', FEMALE: '女' }
+const GRADE_LABELS: Record<GradeCode, string> = {
+  UG1: '大一',
+  UG2: '大二',
+  UG3: '大三',
+  UG4: '大四',
+}
+
+function sexLabel(sex: string | null): string {
+  if (!sex) return '未设置'
+  return SEX_LABELS[sex as SexCode] || sex
+}
+
+function gradeLabel(grade: string | null): string {
+  if (!grade) return '未设置'
+  return GRADE_LABELS[grade as GradeCode] || grade
+}
+
+function profileGroupLabel(user: UserView): string {
+  if (user.role !== 'STUDENT' || !user.sex || !user.grade) return '—'
+  return `${user.grade}_${user.sex.charAt(0)}` // 供核对与规则分组编码（UG1_M / UG1_F …）
+}
+
+const auth = useAuthStore()
+const PAGE_SIZES = [10, 20, 50, 100]
+const loading = ref(true)
+const loadError = ref('')
+const users = ref<UserView[]>([])
+const roleFilter = ref('ALL')
+const keyword = ref('')
+const page = ref(1)
+const size = ref(20)
+const total = ref(0)
+const totalPages = ref(0)
+
+let loadSeq = 0
+let keywordTimer: ReturnType<typeof setTimeout> | undefined
+
+async function loadUsers(showLoading = true) {
+  const seq = ++loadSeq
+  if (showLoading) {
+    loading.value = true
+    loadError.value = ''
+  }
+  try {
+    const result = await listUsers({
+      role: roleFilter.value === 'ALL' ? undefined : roleFilter.value,
+      keyword: keyword.value.trim() || undefined,
+      page: page.value,
+      size: size.value,
+    })
+    if (seq !== loadSeq) return
+    if (result.items.length === 0 && result.total > 0 && page.value > result.totalPages) {
+      page.value = Math.max(1, result.totalPages)
+      await loadUsers(showLoading)
+      return
+    }
+    users.value = result.items
+    total.value = result.total
+    totalPages.value = result.totalPages
+    loadError.value = ''
+  } catch (error) {
+    if (seq !== loadSeq) return
+    const message = error instanceof ApiError ? error.message : '账号列表加载失败'
+    if (showLoading) loadError.value = message
+    else ElMessage.error(message)
+  } finally {
+    if (seq === loadSeq) loading.value = false
+  }
+}
+
+watch(roleFilter, () => {
+  page.value = 1
+  void loadUsers()
+})
+
+watch(keyword, () => {
+  if (keywordTimer) clearTimeout(keywordTimer)
+  keywordTimer = setTimeout(() => {
+    page.value = 1
+    void loadUsers()
+  }, 350)
+})
+
+function handlePageChange(nextPage: number) {
+  page.value = nextPage
+  void loadUsers()
+}
+
+function handleSizeChange(nextSize: number) {
+  size.value = nextSize
+  page.value = 1
+  void loadUsers()
+}
+
+// ---------- 新建账号 ----------
+const dialogVisible = ref(false)
+const submitting = ref(false)
+const submitError = ref('')
+const formRef = ref<FormInstance>()
+const form = reactive({
+  login: '',
+  displayName: '',
+  role: 'STUDENT' as 'STUDENT' | 'TEACHER' | 'ADMIN',
+  password: 'Demo@1234',
+  sex: '' as '' | SexCode,
+  grade: '' as '' | GradeCode,
+})
+const rules: FormRules = {
+  login: [
+    { required: true, message: '请输入账号', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9_.-]{3,30}$/,
+      message: '账号须为 3 至 30 位字母、数字、点、下划线或连字符',
+      trigger: 'blur',
+    },
+  ],
+  displayName: [
+    { required: true, message: '请输入姓名', trigger: 'blur' },
+    { max: 50, message: '姓名不能超过 50 个字符', trigger: 'blur' },
+  ],
+  role: [{ required: true, message: '请选择角色', trigger: 'change' }],
+  password: [
+    { required: true, message: '请输入初始密码', trigger: 'blur' },
+    { min: 8, max: 72, message: '密码长度为 8 至 72 位', trigger: 'blur' },
+  ],
+}
+
+function openCreate() {
+  form.login = ''
+  form.displayName = ''
+  form.role = 'STUDENT'
+  form.password = 'Demo@1234'
+  form.sex = ''
+  form.grade = ''
+  submitError.value = ''
+  formRef.value?.clearValidate()
+  dialogVisible.value = true
+}
+
+async function submitCreate() {
+  if (submitting.value) return
+  submitError.value = ''
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+  submitting.value = true
+  try {
+    const isStudent = form.role === 'STUDENT'
+    const created = await createUser({
+      login: form.login.trim(),
+      displayName: form.displayName.trim(),
+      role: form.role,
+      password: form.password,
+      sex: isStudent && form.sex ? form.sex : null,
+      grade: isStudent && form.grade ? form.grade : null,
+    })
+    ElMessage.success(`账号 ${created.login} 已创建`)
+    dialogVisible.value = false
+    await loadUsers(false)
+  } catch (error) {
+    if (error instanceof ApiError) {
+      const fields = fieldErrorMap(error.fieldErrors)
+      submitError.value = fields.login || error.message
+    } else {
+      submitError.value = '创建账号失败，请稍后重试'
+    }
+  } finally {
+    submitting.value = false
+  }
+}
+
+// ---------- 设置学生性别 / 年级 ----------
+const profileVisible = ref(false)
+const profileSubmitting = ref(false)
+const profileError = ref('')
+const profileTarget = ref<UserView | null>(null)
+const profileForm = reactive({ sex: '' as '' | SexCode, grade: '' as '' | GradeCode })
+
+function openProfile(user: UserView) {
+  profileTarget.value = user
+  profileForm.sex = (user.sex as SexCode | null) || ''
+  profileForm.grade = (user.grade as GradeCode | null) || ''
+  profileError.value = ''
+  profileVisible.value = true
+}
+
+async function submitProfile() {
+  const target = profileTarget.value
+  if (!target || profileSubmitting.value) return
+  profileSubmitting.value = true
+  profileError.value = ''
+  try {
+    await updateUserProfile(target.id, {
+      sex: profileForm.sex || null,
+      grade: profileForm.grade || null,
+    })
+    ElMessage.success(`已更新 ${target.login} 的性别与年级`)
+    profileVisible.value = false
+    await loadUsers(false)
+  } catch (error) {
+    profileError.value = error instanceof ApiError ? error.message : '保存失败，请稍后重试'
+  } finally {
+    profileSubmitting.value = false
+  }
+}
+
+async function toggleEnabled(user: UserView) {
+  const next = !user.enabled
+  if (!next) {
+    try {
+      await ElMessageBox.confirm(
+        `停用后账号 ${user.login} 将无法登录，已建立的会话会在下一次请求或重新登录时失效。是否停用？`,
+        '停用账号',
+        { confirmButtonText: '确认停用', cancelButtonText: '取消', type: 'warning' },
+      )
+    } catch {
+      return
+    }
+  }
+  try {
+    await setUserEnabled(user.id, next)
+    ElMessage.success(next ? `已启用账号 ${user.login}` : `已停用账号 ${user.login}`)
+    await loadUsers(false)
+  } catch (error) {
+    ElMessage.error(error instanceof ApiError ? error.message : '操作失败，请稍后重试')
+  }
+}
+
+onMounted(() => loadUsers())
+
+onBeforeUnmount(() => {
+  if (keywordTimer) clearTimeout(keywordTimer)
+})
+</script>
+
+<template>
+  <div class="page-wrap page-stack">
+    <PageHeader
+      eyebrow="管理端 · 账号管理"
+      title="账号与角色"
+      description="创建学生、教师与管理员账号，按需停用或重新启用。登录凭据使用 BCrypt 哈希存储，停用账号无法登录。"
+    >
+      <template #actions>
+        <el-button plain :icon="RefreshRight" :loading="loading" @click="loadUsers()">刷新</el-button>
+        <el-button type="primary" :icon="Plus" @click="openCreate">新建账号</el-button>
+      </template>
+    </PageHeader>
+
+    <section class="hc-card hc-card--padded">
+      <div class="toolbar">
+        <div class="toolbar__left">
+          <el-input v-model="keyword" placeholder="搜索姓名或账号" clearable :prefix-icon="Search" style="width: 240px" />
+          <el-select v-model="roleFilter" style="width: 150px">
+            <el-option label="全部角色" value="ALL" />
+            <el-option label="学生" value="STUDENT" />
+            <el-option label="教师" value="TEACHER" />
+            <el-option label="管理员" value="ADMIN" />
+          </el-select>
+          <span class="toolbar__count">共 {{ total }} 个账号</span>
+        </div>
+        <div class="role-legend">
+          <span><i class="dot dot--student"></i>学生：仅本人已发布数据</span>
+          <span><i class="dot dot--teacher"></i>教师：仅授权班级</span>
+          <span><i class="dot dot--admin"></i>管理员：全局治理</span>
+        </div>
+      </div>
+
+      <StatePanel v-if="loading" type="loading" title="正在加载账号列表" />
+      <StatePanel v-else-if="loadError" type="error" title="账号列表加载失败" :description="loadError" @retry="loadUsers()" />
+      <StatePanel
+        v-else-if="users.length === 0"
+        type="empty"
+        title="没有找到匹配结果"
+        description="调整筛选条件或换一页重试。"
+      />
+      <div v-else class="table-shell">
+        <el-table :data="users" style="width: 100%">
+          <el-table-column label="账号" min-width="150">
+            <template #default="{ row }">
+              <strong class="mono">{{ row.login }}</strong>
+              <span v-if="row.id === auth.user?.id" class="self-tag">当前账号</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="displayName" label="姓名" min-width="140" />
+          <el-table-column label="角色" min-width="110">
+            <template #default="{ row }">
+              <span class="role-chip" :class="`role-chip--${row.role.toLowerCase()}`">{{ ROLE_LABELS[row.role] || row.role }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="性别 / 年级" min-width="130">
+            <template #default="{ row }">
+              <span v-if="row.role === 'STUDENT'">{{ sexLabel(row.sex) }} · {{ gradeLabel(row.grade) }}</span>
+              <span v-else class="muted">—</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" min-width="100">
+            <template #default="{ row }">
+              <StatusTag :status="row.enabled ? 'ENABLED' : 'CLOSED'" :label="row.enabled ? '已启用' : '已停用'" />
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" min-width="160">
+            <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
+          </el-table-column>
+          <el-table-column label="操作" width="190" fixed="right">
+            <template #default="{ row }">
+              <el-button v-if="row.role === 'STUDENT'" link type="primary" @click="openProfile(row)">
+                性别年级
+              </el-button>
+              <el-button
+                v-if="row.id !== auth.user?.id"
+                link
+                :type="row.enabled ? 'danger' : 'primary'"
+                @click="toggleEnabled(row)"
+              >
+                {{ row.enabled ? '停用账号' : '重新启用' }}
+              </el-button>
+              <span v-else-if="row.role !== 'STUDENT'" class="muted">不可停用自己</span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <div v-if="!loading && !loadError && total > 0" class="pagination-bar">
+        <el-pagination
+          v-model:current-page="page"
+          v-model:page-size="size"
+          :page-sizes="PAGE_SIZES"
+          :total="total"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          @current-change="handlePageChange"
+          @size-change="handleSizeChange"
+        />
+      </div>
+    </section>
+
+    <el-dialog v-model="dialogVisible" title="新建账号" width="520px" destroy-on-close>
+      <div class="dialog-hint">
+        新账号创建后可在“班级与授权”中分配班级归属（学生）或授予班级访问权限（教师）。演示环境默认初始密码为
+        <code>Demo@1234</code>，正式使用请更换为强密码。
+      </div>
+      <div v-if="submitError" class="dialog-error" role="alert">{{ submitError }}</div>
+      <el-form ref="formRef" :model="form" :rules="rules" label-position="right" label-width="96px">
+        <el-form-item label="账号" prop="login">
+          <el-input v-model="form.login" maxlength="30" placeholder="例如 student_d" autocomplete="off" />
+        </el-form-item>
+        <el-form-item label="姓名" prop="displayName">
+          <el-input v-model="form.displayName" maxlength="50" placeholder="例如 学生丁（请使用虚构姓名）" />
+        </el-form-item>
+        <el-form-item label="角色" prop="role">
+          <el-select v-model="form.role" style="width: 100%">
+            <el-option label="学生（仅查看本人已发布数据）" value="STUDENT" />
+            <el-option label="教师（仅访问已授权班级）" value="TEACHER" />
+            <el-option label="管理员（维护账号、班级、规则）" value="ADMIN" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="form.role === 'STUDENT'" label="性别">
+          <el-select v-model="form.sex" clearable placeholder="选填（国标评分按性别分表）" style="width: 100%">
+            <el-option label="男" value="MALE" />
+            <el-option label="女" value="FEMALE" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="form.role === 'STUDENT'" label="年级">
+          <el-select v-model="form.grade" clearable placeholder="选填（国标评分按年级分表）" style="width: 100%">
+            <el-option label="大一（UG1）" value="UG1" />
+            <el-option label="大二（UG2）" value="UG2" />
+            <el-option label="大三（UG3）" value="UG3" />
+            <el-option label="大四（UG4）" value="UG4" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="初始密码" prop="password">
+          <el-input v-model="form.password" type="password" show-password maxlength="72" autocomplete="new-password" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitCreate">创建账号</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="profileVisible" title="设置学生性别与年级" width="460px" destroy-on-close>
+      <div class="dialog-hint">
+        国标《国家学生体质健康标准（2014年修订）》大学组按“年级 + 性别”套用不同评分表（如 UG1_M 为大一男生）。
+        未设置时，该生在正式批次中将按班级默认分组处理，可能无法命中对应评分表。
+      </div>
+      <div v-if="profileError" class="dialog-error" role="alert">{{ profileError }}</div>
+      <el-form label-position="right" label-width="84px">
+        <el-form-item label="学生">
+          <strong class="mono">{{ profileTarget?.login }}</strong>
+          <span style="margin-left: 8px">{{ profileTarget?.displayName }}</span>
+        </el-form-item>
+        <el-form-item label="性别">
+          <el-select v-model="profileForm.sex" clearable placeholder="未设置" style="width: 100%">
+            <el-option label="男" value="MALE" />
+            <el-option label="女" value="FEMALE" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="年级">
+          <el-select v-model="profileForm.grade" clearable placeholder="未设置" style="width: 100%">
+            <el-option label="大一（UG1）" value="UG1" />
+            <el-option label="大二（UG2）" value="UG2" />
+            <el-option label="大三（UG3）" value="UG3" />
+            <el-option label="大四（UG4）" value="UG4" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="profileForm.sex && profileForm.grade" label="对应分组">
+          <span class="mono">{{ profileForm.grade }}_{{ profileForm.sex.charAt(0) }}</span>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="profileVisible = false">取消</el-button>
+        <el-button type="primary" :loading="profileSubmitting" @click="submitProfile">保存</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<style scoped>
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar__count {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.pagination-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pagination-bar :deep(.el-pagination) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.role-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: var(--text-2xs);
+  color: var(--color-text-tertiary);
+}
+
+.role-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot--student {
+  background: var(--color-info);
+}
+
+.dot--teacher {
+  background: var(--color-primary);
+}
+
+.dot--admin {
+  background: var(--color-primary);
+}
+
+.self-tag {
+  margin-left: 6px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.role-chip {
+  display: inline-flex;
+  padding: 2px 9px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.role-chip--student {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.role-chip--teacher {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.role-chip--admin {
+  background: var(--color-text-primary);
+  color: var(--color-bg-surface);
+}
+
+.dialog-hint {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--color-text-tertiary);
+}
+
+.dialog-hint code {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface);
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+}
+
+.dialog-error {
+  margin-bottom: 13px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+</style>

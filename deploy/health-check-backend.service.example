@@ -1,0 +1,21 @@
+# systemd 服务示例：/etc/systemd/system/health-check-backend.service
+# 部署前请按实际路径修改 WorkingDirectory / ExecStart / EnvironmentFile。
+[Unit]
+Description=Health Check Backend (Spring Boot 3)
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=healthcheck
+Group=healthcheck
+WorkingDirectory=/opt/health-check/backend
+# .env 只包含 DB_* / MODEL_* / SERVER_PORT 等变量，权限建议 chmod 600，禁止提交到仓库
+EnvironmentFile=/opt/health-check/.env
+# JVM 使用 Java 17
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -Dfile.encoding=UTF-8 -jar /opt/health-check/backend/health-check-backend-1.0.0.jar
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

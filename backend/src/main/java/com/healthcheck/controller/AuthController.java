@@ -1,0 +1,51 @@
+package com.healthcheck.controller;
+
+import com.healthcheck.dto.CsrfResponse;
+import com.healthcheck.dto.CurrentUserResponse;
+import com.healthcheck.dto.DemoAccountResponse;
+import com.healthcheck.dto.LoginRequestDto;
+import com.healthcheck.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @GetMapping("/auth/csrf")
+    public CsrfResponse csrf(CsrfToken csrfToken) {
+        return new CsrfResponse(csrfToken.getToken(), csrfToken.getHeaderName(), csrfToken.getParameterName());
+    }
+
+    @GetMapping("/auth/demo-accounts")
+    public List<DemoAccountResponse> demoAccounts() {
+        return authService.demoAccounts();
+    }
+
+    @PostMapping("/sessions")
+    public CurrentUserResponse login(@Valid @RequestBody LoginRequestDto request,
+                                     HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        return authService.login(request, httpRequest, httpResponse);
+    }
+
+    @GetMapping("/me")
+    public CurrentUserResponse me() {
+        return authService.currentUser();
+    }
+
+    @DeleteMapping("/sessions/current")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        authService.logout(request);
+        return ResponseEntity.noContent().build();
+    }
+}

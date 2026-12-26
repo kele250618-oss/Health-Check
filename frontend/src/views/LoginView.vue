@@ -1,0 +1,476 @@
+<script setup lang="ts">
+import { onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { Lock, Right, User } from '@element-plus/icons-vue'
+import AppLogo from '@/components/AppLogo.vue'
+import DemoBadge from '@/components/DemoBadge.vue'
+import StatePanel from '@/components/StatePanel.vue'
+import { fetchDemoAccounts } from '@/api/auth'
+import { ApiError } from '@/api/http'
+import type { DemoAccount } from '@/api/types'
+import { useAuthStore } from '@/stores/auth'
+import { ROLE_LABELS } from '@/utils/format'
+
+const router = useRouter()
+const route = useRoute()
+const auth = useAuthStore()
+
+const formRef = ref<FormInstance>()
+const form = reactive({ login: '', password: '' })
+const submitting = ref(false)
+const errorMessage = ref('')
+const errorFields = ref<{ field: string; message: string }[]>([])
+
+const demoAccounts = ref<DemoAccount[]>([])
+const demoLoading = ref(true)
+const demoError = ref('')
+
+const rules: FormRules = {
+  login: [
+    { required: true, message: '请输入账号', trigger: 'blur' },
+    { min: 3, max: 50, message: '账号长度为 3 至 50 个字符', trigger: 'blur' },
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 8, max: 72, message: '密码长度为 8 至 72 个字符', trigger: 'blur' },
+  ],
+}
+
+async function loadDemoAccounts() {
+  demoLoading.value = true
+  demoError.value = ''
+  try {
+    demoAccounts.value = await fetchDemoAccounts()
+  } catch (error) {
+    demoError.value = error instanceof ApiError ? error.message : '演示账号加载失败'
+  } finally {
+    demoLoading.value = false
+  }
+}
+
+function fillAccount(account: DemoAccount) {
+  form.login = account.login
+  form.password = account.password
+  errorMessage.value = ''
+  errorFields.value = []
+  formRef.value?.clearValidate()
+}
+
+async function submit() {
+  if (submitting.value) return
+  errorMessage.value = ''
+  errorFields.value = []
+  // 提交前做确定性校验，错误直接展示在表单顶部，便于键盘操作与自动化测试
+  const localErrors: { field: string; message: string }[] = []
+  const login = form.login.trim()
+  if (!login) {
+    localErrors.push({ field: 'login', message: '请输入账号' })
+  } else if (login.length < 3 || login.length > 50) {
+    localErrors.push({ field: 'login', message: '账号长度为 3 至 50 个字符' })
+  }
+  if (!form.password) {
+    localErrors.push({ field: 'password', message: '请输入密码' })
+  } else if (form.password.length < 8 || form.password.length > 72) {
+    localErrors.push({ field: 'password', message: '密码长度为 8 至 72 位' })
+  }
+  if (localErrors.length > 0) {
+    errorMessage.value = '请检查账号与密码填写'
+    errorFields.value = localErrors
+    return
+  }
+  submitting.value = true
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) {
+    submitting.value = false
+    if (!errorMessage.value) {
+      errorMessage.value = '请检查账号与密码填写'
+    }
+    return
+  }
+  try {
+    await auth.login(form.login.trim(), form.password)
+    ElMessage.success(`欢迎回来，${auth.user?.displayName || form.login}`)
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    if (redirect.startsWith('/') && !redirect.startsWith('//') && redirect !== '/login') {
+      await router.replace(redirect)
+    } else {
+      await router.replace(auth.homePath)
+    }
+  } catch (error) {
+    if (error instanceof ApiError) {
+      errorMessage.value = error.message
+      errorFields.value = error.fieldErrors
+    } else {
+      errorMessage.value = '登录失败，请稍后重试'
+    }
+  } finally {
+    submitting.value = false
+  }
+}
+
+onMounted(loadDemoAccounts)
+</script>
+
+<template>
+  <div class="login">
+    <section class="login__story">
+      <header class="story__top">
+        <AppLogo light />
+        <DemoBadge small text="演示规则 · 模拟数据" />
+      </header>
+      <div class="story__main">
+        <h1>体测析</h1>
+        <p class="story__lead">高校体质健康测试成绩记录、评分与解读</p>
+      </div>
+    </section>
+
+    <section class="login__panel">
+      <div class="login-card">
+        <div class="login-card__mobile-brand"><AppLogo /></div>
+        <div class="login-card__head">
+          <h2>账号登录</h2>
+          <p>高校体质健康测试成绩记录、评分与解读</p>
+        </div>
+
+        <div v-if="errorMessage" class="login-alert" role="alert">
+          <strong>{{ errorMessage }}</strong>
+          <ul v-if="errorFields.length">
+            <li v-for="item in errorFields.slice(0, 3)" :key="item.field">{{ item.message }}</li>
+          </ul>
+        </div>
+
+        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large" @submit.prevent="submit">
+          <el-form-item label="账号" prop="login">
+            <el-input
+              v-model="form.login"
+              placeholder="请输入账号，例如 student_a"
+              autocomplete="username"
+              :prefix-icon="User"
+              clearable
+              @keyup.enter="submit"
+            />
+          </el-form-item>
+          <el-form-item label="密码" prop="password">
+            <el-input
+              v-model="form.password"
+              type="password"
+              placeholder="请输入密码"
+              autocomplete="current-password"
+              show-password
+              :prefix-icon="Lock"
+              @keyup.enter="submit"
+            />
+          </el-form-item>
+          <el-button
+            class="login-submit"
+            type="primary"
+            size="large"
+            native-type="button"
+            :loading="submitting"
+            @click="submit"
+          >
+            <span>登录系统</span>
+            <el-icon v-if="!submitting"><Right /></el-icon>
+          </el-button>
+        </el-form>
+
+        <div class="login-divider"><span>开发环境演示账号</span></div>
+
+        <div class="demo-accounts">
+          <StatePanel
+            v-if="demoLoading"
+            type="loading"
+            compact
+            title="正在读取演示账号"
+            description="账号由后端环境变量 APP_DEMO_ENABLED 控制，生产环境应关闭。"
+          />
+          <StatePanel
+            v-else-if="demoError"
+            type="error"
+            compact
+            title="演示账号加载失败"
+            :description="demoError"
+            @retry="loadDemoAccounts"
+          />
+          <StatePanel
+            v-else-if="demoAccounts.length === 0"
+            type="empty"
+            compact
+            title="当前环境未开放演示账号"
+            description="请使用管理员分配的账号登录，或由后端环境开启 APP_DEMO_ENABLED 后重试。"
+          />
+          <div v-else class="account-grid">
+            <button
+              v-for="account in demoAccounts"
+              :key="account.login"
+              type="button"
+              class="account"
+              :class="[`account--${account.role.toLowerCase()}`]"
+              :title="`点击填入 ${account.login}`"
+              @click="fillAccount(account)"
+            >
+              <span class="account__role">{{ ROLE_LABELS[account.role] }}</span>
+              <span class="account__name">{{ account.displayName }}</span>
+              <span class="account__login mono">{{ account.login }}</span>
+              <span class="account__note">{{ account.note }}</span>
+            </button>
+          </div>
+          <p v-if="!demoLoading && !demoError && demoAccounts.length > 0" class="demo-accounts__hint">
+            点击账号卡片自动填入演示密码 <code>Demo@1234</code>。所有姓名与成绩均为虚构数据。
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+/* 登录页：纯色分隔的两栏，左品牌信息、右登录表单；无渐变、无光斑、无插画 */
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(460px, 1fr);
+  background: var(--color-bg-page);
+}
+
+.login__story {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) 48px;
+  color: var(--color-sidebar-text);
+  background: var(--color-sidebar-bg);
+}
+
+.story__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.story__main {
+  margin: auto 0;
+  padding: 40px 0;
+  max-width: 480px;
+}
+
+.story__main h1 {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-sidebar-text-strong);
+}
+
+.story__lead {
+  margin-top: var(--space-3);
+  font-size: var(--text-md);
+  line-height: 1.7;
+  color: var(--color-sidebar-text);
+}
+
+.login__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) 40px;
+  overflow-y: auto;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.login-card__mobile-brand {
+  display: none;
+  margin-bottom: var(--space-5);
+}
+
+.login-card__head h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.login-card__head p {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+.login-alert {
+  margin-top: var(--space-4);
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.login-alert strong {
+  font-weight: 600;
+}
+
+.login-alert ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: var(--text-xs);
+}
+
+.login-card :deep(.el-form) {
+  margin-top: var(--space-4);
+}
+
+.login-card :deep(.el-form-item) {
+  margin-bottom: var(--space-4);
+}
+
+.login-submit {
+  width: 100%;
+  height: 42px;
+  margin-top: 4px;
+  font-size: var(--text-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.demo-accounts :deep(.state-panel) {
+  min-height: 104px;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.account {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+  overflow: hidden;
+}
+
+.account::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--color-primary);
+}
+
+.account:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-muted);
+}
+
+.account__role {
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+.account__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.45;
+}
+
+.account__login {
+  font-size: var(--text-2xs);
+  color: var(--color-primary);
+  line-height: 1.4;
+}
+
+.account__note {
+  margin-top: 2px;
+  font-size: var(--text-2xs);
+  line-height: 1.45;
+  color: var(--color-text-tertiary);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.demo-accounts__hint {
+  margin-top: 10px;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+.demo-accounts__hint code {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1080px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login__story {
+    display: none;
+  }
+  .login__panel {
+    padding: var(--space-5) var(--space-4);
+  }
+  .login-card__mobile-brand {
+    display: block;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-card {
+    padding: var(--space-5) 18px;
+  }
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

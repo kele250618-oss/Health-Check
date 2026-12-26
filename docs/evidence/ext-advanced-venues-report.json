@@ -1,0 +1,23 @@
+{
+  "mode": "venues",
+  "startedAt": "2026-12-25T07:00:43.729Z",
+  "checks": [
+    {
+      "name": "场所降级路径浏览器验收（AMAP_V5_FAILED_CACHE，0 条缓存/空结果）",
+      "ok": true
+    }
+  ],
+  "observations": {
+    "venuesDegraded": {
+      "source": "AMAP_V5_FAILED_CACHE",
+      "degraded": true,
+      "cacheUsed": false,
+      "venues": 0,
+      "message": "高德接口返回失败：INVALID_USER_KEY（10001），已降级使用本地缓存（非实时高德数据），但当前范围内没有可用缓存"
+    }
+  },
+  "passed": [
+    "场所降级路径浏览器验收（AMAP_V5_FAILED_CACHE，0 条缓存/空结果）"
+  ],
+  "finishedAt": "2026-12-25T07:00:48.854Z"
+}

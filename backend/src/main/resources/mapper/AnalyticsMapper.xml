@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healthcheck.mapper.AnalyticsMapper">
+
+    <!--
+      分组聚合：班级 / 专业 / 学年 / 年级四个维度。
+      直接以成员名单为左表计算应测、免测、已测、有效样本，避免把“未测”补成 0。
+      有效样本 = 当前发布版、总分非空、且未批准免测；该分母同时用于全部等级/单项比例。
+    -->
+    <select id="findGroupStats" resultType="com.healthcheck.dto.AnalyticsGroupStat">
+        SELECT
+        <choose>
+            <when test="dimension == 'CLASS'">c.id</when>
+            <otherwise>NULL</otherwise>
+        </choose> AS group_id,
+        <choose>
+            <when test="dimension == 'MAJOR'">COALESCE(c.major, '未设置')</when>
+            <when test="dimension == 'YEAR'">c.academic_year</when>
+            <when test="dimension == 'GRADE'">COALESCE(u.grade, '未设置')</when>
+            <otherwise>CAST(c.id AS CHAR)</otherwise>
+        </choose> AS group_key,
+        <choose>
+            <when test="dimension == 'MAJOR'">COALESCE(c.major, '未设置')</when>
+            <when test="dimension == 'YEAR'">c.academic_year</when>
+            <when test="dimension == 'GRADE'">COALESCE(u.grade, '未设置')</when>
+            <otherwise>c.name</otherwise>
+        </choose> AS group_label,
+        <choose>
+            <when test="dimension == 'CLASS'">CONCAT(c.academic_year, ' · ', COALESCE(c.major, '未设置'))</when>
+            <otherwise>NULL</otherwise>
+        </choose> AS sub_label,
+        COUNT(*) AS total_students,
+        COALESCE(SUM(CASE WHEN e.status = 'APPROVED' THEN 1 ELSE 0 END), 0) AS exempt,
+        COALESCE(SUM(CASE WHEN e.status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pending_exemption,
+        COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND (e.status IS NULL OR e.status != 'APPROVED')
+                          THEN 1 ELSE 0 END), 0) AS tested,
+        COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.total IS NOT NULL
+                               AND (e.status IS NULL OR e.status != 'APPROVED')
+                          THEN 1 ELSE 0 END), 0) AS valid_published,
+        COALESCE(SUM(CASE WHEN u.sex IS NULL THEN 1 ELSE 0 END), 0) AS missing_sex,
+        COALESCE(SUM(CASE WHEN u.grade IS NULL THEN 1 ELSE 0 END), 0) AS missing_grade,
+        COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.total IS NOT NULL
+                               AND (e.status IS NULL OR e.status != 'APPROVED')
+                          THEN t.total ELSE 0 END), 0) AS total_sum
+        <!--
+          等级计数列必须始终出现在结果集中（未配置阈值时返回 NULL）：
+          AnalyticsGroupStat 是 record，MyBatis 对 record 采用按列顺序的构造器映射，
+          动态省略列会导致列数少于构造参数个数而抛出 IndexOutOfBoundsException。
+          返回 NULL 也让服务层能区分“规则未配置该等级阈值”和“已配置但为 0 人”。
+        -->
+        , <choose>
+            <when test="passMin != null">
+                COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.total IS NOT NULL
+                                       AND (e.status IS NULL OR e.status != 'APPROVED')
+                                       AND t.total &gt;= #{passMin}
+                                  THEN 1 ELSE 0 END), 0)
+            </when>
+            <otherwise>NULL</otherwise>
+          </choose> AS pass_count
+        , <choose>
+            <when test="goodMin != null">
+                COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.total IS NOT NULL
+                                       AND (e.status IS NULL OR e.status != 'APPROVED')
+                                       AND t.total &gt;= #{goodMin}
+                                  THEN 1 ELSE 0 END), 0)
+            </when>
+            <otherwise>NULL</otherwise>
+          </choose> AS good_count
+        , <choose>
+            <when test="excellentMin != null">
+                COALESCE(SUM(CASE WHEN t.id IS NOT NULL AND t.total IS NOT NULL
+                                       AND (e.status IS NULL OR e.status != 'APPROVED')
+                                       AND t.total &gt;= #{excellentMin}
+                                  THEN 1 ELSE 0 END), 0)
+            </when>
+            <otherwise>NULL</otherwise>
+          </choose> AS excellent_count
+        FROM batches b
+        JOIN classes c ON c.id = b.class_id
+        JOIN members m ON m.class_id = b.class_id AND m.role_in_class = 'STUDENT'
+        JOIN users u ON u.id = m.user_id
+        LEFT JOIN exemptions e ON e.batch_id = b.id AND e.student_id = m.user_id
+        LEFT JOIN tests t ON t.batch_id = b.id AND t.student_id = m.user_id
+                         AND t.is_current = 1 AND t.status = 'PUBLISHED'
+        WHERE b.id IN
+        <foreach collection="batchIds" item="batchId" open="(" separator="," close=")">
+            #{batchId}
+        </foreach>
+        GROUP BY group_id, group_key, group_label, sub_label
+        <choose>
+            <when test="dimension == 'CLASS'">ORDER BY group_id</when>
+            <otherwise>ORDER BY group_label</otherwise>
+        </choose>
+    </select>
+
+    <select id="findGradeCounts" resultType="com.healthcheck.dto.AnalyticsGradeCount">
+        SELECT COALESCE(t.grade, '未分级') AS name, COUNT(*) AS count
+        FROM tests t
+        JOIN batches b ON b.id = t.batch_id
+        JOIN members m ON m.class_id = b.class_id AND m.user_id = t.student_id AND m.role_in_class = 'STUDENT'
+        LEFT JOIN exemptions e ON e.batch_id = t.batch_id AND e.student_id = t.student_id
+        WHERE t.batch_id IN
+        <foreach collection="batchIds" item="batchId" open="(" separator="," close=")">
+            #{batchId}
+        </foreach>
+          AND t.is_current = 1 AND t.status = 'PUBLISHED' AND t.total IS NOT NULL
+          AND (e.status IS NULL OR e.status != 'APPROVED')
+        GROUP BY COALESCE(t.grade, '未分级')
+    </select>
+
+    <select id="findScoreBuckets" resultType="com.healthcheck.dto.AnalyticsScoreBucket">
+        SELECT FLOOR(t.total / 10) AS bucket, COUNT(*) AS count
+        FROM tests t
+        JOIN batches b ON b.id = t.batch_id
+        JOIN members m ON m.class_id = b.class_id AND m.user_id = t.student_id AND m.role_in_class = 'STUDENT'
+        LEFT JOIN exemptions e ON e.batch_id = t.batch_id AND e.student_id = t.student_id
+        WHERE t.batch_id IN
+        <foreach collection="batchIds" item="batchId" open="(" separator="," close=")">
+            #{batchId}
+        </foreach>
+          AND t.is_current = 1 AND t.status = 'PUBLISHED' AND t.total IS NOT NULL
+          AND (e.status IS NULL OR e.status != 'APPROVED')
+        GROUP BY FLOOR(t.total / 10)
+        ORDER BY bucket
+    </select>
+
+    <!--
+      单项统计以“该分组规则配置了该项目”的学生为适用样本，女生不适用引体向上、男生不适用仰卧起坐时
+      不会被误计为缺测；缺测仅指适用学生中该单项没有有效得分。
+    -->
+    <select id="findItemStats" resultType="com.healthcheck.dto.AnalyticsItemStat">
+        SELECT ru.item_code, i.name AS item_name, MAX(ru.unit) AS unit, i.display_order,
+               COUNT(DISTINCT t.id) AS applicable,
+               COUNT(DISTINCT CASE WHEN r.id IS NOT NULL AND r.points IS NOT NULL THEN t.id END) AS n,
+               AVG(CASE WHEN r.points IS NOT NULL THEN r.points END) AS average_points,
+               COUNT(DISTINCT CASE WHEN r.points &gt;= 60 THEN t.id END) AS pass_count
+        FROM (SELECT DISTINCT rule_set_id, group_code, item_code, unit FROM rules) ru
+        JOIN tests t ON t.rule_set_id = ru.rule_set_id AND t.group_code = ru.group_code
+        JOIN batches b ON b.id = t.batch_id
+        JOIN members m ON m.class_id = b.class_id AND m.user_id = t.student_id AND m.role_in_class = 'STUDENT'
+        LEFT JOIN exemptions e ON e.batch_id = t.batch_id AND e.student_id = t.student_id
+        JOIN items i ON i.code = ru.item_code
+        LEFT JOIN results r ON r.test_id = t.id AND r.item_code = ru.item_code
+        WHERE t.batch_id IN
+        <foreach collection="batchIds" item="batchId" open="(" separator="," close=")">
+            #{batchId}
+        </foreach>
+          AND t.is_current = 1 AND t.status = 'PUBLISHED' AND t.total IS NOT NULL
+          AND (e.status IS NULL OR e.status != 'APPROVED')
+        GROUP BY ru.item_code, i.name, i.display_order
+        ORDER BY i.display_order, ru.item_code
+    </select>
+
+    <select id="findLatestBatches" resultType="com.healthcheck.dto.AnalyticsBatchRef">
+        SELECT x.batch_id, x.class_id, x.class_name, x.batch_name, x.term,
+               x.academic_year, x.major, x.group_code
+        FROM (
+            SELECT b.id AS batch_id, b.class_id, c.name AS class_name, b.name AS batch_name, b.term,
+                   c.academic_year, c.major, c.group_code,
+                   ROW_NUMBER() OVER (PARTITION BY b.class_id ORDER BY b.created_at DESC, b.id DESC) AS rn
+            FROM batches b
+            JOIN classes c ON c.id = b.class_id
+            WHERE b.rule_set_id = #{ruleSetId}
+            <if test="term != null and term != ''">
+                AND b.term = #{term}
+            </if>
+            <if test="classId != null">
+                AND b.class_id = #{classId}
+            </if>
+        ) x
+        WHERE x.rn = 1
+        ORDER BY x.class_id
+    </select>
+
+    <select id="findRuleSetCoverage" resultType="com.healthcheck.dto.AnalyticsRuleSetCoverage">
+        SELECT rs.id,
+               COUNT(DISTINCT b.id) AS batch_count,
+               COUNT(DISTINCT b.class_id) AS class_count,
+               COUNT(DISTINCT CASE WHEN t.id IS NOT NULL AND (e.status IS NULL OR e.status != 'APPROVED')
+                                   THEN t.id END) AS valid_published
+        FROM rule_sets rs
+        LEFT JOIN batches b ON b.rule_set_id = rs.id
+        LEFT JOIN tests t ON t.batch_id = b.id AND t.is_current = 1 AND t.status = 'PUBLISHED'
+                         AND t.total IS NOT NULL
+        LEFT JOIN exemptions e ON e.batch_id = b.id AND e.student_id = t.student_id
+        GROUP BY rs.id
+    </select>
+
+    <select id="findReportStatusCounts" resultType="com.healthcheck.dto.AnalyticsCount">
+        SELECT status AS name, COUNT(*) AS count
+        FROM reports
+        GROUP BY status
+    </select>
+
+    <select id="findAiEventCounts" resultType="com.healthcheck.dto.AnalyticsCount">
+        SELECT event_type AS name, COUNT(*) AS count
+        FROM ext_ai_audit_log
+        GROUP BY event_type
+    </select>
+</mapper>

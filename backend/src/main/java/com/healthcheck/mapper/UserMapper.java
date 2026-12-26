@@ -1,0 +1,75 @@
+package com.healthcheck.mapper;
+
+import com.healthcheck.domain.User;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+@Mapper
+public interface UserMapper {
+
+    @Select("SELECT * FROM users WHERE login = #{login}")
+    User findByLogin(String login);
+
+    @Select("SELECT * FROM users WHERE id = #{id}")
+    User findById(Long id);
+
+    @Select("SELECT COUNT(*) FROM users WHERE login = #{login}")
+    int countByLogin(String login);
+
+    @Insert("INSERT INTO users(login, password_hash, display_name, sex, grade, role, enabled) " +
+            "VALUES(#{login}, #{passwordHash}, #{displayName}, #{sex}, #{grade}, #{role}, #{enabled})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(User user);
+
+    @Update("UPDATE users SET sex = #{sex}, grade = #{grade} WHERE id = #{id}")
+    int updateProfile(@Param("id") Long id, @Param("sex") String sex, @Param("grade") String grade);
+
+    @Update("UPDATE users SET enabled = #{enabled} WHERE id = #{id}")
+    int updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);
+
+    /** 账号管理列表：服务端按角色/关键词筛选并分页，避免一次读取全表。 */
+    @Select("""
+            <script>
+            SELECT COUNT(*) FROM users
+            <where>
+                <if test="role != null and role != ''">
+                    AND role = #{role}
+                </if>
+                <if test="keyword != null and keyword != ''">
+                    AND (LOCATE(LOWER(#{keyword}), LOWER(login)) &gt; 0
+                        OR LOCATE(LOWER(#{keyword}), LOWER(display_name)) &gt; 0)
+                </if>
+            </where>
+            </script>
+            """)
+    long countFiltered(@Param("role") String role, @Param("keyword") String keyword);
+
+    @Select("""
+            <script>
+            SELECT * FROM users
+            <where>
+                <if test="role != null and role != ''">
+                    AND role = #{role}
+                </if>
+                <if test="keyword != null and keyword != ''">
+                    AND (LOCATE(LOWER(#{keyword}), LOWER(login)) &gt; 0
+                        OR LOCATE(LOWER(#{keyword}), LOWER(display_name)) &gt; 0)
+                </if>
+            </where>
+            ORDER BY FIELD(role, 'ADMIN', 'TEACHER', 'STUDENT'), id
+            LIMIT #{size} OFFSET #{offset}
+            </script>
+            """)
+    List<User> findPage(@Param("role") String role, @Param("keyword") String keyword,
+                        @Param("size") int size, @Param("offset") long offset);
+
+    @Select("SELECT * FROM users WHERE role = #{role} AND enabled = 1 ORDER BY id")
+    List<User> findEnabledByRole(String role);
+
+    @Select("SELECT COUNT(*) FROM users WHERE role = #{role}")
+    long countByRole(String role);
+
+    @Select("SELECT COUNT(*) FROM users")
+    long countAll();
+}

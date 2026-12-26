@@ -1,0 +1,13 @@
+{
+  "name": "health-check-e2e-browser",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "体测系统浏览器端到端验证脚本（使用本机 Edge / Chromium，无头模式）",
+  "scripts": {
+    "test": "node browser_flow.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

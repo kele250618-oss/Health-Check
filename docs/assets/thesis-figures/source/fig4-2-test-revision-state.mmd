@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> DRAFT: 教师建档 / CSV 导入 / 创建修订
+    DRAFT --> DRAFT: 保存录入值（缺项保留，总分为空）
+    DRAFT --> SCORED: 计算评分成功
+    SCORED --> DRAFT: 修改录入值 / 重新导入（旧报告 SUPERSEDED）
+    SCORED --> REVIEWED: 教师预览并复核通过
+    REVIEWED --> PUBLISHED: 发布（事务校验）
+    PUBLISHED --> ARCHIVED: 新修订发布
+    PUBLISHED --> [*]
+    ARCHIVED --> [*]
+    note right of PUBLISHED
+        每生每批次最多一个当前发布版；
+        更正另开修订，不回写旧版
+    end note

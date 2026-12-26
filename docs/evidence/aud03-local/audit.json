@@ -1,0 +1,67 @@
+{
+  "finishedAt": "2026-12-26T12:31:44.137Z",
+  "durationMs": 8541,
+  "modelCalls": 4,
+  "evidence": [
+    {
+      "biz": "REPORT_EXPLAIN",
+      "status": "SUCCESS",
+      "outputId": 5,
+      "events": [
+        {
+          "id": 7,
+          "event": "LLM_CALL"
+        }
+      ],
+      "conflicts": 0,
+      "file": "success-report.png"
+    },
+    {
+      "biz": "QUALITY_EVAL",
+      "status": "SUCCESS",
+      "outputId": 6,
+      "events": [
+        {
+          "id": 8,
+          "event": "LLM_CALL"
+        }
+      ],
+      "conflicts": 0,
+      "file": "success-quality.png"
+    },
+    {
+      "biz": "REPORT_EXPLAIN",
+      "status": "CONFLICT",
+      "outputId": 7,
+      "events": [
+        {
+          "id": 9,
+          "event": "LLM_CALL"
+        },
+        {
+          "id": 10,
+          "event": "CONFLICT_DETECTED"
+        }
+      ],
+      "conflicts": 1,
+      "file": "conflict-report.png"
+    },
+    {
+      "biz": "QUALITY_EVAL",
+      "status": "CONFLICT",
+      "outputId": 8,
+      "events": [
+        {
+          "id": 11,
+          "event": "LLM_CALL"
+        },
+        {
+          "id": 12,
+          "event": "CONFLICT_DETECTED"
+        }
+      ],
+      "conflicts": 1,
+      "file": "conflict-quality.png"
+    }
+  ]
+}

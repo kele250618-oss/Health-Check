@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant T as 教师
+    participant API as API
+    participant DB as MySQL
+    participant Gen as 生成器
+    participant M as 模型
+
+    T->>API: POST 报告
+    API->>DB: 归档旧报告；建 PENDING
+    API-->>T: reportId / PENDING
+    API->>Gen: 异步执行
+    Gen->>DB: 读取冻结数据
+    alt 禁用模型
+        Gen-->>DB: 模板报告
+    else 启用模型
+        Gen->>M: 发送最小事实
+        M-->>Gen: 原始文本
+        Gen->>Gen: 规则校验
+        alt 通过
+            Gen-->>DB: COMPLETED
+        else 失败
+            Gen-->>DB: FALLBACK + 原因
+        end
+    end
+    T->>API: 轮询报告
+    API-->>T: COMPLETED / FALLBACK
+    Note over M: 模型不写库

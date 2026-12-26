@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import {
+  FALLBACK_REASON_LABELS,
+  fieldErrorMap,
+  firstFieldError,
+  fixed,
+  formatDateTime,
+  formatRaw,
+  formatScore,
+  formatSigned,
+  intervalLabel,
+  trimNumber,
+} from '@/utils/format'
+
+describe('格式化与区间工具', () => {
+  it('区间左闭右开显示，无上界显示 +∞', () => {
+    expect(intervalLabel(8, 9, 's')).toBe('[8, 9) s')
+    expect(intervalLabel(200, null, 'cm')).toBe('[200, +∞) cm')
+    expect(intervalLabel(0, 180)).toBe('[0, 180)')
+  })
+
+  it('分数、变化值与原始值格式稳定', () => {
+    expect(formatScore('86.0')).toBe('86.0')
+    expect(formatScore(null)).toBe('—')
+    expect(fixed(32, 4)).toBe('32.0000')
+    expect(formatSigned(10)).toBe('+10.0')
+    expect(formatSigned(-2.5)).toBe('-2.5')
+    expect(formatSigned(null)).toBe('—')
+    expect(formatRaw(8)).toBe('8.0')
+    expect(formatRaw(205)).toBe('205.0')
+    expect(trimNumber(0.4, 4)).toBe('0.4')
+    expect(formatDateTime('2026-12-24T18:30:05')).toBe('2026-12-24 18:30')
+    expect(formatDateTime(null)).toBe('—')
+  })
+
+  it('字段错误列表转换为字段映射，模型回退原因具备中文说明', () => {
+    const errors = [
+      { field: 'jump.unit', message: '单位应为 cm' },
+      { field: 'login', message: '请输入账号' },
+    ]
+    expect(fieldErrorMap(errors)).toEqual({ 'jump.unit': '单位应为 cm', login: '请输入账号' })
+    expect(firstFieldError(errors, 'login')).toBe('请输入账号')
+    expect(firstFieldError(errors, 'missing')).toBe('')
+    expect(FALLBACK_REASON_LABELS.TIMEOUT).toContain('超时')
+    expect(FALLBACK_REASON_LABELS.UNKNOWN_FACT).toContain('未知事实')
+    expect(FALLBACK_REASON_LABELS.INVALID_JSON).toContain('非 JSON')
+  })
+})

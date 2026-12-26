@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --green:#0E5C4F;
+    --green-2:#2A6F61;
+    --ink:#1B2422;
+    --muted:#5A6663;
+    --line:#C7D4D0;
+    --line-soft:#DCE6E2;
+    --wash:#F5F8F7;
+    --wash-2:#EAF3F0;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff;}
+  body{font-family:"Microsoft YaHei","Noto Sans SC",sans-serif;color:var(--ink);}
+  .arch{width:980px;padding:26px;background:#fff;}
+  .layer{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:stretch;}
+  .rail{display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--green);padding-left:12px;}
+  .rail-title{font-size:20px;font-weight:700;color:var(--green);line-height:1.25;}
+  .rail-sub{font-size:18px;color:var(--muted);line-height:1.35;margin-top:5px;}
+  .flow{display:grid;grid-template-columns:104px 1fr;gap:16px;height:26px;align-items:center;}
+  .flow .arrow{grid-column:2;text-align:center;color:#8BA39D;font-size:22px;line-height:1;}
+
+  .panel{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin-bottom:10px;}
+  .head-title{font-size:18px;font-weight:700;color:var(--green);}
+  .head-tech{font-size:18px;color:var(--muted);text-align:right;line-height:1.3;}
+
+  .client-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .client-card{background:var(--white);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;}
+  .card-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:7px;}
+  .line{font-size:18px;line-height:1.55;color:var(--ink);}
+
+  .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .access-box{background:var(--white);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;}
+  .access-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:7px;}
+  .access-note{font-size:18px;color:var(--muted);line-height:1.5;margin-top:8px;}
+
+  .service-panel{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .service-card{background:var(--white);border:1px solid var(--line-soft);border-radius:10px;padding:11px 14px 10px;}
+  .service-card.accent{background:var(--wash-2);border-color:var(--green);}
+  .service-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .service-card.accent .service-title{color:var(--green);}
+  .governance{margin-top:12px;background:var(--white);border:1px solid var(--line-soft);border-radius:10px;padding:10px 14px;}
+  .governance strong{font-weight:700;color:var(--green);}
+  .data-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;}
+  .data-box{background:var(--white);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;}
+  .data-box.primary{background:var(--green);border-color:var(--green);color:var(--white);}
+  .data-box.primary .data-title{color:var(--white);}
+  .data-box.primary .line{color:var(--white);}
+  .data-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:7px;}
+  .data-box:not(.primary) .line{color:var(--muted);}
+  .external{background:#FCFDFC;border:2px dashed #9BA9A5;border-radius:12px;padding:14px 16px;}
+  .external-note{font-size:18px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+  .external-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .external-box{background:var(--white);border:1px solid var(--line-soft);border-radius:10px;padding:11px 14px;}
+  .external-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .external .line{color:var(--muted);}
+  .external .rail-title{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="arch">
+  <div class="layer">
+    <aside class="rail">
+      <div class="rail-title">展现层</div>
+      <div class="rail-sub">浏览器</div>
+    </aside>
+    <section class="panel">
+      <div class="head">
+        <div class="head-title">浏览器客户端</div>
+        <div class="head-tech">Vue 3 · Vite · Element Plus · ECharts · Pinia · Vue Router</div>
+      </div>
+      <div class="client-grid">
+        <div class="client-card">
+          <div class="card-title">学生端</div>
+          <div class="line">成绩与报告</div>
+          <div class="line">综合提升</div>
+          <div class="line">免测申请</div>
+        </div>
+        <div class="client-card">
+          <div class="card-title">教师端</div>
+          <div class="line">批次与成绩</div>
+          <div class="line">复核与发布</div>
+          <div class="line">班级分析</div>
+        </div>
+        <div class="client-card">
+          <div class="card-title">管理员端</div>
+          <div class="line">账号与规则</div>
+          <div class="line">全局分析</div>
+          <div class="line">审计与治理</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="flow"><div class="arrow">↓</div></div>
+
+  <div class="layer">
+    <aside class="rail">
+      <div class="rail-title">接入安全</div>
+      <div class="rail-sub">同域 API</div>
+    </aside>
+    <section class="panel">
+      <div class="access-grid">
+        <div class="access-box">
+          <div class="access-title">同域入口</div>
+          <div class="line">Vite 代理 / Nginx 反向代理</div>
+        </div>
+        <div class="access-box">
+          <div class="access-title">Spring Security 6</div>
+          <div class="line">服务端会话 · CSRF · RBAC</div>
+        </div>
+      </div>
+      <div class="access-note">浏览器仅访问同域 /api/v1；AccessService 在每个业务入口复核对象级授权，SecurityUtils 仅从服务端会话取身份。</div>
+    </section>
+  </div>
+
+  <div class="flow"><div class="arrow">↓</div></div>
+
+  <div class="layer">
+    <aside class="rail">
+      <div class="rail-title">应用服务</div>
+      <div class="rail-sub">后端</div>
+    </aside>
+    <section class="service-panel">
+      <div class="head">
+        <div class="head-title">Spring Boot 3 单体</div>
+        <div class="head-tech">Java 17 · 服务层</div>
+      </div>
+      <div class="service-grid">
+        <div class="service-card">
+          <div class="service-title">体测核心</div>
+          <div class="line">批次 · 登记 · 导入 · 评分</div>
+          <div class="line">报告 · 复核 · 发布 · 更正</div>
+        </div>
+        <div class="service-card">
+          <div class="service-title">综合提升 growth</div>
+          <div class="line">授权 · 画像 · 计划 · 打卡</div>
+          <div class="line">营养 · 食堂 · 周报 · 复核</div>
+        </div>
+        <div class="service-card">
+          <div class="service-title">扩展能力 ext</div>
+          <div class="line">报告解读 · 健康筛查</div>
+          <div class="line">训练指南 · 周边场所</div>
+        </div>
+        <div class="service-card accent">
+          <div class="service-title">统计分析 FR-06</div>
+          <div class="line">当前发布版聚合 · 等级口径</div>
+          <div class="line">教师 / 管理员分析 · 小样本抑制</div>
+        </div>
+      </div>
+      <div class="governance"><strong>横切治理：</strong>模型路由与降级 · 报告输出校验与模板回退 · 访问审计 · 对象级授权</div>
+    </section>
+  </div>
+
+  <div class="flow"><div class="arrow">↓</div></div>
+
+  <div class="layer">
+    <aside class="rail">
+      <div class="rail-title">数据存储</div>
+      <div class="rail-sub">持久化</div>
+    </aside>
+    <section class="data-grid">
+      <div class="data-box">
+        <div class="data-title">MyBatis Mapper</div>
+        <div class="line">事务 · 乐观锁 · 查询限定</div>
+      </div>
+      <div class="data-box primary">
+        <div class="data-title">MySQL 8</div>
+        <div class="line">Flyway V1–V13 · 38 张表</div>
+        <div class="line">当前发布版 · 规则版本 · 审计</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="flow"><div class="arrow" style="color:#9BA9A5">⋮</div></div>
+
+  <div class="layer">
+    <aside class="rail" style="border-left-color:#9BA9A5">
+      <div class="rail-title" style="color:var(--ink)">外部服务</div>
+      <div class="rail-sub">边界外</div>
+    </aside>
+    <section class="external">
+      <div class="external-note">由应用服务经适配层调用；只发送最小必要事实，模型不回写数据库，失败回退模板或模板报告，地图异常不阻塞体测主流程。</div>
+      <div class="external-grid">
+        <div class="external-box">
+          <div class="external-title">大模型服务</div>
+          <div class="line">OpenAI 兼容 · 主 / 备模型</div>
+          <div class="line">输出强校验 · 失败回退</div>
+        </div>
+        <div class="external-box">
+          <div class="external-title">高德地图</div>
+          <div class="line">周边场所 · 路线查询</div>
+          <div class="line">超时 / 不可用降级</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

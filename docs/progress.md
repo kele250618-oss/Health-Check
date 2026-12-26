@@ -1,0 +1,1195 @@
+# 开发进度记录（docs/progress.md）
+
+- 项目：基于大模型的体质健康测试系统设计与实现（体测析）
+- 记录日期：2026-12-24
+- 架构：Spring Boot 3.3.5（Java 17）+ Vue 3.5 / Vite 6 / TypeScript + MySQL 8.0
+- 说明：Markdown 为设计来源，Word 为提交版；本次未运行 `build.ps1`，未覆盖两份原始 `.docx`。所有数据均为虚构演示数据。
+
+## 一、实际运行环境
+
+| 项 | 实际值 |
+| --- | --- |
+| OS | Windows 11（win32） |
+| JDK | JDK 17.0.17（Maven / JAR 运行）；系统默认 `java` 为 25，仅作提示，不用于本项目运行 |
+| Maven | 本机 Maven 3.9.4；已生成 Maven Wrapper 3.9.9（`backend/mvnw`、`mvnw.cmd`） |
+| Node / npm | v22.23.4 / 10.9.9 |
+| MySQL | MySQL 8.0.45。系统 3306 服务口令未知，未改动；使用与 `scripts/dev-mysql.ps1` 等价的手工命令初始化的项目隔离实例 `127.0.0.1:3307`（数据目录 `.runtime/mysql/data`）；该脚本随后在“实例已运行”路径下实测通过（SQL 初始化成功） |
+| 后端运行端口 | 本地实测 `18080`（本机 8080 被其他服务占用）；`.env.example` 默认仍为 8080 |
+| 前端运行端口 | `127.0.0.1:5173`，`frontend/.env.local` 将 `/api` 代理到 `http://127.0.0.1:18080` |
+| 浏览器验证 | Playwright Core 1.66.1 + 本机 Microsoft Edge（无头 Chromium 内核） |
+
+## 二、阶段完成情况总览
+
+| 阶段 | 内容 | 状态 | 主要实测证据 |
+| --- | --- | --- | --- |
+| 环境与骨架 | 工具检查、隔离 MySQL、Maven/Vue 工程、Flyway 迁移、配置示例 | 已完成 | `backend/mvnw -v`、空库启动日志、`health_check` 表结构 |
+| 第一阶段 | 打通前后端：登录、退出、CSRF、会话恢复、三角色首页与菜单、401/403 | 已完成 | `ApiIntegrationTest.stage1_*` 通过；浏览器步骤 1、2、6、8 通过 |
+| 第二阶段 | 体测主流程：班级授权、规则版本、批次、逐条/CSV 录入、评分、复核、发布、更正、免测、补测、统计 | 已完成 | 后端 13 个接口集成用例通过（含 T01/T02/T03/T06）；浏览器步骤 4、5 通过 |
+| 第三阶段 | 报告与可视化：统一报告接口、模板/模型适配、严格校验回退、教师预览门槛、学生拆解/历史对比/趋势/ECharts | 已完成（外部真实模型未调用） | `ReportGeneratorTest` 9 个通过；浏览器步骤 2、3、5、8 通过；截图 10–13、27–28 |
+| 第四阶段 | 测试与部署交付：JUnit、前端测试、构建、空库全流程、浏览器 E2E、文档与配置示例 | 已完成 | 见下文“四、最终验证实际输出”；未验证项已单列 |
+
+## 三、分阶段实施记录
+
+### 阶段 0　环境与项目骨架
+
+- 检查目录：初始仅有 `AGENTS.md`、`AI开发提示词.md`、两份任务文档（md/docx）与 `build.ps1`，无既有代码或 `docs/progress.md`。
+- 本机 3306 MySQL 无法用已知口令连接，8080 端口被其他 Java 服务占用；未停止/修改任何既有服务。
+- 初始化项目隔离 MySQL 实例：`.runtime/mysql/data`，`mysqld --initialize-insecure` 后启动于 `127.0.0.1:3307`，创建 `health_check`、`health_check_test` 与应用账号 `health_app`。
+- 创建目录：`backend/`、`frontend/`、`docs/`、`data/demo/`、`scripts/`、`tests/e2e/`、`deploy/`；写入 `.gitignore`、`.env.example`、`.env`（仅本地，已忽略）。
+- 后端 `pom.xml` 固定 Spring Boot 3.3.5、MyBatis 3.0.4、Commons CSV 1.11.0、MySQL Connector/J、Flyway + flyway-mysql、Spring Security、Validation、Lombok；生成 Maven Wrapper 3.9.9。
+- 前端安装依赖并提交 `package-lock.json`（Vue 3.5.48、Vite 6.4.6、Element Plus 2.14.10、ECharts 5.6.0、Vitest 3.2.7 等）。
+
+### 第一阶段　打通前后端（认证、会话与角色边界）
+
+实现内容：
+
+- 数据库迁移 `V1__core_schema.sql`、`V2__seed_demo.sql`：全部核心表、约束与虚构演示账号/班级/DEMO 规则/演示批次/建议白名单。
+- 后端认证：`GET /api/v1/auth/csrf`、`GET /api/v1/auth/demo-accounts`、`POST /api/v1/sessions`、`GET /api/v1/me`、`DELETE /api/v1/sessions/current`；Spring Security 服务端会话、HttpOnly + SameSite=Lax Cookie、明文 CSRF 请求头校验、登录 `changeSessionId()` 与 CSRF 轮换、BCrypt 密码哈希；统一 401/403 JSON。
+- 账号状态过滤器 `AccountStatusFilter`：账号被停用后，已有会话的下一次请求立即 401 `ACCOUNT_DISABLED`。
+- 前端：登录页（演示账号卡片点击填入、空表单校验、错误口令提示、网络失败重试）、Pinia 认证 Store（登录/退出/刷新恢复/CSRF 刷新）、Axios 拦截器（自动附加 CSRF、403 `CSRF_INVALID` 刷新重试一次、401 统一处理、错误归一化）、Vue Router 角色守卫（未登录跳登录、越权跳 403）、三角色布局与菜单/首页骨架、403/404 页面。
+- 首页数据：`GET /dashboard` 按角色返回真实 MySQL 统计；学生首页、教师首页、管理端治理台均已完成并对接真实接口。
+
+实测：
+
+- 冒烟：无 CSRF 登录 403 `CSRF_INVALID`；正确登录 200 并换发 JSESSIONID；`GET /me` 返回 MySQL 中的 `student_a / 学生甲 / STUDENT`。
+- `ApiIntegrationTest.stage1_authenticationSessionAndRbac`：未登录 401、缺 CSRF 403、错误口令 401、三角色登录、会话恢复、`teacher2` 访问班级/批次 403、学生访问教学/管理接口 403、停用账号登录 401 与已登录会话失效 401、退出后 401、重新登录成功；全部通过。
+- 浏览器：登录页、空表单校验、错误口令提示、三角色登录与退出均通过（截图 01、02、20、30、60）。
+
+### 第二阶段　体测主流程
+
+实现内容：
+
+- 管理端：账号创建/启停；班级创建与编辑、学生归属（单班级约束）、教师授权/撤销；项目字典（被引用后单位锁定、不可停用）；规则草稿编辑、校验、启用、复制新版本；审计日志查询。规则校验覆盖区间连续性、重叠/空档、每段两位小数样例、单位一致、权重一致与分组权重合计 1.0000、正式配置完整性与引用合法性。
+- 批次与测试：教师按授权班级创建批次（只能选已启用规则版本，模式由 `is_demo` 推导）；逐条录入（保存草稿/保存并计算评分）；CSV 模板下载、示例 CSV、预检与确认导入；评分引擎；复核；发布；关闭/开放批次；删除草稿；班级汇总与名单。
+- CSV：表头强校验、行号按物理行（首数据行为第 2 行）、单位/精度/学生归属/项目归属/重复行（返回全部涉及行号）/已有草稿或发布成绩冲突检查；预检记录保存摘要与合法行，确认导入校验归属、批次、SHA-256、有效期；事务内锁定预检与测试，重复提交回放原结果。
+- 评分：DEMO 规则与正式规则引擎（派生指标、加分、封顶、等级）；缺项/单位不符/精度/未知项目/规则空档重叠；先完整精度求和、最终 `HALF_UP` 保留 1 位小数；评分结果保存 `rule_id`、`points`、`contribution`。
+- 复核/发布/更正：`expectedVersion` 与 `lock_version` 校验；发布事务行锁 + 唯一当前发布生成列索引；旧版归档并保留修订链；更正创建新修订草稿，不覆盖旧版；旧报告绑定旧修订。
+- 免测：学生本人申请、教师授权班级审核/驳回、重新申请、可见范围限制、批准后阻止建档/录分/评分/复核/发布并调整应测与免测统计。
+- 补测：`MAKEUP` 建档类型，关闭批次后仍可建档，发布时按同一发布事务替代当前版。
+- 前端：教师首页（新建批次、指标、批次列表、流程引导）、批次工作台（名单/逐条录入/CSV 导入/免测审核四个页签）、评分复核页（拆解、原始值修改、报告预览/生成、复核对话框、发布确认、更正修订对话框、修订链、记录信息）；管理端账号、班级、项目、规则列表、规则编辑/校验/发布/复制、审计页。
+
+实测（后端 `ApiIntegrationTest`，真实 MySQL 测试库，Flyway clean + migrate）：
+
+- `t03_csvPreviewReportsRowErrorsAndDuplicateLineNumbers`：冲突 CSV 返回第 2 与第 4 行重复（`relatedRowNumbers=[2,4]`）、第 3 行单位 `m` 提示且禁止静默换算、第 5 行未知账号；无效预检提交 422 `PREVIEW_HAS_ERRORS`，不产生测试记录。
+- `t03_importCommitIsIdempotentAndVerifiesDigestAndOwner`：摘要错误 409、非归属账号 403 `PREVIEW_FORBIDDEN`、未授权教师 403 `CLASS_FORBIDDEN`；首次提交新建 2 份草稿/4 行明细；重复提交 `replayed=true`，明细总数仍为 4。
+- `t01_scoringBoundaryPersistsRuleIdAndContribution`：8.0 s + 205 cm → 86.0（80×0.40=32.0000、90×0.60=54.0000，数据库 `rule_id` 命中 `[8,9)` 与 `[200,+∞)`）；改 7.9 s → 90.0（36.0000+54.0000）；恢复 8.0 s 为 86.0；学生乙 7.9 s + 190 cm → 84.0。
+- `t02_missingItemsUnitMismatchAndPrecisionGuards`：单位 `m`、8.001 精度、0 值均 422；仅录跑步保存草稿（总分空、`missingItems=[jump]`）；评分 422 `MISSING_ITEMS` 指出“立定跳远”，数据库总分为空且 results 无 0 分替代；复核 409、发布 409 `TEST_NOT_PUBLISHABLE`、报告 409；删除草稿 204。
+- `t06_revisionDoesNotOverrideOldVersionBeforePublish`：新修订草稿/评分/复核阶段学生仍见旧版 86.0；旧报告仍绑定旧版。
+- `t06_concurrentPublishOnlyOneSucceeds`：两个独立会话并发发布同一已复核修订，状态码为 200 与 409 `VERSION_CONFLICT`；新修订成为唯一当前发布版（90.0），旧版 `ARCHIVED` 且 `archivedAt` 非空；旧报告 `testId` 仍为旧版；重复发布 409；审计包含修订/发布/归档动作。
+- `exemptionVisibilityClassStatsAndMakeup`：学生丙待审免测仅本人/授权教师/管理员可见；批准后应测 3−1=2、已测 2、待补测 0；关闭批次后 CSV 预检与常规建档 409 `BATCH_CLOSED`，补测建档/评分/报告/复核/发布成功；新增学生丁后最终统计总人数 4、免测 1、应测 3、已测 3、待补测 0；学生丁可见本人补测 80.0。
+- `ruleGovernanceValidationVersioningAndFormalGate`：DEMO 规则校验通过（6 条样例、权重合计 1.0000）；启用版本修改 409 `RULE_SET_READONLY`；复制 v2 草稿后构造空档+权重 0.9 → 校验不通过、启用 422 `RULE_VALIDATION_FAILED`；修正后启用 v2，v1 保持 6 条不变；正式规则缺少 `formalConfig` → 校验列出 `FORMAL_CONFIG`、启用 422、草稿不能建批次（422 `RULE_SET_NOT_ENABLED`）；补全正式配置后启用并创建 FORMAL 批次成功。
+- 浏览器：教师端 CSV 错误预检按行展示（截图 22）、合法预检与确认导入（23、24）、删除草稿恢复状态、逐条录入并评分 80.0（25、26）、报告回退预览（27）、复核并发布（28）、免测审核对话框（29）、未授权教师 403（30）。
+
+### 第三阶段　报告与可视化
+
+实现内容：
+
+- 报告任务：`POST /tests/{id}/reports` 返回 `reportId`，异步执行（`reportTaskExecutor`）；默认关闭外部调用直接回退模板（`EXTERNAL_DISABLED`）；`GET /reports/{id}` 查询状态与内容；`GET /tests/{id}` 携带最新报告；旧报告在重新评分/修改录入值时置 `SUPERSEDED`。
+- 模型适配器 `ConfigurableModelClient`（OpenAI 兼容 `/chat/completions`，超时/HTTP/空响应原因可区分，不记录密钥）。
+- 严格校验 `ReportOutputValidator`：字段集合唯一、focus/strength 为本次项目、强弱排序、事实归属（禁止未知事实、必须覆盖 focus/strength 基础事实，可引用变化事实）、建议白名单与适用项目、摘要禁止数字；服务端从数据库与事实表回填数字、引用事实文本与建议原文。
+- 教师复核门槛：复核前确保存在已完成报告（必要时自动模板回退 `AUTO_TEMPLATE_ON_REVIEW`），`review` 标记报告 `reviewed_at`；只有 `PUBLISHED` 且为当前发布版的报告学生才能读取。
+- 学生端：首页最近发布成绩、单项拆解（原始值/区间/得分/权重/贡献/算式/舍入说明）、ECharts 单项得分图、模板/模型报告面板、批次与免测申请；历史页两次成绩对比、逐项变化、可比趋势（ECharts 折线，仅同分组/规则版本/项目定义与单位的记录）、不可比原因说明、详情抽屉；学生仅能访问本人已发布数据。
+- 教师端报告预览：`ReportPanel` 展示来源标识、引用事实编号与程序填入文本、已审核建议原文、回退原因与教师复核标记。
+
+实测：
+
+- `ReportGeneratorTest`（9 个）：合法模型输出通过并回填 resolved；超时 → `TIMEOUT`；未知事实 `F9` → `UNKNOWN_FACT`；非 JSON → `INVALID_JSON`；Markdown 代码块/多字段/缺字段 → `INVALID_JSON`/`INVALID_SHAPE`；事实缺失、强弱反序、未知建议、建议与 focus 不匹配、摘要含数字均回退并记录原因；外部关闭不调用客户端；payload 不含项目中文名/学生信息/建议原文；模板按最高/最低分选择优势与关注项目并选对应建议。全部通过。
+- `ApiIntegrationTest` 报告与访问控制：默认回退 `FALLBACK / EXTERNAL_DISABLED` 且原始分数不变；未发布前学生列表为空、本人未发布报告 403 `REPORT_NOT_PUBLISHED`、他人报告 403 且响应无成绩/报告内容；未授权教师读报告 403；复核（错误版本 409、成功后 `report.reviewedAt` 非空）→ 发布 → 学生仅见本人 86.0 与模板报告；学生甲请求学生乙报告 403 且无内容。
+- 历史可比性：同规则版本 v1 两条记录可比（80.0 → 90.0， Δ+10.0，趋势 2 点）；使用新启用 v2 发布记录后与 v1 比较返回 `comparable=false` 且原因含“评分规则版本不同”；趋势只纳入 2 条可比记录并排除 1 条 v2 记录。
+- 浏览器：学生历史对比与趋势图（截图 11）、详情抽屉（12）、教师报告预览与回退（27）、学生丁补测成绩首页（50）。
+
+### 第四阶段　测试、空库验证与交付
+
+- 自动化测试全部补齐（见下节实际输出）。
+- 空库全流程实测：停止后端 → 仅对开发库执行 `DROP DATABASE health_check; CREATE DATABASE ...` → 启动后端（Flyway 自动迁移 V1/V2 空库）→ 执行 `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080`（历史批次 80.0、主批次 86.0 / 84.0、学生丙免测待审）→ 运行 `tests/e2e/browser_flow.mjs`（25 步全部通过；通过界面完成 CSV 导入/删除草稿、逐条录入补测 80.0、报告回退、复核、发布、复制规则 v2 草稿并校验、新建账号 student_e 等）→ 截图 28 张存入 `docs/evidence/`。
+- 交付文档：`README.md`、`docs/architecture.md`、`docs/database.md`、`docs/api.md`、`docs/deployment.md`、`docs/test-record.md`、`docs/demo-script.md`、`docs/report-comparison-plan.md`；部署配置 `deploy/nginx.conf.example`、`deploy/health-check-backend.service.example`；脚本 `scripts/dev-mysql.ps1`、`scripts/run-backend.ps1`、`scripts/run-frontend.ps1`、`scripts/seed_demo_flow.py`。
+
+## 四、最终验证实际输出（2026-12-24）
+
+| 命令 | 退出码 | 实测结果 |
+| --- | --- | --- |
+| `cd backend && ./mvnw verify` | 0 | `Tests run: 13 ... ApiIntegrationTest`、`Tests run: 9 ... ReportGeneratorTest`、`Tests run: 9 ... ScoringEngineTest`；`Tests run: 31, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；总耗时 02:06 min |
+| `cd frontend && npm ci` | 0 | `added 200 packages in 44s`（仅有上游依赖 deprecated 提示） |
+| `npm run typecheck` | 0 | `vue-tsc --noEmit` 无错误 |
+| `npm test` | 0 | `Test Files 8 passed (8)`，`Tests 27 passed (27)`，耗时 17.21s |
+| `npm run build` | 0 | Vite 生产构建成功，耗时 12.41s；生成 `dist/`（主包约 1.16 MB，ECharts 学生包约 1.04 MB） |
+| `cd tests/e2e && node browser_flow.mjs`（按脚本前置说明在新初始化演示库执行） | 0 | 通过步骤 25 项；截图输出 `docs/evidence`；“浏览器控制台无未预期错误” |
+| 空库迁移→启动→初始化脚本→浏览器 | 0 | 上述全流程实测通过 |
+| `scripts/dev-mysql.ps1 -Port 3307 -MysqlHome "D:\MySQL\MySQL Server 8.0"` | 0 | 实例已运行时路径实测通过：输出 `Ready. Databases: health_check, health_check_test. Port: 3307. App user: health_app`（冷启动 Start-Process 分支未单独验证） |
+| `scripts/run-backend.ps1`、`run-frontend.ps1` | 未单独执行 | 其等价构建/启动命令均已实测；脚本本身属于未验证项（见下） |
+
+开发过程中发现并解决的问题（均已复测通过）：
+
+1. MyBatis XML 的 DTO 类型别名无法解析（只扫描 domain 包）→ 改为全限定类名。
+2. 登录按钮同时绑定表单 submit 与 click 导致潜在重复提交 → 按钮改为 `native-type="button"`，提交前增加确定性本地校验。
+3. 教师端名单“报告”列未显示 → `RosterRow` 增加 `latestReportStatus` 并接入 SQL 查询结果。
+4. 已登录会话在账号停用后仍可访问部分接口 → 新增 `AccountStatusFilter`，停用后下一次请求立即 401 并失效会话，补充集成断言通过。
+5. 集成测试初版若干断言假设（规则行顺序、修订链顺序、趋势时间顺序、预检归属测试账号）与实际实现不一致 → 修正测试数据与断言（实现行为符合设计），最终 31 个测试全部通过。
+6. 本机 Maven 插件 `spring-boot:run` 在当前环境出现类路径启动异常 → 采用 `./mvnw package` + `java -jar` 的可靠启动方式，并写入 README 与脚本。
+
+## 五、未验证项与已知限制
+
+1. **真实外部大模型对比研究未执行**：无可用模型密钥/外部服务；`COMPLETED` 模型路径、超时、未知事实、非 JSON、事实/排序/白名单/摘要违规回退均由单元测试以模拟客户端验证；20 份虚构档案双评阅者对比方案见 `docs/report-comparison-plan.md`，尚未实测，不写入实测结论。
+2. **正式评分标准未确认**：仅内置 DEMO 模拟规则；正式规则（派生指标、加分、封顶、等级）由单元测试与规则校验覆盖，未导入学校真实评分表。
+3. **部署脚本/配置示例未在真实 Linux 服务器实测**：`deploy/nginx.conf.example`、`deploy/health-check-backend.service.example` 为配置示例；未验证真实 HTTPS 证书、systemd、Nginx 环境。
+4. **辅助脚本**：`scripts/dev-mysql.ps1` 已验证“实例已运行”时的 SQL/账号初始化路径（首次运行发现主机参数 `-h127.0.0.1` 被 shell 解析截断，已改为 `--host=127.0.0.1 --port=...` 并复测通过）；其冷启动 `Start-Process` 分支及 `run-backend.ps1`、`run-frontend.ps1` 未单独执行，等效命令均已实测。
+5. **浏览器范围**：E2E 仅无头 Edge（Chromium 内核）；另以 390×844 视口断言无横向溢出，未在真实手机、Firefox、Safari 上验证。
+6. **演示库额外账号**：`student_d` 由初始化脚本创建；当前本地演示库还含浏览器 E2E 创建的 `student_e` 与 `DEMO_2024 v2` 草稿；`docs/evidence` 截图对应当前本地演示库状态。
+7. **构建产物体积**：ECharts 与 Element Plus 采用完整引入，主包约 1.1 MB；后续可按需引入优化首屏，当前构建与运行正常。
+
+## 六、下一步
+
+1. 获取经学校确认的正式评分表（项目、单位、分组、区间、权重、封顶/加分/等级/派生指标），由管理员创建正式规则草稿，使用管理端“保存并校验”通过后启用，再建立正式批次；DEMO 数据继续保留用于演示。
+2. 配置真实 OpenAI 兼容模型环境变量，执行 `docs/report-comparison-plan.md` 的 20 份虚构档案对比评阅，记录模板与模型报告的事实准确性、可读性、建议相关性与分歧。
+3. 在 Linux 测试服务器验证 Nginx 同域部署、HTTPS + `APP_COOKIE_SECURE=true`、systemd、MySQL 备份恢复，并逐条实测 PowerShell 辅助脚本。
+4. 后续版本可按需引入 ECharts/Element Plus 按需加载、接口限流与登录失败锁定等增强。
+
+## 七、后续迭代：前端「去 AI 味 + 图标标准化」改造（2026-12-24）
+
+依据 `docs/前端去AI味改造提示词.md`（总控 + 阶段 1–6），在不改业务逻辑、接口契约、路由结构、Pinia store、数据库种子数据的前提下，对 `frontend/` 完成界面规范化改造。详细记录见 `docs/frontend-redesign.md`。
+
+**执行摘要**
+
+1. 阶段 1：重写 `frontend/src/styles/main.css` 设计令牌（浅灰白底、白卡片、单一主色 `#0E5C4F`、语义色、圆角 4/6/8 + 胶囊、两档阴影、间距、字阶、`--chart-*`），同步 Element Plus 变量；删除 `body` 光斑与旧令牌；过渡别名在替换完成后删除。
+2. 阶段 2：`AppLayout.vue` 侧栏改 224px 纯色（去渐变/点阵/投影），激活态改「浅底 + 2px 左指示条」；顶栏 56px 实色（去毛玻璃）；头像纯色方底；内容区 24px 内边距、最大宽 1280px、过渡 4px/160ms。
+3. 阶段 3：全站字符图标替换为 `@element-plus/icons-vue`（`!`→`WarningFilled`、`✓`→`CircleCheck`、`?`→`InfoFilled`），emoji 0、仅一套线性图标、无新增依赖。
+4. 阶段 4：组件与 12 个页面逐文件收口——硬编码色值仅剩 `main.css` 的 `:root`；装饰渐变 0（含把教师首页 `conic-gradient` 完成率环改为线性进度条）；`StatePanel` loading 改 `ElSkeleton` 骨架屏；`StatusTag` 保留文字 + 圆点；`LoginView` 改为纯色两栏极简版；弹窗表单右标签 96px；表格关斑马纹/统一表头与空值 `—`；ECharts 改单色系、`smooth: false`、去渐变面积。
+5. 阶段 5：`ForbiddenView` 说明「当前角色 / 需要角色 / 来源路径」；筛选空态统一「没有找到匹配结果 / 调整筛选条件后重试」；校验文案 `~` 改「至」；合规与断言文本未改。
+6. 阶段 6：静态扫描全部通过；`typecheck`、`npm test`（27/27）、`npm run build`、空库 → seed → `browser_flow.mjs`（25/25）全部通过；`docs/evidence/` 28 张截图重截，改造前截图存档于 `docs/evidence-before/`。
+
+**与提示词的必要同步（仅 2 处断言）**
+
+- `src/components/__tests__/StatePanel.test.ts`：loading 断言由 `.state-panel__ring` 改为 `.el-skeleton`（对应阶段 4 明确要求）。
+- `tests/e2e/browser_flow.mjs`：登录页不再有旧口号，断言改为「体测析」+「高校体质健康测试成绩记录、评分与解读」+「开发环境演示账号」。
+- `vitest.config.ts` 增加 `testTimeout/hookTimeout: 30000`，消除并行跑测时动态路由导入偶发超时（基线阶段曾复现，单独运行通过）。
+
+**本次改造未触碰 `backend/`**，因此未重跑 `./mvnw verify`；上次全量结果 31 个测试通过仍有效（见第四节）。本地三服务（3307 MySQL、18080 后端、5173 前端）在改造后均保持运行，演示库已在最终回归前按空库流程重建。
+
+## 八、后续迭代：学生身体素质综合提升平台（growth 模块）P0～P6（2026-12-24）
+
+依据 `docs/03_综合提升平台任务指导书.md` 与 `docs/04_综合提升平台AI提示词.md`，在不推倒重写、不删除已有功能与数据、不修改 V1/V2 已应用迁移的前提下，增量完成 P0～P6。基线核查见 `docs/growth-baseline.md`，交付汇总（功能/文件/表/接口/算法/启动/测试/操作/答辩/待确认）见 `docs/growth-delivery.md`。全部新增数据均为自编虚构演示数据。
+
+### 8.1 阶段完成情况
+
+| 阶段 | 验收 | 状态 | 主要实测证据 |
+| --- | --- | --- | --- |
+| P0 基线与开关 | 关闭扩展回归 T01～T06；未授权/跨人/撤回/重复请求 | 已完成 | `GrowthDisabledTest.allGrowthEndpointsBlockedWhenDisabled`；`ApiIntegrationTest` 13 个在 `app.growth.enabled=false` 下通过；`GrowthIntegrationTest.p0_consentGate`、`p0_withdrawTrainingFreezesPlan` |
+| P1 画像与模拟 | A1～A3 | 已完成 | `a1_simulationCrossBand`（86.0 → 模拟 7.99 秒 90.0，+4.0，数据库原值与总分不变）、`a2_sameBandAndJumpChange`、`a3_dimensionsNonComparableAndForbidden` |
+| P2 训练计划 | A4 | 已完成 | `GrowthPlannerTest` 4 个；`a4_previewConfirmIdempotency`、`a4_concurrentConfirmOnlyOnce`（并发 200/409 仅 1 个 ACTIVE）、`p2_templateGovernance`、`p2_disableTemplateFreezesAffectedPlans` |
+| P3 打卡与调整 | A5～A6 | 已完成 | `GrowthDecisionTest` 6 个；`a5_logAndLighterCandidates`（15 分钟 × RPE 7 = 105 参考单位、较轻候选 SPRINT_ARM、同内容幂等）、`a6_discomfortPausesAndResumeNeedsConfirm`、`a6_scoreRevisionFreezesPlan` |
+| P4 食堂搭配 | A7 | 已完成 | `MealRecommenderTest` 7 个；`a7_mealApi`（预算 10 元组合、锁定两道换一道、无解原因） |
+| P5 周报与模型 | A8～A9 | 已完成（外部真实模型未调用） | `WeeklyReviewTest` 12 个；`a8a9_weeklyReviewFlow`（复核前解释不可见、复核后可见、来源失效阻断）、`a8_classSummarySuppression`（4 人班隐藏汇总、跨班 403） |
+| P6 测试与交付 | 回归、构建、迁移、E2E、文档 | 已完成 | 见 8.3；浏览器 `growth_flow.mjs` 17/17；截图 27 张 `docs/evidence/growth-*.png` |
+
+### 8.2 实现内容摘要
+
+- **迁移**：`V3__growth_schema.sql`（13 表 + 索引/CHECK/生成列唯一索引）、`V4__growth_seed.sql`（维度映射 6、训练模板 12、菜品 16、供应 42）、`V5__growth_review_source_fallback.sql`（仅调整 `growth_reviews.model_source` CHECK，允许 `FALLBACK`）。
+- **后端**：新增 `com.healthcheck.growth`（52 个 Java 文件：4 控制器、13 实体、13 Mapper、7 DTO 类、14 服务/纯函数类）；修改 `HealthCheckApplication`（扫描装配）、`AppProperties`（`growth` 配置段）、`application.yml`、`application-test.yml`。纯函数 `PlanPlanner`、`MealRecommender`、`GrowthDecisionPolicy`、`WeeklyReviewBuilder` 不访问数据库、不读系统时间；`GrowthConfig` 提供 `Asia/Shanghai` 的 `Clock`。模型沿用 `report/ConfigurableModelClient` 并新建独立周报契约，默认 `MODEL_EXTERNAL_ENABLED=false` 走规则回退。
+- **前端**：新增 `api/growth.ts`、`utils/growth.ts`、学生端 6 页（工作台/授权/画像与模拟/计划与打卡/食堂搭配/每周复盘）、教师端 4 页（调整审核/周报复核/班级汇总/模板治理）、管理员端 2 页（模板录入/菜品与供应）；修改 `router/index.ts`（12 条懒加载路由）、`layouts/AppLayout.vue`（三角色菜单与高亮互斥）、`views/student/StudentHome.vue`（综合提升入口）。复用既有设计令牌、`StatePanel` 与线性图标，无 emoji、无硬编码色值。
+- **测试与证据**：后端 `growth` 测试 6 类 45 个；`tests/e2e/growth_flow.mjs` 17 步；截图 27 张（桌面 `growth-01`～`growth-20`，390 px 移动端 `growth-m01`～`growth-m07`）。
+
+### 8.3 本轮验证实际输出（2026-12-24 21:04～21:16）
+
+| 命令 | 退出码 | 实测结果 |
+| --- | --- | --- |
+| `cd backend && .\mvnw.cmd verify`（JDK 17.0.17，加载 `.env`） | 0 | `Tests run: 76, Failures: 0, Errors: 0, Skipped: 0`；其中 `ApiIntegrationTest` 13、`GrowthIntegrationTest` 15、`WeeklyReviewTest` 12、`MealRecommenderTest` 7、`GrowthDecisionTest` 6、`GrowthPlannerTest` 4、`GrowthDisabledTest` 1、`ReportGeneratorTest` 9、`ScoringEngineTest` 9；`BUILD SUCCESS`，总耗时 24.7s |
+| `cd frontend && npm run typecheck` | 0 | `vue-tsc --noEmit` 无错误 |
+| `cd frontend && npm test` | 0 | `Test Files 8 passed (8)`、`Tests 27 passed (27)` |
+| `cd frontend && npm run build` | 0 | 构建成功（14.56s）；新增 12 个页面均为独立懒加载 chunk（如 `StudentGrowthPlan` 34.64 kB、`AdminGrowthCanteen` 17.50 kB） |
+| `cd tests/e2e && node growth_flow.mjs`（三服务运行、`GROWTH_ENABLED=true`，21:16 复跑） | 0 | 17/17 项通过，三个会话无未预期控制台错误；截图输出 `docs/evidence/growth-*.png`（27 张） |
+| 开发库迁移核查（mysql 直查 `flyway_schema_history`） | 0 | V1～V5 全部 `success=1`；增长表演示数据：consents 3、plans 1、sessions 2、logs 1、dishes 16、offers 42、selections 5、reviews 1（APPROVED / FALLBACK / EXTERNAL_DISABLED） |
+
+开发过程中发现并解决的问题：
+
+1. `V3` 中 `growth_reviews.model_source` 的 CHECK 只允许 `TEMPLATE/MODEL`，与代码中模型回退需要记录 `FALLBACK` 不一致 → 不改已应用的 V3，新增 `V5__growth_review_source_fallback.sql` 调整 CHECK（仅约束变更、不改数据），重跑后端测试与 E2E 通过。
+2. 既有前端路由守卫测试对动态路由导入存在并行超时风险（基线阶段已通过 `vitest.config.ts` 的 `testTimeout/hookTimeout: 30000` 处理）；本轮未改动测试断言，27 个用例稳定通过。
+3. 未发现需修改原体测业务代码的问题；`HealthCheckApplication`、`AppProperties`、`application*.yml` 的改动仅为装配 growth 配置与 Mapper 扫描，回归测试通过。
+
+### 8.4 未验证项与已知限制（增量部分）
+
+1. **真实外部大模型未调用（2026-12-24 更新）**：周报接口实测为 `FALLBACK / EXTERNAL_DISABLED`；模型可选路径、超时、未知事实、额外字段、越界建议（要求提高强度）、候选外语义外选择、不适状态限制建议候选等由 `WeeklyReviewTest` 12 个模拟客户端用例覆盖。2026-12-24 已把后端接入系统环境变量 `DEEPSEEK_API_KEY` 指向 DeepSeek，实测密钥认证通过但账户余额不足（HTTP 402），因此 `MODEL` 来源路径仍未被端到端触发，详见第九节。
+2. **S 专项（正式标准适配）未启动**：未导入校方正式评分表；`docs/growth-baseline.md` 第 7 节列出待确认清单，未修改评分引擎。
+3. **P6 对照实验未实测**：固定推荐 vs 约束推荐的 20 份虚构档案盲评实验无评阅者参与，未写入实测结论；按任务要求，评阅者记录模板留待人工填写。
+4. **跨浏览器与真机**：仅无头 Edge（Chromium 内核）与 390×844 视口；未在 Firefox/Safari/真实手机验证。
+5. **阈值与暂停策略**：`<5` 人隐藏汇总、RPE 超上限转替代/人工、恢复需教师确认等属工程设计，需学校专业人员确认后才能用于真实场景。
+6. **答辩演示前需重置**：当前开发库为 E2E 运行后的状态（学生甲已授权、计划已确认、周报已复核）；重置与重演步骤见 `docs/deployment.md` 2.4 与 `docs/demo-script.md` 第 9 节。
+
+### 8.5 下一步
+
+1. 学校确认正式评分表与 `dimension_mappings` 口径后执行 S 专项（只交付差距表/虚构边界测试/待确认清单，不发布填造标准）。
+2. 配置真实模型后复跑周报 `MODEL` 路径与 20 份虚构档案对照实验，记录模板版本、模型标识、耗时与回退率。
+3. 由体育教师、后勤/食堂审核训练模板与菜品过敏原信息，再替换为真实数据。
+4. 在真实 Linux 服务器验证部署与 `GROWTH_ENABLED=false` 回退，按 `docs/growth-delivery.md` 第 10 节逐项确认后上线。
+
+## 九、2026-12-24 DeepSeek 接入记录（系统环境变量密钥）
+
+### 9.1 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `backend/src/main/resources/application.yml` | `app.model.api-key`：`${MODEL_API_KEY:}` → `${MODEL_API_KEY:${DEEPSEEK_API_KEY:}}`，优先 `MODEL_API_KEY`，未配置时回退读取系统（Machine 级）环境变量 `DEEPSEEK_API_KEY`；附注释，密钥不写入仓库/日志 |
+| 根目录 `.env`（不提交） | `MODEL_EXTERNAL_ENABLED=true`、`MODEL_BASE_URL=https://api.deepseek.com/v1`、`MODEL_NAME=deepseek-flash`、`MODEL_TIMEOUT_SECONDS=30`；删除 `MODEL_API_KEY=` 空行（空值会覆盖占位符回退）。`GROWTH_ENABLED=true`、数据库等其余配置不变 |
+| `.env.example` | 补充 DeepSeek 示例（Base URL、模型名）与密钥读取顺序说明；默认值仍为 `MODEL_EXTERNAL_ENABLED=false`、`MODEL_API_KEY=change_me` |
+
+未改动任何 Java 业务代码、测试断言或迁移脚本；重新打包 `backend/target/health-check-backend-1.0.0.jar` 并按 `.env` 重启后端（18080）。
+
+### 9.2 实测
+
+| 项 | 方式 | 结果 |
+| --- | --- | --- |
+| 环境变量存在 | PowerShell 读 `$env:DEEPSEEK_API_KEY` | 存在，长度 35，`sk-` 前缀（原文不落盘、不输出） |
+| 占位符回退 | 临时 `@SpringBootTest` 探针断言 `AppProperties.model.apiKey` 等于 `System.getenv("DEEPSEEK_API_KEY")`（通过后已删除） | 通过，length=35 |
+| 适配器真实请求 | 临时探针用应用真实的 `ConfigurableModelClient`（baseUrl=`https://api.deepseek.com/v1`、model=`deepseek-flash`、timeout=30）发最小请求（通过后已删除） | 抛出 `ModelCallException`：`reason=HTTP_ERROR`、`message=模型服务返回 HTTP 402` |
+| 模型列表 | `GET https://api.deepseek.com/models`（Bearer 环境变量密钥） | HTTP 200，返回 `deepseek-flash`、`deepseek-v4-pro` |
+| 后端重启 | `mvnw -q -DskipTests package` + 按 `.env` 启动 jar（PID 29192） | 18080 监听；`GET /api/v1/auth/csrf` 200；Flyway V1～V5 校验通过；Tomcat 启动约 5.7s |
+| 日志脱敏 | 在 `backend.out.log` / `backend.err.log` 搜索密钥原文 | 0 处命中 |
+| 回归 | `mvnw test`（加载 `.env`） | 76/76 通过，BUILD SUCCESS（`.runtime/logs/backend-verify.log`） |
+| 回归 | `node tests/e2e/growth_flow.mjs` | 17/17 通过，三会话无控制台错误（`.runtime/logs/e2e-growth.log`） |
+
+### 9.3 结论与剩余阻塞
+
+- 密钥有效、网络可达、应用已接通 DeepSeek：配置解析（占位符回退）→ 适配器请求 → 错误分类链路均已实测。
+- 该 DeepSeek 账户当前余额为 0：`POST /chat/completions` 返回 HTTP 402 `insufficient_balance_error`（`Insufficient Balance`）。按 `GrowthReviewGenerator` 的异常分支（与 `WeeklyReviewTest.timeoutFallsBack` 同一 `ModelCallException` 捕获路径），周报/报告将记录 `model_source=FALLBACK`、`model_name=deepseek-flash`、`fallback_reason=HTTP_ERROR`，错误详情形如 `模型 deepseek-flash 调用失败：模型服务返回 HTTP 402`，接口不报 500，原有与综合提升流程不受影响（回归 76/76、E2E 17/17 通过）。
+- 未验证：`MODEL` 来源（模型输出通过白名单/事实校验）的端到端路径仍被 402 阻断；为账户充值后，用多候选周重新生成周报（或报告）即可验证界面来源标识变为 `MODEL / deepseek-flash`。
+
+## 十、2026-12-24 增量：食堂营养估算（AI 计算蛋白质 / 脂肪）
+
+### 10.1 功能与接口
+
+- 学生端「食堂搭配」页新增营养估算：
+  - 组合卡新增「估算蛋白质·脂肪」按钮：以该组合的供应编号请求 `POST /api/v1/growth/me/meals/nutrition/estimate {offerIds}`（1~4 道），按食堂常规一份估算每道菜与整餐的蛋白质、脂肪克数。
+  - 页面新增「AI 营养估算」区块：自由输入（如“米饭一碗、鸡胸肉 150 克”）→ `{foodText}`（≤120 字，按顿号/逗号/分号/换行分项，最多 8 项）。
+- 估算链路：`NutritionEstimateService`（授权/校验/组装）→ `NutritionEstimator`（纯逻辑）→ 复用 `ReportModelClient`（`ConfigurableModelClient`，即当前 DeepSeek 配置）。
+  - 模型输出严格校验：顶层只能有 `items`；条目数、顺序、`name` 必须与输入一致；`proteinG/fatG` 为 0~300 的数字；任何额外字段、越界、非 JSON、超时、HTTP 非 2xx 都回退本地食物成分表并记录 `fallbackReason`（`EXTERNAL_DISABLED`/`HTTP_ERROR`/`INVALID_JSON`/`EXTRA_FIELD`/`ITEM_COUNT_MISMATCH`/`ITEM_NAME_MISMATCH`/`INVALID_NUMBER`/`OUT_OF_RANGE` 等）。
+  - 本地回退：`BY_DISH_CODE`（15 道食堂菜品按编码）+ `BY_KEYWORD`（自由输入按关键词，按常见一份粗略估算）；未收录（如“档口时令小炒”“神秘料理”）标记 `known=false`、数值 `null`、不计入合计（不猜测）。
+  - 合规与隐私：不计算热量缺口、不减重/节食建议、不给补剂建议；不落库、不写审计日志；自由输入文本不保存；模型载荷只含食物名称与配料提示，不含身份信息；启用外部模型时提示“输入的食物名称会发送给模型服务”。
+- 未改动数据库（无新迁移），未改动原有推荐/换菜/记录选择接口语义；`source=LOCAL` 时 `modelName=local-food-table-v1`，`fallbackDetail` 记录所用模型名与失败原因。
+
+### 10.2 文件
+
+| 类型 | 文件 |
+| --- | --- |
+| 后端新增 | `growth/service/NutritionEstimator.java`、`growth/service/NutritionEstimateService.java` |
+| 后端修改 | `growth/dto/MealDtos.java`（3 个 record）、`growth/controller/GrowthStudentController.java`（`POST /meals/nutrition/estimate`）、`growth/mapper/MealOfferMapper.java`（`findJoinedByIds` 联表读取菜品名称/配料/编码） |
+| 后端测试 | 新增 `growth/NutritionEstimatorTest.java`（5 个用例）；`GrowthIntegrationTest` 新增 `a7_nutritionEstimate`（合计 16 个） |
+| 前端 | `api/growth.ts`（`estimateNutrition` 与类型）、`views/student/StudentGrowthMeals.vue`（组合估算按钮、结果块、自由输入区块与样式） |
+| E2E | `tests/e2e/growth_flow.mjs` 第 6 步新增「估算蛋白质·脂肪」与自由输入估算断言；新增截图 `docs/evidence/growth-08b-nutrition.png`（growth 截图 28 张） |
+| 文档 | `docs/api.md` 12.2/12.5/12.6、本文件第十节、`docs/growth-delivery.md`、`docs/test-record.md`、`docs/demo-script.md`、`README.md` |
+
+### 10.3 实测（2026-12-24，后端已接入 DeepSeek：`MODEL_EXTERNAL_ENABLED=true`、`deepseek-flash`）
+
+| 检查项 | 方式 | 结果 |
+| --- | --- | --- |
+| 后端全量测试 | `mvnw test`（加载 `.env`，测试库 3307/health_check_test） | 82/82 通过，BUILD SUCCESS；分项：ApiIntegration 13、GrowthIntegration 16、WeeklyReview 12、NutritionEstimator 5、MealRecommender 7、GrowthDecision 6、GrowthPlanner 4、GrowthDisabled 1、ReportGenerator 9、ScoringEngine 9 |
+| 前端类型检查 / 单测 / 构建 | `npm run typecheck` / `npm test` / `npm run build` | 0 错误；27/27 通过；构建成功（18.28s） |
+| 后端重启 | 重新 `mvnw -q -DskipTests package` 并按 `.env` 启动（PID 29316） | 18080 监听，`/api/v1/auth/csrf` 200 |
+| 实测：组合估算（真实后端 + DeepSeek 402） | 登录 `student_a` → `/meals/recommend` 首组合（米饭 + 番茄炒蛋）→ `POST /meals/nutrition/estimate {offerIds:[6,9]}` | 200；`mode=OFFER`、`source=LOCAL`、`modelName=local-food-table-v1`、`fallbackReason=HTTP_ERROR`、`fallbackDetail=模型 deepseek-flash 调用失败：模型服务返回 HTTP 402`；`totalProteinG=16.7`、`totalFatG=10.6`；客户端总耗时 732ms（其中服务端 `durationMs=707`） |
+| 实测：自由输入 | `{foodText:"米饭一碗、鸡胸肉 150 克、神秘料理"}` | 200；`mode=TEXT`、`source=LOCAL`、`fallbackReason=HTTP_ERROR`；`totalProteinG=36.2`、`totalFatG=4.1`；“神秘料理” `known=false`、数值为 `null`，notices 含“未计入合计”“不保存” |
+| 接口集成测试（测试 profile，外部模型关闭） | `GrowthIntegrationTest.a7_nutritionEstimate` | `EXTERNAL_DISABLED` → 本地成分表；19.6 g / 15.6 g；估算不增加 `meal_selections` / `growth_reviews` / `audit_logs` 行，审计 `reason` 中无自由输入文本；空请求/双提供/重复供应/不存在供应/超 4 道/超 8 项 → 422 `VALIDATION_ERROR`；撤回 NUTRITION 授权 → 403 `CONSENT_REQUIRED` |
+| 浏览器 E2E | `node tests/e2e/growth_flow.mjs` | 17/17 通过（第 6 步新增断言通过），三会话无控制台错误；截图 `growth-08b-nutrition.png` |
+
+### 10.4 结论与未验证
+
+- 功能已接通：组合估算与自由输入两条路径在**真实后端**上均完成实测；`MODEL` 分支（模型输出通过校验并展示为 `MODEL / deepseek-flash`）由 `NutritionEstimatorTest` 的模拟客户端用例覆盖，因 DeepSeek 账户余额 0（HTTP 402）目前线上走 `LOCAL / HTTP_ERROR` 回退。
+- 充值后无需改代码：再点「估算蛋白质·脂肪」或「估算蛋白质与脂肪」即会由 DeepSeek 估算（界面来源标签变为 `模型估算：deepseek-flash`）。
+- 未验证：真实模型对中文食物份量的估算准确性未做评测；本地成分表为常见份量的粗略参考值（演示用），不用于临床或专业营养指导。
+
+---
+
+## 十一、2026-12-24 增量：模型路由（主模型失败自动切换备用模型）
+
+### 11.1 背景与设计
+
+- 背景：DeepSeek 账户余额为负（`GET https://api.deepseek.com/user/balance` → `is_available=false`、`total_balance=-0.04` 元），`/chat/completions` 返回 HTTP 402，营养估算/报告/周报只能回退本地或模板。
+- 本机系统（Machine 级）环境变量中存在智谱 Key `ZAI_API_KEY`（不写入仓库与日志）；实测 `https://open.bigmodel.cn/api/paas/v4` 可用，模型列表含 `glm-4.5`、`glm-4.7`、`glm-5`、`glm-5.3-flash` 等，选择 `glm-5.3-flash` 作默认备用模型（单次营养估算约 3~5 s，稳定输出合规 JSON）。
+- 路由策略（`ConfigurableModelClient.generateWithMeta`）：
+  1. 仅在 `app.model.external-enabled=true` 时发起外部请求；先调用主模型（`MODEL_BASE_URL` / `MODEL_NAME` / `MODEL_API_KEY`）。
+  2. 主模型返回非 2xx（如 402/429/5xx）、超时、网络异常、空响应，或主模型配置不完整时，按 `app.model.fallbacks` 顺序尝试备用模型（默认第 1 个为智谱 `zhipu / glm-5.3-flash`，基址 `https://open.bigmodel.cn/api/paas/v4`，密钥回退读取系统环境变量 `ZAI_API_KEY`）。
+  3. 备用成功：结果来源为 `MODEL`，`modelName` 记录实际应答的备用模型（如 `glm-5.3-flash`）；营养估算 `notices` 追加“主模型 deepseek-flash 调用失败，已自动切换至备用模型 glm-5.3-flash（zhipu）。”。
+  4. 全部模型均失败：抛出 `ModelCallException`（`reason` 取首个失败原因，`message` 汇总各模型失败信息，如 `模型 deepseek-flash 调用失败：模型服务返回 HTTP 402；模型 glm-5.3-flash（zhipu）调用失败：…`），调用方回退本地食物成分表或规则模板并记录 `fallbackReason` / `fallbackDetail`。
+  5. 仅配置单一可用模型时错误文案保持与既有实现一致（`模型服务返回 HTTP 402`），不破坏原单测与文档描述。
+- 共享适配器同时服务报告生成（`ReportGenerator`）、周报解释生成（`GrowthReviewGenerator`）与营养估算（`NutritionEstimator`）：新增 `ReportModelClient.generateWithMeta`（default 方法兼容既有 lambda/桩实现）返回 `ModelCallResult(content, provider, modelName)`；三者都改用实际应答模型名写入结果与校验/失败信息。
+- 不修改数据库；不向前端暴露任何密钥；`GET /user/balance` 等余额诊断不属于应用运行时调用。
+
+### 11.2 文件与配置
+
+| 类型 | 文件 / 配置 |
+| --- | --- |
+| 后端新增 | `report/ModelCallResult.java`、`report/ConfigurableModelClientTest.java`（6 个用例） |
+| 后端修改 | `report/ReportModelClient.java`（`generateWithMeta` 默认方法）、`report/ConfigurableModelClient.java`（路由实现）、`config/AppProperties.java`（`Model.fallbacks` + `ProviderConfig`）、`report/ReportGenerator.java`、`growth/service/GrowthReviewGenerator.java`、`growth/service/NutritionEstimator.java`（`routeNote`）、`growth/service/NutritionEstimateService.java`（切换提示 notice） |
+| 配置 | `application.yml` 新增 `app.model.fallbacks`（`MODEL_FALLBACK_1_*` 占位符）；`.env` 新增 `MODEL_FALLBACK_1_ENABLED/PROVIDER/BASE_URL/NAME/TIMEOUT_SECONDS`（不写密钥）；`.env.example` 新增备用模型注释示例 |
+| 测试 | 新增 `ConfigurableModelClientTest` 6 个（402→备用成功、主成功不调备用、全部失败聚合、备用关闭、主缺密钥仍走备用、外部关闭不发请求）；`NutritionEstimatorTest` 新增路由用例（6 个）；`ReportGeneratorTest` 新增路由模型名用例（10 个） |
+| E2E | `tests/e2e/growth_flow.mjs` 第 6 步营养估算断言兼容“模型估算”与“本地回退未收录”两种结果；复跑更新 `docs/evidence/growth-08b-nutrition.png` |
+
+### 11.3 实测（2026-12-24，后端 PID 23756，`.env` 含 `MODEL_FALLBACK_1_*`，环境变量 `DEEPSEEK_API_KEY` + `ZAI_API_KEY`）
+
+| 检查项 | 方式 | 结果 |
+| --- | --- | --- |
+| 后端全量测试 | `mvnw test`（加载 `.env`，测试库 3307/health_check_test） | **90/90 通过**，BUILD SUCCESS；分项：ApiIntegration 13、GrowthIntegration 16、WeeklyReview 12、NutritionEstimator 6、MealRecommender 7、GrowthDecision 6、GrowthPlanner 4、GrowthDisabled 1、ReportGenerator 10、ScoringEngine 9、ConfigurableModelClient 6 |
+| 后端打包重启 | `mvnw -q -DskipTests package` → `java -jar target/health-check-backend-1.0.0.jar` | 18080 监听（PID 23756），Flyway V5 up to date |
+| 实测：组合营养估算（真实后端 + 路由） | `student_a` → `/meals/recommend`（午餐 10 元）首组合 米饭[6]+番茄炒蛋[9] → `POST /meals/nutrition/estimate {offerIds:[6,9]}` | 200；`mode=OFFER`、`source=MODEL`、`modelName=glm-5.3-flash`、`fallbackReason=null`；蛋白质 18.0 g、脂肪 15.6 g；`durationMs=4149`（客户端 4169 ms）；notices 含“主模型 deepseek-flash 调用失败，已自动切换至备用模型 glm-5.3-flash（zhipu）。”与“本次结果由模型 glm-5.3-flash 估算…通过服务端字段与数值范围校验” |
+| 实测：自由输入营养估算 | `{foodText:"米饭一碗、鸡胸肉 150 克、卤蛋一个"}` | 200；`source=MODEL`、`modelName=glm-5.3-flash`、`durationMs=4669`；米饭一碗 5.2/0.6、鸡胸肉 150 克 33.0/3.0、卤蛋一个 7.0/5.0；合计 45.2 g / 8.6 g；无 `fallbackReason` |
+| 浏览器 E2E | `node tests/e2e/growth_flow.mjs`（无头 Edge） | **17/17 通过**，三会话无未预期控制台错误；`growth-08b-nutrition.png` 显示组合卡“模型估算：glm-5.3-flash · 3623 ms”，自由输入“模型估算：glm-5.3-flash · 7119 ms”，页面提示“主模型 deepseek-flash 调用失败，已自动切换至备用模型 glm-5.3-flash（zhipu）。” |
+| 单测（路由） | `ConfigurableModelClientTest`（本地 `HttpServer` 模拟主/备接口） | 主 402 → 备用 200 成功且请求头/模型名正确；主成功不调用备用；主 402 + 备 500 → `HTTP_ERROR` 且信息含两模型失败；备用关闭仅报 `模型服务返回 HTTP 402`；主缺密钥仍走备用；外部关闭零请求 |
+
+### 11.4 结论与边界
+
+- 模型路由已在真实后端生效：当前 DeepSeek 欠费（402）时自动切换到智谱 `glm-5.3-flash`，营养估算返回 `MODEL` 来源与真实模型名，报告/周报共用同一适配器；DeepSeek 充值后自动优先走主模型，智谱保留为备用，无需改代码。
+- 备用模型默认 `glm-5.3-flash`（`MODEL_FALLBACK_1_NAME` 可改）；新增更多备用模型可在 `application.yml` 的 `app.model.fallbacks` 追加条目。
+- 未验证：DeepSeek 充值后的主模型成功路径（当前仍 402）；真实模型对中文食物份量与报告/周报内容的准确性评阅；智谱账户余额充足性与限流下的持续调用表现未做压测。
+- 如不想让任何数据发送到外部模型，将 `MODEL_EXTERNAL_ENABLED=false` 并重启后端即可全部走本地模板/成分表。
+
+
+---
+
+## 十二、2026-12-24 增量：模型路由热切换（以下旧测试结果仅为历史记录，现行权限见 §38）（手动切换，无需重启）
+
+### 12.1 背景与设计
+
+- 背景：第十一节实现的是“自动路由”（主模型失败自动切备用）；演示时无法手动指定模型，也无法在不改 `.env`、不重启后端的情况下验证某个模型或“模型断开回退本地”。
+- 设计（`report/ModelRouteRegistry`，单例内存态）：
+  1. 启动时由 `app.model.*`（主模型，新增可选 `MODEL_PROVIDER` 仅用于展示）与 `app.model.fallbacks`（备用模型）构建可用路由列表与稳定 key：主模型 `primary`，备用如 `zhipu:glm-5.3-flash`；配置不完整或禁用的模型不进入可选列表。
+  2. `AUTO`（默认）：按配置顺序路由（主模型 → 备用模型），保持第十一节自动切换行为。
+  3. `MANUAL`：通过 `POST /api/v1/growth/ai/model {key}` 选定某个模型后，仅调用该模型、不再自动切换备用；该模型失败直接回退本地模板/成分表并记录原因（便于演示“指定 DeepSeek 欠费 → 回退本地”）。
+  4. 传 `{key:"auto"}` 恢复自动路由；未知/不可用 key 返回 422 `MODEL_ROUTE_UNAVAILABLE`。
+  5. 运行时状态全局共享，重启恢复 AUTO。仅管理员切换并写审计，学生与教师只读。
+- 适配器：`ConfigurableModelClient.generateWithMeta` 改由注册表 `plan()` 取路由；`ModelCallResult` 增加 `manual` 标记（保留 3 参数构造兼容既有测试桩）。`NutritionEstimator` 手动成功时 `notices` 写入“已手动切换至模型 glm-5.3-flash（zhipu），本次仅使用该模型，不自动切换备用模型。”；自动切换提示保持原样。报告/周报共用适配器，手动切换同样生效。
+- 接口：`GET /api/v1/growth/ai/model` 返回 `{externalEnabled, mode(AUTO/MANUAL), selectedKey, currentLabel, effectiveOrder[], options[{key,label,provider,model,role,roleLabel}]}`；`POST /api/v1/growth/ai/model` body `{key}` 切换并返回同一结构；POST 仅 ADMIN 并记录审计，GET 需登录，均要求 `GROWTH_ENABLED=true`（未登录 401、关闭 403 `GROWTH_DISABLED`）。
+- 当前入口（AUD-04 修订）位于管理员模型控制台。学生饮食页只读。
+
+### 12.2 文件与配置
+
+| 类型 | 文件 / 配置 |
+| --- | --- |
+| 后端新增 | `report/ModelRouteRegistry.java` |
+| 后端修改 | `report/ModelCallResult.java`（`manual` 字段 + 3 参构造）、`report/ConfigurableModelClient.java`（使用注册表路由）、`growth/service/NutritionEstimator.java`（手动切换提示）、`growth/controller/GrowthCommonController.java`（`GET/POST /growth/ai/model`）、`config/AppProperties.java`（`Model.provider`）、`application.yml`（`app.model.provider: ${MODEL_PROVIDER:}`） |
+| 配置 | `.env` 新增 `MODEL_PROVIDER=deepseek`（不含密钥）；`.env.example` 新增 `MODEL_PROVIDER` 与热切换说明 |
+| 测试 | `ConfigurableModelClientTest` 6 → 10（新增：手动切备用只调所选模型、手动切主失败不回退、切回自动恢复主优先、未知 key 拒绝且保留原选择）；`NutritionEstimatorTest` 6 → 7（手动切换提示不出现“自动切换至备用模型”）；`GrowthIntegrationTest` 16 → 17（`a8_modelRouteHotSwitch`：未登录 401、状态结构、手动切换全局生效（教师可见同一状态）、恢复自动、未知模型 422、缺少 key 422、响应不含密钥字段） |
+| 前端 | `frontend/src/api/growth.ts` 新增 `ModelRouteOption/ModelRouteState/getModelRoute/switchModelRoute`；`views/student/StudentGrowthMeals.vue` 历史版本曾提供切换，现只读 |
+| E2E | `tests/e2e/growth_flow.mjs` 第 6 步新增：下拉手动切换 `glm-5.3-flash` → 状态显示“手动指定…不自动切换” → 组合估算来源为 `模型估算：glm-5.3-flash` → 切回自动路由并清空旧结果；新增截图 `growth-08b-nutrition-manual.png`（总计 29 张） |
+
+### 12.3 实测（2026-12-24，后端 PID 25744，前端 5173）
+
+| 检查项 | 方式 | 结果 |
+| --- | --- | --- |
+| 后端全量测试 | `mvnw -B verify`（JDK 17.0.17；测试库 3307/health_check_test；test 阶段 96 个通过，随后 repackage 因旧后端进程占用 jar 失败） | **Tests run: 96, Failures: 0, Errors: 0, Skipped: 0**：ApiIntegration 13、GrowthIntegration 17、WeeklyReview 12、NutritionEstimator 7、MealRecommender 7、GrowthDecision 6、GrowthPlanner 4、GrowthDisabled 1、ReportGenerator 10、ScoringEngine 9、ConfigurableModelClient 10（日志 `.runtime/logs/backend-test-hotswitch.log`） |
+| 后端打包重启 | 停旧进程（PID 23756）后 `mvnw -B -DskipTests package` → `java -jar` | BUILD SUCCESS（jar 33,256,537 字节）；18080 监听（PID 25744）；日志 `.runtime/logs/backend-package-hotswitch.log`、`.runtime/logs/backend.out.log` |
+| 状态查询 | `GET /api/v1/growth/ai/model`（student_a） | `mode=AUTO`、`selectedKey=null`、`currentLabel=自动路由：deepseek-flash → glm-5.3-flash`、`effectiveOrder=[deepseek-flash, glm-5.3-flash]`、`options` 含 `auto` / `primary` / `zhipu:glm-5.3-flash`；不含密钥字段 |
+| 实测：手动切智谱 | `POST {key:"zhipu:glm-5.3-flash"}` → `POST /meals/nutrition/estimate {offerIds:[6,9]}` | 状态 `mode=MANUAL`、`selectedKey=zhipu:glm-5.3-flash`、`effectiveOrder=[glm-5.3-flash]`；估算 `source=MODEL`、`modelName=glm-5.3-flash`、蛋白质 18.7 g / 脂肪 18.6 g、`durationMs=4446`；notices 含“已手动切换至模型 glm-5.3-flash（zhipu），本次仅使用该模型，不自动切换备用模型。”，无自动切换提示 |
+| 实测：手动切主模型（欠费） | `POST {key:"primary"}` → 同估算请求 | 状态 `mode=MANUAL`、`selectedKey=primary`、`effectiveOrder=[deepseek-flash]`；估算 `source=LOCAL`、`modelName=local-food-table-v1`、`fallbackReason=HTTP_ERROR`、`fallbackDetail=模型 deepseek-flash 调用失败：模型服务返回 HTTP 402`（未回退智谱，证明手动单模型语义）、蛋白质 16.7 g / 脂肪 10.6 g、`durationMs=498` |
+| 实测：切回自动路由 | `POST {key:"auto"}` → 同估算请求 | 状态恢复 `mode=AUTO`；估算 `source=MODEL`、`modelName=glm-5.3-flash`、蛋白质 18.0 g / 脂肪 15.5 g、`durationMs=5313`；notices 含“主模型 deepseek-flash 调用失败，已自动切换至备用模型 glm-5.3-flash（zhipu）。” |
+| 实测：未知模型 | `POST {key:"no-such-model"}` | HTTP 422 `MODEL_ROUTE_UNAVAILABLE`；集成测试另覆盖缺少 key → 422、未登录 → 401、教师读取同一全局状态 |
+| 前端 | `npm run typecheck`、`npm test`、`npm run build` | 类型检查 0 错误；27/27 通过；生产构建 13.94s 通过（日志 `.runtime/logs/frontend-build-hotswitch.log`） |
+| 浏览器 E2E | `node tests/e2e/growth_flow.mjs`（无头 Edge） | **17/17 通过**（第 6 步新增手动切换断言通过），三会话无未预期控制台错误；`growth-08b-nutrition-manual.png` 显示手动指定 `glm-5.3-flash` 与估算“模型估算：glm-5.3-flash · 4368 ms”；`growth-08b-nutrition.png` 显示自动路由栏与“模型估算：glm-5.3-flash”；日志 `.runtime/logs/e2e-growth-hotswitch.log` |
+
+### 12.4 结论与边界
+
+- 模型路由现支持三种运行时状态：自动路由（默认）、手动指定某个已配置模型（仅用该模型）、切回自动路由；均在内存中即时生效，无需修改 `.env` 或重启后端。
+- 可选模型来自 `app.model.*` 与 `app.model.fallbacks`：新增更多可选模型需在 `application.yml` 的 `app.model.fallbacks` 追加条目并重启后端（重启后恢复自动路由）。
+- 启用 growth 后已登录用户可读，只有 ADMIN 可写，路由存内存并记录切换审计。
+- 未验证：多实例部署下各实例内存状态不同步（当前为单实例演示部署）；DeepSeek 充值后的主模型成功路径仍未实测（仍 402）。
+
+
+---
+
+## 十三、2026-12-25 增量：V2.1 需求调研归档与 Slice 1（权限收紧 + Flyway V6 + 并发冲突记录）
+
+### 13.1 完成内容
+1. **需求调研与 V2.1 文档归档**（保留原 `docs/v2_0.md`、`docs/ai.md`、`docs/8_mysql.md` 未覆盖）：
+   - `docs/v2_1_requirements_audit.md`（仓库对照、高德 v5/DeepSeek/智谱/PAR-Q+/GB 45438-2025 调研、P0–P2 缺陷与 14 项 DDL Bug 审查）
+   - `docs/v2_1_task_guide.md`（V2.1 任务指导书：F1–F12、统一复核可见性矩阵、402/1302 熔断分类、量化 NFR、`T07`–`T18`）
+   - `docs/v2_1_ai_prompt.md`（仓库对齐增强版 AI 开发指令词）
+   - `docs/v2_1_mysql_v6.md`（V6 设计与说明）
+2. **Flyway V6 增量迁移**：新增 `backend/src/main/resources/db/migration/V6__ext_v2_schema.sql`（12 张 `ext_` 表 + 扩展 `growth_consents.purpose` CHECK 支持 `SCREENING`/`LOCATION`/`PSYCHOLOGY`；单校多班基线，不建学校表与 `SUPER_ADMIN`；占位图路径为 `/placeholders/*.png`；含 `uk_ext_llm_single_default` 与 `chk_ext_rx_high_guard`）。
+3. **现网越权漏洞修复**：`GrowthCommonController.java` 中 `POST /api/v1/growth/ai/model` 收紧为仅 `ADMIN` 可写（调用 `coreAccessService.requireAdmin()`）并记录 `MODEL_ROUTE_SWITCH` 审计日志；`GET /api/v1/growth/ai/model` 保持只读。
+4. **前端与测试同步**：
+   - `frontend/src/views/student/StudentGrowthMeals.vue`：非管理员仅显示只读状态与「仅管理员可切换」标签。
+   - `backend/src/test/java/com/healthcheck/growth/GrowthIntegrationTest.java`：更新 `a8_modelRouteHotSwitch` 验证学生/教师 403、管理员成功且落审计；新增 `v6_schemaAndSecurityGuards` 验证 12 张 `ext_` 表、默认关闭、唯一默认索引、`chk_ext_rx_high_guard` 及新增授权用途；修复既有 `a7_mealApi` 硬编码 `"2026-12-24"` 改为动态 `today`（Asia/Shanghai）。
+   - `tests/e2e/growth_flow.mjs`：第 6 步同步为学生端只读模型路由栏断言。
+
+### 13.2 实测结果（2026-12-25）
+| 检查项 | 实际结果 |
+| --- | --- |
+| 首轮后端 `mvnw.cmd -B test`（真实 MySQL `127.0.0.1:3307/health_check_test`，Flyway V1–V7 校验通过并迁移至 V6） | `Tests run: 97, Failures: 2, Errors: 0`；**`a8_modelRouteHotSwitch` 通过**、`uk_ext_llm_single_default` 通过；`v6_schemaAndSecurityGuards:1216` 证明 `chk_ext_rx_high_guard` 真实触发（MySQL 3819），仅 Spring 异常类型为 `UncategorizedSQLException`（断言已改为 `DataAccessException` + 包含 `chk_ext_rx_high_guard`）；`a7_mealApi:363` 为既有日期硬编码问题（`V4` 使用 `CURDATE()`，已改动态 `today`，待重跑验证）。 |
+| 前端 `vue-tsc --noEmit` / `vitest run` / `vite build` | 退出码 **0**；`Test Files 8 passed (8)`、`Tests 27 passed (27)`；生产构建 `18.63s` 通过。 |
+| 后端二次重跑（修复断言后） | **编译失败（受外部并发写入阻断）**：`com/healthcheck/ext/service/ExtConflictDetector.java:[154,158]` `ObjectNode.put` 参数类型错误。 |
+
+### 13.3 并发冲突与未验证项
+- **外部并发写入**：`2026-12-25 13:10–13:18` 另一外部会话并发创建了 `backend/src/main/java/com/healthcheck/ext/**`（旧版 V2.0 表结构）与 `V7__ext_v2_placeholder_seed.sql`（`/static/placeholders/...`），并修改了 `HealthCheckApplication.java`、`AppProperties.java`、`application.yml`。为避免互相覆盖，本会话未改动这些文件，已输出逐表整合清单至 `docs/v2_1_ext_reconcile_checklist.md`。
+- **未验证项**：修正断言后的 `v6_schemaAndSecurityGuards` 与 `a7_mealApi` 复跑；重启 `18080` 加载新 JAR（当前 PID `36856` 仍为旧代码）；`node tests/e2e/growth_flow.mjs` 复跑。
+- **下一步**：停止另一并发会话后，按 `docs/v2_1_ext_reconcile_checklist.md` 将 `com.healthcheck.ext/**`、`V7` 与 `application.yml` 对齐 `V6__ext_v2_schema.sql` 与 V2.1 规范，重跑全量前后端测试、重启 `18080` 并执行 E2E。
+
+---
+
+## 十四、2026-12-25 V2.0 增量扩展落地与验收（8 张 ext_ 表）
+
+### 14.1 关键修复：V6/V7 迁移文件与建表脚本对齐
+- 发现 `backend/src/main/resources/db/migration/V6__ext_v2_schema.sql` 曾残留另一版 12 表结构，与 `db/v2/01_ext_schema.sql` 及后端 `com.healthcheck.ext` 的 8 表映射不一致，导致 Flyway 迁移后接口 SQL 全部报列不存在。
+- 已用 `db/v2/01_ext_schema.sql`、`db/v2/02_ext_placeholder_seed.sql` 原样覆盖 `V6__ext_v2_schema.sql`、`V7__ext_v2_placeholder_seed.sql`（已比对文件哈希一致）；开发库 `health_check` 启动时 Flyway 从 V5 迁移到 V7。
+- `db/v2/03_ext_rollback.sql` 仅删除 8 张 `ext_` 表，不动既有 V1–V5 表；`docs/8_mysql.md` 原稿未改动。
+
+### 14.2 后端与前端实现
+- 后端 `com.healthcheck.ext`：8 个实体 / Mapper、OpenAI 兼容 LLM 适配器（DeepSeek/智谱/通用）、AES-256-GCM 密钥托管、滑动窗口熔断、`ExtLlmRouterService` 主备与 GLOBAL/CLASS/BIZ 路由、Append-Only 审计、脱敏快照与冲突检测、FITT-VP 校验、确定性营养区间、高德周边搜索 + TTL 缓存降级 + 占位图三态、超级管理员白名单。
+- 前端新增：`api/ext.ts`、`components/VenueImage.vue`；学生端「体测报告分层解读」「健康筛查与训练指南」「营养参考搭配」「附近运动场所」；教师端「训练处方复核」；管理端「模型接入与切换控制台」；`router/index.ts` 与 `AppLayout.vue` 菜单已接入。
+- 本地占位图：`frontend/public/static/placeholders/{sports_center,swimming_pool,basketball,gym,park_track,default_venue}.png` 已生成。
+- 测试：`ExtCoreUnitTest`（5）+ `ExtV2IntegrationTest`（9 个端到端场景，mock HttpServer 覆盖模型与高德）全部通过；`GrowthIntegrationTest` 的 V6 约束用例已同步为 8 表结构；后端全量 **111/111** 通过。
+
+### 14.3 实测结果（2026-12-25）
+| 检查项 | 结果 |
+| --- | --- |
+| 后端全量测试 `mvnw.cmd test` | Tests run: 111, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS |
+| 后端打包 | `mvnw.cmd -DskipTests package` 成功，JAR 约 33.5 MB |
+| 前端 `npm run typecheck` / `npm test` / `npm run build` | 0 错误；27/27 通过；生产构建通过 |
+| 后端启动 | 18080 监听（PID 16088），Flyway 迁移 V6、V7 成功；日志 `.runtime/logs/backend-v2.out.log` |
+| 前端 / 占位图 | 5173 状态 200；`/static/placeholders/basketball.png` 状态 200（11,282 字节） |
+| 实时 Smoke | 管理员 console：2 个渠道（DeepSeek/智谱，密钥掩码显示，health=UNKNOWN，等待探测设默认）、6 条占位图配置、`amapConfigured=false`；student_a 分层报告 200、质量评价 200、处方列表 200、营养最新/历史 200、高德降级搜索 200；teacher1 待复核列表 200 |
+
+### 14.4 运行状态与边界
+- 当前本地：后端 18080（PID 16088）、前端 5173（PID 53492）、MySQL 3307（PID 36400）。
+- 管理端渠道初始 `health_status=UNKNOWN` 且未设默认，需在「模型接入与切换控制台」先"探测"再"设为默认"；未设置默认时 AI 调用自动走纯规则回退。
+- 未配置真实 `AMAP_WEB_KEY` 时，附近场所仅从本地缓存降级返回；配置真实 Key 后需重启后端。
+- 真实 DeepSeek / 智谱外部联调取决于环境密钥与账户余额，本次端到端测试使用本地 Mock 服务验证熔断、热切换、恢复、冲突拦截与纯规则回退。
+
+
+---
+
+## 十五、2026-12-25 V2.1 安全与正确性加固（基于已落地 8 表 V2.0）
+
+### 15.1 加固背景与范围
+在确认另一会话已完成 8 表 V2.0（`V6`/`V7`、`com.healthcheck.ext`、`frontend` 6 页与占位图）并保持开发库 `health_check` 迁移至 V7 的前提下，保留该可运行基线，不破坏已有表结构与接口，仅执行无侵入安全与正确性加固：
+
+1. **SSRF 防护与禁重定向（P0）**：
+   - 新增 `backend/src/main/java/com/healthcheck/ext/service/ExtEndpointGuard.java`：生产默认（`app.ext-v2.allow-private-endpoints=false`）强制 `https`、禁用 `userInfo` 与 `localhost`/`*.local`，并拦截回环、内网（10/172.16/192.168）、链路本地/云元数据（`169.254.169.254`）、CGNAT（`100.64/10`）、多播与 IPv6 ULA（`fc00::/7`）。
+   - `ExtAdminService.validateBaseUrl` 与 `OpenAiCompatibleProvider.send` 双重调用校验；`HttpClient` 增加 `followRedirects(HttpClient.Redirect.NEVER)`；`ExtLlmRouterService` 与 `ILLMProvider.ExtProviderTarget` 透传开关（保留 6 参数构造兼容，默认 `false`）。
+   - `application.yml` 新增 `app.ext-v2.allow-private-endpoints: ${EXT_ALLOW_PRIVATE_ENDPOINTS:false}`；仅 `ExtV2IntegrationTest` 显式置 `true` 以访问本地 Mock `HttpServer`。
+2. **智谱配额错误码 1308/1310 分类（P1）**：
+   - `OpenAiCompatibleProvider.parseResponse` 提取 `error.code`；命中 `1308` 或 `1310` 时归类为 `QUOTA_EXCEEDED`（`eligible=false`，零重试立即切备选）。
+3. **测试补充与修复**：
+   - `ExtCoreUnitTest` 新增 `endpointGuardBlocksSsrf`、`zhipuQuotaCodeClassifiedWithoutRetry`（共 7 个用例）。
+   - 保留 `GrowthIntegrationTest` 的 `a7_mealApi` 动态 `today`（`Asia/Shanghai`）修复、`a8_modelRouteHotSwitch`（仅 `ADMIN` 可写+审计）与 `v6_schemaAndSecurityGuards`。
+
+### 15.2 实测结果（2026-12-25 13:51–13:54）
+| 检查项 | 实测结果 |
+| --- | --- |
+| 后端全量测试 `mvnw.cmd -B test` | **Tests run: 113, Failures: 0, Errors: 0, Skipped: 0**；BUILD SUCCESS（47.2s）；`GrowthIntegrationTest` 18/18、`ExtCoreUnitTest` 7/7、`ExtV2IntegrationTest` 9/9 |
+| 后端打包与启动 | `mvnw.cmd -B -DskipTests package` 成功；当前后端监听 `18080`（PID `50796`），`GET /api/v1/auth/csrf` 返回 `200`；前端 `5173`（PID `53492`）、MySQL `3307`（PID `36400`）均运行中 |
+| 浏览器 E2E `node tests/e2e/growth_flow.mjs` | 在现有演示库（含历史 E2E 数据）下跑通学生甲登录与首页综合提升入口，在第 1 步工作台文案断言处中止（“为什么练它/完成后反馈”三栏未命中，因库内已有既有计划状态而非空库初始态） |
+| 前端 `vue-tsc --noEmit` / `vitest run` / `vite build` | 退出码 **0**；`Test Files 8 passed (8)`、`Tests 27 passed (27)`；生产构建 `12.51s` 通过 |
+| 实时 HTTP 冒烟（`127.0.0.1:18080` + `5173`） | `student_a` `GET /api/v1/growth/ai/model` → `200`；`student_a`/`teacher1` `POST /api/v1/growth/ai/model` → **`403 FORBIDDEN`**；`admin` `GET /api/v1/ext/admin/console` → `200`；`admin` `POST /api/v1/ext/admin/providers` 传 `http://169.254.169.254/...`、`http://127.0.0.1:18080/v1`、`https://10.0.0.1/v1` 均返回 **`422 INVALID_PROVIDER`**；`5173/` 与 `/static/placeholders/basketball.png` 均 `200` |
+
+### 15.3 剩余未验证项与后续演进建议
+- **未验证项**：本轮未重跑浏览器端 `node tests/e2e/growth_flow.mjs`；未配置真实 `AMAP_WEB_KEY`；DeepSeek 账户仍欠费（HTTP 402）。
+- **后续演进（非阻断）**：
+  1. 生产部署前务必设置独立环境变量 `EXT_CRYPTO_KEY`（当前未设置时会打日志警告并使用本地默认开发密钥）；
+  2. 接入真实高德 Key 时建议将 `AmapClient` 迁至高德 **v5 `/v5/place/around`**（`show_fields=photos`）并补 WGS-84 → GCJ-02 转换与学生 `LOCATION` 授权门控；
+  3. 后续按 V2.1 `docs/v2_1_task_guide.md` 逐步演进 PAR-Q+/ACSM 电子筛查持久化、GB 45438-2025 导出隐式元数据及 `ext_feature_flag` 动态开关表。
+  4. `docs/v2_1_ext_reconcile_checklist.md` 记录的是此前 12 表草案与现行 8 表实现的差异备忘，现已统一以 8 表 V6/V7 为当前运行基线。
+
+---
+
+## 十六、2026-12-25 体测项目字典国标化（V8 迁移与元数据）
+
+### 16.1 实现内容
+- **依据**：《国家学生体质健康标准（2014年修订）》（教体艺〔2014〕5号）；沿用既有 `run50`、`jump` 编码，补齐综合提升模块已引用的 `bmi`、`sit_reach`、`pullup`、`run1000` 字典项。
+- **迁移** `backend/src/main/resources/db/migration/V8__national_items_metadata.sql`：
+  - `items` 新增 `value_type`、`decimal_places`、`direction`、`sex_scope`、`stage_scope`、`standard_source`、`display_order` 及 CHECK 约束；
+  - 升级原 `run50`（s、1 位小数、越低越好）、`jump`（cm、整数、越高越好）；
+  - 新增 11 项：`height`、`weight`、`bmi`（派生）、`vital_capacity`、`sit_reach`、`pullup`、`situp`、`run1000`、`run800`、`jump_rope_1min`、`shuttle_run_50x8`，共 13 项；均标注适用性别、学段、精度与标准来源。
+- **后端**：`Item`、`ItemRequest`、`ItemMapper`、`ItemService` 支持新元数据；`INTEGER` 必须 `decimalPlaces=0`；`stageScope` 仅接受 `ALL` 或 `PRIMARY/JUNIOR/SENIOR/UNIVERSITY` 组合（标准化排序）；保留“被规则引用后单位锁定、不可停用”约束；列表按 `display_order, id` 排序。
+- **前端**：`AdminItems.vue` 增加精度、成绩方向、适用性别、适用学段、标准来源列与对应表单控件；`types.ts`、`admin.ts` 同步类型与载荷。
+- **边界**：未改动既有 DEMO 规则、批次、成绩与 V1—V7 迁移；未伪造完整国标评分表；实际评分仍走评分规则版本与人工复核门控，坐位体前屈负值录入所需的非负区间假设留待后续规则引擎专项改造。
+
+### 16.2 验证结果（2026-12-25）
+| 检查项 | 实测结果 |
+| --- | --- |
+| 后端测试 `.\mvnw.cmd test` | **Tests run: 113, Failures: 0, Errors: 0, Skipped: 0**，BUILD SUCCESS |
+| 前端 `npm run typecheck` / `npm test` / `npm run build` | 退出码 0；8 个测试文件、**27/27** 通过；生产构建成功 |
+| Flyway 开发库 | `health_check` 已从 V7 迁移至 **V8**（`V8__national_items_metadata.sql`） |
+| 实时 API `GET /api/v1/items`（admin） | 返回 **13 项**，国标元数据齐全 |
+| 实时 API `PUT /api/v1/admin/items/{run50}` | `INTEGER` + `decimalPlaces=1` 返回 **422**；合法修改返回 **200** |
+| 端口 | 后端 18080、前端 5173 均返回 200 |
+
+> 注：第十六节所述 `V8__national_items_metadata.sql` 在本轮 Task C 前已重命名为 `V9__national_items_metadata.sql`（内容未改），以便按任务要求新增 `V8__ext_feature_flag_and_screening.sql`。当前迁移连续为 V1–V10，详见第十七节。
+
+---
+
+## 十七、2026-12-25 V2.1 收尾：Task A–C 落地与 Task D 干净演示库 E2E 全量验收
+
+### 17.1 本轮实现与迁移编号
+
+- **迁移重编号**：上一轮国标迁移由 `V8__national_items_metadata.sql` 重命名为 `V9__national_items_metadata.sql`（内容未改）；新增 `V8__ext_feature_flag_and_screening.sql`（仅建 `ext_feature_flag`、`ext_health_screening`）与 `V10__ext_consent_purposes.sql`（重建 `growth_consents.purpose` CHECK，允许 `SCREENING` / `LOCATION` / `PSYCHOLOGY`）。当前 V1–V10 连续，已应用 V1–V7 未改动。
+- **Task A（高德 v5 + 坐标转换 + 定位授权）**：`AmapClient` 改用 `https://restapi.amap.com/v5/place/around`（`show_fields=photos,business`、`sortrule=distance`、`page_size`/`page_num`）；新增 `AmapCoordinateConverter.wgs84ToGcj02`；`AmapVenueService` 增加 `LOCATION` 授权门控、`GCJ02/WGS84` 入参（WGS-84 内存转换后请求并计算距离）、`AMAP_V5`/`AMAP_V5_FAILED_CACHE`/`LOCAL_CACHE_NO_KEY` 来源标识；缓存不保存查询中心坐标；前端 `StudentExtVenues.vue` 增加坐标系选择、未授权门控与降级来源提示。
+- **Task B（GB 45438-2025 隐式标识与打印样式）**：`ExtAnalysisService.AiLayerView` 增加 `contentDigest`（`status|providerCode|actualModelVersion|promptVersion|createdAt|outputJson` 的 SHA-256）；CSV 导出增加 `AI标识` 与 `SHA-256 摘要` 行；`StudentExtReport.vue` 增加 `.print-letterhead`、`.provenance-block`、`@media print`（隐藏侧栏/顶栏/`.no-print`/质量表单，保留三层结构与 AI 生成标识、模型名、Prompt 版本、生成时间、SHA-256 摘要），并修复 390px 下报告层网格/面板被表格最小内容宽度撑开的问题。
+- **Task C（V8 灰度开关与筛查持久化）**：`ExtFeatureFlagService` 支持 10s TTL（`app.ext-v2.flag-cache-ttl-ms`，测试设 120ms）、`CLASS > GLOBAL`、未配置默认启用、关闭/DB 异常时回退纯规则；管理端新增 `GET /api/v1/ext/admin/flags`、`PUT /api/v1/ext/admin/flags/{flagKey}`（仅 `requireSuperAdmin`，审计写核心 `audit_logs` 的 `FEATURE_FLAG_CHANGE`）；`ExtTrainingService` 持久化筛查记录（12 项答案、`valid_until = now + 12 月`、HIGH 时 `clearance_required=1`，并撤回既有活跃/已通过处方为 `REFERRAL_ONLY`、清空草案、写转诊建议）。未改 V6 既有表和 V6 审计 CHECK。
+- **测试补充**：`ExtCoreUnitTest`（9）、`ExtV2IntegrationTest`（10）、`GrowthIntegrationTest`（18）；测试总数由 113 增至 **116**。
+
+### 17.2 Task D 干净演示库验收：实际命令与结果（2026-12-25 14:42–14:51）
+
+**环境**：Windows / PowerShell 7.6.4；JDK 17（`D:\文件\Java\jdk-17.0.17`）；MySQL 3307；后端 18080（PID 45288）；前端 5173（PID 53492）；演示账号 `student_a`/`teacher1`/`admin` 密码 `Demo@1234`；`.env` 中 `GROWTH_ENABLED=true`、`EXT_V2_ENABLED=true`、`EXT_BOOTSTRAP_FROM_ENV=true`；未设置 `.env` 的 `AMAP_WEB_KEY`，但系统环境变量存在 `GAODE_API_KEY`（按下述 `application.yml` 回退被运行时使用）。
+
+| 步骤 | 实际命令 | 实测结果 |
+| --- | --- | --- |
+| 1. 重置干净演示库 | `mysql --user=root --host=127.0.0.1 --port=3307 -e "DROP DATABASE IF EXISTS health_check; CREATE DATABASE health_check CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"` | 退出码 0，重建空库 |
+| 2. 打包后端 | `cd backend && .\mvnw.cmd -B -DskipTests package` | BUILD SUCCESS（5.1s） |
+| 3. 启动后端 | `java -jar target\health-check-backend-1.0.0.jar` | Flyway 成功应用 **10** 个迁移至 v10；Tomcat 18080 启动；`ExtProviderBootstrap` 从环境变量导入 **2** 个模型渠道（DeepSeek、智谱 GLM） |
+| 4. 初始化演示数据 | `python scripts\seed_demo_flow.py --base http://127.0.0.1:18080`（首次环境缺少 `requests`，先执行 `python -m pip install requests`） | 退出码 0：历史对照批次 ID 2、批次 1（student_a 86.0 / student_b 84.0 已发布）、student_c 免测申请待审 |
+| 5. 增长闭环 E2E | `cd tests\e2e && node growth_flow.mjs` | **退出码 0，全部通过 17/17 项**；截图 28 张写入 `docs/evidence/growth-*.png` |
+| 6. 扩展功能 E2E | `node ext_flow.mjs` | **退出码 0，全部通过 9/9 项**；截图 10 张写入 `docs/evidence/ext-*.png` |
+| 7. 前端检查 | `cd frontend && npm run typecheck`、`npm test -- --run`、`npm run build` | 退出码均为 0；`8 passed` 测试文件、**27/27** 通过；生产构建 20.69s 通过 |
+| 8. 后端全量测试 | `cd backend && .\mvnw.cmd -B test` | **Tests run: 116, Failures: 0, Errors: 0, Skipped: 0**；BUILD SUCCESS |
+
+### 17.3 E2E 实际覆盖与数据库观察（仅记录本轮实测）
+
+- **`growth_flow.mjs` 17/17**：13 个步骤覆盖首页综合提升入口、4 张授权卡片（仅开启 PROFILE/TRAINING/NUTRITION 三项核心授权，LOCATION 留给扩展页验证）、体质画像与情景模拟、训练计划预览确认、课次打卡、食堂搭配、周报生成待复核（等待真实模型响应后断言复核前不展示正文）、教师复核、复核后可见、班级汇总、模板/菜品维护、越权拦截、**390px 下 7 个综合提升页面无横向溢出**。
+- **`ext_flow.mjs` 9/9**：
+  1. 体测报告三层结构 + AI 标识/模型名/Prompt 版本/生成时间/SHA-256 摘要 + `emulateMedia('print')` 断言侧栏/顶栏/`.no-print` 隐藏且摘要块保留；
+  2. 训练筛查 LOW 风险生成 FITT-VP 草案并提交复核；
+  3. 教师复核通过并锁定、学生端同步显示；
+  4. 营养参考区间与三餐搭配；
+  5. **未授权 LOCATION 时页面展示门控提示**；授权后周边搜索返回 **12 条、`dataSource=AMAP_V5`**，至少 1 张图片加载成功；
+  6. 管理端模型控制台展示 2 个渠道、高德 Web Key 配置状态与默认渠道/可设默认状态；
+  7. **390px 下学生端 4 个扩展页无横向溢出**（`scrollWidth=390`）。
+- **数据库实测观察（`health_check`）**：`ext_llm_analysis_output` 中 `REPORT_EXPLAIN` 与 `PRESCRIPTION` 为 `SUCCESS`（`provider_code=zhipu`、`actual_model_version=glm-5.3-flash`、`is_fallback_switch=1`），两次 `NUTRITION` 为 `FALLBACK_RULE`；`ext_ai_audit_log` 计数 `LLM_CALL=2`、`MANUAL_REVIEW=1`、`FALLBACK_RULE=2`；`ext_health_screening` 为 `LOW/ACTIVE`、`valid_until=2027-12-25`；`ext_training_prescription` 为 `APPROVED`（`reviewer_id=2`）；`growth_reviews` 为 `APPROVED`、`model_source=MODEL`、`model_name=glm-5.3-flash`；`ext_llm_provider_cfg` 的 DeepSeek 与智谱均 `is_default=0`、`health_status=UNKNOWN`（尚未执行探测设默认）。
+
+### 17.4 本轮发现并修复的问题（实际失败项）
+
+- 首次 `growth_flow.mjs` 失败：授权页因 Task A 新增 LOCATION 卡片，脚本仍断言 3 张卡片 → 改为断言 4 张卡片但只开启 3 项核心授权；第二次失败：周报生成等待 1.6s 短于真实模型约 9s 响应，页面仍为“尚未生成” → 改为等待 `/me/reviews/generate` POST 2xx 与“待教师复核”渲染后再断言。
+- 首次 `ext_flow.mjs` 失败：`/student/ext/report` 在 390px 视口 `scrollWidth=550`，根因是 `.layer-grid` 单列使用 `1fr` 且 `.panel` 未设 `min-width:0`，被 Element Plus 表格最小内容宽度撑开 → 改为 `minmax(0, 1fr)`、`.layer-grid > *`/`.panel` `min-width:0` 后复测通过。
+- `ext_flow.mjs` 适配 Task A/C/D：补充未授权 LOCATION 门控与授权流程、报告打印样式断言、无 Key/高德异常时按降级来源显式验收、管理端 Key/渠道状态兼容，以及 390px 四个扩展页检查。
+
+### 17.5 未验证项与边界（不得外推为已实测）
+
+- **真实外部模型渠道**：本轮 E2E 观察到智谱 `glm-5.3-flash` 实际返回（报告、训练处方、增长周报）；**未**在管理端执行渠道探测/设默认，**未**验证 DeepSeek 真实连通性与质量（渠道仍 `UNKNOWN`、非默认）；管理端主备手动热切换/熔断/恢复的真实外部切换未在本轮浏览器 E2E 演练，仅由 Mock 集成测试覆盖。
+- **高德降级分支**：本轮命中真实 `AMAP_V5`（12 条结果）；`LOCAL_CACHE_NO_KEY` 与 `AMAP_V5_FAILED_CACHE` 的浏览器页面仅在代码与 Mock 集成测试中验证，本轮真实环境未触发。
+- **打印**：通过 Chromium `emulateMedia({ media: 'print' })` 断言计算样式并截图 `docs/evidence/ext-01b-report-print.png`；未验证物理打印机、系统打印对话框与“另存为 PDF”产物分页。
+- **移动端**：390px 为桌面 Chromium 移动视口仿真（非真机）；实测无横向溢出，但全局顶栏在 390px 下用户名竖排换行属于既有全局样式，不在本轮改动范围。
+- **未做浏览器 E2E 的分支**：高风险筛查撤回既有处方、`ext_feature_flag` 动态开关 10s TTL 回退、管理端灰度开关 `GET/PUT /api/v1/ext/admin/flags` 均由 `ExtV2IntegrationTest` 覆盖，本轮未再补浏览器脚本。
+- **当前运行状态**：后端 18080（PID 45288）与前端 5173（PID 53492）、MySQL 3307 运行中；演示库处于本轮 seed + growth_flow + ext_flow 后的可演示状态。
+
+---
+
+## 十八、2026-12-25 V2.1 未验证项补验（真实渠道、PDF 分页、灰度回退、高风险撤回、场所降级）
+
+### 18.1 补验范围与产物
+
+- 新增浏览器补验脚本 `tests/e2e/ext_advanced_verify.mjs`：
+  - `main` 模式：管理端真实渠道探测/设默认、报告 PDF 导出、灰度开关关闭与恢复、高风险筛查撤回处方；
+  - `venues` 模式：按 `EXPECT_DATA_SOURCE` 验收学生端附近场所降级页面，支持 `SCREENSHOT` 指定截图文件名。
+- 补验证据：`docs/evidence/ext-advanced-main-report.json`、`docs/evidence/ext-advanced-venues-report.json`（最后一次 `AMAP_V5_FAILED_CACHE` 结果，无 Key 结果见 `taskE-venues-nokey.log`）、`docs/evidence/ext-report-print.pdf`、`ext-09` 至 `ext-14` 截图；过程日志为根目录 `taskE-*.log`。
+- **注意**：`ext_advanced_verify.mjs` 的 `main` 模式会修改默认渠道、写入 `ext_feature_flag`、产生 HIGH 风险筛查并撤回既有处方；运行后须按 18.2 恢复干净演示库，不能直接作为幂等回归脚本重复执行。
+
+### 18.2 实际命令与实测结果
+
+| 验证项 | 实际命令 / 操作 | 实测结果（仅记录实际观测） |
+| --- | --- | --- |
+| 真实渠道探测与设默认 | `cd tests\e2e && node ext_advanced_verify.mjs main`（脚本经管理端 UI/API 触发 probe 与设默认） | DeepSeek probe：`healthy=false`、`message="HTTP 402"`、延迟约 507ms、模型 `deepseek-flash`；智谱 probe：`healthy=true`、`message="连通性校验通过（HTTP 200）"`、延迟约 744ms、模型 `glm-5.3-flash`。智谱已为全局默认，设默认 UI 步按脚本逻辑跳过；默认渠道为 `zhipu / glm-5.3-flash`。 |
+| 默认渠道真实报告生成 | 同上（学生端重新生成体测报告） | `status=200`、`aiStatus=SUCCESS`、`aiGenerated=true`、`provider=zhipu`、`model=glm-5.3-flash`、`fallbackSwitch=false`。因 DeepSeek 不健康，**真实双渠道手动互切步骤被脚本跳过**。 |
+| 报告实际 PDF 分页与打印样式 | 脚本通过 Chromium `page.pdf()` 导出 `docs/evidence/ext-report-print.pdf`；Python `pypdf` 解析并复核两页渲染 | 文件 **243554 字节**、共 **2 页 A4**；第 1 页含第一层/第二层，第 2 页含第三层；抽取文本命中 `第一层`、`第二层`、`第三层`、`AI生成`、`glm-5.3-flash`、`ext-v2.0-report`、`SHA-256` 与 64 位十六进制摘要。 |
+| 灰度开关 10s 动态回退 | 脚本调用 `PUT /api/v1/ext/admin/flags/V2_REPORT_AI`（`scopeType=GLOBAL`、`scopeKey=*`、`enabled=false`），等待 11s 后生成报告并检查页面 | 关闭返回 `200`；11s 后报告返回 `aiStatus=FALLBACK_RULE`、`aiGenerated=false`；页面 provenance 显示“纯规则回退”且保留 SHA-256 摘要（截图 `ext-10-report-flag-fallback.png`）；审计 `conflict_detail` 含“灰度开关 V2_REPORT_AI 已关闭，回退纯规则解释”。 |
+| 灰度开关恢复 | 同一接口置 `enabled=true`，等待 11s 后重新生成报告 | 报告恢复 `aiStatus=SUCCESS`、`aiGenerated=true`、`provider=zhipu`（截图 `ext-11-report-flag-restored.png`）。 |
+| 高风险筛查与撤回既有处方 | 学生甲在训练扩展页提交含“胸痛、胸闷、头晕或晕厥”的筛查 | 新建筛查 `id=5`：`screeningLevel=HIGH`、`state=REFERRAL_ONLY`、`fittVpDraft` 为空、带转诊建议；原有处方 `id=1–4` 全部变为 `REFERRAL_ONLY` 且草案清空（页面截图 `ext-12-high-risk-referral.png`）。数据库 `ext_health_screening` `id=5` 为 `HIGH`、`clearance_required=1`、`ACTIVE`、`valid_until=2027-12-25 14:58:05`；旧处方均带“最新健康筛查（#5）提示高风险…”建议。`main` 模式 5 项断言全部通过、退出码 0。 |
+| 高德无 Key 浏览器降级 | 清空 `ext_venue_cache`（0 行），移除 `AMAP_WEB_KEY`/`GAODE_API_KEY` 环境变量重启后端；执行 `EXPECT_DATA_SOURCE=LOCAL_CACHE_NO_KEY SCREENSHOT=ext-13-venues-no-key.png node ext_advanced_verify.mjs venues` | 响应 `source=LOCAL_CACHE_NO_KEY`、`degraded=true`、`cacheUsed=false`、`venues=0`；message 为“未配置高德 Web 服务 Key（AMAP_WEB_KEY），当前为本地缓存降级模式（非实时高德数据），但当前范围内没有可用缓存”。页面降级提示与空状态正常（截图 `ext-13-venues-no-key.png`），退出码 0。 |
+| 高德异常 Key 浏览器降级 | 以 `AMAP_WEB_KEY=hc-invalid-key-for-e2e` 且移除 `GAODE_API_KEY` 重启后端；执行 `EXPECT_DATA_SOURCE=AMAP_V5_FAILED_CACHE SCREENSHOT=ext-14-venues-failed.png node ext_advanced_verify.mjs venues` | 响应 `source=AMAP_V5_FAILED_CACHE`、`degraded=true`、`venues=0`；message 为“高德接口返回失败：INVALID_USER_KEY（10001），已降级使用本地缓存（非实时高德数据），但当前范围内没有可用缓存”。页面正常（截图 `ext-14-venues-failed.png`），退出码 0，报告写入 `docs/evidence/ext-advanced-venues-report.json`。 |
+
+### 18.3 干净演示库基线恢复（补验之后）
+
+- **首次恢复失败**：重置库后运行 `python scripts\seed_demo_flow.py --base http://127.0.0.1:18080` 在 `[4/7]` 报“报告任务等待超时”。排查确认报告实际在约 13s 后 `COMPLETED`（`reports.id=1`、`model_name=glm-5.3-flash`），根因是 `seed_demo_flow.py` 的 `wait_report` 仅等待 80×0.15s=12s，短于真实模型偶发生成耗时。已将等待上限放宽为 400×0.15s≈60s（`scripts/seed_demo_flow.py`），未改业务逻辑与演示数据。
+- **恢复步骤与结果**：
+  1. 停止后端、`DROP/CREATE DATABASE health_check`；使用正常环境配置重启后端（当前 PID **2868**，Flyway 应用 V1–V10、`ExtProviderBootstrap` 导入 2 个真实模型渠道）。
+  2. `python scripts\seed_demo_flow.py --base http://127.0.0.1:18080` → **退出码 0**：历史对照批次 ID 2、批次 1（student_a 86.0 / student_b 84.0 已发布）、student_c 免测申请待审，日志 `taskE-seed.log`。
+  3. `cd tests\e2e && node growth_flow.mjs` → **退出码 0，17/17 全部通过**，日志 `taskE-growth-baseline.log`。
+  4. `node ext_flow.mjs` → **退出码 0，9/9 全部通过**，日志 `taskE-ext-baseline.log`；高德真实 `AMAP_V5` 12 条结果路径再次通过。
+- **当前运行状态**：后端 18080（PID 2868）、前端 5173（PID 53492）、MySQL 3307（PID 36400）；`health_check` 处于 seed + growth_flow + ext_flow 后的干净可演示基线，本轮补验产生的开关、HIGH 风险筛查与撤回状态已随重置清除。
+
+### 18.4 本轮失败/修正记录
+
+- `ext_advanced_verify.mjs` 首次 `main` 运行在恢复开关后，真实智谱偶发返回未通过既有输出校验（`numericClaims 必须为数组`）而断言失败；核查数据库 `enabled=1`、审计为模型校验回退（非开关缓存问题）。脚本改为对真实模型生成最多重试 3 次，并在默认渠道已符合预期时跳过 UI 设默认步骤，复跑全部通过。
+- 无 Key 降级首轮断言页面存在“数据来源：”文本失败：0 条结果时前端只渲染降级提示与空状态，不渲染 source chip；调整断言后通过。
+- `seed_demo_flow.py` 报告等待 12s 超时（见 18.3）放宽至约 60s 后恢复成功。
+- 补验期间数据库出现过一条 `HOT_SWAP` 日志（id=3，2026-12-25 14:58:33，`zhipu glm-5.3-flash → deepseek deepseek-flash`，原因“连续失败达阈值（窗口 2 次，最后原因 TIMEOUT）”）及额外低风险处方 id2–4，**不是** `ext_advanced_verify.mjs` 主动触发，来源未确认；因此不把该单条记录计入本轮受控验证结论。
+
+### 18.5 仍不可验证 / 边界（不得外推为已实测）
+
+- **DeepSeek 真实渠道**：仍因账户余额不足返回 HTTP 402，因此真实 DeepSeek ↔ 智谱双渠道手动互切、真实外部主备熔断/恢复未在本轮受控执行（仅既有 Mock 集成测试覆盖）；`main` 报告中的“双渠道互切”为明确跳过状态。
+- **无 Key 且有缓存场馆**：本轮清空 `ext_venue_cache` 后仅验证了“无 Key + 空缓存”浏览器路径；有缓存时的本地缓存展示未单独浏览器验证（有真实 Key 的 `AMAP_V5` 12 条结果由 `ext_flow.mjs` 验证）。
+- **物理打印**：未测试物理打印机与系统打印对话框；已用 Chromium `page.pdf()` 实际导出 2 页 PDF 并解析与视觉复核，覆盖打印样式和分页。
+- **真机移动端**：390px 仍为无头 Chromium 视口仿真，未测真机；全局顶栏用户名竖排换行为既有全局样式。
+- **补验脚本副作用**：`ext_advanced_verify.mjs main` 非只读，重跑后会使演示库偏离基线，须重置并重跑 `seed_demo_flow.py`（再按需跑 `growth_flow.mjs` / `ext_flow.mjs`）恢复。
+
+---
+
+## 十九、2026-12-25 收尾：默认模型渠道真实设默认与 ext_flow 重复执行修复
+
+### 19.1 默认渠道探测与设默认（真实外部接口）
+- 管理端 `POST /api/v1/ext/admin/providers/{id}/probe`：DeepSeek → `healthy=false`、`HTTP 402`（账户余额不足）；智谱 → `healthy=true`（HTTP 200）、模型 `glm-5.3-flash`、延迟约 0.7 秒。
+- `POST /api/v1/ext/admin/providers/2/default` → 200：智谱成为全局默认（`isDefault=true`、`healthStatus=HEALTHY`），`ext_llm_switch_log` 新增 1 条 `MANUAL` 日志；`GET /api/v1/ext/admin/console` 的 `activeSummary` 为 `DEFAULT=zhipu/glm-5.3-flash|ROUTE=zhipu/glm-5.3-flash|OVERRIDE=zhipu/glm-5.3-flash`，`amapConfigured=true`。
+- `POST /api/v1/ext/admin/providers/1/default`（DeepSeek，欠费）→ **422 `PROVIDER_UNHEALTHY`**「连通性校验未通过，不能设为默认生效：HTTP 402」，当前默认渠道保持不变。
+
+### 19.2 ext_flow.mjs 重复执行竞态修复
+- 现象：在已有历史处方的演示库上重复运行 `ext_flow.mjs` 时，第 2 步“生成训练指南草案”后只等待 `.rx-tab` 出现（历史处方令其立即可见），未等创建接口返回就继续，新建处方停留在 `DRAFT`，随后教师端待复核列表为空而失败。
+- 修复：第 2 步改为等待 `POST /api/v1/ext/students/me/prescriptions` 返回 2xx 后再断言并等待「提交教师复核」按钮，点击后等待 `POST .../{id}/submit` 返回 2xx，再断言页面出现“已提交，等待体育教师复核”。
+- 复测（智谱为默认渠道的最终演示库）：`node tests/e2e/ext_flow.mjs` → 退出码 **0**，8/8 项全部通过（报告三层 + 打印样式、训练指南生成→教师复核→学生端可执行、营养参考区间与三餐搭配、高德 v5 返回 12 条结果且图片加载成功、管理端默认渠道与高德状态、390px 无横向溢出），三个会话均无未预期控制台错误。
+
+### 19.3 当前运行状态
+- 后端 18080、前端 5173、MySQL 3307 运行中；演示库默认模型为 `zhipu / glm-5.3-flash`（HEALTHY），DeepSeek 为 `UNHEALTHY`（HTTP 402）保留为故障对照；Flyway 处于 V10。
+
+---
+
+## 二十、2026-12-25 修复附近运动场所高德实景图不显示（图片已入库但前端未发起加载）
+
+### 20.1 问题与根因
+- **现象**：学生端「附近运动场所」中高德返回 `photoStatus=VALID` 的场所（如福州鼓岭聚英山庄）卡片未显示商家实景图，全部落到 `示意图/暂无图片` 占位图，尽管 `ext_venue_cache` 中已写入 `photo_url`（聚英山庄为 `https://store.is.autonavi.com/showpic/aca267b9f569613beb87167d256869ed`，`photo_status=VALID`）。
+- **根因**：`frontend/src/components/VenueImage.vue` 中 `<img>` 位于 `v-if="phase === 'loading'"` 的 `v-else` 分支；当 `reset()` 把 `phase` 置为 `loading` 时，真实 `<img>` 根本没有挂载，3 秒定时器触发后直接切到占位图，浏览器从未请求高德图片 URL。既有 E2E 仅统计 `img.naturalWidth > 0`，把占位图误判为成功。
+
+### 20.2 修复内容
+- `VenueImage.vue`：加载态改为独立绝对定位遮罩，`<img>` 只要未 `placeholderBroken` 就始终挂载并发起真实请求；超时改由 `@loadstart` 启动（兼容 `loading="lazy"`，未进入视口不提前超时），超时阈值放宽到 8 秒；真实图失败切到占位图后，占位图 `load` 不再把错误态改回正常态，“加载失败/超时”标注与重试按钮可正常保留。
+- 高德图片 URL 统一 HTTPS：`AmapClient` 入库前把 `http://` 图片地址规范为 `https://`；`VenueImage.vue` 展示时同样兼容历史缓存中的 `http://` 地址，避免 HTTPS 部署被混合内容策略拦截。
+- `tests/e2e/ext_flow.mjs`：场所有效实景图时新增校验——至少 1 张非 `/static/placeholders/` 的实景图 `naturalWidth > 0` 且出现“图片来源：高德地图”标注，防止占位图再次被误判。
+
+### 20.3 验证结果
+| 检查项 | 实测结果 |
+| --- | --- |
+| 浏览器页面实测（`student_a`，`/student/ext/venues`） | 8 个 `photoStatus=VALID` 场所全部实际加载高德实景图（`naturalWidth` 分别为 500/375/333/1080/375/375/500/375），均显示“图片来源：高德地图”；**福州鼓岭聚英山庄** `naturalWidth=375` 并显示商家门头照片 |
+| 证据截图 | `docs/evidence/ext-06-student-venues.png` 已更新为实景图正常展示 |
+| 数据库 | `ext_venue_cache` 中聚英山庄 `photo_url=https://store.is.autonavi.com/showpic/aca267b9f569613beb87167d256869ed`；新请求的图片 URL 已由后端统一为 HTTPS |
+| 后端全量测试 | `backend\mvnw.cmd -B test` → **Tests run: 116, Failures: 0, Errors: 0, Skipped: 0**，BUILD SUCCESS |
+| 前端检查 | `npm run typecheck`、`npm test -- --run`（8 文件 **27/27**）、`npm run build` 退出码均为 0 |
+
+> 注：本轮未重跑 `ext_flow.mjs` 全量流程以免再次改动演示库状态；已通过独立浏览器检查覆盖本次场所图片缺陷并更新对应截图。
+
+---
+
+## 二十一、2026-12-25 DeepSeek 欠费期间切换智谱为主模型并闭环全部扩展 AI 功能
+
+### 21.1 背景与配置（DeepSeek HTTP 402 期间保护）
+- DeepSeek 账户余额不足（HTTP 402），此前一次营养搭配超时触发 `HOT_SWAP` 把全局覆盖切到已欠费的 deepseek。本轮通过管理端 API 处理：
+  - `PUT /api/v1/ext/admin/providers/2`（智谱）：`timeoutMs=90000`、`maxRetries=1`，熔断阈值/窗口/冷却保持 2/60/60；
+  - `PUT /api/v1/ext/admin/providers/1`（DeepSeek）：`isEnabled=false`（`tryHotSwap` 只会切到启用渠道，停用可避免熔断再把流量切到 402 渠道），`healthStatus=UNHEALTHY`（HTTP 402）保留记录，充值后再启用；
+  - `POST /api/v1/ext/admin/routes/switch {scopeType:'GLOBAL', providerId:2}` → 全局默认/路由/覆盖均为 `zhipu/glm-5.3-flash`，`ext_llm_switch_log` 新增 `MANUAL deepseek→zhipu`（共 3 条，本轮之后无新的 `HOT_SWAP`）；
+  - `.env` 追加 `EXT_MODEL_TOTAL_BUDGET_MS=110000`（`.env.example` 已有同名项，默认 55000）。
+- 修正 19.3 记录：DeepSeek 现已**停用**（不是“保留为故障对照的启用渠道”），当前仅智谱一个启用渠道。
+
+### 21.2 根因：智谱 GLM-5.3-Flash 始终思考导致长生成超时
+- 重启后实测报告解读 13.9s SUCCESS，但营养搭配 110.1s 超时（两次 zhipu 各用满超时）回退规则模板。
+- 直接调用 `https://open.bigmodel.cn/api/paas/v4/chat/completions` 探测参数：
+  | 请求体参数 | 结果 |
+  | --- | --- |
+  | 无 | 200，有 `reasoning_content`（约 1.7s） |
+  | `thinking:{type:'disabled'}` / `{type:'low'}` | 400 `code=1210`「该模型始终思考，不支持关闭思考；请使用 low、high 或 max。」 |
+  | `thinking:{type:'enabled',effort:'low'}` / `{effort:'low'}` / `{type:'enabled',budget_tokens:512}` | 200，仍有 100~335 字符 `reasoning_content` |
+  | `reasoning_effort:'medium'` | 400 `code=1210` |
+  | **`reasoning_effort:'low'`** | **200，`reasoning_content` 为空，连通性探测 0.87s；真实营养搭配提示词 6.8s / 6.0s / 7.7s，3/3 输出合格** |
+
+### 21.3 代码改动
+- `ext/llm/OpenAiCompatibleProvider.java`：请求体序列化前新增 `protected void applyProviderParams(Map<String,Object> body)` 扩展点（默认空实现），适配器子类可追加供应商特有参数。
+- `ext/llm/ZhipuProvider.java`：覆写 `applyProviderParams`，固定追加 `reasoning_effort=low`（注释说明该模型始终思考、默认档位生成 60~110s，输出仍由既有规则校验兜底）。
+- `ext/service/ExtNutritionService.java`：`validateCombos` 未通过时，把校验原因拼入用户负载**重试一次**（「上一次输出未通过校验：…请严格修正后重新只输出 JSON 对象」），仍不合格才回退规则模板。原因：低思考档位下 2 次实测中出现 1 次 `meals 名称不是早餐/午餐/晚餐` 的格式偏差。`audit`/`output` 记录的脱敏输入仍为原始 `targetJson`。
+
+### 21.4 验证结果（均真实调用智谱）
+| 检查项 | 实测结果 |
+| --- | --- |
+| 后端全量测试 | `mvnw.cmd -B test` → **Tests run: 116, Failures: 0, Errors: 0, Skipped: 0**，BUILD SUCCESS |
+| 报告解读 `POST /ext/students/me/reports/explain {refresh:true,testId:2}` | 5.1s，`status=SUCCESS`，`providerCode=zhipu`，`glm-5.3-flash`，`isFallbackSwitch=false`（output id 13、18） |
+| 发展性描述 `POST /ext/students/me/quality-evaluation {refresh:true}` | 5.3s，`status=SUCCESS`，`zhipu/glm-5.3-flash`（output id 14） |
+| 营养搭配 `POST /ext/students/me/nutrition` | 连续 3 次（测试库+演示库共 4 次）：8.4s / 7.6s / 6.9s / 6.2s，`status=SUCCESS`，`aiGenerated=true`，`zhipu/glm-5.3-flash`（output id 15~17、20） |
+| 训练指南 `POST /ext/students/me/prescriptions`（经 E2E 全流程） | `PRESCRIPTION` `status=SUCCESS`，`zhipu`（output id 19），教师复核通过 |
+| 端到端 `node tests/e2e/ext_flow.mjs` | 退出码 0，**8/8 项全部通过**（报告/训练指南→复核→学生端同步/营养/高德 v5 12 条/管理端控制台/390px），三会话无未预期控制台错误 |
+| 数据库核对 | `ext_llm_analysis_output` 最近 12 条中所有 `zhipu` 调用（REPORT_EXPLAIN、QUALITY_EVAL、NUTRITION、PRESCRIPTION）均为 `SUCCESS`；`ext_llm_switch_log` 仍为 3 条，无新增 `HOT_SWAP` |
+
+### 21.5 运行状态与 DeepSeek 充值后的热切换步骤
+- 当前：后端 18080（`java -jar target\health-check-backend-1.0.0.jar`，工作目录 `backend`，日志 `.runtime\logs\backend-v2.out.log`）已用新包重启；前端 5173 运行中；MySQL 3307；Flyway V10。默认/路由/覆盖均为 `zhipu/glm-5.3-flash`，DeepSeek `isEnabled=0`、`UNHEALTHY(HTTP 402)`。
+- 充值后切换（无需改配置、重启或改代码）：
+  1. 管理端 `PUT /api/v1/ext/admin/providers/1` `{isEnabled:true}` 重新启用 DeepSeek；
+  2. `POST /api/v1/ext/admin/providers/1/probe`，健康校验通过（`healthy=true`）后；
+  3. `POST /api/v1/ext/admin/routes/switch {scopeType:'GLOBAL', providerId:1}`（或 `.../providers/1/default`）设为全局默认，即完成热切换；如需再切回智谱同理。前端「模型接入与切换控制台」也可完成上述操作。
+- 未决：未修改前端 `AI_TIMEOUT=120000` 与总预算 110s（智谱低思考档位下单次调用已稳定在 5~9s，暂无需再调）。
+
+### 22. 需求分析口径修正与教师端“学生成绩登记”显式入口
+
+### 22.1 需求口径（本轮写入 `docs/需求分析.md`）
+- 教师核心职能明确为：**学生体育测试成绩登记**、所授班级学生名单查看/导出、教案编写提交、执行系统分配任务；训练模板/教案审核通过归管理员。
+- 新增 `3.3.1 学生体育测试成绩登记执行流程`：教师从“学生成绩登记”进入 → 选择授权批次 → 学生名单与进度 → 逐条录入 / CSV 预检导入 → 评分 → 生成报告 → 复核 → 发布，对应既有可执行系统。
+- 保留并细化 `3.3.2 体测数据提交最终日期与落库纠错流程`：未落库且提交最终日期前可修改/驳回/删除草稿；到期或最终提交后自动落库锁定；落库后教师只读，须向管理员提交纠错申请，审批通过后生成留痕修订版本。
+
+### 22.2 前端改动（仅教师端入口与名单弹窗，未改后端与数据）
+- `frontend/src/layouts/AppLayout.vue`：教师侧栏“教学工作台”改为“学生成绩登记”。
+- `frontend/src/router/index.ts`：`/teacher` 路由标题改为“学生体育测试成绩登记”。
+- `frontend/src/views/teacher/TeacherHome.vue`：页头/批次区/按钮明确“学生成绩登记”；“已授权班级”增加“查看名单”按钮与弹窗，调用既有 `GET /classes/{id}/members`，仅展示学生学号/姓名/账号状态，并支持导出学生名单 CSV；逐条录入与 CSV 导入仍在批次页签保留。
+- 未修改任何已入库体测指标、历史成绩、已发布结果或 Flyway 迁移。
+
+### 22.3 验证结果
+- 前端：`npm run typecheck` 通过；`npm test -- --run` 8 个测试文件 27/27 通过；`npm run build` 构建成功。
+- 未验证项：本轮未跑浏览器点击回归（本机未找到 Playwright 包）；教师名单接口独立 PowerShell 调用因 CSRF 校验返回 403，未绕过 CSRF 重试；页面权限与接口复用既有已通过 E2E 的 `GET /classes/{id}/members`。
+- 待后续开发：教师端训练模板审核迁至管理员、批次提交最终日期/落库封存/落库后纠错申请审批。
+
+### 23. 管理员班级成长汇总改为“治理视角”可见（教师端仍保留小样本抑制）
+
+### 23.1 原因与规则
+- 现象：管理员进入班级成长汇总仍看到“参与学生 1 人，少于 5 人，为保护隐私不展示班级汇总”。
+- 原因：管理员本来就有全部班级访问权限（`AccessService.requireStaffClassAccess` 对 ADMIN 直接放行），但 `GrowthReviewService.classGrowth` 对小样本抑制未区分角色，`ADMIN` 也被 `participantCount < 5` 拦住；此前的“教学视角”让管理员无法行使全局核查职责。
+- 调整后规则：
+  - 教师端：`participantCount < 5` 继续 `suppressed=true`，不展示汇总数字；
+  - 管理员治理视角：可查看所有班级聚合计数（参与人数、计划数、到期/完成课次、完成率、关注项目分布），仍不展示学生个人明细与排名；
+  - 管理员查看小样本汇总时写入 `audit_logs`（`action=GROWTH_CLASS_SUMMARY_SMALL_GROUP_VIEW`，`target_type=class`）。
+
+### 23.2 代码与文档改动
+- `backend/src/main/java/com/healthcheck/growth/service/GrowthReviewService.java`：`classGrowth` 增加 `adminGovernanceView = legacyAccessService.isAdmin(staff)`；仅教师触发小样本抑制；管理员小样本查看写审计；按角色生成提示文案。
+- `backend/src/test/java/com/healthcheck/growth/GrowthIntegrationTest.java`：新增管理员治理视角断言（`suppressed=false`、`participantCount=3`、`planCount=3`、提示含“管理员治理视角”、审计日志存在），教师端抑制断言保留。
+- `frontend/src/views/teacher/TeacherGrowthClass.vue`：按登录角色切换页头（管理端 · 治理视角 / 教师端 · 综合提升）、说明文案、班级筛选标签与空态文案。
+- `frontend/src/layouts/AppLayout.vue`：管理员菜单“成长汇总（教学视角）”改为“班级成长汇总（治理视角）”。
+- 同步更新 `docs/需求分析.md`、`docs/architecture.md`、`docs/api.md`、`docs/growth-baseline.md` 的小样本口径。
+
+### 23.3 验证结果
+- 后端：`mvnw.cmd -B test` → **Tests run: 116, Failures: 0, Errors: 0, Skipped: 0**；`mvnw.cmd -B -DskipTests package` 构建成功。
+- 前端：`npm run typecheck` 通过；`npm test -- --run` 27/27 通过；`npm run build` 通过（首次因 Windows 临时目录 esbuild 清理权限失败，改用项目内临时目录后成功，临时目录已删除）。
+- 实测接口（已重启 18080 后端，演示库当前周 `2026-12-21`，班级 1）：
+  - `admin`：`suppressed=false`，`participantCount=1`，`planCount=1`，提示含“管理员治理视角”；
+  - `teacher1`：`suppressed=true`，`suppressReason=SMALL_GROUP`。
+- 运行状态：后端 18080 已启动（更新后 jar，日志 `.runtime\logs\backend-admin-view.out.log`）；前端 5173 运行中；MySQL 3307。
+
+### 24. 学生体测成绩单补充数据字典考核口径
+
+### 24.1 改动内容
+- 后端 `ScoreItemView` 与 `TestQueryService.buildScoreItems`：为每条成绩项附带项目字典元数据 `category / valueType / decimalPlaces / direction / allowNonPositive / sexScope / stageScope / standardSource / description`；学生端「我的体质档案」「历史成绩详情」和教师/管理端成绩详情共用同一 DTO。
+- 后端 `ExtDesensitizationGateway`：分层报告第一层 `measured` 同步附带上述字典字段（不写入 AI 脱敏快照，避免影响模型校验）；`ExtAnalysisController` 的分层 CSV 导出在「说明」列追加「数据字典依据」。
+- 前端新增 `frontend/src/utils/itemMeta.ts`：统一生成精度/方向/性别/学段文案。
+- `frontend/src/components/ScoreBreakdown.vue`：每条成绩项展示分类、精度（含可录 0/负值）、成绩方向、适用性别/学段，以及标准来源与说明。
+- `frontend/src/views/student/StudentExtReport.vue`：第一层「实测结果」表增加「考核数据字典」列（分类/精度/方向/适用人群/标准来源/说明），屏幕、打印和导出均可见。
+- `frontend/src/api/types.ts`、`frontend/src/api/ext.ts`：补充字段类型定义。
+
+### 24.2 验证结果
+- 后端 `mvnw.cmd -B test`：**124/124** 通过（新增 `ApiIntegrationTest` 成绩项字典断言、`ExtV2IntegrationTest` 分层报告与 CSV 字典断言）。
+- 前端：`npm run typecheck` 通过；`npm test -- --run` 27/27 通过（保留并扩展 `ScoreBreakdown.test.ts` 字典展示断言）；`npm run build` 通过。
+- 实测接口（重启 18080 后，学生 `student_a`）：
+  - `GET /api/v1/me/tests/{id}`：`run50` 返回 `category=速度, decimalPlaces=1, direction=LOWER_BETTER, sexScope=ALL, stageScope=ALL, standardSource=《国家学生体质健康标准（2014年修订）》`；
+  - `GET /api/v1/ext/students/me/reports/layered`：`measured[0]` 同步包含字典字段；
+  - `GET /api/v1/ext/students/me/reports/export`：CSV 含「数据字典依据」。
+- 未改动任何已入库学生体测成绩与历史结果，未新增数据库迁移。
+
+### 24. 国家学生体质健康标准（2014 年修订）大学组正式评分体系落地
+
+### 24.1 背景与目标
+- 上一轮审计确认的最基础 P0 缺口：《国家学生体质健康标准（2014年修订）》大学组正式评分未落地（仅有演示规则集 DEMO_2024）。
+- 本轮目标：落地国标规则集（按“年级+性别”分组）、允许坐位体前屈/引体向上/仰卧起坐非正值录入、BMI 由身高体重派生、加分分档与 120 分封顶、学生性别年级维护，并贯通录入→评分→报告→审核→发布全链路。
+
+### 24.2 规则与数据（后端）
+- 新增生成器 `scripts/gen_v11_national_rules.py` → `backend/src/main/resources/db/migration/V11__national_standard_rule_set.sql`（1004 条规则，8 个分组 UG1_M~UG4_F；权重 15/15/20/10/10/10/20；BMI 区间男女不同；高优项低于最低档记 0 分；计时项左闭右开按 δ 上移；加分 tiers 按原始值档位、groupCodes 限定分组，总分 cap 120、maxBonus 20；formal_config 含派生 BMI 项与优秀/良好/及格/不及格）。
+- V11 同时为 `users` 增加 `sex`（MALE/FEMALE）、`grade`（UG1~UG4）列；`items` 增加 `allow_non_positive`（sit_reach / pullup / situp）；`results` 删除 `value>0` 约束改为 `value > -1000`；写入 ENABLED 的 `GB_2014` v1 规则集（is_demo=0）。
+- `FormalConfig`/`ScoringEngine`：支持负区间、`allowNonPositiveItems` 集合、BMI 派生（weight/height 辅助录入项）、加分 tiers 与 groupCodes 过滤；`RuleValidationService`/`RuleSetService` 校验与落库同步对齐；`TestQueryService.requiredBaseCodes` 追加派生指标引用的辅助录入项（weight、height）；`ReportService` 跳过非派生且无分值的辅助录入项。
+
+### 24.3 按“年级+性别”分组与安全修复
+- 新增 `backend/src/main/java/com/healthcheck/service/StudentGroupResolver.java`：按 `grade + "_" + 性别编码` 匹配规则集中的分组（UG1_M 等），不存在时回退班级分组；已接入 `BatchService.roster`、`TestService.createTest`、`ImportService.preview/commit/csvTemplate`。
+- 端到端初测发现名单仍回退 `DEMO`：定位为 resolver 直接拼接了 `sex` 原值（`UG1_MALE`）而规则分组编码是单字母（`UG1_M`）。已修正性别编码映射（MALE→M、FEMALE→F，兼容单字母与中文），修复后学生 `student_b`（MALE/UG1）在国标批次自动进入 `UG1_M`。
+- 学生维护：`CreateUserRequest` 支持可选 sex/grade；新增 `PUT /api/v1/admin/users/{id}/profile`（仅 STUDENT）与 `UserProfileRequest`；`UserView` 返回 sex/grade；前端 `AdminUsers.vue` 增加性别/年级列、创建下拉与“设置性别年级”弹窗；`TeacherTest.vue`/`TeacherBatch.vue` 按学生分组取必测项目（`batch.groupRequiredItems[groupCode]`）并允许负值/零值录入。
+- 新增集成测试 `NationalStandardIntegrationTest`（8 个用例）：校验 GB_2014 无规则问题、1004 条规则、8 分组、男生满分 100、负值坐位体前屈 -2 与引体向上 0 可录、加分封顶 120、女生加分、大三差异 99.5、缺 weight/height 报错。
+
+### 24.4 验证结果
+- 后端全量测试：`mvnw.cmd -B test` → **Tests run: 125, Failures: 0, Errors: 0, Skipped: 0**（15 个测试类）；`mvnw.cmd -B -DskipTests package` 成功（jar 33.5MB）。
+- 前端：`npm run typecheck`、`npm test -- --run`（27/27）、`npm run build` 均通过（Windows 下需将 TEMP/TMP 指向项目内临时目录规避 esbuild Access denied）。
+- 接口端到端实测（后端 18080 新 jar，日志 `.runtime\logs\backend-v4.out.log`）：
+  - `GET /rule-sets`：GB_2014 v1 ENABLED，1004 条规则，8 个分组；
+  - 教师创建国标正式批次（batch 4，FORMAL OPEN）；`GET /batches/4/roster` 中 student_b 分组 `UG1_M`；
+  - `POST /batches/4/tests` → test 5（groupCode=UG1_M）；`PUT /tests/5/results` 录入 8 项（含 sit_reach=-1.3、weight 70kg、height 175cm）成功；
+  - `POST /tests/5/score` → BMI 22.9 得 100 分、raw 91 + bonus 20 → **total=111.0，grade=优秀**，maxBonus=20、cap=120；
+  - `POST /tests/5/reports` → 报告生成成功；`POST /tests/5/review` → REVIEWED；`POST /tests/5/publish` → PUBLISHED。
+- 演示库数据：batch 4（国标实测演示）含 student_b 的已发布测试 test 5（UG1_M，111 分 优秀）；验证过程中产生的重复空批次与草稿已清理；student_b 性别/年级已设为 MALE/UG1。
+
+### 24.5 遗留与说明
+- 生产构建需设置项目内 TEMP 目录（环境问题，非代码缺陷）。
+- 此前遗留未改：训练模板治理方向（当前管理员录入→教师审核，需求为教师提交→管理员审核发布）、学期提交最终日期/落库封存/纠错申请、名单导入、缓测建模、统计导出。
+
+### 25. 每日供应/菜品档案补充每份营养成分表与过敏原中文展示（2026-12-25）
+
+### 25.1 背景
+- 管理端「每日供应」表格只有过敏原/完整性、价格与状态，缺少蛋白质、脂肪、热量（能量）等营养成分表；过敏原与交叉接触直接显示内部编码（如 `GLUTEN`、`SHARED_EQUIPMENT`）。
+
+### 25.2 数据与后端
+- 新增迁移 `V12__dish_nutrition_facts.sql`：`dishes` 增加 `serving_size_g`、`energy_kcal`、`protein_g`、`fat_g`、`carb_g`、`sodium_mg`（DECIMAL 可空 = 未维护）及非负 CHECK；按「食堂常规一份」回填演示菜品（蛋白质/脂肪与 `NutritionEstimator` 本地成分表一致）；`D_MYSTERY`（档口时令小炒）信息不完整，营养保持未维护（NULL），不猜测数值。
+- `Dish`、`MealOffer` 增加对应字段；`DishMapper.insert/update`、`MealOfferMapper.JOIN_COLUMNS` 同步；`MealDtos.DishRequest` 增加 6 个营养字段（均可空）。
+- `GrowthMealService.applyDishNutrition` 校验：可全部留空；填写时能量/蛋白质/脂肪/碳水必填、钠与每份参考重量可选；非负、最多 1 位小数，参考重量 0~2000 整数，能量 ≤5000 kcal，蛋白质/脂肪/碳水 ≤500 g，钠 ≤20000 mg；不合法返回 422 `VALIDATION_ERROR`。
+- `MealDtos.MealItemView` 新增 `nutrition`（`NutritionView`）：学生推荐/换菜返回的每道菜带菜品档案营养成分表；`MealRecommender.OfferInput` 追加 nutrition 字段（推荐/过滤/排序逻辑不变）；管理员 `GET /growth/admin/offers` 联表直接返回营养字段与过敏原。
+
+### 25.3 前端
+- `AdminGrowthCanteen.vue`：菜品档案弹窗新增「营养成分表（每份，选填）」六项输入与前端校验；每日供应表格新增「营养成分（每份）」列（能量/蛋白质/脂肪/碳水/钠/每份重量，未维护显示“未维护”）；每日供应与菜品档案的过敏原、交叉接触改为中文标签（如 含麸质谷物、花生 / 无交叉接触）。
+- `StudentGrowthMeals.vue`：推荐组合与换菜结果的每道菜显示「营养成分表（每份约 xxg）：能量 … 千卡 · 蛋白质 …g · 脂肪 …g · 碳水 …g · 钠 …mg」。
+- `api/growth.ts`：新增 `NutritionView` 类型，`DishView`、`DishRequest`、`MealOfferView`、`MealItemView` 增加营养字段。
+
+### 25.4 验证结果
+- 后端：`mvnw.cmd -B test` → **Tests run: 124, Failures: 0, Errors: 0, Skipped: 0**（`GrowthIntegrationTest` 18 项，含营养字段联表与校验断言）；`mvnw.cmd -B -DskipTests package` 成功。
+- 前端：`npm run typecheck` 通过；`npm test -- --run` 27/27 通过；`npm run build` 通过。
+- 运行状态：后端 18080 已用新包重启（`.runtime\logs\backend-v5.out.log`），开发库 `health_check` Flyway 升至 **V12**；前端 5173 运行中。
+- 实测：admin 登录 `GET /api/v1/growth/admin/offers?date=2026-12-25&mealType=LUNCH` → 米饭 200g / 232 kcal / 蛋白质 5.2g / 脂肪 0.6g / 碳水 51.8g / 钠 2mg；担担面 350g / 560 kcal / 蛋白质 22g / 脂肪 18g / 碳水 70g / 钠 1380mg；档口时令小炒营养字段为 null（未维护）。
+- 浏览器验证（内置浏览器，admin 登录 `http://127.0.0.1:5173/admin/growth/canteen`）：「每日供应」表格新增「营养成分（每份）」列正常显示（米饭 232 千卡 / 蛋白质 5.2g / 脂肪 0.6g / 碳水 51.8g / 钠 2mg / 每份约 200g），过敏原与交叉接触显示中文（如 担担面“含麸质谷物、花生”“共用厨具，可能交叉接触”）；「菜品档案」表格与编辑弹窗回显营养成分六项输入值（米饭 200 / 232 / 5.2 / 0.6 / 51.8 / 2）。本轮未新存截图文件。
+
+### 26. 学生端改为“饮食营养参考”，新增后台食物营养库与大模型检索（2026-12-25）
+
+### 26.1 背景与口径调整
+- 反馈：学生不一定去食堂吃饭，可能只用系统做营养参考；学生端不应叫“食堂搭配”；管理员端应能调用大模型检索校内外食物作为后台数据；数据不能写死在代码里；未来可能接入普通开放市民用户。
+- 设计口径：营养数据分三层取数——**菜品档案（每份）→ 后台食物营养库 `food_library`（每 100 克按份量折算）→ 大模型估算（仅未收录且外部模型启用时）**；代码内不内置任何食物表（旧 `NutritionEstimator` 的 `BY_DISH_CODE` / `BY_KEYWORD` 静态表已整体删除）。
+- 通用性：食物营养库与营养查询接口不绑定食堂、班级或学生身份，为将来接入普通市民用户预留；当前 `users.role` 仅 `STUDENT/TEACHER/ADMIN`，市民账号与注册登录未在本轮实现。
+
+### 26.2 数据库（V13）
+- 新增迁移 `V13__food_library.sql`：建表 `food_library`（`name` 唯一、`aliases`、`category` STAPLE/PROTEIN/VEGETABLE/FRUIT/DAIRY/DRINK/SNACK/MIXED/OTHER、`energy_kcal_100g`、`protein_g_100g`、`fat_g_100g`、`carb_g_100g`、`sodium_mg_100g`、`default_serving_g`、`serving_label`、`servings_json`、`allergens`、`allergen_info_complete`、`source` SEED/ADMIN/LLM、`model_name`、`enabled`、`lock_version`、`created_at/updated_at` + 数值范围 CHECK）。
+- 种子：把已维护营养的菜品按每份换算为每 100 克入库（`source=SEED`）并 UPDATE 别名（米饭、馒头、蒸红薯、清炒青菜、手撕包菜、番茄炒蛋、卤蛋、香煎豆腐、香煎鸡胸肉、清蒸鱼块、牛肉面、担担面、紫菜蛋花汤、无糖豆浆、凉拌黄瓜），再插入校外/日常食物（鸡胸肉、瘦牛肉、瘦猪肉、红烧肉、水煮蛋、煎蛋、全脂牛奶、酸奶、苹果、香蕉、橙子、梨、全麦面包、白面包、牛肉拉面、煎饼果子、油条、肉包子、猪肉白菜饺子、大米粥、方便面、汉堡、薯条、炸鸡、披萨、珍珠奶茶、可乐、美式咖啡、拿铁咖啡、蔬菜沙拉、清汤米线、鸡蛋灌饼、蛋糕、苏打饼干、虾仁等），开发库共 50 条预置数据。
+
+### 26.3 后端
+- 新增：`FoodLibraryItem`、`FoodLibraryMapper`（search/listEnabled/findById/findByName/insert/update）、`FoodDtos`（ServingOption/FoodView/FoodRequest/LlmLookupRequest/LlmLookupResponse/FoodDraft）、`FoodLibraryService`。
+- `FoodLibraryService`：列表（关键词/类别筛选）、新增/修改（服务端校验：名称≤30 且唯一、别名≤5、类别/过敏原枚举、数值范围与 2 位小数、默认份量 1~2000、常见份量≤4；乐观锁冲突 409 `LOCK_CONFLICT`；更新保留原来源与模型名）；大模型检索 `food-lookup-v1`：一次 1~5 个名称、严格 JSON 字段白名单/条目顺序与名称一致/范围校验/备注禁词，只返回可编辑草稿、**不自动入库**；外部模型未启用 422 `MODEL_UNAVAILABLE`、调用失败 422 `MODEL_CALL_FAILED`、输出不合规 422 `MODEL_OUTPUT_INVALID`、参数非法 422 `VALIDATION_ERROR`。确认入库时 `source=LLM` 必须带 `modelName` 以便追溯。
+- `NutritionEstimator` 重写：PROMPT_VERSION 升至 `nutrition-estimate-v2`；支持菜品档案直出（`ArchiveNutrition`）、自由文本解析克数与中文数量/单位（碗、个、份、杯等）并按库名称与别名匹配、每 100 克折算份量；仅未匹配且外部模型启用时调用模型；模型输出校验（能量≤3000、宏量≤300、钠≤20000），不合规或失败回退库并标 `UNKNOWN`（不计入合计）；返回 `totals` energy/protein/fat/carb/sodium 与路由/手动切换提示。
+- `NutritionEstimateService` 与 `MealDtos.NutritionItemView`：新增 `energyKcal/carbG/sodiumMg/grams/matchedName/source/sourceLabel`，响应新增 `totalEnergyKcal/totalCarbG/totalSodiumMg`；`notices` 文案改为“菜品档案（每份）→ 后台食物营养库（每 100 克折算）→ 未收录才由大模型估算”。
+- 接口：管理员 `GET/POST/PUT /api/v1/growth/admin/foods`（`PUT /admin/foods/{id}`）、`POST /api/v1/growth/admin/foods/llm-lookup`（均 `requireStaff`）；学生营养查询同时支持 `POST /growth/me/meals/nutrition/estimate` 与别名 `POST /growth/me/nutrition/lookup`。`GrowthLabels` 新增 `foodCategories/foodSources/nutritionItemSources` 并随 `GET /growth/labels` 下发；`NUTRITION` 用途名称改为“饮食营养参考与食堂选餐”。
+
+### 26.4 前端
+- `api/growth.ts`：新增食物库类型与接口（`listFoodLibrary/createFood/updateFood/llmLookupFoods`）；营养查询类型补充新字段；`estimateNutrition` 改调 `/me/nutrition/lookup`；大模型检索与营养查询单请求超时放宽至 60 秒（主模型失败切备用模型可能超过默认 25 秒）。
+- 学生端 `StudentGrowthMeals.vue` 重构：标题改为「饮食营养参考」；顶部为「食物营养查询」（校内外通用，支持最多 8 项与份量说明），结果以表格显示每条食物的来源（菜品档案/食物营养库/大模型估算/未收录）、匹配名称、折算克数、能量/蛋白质/脂肪/碳水/钠与合计，并提示未收录食物不计入合计；原食堂选餐改为可选的「在校食堂选餐（可选）」区块，组合内「查询本餐营养」展示全量营养与合计。菜单、路由标题、工作台入口卡片、授权撤回说明与首页引导同步改为“饮食营养参考”口径。
+- 管理端新增 `AdminGrowthFoodLibrary.vue`（路由 `/admin/growth/foods`，管理员菜单「食物营养库」，食堂维护页头部提供跳转按钮）：关键词/类别筛选、列表（每 100 克营养、默认与常见份量、过敏原中文与完整性、来源与模型名、启用状态、版本）、手动新增/编辑弹窗（含过敏原多选、启用、完整性与乐观锁）、「大模型检索」弹窗（输入 1~5 个名称 → 逐条可编辑草稿 → 单条或全部确认入库，记录模型名与耗时；`MODEL_UNAVAILABLE` 时在弹窗内给出黄色提示）。
+- 浏览器实测发现并修复：草稿与编辑表单的“常见份量”原先回填为“碗 450 克”导致无法通过前端格式校验，改为“单位=克数”（如 `碗=450、小碗=350`），解析支持顿号分隔。
+
+### 26.5 验证结果
+- 后端：`mvnw.cmd -B test` → **Tests run: 133, Failures: 0, Errors: 0, Skipped: 0**（新增 `FoodLibraryServiceTest` 7 项：检索成功草稿/模型名回退/未启用/输出不合规/调用失败/参数校验/输出白名单校验）；`mvnw.cmd -B -DskipTests package` 成功。
+- 前端：`npm run typecheck` 通过；`npm test -- --run` 29/29 通过（9 个测试文件，其中 2 个为工作区中其他任务新增，非本轮改动）；`npm run build` 通过。
+- 运行状态：后端 18080 已用新包重启（`.runtime\logs\backend-v6.out.log` / `backend-v7.out.log`），开发库 `health_check` Flyway 升至 **V13**（预置 50 条）；前端 5173 运行中。
+- 接口实测（`verify-api.ps1`）：管理员 `GET /growth/admin/foods` 200；学生 `POST /growth/me/nutrition/lookup`：
+  - `米饭一碗、苹果一个、鸡胸肉 150 克` → 三项全部 `LIBRARY` 匹配，合计 528 千卡 / 蛋白质 37.0 g / 脂肪 4.5 g / 碳水 80.2 g / 钠 355.2 mg，`source=LIBRARY`、未调用模型；
+  - 未收录食物（如“神秘料理”）由模型估算（主模型 deepseek-flash 返回 HTTP 402，自动切换备用 glm-5.3-flash 成功），`source=MODEL`；
+  - 学生访问管理员食物库接口 403。
+- 大模型检索实测：`POST /growth/admin/foods/llm-lookup` 首次因 deepseek 402 + zhipu 超时返回 422 `MODEL_CALL_FAILED`；随后在浏览器中调用成功（模型 glm-5.3-flash，约 20~23 秒），界面把「黄焖鸡米饭」「螺蛳粉」草稿逐条确认入库，`source=LLM`、`model_name=glm-5.3-flash`、过敏原完整性按模型返回值（false）标记为“信息不完整”；学生再查“螺蛳粉一碗”即命中食物营养库（500 g / 600 千卡，不调用模型）。
+- 浏览器验证（内置浏览器）：管理员「食物营养库」列表与编辑弹窗回显正常，AI 检索弹窗草稿可编辑并确认入库；学生端「饮食营养参考」：顶部查询“米饭一碗、螺蛳粉一碗、苹果一个”显示合计 938 千卡 / 蛋白质 21.0 g / 脂肪 18.5 g / 碳水 174.2 g / 钠 3255.2 mg 与明细表；食堂可选区块组合 1「查询本餐营养」合计 410 千卡 / 蛋白质 16.7 g / 脂肪 10.6 g / 碳水 60.8 g / 钠 522 mg。本轮未新存截图文件。
+- 说明：验证中通过管理员接口新建过一条停用的测试记录「测试校外餐品175231」（`enabled=false`，学生查询不会匹配），清理该行的 SQL 删除因等待授权确认超时未执行，答辩前可在管理端编辑或手工删除；DeepSeek 主模型账号余额不足（HTTP 402）与智谱备用模型偶发超时属外部服务状态，非代码缺陷。
+
+### 26.6 后续扩展点
+- 普通市民用户：`food_library`、`/growth/me/nutrition/lookup` 与营养估算器均不依赖学生身份、班级或食堂；正式开放需另立需求扩展 `users.role`、注册/登录与数据隔离策略，并将 `me/nutrition/lookup` 从学生专用控制器中拆出到通用身份路由。
+- 食物营养数据来源与准确性需后勤/营养专业审核；管理员可随时在「食物营养库」修改或停用。
+
+### 25. 训练指南页面补充中文释义（RPE、项目编码）
+
+- 问题：学生端「我的训练指南」直接显示 `RPE 2–4`、`run50`、`jump` 等英文缩写与内部编码，学生看不懂要练什么。
+- 前端新增 `frontend/src/utils/extLabels.ts`：体测项目编码→中文名映射（`run50`→`50 米跑（run50）`，来自 `GET /items` 字典，失败回退原编码）；`rpeLevelLabel` 把 RPE 分值转为中文强度词（≤2 很轻松、≤4 轻松～中等、≤6 中等～有点吃力、其余较吃力）。
+- `StudentExtTraining.vue`：F/I/T/V/T/P/安全提示每个英文标题下补一行中文白话释义；强度改为「RPE 2–4 · 轻松～中等」并注明“主观疲劳感觉（0–10 分，越高越累）”；「关注项目」「体测弱项」显示中文项目名（括号保留原编码便于核对）。
+- `TeacherExtPrescriptions.vue`：处方复核页同步显示中文项目名与 RPE 中文强度词。
+- 测试：新增 `src/utils/__tests__/extLabels.test.ts`；`npm run typecheck` 通过；`npm test` 9 个测试文件 29/29 通过；`npm run build` 成功（临时目录指向项目内）。vite 开发服务器（5173）已热更新，可正常编译两页。
+
+### 27. 学生外出就餐作为一等场景（2026-12-25 补充）
+
+#### 27.1 反馈与定位
+- 用户反馈：“我的要求是不仅仅做食堂档口的运营，还需要把学生外出就餐的需求考虑进去。”
+- 定位：把「外出就餐」做成学生端默认主入口，而不是食堂选餐的附属：校外餐馆、外卖、宿舍自选都可以从后台食物营养库点选食物与份量组合这一餐，实时看到能量/蛋白质/脂肪/碳水/钠合计与过敏原提醒；同时保留自由输入查询（应对库中未收录的食物，可走大模型估算）与可选的食堂选餐。
+
+#### 27.2 后端
+- `NutritionEstimator`：`FoodInput` 与 `EstimateItem` 增加 `allergens` 与 `allergenInfoComplete`；新增 `splitAllergens`（拆分逗号/顿号编码、过滤 `NONE` 占位并去重保序）。`DISH` 取菜品档案、`LIBRARY` 取食物营养库（拆分编码与完整性）；`MODEL`、`UNKNOWN` 不判断过敏原（空数组 + `false`）。
+- `MealDtos.NutritionItemView` 增加 `allergens / allergenLabels / allergenInfoComplete`；`NutritionEstimateService` 映射中文标签（`GrowthLabels.ALLERGEN_LABELS`），并在 `notices` 增加过敏原口径提示（标注“未标注/信息不完整”不代表不含过敏原，模型估算项不判断，外出就餐/外卖以商家或包装标识为准）。
+- `FoodLibraryService.listEnabled(keyword, category)`：仅返回 `enabled=true`、最多 120 条；`NutritionEstimateService.listEnabledFoods(actor, ...)` 先校验 `requireEnabled` 与 `NUTRITION` 用途授权。
+- 新接口 `GET /api/v1/growth/me/nutrition/foods?keyword=&category=`（学生本人 / 未来通用身份），复用 `FoodView`，停用食物不返回；不落库、不写审计。
+- `GrowthLabels`：`NUTRITION` 用途名称更新为“饮食营养参考（校内外）与食堂选餐”，说明补上浏览食物营养库组合外出就餐/外卖；`goal/food` 数据字典不变。
+- 测试：`NutritionEstimatorTest` 新增“过敏原仅来自菜品档案与营养库，NONE 过滤，模型与未收录不判断”1 项（共 9 项）；`GrowthIntegrationTest.a7` 补充膳食档案/营养库/未收录的过敏原断言、`/me/nutrition/foods` 浏览（关键词、类别、非法类别 422、撤回授权后 403）与 a11 停用后不再返回断言。
+
+#### 27.3 前端
+- `api/growth.ts`：`NutritionItemView` 增加 `allergens/allergenLabels/allergenInfoComplete`；新增 `listNutritionFoods(params)` 调 `/me/nutrition/foods`。
+- `StudentGrowthMeals.vue`：顶部场景切换「外出就餐 / 自由查询 / 食堂选餐（可选）」，默认进入**外出就餐**：
+  - 忌口过敏原多选（仅本次页面高亮提醒，不保存、不强制过滤）；
+  - 名称/别名搜索 + 类别筛选（全部/主食/蛋白质来源/蔬菜/水果/奶类/饮品/零食点心/复合餐食/其他）实时请求启用食物库；
+  - 食物卡片展示每 100 克五项营养、常见份量与过敏原中文/完整性；
+  - 「这一餐（校外 / 自选）」托盘最多 8 项：可选常见份量或自定义克数（1~2000 克），本地按每 100 克折算单条与合计；命中已勾选忌口时红色提示“含你标记忌口的过敏原：花生（螺蛳粉）”，未标注/信息不完整时橙色提示以商家/包装为准；
+  - 「用自由查询核对这一餐」把食名与克数带入自由查询并调用营养查询接口核对；
+  - 组合仅保存在当前页面，刷新或离开即清空。
+  - 自由查询结果表新增「过敏原」列（菜品档案/营养库显示中文标注与完整性；模型估算显示“模型不判断”；未收录显示“未收录，无法判断”）；食堂组合营养明细同步附过敏原文字。
+- `StudentGrowthOverview.vue`、`StudentGrowthConsents.vue`、`AdminGrowthFoodLibrary.vue` 文案同步为“外出就餐 + 校内外查询 + 食堂选餐”口径；管理端食物营养库说明明确其为外出就餐/外卖/食堂通用底库。
+
+#### 27.4 验证
+- 后端：`mvnw.cmd -B test` → **Tests run: 134, Failures: 0, Errors: 0, Skipped: 0**；`mvnw.cmd -B -DskipTests package` 成功；18080 已用新包重启（`backend-v8.out.log`）。
+- 前端：`npm run typecheck` 通过；`npm test -- --run` **10 个文件 32/32 通过**（新增 `StudentGrowthMeals.test.ts` 3 项：默认外出就餐加载与展示、加入食物后的合计与忌口命中/信息不完整提醒、一键带入自由查询核对与过敏原列）；`npm run build` 通过。
+- 接口实测（`verify-v14.ps1`，学生 `student_a`）：
+  - `GET /growth/me/nutrition/foods` → 200，52 条启用食物；`category=FRUIT` → 苹果/香蕉/橙子/梨 4 条；`keyword=螺蛳粉` 命中 AI 入库条目；`category=NOPE` → 422 `VALIDATION_ERROR`；
+  - `POST /growth/me/nutrition/lookup` `foodText=螺蛳粉一碗、米饭一碗、番茄炒蛋 200 克` → 合计 974.4 千卡 / 蛋白质 29.4 g；螺蛳粉一碗（500g，600 千卡，过敏原 花生、大豆，信息不完整）、米饭一碗（过敏原空，信息完整）、番茄炒蛋 200 克（142.4 千卡，蛋类，信息完整）；
+  - 学生访问 `/growth/admin/foods` → 403。
+- 组件测试覆盖前端外出就餐交互；内置浏览器在本轮验证时视口异常（viewport 0x0，无法截图/点击），因此未做浏览器端实测，前端行为以 `StudentGrowthMeals.test.ts` + Vite 构建 + 开发服务器热更新为准，下次会话可重启内置浏览器补实测。
+
+#### 27.5 仍未做（边界说明）
+- 未新增“保存校外就餐记录/历史统计”功能：当前外出就餐组合与自由输入一致，只做页面内参考计算，不落库、不写日志；若后续需要校外饮食记录与周报联动，需另行确认隐私授权与数据模型。
+- 普通市民用户角色/注册登录仍未实现；接口与数据已不依赖食堂、班级或学生身份。
+
+### 28. 开发文档同步：方便更换模型接手（2026-12-25）
+
+- 目的：把 V12 菜品每份营养、V13 食物营养库与饮食营养查询、2026-12-25 外出就餐一等场景与过敏原口径写入“开发入口文档”，更换开发模型或换工具后按文档即可接手，无需依赖旧会话记忆。
+- `docs/03_综合提升平台任务指导书.md`：新增「P4+ 饮食营养参考与外出就餐（2026-12-25 已实现，P4 之上的现行口径）」（三层取数、V13 表与预置、学生端外出就餐/自由查询/食堂选餐、过敏原口径、模型路由、通用身份与边界）；数据与接口契约表补 P4+（V12、V13）两行；验收表补 A11（外出就餐组合合计/忌口命中/信息不完整提示/停用不展示）与 A12（自由查询未收录不计合计、模型关闭 422、学生访问管理端 403、不落库）；答辩顺序补外出就餐与 AI 检索入库。
+- `docs/04_综合提升平台AI提示词.md`：新增「P7｜饮食营养参考与外出就餐（2026-12-25 已实现，增量维护 / 换模型接手）」可复制提示词（口径、文件、接口、过敏原、模型路由、边界、验证命令与文档同步要求）；P4 段落后注明现行口径以 P7 为准；更新「首次启动」「新会话续开发」提示词；新增「更换模型 / 换工具接手（2026-12-25 更新，可直接复制）」只读核查提示词（含 Flyway 版本、文件、验证结果、环境要点与禁止事项）。
+- `README.md`：功能概览更新饮食营养参考与外出就餐、模型热切换入口与食物营养库；测试与验证表更新为 2026-12-25 实测（后端 134、前端 10 文件 32 项、build、营养接口实测；浏览器 E2E 标注历史记录）；文档索引改为 P0～P7；已知边界补营养与过敏原数据需专业审核、不保存校外就餐记录、普通市民角色未开放、开发库停用测试行与内置浏览器本轮视口异常。
+- 本轮仅改文档（`docs/03_综合提升平台任务指导书.md`、`docs/04_综合提升平台AI提示词.md`、`README.md`、`docs/progress.md`），未改代码、迁移与数据库；`docs/guides/` 为归档原文保持不动，未运行 `docs/guides/build.ps1`。
+
+### 29. 账号管理服务端分页（2026-12-25）
+
+#### 29.1 背景
+- 用户反馈：“账户不可能只有几个人用，真实部署肯定是成千上万的。”原 `GET /api/v1/admin/users` 一次返回全部账号，角色筛选和姓名/账号搜索在前端对整份数组执行，无法支撑大规模账号场景。
+
+#### 29.2 后端
+- `GET /api/v1/admin/users` 改为服务端分页：参数 `role`（可选）、`keyword`（可选，账号/姓名不区分大小写包含匹配）、`page`（默认 1）、`size`（默认 20，允许 1~100）；返回统一结构 `PageResponse{items,total,page,size,totalPages}`；`page < 1` 或 `size` 越界返回 422 `VALIDATION_ERROR`。排序保持 `FIELD(role, 'ADMIN', 'TEACHER', 'STUDENT'), id`，保证翻页时顺序稳定。
+- 新增 `backend/src/main/java/com/healthcheck/dto/PageResponse.java`；`UserMapper` 新增 `countFiltered`/`findPage`，删除不再使用的全表 `findAll()`；`UserAdminService.list(role, keyword, page, size)` 先计数再查询当前页，页码超过总页数时返回空 `items`；`UserAdminController` 增加 `keyword`、`page`、`size` 参数。权限仍由类级 `@PreAuthorize("hasRole('ADMIN')")` 与 Service 内 `requireAdmin()` 双重保证。
+
+#### 29.3 前端
+- `frontend/src/views/admin/AdminUsers.vue`：移除当前页客户端过滤，每次筛选、翻页都请求服务端；工具栏账号总数改用服务端 `total`；表格只展示当前页 `items`。
+- 底部新增 Element Plus 分页栏（`el-pagination`）：页码按钮、上一页/下一页、总数、每页条数（10/20/50/100）、跳页；角色筛选、关键词输入（350ms 防抖）变化后回到第 1 页；用请求序号丢弃过期响应，避免慢请求覆盖新结果。
+- `frontend/src/api/admin.ts` 的 `listUsers(params)` 改为分页参数并返回 `PageResponse<UserView>`；`frontend/src/api/types.ts` 新增通用 `PageResponse<T>`。
+
+#### 29.4 兼容与文档
+- `scripts/seed_demo_flow.py` 的 student_d 查询改为 `GET /admin/users?keyword=student_d&page=1&size=20` 并读取 `items`。
+- `docs/api.md` 第 2 节补充分页约定与新的接口说明；`docs/04_综合提升平台AI提示词.md` 的当前测试计数同步为前端 11 文件 34 项；`README.md`、`docs/demo-script.md` 同步账号列表分页说明。
+- `tests/e2e/browser_flow.mjs` 第 7 步“管理端账号创建”在进入 `/admin/users` 后断言分页栏、下一页按钮可见。
+
+#### 29.5 验证
+- 后端：`.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` → **Tests run: 134, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS**；`ApiIntegrationTest`（13 项）在既有用例内追加分页断言：6 个种子账号、`size=2` 时总计 3 页、按角色筛选、`keyword=STUDENT_A` 不区分大小写命中、超页返回空、`page=0`/`size=101` 返回 422。`.\mvnw.cmd -B -DskipTests package` → **BUILD SUCCESS**。
+  - 环境说明：本轮在 DSH 沙箱内运行时，Mockito/Byte Buddy 的独立进程自附加被拦截，需给 surefire 传入上述 `-Djdk.attach.allowAttachSelf=true`；这是执行环境适配，不写入项目 pom。
+- 前端：`npm run typecheck` 通过；`npm test -- --run` → **11 个测试文件、34/34 通过**（新增 `AdminUsers.test.ts` 2 项：分页控件与总数渲染、点击下一页重新请求并替换当前页数据）；`npm run build` 通过。`frontend/.tmp-build` 已清理。
+  - 环境说明：Vitest/Vite 依赖的 esbuild 子进程在当前沙箱被拦截（spawn EPERM），测试与构建在非沙箱环境执行。
+- 浏览器核查：以 `frontend/dist` 构建产物 + 受控分页接口（不连开发库）在无头 Edge 中验证：工具栏总数 45、页码 1/2/3、上一页/下一页按钮可见，点击下一页后请求 `page=2` 且旧页数据被替换，点击页码 3 后请求 `page=3`，控制台无错误；临时脚本已删除。
+- 未重跑完整 `browser_flow.mjs`（需前后端与初始化演示库同时启动），该脚本已加入分页控件断言，留待后续完整回归。
+
+### 30. FR-06 统计分析与可视化（阶段 0/1 + 阶段 2 核心，2026-12-26）
+
+#### 30.1 依据、分配与范围
+- 依据 `docs/功能实现调研与需求分析及图形可视化优化研究.md` 第 3.3、4.2～4.6、6.1～6.2 节；执行计划与工作量分配见 `docs/fr06_execution_plan.md`。
+- 任务板：`task-1` 后端（`backend-stats`，2.0 人天）、`task-2` 前端（`frontend-viz`，2.0 人天）、`task-3` 集成/文档（`lead`，1.0 人天）；本轮执行阶段 0/1（W1～W3）并完成阶段 2 核心（管理员聚合页、CSV/PNG/打印、统计访问审计、组件测试与 5,000 人/10,000 条性能基准）。审计规程确认与 `task-5` 阶段 3 论文图形保留为后续，不宣称完成。
+- 启动时发现并行的 `AnalyticsResponse` / `AdminAnalyticsResponse` / `AnalyticsMapper(.xml)` / `RuleLevelService` / `AnalyticsService` / `AnalyticsController` 已落地，按“复用现有实现、不重复造 DTO/接口”处理：后端执行人转为审查、补测试与修 bug；前端按实际契约接入。
+
+#### 30.2 后端
+- 实际接口：`GET /api/v1/analytics/teacher/batches/{batchId}`（TEACHER/ADMIN，`requireStaffBatchAccess`；写审计 `ANALYTICS_BATCH_VIEW`）；`GET /api/v1/analytics/admin/overview`（ADMIN；写审计 `ANALYTICS_OVERVIEW_VIEW`）。
+- 返回 `AnalyticsResponse`：`scope`、`ruleSet{..., levelInfo}`、`sample`、`metrics`、`distributions{grades,scoreBands}`、`items`、`suppressed`/`suppressionReason`、`dataQuality`、`notes`；只取 `is_current=1 AND status='PUBLISHED'` 且排除 APPROVED 免测；`validPublished<5`（含 0）整体抑制，`metrics=null`、聚合为空；DEMO/无等级 `levelsEnabled=false`，GB_2014 `true/120/60/80/90`。
+- 学生详情与趋势 `StudentTestDetailResponse` / `TrendResponse` 增加 `levelInfo`（`RuleLevelInfo`），复用 `RuleLevelService` 读取 `formalConfig.cap/grades`，不在代码硬编码 60/80/90。
+- 修复：
+  1. DEMO/无等级阈值批次分析 500：`AnalyticsMapper.xml` 的 `findGroupStats` 原按阈值动态省略列，导致 15 参 record 映射越界；改为三列始终返回、缺阈值返回 `NULL`。
+  2. 小样本口径由 `0 < n < 5` 改为 `n < 5`（含 0）；`suppressionReason` 区分空态/小样本。
+  3. 管理员分组 `averageTotal` 在分组抑制时仍返回导致泄露；改为抑制时 `null`。
+- 测试：`AnalyticsIntegrationTest` 共 13 项（DEMO 无等级、GB 有等级、current published 过滤、小样本、n=5、0 人、缺测不补 0、边界分数段、待审免测、权限矩阵、levelInfo、教师/管理员审计、管理员小样本审计字段、治理聚合与个人明细排除）；全量 **147 项通过**（原 134 + 13）。详见 `docs/api.md` 第 13 节。
+
+#### 30.3 前端
+- 新增 `/teacher/batches/:id/analytics`（`TeacherBatchAnalytics.vue`），教师首页/批次工作台加入口；KPI、等级构成（仅 levelsEnabled）、总分数段、单项≥60 比例、数据质量、口径说明；`suppressed` 时隐藏 KPI/图表并显示“样本不足，已隐藏”；批次切换仅限授权批次；不展示个人排名/明细。
+- 并行任务补充的管理员分析页 `/admin/analytics`（`AdminAnalytics.vue`，约 36 kB 独立 chunk）已落地：管理员菜单入口“统计分析与可视化”，支持规则版本/学期/班级/维度筛选、KPI、等级构成、分数段、单项率、分组比较、规则版本覆盖、模型质量、数据质量、CSV 导出与浏览器打印；小样本时隐藏 KPI/指标图但保留治理信息；逐图 PNG 导出文件名带图表名/规则版本/筛选范围/生成时间，小样本时指标图不渲染且不可导出；已补管理员页筛选、导出、打印与无障碍组件测试。
+- 学生端：`StudentHome.vue` / `StudentHistory.vue` 接入 `levelInfo` 等级带（`GradeScaleBand.vue`）、单项 tooltip 补原始值/单位/权重/贡献/规则区间、缺测 `null` 不补 0、趋势不可比不连线、同版本参考线。
+- `EChart.vue` 新增 `ariaDescription`、可展开 `dataTable`（`aria-expanded`/`aria-controls`、空值 `—`）、逐图 PNG 导出与 `beforeprint` 自动展开数据表；旧调用向后兼容；无新依赖。教师分析页补 CSV/PNG/打印入口。
+- 前端验证：`npm run typecheck` 通过；`npm test -- --run` **20 个文件、83 项通过**（含教师分析页、管理员分析页、CSV/PNG/打印、学生等级带与 EChart 无障碍测试）；`npm run build` 通过（`TeacherBatchAnalytics`、`GradeScaleBand`、`AdminAnalytics` 独立懒加载 chunk）。本机 `TEMP` 权限异常时构建需把 `TEMP/TMP` 指向工作区临时目录。
+
+#### 30.4 集成与实测
+- 后端重启为包含本轮代码的新 fat jar（`18080`）；前端 Vite（`5173`）热更新。教师 `teacher1` 登录后 `/batches` 返回 3 个批次，`/analytics/teacher/batches/4` 返回 200（**batch 4 为 GB_2014 国标演示批次**，4 名在册、1 人有效，`suppressed=true`、`validPublished=1`、`levelsEnabled=true`）；`teacher2` 访问未授权批次 403。学生 `student_a` 详情返回 `levelInfo.levelsEnabled=false`、`maxTotal=100`（DEMO）；管理员 `/analytics/admin/overview` 返回 200、规则版本 2 个、分组 1 个、`suppressed=true`。接口响应证据保存于 `docs/evidence/fr06/*.json`（`teacher-batch4-analytics.json` 为 GB_2014、`student-detail-levelinfo.json` 为 DEMO）。
+- 浏览器（无头 Edge）定向核查（2026-12-26）：教师 `teacher1` 登录后打开 `/teacher/batches/4/analytics`，页面显示“样本不足/已隐藏”，正文只有口径说明“不展示个人成绩榜”，无实际排名/名次/成绩榜；1280px 与 390px 均无横向溢出，控制台无业务错误（登录前匿名 401 已过滤）；学生 `student_a` 首页显示“该规则版本未配置等级”，无控制台业务错误；管理员 `admin` 打开 `/admin/analytics`（真实开发库为抑制态），标题/治理区/抑制提示/CSV 入口存在，1280px 与 390px 无横向溢出、无控制台业务错误。管理员非抑制态另以路由拦截的 6 人 GB_2014 合成响应核查：5 个“导出 PNG”按钮均触发下载（文件名示例 `全校等级构成_GB_2014-v1_全部学期_全部班级_按班级_20261226-0100.png`）、CSV 下载成功、数据表表头无姓名/学号/排名/名次列、打印入口存在；1280/390px 无横向溢出、无控制台业务错误。截图：`teacher-analytics-1280.png`、`teacher-analytics-390.png`、`student-home-1280.png`；`admin-analytics-1280.png` 为上述 mock 响应页面，非开发库实时数据。未运行完整 `browser_flow.mjs` 回归（脚本前置要求全新开发库 + `seed_demo_flow.py`，当前开发库已含演示数据，未破坏）。
+- 性能基准（W4-A / task-6，独立运行，不进入默认 `mvn test`）：`AnalyticsPerformanceBenchmark` 在 `health_check_test` 写入 5,000 名学生（80 个常规班 × 50 人 + 1 个大班 × 1,000 人）、10,000 条当前发布成绩、20,000 条 results、10,000 条 reports、10,000 条 AI 审计、400 条待审免测；3 次预热 + 30 次测量，管理员 GB 按班级 81 组最差 **p95 329.9 ms**（max 337.4 ms，载荷 44,901 bytes），DEMO 按班级 p95 202.7 ms，教师 1,000 人大班 p95 115.4 ms，目标 ≤1,000 ms 达标；未新增索引或缓存。证据 `docs/evidence/fr06/analytics-perf-5000.{json,md}`。
+- 管理员小样本审计（W4-A）：教师批次 `suppressed=true`、管理员整体 `suppressed=true` 或存在任一抑制分组时，在常规审计外另记 `ANALYTICS_SMALL_SAMPLE_VIEW`（含角色、筛选、样本量、抑制标记与原因）；不写学生姓名/学号/个人分数、报告内容、提示词或模型文本。测试库实际 41 条记录见 `docs/evidence/fr06/admin-small-sample-audit.{json,md}`；A16 治理与隐私证据见 `docs/evidence/fr06/a16-governance.md`。
+- 文档：`docs/api.md` 第 13 节、`docs/fr06_execution_plan.md`、`README.md` 已同步；本文件记录分配、实现、测试与边界。
+- 未完成/边界：管理员分析页与 CSV/PNG/打印、教师分析页 CSV/PNG/打印、教师/管理员统计访问审计及管理员小样本审计字段均已落地并通过测试；**尚未完成** 小样本审计规程的校方确认、完整 `browser_flow.mjs` 回归、全站键盘/屏幕阅读器/灰度/物理打印实测；ECharts 仍全量引入（分包约 1.04 MB），按需加载未实施。已做教师/学生/管理员定向 headless smoke（含 1280/390px 无横向溢出）。
+- 打包说明：18080 运行时 `backend` 目录标准 `package` 会因 Windows 锁定 fat jar 失败；本轮通过临时副本构建并复制回 `backend/target/health-check-backend-1.0.0.jar`。后续交付前可短暂停服后标准打包。
+
+### 31. GAODE_API_KEY 接入高德服务（2026-12-26）
+
+- 现象：Windows 机器级环境变量 `GAODE_API_KEY` 已设置且经高德 v5 `/v5/place/around` 直连验证可用（HTTP 200，返回 POI），但运行中的 18080 后端 `GET /api/v1/ext/admin/console` 返回 `amapConfigured=false`；原因是该后端进程未继承到后来设置的机器级变量。
+- 配置链路：`backend/src/main/resources/application.yml` 保持 `api-key: ${AMAP_WEB_KEY:${GAODE_API_KEY:}}`；Key 仍只从环境变量读取，未写入 `.env`、仓库或日志。
+- 启动脚本修正：`scripts/run-backend.ps1` 在当前进程未设置 `GAODE_API_KEY` 时，补读 Windows 机器级、其次用户级同名变量到 Process 环境，再由 Java 进程继承；优先使用 `AMAP_WEB_KEY` 的既有约定不变。无后端业务代码、前端代码、数据库迁移或接口变更。
+- 验证：以含 `GAODE_API_KEY` 的环境重启 18080 后端（JDK 17，Flyway V13，schema up to date）；经 5173 前端代理，`admin` 的 console 返回 `amapConfigured=true`；`student_a` 调用 `GET /api/v1/ext/venues/search` 返回 `dataSource=AMAP_V5`、`degraded=false`、12 条场所，其中 8 条 `photoStatus=VALID`；`GET /api/v1/growth/me/consents` 所需 LOCATION 授权保持可用，未改动学生位置数据。
+- 运行状态：前端 5173 保持运行；18080 已重启为带 Key 的实例（由本轮托管后台进程运行，日志在会话任务输出中）。若需从新终端手工启动，执行 `powershell -ExecutionPolicy Bypass -File scripts\run-backend.ps1` 即可读取机器级或用户级 `GAODE_API_KEY`。
+
+### 32. FR-06 未完成功能需求入口（2026-12-26）
+
+- 已将 FR-06 尚未完成的功能、验收、待确认事项与建议执行顺序整理为面向下一次 AI 的需求文档：`docs/FR-06_未完成功能需求与验收.md`。
+- 文档覆盖：A17 浏览器/无障碍/打印/灰度验收（R01/R02）、教师端导出自动化（R03）、跨批次/学期同规则版本趋势（R04）、教师多班比较（R05）、管理员性别维度与数据质量（R06）、模型质量细分（R07）、小样本阈值与审计规程确认（R08）、正式规则/等级名称确认（R09）、ECharts 按需引入（R10）、测试记录收口（R11）。
+- 已完成基线（147 项后端测试、20 文件/83 项前端测试、性能基准 p95 329.9 ms、CSV/PNG/打印、审计与管理员小样本审计字段）已写入该文档第 2 节；接手时先读该节，避免重复实现。
+- 入口已同步到 `AGENTS.md` 与 `README.md` 文档索引。阶段 3 论文图形由并行任务推进，不在该需求文档范围内。
+
+### 33. 项目未完成功能整合版需求入口（2026-12-26）
+
+- 已把并行协作团队的多份产出（`docs/需求分析.md`、`docs/可行性研究与同类系统功能差距分析.md`、FR-06 研究/实现、V2.0/V2.1/V2.2、growth/ext 进度、`docs/论文图形集.md`）整合为项目级需求实现文档：`docs/未完成功能需求与实现路线.md`。
+- 文档包含：旧 G1～G20 状态校正（G1 国标代码主体已落地、G9 大部分由 FR-06 落地等）、29 个未完成/待决策项的优先级与状态、P0 详情（EXAM-01 落库封存/纠错、EXAM-06 训练模板/教案治理、AI-01 扩展 AI 复核门控、AI-04/AI-05 同意/筛查/综评隐私、RES-01 30 组人工核算、RES-02 20 份报告双评、OPS-03 文档统一、SEC-01 生产安全等）、P1 试点增强、P2/范围外、实施路线、待确认问题与 AI 接手提示词。
+- 结论：当前核心体测/growth/ext/FR-06 主体已完成；论文答辩优先补 30 组人工核算、20 份双评、FR-06 A17 与文档口径；需求与实现的两处硬差距为 EXAM-01 与 EXAM-06（后者为口径冲突，先决策）；AI-04/AI-05/AI-06/SEC-01 为真实数据/试点/生产前提。
+- 入口已同步到 `AGENTS.md`、`README.md` 文档索引；FR-06 细节仍以 `docs/FR-06_未完成功能需求与验收.md` 为准。
+
+### 34. 第二轮协作审计与《需求实现文档》（2026-12-26）
+
+- 本轮以“Lead + 需求基线/后端/前端/运行态与证据”四视角并行审计，并整合并行团队产出的 `docs/FR-06_未完成功能需求与验收.md`、`docs/未完成功能需求与实现路线.md`、`docs/audit/2026-12-26-*.md`、`docs/论文图形集.md` 与 progress 第 30～33 节；未修改业务代码、迁移、演示数据或测试。
+- 新增项目级入口 `docs/需求实现文档.md`：包含需求实现状态总表、未完成/待决策清单、第二轮审计 AUD 项、已实现可演示清单、口径冲突与下次接手提示词；`docs/未完成功能需求与实现路线.md` 保留详细验收/实现方案并已同步关键校正（V2.2 未收口、GB 精度、模型路由/灰度入口、database/README 旧说明等）。
+- 本轮新增/修正的关键发现（详见 `docs/需求实现文档.md` §4.1）：
+  1. **V2.2 三切片未收口**：逐条录入 placeholder/校验/CSV 帮助仍写死“最多两位/大于 0”（`TeacherBatch.vue:900,1141`）；无“因故/缺测/申请免测”快捷入口；无规则集↔数据字典说明（AUD-01）。
+  2. **GB_2014 逐项精度/进位未在服务端强制**：`V9` 要求 50 米进位 1 位、跳远等整数，但 `TestService/ImportService/ScoringEngine` 只校验 ≤2 位；6.79 秒按现有区间得 100 分而非进位 6.8 的 95 分（AUD-02，P0 数据正确性；30 组核算须覆盖）。
+  3. **成长模型路由切换 UI 对任何角色不可达**：切换栏只在仅 STUDENT 可进的 `StudentGrowthMeals.vue` 渲染，`canSwitchModel` 需 ADMIN；管理端控制台只管 ext；README/api 旧权限口径待同步（AUD-04）。当前 18080 进程未继承 `DEEPSEEK_API_KEY`/`ZAI_API_KEY`，growth 模型路由只有 auto，ext 控制台因 DB 渠道仍正常。
+  4. **ext 灰度开关仅后端 API、无前端入口**（`ExtAdminController:110-117`）；`StudentExtReport.vue:167` 写“自动拦截并回退”但冲突实际不回退（AUD-03/AUD-05）。
+  5. **权限/审计口径**：食物库写接口为 `requireStaff`（教师可写，AUD-06）；管理员可代审免测与 `需求分析` 54/111 行自相矛盾；`audit_logs.reason` 为自由文本、`ext_ai_audit_log` 存脱敏载荷副本；未知路由返回 500 而非 404（AUD-07）；`growth_flow.mjs` 第 6 步选择器过期、缺少可重复 FR-06 E2E（AUD-09）。
+- 数字核对（2026-12-26 01:49 冻结）：V13 / 38 张业务表（含 flyway 39）/ 默认后端 147 项（16 个测试类；surefire 另含独立性能基准 1 项与旧 `ResolverProbeTest` 残留报告，共 149 份）/ 前端 20 文件 83 项 / 36 个 `.vue` 视图 / 24 Controller、139 个映射注解（140 唯一路径）/ GB_2014 1004 条 + DEMO 6 条 / 性能 p95 329.9 ms；README/API/architecture/database/deployment/test-record 等旧数字与旧权限仍待按 `OPS-03` 统一。
+- 只读实测：`admin`/`teacher1`/`teacher2`/`student_a/b` 会话验证了 401/403、`GB_2014` 规则与 batch 4、`AMAP_V5` 12 条/8 实景图、分析小样本抑制、growth 授权 4 类、食物库/模板读权限差异；未执行业务写操作；未重跑 `mvn test`、Vitest、浏览器 E2E（后两项受当前 DSH 沙箱限制，沿用最近记录并标注）。
+- 文档入口已同步：`AGENTS.md`、`README.md` 文档索引；`docs/未完成功能需求与实现路线.md` 顶部与末尾已加“需求实现总表/第二轮审计补充”指向；`docs/需求实现文档.md` 与 `docs/FR-06_未完成功能需求与验收.md` 为当前需求实现入口。
+- 下一步建议：先裁决模板治理方向（EXAM-06）、扩展 AI 复核/冲突（AI-01）、历史复算（AI-07）、是否落库封存/纠错（EXAM-01）与 GB 精度/V2.2 验收；再补 30 组人工核算与 20 份双评、修 AUD-02/AUD-01 切片 2/AUD-03/AUD-04，最后统一文档与证据。
+
+### 35. AUD-02 国标精度（2026-12-26）
+
+MeasurementPrecision 统一逐条、CSV 预检与提交、评分及模拟。GB_2014 的 50 米向上进位，整数截断，其他小数按字典四舍五入。DEMO 保留两位。
+
+实测（隔离库合成夹具或前端 mock）Maven test 149 项 32.021 s，vue-tsc 5.56 s，Vitest 21 文件 85 项 9.63 s，Vite 8.32 s。初次遇到沙箱限制及 3307 未启动，恢复隔离实例后重跑通过。失败 0。未执行性能基准、浏览器 E2E、真实模型评阅或人工核算。
+
+### 36. AUD-01 教师录入三切片（2026-12-26）
+
+名单及逐条录入共用 EntryActions，因故与缺测保留草稿且不单存原因。免测由授权教职工代申请。项目按学生分组展示并注明字典来源。
+
+实测（隔离库合成夹具或前端 mock）ApiIntegrationTest 15 项 21.019 s，vue-tsc 5.68 s，Vitest 22 文件 88 项 6.77 s，Vite 8.32 s。后端累计 150 项为源码计数，待全量回归。失败 0。未执行性能基准、浏览器 E2E、真实模型评阅或人工核算。
+
+### 37. AUD-03 扩展报告冲突提示（2026-12-26）
+
+分层报告和质量评价展示冲突状态及明细，保留 AI 原文，以规则层为准。AI-01 复核门控未实施。
+
+实测（隔离库合成夹具或前端 mock）vue-tsc 5.58 s，Vitest 23 文件 90 项 6.63 s，Vite 8.24 s，后端未改未重跑。失败 0。未执行性能基准、浏览器 E2E、真实模型评阅或人工核算。
+
+### 38. AUD-04 成长模型路由（2026-12-26）
+
+启用 growth 后 GET /growth/ai/model 需登录，POST 仅 ADMIN 并写审计。管理员在 /admin/ext/model-console 切换，学生饮食页只读。
+
+实测（隔离库合成夹具或前端 mock）GrowthIntegrationTest 19 项 12.043 s，vue-tsc 6.43 s，Vitest 24 文件 94 项 9.83 s，Vite 8.28 s。外部渠道未联调。失败 0。未执行性能基准、浏览器 E2E、真实模型评阅或人工核算。
+
+### 39. AUD-07 未知 API 返回 404（2026-12-26）
+
+GlobalExceptionHandler 对 NoHandlerFoundException 和 NoResourceFoundException 返回统一 NOT_FOUND。匿名请求仍受认证保护，已验证 404 响应的 nosniff、DENY 和 no-store。
+
+实测（隔离库合成夹具或前端 mock）Maven test 全量 16 类 151 项 45.213 s，含国标 9 项，0 错误、0 跳过。前端沿用 §38 同一源码的 24 文件 94 项。V13、38 张业务表，无迁移。失败 0。未执行性能基准、浏览器 E2E、真实模型评阅或人工核算。
+
+### 40. 五项 AUD 浏览器验收与回归（2026-12-26 20:23）
+
+Edge 159.0.4402.78 无头浏览器，Playwright Core 串行执行 tests/e2e/aud_flow.mjs。最终一轮 20.929 s，5 项验收通过，页面未捕获异常 0，15 张 PNG。AUD-03 使用两处 HTTP 响应夹具验证界面，AUD-04 使用本地合成候选模型和真实切换接口。未调用外部模型，未运行性能基准。
+
+修复 TeacherBatch.vue 草稿保存后仍显示进位前原值的问题，按服务端响应回填，保存期间禁用相关输入与学生选择。整数项目在录入和 CSV 预览按整数显示。EntryActions.vue 隔离快捷按钮样式，AppLayout.vue 修正国标批次也显示当前规则集为 DEMO 的说明。
+
+最终 vue-tsc 5.70 s，Vitest 24 文件 94 项通过（7.03 s），Vite 8.13 s。后端仅打包，未重跑 Maven 单测。测试库保留合成数据，端口 18089、5173 的临时服务已停止。详见 [测试记录 §40](test-record.md) 和 [截图索引](evidence/aud-e2e/README.md)。
+
+### 41. AUD-03 本地模型端到端验收（2026-12-26 20:31）
+
+最终一轮 8.541 s，4 个场景全部通过。Edge 点击生成 → Spring Boot 脱敏快照 → 本机 OpenAI 兼容 Mock → 真实冲突检测 → MySQL 输出及审计 → 页面展示、刷新回读。仅模型为合成响应，未拦截浏览器请求。无冲突各写 1 条 LLM_CALL，有冲突各另写 1 条 CONFLICT_DETECTED，合计 4 条输出和 6 条审计。
+
+修正 ExtConflictDetector 的单项、总分和未知项目冲突说明，以及 ExtAnalysisController 的 CSV 冲突标题。数值冲突仅提示，保留 AI 原文，以规则层为准。非法输出拦截、评分和审批逻辑保持不变。同步修订 ExtAnalysisService 注释。
+
+[脚本](../tests/e2e/aud03_local.mjs) · [截图索引](evidence/aud03-local/README.md) · [审计摘要](evidence/aud03-local/audit.json)
+
+已复核原有渠道启用状态恢复，测试渠道停用。未运行性能基准、未调用外部模型。第 40 节仍为此前页面夹具记录，本节补齐真实后端链路。
+
+### 42. 功能检查与不足点清单复核（2026-12-26 20:33）
+
+只读复核 `docs/需求分析.md`、`docs/需求实现文档.md`、`docs/未完成功能需求与实现路线.md`、`docs/FR-06_未完成功能需求与验收.md`、后端控制器/服务/迁移、前端路由/视图/API、Surefire 报告与 test-record §35～41；产出 `docs/功能检查与不足点清单.md`，并修正 `docs/需求实现文档.md` 的过期事实与引用。
+
+- 复核基线：V13 / 38 张业务表；后端 151 项 16 类（20:16 Surefire，0 失败；含国标 9、ApiIntegrationTest 16）；前端 24 文件 94 项（§38～40）；`aud_flow.mjs` 5 项（§40）+ `aud03_local.mjs` 4 场景（§41，仅本地合成模型）；性能 p95 329.9 ms 为 01:25 历史值，未复测。
+- 已确认完成（不重复实施）：AUD-01、AUD-02、AUD-03（含 §41 本地模型端到端）、AUD-04、AUD-07。
+- 主要剩余不足：口径待拍板 EXAM-06 / AI-01 / AI-07 / EXAM-01 / AI-09、D7 / D9 / D10；代码/治理 AUD-05（灰度无前端）、AUD-06（食物库 requireStaff、免测管理员可审、审计自由文本/载荷副本、管理员自审）、AUD-09（growth_flow 第 6 步、无 analytics_flow.mjs、无 A13～A17 记录）、AUD-10（管理端无免测总览等）、AI-02 / AI-03 / AI-04 / AI-05 / AI-06、EXAM-02～05/07、OPS-01/02、SEC-01；人工证据 RES-01/02/03/04/06、FR-06 R01～R11、W5；OPS-03 旧文档口径（README:35,98,126、database.md 无 ext_*、api.md 缺 ext、architecture.md:33、deployment.md:49,98,251、demo-script.md:18,104、test-record.md:74,101,171、04 提示词:69,117）。
+- 本轮新发现待确认：MeasurementPrecision 对非 50 米小数项用 HALF_UP、整数项截断（V9 仅明确 50 米进位/整数录入），需与 RES-01/校方核对；AUD-03 本地模型仅合成响应，不能替代 RES-02 双评或 AI-01 决策。
+- 本轮只修改文档（未改业务代码/迁移/数据库/测试，未重跑测试/E2E/性能基准）：新增 `docs/功能检查与不足点清单.md`；更新 `docs/需求实现文档.md`（ApiIntegrationTest 16、NationalStandardIntegrationTest 9、§3 验证边界、不要宣称清单、AUD-03/AUD-08 行、D6、D11、阅读/证据/提示词节、progress 30～42 引用）与本记录。
+
+### 43. 开题口径对齐与剩余缺口深度调研（2026-12-26 20:59）
+
+只读核对最新开题材料与本轮实现基线，产出 `docs/开题口径与剩余缺口深度调研分析.md`，并在 `docs/需求实现文档.md` 登记阅读入口、§5 对齐补充与下次提示词调整。
+
+- 核对材料：`开题材料/2-阳光学院本科毕业论文（设计）开题报告【系统内填写】-学生.docx`（12-25 20:30，填表 12-25）、`开题材料/基于大模型的体质健康测试系统设计与实现-开题答辩-系统与算法优化.pptx`（12-25 19:38）、`开题材料/系统内填写模板-修改说明.md`、`docs/需求分析.md`、`docs/未完成功能需求与实现路线.md` §5、代码片段（BatchService/GrowthPlanService/GrowthAccessService/GrowthLabels）与 20:33 清单。
+- 核心发现：最新开题报告/PPT 仍写“DEMO 两项规则、正式国标尚未导入、37 表/131 接口/33 页面、116 后端/27 前端/3 组 E2E”，与 12-25 16:47 后的 V11（GB_2014 1004 条）、V12、V13 及当前 38 表/140 路径/151 后端/94 前端矛盾；报告已主动改为“跨版本复算后续”且报告字段与实际一致（支持 AI-07/AI-09 方案 B），未承诺 EXAM-01、AI-01 扩展复核、EXAM-06 方案 B。
+- 建议口径：D1/EXAM-06 方案 A、D2/AI-01 方案 B（范围化：基础报告/处方/周报人工复核，扩展分层/综合评分发布后辅助参考）、D3/AI-07 方案 B、D4/EXAM-01 本轮后续；答辩前优先导师确认 5 问、文档统一 OPS-03、RES-01（优先 GB_2014 30+ 组人工核算）、RES-02（20+ 份双评并更新 `report-comparison-plan.md`）、FR-06 R01/R03/R11、W5 图形与 PPT 数字；可选代码包为 AI-05 最小化、AI-04 基础（含 HIGH 冻结拍板）、AUD-06 食物库写 ADMIN、AUD-09、AUD-05/10。
+- 本轮只改文档：新增 `docs/开题口径与剩余缺口深度调研分析.md`；更新 `docs/需求实现文档.md`（基线提示、配套文档、阅读顺序、§5 补充、§6.1/6.4/6.5、progress 30～43 引用）、`docs/功能检查与不足点清单.md`、`docs/未完成功能需求与实现路线.md`、`docs/FR-06_未完成功能需求与验收.md` 顶部状态提示与本记录。未改业务代码/迁移/数据库/测试，未重跑测试/E2E/性能/真实模型，未改开题报告/PPT 原文件。
+
+### 44. 剩余缺口落地影响面与 RES-01 用例计划（2026-12-26 21:07）
+
+继续做代码级影响面复核，产出 `docs/剩余缺口落地影响面与RES-01用例计划.md`，并同步 `docs/需求实现文档.md`、`docs/功能检查与不足点清单.md` 入口。
+
+- 核对依据：`V10__ext_consent_purposes.sql`、`V9__national_items_metadata.sql`、`V11__national_standard_rule_set.sql`、`V6__ext_v2_schema.sql`、`V3__growth_schema.sql`、`GrowthLabels/GrowthAccessService/GrowthPlanService/FoodLibraryService/GrowthAdminController/ExtAnalysisService/ExtTrainingService/ExtAccessService/ExemptionService/TestService/ImportService`、`GrowthIntegrationTest`/`ExtV2IntegrationTest`/`FoodLibraryServiceTest`、`tests/e2e/growth_flow.mjs`、`StudentExtReport.vue`/`StudentGrowthMeals.vue`/`StudentGrowthConsents.vue`、`docs/v2_1_task_guide.md` 与 `docs/v2_1_requirements_audit.md`。
+- 新增结论：
+  1. `AI-04`/`AI-05`/`AI-01` 有 `v2_1_task_guide.md:22,56,57,61,67-70` 明确任务书依据（SCREENING/PSYCHOLOGY 单独授权、HIGH 冻结关联方案、F7 独立 PSYCHOLOGY 授权且教师/辅导员复核后发布、冲突进复核队列）；当前只对 LOCATION 强制授权、扩展报告/综评即时可见；论文若写“全部 AI 经复核/全流程合规”需先补代码或范围化声明。
+  2. 低成本包无需新迁移：V10 已允许 6 类 purpose，授权页动态渲染，只缺 2 个标签与撤回文案；`growth_plans.freeze_reason VARCHAR(40)` 可存 `HIGH_RISK_SCREENING`；`GrowthPlanService` 已有 freeze 先例。AI-04 基础（标签/门控/HIGH 冻结/测试）约 1.5～2.5 人天，AI-05 方案 1（移除综评自由文本、仅结构化演示输入）约 0.5～1 人天、方案 2（同意+快照脱敏不落原文）约 1.5～2.5 人天，AUD-06 食物库写/llm-lookup 收敛 ADMIN 约 0.5 人天。
+  3. 测试改动点：`GrowthIntegrationTest:211` 授权数 4→6；`ExtV2IntegrationTest` 2 个测试共 4 处处方调用/1 个综评用例需先授权 SCREENING/PSYCHOLOGY；`growth_flow.mjs:274` 期待“仅管理员可切换”但页面实际“当前模型 · 只读”（`StudentGrowthMeals.vue:656`），`:279` “估算蛋白质”按钮已不存在（现为自由输入“查询营养成分”，`:669`），第 6 步需重写并复跑。
+  4. EXAM-01 现有 `CLOSED` 守卫分散在 `TestService:69,121`、`ImportService:65,367`、`ExemptionService:63`、`TestQueryService:60`、`TestController` 8 端点、`BatchService.updateStatus`；落库锁定需新状态/统一 guard/新表/审批页，维持“本轮不纳入”建议（5～8 人天）。AI-01 若选 A/C 需 V14 复核状态/表/队列/前端，2～4 人天。
+- RES-01 准备：解析 V11 的 8 分组 1004 条规则与 formal_config，给出 8 组基线 + 24 个边界/附加分/缺项/异常共 32 例输入表（仅输入与考察点，不填人工得分/签字；双人独立核算，AI 不代填），待人工执行并写入 `docs/evidence/rule-audit-30.*` 与 `docs/test-record.md`。
+- 本轮只改文档：新增 `docs/剩余缺口落地影响面与RES-01用例计划.md`；更新 `docs/需求实现文档.md`（基线提示、配套文档、阅读顺序、§6.1/6.4/6.5、progress 30～44 引用）、`docs/功能检查与不足点清单.md` 顶部配套说明与本记录。未改业务代码/迁移/数据库/测试，未重跑测试/E2E/性能/真实模型，未填任何人工核算数据。
+
+### 45. 第三轮文档优化（2026-12-26 21:25）
+
+按用户要求“进行第三轮优化，不需要改代码，只写入文档”执行纯文档优化：以 20:59 口径调研、20:33 功能复核与 21:07 代码影响面为据，统一项目当前文档口径、补全 ext 接口文档并加历史稿状态提示。**未改业务代码、迁移、数据库、测试、演示数据、E2E 脚本，未重跑 Maven/Vitest/E2E/性能/真实模型，未改开题报告/PPT 原文件，未代填任何人工核算/评阅结果。**
+
+- 主文档：`docs/开题口径与剩余缺口深度调研分析.md` 升级为第三轮文档优化版——并入 V2.1 任务书明确要求（`v2_1_task_guide.md:22,56,57,61,67-70`）、21:07 的 AI-04/AI-05/AUD-06/AUD-09 成本与测试改动点、RES-01 32 例；修正 5.1 系统现状段中“人工核算/双评按计划完成”的歧义（明确未执行）；新增 §9 第三轮落盘清单与保留项。
+- `docs/需求分析.md`：文首新增“第三轮口径优化说明（仅文档，待导师确认）”；保留原始 12-25 需求条文作追溯，摘要/角色职责/§3.3/§3.3.2/§4 权限矩阵/§5/§6.2/§6.4/§7/§8/§9 统一标注：模板治理按现行 V2.2（管理员录入提交→教师审核/下架；旧方向及独立教案列后续 EXAM-06 方案 B）、EXAM-01 提交最终日期/落库封存/纠错审批列后续、AI-01 范围化（基础报告/处方/周报复核；扩展分层/综评即时辅助参考，V2.1 复核队列/SCREENING 授权未实现）、AI-07 复算后续、营养外出就餐/食物库/普通市民预留、AUD-06 食物库写权限与审计现状、隐私自由文本现状。
+- 事实性旧文档同步：
+  - `README.md`：V1～V13 与 38 表、growth 14 页面、ext 模块、E2E 现状（aud_flow 5 项、aud03_local 4 场景、growth_flow 第 6 步过期、无 analytics_flow）、去除 `student_e` 当前依赖、`APP_DEMO_ENABLED=false` 仅隐藏列表不阻止登录、补充三份 20:33/20:59/21:07 专题文档索引与项目口径说明；
+  - `docs/architecture.md`：架构图与模块基线更新到 V1～V13/38 表/24 Controller/140 路径/38 `.vue`，补 ext 与 FR-06 分析节点、饮食营养参考；
+  - `docs/database.md`：补 V6～V13 迁移与 10 张 `ext_*` 表、V10 六类 purpose、V11 GB_2014、V12/V13 营养；修正“任意历史成绩可沿规则版本复算”表述为“原版本回看/同版本对比，跨版本复算未实现”；
+  - `docs/api.md`：文首补覆盖说明；第 2 节补 `PUT /admin/users/{id}/profile`；NUTRITION 用途与 4 类/数据库 6 类授权现状；食物库 `requireStaff` 现状；末尾新增第 14 节 ext 6 控制器 27 条路径（Admin 11、Analysis 5、Nutrition 3、训练处方学生 4/教师 3、Venue 1），文档覆盖由约 112/140 提升至 **140/140**；
+  - `docs/deployment.md`：V1～V13 迁移说明；按 AUD-04 修正 5.2 模型热切换（仅 ADMIN POST 并写审计、学生/教师只读、管理端 `/admin/ext/model-console` 与成长模型路由入口；历史实测标历史）；
+  - `docs/demo-script.md`：补 GB_2014 批次（batch 4/`student_b` 111.0 优秀）与食物营养库；改写第 9 节营养演示为“外出就餐（默认）/自由查询/食堂选餐（可选）+ 管理端切路由”；补管理端食物营养库；新增第 10 节国标/FR-06/扩展能力演示备选与边界；
+  - `docs/04_综合提升平台AI提示词.md`：测试基线 134/34 → 151/94、接手提示词同步 20:16～20:31 验证与未做边界、S 专项“历史复算”改为后续；
+  - `docs/report-comparison-plan.md`：模型状态改为智谱可用/DeepSeek 402、规则优先 GB_2014、评阅对象仅基础报告 `reports`、配置示例更新，新增 §6 第三轮执行口径（仍为未执行）；
+  - `docs/test-record.md`：顶部加当前基线、A13～A17 状态与历史记录说明（A13～A15 已覆盖、A16 当前范围已验收、A17 部分完成；growth_flow 第 6 步过期、无 analytics_flow、完整回归未重跑）；
+  - `docs/可行性研究与同类系统功能差距分析.md`、`docs/功能实现调研与需求分析及图形可视化优化研究.md`、`docs/growth-delivery.md`：顶部加历史稿状态提示并指向当前入口，正文不改写为现状。
+- 入口与状态文档同步：`docs/需求实现文档.md`（基线提示、配套文档、阅读顺序、§0 文档口径/建议顺序、§1.1 接口覆盖 140/140、不要宣称新增 V2.1 合规/EXAM-01/EXAM-06 条目、D2 补 V2.1 任务书依据与成本、21:25 补充段、§6.1/6.4/6.5、§7.1 第三轮记录、附录 A 说明）、`docs/功能检查与不足点清单.md`（顶部第三轮说明、§5 OPS-03 状态）、`docs/未完成功能需求与实现路线.md`/`docs/FR-06_未完成功能需求与验收.md`（顶部状态提示与阅读顺序 30～45）、`docs/剩余缺口落地影响面与RES-01用例计划.md`（§6 后续状态提示）。
+- 未做/保持：`开题材料/` docx/pptx/pdf、`docs/guides/`、`docs/v2_1_*`/`docs/v2_2_*` 原件、代码/迁移/数据库/测试/E2E/演示数据；`RES-01` 32 例人工核算与 `RES-02` 20+ 份双评仍未执行；D1～D5、D7、D10、D12 仍待导师/用户确认。
+
+### 46. 第4、5项（AUD-04 / AUD-07）分段构建复核（2026-12-26 21:36）
+
+按上一轮五项清单中的第 4 项（AUD-04 成长模型路由）与第 5 项（AUD-07 未知 API 404）分段跑通构建与定向回归；业务代码与迁移未改，仅修正一处测试隔离。
+
+- 第 4 段 AUD-04：`GrowthIntegrationTest` 19/19 通过（含 `a8_modelRouteHotSwitch`）；前端 `GrowthModelRoute.test.ts` + `StudentGrowthMeals.test.ts` 2 文件 7/7 通过；`vue-tsc --noEmit` 0 错误；`vite build` 2403 模块 19.62 s 成功；后端 `mvnw -DskipTests package` 5.113 s 成功。
+- 第 5 段 AUD-07：发现 `ApiIntegrationTest#unknownApiPreservesAuthenticationAndSecurityHeaders` 依赖 @Order(1) 建立的 `teacher` 会话，单独执行报 NPE（测试写法问题，不是接口回归）；改为在该用例内 `login("teacher1","Demo@1234")`，单独执行 1/1 通过，`ApiIntegrationTest` 全类 16/16 通过（`ApiIntegrationTest,GrowthIntegrationTest` 合计 35/35）。
+- 未重跑全量 16 类后端测试、全量 24 文件前端测试、E2E、性能与真实模型；未重启 18080 进程。
+
+### 47. 第六项 AUD-06：食物营养库写权限/`llm-lookup` 收敛 ADMIN（2026-12-26 21:58）
+
+按 `docs/剩余缺口落地影响面与RES-01用例计划.md` §5 第 6 项执行：食物营养库读保留教师/管理员只读，写与大模型检索仅管理员。
+
+- 代码：
+  - `backend/src/main/java/com/healthcheck/growth/service/GrowthAccessService.java`：新增 `requireAdmin()`，非 ADMIN 抛出 403 `FORBIDDEN`（“该接口仅面向管理员”）。
+  - `backend/src/main/java/com/healthcheck/growth/controller/GrowthAdminController.java`：`GET /api/v1/growth/admin/foods` 保持 `requireStaff()`；`POST /foods`、`PUT /foods/{id}`、`POST /foods/llm-lookup` 改用 `requireAdmin()`。
+  - 前端无源码改动（`AdminGrowthFoodLibrary.vue` 路由与菜单本就仅 ADMIN）。
+- 测试：
+  - `backend/src/test/java/com/healthcheck/growth/GrowthIntegrationTest.java#a11_foodLibrary` 新增：教师 GET 列表 200、教师 POST 新增 403、教师 PUT 修改 403、教师 POST `llm-lookup` 403；学生 GET 403 保持；管理员既有流程通过。注意该用例依赖类内 `@Order` 会话/前序同意状态，单独过滤执行会失败，需跑全类。
+  - `GrowthIntegrationTest` 19/19 通过；后端全量 16 类 151/151 通过（21:57，37.387 s，日志 `backend/target/full-test-aud0609.log`）。
+- 接口文档：`docs/api.md` §12.7 已改为“GET 为 TEACHER/ADMIN 只读，POST/PUT 与 `llm-lookup` 仅 ADMIN”。
+- 运行态（22:02 记录，非 21:58 测试范围）：`mvnw -B -DskipTests package` 成功（6.948 s，日志 `backend/target/package-aud0609.log`），`backend/target/health-check-backend-1.0.0.jar` 更新为 22:02:17；停止旧进程 PID 19848 后以根 `.env` 变量启动新 jar，18080 现由 PID 50376 监听，Flyway V13 “Schema up to date”，启动日志 `backend/target/dev-server.log`。**未执行实时 HTTP 权限探针**（用户拒绝确认该命令），运行时权限验证以集成测试为准。
+- 未做：免测管理员代审（D7）、审计载荷边界、前端权限回归与生产安全项，均不在本项范围；不能把 AUD-06 写为全部完成。
+
+### 48. 第七项 AUD-09：`growth_flow.mjs` 修复、`analytics_flow.mjs` 新增与 A13～A17 记录（2026-12-26 21:57）
+
+按 §5 第 7 项执行 E2E 与 FR-06 验收记录收口；用户随后明确“只需要你改文档”，此后不再改代码或脚本，仅同步文档。
+
+- `tests/e2e/growth_flow.mjs`（21:55，开发库 `health_check` + 18080 后端 + 5173 dev server，`GROWTH_ENABLED=true`）：
+  - 步骤 1 兼容“本周课次已全部完成”分支；步骤 2 仅在 PROFILE/TRAINING/NUTRITION 未授权时点击授权，LOCATION 保持既有状态，可重复执行。
+  - 步骤 6 重写为饮食营养参考三场景：外出就餐（默认，加载食物库、加入这一餐、营养与过敏原提示，截图 `growth-08-meals.png`）；自由查询（模型路由栏只读“当前模型 · 只读”、无下拉框，输入“米饭一碗、苹果一个”展示合计与不保存说明，截图 `growth-08b-nutrition.png`）；食堂选餐（按条件搭配、查询本餐营养、记录这餐、锁定两道换一道，截图 `growth-08c-canteen-nutrition.png`）。
+  - 新增 `refreshTodayCanteenOffers()`：开发库当日午餐供应 `verified_at` 为前一日 15:03，超过 24 小时被自动排除导致组合为 0；脚本通过管理员界面进入 `/admin/growth/canteen`，分别编辑“米饭/清炒青菜/卤蛋”并开启“重新确认信息”保存（对应供应 id 32/33/35，`verified_at` 刷新为当前时间），再验证食堂组合。这是演示数据维护动作，脚本可重复执行。
+  - 结果：13 步 19/19 通过；日志 `docs/evidence/growth-flow-latest.log`，截图 `docs/evidence/growth-*.png`。
+- `tests/e2e/analytics_flow.mjs`（新建，21:52 通过 10/10）：
+  - 环境：先用 `AnalyticsIntegrationTest`（13/13）clean+migrate `health_check_test` 并留下 5/4/6 人合成夹具；再以 `DB_URL=jdbc:mysql://127.0.0.1:3307/health_check_test`、`SERVER_PORT=18090`、`EXT_BOOTSTRAP_FROM_ENV=false`、`MODEL_EXTERNAL_ENABLED=false` 启动隔离后端；前端构建产物在 **5173** 以 `VITE_PROXY_TARGET=http://127.0.0.1:18090` 临时 preview（因 `SecurityConfig` CORS 白名单硬编码只允许 `http://localhost:5173`/`http://127.0.0.1:5173`，换 5174 会在登录 POST `/api/v1/sessions` 403）。跑完停止隔离后端与 preview，恢复 18080 dev 后端与 5173 dev server。全量后端测试会覆盖 `health_check_test`，复跑 analytics 前须重新执行 `AnalyticsIntegrationTest`。
+  - 覆盖 10 项：教师 teacher1 batch1（5 有效样本、DEMO 无等级、数据质量、无个人信息、CSV/PNG 真实下载）；batch3（4 有效样本小样本抑制、导出禁用）；batch2（未授权 403 错误态、不渲染指标图表）；教师 390px 无横向溢出；管理员 `/admin/analytics` 全局分析（规则版本覆盖/模型与报告质量/数据质量、无个人信息）；管理员维度切换按专业触发 `/api/v1/analytics/admin/overview?dimension=...` 重新汇总再切回按班级；管理员 CSV/PNG 真实下载；管理员 390px 无溢出；页面无未预期控制台异常。
+  - 证据：`docs/evidence/analytics/analytics-flow-latest.log`（1959 B）、`fr06-teacher-batch-analytics.png`、`fr06-teacher-analytics.csv`、`fr06-teacher-chart.png`、`fr06-teacher-small-sample.png`、`fr06-teacher-analytics-390.png`、`fr06-admin-analytics.png`、`fr06-admin-analytics.csv`、`fr06-admin-chart.png`、`fr06-admin-analytics-390.png`；新增 `docs/evidence/analytics/README.md` 记录环境、覆盖与未测边界，`docs/evidence/fr06/README.md` 补索引。
+- 文档记录：`docs/test-record.md` 顶部状态更新至 21:57 并新增 §42 “FR-06 A13～A17 验收记录”（输入/期望/实际/证据/状态与未覆盖边界、复跑说明）；`docs/api.md` §12.7；`docs/需求分析.md`；`docs/需求实现文档.md`；`docs/功能检查与不足点清单.md`；`docs/FR-06_未完成功能需求与验收.md`；`docs/未完成功能需求与实现路线.md`；`docs/剩余缺口落地影响面与RES-01用例计划.md` §2.3/§2.4/§5；`docs/开题口径与剩余缺口深度调研分析.md` §4.2 与顶部状态；`README.md` 功能概览、目录结构、测试表、审计修复与文档索引。
+- 未覆盖/未做（不得写成已验收）：A17 物理打印、屏幕阅读器/键盘全程、灰度模式、200% 缩放、Firefox/Safari/真实手机；完整 `browser_flow.mjs` 回归；当前版本性能基准复测；R02 其余项、R04～R07、R08/R09 校方确认、R10 ECharts 按需引入；`RES-01` 32 例人工核算与 `RES-02` 20+ 份双评；真实外部模型调用。前端本轮未改源码，未重跑全量 Vitest（沿用 24 文件 94 项基线，未在当前版本重跑）。
+- 环境清理：隔离 18090 与 5174 preview 已停；开发 18080 新 jar 运行中（PID 50376）；5173 dev server 运行中。`backend/target/full-test-aud0609.log` 与 `backend/target/package-aud0609.log` 为新增日志。
+
+### 49. 第八轮文档迭代：核心入口与路线文档基线统一（2026-12-26 22:17，纯文档）
+
+按用户“迭代到第十轮”与“只需要你改文档”执行第八～十轮纯文档迭代；本轮只编辑 Markdown，不改代码、测试、脚本、迁移、数据库或运行态，不启动服务、不重跑测试/E2E/性能/模型。第 8 轮聚焦核心入口与未完成路线：
+
+- `docs/需求实现文档.md`：顶部与阅读顺序更新为 `progress.md` §30～§51，补 22:17 第八～十轮说明；§1 标题改为 22:17 文档同步（代码/测试 21:57，运行包 22:02）；§1.1 证据行按实际清点为 `docs/evidence/` 125 个文件（含 `analytics/` 11 个），并标明 22:02 重启后未做实时 HTTP 权限探针；§6.4 补 22:17 记录；§6.5 提示词更新基线、E2E 最新结果（`growth_flow` 13 步 19/19、`analytics_flow` 10/10）、读文档范围并新增“只要求改文档时仅编辑文档”约束。
+- `docs/未完成功能需求与实现路线.md`：顶部阅读范围改 §30～§51 并加 22:17 状态；一句话结论与 §2.1 当前技术规模表更新为后端 151/16 类、前端 24 文件 94 项、E2E 4 组最新结果、FR-06/A17 现状、性能 p95 标 01:25 历史值；历史数字提示补 147/83 为历史；V2.2 行更新为已收口（AUD-01/AUD-02）；W2 行改 24/94；§5.8 将旧文档滞后表标为第三轮前历史快照并补落实状态；§5.10、W5 数字、数字冻结、QA 分工中 147/83 与“analytics_flow 未做”更新为 151/94 与 21:52 已补、剩余完整 `browser_flow` 与 R02。
+- 未改动任何历史章节原始实测记录、代码/测试/运行态；未填任何人工核算或评阅数据。
+
+### 50. 第九轮文档迭代：FR-06、部署、演示与换模型提示词（2026-12-26 22:17，纯文档）
+
+- `docs/FR-06_未完成功能需求与验收.md`：§2.2 当前验证结果更新为 151 tests / 16 类（21:57）、24 files / 94 tests（20:23）、p95 为 01:25 历史值、E2E 最新结果与 22:02 运行包/未做 HTTP 探针；§6.1 基线注释更新；阅读顺序与 §8 提示词更新为 `progress.md` §30～§51 并引 `evidence/analytics/README.md`；R01 现状改写为“21:52 已补 `analytics_flow.mjs` 10/10、剩余完整 `browser_flow.mjs` 与物理打印”；R02 现状补 390px 自动化已覆盖但键盘/读屏/灰度/200%/跨浏览器未验；R10 验收“83 项”改 94 项；R11 标为 21:57 已基本收口并列剩余；§5 执行顺序、§6.3 E2E 命令（含 18090 + 5173 preview、CORS 仅 5173、先跑 `AnalyticsIntegrationTest`）、§8 基线（151/16 类、94 项、p95 历史值）与 §9 A13～A17 状态表同步为最新，不宣称 A17 全部验收。
+- `docs/deployment.md`：§2.5 删除“growth_flow 第 6 步已过期”，改为 21:55 13 步 19/19 与日志/截图位置；新增 FR-06 `analytics_flow.mjs` 隔离测试库步骤与 CORS 5173 说明；§3 浏览器 E2E 命令补 13 步与 `analytics_flow.mjs`；§5.2 历史实测段更新“当前 growth_flow 已更新为 13 步 19/19”。
+- `docs/04_综合提升平台AI提示词.md`：P7 管理端食物库段补 AUD-06 权限（GET 教师/管理员只读；POST/PUT/`llm-lookup` 仅 ADMIN，教师 403）；“更换模型 / 换工具接手”标题日期改 2026-12-26 22:17，提示词读文档范围改 §42～§51，验证结果补 21:57 后端 151/16 类、21:55 `growth_flow` 19/19、21:52 `analytics_flow` 10/10、`test-record.md` §42、22:02 新包重启与未做实时 HTTP 探针，边界补 AUD-06 剩余与 A17 未验项、`analytics_flow` 环境要点。
+- `docs/demo-script.md`：§9 演示前检查删除“growth_flow 第 6 步已过期”，改为可重复执行与 21:55 19/19；食物营养库说明更新为仅 ADMIN 可写/检索；§10 FR-06 演示补 21:52 `analytics_flow.mjs` 10/10 与 `docs/evidence/analytics/`、未验收边界。
+- 仅文档编辑；未改代码/测试/数据库/运行态，未重跑演示或 E2E。
+
+### 51. 第十轮文档迭代：验收清单、论文图形、开题口径与收尾账本（2026-12-26 22:17，纯文档）
+
+- `docs/功能检查与不足点清单.md`：§2.4 P4+/P7 行由“浏览器未重验新营养页、第 6 步过期”更新为 21:55 `growth_flow.mjs` 13 步 19/19 已复验三场景，缺口只留真实模型结果人工评阅（RES-05）、AUD-06 免测代审/审计边界；其余 20:33 快照与顶部 21:58 说明保留。
+- `docs/论文图形集.md`：顶部状态与剩余工作第 4 项由 147/20 文件 83 项更新为 151/16 类、24 文件 94 项、p95 329.9 ms 标 01:25 历史值，并补 E2E 最新结果与 A17 未验边界。
+- `docs/开题口径与剩余缺口深度调研分析.md`：顶部补 22:17 说明；§1 可复现证据与第 5 条标 AUD-06/AUD-09 已完成及剩余边界；§2 表第 3 行测试与 E2E 更新为 151/16 类、94 项、aud_flow 5、aud03_local 4、growth_flow 19/19、analytics_flow 10/10、完整 browser_flow/性能未重跑；§4.2 两行已标完成；§9 标题注明为第三轮历史记录并加读法说明，避免把当时“待修/无脚本”当现状。
+- `docs/剩余缺口落地影响面与RES-01用例计划.md`：§6 边界声明补 21:58 与 22:17 更新，说明 §2.3/§2.4 与 §5 第 6/7 项已完成、RES-01 32 例仍为空表不得代填。
+- `README.md`：测试与验证末尾同步说明 §49～§51 为纯文档迭代；此前 §47/§48 已同步。
+- 至此第八～十轮文档迭代收口：共编辑 11 份 Markdown（`需求实现文档`、`未完成功能需求与实现路线`、`FR-06_未完成功能需求与验收`、`deployment`、`04_综合提升平台AI提示词`、`demo-script`、`功能检查与不足点清单`、`论文图形集`、`开题口径与剩余缺口深度调研分析`、`剩余缺口落地影响面与RES-01用例计划`、`README`）并追加本记录；**未改任何代码、测试、脚本、迁移、数据库、开题 docx/pptx/pdf 或运行态**，所有测试数字与 E2E 结果均为 20:16～21:58 已有记录，22:17 未重新运行验证。
+
+### 52. 文档一致性终检（2026-12-26 22:25，纯文档）
+
+按用户“执行到没有问题，写入文档”“只要你改文档”，对现行文档做最后一轮只读扫描与纯文档修订；**未改代码/测试/脚本/迁移/数据库/运行态，未运行 Maven、Vitest、E2E、性能基准或模型调用**。只读检查包括：活动文档关键词扫描、最新全量测试日志 `backend/target/full-test-aud0609.log` 的测试类/用例数核对、关键证据路径存在性检查（`docs/evidence/fr06/README.md`、`docs/evidence/analytics/README.md`、`analytics-flow-latest.log`、`growth-flow-latest.log`、`docs/evidence/aud03-local/README.md` 均存在）。
+
+- 本轮修正的残留口径：
+  - `docs/需求分析.md` 饮食营养摘要：“由管理员/教职工维护”改为“由管理员维护（教师/管理员可只读查询）”，与 AUD-06（21:58）一致；
+  - `docs/未完成功能需求与实现路线.md`：§2.2 国标行 `NationalStandardIntegrationTest` 8 项改 9 项（与同文件 §2.1 及全量日志一致）；§10.1 前端命令注释 `20 files / 83 tests` 改 `24 files / 94 tests`（20:23 基线）；§5.11 外部模型段 README 旧数字改为“曾以 134/32 为背景，21:25 已补 151/94”；§13 第二轮审计补充加“当时校正记录”说明并标注各 AUD 后续完成状态；
+  - `docs/FR-06_未完成功能需求与验收.md` §6.2 前端命令注释 `20 files / 83 tests` 改 `24 files / 94 tests`；
+  - `docs/需求实现文档.md` §6.1 阅读范围由 `§30～§45` 更新为 `§30～§52`；
+  - `docs/未完成功能需求与实现路线.md`、`docs/FR-06_未完成功能需求与验收.md`、`docs/04_综合提升平台AI提示词.md`、`docs/需求实现文档.md`、`docs/功能检查与不足点清单.md`、`README.md` 的进度范围/终检说明同步到 `§52`。
+- 核对结果：
+  - 最新全量日志 16 个测试类合计 151 项（13+16+9+10+7+6+1+19+4+7+9+12+10+10+9+9），失败/错误/跳过 0，与文档基线 151 项 / 16 类一致；`AnalyticsPerformanceBenchmark` 不进入默认 `mvn test`；`backend/target/surefire-reports` 尚存 12-25 的 `ResolverProbeTest.xml` 旧报告，不在 21:57 全量日志中，不纳入 16 类计数。
+  - 现行文档中未再发现把 `147/83`、`17 步/17/17`、`growth_flow 第 6 步过期`、`无 analytics_flow`、`教师可写食物库` 当作当前状态的表述；剩余命中均位于明确标注“第三轮历史落盘/当时快照/历史章节”的上下文（如 `开题口径与剩余缺口深度调研分析.md` §9 读法说明、`剩余缺口落地影响面与RES-01用例计划.md` §2.4/§3 读法说明、`progress.md` 旧章节、`test-record.md` 旧章节）。
+  - 证据路径与文档引用一致；`docs/evidence/` 共 125 个文件，其中 `analytics/` 11 个。
+- 终检仍不改变未完成边界：完整 `browser_flow.mjs` 回归、`A17` 物理打印/读屏/灰度/200%/跨浏览器、当前版本性能复测、`RES-01` 32 例人工核算、`RES-02` 20 份双评、`AUD-06` 剩余免测代审/审计边界待拍板；上述内容未写成已完成，也未代填任何人工结果。

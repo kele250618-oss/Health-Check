@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healthcheck.mapper.ExemptionMapper">
+
+    <sql id="viewSelect">
+        SELECT e.id, e.batch_id, b.name AS batch_name, e.student_id, s.login AS student_login,
+               s.display_name AS student_name, e.reason, e.status, e.applied_by,
+               ap.display_name AS applied_by_name, e.reviewed_by, rv.display_name AS reviewed_by_name,
+               e.review_comment, e.created_at, e.reviewed_at, e.updated_at
+        FROM exemptions e
+        JOIN batches b ON b.id = e.batch_id
+        JOIN users s ON s.id = e.student_id
+        LEFT JOIN users ap ON ap.id = e.applied_by
+        LEFT JOIN users rv ON rv.id = e.reviewed_by
+    </sql>
+
+    <select id="findById" resultType="Exemption">
+        SELECT * FROM exemptions WHERE id = #{id}
+    </select>
+
+    <select id="findByBatchAndStudent" resultType="Exemption">
+        SELECT * FROM exemptions WHERE batch_id = #{batchId} AND student_id = #{studentId}
+    </select>
+
+    <select id="findViewsByBatch" resultType="com.healthcheck.dto.ExemptionView">
+        <include refid="viewSelect"/>
+        WHERE e.batch_id = #{batchId}
+        <if test="status != null and status != ''">
+            AND e.status = #{status}
+        </if>
+        ORDER BY FIELD(e.status, 'PENDING', 'APPROVED', 'REJECTED'), e.id DESC
+    </select>
+
+    <select id="findViewsByStudent" resultType="com.healthcheck.dto.ExemptionView">
+        <include refid="viewSelect"/>
+        WHERE e.student_id = #{studentId}
+        ORDER BY e.id DESC
+    </select>
+
+    <select id="findAllViews" resultType="com.healthcheck.dto.ExemptionView">
+        <include refid="viewSelect"/>
+        <if test="status != null and status != ''">
+            WHERE e.status = #{status}
+        </if>
+        ORDER BY FIELD(e.status, 'PENDING', 'APPROVED', 'REJECTED'), e.id DESC
+        LIMIT 300
+    </select>
+
+    <select id="findViewByBatchAndStudent" resultType="com.healthcheck.dto.ExemptionView">
+        <include refid="viewSelect"/>
+        WHERE e.batch_id = #{batchId} AND e.student_id = #{studentId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO exemptions(batch_id, student_id, reason, status, applied_by)
+        VALUES(#{batchId}, #{studentId}, #{reason}, #{status}, #{appliedBy})
+    </insert>
+
+    <update id="reapply">
+        UPDATE exemptions
+        SET reason = #{reason}, status = 'PENDING', applied_by = #{appliedBy},
+            reviewed_by = NULL, review_comment = NULL, reviewed_at = NULL
+        WHERE id = #{id} AND status = 'REJECTED'
+    </update>
+
+    <update id="updateReview">
+        UPDATE exemptions
+        SET status = #{status}, reviewed_by = #{reviewedBy}, review_comment = #{comment}, reviewed_at = NOW(3)
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <select id="countByBatchAndStatus" resultType="long">
+        SELECT COUNT(*) FROM exemptions WHERE batch_id = #{batchId} AND status = #{status}
+    </select>
+</mapper>

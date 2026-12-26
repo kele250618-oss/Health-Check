@@ -1,0 +1,41 @@
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 本地运行数据与日志
+.runtime/
+logs/
+*.log
+
+# 环境变量（仅提交 .env.example）
+.env
+backend/.env
+frontend/.env.local
+
+# 构建产物
+backend/target/
+frontend/dist/
+frontend/node_modules/
+frontend/.vite/
+tests/e2e/node_modules/
+coverage/
+
+# 测试与浏览器产物（截图保留在 docs/evidence）
+tests/output/
+test-results/
+playwright-report/
+
+# 前端构建临时缓存与本地工具记忆
+frontend/.tmp-build/
+frontend/.tmp-vite/
+.workbuddy/
+
+# 开题材料（含姓名、学号等个人信息，仅本地保存）
+开题材料/
+
+# 开题报告与答辩PPT（含姓名、学号等个人信息，仅本地保存）
+开题报告/
+开题答辩PPT/
