@@ -5,6 +5,7 @@ import com.healthcheck.dto.AnnouncementView;
 import com.healthcheck.service.AnnouncementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,5 +43,16 @@ public class AnnouncementController {
     @PostMapping("/{id}/revoke")
     public AnnouncementView revoke(@PathVariable Long id) {
         return announcementService.revoke(id);
+    }
+
+    @PostMapping("/{id}/restore")
+    public AnnouncementView restore(@PathVariable Long id) {
+        return announcementService.restore(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDraft(@PathVariable Long id) {
+        announcementService.deleteDraft(id);
+        return ResponseEntity.noContent().build();
     }
 }

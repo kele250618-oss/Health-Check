@@ -8,6 +8,9 @@ import type {
   ReportResponse,
   ReportTaskResponse,
   RosterRow,
+  ScoreAppealAcceptResult,
+  ScoreAppealStaffView,
+  ScoreAppealView,
   TestDetailResponse,
   TestListRow,
 } from './types'
@@ -133,5 +136,27 @@ export async function reviewExemption(id: number, payload: ExemptionReviewPayloa
 
 export async function applyForStudent(batchId: number, studentId: number, reason: string) {
   const { data } = await http.post<ExemptionView>(`/batches/${batchId}/exemptions`, { studentId, reason })
+  return data
+}
+
+/** EXAM-03 教师/管理员：批次成绩申诉列表（可按状态、学生姓名/学号筛选）。 */
+export async function listBatchScoreAppeals(
+  batchId: number,
+  params?: { status?: string; keyword?: string },
+): Promise<ScoreAppealStaffView[]> {
+  const query: Record<string, string> = {}
+  if (params?.status) query.status = params.status
+  if (params?.keyword?.trim()) query.keyword = params.keyword.trim()
+  const { data } = await http.get<ScoreAppealStaffView[]>(`/batches/${batchId}/score-appeals`, { params: query })
+  return data
+}
+
+export async function rejectScoreAppeal(id: number, note: string): Promise<ScoreAppealView> {
+  const { data } = await http.post<ScoreAppealView>(`/score-appeals/${id}/reject`, { note })
+  return data
+}
+
+export async function acceptScoreAppeal(id: number, note: string): Promise<ScoreAppealAcceptResult> {
+  const { data } = await http.post<ScoreAppealAcceptResult>(`/score-appeals/${id}/accept`, { note })
   return data
 }

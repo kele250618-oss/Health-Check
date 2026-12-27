@@ -144,7 +144,7 @@ describe('AppLayout 账户菜单、切换账号与退出登录', () => {
     expect(confirmSpy).toHaveBeenCalledWith(
       '切换账号会退出当前账号并返回登录页，请重新登录其他账号。未保存的修改将丢失。',
       '切换账号',
-      { confirmButtonText: '切换账号', cancelButtonText: '取消', type: 'warning' },
+      { confirmButtonText: '切换账号', cancelButtonText: '取消', confirmButtonType: 'primary' },
     )
     expect(logoutSpy).toHaveBeenCalledTimes(1)
     expect(mocks.replace).toHaveBeenCalledWith({ name: 'login', query: { switched: '1' } })
@@ -173,7 +173,7 @@ describe('AppLayout 账户菜单、切换账号与退出登录', () => {
     expect(confirmSpy).toHaveBeenCalledWith(
       '退出后需重新登录才能继续查看成绩与教学数据。',
       '退出登录',
-      { confirmButtonText: '退出登录', cancelButtonText: '继续使用', type: 'warning' },
+      { confirmButtonText: '退出登录', cancelButtonText: '继续使用', confirmButtonType: 'danger' },
     )
     expect(logoutSpy).toHaveBeenCalledTimes(1)
     expect(successSpy).toHaveBeenCalledWith('已安全退出')
@@ -231,6 +231,25 @@ describe('AppLayout 账户菜单、切换账号与退出登录', () => {
 
     expect(logoutSpy).toHaveBeenCalledTimes(1)
     expect(mocks.replace).toHaveBeenCalledWith({ name: 'login', query: { switched: '1' } })
+  })
+
+  it('取消切换确认不会退出，pending 清除后可再次打开菜单', async () => {
+    const { wrapper, logoutSpy } = mountLayout()
+    await flushPromises()
+    confirmSpy.mockRejectedValueOnce('cancel' as never)
+
+    await openMenu(wrapper)
+    await menuItems(wrapper)[1].trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(logoutSpy).not.toHaveBeenCalled()
+    expect(mocks.replace).not.toHaveBeenCalled()
+    expect(wrapper.find('#account-menu').exists()).toBe(false)
+
+    await openMenu(wrapper)
+    expect(menuItems(wrapper).every((item) => item.attributes('disabled') === undefined)).toBe(true)
   })
 
   it('点击外部区域或按 Esc 可关闭菜单，Esc 将焦点还给触发器', async () => {

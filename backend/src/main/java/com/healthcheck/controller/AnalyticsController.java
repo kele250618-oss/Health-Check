@@ -1,8 +1,10 @@
 package com.healthcheck.controller;
 
 import com.healthcheck.dto.AdminAnalyticsResponse;
+import com.healthcheck.dto.AdminTeacherWorkloadResponse;
 import com.healthcheck.dto.AnalyticsResponse;
 import com.healthcheck.service.AnalyticsService;
+import com.healthcheck.service.TeacherWorkloadService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AnalyticsController {
 
     private final AnalyticsService analyticsService;
+    private final TeacherWorkloadService teacherWorkloadService;
 
     /**
      * 教师班级/批次分析。管理员以教学视角访问时同样经过班级授权与小样本抑制。
@@ -39,5 +42,15 @@ public class AnalyticsController {
             @RequestParam(required = false) Long classId,
             @RequestParam(required = false, defaultValue = "CLASS") String dimension) {
         return analyticsService.adminOverview(ruleSetId, term, classId, dimension);
+    }
+
+    /**
+     * FR-08 管理员体测组织进度与教师工作量。只读聚合，term 为空表示全部学期。
+     */
+    @GetMapping("/admin/teacher-workload")
+    @PreAuthorize("hasRole('ADMIN')")
+    public AdminTeacherWorkloadResponse adminTeacherWorkload(
+            @RequestParam(required = false) String term) {
+        return teacherWorkloadService.teacherWorkload(term);
     }
 }

@@ -1,0 +1,3030 @@
+{
+  "stage": "D2",
+  "title": "三角色页面与扩展/FR-06 模块只读遍历",
+  "startedAt": "2026-12-27T19:00:14.082Z",
+  "finishedAt": "2026-12-27T19:02:11.635Z",
+  "runDate": "2026/12/28 03:00:14",
+  "frontend": "http://127.0.0.1:5173",
+  "evidenceDir": "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\current-v20-d2",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "node": "v22.23.4",
+  "exitCode": 1,
+  "counts": {
+    "total": 61,
+    "passed": 48,
+    "disabled": 0,
+    "failed": 13
+  },
+  "flags": {
+    "growthEnabled": true,
+    "extEnabled": true,
+    "growthNote": "综合提升平台扩展已启用（GROWTH_ENABLED=true），原有体测功能保持可用。",
+    "amapConfigured": false,
+    "extProviders": 2,
+    "activeSummary": "DEFAULT=zhipu/glm-5.3-flash|ROUTE=zhipu/glm-5.3-flash|OVERRIDE=zhipu/glm-5.3-flash"
+  },
+  "env": {
+    "admin": {
+      "batches": [
+        {
+          "id": 2,
+          "classId": 1,
+          "className": "2024级 社会体育指导与管理 1 班",
+          "name": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "term": "2025-2026 学年第二学期",
+          "ruleSetId": 1,
+          "ruleSetCode": "DEMO_2024",
+          "ruleSetName": "演示规则（程序联调模拟数据）",
+          "ruleSetVersion": 1,
+          "isDemo": true,
+          "mode": "DEMO",
+          "status": "OPEN",
+          "createdByName": "王老师",
+          "createdAt": "2026-12-27T02:03:39.576",
+          "closedAt": null,
+          "stats": {
+            "totalStudents": 4,
+            "exemptCount": 0,
+            "pendingExemptionCount": 0,
+            "expectedCount": 4,
+            "testedCount": 2,
+            "pendingMakeupCount": 2,
+            "draftCount": 0,
+            "scoredCount": 0,
+            "reviewedCount": 0,
+            "notStartedCount": 2,
+            "archivedCount": 0
+          }
+        },
+        {
+          "id": 1,
+          "classId": 1,
+          "className": "2024级 社会体育指导与管理 1 班",
+          "name": "2026 年秋季学期模拟体测",
+          "term": "2026-2027 学年第一学期",
+          "ruleSetId": 1,
+          "ruleSetCode": "DEMO_2024",
+          "ruleSetName": "演示规则（程序联调模拟数据）",
+          "ruleSetVersion": 1,
+          "isDemo": true,
+          "mode": "DEMO",
+          "status": "OPEN",
+          "createdByName": "王老师",
+          "createdAt": "2026-12-27T02:03:34.491",
+          "closedAt": null,
+          "stats": {
+            "totalStudents": 4,
+            "exemptCount": 0,
+            "pendingExemptionCount": 1,
+            "expectedCount": 4,
+            "testedCount": 2,
+            "pendingMakeupCount": 2,
+            "draftCount": 0,
+            "scoredCount": 0,
+            "reviewedCount": 0,
+            "notStartedCount": 2,
+            "archivedCount": 0
+          }
+        }
+      ],
+      "classes": [
+        {
+          "id": 1,
+          "name": "2024级 社会体育指导与管理 1 班",
+          "academicYear": "2024-2025",
+          "major": "社会体育指导与管理",
+          "groupCode": "DEMO",
+          "studentCount": 4,
+          "teacherCount": 1,
+          "createdAt": "2026-12-27T02:03:34.483"
+        }
+      ],
+      "usersTotal": 11,
+      "rules": [
+        {
+          "id": 3,
+          "code": "DEMO_2024",
+          "name": "演示规则（程序联调模拟数据）",
+          "version": 2,
+          "source": "任务实现文件 DEMO 示例规则",
+          "scope": "高校体质健康测试演示 · 第 1 组（DEMO）",
+          "roundingMode": "SUM_HALF_UP_1",
+          "status": "DRAFT",
+          "isDemo": true,
+          "notes": "模拟数据，仅用于程序联调，不能作为正式评分标准。",
+          "ruleCount": 6,
+          "itemCount": 2,
+          "groups": [
+            "DEMO"
+          ],
+          "createdByName": "系统管理员",
+          "publishedByName": null,
+          "createdAt": "2026-12-27T02:04:30.218",
+          "publishedAt": null
+        },
+        {
+          "id": 2,
+          "code": "GB_2014",
+          "name": "国家学生体质健康标准（2014年修订）大学组",
+          "version": 1,
+          "source": "《国家学生体质健康标准（2014年修订）》（教体艺〔2014〕5号）",
+          "scope": "大学一至四年级（UG1~UG4 × 男/女，共 8 组）",
+          "roundingMode": "SUM_HALF_UP_1",
+          "status": "ENABLED",
+          "isDemo": false,
+          "notes": "国标大学组：BMI 15% + 肺活量 15% + 50米 20% + 坐位体前屈 10% + 立定跳远 10% + 引体向上(男)/仰卧起坐(女) 10% + 1000米(男)/800米(女) 20%；单项低于最低档阈值记 0 分；BMI 保留 1 位小数；附加分按加分表分档（每项最高 10 分、合计封顶 20 分），总分封顶 120 分；等级：优秀≥90、良好 80~89.9、及格 60~79.9、不及格<60。",
+          "ruleCount": 1004,
+          "itemCount": 9,
+          "groups": [
+            "UG1_F",
+            "UG1_M",
+            "UG2_F",
+            "UG2_M",
+            "UG3_F",
+            "UG3_M",
+            "UG4_F",
+            "UG4_M"
+          ],
+          "createdByName": "系统管理员",
+          "publishedByName": "系统管理员",
+          "createdAt": "2026-12-27T02:03:35.439",
+          "publishedAt": "2026-12-27T02:03:35.439"
+        },
+        {
+          "id": 1,
+          "code": "DEMO_2024",
+          "name": "演示规则（程序联调模拟数据）",
+          "version": 1,
+          "source": "任务实现文件 DEMO 示例规则",
+          "scope": "高校体质健康测试演示 · 第 1 组（DEMO）",
+          "roundingMode": "SUM_HALF_UP_1",
+          "status": "ENABLED",
+          "isDemo": true,
+          "notes": "模拟数据，仅用于程序联调，不能作为正式评分标准。",
+          "ruleCount": 6,
+          "itemCount": 2,
+          "groups": [
+            "DEMO"
+          ],
+          "createdByName": "系统管理员",
+          "publishedByName": "系统管理员",
+          "createdAt": "2026-12-27T02:03:34.487",
+          "publishedAt": "2026-12-27T02:03:34.487"
+        }
+      ],
+      "gbRule": {
+        "id": 2,
+        "code": "GB_2014",
+        "name": "国家学生体质健康标准（2014年修订）大学组",
+        "version": 1,
+        "source": "《国家学生体质健康标准（2014年修订）》（教体艺〔2014〕5号）",
+        "scope": "大学一至四年级（UG1~UG4 × 男/女，共 8 组）",
+        "roundingMode": "SUM_HALF_UP_1",
+        "status": "ENABLED",
+        "isDemo": false,
+        "notes": "国标大学组：BMI 15% + 肺活量 15% + 50米 20% + 坐位体前屈 10% + 立定跳远 10% + 引体向上(男)/仰卧起坐(女) 10% + 1000米(男)/800米(女) 20%；单项低于最低档阈值记 0 分；BMI 保留 1 位小数；附加分按加分表分档（每项最高 10 分、合计封顶 20 分），总分封顶 120 分；等级：优秀≥90、良好 80~89.9、及格 60~79.9、不及格<60。",
+        "ruleCount": 1004,
+        "itemCount": 9,
+        "groups": [
+          "UG1_F",
+          "UG1_M",
+          "UG2_F",
+          "UG2_M",
+          "UG3_F",
+          "UG3_M",
+          "UG4_F",
+          "UG4_M"
+        ],
+        "createdByName": "系统管理员",
+        "publishedByName": "系统管理员",
+        "createdAt": "2026-12-27T02:03:35.439",
+        "publishedAt": "2026-12-27T02:03:35.439"
+      },
+      "preferredBatch": {
+        "id": 2,
+        "classId": 1,
+        "className": "2024级 社会体育指导与管理 1 班",
+        "name": "2025-2026 学年春季学期模拟体测（历史对照）",
+        "term": "2025-2026 学年第二学期",
+        "ruleSetId": 1,
+        "ruleSetCode": "DEMO_2024",
+        "ruleSetName": "演示规则（程序联调模拟数据）",
+        "ruleSetVersion": 1,
+        "isDemo": true,
+        "mode": "DEMO",
+        "status": "OPEN",
+        "createdByName": "王老师",
+        "createdAt": "2026-12-27T02:03:39.576",
+        "closedAt": null,
+        "stats": {
+          "totalStudents": 4,
+          "exemptCount": 0,
+          "pendingExemptionCount": 0,
+          "expectedCount": 4,
+          "testedCount": 2,
+          "pendingMakeupCount": 2,
+          "draftCount": 0,
+          "scoredCount": 0,
+          "reviewedCount": 0,
+          "notStartedCount": 2,
+          "archivedCount": 0
+        }
+      },
+      "extConsoleSummary": {
+        "activeSummary": "DEFAULT=zhipu/glm-5.3-flash|ROUTE=zhipu/glm-5.3-flash|OVERRIDE=zhipu/glm-5.3-flash",
+        "amapConfigured": false,
+        "providers": [
+          {
+            "providerCode": "deepseek",
+            "modelName": "deepseek-flash",
+            "isEnabled": true,
+            "healthStatus": "UNHEALTHY"
+          },
+          {
+            "providerCode": "zhipu",
+            "modelName": "glm-5.3-flash",
+            "isEnabled": true,
+            "healthStatus": "HEALTHY"
+          }
+        ]
+      }
+    },
+    "teacher1": {
+      "classes": [
+        {
+          "id": 1,
+          "name": "2024级 社会体育指导与管理 1 班",
+          "academicYear": "2024-2025",
+          "major": "社会体育指导与管理",
+          "groupCode": "DEMO",
+          "studentCount": 4,
+          "teacherCount": 1,
+          "createdAt": "2026-12-27T02:03:34.483"
+        }
+      ],
+      "batches": [
+        {
+          "id": 2,
+          "classId": 1,
+          "className": "2024级 社会体育指导与管理 1 班",
+          "name": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "term": "2025-2026 学年第二学期",
+          "ruleSetId": 1,
+          "ruleSetCode": "DEMO_2024",
+          "ruleSetName": "演示规则（程序联调模拟数据）",
+          "ruleSetVersion": 1,
+          "isDemo": true,
+          "mode": "DEMO",
+          "status": "OPEN",
+          "createdByName": "王老师",
+          "createdAt": "2026-12-27T02:03:39.576",
+          "closedAt": null,
+          "stats": {
+            "totalStudents": 4,
+            "exemptCount": 0,
+            "pendingExemptionCount": 0,
+            "expectedCount": 4,
+            "testedCount": 2,
+            "pendingMakeupCount": 2,
+            "draftCount": 0,
+            "scoredCount": 0,
+            "reviewedCount": 0,
+            "notStartedCount": 2,
+            "archivedCount": 0
+          }
+        },
+        {
+          "id": 1,
+          "classId": 1,
+          "className": "2024级 社会体育指导与管理 1 班",
+          "name": "2026 年秋季学期模拟体测",
+          "term": "2026-2027 学年第一学期",
+          "ruleSetId": 1,
+          "ruleSetCode": "DEMO_2024",
+          "ruleSetName": "演示规则（程序联调模拟数据）",
+          "ruleSetVersion": 1,
+          "isDemo": true,
+          "mode": "DEMO",
+          "status": "OPEN",
+          "createdByName": "王老师",
+          "createdAt": "2026-12-27T02:03:34.491",
+          "closedAt": null,
+          "stats": {
+            "totalStudents": 4,
+            "exemptCount": 0,
+            "pendingExemptionCount": 1,
+            "expectedCount": 4,
+            "testedCount": 2,
+            "pendingMakeupCount": 2,
+            "draftCount": 0,
+            "scoredCount": 0,
+            "reviewedCount": 0,
+            "notStartedCount": 2,
+            "archivedCount": 0
+          }
+        }
+      ],
+      "batchId": 2,
+      "batch": {
+        "id": 2,
+        "classId": 1,
+        "className": "2024级 社会体育指导与管理 1 班",
+        "name": "2025-2026 学年春季学期模拟体测（历史对照）",
+        "term": "2025-2026 学年第二学期",
+        "ruleSetId": 1,
+        "ruleSetCode": "DEMO_2024",
+        "ruleSetName": "演示规则（程序联调模拟数据）",
+        "ruleSetVersion": 1,
+        "isDemo": true,
+        "mode": "DEMO",
+        "status": "OPEN",
+        "createdByName": "王老师",
+        "createdAt": "2026-12-27T02:03:39.576",
+        "closedAt": null,
+        "stats": {
+          "totalStudents": 4,
+          "exemptCount": 0,
+          "pendingExemptionCount": 0,
+          "expectedCount": 4,
+          "testedCount": 2,
+          "pendingMakeupCount": 2,
+          "draftCount": 0,
+          "scoredCount": 0,
+          "reviewedCount": 0,
+          "notStartedCount": 2,
+          "archivedCount": 0
+        }
+      },
+      "tests": [
+        {
+          "id": 1,
+          "batchId": 2,
+          "studentId": 4,
+          "studentLogin": "student_a",
+          "studentName": "学生甲",
+          "revision": 1,
+          "status": "PUBLISHED",
+          "attemptType": "REGULAR",
+          "total": 80,
+          "grade": null,
+          "isCurrent": true,
+          "lockVersion": 3,
+          "baseTestId": null,
+          "createdAt": "2026-12-27T02:03:39.702",
+          "updatedAt": "2026-12-27T02:03:39.983",
+          "scoredAt": "2026-12-27T02:03:39.735",
+          "reviewedAt": "2026-12-27T02:03:39.959",
+          "publishedAt": "2026-12-27T02:03:39.983",
+          "archivedAt": null,
+          "latestReportStatus": "FALLBACK",
+          "resultCount": 2,
+          "bonusPoints": 0
+        },
+        {
+          "id": 5,
+          "batchId": 2,
+          "studentId": 7,
+          "studentLogin": "student_d",
+          "studentName": "学生丁",
+          "revision": 1,
+          "status": "PUBLISHED",
+          "attemptType": "MAKEUP",
+          "total": 80,
+          "grade": null,
+          "isCurrent": true,
+          "lockVersion": 4,
+          "baseTestId": null,
+          "createdAt": "2026-12-27T02:04:07.951",
+          "updatedAt": "2026-12-27T02:04:11.585",
+          "scoredAt": "2026-12-27T02:04:08.012",
+          "reviewedAt": "2026-12-27T02:04:10.694",
+          "publishedAt": "2026-12-27T02:04:11.585",
+          "archivedAt": null,
+          "latestReportStatus": "FALLBACK",
+          "resultCount": 2,
+          "bonusPoints": 0
+        }
+      ]
+    },
+    "teacher2": {
+      "classes": [],
+      "batches": []
+    },
+    "student": {
+      "consents": {
+        "PROFILE": "ACTIVE",
+        "TRAINING": "ACTIVE",
+        "NUTRITION": "ACTIVE",
+        "LOCATION": "ACTIVE"
+      },
+      "hasPublishedTest": true,
+      "tests": [
+        {
+          "id": 2,
+          "batchId": 1,
+          "batchName": "2026 年秋季学期模拟体测",
+          "term": "2026-2027 学年第一学期",
+          "batchMode": "DEMO",
+          "ruleSetId": 1,
+          "ruleSetCode": "DEMO_2024",
+          "ruleSetName": "演示规则（程序联调模拟数据）",
+          "ruleSetVersion": 1,
+          "ruleSetDemo": true,
+          "className": "2024级 社会体育指导与管理 1 班",
+          "revision": 1,
+          "attemptType": "REGULAR",
+          "total": 86,
+          "grade": null,
+          "publishedAt": "2026-12-27T02:03:40.262",
+          "createdAt": "2026-12-27T02:03:40.032",
+          "reportStatus": "FALLBACK"
+        },
+        {
+          "id": 1,
+          "batchId": 2,
+          "batchName": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "term": "2025-2026 学年第二学期",
+          "batchMode": "DEMO",
+          "ruleSetId": 1,
+          "ruleSetCode": "DEMO_2024",
+          "ruleSetName": "演示规则（程序联调模拟数据）",
+          "ruleSetVersion": 1,
+          "ruleSetDemo": true,
+          "className": "2024级 社会体育指导与管理 1 班",
+          "revision": 1,
+          "attemptType": "REGULAR",
+          "total": 80,
+          "grade": null,
+          "publishedAt": "2026-12-27T02:03:39.983",
+          "createdAt": "2026-12-27T02:03:39.702",
+          "reportStatus": "FALLBACK"
+        }
+      ],
+      "latestTestId": 2,
+      "latestTotal": "86",
+      "modelRoute": {
+        "externalEnabled": true,
+        "mode": "AUTO",
+        "selectedKey": null,
+        "currentLabel": "未配置可用模型（将回退本地模板 / 本地成分表）",
+        "effectiveOrder": [],
+        "options": [
+          {
+            "key": "auto",
+            "label": "自动路由（主模型失败自动切备用）",
+            "provider": "",
+            "model": "",
+            "role": "AUTO",
+            "roleLabel": "自动路由"
+          }
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "role": "admin",
+      "kind": "check",
+      "key": "auth-login-page",
+      "label": "登录页（FitInsight 品牌 / 演示账号 / 表单）",
+      "path": "/login",
+      "status": "PASS",
+      "category": "passed",
+      "state": "演示账号卡片 6 个；品牌与登录表单正常",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "01-login-page.png"
+      ],
+      "startedAt": "2026-12-27T19:00:14.436Z",
+      "screenshot": "01-login-page.png",
+      "pathActual": "/login",
+      "durationMs": 738
+    },
+    {
+      "role": "admin",
+      "kind": "check",
+      "key": "auth-login-redirect",
+      "label": "未登录深链 → 登录回跳",
+      "path": "/admin/users → /login?redirect → /admin/users",
+      "status": "PASS",
+      "category": "passed",
+      "state": "未登录访问 /admin/users → 登录页携带 redirect → 登录后回到 /admin/users",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "02-login-redirect-landing.png"
+      ],
+      "startedAt": "2026-12-27T19:00:15.174Z",
+      "screenshot": "02-login-redirect-landing.png",
+      "pathActual": "/admin/users",
+      "durationMs": 3247
+    },
+    {
+      "role": "admin",
+      "kind": "check",
+      "key": "auth-guard-admin",
+      "label": "管理员访问学生端 → 403 权限页",
+      "path": "/student → /forbidden → 返回我的首页 /admin",
+      "status": "PASS",
+      "category": "passed",
+      "state": "管理员访问 /student 被路由守卫拦截至 /forbidden，返回首页恢复 /admin",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [],
+      "startedAt": "2026-12-27T19:00:18.421Z",
+      "pathActual": "/admin",
+      "durationMs": 2060
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "menu-admin",
+      "label": "侧栏菜单项与角色工作区",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "菜单 15 项与 AppLayout 一致",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [],
+      "startedAt": "2026-12-27T19:00:20.497Z",
+      "pathActual": "/admin",
+      "durationMs": 3
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-home",
+      "label": "系统治理台",
+      "path": "/admin",
+      "status": "PASS",
+      "category": "passed",
+      "state": "规则版本行 3 个；含 GB_2014 与 DEMO_2024",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "03-admin-home.png"
+      ],
+      "startedAt": "2026-12-27T19:00:20.500Z",
+      "menuHref": "/admin",
+      "menuLabel": "系统治理台",
+      "screenshot": "03-admin-home.png",
+      "pathActual": "/admin",
+      "durationMs": 849
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-analytics",
+      "label": "统计分析与可视化（DEMO/GB、抑制/禁用导出）",
+      "path": "/admin/analytics",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "",
+      "notes": [],
+      "viaMenu": true,
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.el-select-dropdown:visible').last().locator('.el-select-dropdown__item').filter({ hasText: 'GB_2014' }).first()\u001b[22m\n\u001b[2m    - locator resolved to <li role=\"option\" data-v-61fdfc72=\"\" id=\"el-id-8608-59\" aria-selected=\"false\" class=\"el-select-dropdown__item\">…</li>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 100ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n",
+      "shots": [
+        "04-admin-analytics-default.png",
+        "05-FAIL-ADMIN-admin-analytics.png"
+      ],
+      "startedAt": "2026-12-27T19:00:21.349Z",
+      "menuHref": "/admin/analytics",
+      "menuLabel": "统计分析与可视化",
+      "screenshot": "05-FAIL-ADMIN-admin-analytics.png",
+      "pathActual": "/admin/analytics",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          },
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 16484
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-users",
+      "label": "账号管理（列表/分页/批量导入入口）",
+      "path": "/admin/users",
+      "status": "PASS",
+      "category": "passed",
+      "state": "账号行 11 个；分页与批量导入弹层可达（未预检/未写库）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "06-admin-users-import-dialog.png",
+        "07-admin-users.png"
+      ],
+      "startedAt": "2026-12-27T19:00:37.833Z",
+      "menuHref": "/admin/users",
+      "menuLabel": "账号管理",
+      "screenshot": "07-admin-users.png",
+      "pathActual": "/admin/users",
+      "durationMs": 1699
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-classes",
+      "label": "班级与授权",
+      "path": "/admin/classes",
+      "status": "PASS",
+      "category": "passed",
+      "state": "班级档案、学生/教师授权名单与加入学生弹层可达（未写库）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "08-admin-classes-add-dialog.png",
+        "09-admin-classes.png"
+      ],
+      "startedAt": "2026-12-27T19:00:39.532Z",
+      "menuHref": "/admin/classes",
+      "menuLabel": "班级与授权",
+      "screenshot": "09-admin-classes.png",
+      "pathActual": "/admin/classes",
+      "durationMs": 1692
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-items",
+      "label": "项目字典",
+      "path": "/admin/items",
+      "status": "PASS",
+      "category": "passed",
+      "state": "项目行 10 个；口径与约束弹层可达",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "10-admin-items-constraint-dialog.png",
+        "11-admin-items.png"
+      ],
+      "startedAt": "2026-12-27T19:00:41.224Z",
+      "menuHref": "/admin/items",
+      "menuLabel": "项目字典",
+      "screenshot": "11-admin-items.png",
+      "pathActual": "/admin/items",
+      "durationMs": 1717
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-rules",
+      "label": "评分规则版本（GB_2014 展示/校验提示）",
+      "path": "/admin/rules",
+      "status": "PASS",
+      "category": "passed",
+      "state": "GB_2014（1004 条区间/8 分组）与 DEMO_2024 展示；校验约束弹层可达",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "12-admin-rules-constraint-dialog.png",
+        "13-admin-rules.png"
+      ],
+      "startedAt": "2026-12-27T19:00:42.941Z",
+      "menuHref": "/admin/rules",
+      "menuLabel": "评分规则版本",
+      "screenshot": "13-admin-rules.png",
+      "pathActual": "/admin/rules",
+      "durationMs": 1624
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-rule-gb",
+      "label": "GB_2014 规则详情（只读/校验提示）",
+      "path": "/admin/rules/:id（GB_2014）",
+      "status": "PASS",
+      "category": "passed",
+      "state": "规则 #2 只读；启用前校验提示与 1004 条区间已展示",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "14-admin-rule-gb.png"
+      ],
+      "startedAt": "2026-12-27T19:00:44.565Z",
+      "menuHref": "/admin/rules",
+      "menuLabel": "评分规则版本",
+      "screenshot": "14-admin-rule-gb.png",
+      "pathActual": "/admin/rules/2",
+      "durationMs": 2474
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-rule-new",
+      "label": "新建评分规则草稿页（只读打开）",
+      "path": "/admin/rules/new",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "草稿页字段/校验入口可达（未保存、未启用）",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "15-admin-rule-new.png",
+        "16-FAIL-ADMIN-admin-rule-new.png"
+      ],
+      "startedAt": "2026-12-27T19:00:47.039Z",
+      "screenshot": "16-FAIL-ADMIN-admin-rule-new.png",
+      "pathActual": "/admin/rules/new",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 1640
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-audit",
+      "label": "审计日志（列表/筛选/详情抽屉）",
+      "path": "/admin/audit",
+      "status": "PASS",
+      "category": "passed",
+      "state": "审计行 10 个；详情抽屉可达",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "17-admin-audit-drawer.png",
+        "18-admin-audit.png"
+      ],
+      "startedAt": "2026-12-27T19:00:48.680Z",
+      "menuHref": "/admin/audit",
+      "menuLabel": "审计日志",
+      "screenshot": "18-admin-audit.png",
+      "pathActual": "/admin/audit",
+      "durationMs": 2074
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-announcements",
+      "label": "系统公告（新建/编辑/发布/撤回入口，只读）",
+      "path": "/admin/announcements",
+      "status": "PASS",
+      "category": "passed",
+      "state": "暂无系统公告（空态；未新建/未发布/未撤回）",
+      "notes": [
+        "只核对公告列表/入口，不点击「新建公告」「发布」「撤回」「编辑」，不触发 SYSTEM 通知群发。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "19-admin-announcements.png"
+      ],
+      "startedAt": "2026-12-27T19:00:50.754Z",
+      "menuHref": "/admin/announcements",
+      "menuLabel": "系统公告",
+      "screenshot": "19-admin-announcements.png",
+      "pathActual": "/admin/announcements",
+      "durationMs": 756
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-overview",
+      "label": "免测与批次总览（国标样例导出入口）",
+      "path": "/admin/overview",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "免测/批次列表与国标样例导出弹层可达（未下载 CSV，下载由 D1 验证）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/analytics/admin/teacher-workload；API: 404 GET /api/v1/analytics/admin/teacher-workload",
+      "shots": [
+        "20-admin-overview-export-dialog.png",
+        "21-admin-overview.png",
+        "22-FAIL-ADMIN-admin-overview.png"
+      ],
+      "startedAt": "2026-12-27T19:00:51.510Z",
+      "menuHref": "/admin/overview",
+      "menuLabel": "免测与批次总览",
+      "screenshot": "22-FAIL-ADMIN-admin-overview.png",
+      "pathActual": "/admin/overview",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5173/api/v1/analytics/admin/teacher-workload"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 404,
+            "method": "GET",
+            "path": "/api/v1/analytics/admin/teacher-workload",
+            "url": "http://127.0.0.1:5173/api/v1/analytics/admin/teacher-workload"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 1894
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-growth-templates",
+      "label": "训练模板录入",
+      "path": "/admin/growth/templates",
+      "status": "PASS",
+      "category": "passed",
+      "state": "模板行 10 个（只读）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "23-admin-growth-templates.png"
+      ],
+      "startedAt": "2026-12-27T19:00:53.404Z",
+      "menuHref": "/admin/growth/templates",
+      "menuLabel": "训练模板录入",
+      "screenshot": "23-admin-growth-templates.png",
+      "pathActual": "/admin/growth/templates",
+      "durationMs": 803
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-growth-canteen",
+      "label": "食堂菜品与供应",
+      "path": "/admin/growth/canteen",
+      "status": "PASS",
+      "category": "passed",
+      "state": "供应行 6 个（只读）；菜品行 16 个",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "24-admin-growth-canteen.png"
+      ],
+      "startedAt": "2026-12-27T19:00:54.207Z",
+      "menuHref": "/admin/growth/canteen",
+      "menuLabel": "食堂菜品与供应",
+      "screenshot": "24-admin-growth-canteen.png",
+      "pathActual": "/admin/growth/canteen",
+      "durationMs": 1475
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-growth-foods",
+      "label": "食物营养库",
+      "path": "/admin/growth/foods",
+      "status": "PASS",
+      "category": "passed",
+      "state": "首屏食物行 5 个；分页与检索/新增入口可达（未触发大模型检索）",
+      "notes": [
+        "「大模型检索」只校验入口可见，未点击（避免真实外部模型调用）。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "25-admin-growth-foods.png"
+      ],
+      "startedAt": "2026-12-27T19:00:55.682Z",
+      "menuHref": "/admin/growth/foods",
+      "menuLabel": "食物营养库",
+      "screenshot": "25-admin-growth-foods.png",
+      "pathActual": "/admin/growth/foods",
+      "durationMs": 818
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-ext-console",
+      "label": "扩展模型控制台与灰度开关",
+      "path": "/admin/ext/model-console",
+      "status": "PASS",
+      "category": "passed",
+      "state": "渠道行 17 个；高德 未配置（降级提示）；渠道/路由/灰度/占位图四页签可达（未探测/未切换）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "26-admin-ext-console-flags.png",
+        "27-admin-ext-console-logs.png"
+      ],
+      "startedAt": "2026-12-27T19:00:56.500Z",
+      "menuHref": "/admin/ext/model-console",
+      "menuLabel": "模型接入与切换控制台",
+      "screenshot": "27-admin-ext-console-logs.png",
+      "pathActual": "/admin/ext/model-console",
+      "durationMs": 4775
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-teacher-home",
+      "label": "体测教学视角（管理员）",
+      "path": "/teacher",
+      "status": "PASS",
+      "category": "passed",
+      "state": "批次 2 个；标题「系统管理员，今天从哪一批开始登记？」",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "28-admin-teacher-home.png"
+      ],
+      "startedAt": "2026-12-27T19:01:01.275Z",
+      "menuHref": "/teacher",
+      "menuLabel": "体测教学视角",
+      "screenshot": "28-admin-teacher-home.png",
+      "pathActual": "/teacher",
+      "durationMs": 792
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-teacher-batch",
+      "label": "批次工作台（管理员教学视角）",
+      "path": "/teacher/batches/2",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "批次 #2「2025-2026 学年春季学期模拟体测（历史对照）」可达；录入/导入/评分报告/免测入口只读核对",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "29-admin-teacher-batch.png",
+        "30-FAIL-ADMIN-admin-teacher-batch.png"
+      ],
+      "startedAt": "2026-12-27T19:01:02.067Z",
+      "screenshot": "30-FAIL-ADMIN-admin-teacher-batch.png",
+      "pathActual": "/teacher/batches/2",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 1570
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-teacher-analytics",
+      "label": "班级/批次分析（管理员教学视角，FR-06）",
+      "path": "/teacher/batches/2/analytics",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "小样本抑制：KPI/图表隐藏、导出禁用、无学生个人明细",
+      "notes": [
+        "教师分析页查看会写入 ANALYTICS_BATCH_VIEW 审计（系统既有留痕）。"
+      ],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "31-admin-teacher-analytics.png",
+        "32-FAIL-ADMIN-admin-teacher-analytics.png"
+      ],
+      "startedAt": "2026-12-27T19:01:03.637Z",
+      "screenshot": "32-FAIL-ADMIN-admin-teacher-analytics.png",
+      "pathActual": "/teacher/batches/2/analytics",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 1530
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-growth-class",
+      "label": "班级成长汇总（治理视角）",
+      "path": "/teacher/growth/class",
+      "status": "PASS",
+      "category": "passed",
+      "state": "班级成长汇总指标可见（不含个人明细）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "33-admin-growth-class.png"
+      ],
+      "startedAt": "2026-12-27T19:01:05.167Z",
+      "menuHref": "/teacher/growth/class",
+      "menuLabel": "班级成长汇总（治理视角）",
+      "screenshot": "33-admin-growth-class.png",
+      "pathActual": "/teacher/growth/class",
+      "durationMs": 856
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-notifications",
+      "label": "通知公告弹层 → 通知中心",
+      "path": "/notifications（公告弹层进入）",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "公告弹层 0 条（未标记已读）；通知中心可达",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "34-admin-notification-panel.png",
+        "35-admin-notifications.png",
+        "36-FAIL-ADMIN-admin-notifications.png"
+      ],
+      "startedAt": "2026-12-27T19:01:06.023Z",
+      "screenshot": "36-FAIL-ADMIN-admin-notifications.png",
+      "pathActual": "/notifications",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 2769
+    },
+    {
+      "role": "ADMIN",
+      "kind": "route",
+      "key": "admin-account",
+      "label": "个人中心（账户菜单入口）",
+      "path": "/account（顶栏账户菜单 → 个人中心）",
+      "status": "PASS",
+      "category": "passed",
+      "state": "账号信息与显示名/改密表单只读核对（未保存、未改密）",
+      "notes": [
+        "通过顶栏账户菜单点击「个人中心」进入 /account（未点击切换账号/退出登录）。"
+      ],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "37-admin-account.png"
+      ],
+      "startedAt": "2026-12-27T19:01:08.792Z",
+      "screenshot": "37-admin-account.png",
+      "pathActual": "/account",
+      "durationMs": 801
+    },
+    {
+      "role": "ADMIN",
+      "kind": "check",
+      "key": "menu-coverage-admin",
+      "label": "菜单逐项点击覆盖",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "全部 15 项菜单入口已点击进入",
+      "error": "",
+      "notes": [],
+      "shots": [],
+      "startedAt": "2026-12-27T19:01:09.593Z",
+      "durationMs": 0
+    },
+    {
+      "role": "TEACHER",
+      "kind": "check",
+      "key": "auth-guard-teacher",
+      "label": "教师访问管理端 → 403 权限页",
+      "path": "/admin/users → /forbidden → 返回我的首页 /teacher",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "教师访问 /admin/users 被拦截至 /forbidden，返回首页恢复 /teacher",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "38-FAIL-TEACHER-auth-guard-teacher.png"
+      ],
+      "startedAt": "2026-12-27T19:01:12.826Z",
+      "pathActual": "/teacher",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "screenshot": "38-FAIL-TEACHER-auth-guard-teacher.png",
+      "durationMs": 2152
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "menu-teacher",
+      "label": "侧栏菜单项与角色工作区",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "菜单 6 项与 AppLayout 一致",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [],
+      "startedAt": "2026-12-27T19:01:15.003Z",
+      "pathActual": "/teacher",
+      "durationMs": 3
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-home",
+      "label": "教师首页（所授班级/批次）",
+      "path": "/teacher",
+      "status": "PASS",
+      "category": "passed",
+      "state": "授权班级 1 个；批次 2 个；标题「王老师，今天从哪一批开始登记？」",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "39-teacher-home.png"
+      ],
+      "startedAt": "2026-12-27T19:01:15.006Z",
+      "menuHref": "/teacher",
+      "menuLabel": "学生成绩登记",
+      "screenshot": "39-teacher-home.png",
+      "pathActual": "/teacher",
+      "durationMs": 750
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-growth-adjustments",
+      "label": "计划调整审核",
+      "path": "/teacher/growth/adjustments",
+      "status": "PASS",
+      "category": "passed",
+      "state": "待审核队列为空（空态；只读核对）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "40-teacher-growth-adjustments.png"
+      ],
+      "startedAt": "2026-12-27T19:01:15.756Z",
+      "menuHref": "/teacher/growth/adjustments",
+      "menuLabel": "计划调整审核",
+      "screenshot": "40-teacher-growth-adjustments.png",
+      "pathActual": "/teacher/growth/adjustments",
+      "durationMs": 794
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-growth-reviews",
+      "label": "周报解释复核",
+      "path": "/teacher/growth/reviews",
+      "status": "PASS",
+      "category": "passed",
+      "state": "待复核队列为空（空态；只读核对）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "41-teacher-growth-reviews.png"
+      ],
+      "startedAt": "2026-12-27T19:01:16.550Z",
+      "menuHref": "/teacher/growth/reviews",
+      "menuLabel": "周报解释复核",
+      "screenshot": "41-teacher-growth-reviews.png",
+      "pathActual": "/teacher/growth/reviews",
+      "durationMs": 772
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-growth-class",
+      "label": "班级成长汇总",
+      "path": "/teacher/growth/class",
+      "status": "PASS",
+      "category": "passed",
+      "state": "小样本抑制：整班汇总隐藏（教师视角）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "42-teacher-growth-class.png"
+      ],
+      "startedAt": "2026-12-27T19:01:17.322Z",
+      "menuHref": "/teacher/growth/class",
+      "menuLabel": "班级成长汇总",
+      "screenshot": "42-teacher-growth-class.png",
+      "pathActual": "/teacher/growth/class",
+      "durationMs": 795
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-growth-templates",
+      "label": "训练模板审核与下架",
+      "path": "/teacher/growth/templates",
+      "status": "PASS",
+      "category": "passed",
+      "state": "全部状态模板 10 个（未审核/未下架）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "43-teacher-growth-templates.png"
+      ],
+      "startedAt": "2026-12-27T19:01:18.117Z",
+      "menuHref": "/teacher/growth/templates",
+      "menuLabel": "训练模板治理",
+      "screenshot": "43-teacher-growth-templates.png",
+      "pathActual": "/teacher/growth/templates",
+      "durationMs": 2321
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-ext-prescriptions",
+      "label": "训练处方复核",
+      "path": "/teacher/ext/prescriptions",
+      "status": "PASS",
+      "category": "passed",
+      "state": "当前筛选条件下没有处方（空态；未复核）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "44-teacher-ext-prescriptions.png"
+      ],
+      "startedAt": "2026-12-27T19:01:20.438Z",
+      "menuHref": "/teacher/ext/prescriptions",
+      "menuLabel": "训练处方复核",
+      "screenshot": "44-teacher-ext-prescriptions.png",
+      "pathActual": "/teacher/ext/prescriptions",
+      "durationMs": 822
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-batch",
+      "label": "批次工作台（名单/录入/导入/免测入口）",
+      "path": "/teacher/batches/2",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "批次 #2「2025-2026 学年春季学期模拟体测（历史对照）」：名单/逐条录入/CSV 导入/免测审核页签与评分详情入口可达（未写入）",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "45-teacher-batch-entry-tab.png",
+        "46-teacher-batch-import-tab.png",
+        "47-teacher-batch.png",
+        "48-FAIL-TEACHER-teacher-batch.png"
+      ],
+      "startedAt": "2026-12-27T19:01:21.260Z",
+      "screenshot": "48-FAIL-TEACHER-teacher-batch.png",
+      "pathActual": "/teacher/batches/2",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 3824
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-test",
+      "label": "评分与复核详情（从批次名单进入）",
+      "path": "/teacher/tests/:id",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "点击名单入口进入 /teacher/tests/1（按钮点击）；评分拆解/报告预览/复核发布流程只读核对",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "49-teacher-test.png",
+        "50-FAIL-TEACHER-teacher-test.png"
+      ],
+      "startedAt": "2026-12-27T19:01:25.084Z",
+      "screenshot": "50-FAIL-TEACHER-teacher-test.png",
+      "pathActual": "/teacher/tests/1",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 3183
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-batch-analytics",
+      "label": "班级/批次分析（小样本抑制/禁用导出）",
+      "path": "/teacher/batches/2/analytics",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "小样本抑制：KPI/图表隐藏、导出禁用、无学生个人明细",
+      "notes": [
+        "教师分析页查看会写入 ANALYTICS_* 审计（系统既有留痕）；未触发 CSV/PNG 下载。"
+      ],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "51-teacher-batch-analytics.png",
+        "52-FAIL-TEACHER-teacher-batch-analytics.png"
+      ],
+      "startedAt": "2026-12-27T19:01:28.267Z",
+      "screenshot": "52-FAIL-TEACHER-teacher-batch-analytics.png",
+      "pathActual": "/teacher/batches/2/analytics",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 1460
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-notifications",
+      "label": "通知公告弹层 → 通知中心",
+      "path": "/notifications（公告弹层进入）",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "公告弹层 0 条（未标记已读）；通知中心可达",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "53-teacher-notification-panel.png",
+        "54-teacher-notifications.png",
+        "55-FAIL-TEACHER-teacher-notifications.png"
+      ],
+      "startedAt": "2026-12-27T19:01:29.727Z",
+      "screenshot": "55-FAIL-TEACHER-teacher-notifications.png",
+      "pathActual": "/notifications",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 2515
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher-account",
+      "label": "个人中心（账户菜单入口）",
+      "path": "/account（顶栏账户菜单 → 个人中心）",
+      "status": "PASS",
+      "category": "passed",
+      "state": "账号信息与显示名/改密表单只读核对（未保存、未改密）",
+      "notes": [
+        "通过顶栏账户菜单点击「个人中心」进入 /account（未点击切换账号/退出登录）。"
+      ],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "56-teacher-account.png"
+      ],
+      "startedAt": "2026-12-27T19:01:32.242Z",
+      "screenshot": "56-teacher-account.png",
+      "pathActual": "/account",
+      "durationMs": 783
+    },
+    {
+      "role": "TEACHER",
+      "kind": "check",
+      "key": "menu-coverage-teacher",
+      "label": "菜单逐项点击覆盖",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "全部 6 项菜单入口已点击进入",
+      "error": "",
+      "notes": [],
+      "shots": [],
+      "startedAt": "2026-12-27T19:01:33.025Z",
+      "durationMs": 0
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "menu-teacher2",
+      "label": "侧栏菜单项与角色工作区",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "未授权教师菜单 6 项与 AppLayout 一致",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [],
+      "startedAt": "2026-12-27T19:01:35.816Z",
+      "pathActual": "/teacher",
+      "durationMs": 4
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher2-home",
+      "label": "未授权教师首页（0 班级/0 批次空态）",
+      "path": "/teacher",
+      "status": "PASS",
+      "category": "passed",
+      "state": "0 班级/0 批次空态；标题「李老师（未授权演示），今天从哪一批开始登记？」",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "57-teacher2-home.png"
+      ],
+      "startedAt": "2026-12-27T19:01:35.820Z",
+      "menuHref": "/teacher",
+      "menuLabel": "学生成绩登记",
+      "screenshot": "57-teacher2-home.png",
+      "pathActual": "/teacher",
+      "durationMs": 763
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher2-batch-forbidden",
+      "label": "未授权教师访问批次（403 态，不泄露数据）",
+      "path": "/teacher/batches/2",
+      "status": "PASS",
+      "category": "passed",
+      "state": "批次 #2 返回 403 错误态，未泄露学生/批次明细",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "58-teacher2-batch-forbidden.png"
+      ],
+      "startedAt": "2026-12-27T19:01:36.583Z",
+      "screenshot": "58-teacher2-batch-forbidden.png",
+      "pathActual": "/teacher/batches/2",
+      "durationMs": 1437
+    },
+    {
+      "role": "TEACHER",
+      "kind": "route",
+      "key": "teacher2-analytics-forbidden",
+      "label": "未授权教师访问班级分析（403 态，导出禁用）",
+      "path": "/teacher/batches/2/analytics",
+      "status": "PASS",
+      "category": "passed",
+      "state": "批次 #2 分析页返回 403 错误态；导出禁用、无个人明细",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "59-teacher2-analytics-forbidden.png"
+      ],
+      "startedAt": "2026-12-27T19:01:38.020Z",
+      "screenshot": "59-teacher2-analytics-forbidden.png",
+      "pathActual": "/teacher/batches/2/analytics",
+      "durationMs": 1463
+    },
+    {
+      "role": "STUDENT",
+      "kind": "check",
+      "key": "auth-guard-student",
+      "label": "学生访问管理端 → 403 权限页",
+      "path": "/admin/users → /forbidden → 返回我的首页 /student",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "学生访问 /admin/users 被拦截至 /forbidden，返回首页恢复 /student",
+      "notes": [],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "60-FAIL-STUDENT-auth-guard-student.png"
+      ],
+      "startedAt": "2026-12-27T19:01:42.540Z",
+      "pathActual": "/student",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "screenshot": "60-FAIL-STUDENT-auth-guard-student.png",
+      "durationMs": 2757
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "menu-student",
+      "label": "侧栏菜单项与角色工作区",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "菜单 12 项与 AppLayout 一致",
+      "notes": [],
+      "viaMenu": false,
+      "error": "",
+      "shots": [],
+      "startedAt": "2026-12-27T19:01:45.340Z",
+      "pathActual": "/student",
+      "durationMs": 12
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-home",
+      "label": "我的体质档案（分数/等级带/报告入口）",
+      "path": "/student",
+      "status": "PASS",
+      "category": "passed",
+      "state": "最新总分 86.0分；2 条已发布记录；报告入口可达（固定模板报告；未触发生成）",
+      "notes": [
+        "阅读解读报告仅切换页签展示既有报告；未调用模型生成接口。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "61-student-home.png",
+        "62-student-home-report.png"
+      ],
+      "startedAt": "2026-12-27T19:01:45.352Z",
+      "menuHref": "/student",
+      "menuLabel": "我的体质档案",
+      "screenshot": "62-student-home-report.png",
+      "pathActual": "/student",
+      "durationMs": 4407
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-history",
+      "label": "历史成绩与对比（详情抽屉/可比趋势）",
+      "path": "/student/history",
+      "status": "PASS",
+      "category": "passed",
+      "state": "已发布记录 2 条；状态「可直接比较 两次测试的项目定义、分组与评分规则版本一致，可进行趋势对比。」；详情抽屉（含趋势）与可比趋势页签可达",
+      "notes": [
+        "详情抽屉/趋势均为只读 GET；未切换基准记录、未写库。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "63-student-history.png",
+        "64-student-history-detail.png",
+        "65-student-history-trend.png"
+      ],
+      "startedAt": "2026-12-27T19:01:49.759Z",
+      "menuHref": "/student/history",
+      "menuLabel": "历史成绩与对比",
+      "screenshot": "65-student-history-trend.png",
+      "pathActual": "/student/history",
+      "durationMs": 3898
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-growth-overview",
+      "label": "综合提升工作台",
+      "path": "/student/growth",
+      "status": "PASS",
+      "category": "passed",
+      "state": "工作台可达；本周暂无计划（空态）；授权/画像/饮食/周报入口可见",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "66-student-growth-overview.png"
+      ],
+      "startedAt": "2026-12-27T19:01:53.657Z",
+      "menuHref": "/student/growth",
+      "menuLabel": "综合提升工作台",
+      "screenshot": "66-student-growth-overview.png",
+      "pathActual": "/student/growth",
+      "durationMs": 857
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-growth-consents",
+      "label": "综合提升授权设置（分用途）",
+      "path": "/student/growth/consents",
+      "status": "PASS",
+      "category": "passed",
+      "state": "4 项分用途卡片；当前 ACTIVE 4 项（PROFILE=ACTIVE、TRAINING=ACTIVE、NUTRITION=ACTIVE、LOCATION=ACTIVE）；未点击授权/撤回",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "67-student-growth-consents.png"
+      ],
+      "startedAt": "2026-12-27T19:01:54.514Z",
+      "menuHref": "/student/growth/consents",
+      "menuLabel": "授权设置",
+      "screenshot": "67-student-growth-consents.png",
+      "pathActual": "/student/growth/consents",
+      "durationMs": 945
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-growth-profile",
+      "label": "体质画像与情景模拟",
+      "path": "/student/growth/profile",
+      "status": "PASS",
+      "category": "passed",
+      "state": "画像维度卡 5 个；已测/未测与情景模拟入口可达（未执行模拟）",
+      "notes": [
+        "情景模拟只校验「计算情景分数」入口，未点击（避免 POST 模拟请求）。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "68-student-growth-profile.png"
+      ],
+      "startedAt": "2026-12-27T19:01:55.459Z",
+      "menuHref": "/student/growth/profile",
+      "menuLabel": "体质画像与模拟",
+      "screenshot": "68-student-growth-profile.png",
+      "pathActual": "/student/growth/profile",
+      "durationMs": 912
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-growth-plan",
+      "label": "训练计划与打卡",
+      "path": "/student/growth/plan",
+      "status": "PASS",
+      "category": "passed",
+      "state": "本周暂无计划：预览表单可达（未预览/未确认）",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "69-student-growth-plan.png"
+      ],
+      "startedAt": "2026-12-27T19:01:56.371Z",
+      "menuHref": "/student/growth/plan",
+      "menuLabel": "训练计划与打卡",
+      "screenshot": "69-student-growth-plan.png",
+      "pathActual": "/student/growth/plan",
+      "durationMs": 889
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-growth-meals",
+      "label": "饮食营养参考（外出就餐/自由查询/食堂选餐）",
+      "path": "/student/growth/meals",
+      "status": "PASS",
+      "category": "passed",
+      "state": "外出就餐（食物卡 6 个）、自由查询（模型路由只读栏：未配置可用模型（将回退本地模板 / 本地成分表））、食堂选餐（无可行搭配（空/约束态））三场景可达；未输入/未记录/未换菜",
+      "notes": [
+        "未点击「查询营养成分」/「加入这一餐」/「记录这餐」/「锁定两道换一道」，避免模型调用与写库。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "70-student-growth-meals-outside.png",
+        "71-student-growth-meals-lookup.png",
+        "72-student-growth-meals-canteen.png"
+      ],
+      "startedAt": "2026-12-27T19:01:57.260Z",
+      "menuHref": "/student/growth/meals",
+      "menuLabel": "饮食营养参考",
+      "screenshot": "72-student-growth-meals-canteen.png",
+      "pathActual": "/student/growth/meals",
+      "durationMs": 3381
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-growth-reviews",
+      "label": "每周复盘周报",
+      "path": "/student/growth/reviews",
+      "status": "PASS",
+      "category": "passed",
+      "state": "本周无训练计划（NO_PLAN_FOR_WEEK 业务态；未生成周报）",
+      "notes": [
+        "跨周/无计划为业务空态（HTTP 409），未视作页面失败。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "73-student-growth-reviews-noplan.png"
+      ],
+      "startedAt": "2026-12-27T19:02:00.641Z",
+      "menuHref": "/student/growth/reviews",
+      "menuLabel": "每周复盘周报",
+      "screenshot": "73-student-growth-reviews-noplan.png",
+      "pathActual": "/student/growth/reviews",
+      "durationMs": 774
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-ext-report",
+      "label": "体测报告分层解读（含 F7 综合素质）",
+      "path": "/student/ext/report",
+      "status": "PASS",
+      "category": "passed",
+      "state": "实测/规则/AI 三层只读展示（尚未生成 AI 参考解读）；F7 尚未生成；未点击生成/导出/打印",
+      "notes": [
+        "仅读取既有分层报告与 F7 评价；未触发 explain/quality/导出/打印（避免真实模型与下载）。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "74-student-ext-report.png"
+      ],
+      "startedAt": "2026-12-27T19:02:01.415Z",
+      "menuHref": "/student/ext/report",
+      "menuLabel": "体测报告分层解读",
+      "screenshot": "74-student-ext-report.png",
+      "pathActual": "/student/ext/report",
+      "durationMs": 1641
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-ext-training",
+      "label": "健康筛查与训练指南",
+      "path": "/student/ext/training",
+      "status": "PASS",
+      "category": "passed",
+      "state": "已有训练指南 8 条（只读核对；未生成/未提交复核）",
+      "notes": [
+        "未点击「生成训练指南草案」/「提交教师复核」（避免模型调用与写库）。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "75-student-ext-training.png"
+      ],
+      "startedAt": "2026-12-27T19:02:03.056Z",
+      "menuHref": "/student/ext/training",
+      "menuLabel": "健康筛查与训练指南",
+      "screenshot": "75-student-ext-training.png",
+      "pathActual": "/student/ext/training",
+      "durationMs": 931
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-ext-nutrition",
+      "label": "营养参考搭配",
+      "path": "/student/ext/nutrition",
+      "status": "PASS",
+      "category": "passed",
+      "state": "尚无营养参考记录（空态；未生成）",
+      "notes": [
+        "未点击「计算参考区间并生成搭配」（避免模型调用与写库）。"
+      ],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "76-student-ext-nutrition.png"
+      ],
+      "startedAt": "2026-12-27T19:02:03.987Z",
+      "menuHref": "/student/ext/nutrition",
+      "menuLabel": "营养参考搭配",
+      "screenshot": "76-student-ext-nutrition.png",
+      "pathActual": "/student/ext/nutrition",
+      "durationMs": 923
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-ext-venues",
+      "label": "附近运动场所（高德/缓存/授权门控）",
+      "path": "/student/ext/venues",
+      "status": "PASS",
+      "category": "passed",
+      "state": "LOCATION 已授权；数据来源=缓存数据（降级）；场所卡 5 个；降级/占位提示可见",
+      "notes": [],
+      "viaMenu": true,
+      "error": "",
+      "shots": [
+        "77-student-ext-venues.png"
+      ],
+      "startedAt": "2026-12-27T19:02:04.910Z",
+      "menuHref": "/student/ext/venues",
+      "menuLabel": "附近运动场所",
+      "screenshot": "77-student-ext-venues.png",
+      "pathActual": "/student/ext/venues",
+      "durationMs": 1238
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-notifications",
+      "label": "通知公告弹层/公告详情 → 通知中心",
+      "path": "/notifications（公告弹层/详情进入）",
+      "status": "FAIL",
+      "category": "failed",
+      "state": "公告弹层 2 条；公告详情可达（未自动标已读、未手动标记已读）；通知列表 4 行（未点击单条/全部已读）",
+      "notes": [
+        "未点击单条通知、未点击「全部已读」/「标记未读」，不改变已读状态。"
+      ],
+      "viaMenu": false,
+      "error": "console: Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:5173/api/v1/notifications/stream；API: 403 GET /api/v1/notifications/stream",
+      "shots": [
+        "78-student-notification-panel.png",
+        "79-student-notification-detail.png",
+        "80-student-notifications.png",
+        "81-FAIL-STUDENT-student-notifications.png"
+      ],
+      "startedAt": "2026-12-27T19:02:06.148Z",
+      "screenshot": "81-FAIL-STUDENT-student-notifications.png",
+      "pathActual": "/notifications",
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "apiErrors": [
+          {
+            "status": 403,
+            "method": "GET",
+            "path": "/api/v1/notifications/stream",
+            "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+          }
+        ],
+        "requestFailed": []
+      },
+      "durationMs": 3872
+    },
+    {
+      "role": "STUDENT",
+      "kind": "route",
+      "key": "student-account",
+      "label": "个人中心（账户菜单入口）",
+      "path": "/account（顶栏账户菜单 → 个人中心）",
+      "status": "PASS",
+      "category": "passed",
+      "state": "账号信息与显示名/改密表单只读核对（未保存、未改密）",
+      "notes": [
+        "通过顶栏账户菜单点击「个人中心」进入 /account（未点击切换账号/退出登录）。"
+      ],
+      "viaMenu": false,
+      "error": "",
+      "shots": [
+        "82-student-account.png"
+      ],
+      "startedAt": "2026-12-27T19:02:10.020Z",
+      "screenshot": "82-student-account.png",
+      "pathActual": "/account",
+      "durationMs": 961
+    },
+    {
+      "role": "STUDENT",
+      "kind": "check",
+      "key": "menu-coverage-student",
+      "label": "菜单逐项点击覆盖",
+      "path": "侧栏菜单",
+      "status": "PASS",
+      "category": "passed",
+      "state": "全部 12 项菜单入口已点击进入",
+      "error": "",
+      "notes": [],
+      "shots": [],
+      "startedAt": "2026-12-27T19:02:10.981Z",
+      "durationMs": 0
+    }
+  ],
+  "expectedApiEvents": [
+    {
+      "role": "admin",
+      "key": "auth-login-page",
+      "status": 401,
+      "method": "GET",
+      "path": "/api/v1/me",
+      "reason": "未登录探测 /me 返回 401（预期）"
+    },
+    {
+      "role": "admin",
+      "key": "auth-login-redirect",
+      "status": 401,
+      "method": "GET",
+      "path": "/api/v1/me",
+      "reason": "未登录探测 /me 返回 401（预期）"
+    },
+    {
+      "role": "TEACHER",
+      "key": "teacher2-batch-forbidden",
+      "status": 403,
+      "method": "GET",
+      "path": "/api/v1/batches/2/roster",
+      "reason": "teacher2 未授权批次/班级访问（403 预期）"
+    },
+    {
+      "role": "TEACHER",
+      "key": "teacher2-batch-forbidden",
+      "status": 403,
+      "method": "GET",
+      "path": "/api/v1/batches/2",
+      "reason": "teacher2 未授权批次/班级访问（403 预期）"
+    },
+    {
+      "role": "TEACHER",
+      "key": "teacher2-batch-forbidden",
+      "status": 403,
+      "method": "GET",
+      "path": "/api/v1/notifications/stream",
+      "reason": "teacher2 未授权批次/班级访问（403 预期）"
+    },
+    {
+      "role": "TEACHER",
+      "key": "teacher2-analytics-forbidden",
+      "status": 403,
+      "method": "GET",
+      "path": "/api/v1/analytics/teacher/batches/2",
+      "reason": "teacher2 未授权批次/班级访问（403 预期）"
+    },
+    {
+      "role": "TEACHER",
+      "key": "teacher2-analytics-forbidden",
+      "status": 403,
+      "method": "GET",
+      "path": "/api/v1/notifications/stream",
+      "reason": "teacher2 未授权批次/班级访问（403 预期）"
+    },
+    {
+      "role": "STUDENT",
+      "key": "student-growth-reviews",
+      "status": 409,
+      "method": "GET",
+      "path": "/api/v1/growth/me/reviews",
+      "reason": "本周无训练计划（NO_PLAN_FOR_WEEK，预期业务态）"
+    }
+  ],
+  "unexpectedErrors": {
+    "pageErrors": [],
+    "consoleErrors": [
+      {
+        "role": "ADMIN",
+        "key": "admin-rule-new",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-rule-new",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-overview",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "url": "http://127.0.0.1:5173/api/v1/analytics/admin/teacher-workload"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-overview",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "url": "http://127.0.0.1:5173/api/v1/analytics/admin/teacher-workload"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-batch",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-batch",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-analytics",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-analytics",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-notifications",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-notifications",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "auth-guard-teacher",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "auth-guard-teacher",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-test",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-test",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch-analytics",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch-analytics",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-notifications",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-notifications",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "auth-guard-student",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "auth-guard-student",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "student-notifications",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "student-notifications",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "url": "http://127.0.0.1:5173/api/v1/notifications/stream"
+      }
+    ],
+    "apiErrors": [
+      {
+        "role": "ADMIN",
+        "key": "admin-rule-new",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-rule-new",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-overview",
+        "status": 404,
+        "method": "GET",
+        "path": "/api/v1/analytics/admin/teacher-workload"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-overview",
+        "status": 404,
+        "method": "GET",
+        "path": "/api/v1/analytics/admin/teacher-workload"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-batch",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-batch",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-analytics",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-teacher-analytics",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-notifications",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "ADMIN",
+        "key": "admin-notifications",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "auth-guard-teacher",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "auth-guard-teacher",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-test",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-test",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch-analytics",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-batch-analytics",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-notifications",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "TEACHER",
+        "key": "teacher-notifications",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "auth-guard-student",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "auth-guard-student",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "student-notifications",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      },
+      {
+        "role": "STUDENT",
+        "key": "student-notifications",
+        "status": 403,
+        "method": "GET",
+        "path": "/api/v1/notifications/stream"
+      }
+    ],
+    "requestFailed": []
+  },
+  "globalIssues": [],
+  "fatalErrors": [],
+  "screenshots": [
+    {
+      "file": "01-login-page.png",
+      "role": "admin",
+      "key": "auth-login-page",
+      "fullPage": false
+    },
+    {
+      "file": "02-login-redirect-landing.png",
+      "role": "admin",
+      "key": "auth-login-redirect",
+      "fullPage": false
+    },
+    {
+      "file": "03-admin-home.png",
+      "role": "ADMIN",
+      "key": "admin-home",
+      "fullPage": true
+    },
+    {
+      "file": "04-admin-analytics-default.png",
+      "role": "ADMIN",
+      "key": "admin-analytics",
+      "fullPage": true
+    },
+    {
+      "file": "05-FAIL-ADMIN-admin-analytics.png",
+      "role": "ADMIN",
+      "key": "admin-analytics",
+      "fullPage": false
+    },
+    {
+      "file": "06-admin-users-import-dialog.png",
+      "role": "ADMIN",
+      "key": "admin-users",
+      "fullPage": false
+    },
+    {
+      "file": "07-admin-users.png",
+      "role": "ADMIN",
+      "key": "admin-users",
+      "fullPage": true
+    },
+    {
+      "file": "08-admin-classes-add-dialog.png",
+      "role": "ADMIN",
+      "key": "admin-classes",
+      "fullPage": false
+    },
+    {
+      "file": "09-admin-classes.png",
+      "role": "ADMIN",
+      "key": "admin-classes",
+      "fullPage": true
+    },
+    {
+      "file": "10-admin-items-constraint-dialog.png",
+      "role": "ADMIN",
+      "key": "admin-items",
+      "fullPage": false
+    },
+    {
+      "file": "11-admin-items.png",
+      "role": "ADMIN",
+      "key": "admin-items",
+      "fullPage": true
+    },
+    {
+      "file": "12-admin-rules-constraint-dialog.png",
+      "role": "ADMIN",
+      "key": "admin-rules",
+      "fullPage": false
+    },
+    {
+      "file": "13-admin-rules.png",
+      "role": "ADMIN",
+      "key": "admin-rules",
+      "fullPage": true
+    },
+    {
+      "file": "14-admin-rule-gb.png",
+      "role": "ADMIN",
+      "key": "admin-rule-gb",
+      "fullPage": true
+    },
+    {
+      "file": "15-admin-rule-new.png",
+      "role": "ADMIN",
+      "key": "admin-rule-new",
+      "fullPage": true
+    },
+    {
+      "file": "16-FAIL-ADMIN-admin-rule-new.png",
+      "role": "ADMIN",
+      "key": "admin-rule-new",
+      "fullPage": false
+    },
+    {
+      "file": "17-admin-audit-drawer.png",
+      "role": "ADMIN",
+      "key": "admin-audit",
+      "fullPage": false
+    },
+    {
+      "file": "18-admin-audit.png",
+      "role": "ADMIN",
+      "key": "admin-audit",
+      "fullPage": true
+    },
+    {
+      "file": "19-admin-announcements.png",
+      "role": "ADMIN",
+      "key": "admin-announcements",
+      "fullPage": true
+    },
+    {
+      "file": "20-admin-overview-export-dialog.png",
+      "role": "ADMIN",
+      "key": "admin-overview",
+      "fullPage": false
+    },
+    {
+      "file": "21-admin-overview.png",
+      "role": "ADMIN",
+      "key": "admin-overview",
+      "fullPage": true
+    },
+    {
+      "file": "22-FAIL-ADMIN-admin-overview.png",
+      "role": "ADMIN",
+      "key": "admin-overview",
+      "fullPage": false
+    },
+    {
+      "file": "23-admin-growth-templates.png",
+      "role": "ADMIN",
+      "key": "admin-growth-templates",
+      "fullPage": true
+    },
+    {
+      "file": "24-admin-growth-canteen.png",
+      "role": "ADMIN",
+      "key": "admin-growth-canteen",
+      "fullPage": true
+    },
+    {
+      "file": "25-admin-growth-foods.png",
+      "role": "ADMIN",
+      "key": "admin-growth-foods",
+      "fullPage": true
+    },
+    {
+      "file": "26-admin-ext-console-flags.png",
+      "role": "ADMIN",
+      "key": "admin-ext-console",
+      "fullPage": true
+    },
+    {
+      "file": "27-admin-ext-console-logs.png",
+      "role": "ADMIN",
+      "key": "admin-ext-console",
+      "fullPage": true
+    },
+    {
+      "file": "28-admin-teacher-home.png",
+      "role": "ADMIN",
+      "key": "admin-teacher-home",
+      "fullPage": true
+    },
+    {
+      "file": "29-admin-teacher-batch.png",
+      "role": "ADMIN",
+      "key": "admin-teacher-batch",
+      "fullPage": true
+    },
+    {
+      "file": "30-FAIL-ADMIN-admin-teacher-batch.png",
+      "role": "ADMIN",
+      "key": "admin-teacher-batch",
+      "fullPage": false
+    },
+    {
+      "file": "31-admin-teacher-analytics.png",
+      "role": "ADMIN",
+      "key": "admin-teacher-analytics",
+      "fullPage": true
+    },
+    {
+      "file": "32-FAIL-ADMIN-admin-teacher-analytics.png",
+      "role": "ADMIN",
+      "key": "admin-teacher-analytics",
+      "fullPage": false
+    },
+    {
+      "file": "33-admin-growth-class.png",
+      "role": "ADMIN",
+      "key": "admin-growth-class",
+      "fullPage": true
+    },
+    {
+      "file": "34-admin-notification-panel.png",
+      "role": "ADMIN",
+      "key": "admin-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "35-admin-notifications.png",
+      "role": "ADMIN",
+      "key": "admin-notifications",
+      "fullPage": true
+    },
+    {
+      "file": "36-FAIL-ADMIN-admin-notifications.png",
+      "role": "ADMIN",
+      "key": "admin-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "37-admin-account.png",
+      "role": "ADMIN",
+      "key": "admin-account",
+      "fullPage": true
+    },
+    {
+      "file": "38-FAIL-TEACHER-auth-guard-teacher.png",
+      "role": "TEACHER",
+      "key": "auth-guard-teacher",
+      "fullPage": false
+    },
+    {
+      "file": "39-teacher-home.png",
+      "role": "TEACHER",
+      "key": "teacher-home",
+      "fullPage": true
+    },
+    {
+      "file": "40-teacher-growth-adjustments.png",
+      "role": "TEACHER",
+      "key": "teacher-growth-adjustments",
+      "fullPage": true
+    },
+    {
+      "file": "41-teacher-growth-reviews.png",
+      "role": "TEACHER",
+      "key": "teacher-growth-reviews",
+      "fullPage": true
+    },
+    {
+      "file": "42-teacher-growth-class.png",
+      "role": "TEACHER",
+      "key": "teacher-growth-class",
+      "fullPage": true
+    },
+    {
+      "file": "43-teacher-growth-templates.png",
+      "role": "TEACHER",
+      "key": "teacher-growth-templates",
+      "fullPage": true
+    },
+    {
+      "file": "44-teacher-ext-prescriptions.png",
+      "role": "TEACHER",
+      "key": "teacher-ext-prescriptions",
+      "fullPage": true
+    },
+    {
+      "file": "45-teacher-batch-entry-tab.png",
+      "role": "TEACHER",
+      "key": "teacher-batch",
+      "fullPage": true
+    },
+    {
+      "file": "46-teacher-batch-import-tab.png",
+      "role": "TEACHER",
+      "key": "teacher-batch",
+      "fullPage": true
+    },
+    {
+      "file": "47-teacher-batch.png",
+      "role": "TEACHER",
+      "key": "teacher-batch",
+      "fullPage": true
+    },
+    {
+      "file": "48-FAIL-TEACHER-teacher-batch.png",
+      "role": "TEACHER",
+      "key": "teacher-batch",
+      "fullPage": false
+    },
+    {
+      "file": "49-teacher-test.png",
+      "role": "TEACHER",
+      "key": "teacher-test",
+      "fullPage": true
+    },
+    {
+      "file": "50-FAIL-TEACHER-teacher-test.png",
+      "role": "TEACHER",
+      "key": "teacher-test",
+      "fullPage": false
+    },
+    {
+      "file": "51-teacher-batch-analytics.png",
+      "role": "TEACHER",
+      "key": "teacher-batch-analytics",
+      "fullPage": true
+    },
+    {
+      "file": "52-FAIL-TEACHER-teacher-batch-analytics.png",
+      "role": "TEACHER",
+      "key": "teacher-batch-analytics",
+      "fullPage": false
+    },
+    {
+      "file": "53-teacher-notification-panel.png",
+      "role": "TEACHER",
+      "key": "teacher-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "54-teacher-notifications.png",
+      "role": "TEACHER",
+      "key": "teacher-notifications",
+      "fullPage": true
+    },
+    {
+      "file": "55-FAIL-TEACHER-teacher-notifications.png",
+      "role": "TEACHER",
+      "key": "teacher-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "56-teacher-account.png",
+      "role": "TEACHER",
+      "key": "teacher-account",
+      "fullPage": true
+    },
+    {
+      "file": "57-teacher2-home.png",
+      "role": "TEACHER",
+      "key": "teacher2-home",
+      "fullPage": true
+    },
+    {
+      "file": "58-teacher2-batch-forbidden.png",
+      "role": "TEACHER",
+      "key": "teacher2-batch-forbidden",
+      "fullPage": true
+    },
+    {
+      "file": "59-teacher2-analytics-forbidden.png",
+      "role": "TEACHER",
+      "key": "teacher2-analytics-forbidden",
+      "fullPage": true
+    },
+    {
+      "file": "60-FAIL-STUDENT-auth-guard-student.png",
+      "role": "STUDENT",
+      "key": "auth-guard-student",
+      "fullPage": false
+    },
+    {
+      "file": "61-student-home.png",
+      "role": "STUDENT",
+      "key": "student-home",
+      "fullPage": true
+    },
+    {
+      "file": "62-student-home-report.png",
+      "role": "STUDENT",
+      "key": "student-home",
+      "fullPage": true
+    },
+    {
+      "file": "63-student-history.png",
+      "role": "STUDENT",
+      "key": "student-history",
+      "fullPage": true
+    },
+    {
+      "file": "64-student-history-detail.png",
+      "role": "STUDENT",
+      "key": "student-history",
+      "fullPage": false
+    },
+    {
+      "file": "65-student-history-trend.png",
+      "role": "STUDENT",
+      "key": "student-history",
+      "fullPage": true
+    },
+    {
+      "file": "66-student-growth-overview.png",
+      "role": "STUDENT",
+      "key": "student-growth-overview",
+      "fullPage": true
+    },
+    {
+      "file": "67-student-growth-consents.png",
+      "role": "STUDENT",
+      "key": "student-growth-consents",
+      "fullPage": true
+    },
+    {
+      "file": "68-student-growth-profile.png",
+      "role": "STUDENT",
+      "key": "student-growth-profile",
+      "fullPage": true
+    },
+    {
+      "file": "69-student-growth-plan.png",
+      "role": "STUDENT",
+      "key": "student-growth-plan",
+      "fullPage": true
+    },
+    {
+      "file": "70-student-growth-meals-outside.png",
+      "role": "STUDENT",
+      "key": "student-growth-meals",
+      "fullPage": true
+    },
+    {
+      "file": "71-student-growth-meals-lookup.png",
+      "role": "STUDENT",
+      "key": "student-growth-meals",
+      "fullPage": true
+    },
+    {
+      "file": "72-student-growth-meals-canteen.png",
+      "role": "STUDENT",
+      "key": "student-growth-meals",
+      "fullPage": true
+    },
+    {
+      "file": "73-student-growth-reviews-noplan.png",
+      "role": "STUDENT",
+      "key": "student-growth-reviews",
+      "fullPage": true
+    },
+    {
+      "file": "74-student-ext-report.png",
+      "role": "STUDENT",
+      "key": "student-ext-report",
+      "fullPage": true
+    },
+    {
+      "file": "75-student-ext-training.png",
+      "role": "STUDENT",
+      "key": "student-ext-training",
+      "fullPage": true
+    },
+    {
+      "file": "76-student-ext-nutrition.png",
+      "role": "STUDENT",
+      "key": "student-ext-nutrition",
+      "fullPage": true
+    },
+    {
+      "file": "77-student-ext-venues.png",
+      "role": "STUDENT",
+      "key": "student-ext-venues",
+      "fullPage": true
+    },
+    {
+      "file": "78-student-notification-panel.png",
+      "role": "STUDENT",
+      "key": "student-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "79-student-notification-detail.png",
+      "role": "STUDENT",
+      "key": "student-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "80-student-notifications.png",
+      "role": "STUDENT",
+      "key": "student-notifications",
+      "fullPage": true
+    },
+    {
+      "file": "81-FAIL-STUDENT-student-notifications.png",
+      "role": "STUDENT",
+      "key": "student-notifications",
+      "fullPage": false
+    },
+    {
+      "file": "82-student-account.png",
+      "role": "STUDENT",
+      "key": "student-account",
+      "fullPage": true
+    }
+  ],
+  "artifacts": [
+    "result.json",
+    "summary.md",
+    "console-errors.log",
+    "api-errors.log",
+    "01-login-page.png",
+    "02-login-redirect-landing.png",
+    "03-admin-home.png",
+    "04-admin-analytics-default.png",
+    "05-FAIL-ADMIN-admin-analytics.png",
+    "06-admin-users-import-dialog.png",
+    "07-admin-users.png",
+    "08-admin-classes-add-dialog.png",
+    "09-admin-classes.png",
+    "10-admin-items-constraint-dialog.png",
+    "11-admin-items.png",
+    "12-admin-rules-constraint-dialog.png",
+    "13-admin-rules.png",
+    "14-admin-rule-gb.png",
+    "15-admin-rule-new.png",
+    "16-FAIL-ADMIN-admin-rule-new.png",
+    "17-admin-audit-drawer.png",
+    "18-admin-audit.png",
+    "19-admin-announcements.png",
+    "20-admin-overview-export-dialog.png",
+    "21-admin-overview.png",
+    "22-FAIL-ADMIN-admin-overview.png",
+    "23-admin-growth-templates.png",
+    "24-admin-growth-canteen.png",
+    "25-admin-growth-foods.png",
+    "26-admin-ext-console-flags.png",
+    "27-admin-ext-console-logs.png",
+    "28-admin-teacher-home.png",
+    "29-admin-teacher-batch.png",
+    "30-FAIL-ADMIN-admin-teacher-batch.png",
+    "31-admin-teacher-analytics.png",
+    "32-FAIL-ADMIN-admin-teacher-analytics.png",
+    "33-admin-growth-class.png",
+    "34-admin-notification-panel.png",
+    "35-admin-notifications.png",
+    "36-FAIL-ADMIN-admin-notifications.png",
+    "37-admin-account.png",
+    "38-FAIL-TEACHER-auth-guard-teacher.png",
+    "39-teacher-home.png",
+    "40-teacher-growth-adjustments.png",
+    "41-teacher-growth-reviews.png",
+    "42-teacher-growth-class.png",
+    "43-teacher-growth-templates.png",
+    "44-teacher-ext-prescriptions.png",
+    "45-teacher-batch-entry-tab.png",
+    "46-teacher-batch-import-tab.png",
+    "47-teacher-batch.png",
+    "48-FAIL-TEACHER-teacher-batch.png",
+    "49-teacher-test.png",
+    "50-FAIL-TEACHER-teacher-test.png",
+    "51-teacher-batch-analytics.png",
+    "52-FAIL-TEACHER-teacher-batch-analytics.png",
+    "53-teacher-notification-panel.png",
+    "54-teacher-notifications.png",
+    "55-FAIL-TEACHER-teacher-notifications.png",
+    "56-teacher-account.png",
+    "57-teacher2-home.png",
+    "58-teacher2-batch-forbidden.png",
+    "59-teacher2-analytics-forbidden.png",
+    "60-FAIL-STUDENT-auth-guard-student.png",
+    "61-student-home.png",
+    "62-student-home-report.png",
+    "63-student-history.png",
+    "64-student-history-detail.png",
+    "65-student-history-trend.png",
+    "66-student-growth-overview.png",
+    "67-student-growth-consents.png",
+    "68-student-growth-profile.png",
+    "69-student-growth-plan.png",
+    "70-student-growth-meals-outside.png",
+    "71-student-growth-meals-lookup.png",
+    "72-student-growth-meals-canteen.png",
+    "73-student-growth-reviews-noplan.png",
+    "74-student-ext-report.png",
+    "75-student-ext-training.png",
+    "76-student-ext-nutrition.png",
+    "77-student-ext-venues.png",
+    "78-student-notification-panel.png",
+    "79-student-notification-detail.png",
+    "80-student-notifications.png",
+    "81-FAIL-STUDENT-student-notifications.png",
+    "82-student-account.png"
+  ],
+  "notes": [
+    "只读遍历：未提交表单/未保存/未导入/未下载/未标记已读/未改密/未触发模型生成",
+    "写留痕仅为系统既有审计（登录 + 分析/班级成长查看审计）",
+    "未修改旧 E2E、业务源码、迁移与旧证据目录"
+  ]
+}

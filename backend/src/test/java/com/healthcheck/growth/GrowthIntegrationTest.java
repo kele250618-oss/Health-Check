@@ -881,6 +881,14 @@ class GrowthIntegrationTest {
         assertThat(weekly.path("reviewId").isNull()).isTrue();
 
         // 生成周报：完成率 50% → 多候选 → 外部模型关闭 → 规则回退，状态待复核，解释不可见
+        long reviewTeacher1Id = jdbc.queryForObject("SELECT id FROM users WHERE login = 'teacher1'", Long.class);
+        long reviewTeacher2Id = jdbc.queryForObject("SELECT id FROM users WHERE login = 'teacher2'", Long.class);
+        int reviewNoticeBefore1 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, reviewTeacher1Id, NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED);
+        int reviewNoticeBefore2 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, reviewTeacher2Id, NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED);
         JsonNode gen = expectOk(doPost(studentA, GROWTH + "/me/reviews/generate", map("weekStart", WEEK)));
         assertThat(gen.path("reviewStatus").asText()).isEqualTo("PENDING_REVIEW");
         assertThat(gen.path("explanationVisible").asBoolean()).isFalse();
@@ -897,6 +905,22 @@ class GrowthIntegrationTest {
         JsonNode genAgain = expectOk(doPost(studentA, GROWTH + "/me/reviews/generate", map("weekStart", WEEK)));
         assertThat(genAgain.path("reviewId").asLong()).isEqualTo(reviewAId);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM growth_reviews WHERE student_id=4 AND week_start=?", Integer.class, WEEK)).isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, reviewTeacher1Id, NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED))
+                .isEqualTo(reviewNoticeBefore1 + 1);
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, reviewTeacher2Id, NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED))
+                .isEqualTo(reviewNoticeBefore2);
+        assertThat(jdbc.queryForObject(
+                "SELECT title FROM notifications WHERE user_id = ? AND type = ? ORDER BY id DESC LIMIT 1",
+                String.class, reviewTeacher1Id, NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED))
+                .isEqualTo("训练周报待复核");
+        assertThat(jdbc.queryForObject(
+                "SELECT link FROM notifications WHERE user_id = ? AND type = ? ORDER BY id DESC LIMIT 1",
+                String.class, reviewTeacher1Id, NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED))
+                .isEqualTo("/teacher/growth/reviews");
         // 数据库记录：FALLBACK + EXTERNAL_DISABLED + 提示词版本
         Map<String, Object> row = jdbc.queryForMap("SELECT model_source, fallback_reason, prompt_version, status, model_name FROM growth_reviews WHERE id=?", reviewAId);
         assertThat(row.get("model_source")).isEqualTo("FALLBACK");

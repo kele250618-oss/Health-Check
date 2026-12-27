@@ -6,11 +6,13 @@ import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
   exportNationalCsv,
+  getAdminTeacherWorkload,
   listAllBatches,
   listAllExemptions,
   type NationalExport,
 } from '@/api/admin'
-import type { BatchSummary, ExemptionView } from '@/api/types'
+import type { AdminTeacherWorkload, BatchSummary, ExemptionView } from '@/api/types'
+import { formatRate } from '@/utils/analytics'
 import { formatDateTime } from '@/utils/format'
 
 /**
@@ -21,6 +23,31 @@ const loading = ref(true)
 const error = ref('')
 const exemptions = ref<ExemptionView[]>([])
 const batches = ref<BatchSummary[]>([])
+
+/* ---- FR-08 体测组织进度与教师工作量：独立只读状态，不阻塞原免测/批次加载 ---- */
+const selectedTerm = ref('')
+const workload = ref<AdminTeacherWorkload | null>(null)
+const workloadLoading = ref(true)
+const workloadError = ref('')
+let workloadRequestSeq = 0
+
+const filteredBatches = computed(() =>
+  selectedTerm.value ? batches.value.filter((batch) => batch.term === selectedTerm.value) : batches.value,
+)
+
+const summaryMetrics = computed(() => {
+  const summary = workload.value?.summary
+  if (!summary) return []
+  return [
+    { label: '教师账号数', value: String(summary.teacherCount) },
+    { label: '体测批次', value: String(summary.batchCount) },
+    { label: '覆盖班级', value: String(summary.classCount) },
+    { label: '应测', value: String(summary.expectedCount) },
+    { label: '已测（已发布）', value: String(summary.testedCount) },
+    { label: '待补测', value: String(summary.pendingMakeupCount) },
+    { label: '完成率', value: formatRate(summary.completionRate) },
+  ]
+})
 
 /* ---- 免测总览：状态筛选 + 客户端分页（与「账号管理」一致的分页范式） ---- */
 const PAGE_SIZES = [10, 20, 50, 100]
@@ -72,6 +99,44 @@ async function load() {
   }
 }
 
+async function loadWorkload() {
+  const seq = ++workloadRequestSeq
+  workloadLoading.value = true
+  workloadError.value = ''
+  try {
+    const data = await getAdminTeacherWorkload(selectedTerm.value || undefined)
+    if (seq !== workloadRequestSeq) return
+    workload.value = data
+    selectedTerm.value = data.selectedTerm ?? ''
+  } catch (ex) {
+    if (seq !== workloadRequestSeq) return
+    workloadError.value = ex instanceof Error ? ex.message : '教师工作量加载失败，请稍后重试'
+  } finally {
+    if (seq === workloadRequestSeq) workloadLoading.value = false
+  }
+}
+
+function handleTermChange() {
+  void loadWorkload()
+}
+
+function batchMetric(
+  row: BatchSummary,
+  key: 'expectedCount' | 'testedCount' | 'pendingMakeupCount',
+): number {
+  const value = row.stats?.[key]
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+
+function percentText(numerator: number, denominator: number): string {
+  if (!Number.isFinite(denominator) || denominator <= 0) return '—'
+  return `${(Math.round((numerator / denominator) * 1000) / 10).toFixed(1)}%`
+}
+
+function batchCompletionText(row: BatchSummary): string {
+  return percentText(batchMetric(row, 'testedCount'), batchMetric(row, 'expectedCount'))
+}
+
 async function exportBatch(batch: BatchSummary) {
   exportingBatchId.value = batch.id
   try {
@@ -97,7 +162,10 @@ function downloadCsv(payload: NationalExport) {
 
 const batchStatusLabel: Record<string, string> = { OPEN: '进行中', CLOSED: '已关闭' }
 
-onMounted(load)
+onMounted(() => {
+  void load()
+  void loadWorkload()
+})
 </script>
 
 <template>
@@ -105,8 +173,140 @@ onMounted(load)
     <PageHeader
       eyebrow="运营总览（只读）"
       title="免测与批次总览"
-      description="全校免测申请与批次的只读总览；支持按批次导出国标上报样例 CSV（官方模板未确认前仅供校内核对）。"
+      description="全校免测、批次与体测组织进度/教师工作量的只读总览；支持按批次导出国标上报样例 CSV（官方模板未确认前仅供校内核对）。"
     />
+
+    <!-- FR-08 体测组织进度与教师工作量：与下方原列表并行加载、独立错误重试 -->
+    <section class="hc-card hc-card--padded workload-section">
+      <div class="section-head workload-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow__line"></span>FR-08 · 体测组织</div>
+          <h2>体测组织进度与教师工作量</h2>
+          <p>按学期查看教师负责批次、授权班级与全校体测完成进度；仅聚合计数，不含学生个人明细。</p>
+        </div>
+        <div class="workload-tools">
+          <label class="workload-term">
+            <span>学期筛选</span>
+            <el-select
+              v-model="selectedTerm"
+              class="workload-term__select"
+              aria-label="学期筛选"
+              @change="handleTermChange"
+            >
+              <el-option label="全部学期" value="" />
+              <el-option
+                v-for="term in workload?.availableTerms ?? []"
+                :key="term"
+                :label="term"
+                :value="term"
+              />
+            </el-select>
+          </label>
+          <span v-if="workloadLoading && workload" class="workload-refreshing" role="status">正在刷新…</span>
+        </div>
+      </div>
+
+      <StatePanel
+        v-if="!workload && workloadLoading"
+        type="loading"
+        compact
+        title="正在加载教师工作量"
+        description="正在聚合各学期的批次、教师与完成进度。"
+      />
+      <StatePanel
+        v-else-if="workloadError"
+        type="error"
+        compact
+        title="教师工作量加载失败"
+        :description="workloadError"
+        @retry="loadWorkload"
+      />
+      <div v-else-if="workload" class="workload-content">
+        <dl class="workload-metrics" aria-label="体测组织汇总指标">
+          <div v-for="metric in summaryMetrics" :key="metric.label" class="workload-metric">
+            <dt>{{ metric.label }}</dt>
+            <dd>{{ metric.value }}</dd>
+          </div>
+        </dl>
+
+        <div class="workload-table-head">
+          <h3>教师工作量</h3>
+          <span class="workload-table-head__hint">按负责批次创建人归属</span>
+        </div>
+
+        <StatePanel
+          v-if="workload.teachers.length === 0"
+          type="empty"
+          compact
+          title="暂无教师数据"
+        />
+        <div v-else class="table-scroll table-scroll--workload">
+          <el-table
+            :data="workload.teachers"
+            row-key="teacherId"
+            class="workload-table"
+            stripe
+            size="small"
+          >
+            <el-table-column label="教师" min-width="180">
+              <template #default="{ row }">
+                <span class="cell-main">{{ row.displayName }}</span>
+                <span class="cell-sub">{{ row.login }}</span>
+                <el-tag
+                  v-if="!row.enabled"
+                  size="small"
+                  type="info"
+                  effect="light"
+                  class="teacher-disabled-tag"
+                >
+                  已停用
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="授权班级" min-width="220">
+              <template #default="{ row }">
+                <span class="cell-main">{{ row.authorizedClassCount }} 个</span>
+                <el-tooltip
+                  :content="row.authorizedClassNames.join('、')"
+                  :disabled="row.authorizedClassNames.length === 0"
+                  placement="top"
+                  :show-after="300"
+                >
+                  <span class="cell-sub workload-classes">
+                    {{ row.authorizedClassNames.length ? row.authorizedClassNames.join('、') : '—' }}
+                  </span>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <el-table-column label="负责批次" width="88" align="right">
+              <template #default="{ row }">{{ row.batchCount }}</template>
+            </el-table-column>
+            <el-table-column label="覆盖班级" width="88" align="right">
+              <template #default="{ row }">{{ row.batchClassCount }}</template>
+            </el-table-column>
+            <el-table-column label="应测" width="80" align="right">
+              <template #default="{ row }">{{ row.expectedCount }}</template>
+            </el-table-column>
+            <el-table-column label="已测（已发布）" width="118" align="right">
+              <template #default="{ row }">{{ row.testedCount }}</template>
+            </el-table-column>
+            <el-table-column label="待补测" width="88" align="right">
+              <template #default="{ row }">{{ row.pendingMakeupCount }}</template>
+            </el-table-column>
+            <el-table-column label="免测通过" width="88" align="right">
+              <template #default="{ row }">{{ row.exemptCount }}</template>
+            </el-table-column>
+            <el-table-column label="完成率" width="88" align="right">
+              <template #default="{ row }">{{ formatRate(row.completionRate) }}</template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <ul v-if="workload.notes.length" class="workload-notes" aria-label="统计规范说明">
+          <li v-for="(note, index) in workload.notes" :key="index">{{ note }}</li>
+        </ul>
+      </div>
+    </section>
 
     <StatePanel v-if="loading" type="loading" title="正在加载总览" description="正在读取全校免测申请与批次列表。" />
     <StatePanel v-else-if="error" type="error" title="总览加载失败" :description="error" @retry="load" />
@@ -137,8 +337,9 @@ onMounted(load)
           title="没有符合筛选条件的免测申请"
         />
         <template v-else>
-          <el-table :data="pagedExemptions" stripe size="small">
-            <el-table-column label="批次" min-width="140">
+          <div class="table-scroll table-scroll--exemptions">
+            <el-table :data="pagedExemptions" stripe size="small">
+              <el-table-column label="批次" min-width="140">
               <template #default="{ row }">
                 <span class="cell-main">{{ row.batchName }}</span>
               </template>
@@ -172,7 +373,8 @@ onMounted(load)
                 <span class="cell-sub">{{ formatDateTime(row.createdAt) }}</span>
               </template>
             </el-table-column>
-          </el-table>
+            </el-table>
+          </div>
           <div class="pagination-bar">
             <el-pagination
               v-model:current-page="page"
@@ -195,44 +397,68 @@ onMounted(load)
             <p>批次状态请在教师端管理；此处可按批次导出国标上报样例 CSV 并查看数据校验告警。</p>
           </div>
         </div>
-        <StatePanel v-if="batches.length === 0" type="empty" compact title="暂无批次" />
-        <el-table v-else :data="batches" stripe size="small">
-          <el-table-column label="批次" min-width="170">
-            <template #default="{ row }">
-              <span class="cell-main">{{ row.name }}</span>
-              <span class="cell-sub">{{ row.term }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="班级" min-width="130">
-            <template #default="{ row }">
-              <span class="cell-main">{{ row.className }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="模式 / 规则" min-width="170">
-            <template #default="{ row }">
-              <span class="cell-main">{{ row.mode === 'FORMAL' ? '正式' : '演示' }} · {{ row.ruleSetCode }} v{{ row.ruleSetVersion }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="92">
-            <template #default="{ row }">
-              <el-tag size="small" :type="row.status === 'OPEN' ? 'success' : 'info'" effect="light">
-                {{ batchStatusLabel[row.status] ?? row.status }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="上报样例" width="150">
-            <template #default="{ row }">
-              <el-button
-                size="small"
-                :icon="Download"
-                :loading="exportingBatchId === row.id"
-                @click="exportBatch(row)"
-              >
-                导出 CSV
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+        <StatePanel
+          v-if="filteredBatches.length === 0"
+          type="empty"
+          compact
+          :title="selectedTerm ? '该学期暂无批次' : '暂无批次'"
+        />
+        <div v-else class="table-scroll table-scroll--batches">
+          <el-table :data="filteredBatches" class="batch-table" stripe size="small">
+            <el-table-column label="批次" min-width="170">
+              <template #default="{ row }">
+                <span class="cell-main">{{ row.name }}</span>
+                <span class="cell-sub">{{ row.term }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="班级" min-width="130">
+              <template #default="{ row }">
+                <span class="cell-main">{{ row.className }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="负责教师" min-width="130">
+              <template #default="{ row }">
+                <span class="cell-main">{{ row.createdByName || '管理员/未指定' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="模式 / 规则" min-width="170">
+              <template #default="{ row }">
+                <span class="cell-main">{{ row.mode === 'FORMAL' ? '正式' : '演示' }} · {{ row.ruleSetCode }} v{{ row.ruleSetVersion }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="应测" width="70" align="right">
+              <template #default="{ row }">{{ batchMetric(row, 'expectedCount') }}</template>
+            </el-table-column>
+            <el-table-column label="已测/已发布" width="100" align="right">
+              <template #default="{ row }">{{ batchMetric(row, 'testedCount') }}</template>
+            </el-table-column>
+            <el-table-column label="待补测" width="80" align="right">
+              <template #default="{ row }">{{ batchMetric(row, 'pendingMakeupCount') }}</template>
+            </el-table-column>
+            <el-table-column label="完成率" width="80" align="right">
+              <template #default="{ row }">{{ batchCompletionText(row) }}</template>
+            </el-table-column>
+            <el-table-column label="状态" width="92">
+              <template #default="{ row }">
+                <el-tag size="small" :type="row.status === 'OPEN' ? 'success' : 'info'" effect="light">
+                  {{ batchStatusLabel[row.status] ?? row.status }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="上报样例" width="150">
+              <template #default="{ row }">
+                <el-button
+                  size="small"
+                  :icon="Download"
+                  :loading="exportingBatchId === row.id"
+                  @click="exportBatch(row)"
+                >
+                  导出 CSV
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </section>
     </template>
 
@@ -311,6 +537,123 @@ onMounted(load)
   color: var(--color-text-tertiary);
 }
 
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll--exemptions :deep(.el-table) {
+  min-width: 860px;
+}
+
+.table-scroll--batches :deep(.el-table) {
+  min-width: 1180px;
+}
+
+.table-scroll--workload :deep(.el-table) {
+  min-width: 1060px;
+}
+
+.workload-tools {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.workload-term {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 240px;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.workload-term__select {
+  width: 240px;
+}
+
+.workload-refreshing {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.workload-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.workload-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.workload-metric {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.workload-metric dt {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.workload-metric dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.workload-table-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.workload-table-head h3 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.workload-table-head__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.workload-classes {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teacher-disabled-tag {
+  margin-top: var(--space-1);
+}
+
+.workload-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  line-height: 1.7;
+}
+
 .pagination-bar {
   display: flex;
   justify-content: flex-end;
@@ -352,5 +695,20 @@ onMounted(load)
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
   line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .workload-tools {
+    width: 100%;
+  }
+
+  .workload-term {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .workload-term__select {
+    width: 100%;
+  }
 }
 </style>

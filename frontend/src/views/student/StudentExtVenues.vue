@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
-import { Aim, Location, Search, Warning } from '@element-plus/icons-vue'
+import { Aim, ArrowDown, Location, Search, TopRight, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import VenueImage from '@/components/VenueImage.vue'
 import { searchVenues, type VenueItem, type VenueSearchResult } from '@/api/ext'
 import { ApiError } from '@/api/http'
 
+type CenterSource = 'current' | 'default' | 'manual'
+
 const router = useRouter()
+
+const DEFAULT_CENTER: { longitude: number; latitude: number } = { longitude: 119.4005, latitude: 26.0805 }
+const CENTER_SOURCE_LABELS: Record<CenterSource, string> = {
+  current: '我的位置',
+  default: '默认区域',
+  manual: '手动位置',
+}
+const LOCATION_FAILED_MESSAGE = '定位失败或未授权，可继续使用当前搜索中心，或检查浏览器定位权限'
 
 const TYPES = [
   { value: '', label: '全部运动场所' },
@@ -20,59 +30,133 @@ const TYPES = [
   { value: '110101', label: '公园 / 跑步步道' },
 ]
 
+const RADIUS_OPTIONS = [
+  { value: 1000, label: '1 km' },
+  { value: 3000, label: '3 km' },
+  { value: 5000, label: '5 km' },
+  { value: 10000, label: '10 km' },
+]
+
 const form = reactive({
-  longitude: 119.4005,
-  latitude: 26.0805,
+  longitude: DEFAULT_CENTER.longitude,
+  latitude: DEFAULT_CENTER.latitude,
   radius: 3000,
   keywords: '',
   types: '',
-  limit: 20,
   coordinateSystem: 'GCJ02' as 'GCJ02' | 'WGS84',
 })
 
+const PAGE_LIMIT = 5
+const centerSource = ref<CenterSource>('default')
+const advancedOpen = ref(false)
 const loading = ref(false)
+const pageLoading = ref(false)
+const pageError = ref('')
 const error = ref('')
 const locating = ref(false)
 const consentRequired = ref(false)
 const result = ref<VenueSearchResult | null>(null)
-
-// 服务端分页：page 为当前页码，form.limit 为每页条数（page size，默认 20）
-const PAGE_SIZES = [10, 20, 50]
+const resultsTopRef = ref<HTMLDivElement | null>(null)
 const page = ref(1)
+const pendingPage = ref<number | null>(null)
+
+let requestSeq = 0
+let reloadQueued = false
+let reloadQueuedScroll = false
+
+// 结果区展示最近一次实际搜索的中心来源与范围，避免表单改动后与结果不一致
+const lastSearch = reactive({
+  centerSource: 'default' as CenterSource,
+  radius: 3000,
+  longitude: DEFAULT_CENTER.longitude,
+  latitude: DEFAULT_CENTER.latitude,
+  keywords: '',
+  types: '',
+  coordinateSystem: 'GCJ02' as 'GCJ02' | 'WGS84',
+})
+
 const total = computed(() => result.value?.page?.total ?? result.value?.venues.length ?? 0)
-const totalPages = computed(() => result.value?.page?.totalPages ?? 0)
+const totalPages = computed(() => result.value?.page?.totalPages ?? Math.ceil(total.value / PAGE_LIMIT))
+const showPagination = computed(() => total.value > PAGE_LIMIT && totalPages.value > 1)
+const centerSourceLabel = computed(() => CENTER_SOURCE_LABELS[centerSource.value])
+const lastSearchCenterLabel = computed(() => CENTER_SOURCE_LABELS[lastSearch.centerSource])
+const lastSearchRadiusLabel = computed(() => radiusLabel(lastSearch.radius))
+
+function radiusLabel(radius: number): string {
+  const option = RADIUS_OPTIONS.find((item) => item.value === radius)
+  if (option) return option.label
+  return `${Number((radius / 1000).toFixed(1))} km`
+}
 
 function errorMessage(err: unknown): string {
   return err instanceof ApiError ? err.message : '请求失败，请稍后重试'
 }
 
-async function load() {
-  if (loading.value) return
-  if (Number.isNaN(Number(form.longitude)) || Number.isNaN(Number(form.latitude))) {
-    ElMessage.warning('请输入合法的经纬度')
+function coordinateValue(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function buildVenueQuery(pageNumber: number) {
+  return {
+    longitude: lastSearch.longitude,
+    latitude: lastSearch.latitude,
+    radius: lastSearch.radius,
+    keywords: lastSearch.keywords || undefined,
+    types: lastSearch.types || undefined,
+    limit: PAGE_LIMIT,
+    page: pageNumber,
+    coordinateSystem: lastSearch.coordinateSystem,
+  }
+}
+
+async function load(scrollToResults = true) {
+  page.value = 1
+  if (loading.value) {
+    reloadQueued = true
+    reloadQueuedScroll = scrollToResults
     return
   }
-  if (form.radius < 100 || form.radius > 50000) {
+  const longitude = coordinateValue(form.longitude)
+  if (longitude === null || longitude < -180 || longitude > 180) {
+    ElMessage.warning('请输入合法经度（-180~180）')
+    return
+  }
+  const latitude = coordinateValue(form.latitude)
+  if (latitude === null || latitude < -90 || latitude > 90) {
+    ElMessage.warning('请输入合法纬度（-90~90）')
+    return
+  }
+  const radius = Number(form.radius)
+  if (!Number.isFinite(radius) || radius < 100 || radius > 50000) {
     ElMessage.warning('搜索半径需在 100~50000 米之间')
     return
   }
+
+  lastSearch.centerSource = centerSource.value
+  lastSearch.radius = radius
+  lastSearch.longitude = longitude
+  lastSearch.latitude = latitude
+  lastSearch.keywords = form.keywords.trim()
+  lastSearch.types = form.types
+  lastSearch.coordinateSystem = form.coordinateSystem
+
+  const seq = ++requestSeq
   loading.value = true
+  pageLoading.value = false
+  pageError.value = ''
+  pendingPage.value = null
   error.value = ''
+  consentRequired.value = false
+  result.value = null
   try {
-    result.value = await searchVenues({
-      longitude: Number(form.longitude),
-      latitude: Number(form.latitude),
-      radius: Number(form.radius),
-      keywords: form.keywords.trim() || undefined,
-      types: form.types || undefined,
-      limit: Number(form.limit) || 20,
-      page: page.value,
-      coordinateSystem: form.coordinateSystem,
-    })
-    // 以后端返回的分页为准（例如每页条数变化后回落到第 1 页）
-    page.value = result.value.page?.page ?? 1
-    consentRequired.value = false
+    const response = await searchVenues(buildVenueQuery(1))
+    if (seq !== requestSeq) return
+    result.value = response
+    page.value = response.page?.page ?? 1
   } catch (err) {
+    if (seq !== requestSeq) return
     if (err instanceof ApiError && err.code === 'CONSENT_REQUIRED') {
       consentRequired.value = true
       error.value = ''
@@ -82,44 +166,105 @@ async function load() {
     }
     result.value = null
   } finally {
-    loading.value = false
+    if (seq === requestSeq) {
+      loading.value = false
+      if (reloadQueued) {
+        const queuedScroll = reloadQueuedScroll
+        reloadQueued = false
+        reloadQueuedScroll = false
+        void load(queuedScroll)
+        return
+      }
+      void nextTick(() => {
+        if (scrollToResults) {
+          resultsTopRef.value?.scrollIntoView?.({ block: 'start' })
+        }
+      })
+    }
   }
 }
 
-function handleSearch() {
+function handleSearch(scrollToResults = true) {
   page.value = 1
-  load()
+  pageError.value = ''
+  pendingPage.value = null
+  void load(scrollToResults)
 }
 
-function onPageChange(p: number) {
-  page.value = p
-  load()
+async function requestPage(targetPage: number) {
+  if (loading.value || !result.value) return
+  if (!Number.isInteger(targetPage) || targetPage < 1 || targetPage > totalPages.value) return
+  if (targetPage === page.value) return
+
+  const seq = ++requestSeq
+  pendingPage.value = targetPage
+  pageError.value = ''
+  pageLoading.value = true
+  try {
+    const response = await searchVenues(buildVenueQuery(targetPage))
+    if (seq !== requestSeq) return
+    // 只替换为当前页结果，不追加旧页数据
+    result.value = response
+    page.value = response.page?.page ?? targetPage
+    pendingPage.value = null
+    pageLoading.value = false
+    void nextTick(() => {
+      resultsTopRef.value?.scrollIntoView?.({ block: 'start' })
+    })
+  } catch (err) {
+    if (seq !== requestSeq) return
+    // 失败时保留当前页结果和页码，仅显示局部错误，重试时重发目标页
+    pageLoading.value = false
+    pageError.value = errorMessage(err)
+  }
 }
 
-function onSizeChange(size: number) {
-  form.limit = size
-  page.value = 1
-  load()
+function onPageChange(targetPage: number) {
+  void requestPage(targetPage)
+}
+
+function retryPage() {
+  if (loading.value || pageLoading.value) return
+  const targetPage = pendingPage.value ?? page.value + 1
+  if (!Number.isInteger(targetPage) || targetPage < 1 || targetPage > totalPages.value) return
+  pageError.value = ''
+  void requestPage(targetPage)
+}
+
+function onManualCoordinateChange() {
+  // 手填坐标默认按高德 GCJ-02 解释；定位成功后才使用浏览器 WGS-84
+  form.coordinateSystem = 'GCJ02'
+  centerSource.value = 'manual'
+}
+
+function restoreDefaultCenter() {
+  form.longitude = DEFAULT_CENTER.longitude
+  form.latitude = DEFAULT_CENTER.latitude
+  form.coordinateSystem = 'GCJ02'
+  centerSource.value = 'default'
+  handleSearch()
 }
 
 function useMyLocation() {
-  if (!('geolocation' in navigator)) {
-    ElMessage.warning('当前浏览器不支持定位，请手动填写经纬度')
+  if (!('geolocation' in navigator) || !navigator.geolocation) {
+    ElMessage.warning(LOCATION_FAILED_MESSAGE)
     return
   }
   locating.value = true
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      // 浏览器 Geolocation 返回 WGS-84；服务端会转换为 GCJ-02 后再调用高德，且不落库位置
+      // 浏览器 Geolocation 返回 WGS-84；服务端会转换后再查询，且不落库位置
       form.longitude = Number(pos.coords.longitude.toFixed(6))
       form.latitude = Number(pos.coords.latitude.toFixed(6))
       form.coordinateSystem = 'WGS84'
+      centerSource.value = 'current'
       locating.value = false
-      ElMessage.success('已填入当前位置（WGS-84），搜索时由后端转换为 GCJ-02，仅用于本次查询')
+      ElMessage.success('已定位到当前位置')
+      handleSearch()
     },
     () => {
       locating.value = false
-      ElMessage.warning('浏览器定位未授权或失败，可手动填写经纬度，或先开启定位授权')
+      ElMessage.warning(LOCATION_FAILED_MESSAGE)
     },
     { timeout: 8000 },
   )
@@ -147,7 +292,7 @@ function openMap(venue: VenueItem) {
 }
 
 onMounted(() => {
-  handleSearch()
+  handleSearch(false)
 })
 </script>
 
@@ -156,131 +301,202 @@ onMounted(() => {
     <PageHeader
       eyebrow="学生端 · 附近运动场所"
       title="附近运动场所"
-      description="基于高德周边搜索展示运动场所位置与图片；排序按当前查询坐标在服务端重新计算，不依赖模型或高德返回的 distance。"
+      description="查找附近运动场馆、公园步道等，可按关键词、类型和距离筛选。"
     />
 
     <section class="panel filter-panel">
+      <div class="center-row">
+        <span class="center-status" aria-live="polite">
+          <el-icon><Location /></el-icon>
+          <span>当前中心：{{ centerSourceLabel }}</span>
+        </span>
+        <div class="center-actions">
+          <el-button :loading="locating" @click="useMyLocation">
+            <el-icon><Aim /></el-icon><span>使用我的位置</span>
+          </el-button>
+          <el-button type="primary" :loading="loading" :disabled="consentRequired" @click="handleSearch()">
+            <el-icon><Search /></el-icon><span>搜索附近场所</span>
+          </el-button>
+        </div>
+      </div>
+
       <div class="filter-grid">
-        <label class="field">
-          <span>输入坐标系</span>
-          <el-select v-model="form.coordinateSystem">
-            <el-option label="GCJ-02（高德 / 手动输入）" value="GCJ02" />
-            <el-option label="WGS-84（浏览器定位）" value="WGS84" />
-          </el-select>
-        </label>
-        <label class="field">
-          <span>中心经度（{{ form.coordinateSystem === 'WGS84' ? 'WGS-84' : 'GCJ-02' }}）</span>
-          <el-input v-model.number="form.longitude" type="number" />
-        </label>
-        <label class="field">
-          <span>中心纬度（{{ form.coordinateSystem === 'WGS84' ? 'WGS-84' : 'GCJ-02' }}）</span>
-          <el-input v-model.number="form.latitude" type="number" />
-        </label>
-        <label class="field">
-          <span>搜索半径（米）</span>
-          <el-input-number v-model="form.radius" :min="100" :max="50000" :step="500" controls-position="right" />
+        <label class="field field--keywords">
+          <span>场馆名称或关键词</span>
+          <el-input
+            v-model="form.keywords"
+            maxlength="30"
+            placeholder="场馆名称或关键词，如：篮球、游泳、健身步道"
+            clearable
+            @keyup.enter="handleSearch()"
+          />
         </label>
         <label class="field">
           <span>场所类型</span>
-          <el-select v-model="form.types">
+          <el-select v-model="form.types" @change="handleSearch()">
             <el-option v-for="t in TYPES" :key="t.value" :label="t.label" :value="t.value" />
           </el-select>
         </label>
-        <label class="field field--wide">
-          <span>关键词（选填）</span>
-          <el-input v-model="form.keywords" maxlength="30" placeholder="例如：篮球、游泳、健身步道" clearable />
-        </label>
         <label class="field">
-          <span>每页条数</span>
-          <el-input-number v-model="form.limit" :min="1" :max="50" controls-position="right" />
+          <span>搜索范围</span>
+          <el-select v-model="form.radius" @change="handleSearch()">
+            <el-option v-for="r in RADIUS_OPTIONS" :key="r.value" :label="r.label" :value="r.value" />
+          </el-select>
         </label>
       </div>
-      <div class="filter-actions">
-        <el-button :loading="locating" @click="useMyLocation">
-          <el-icon><Aim /></el-icon><span>使用我的位置</span>
-        </el-button>
-        <el-button type="primary" :loading="loading" :disabled="consentRequired" @click="handleSearch">
-          <el-icon><Search /></el-icon><span>搜索附近场所</span>
-        </el-button>
+
+      <div class="advanced-bar">
+        <button
+          type="button"
+          class="advanced-toggle"
+          :class="{ 'is-open': advancedOpen }"
+          :aria-expanded="advancedOpen"
+          aria-controls="venue-advanced"
+          @click="advancedOpen = !advancedOpen"
+        >
+          <el-icon><ArrowDown /></el-icon>
+          <span>高级设置：手动指定中心点</span>
+        </button>
       </div>
-      <p class="privacy-hint">定位信息仅用于本次周边查询：浏览器返回的 WGS-84 坐标由后端转换为 GCJ-02 后调用高德 v5，不保存你的实时经纬度。</p>
+
+      <div v-if="advancedOpen" id="venue-advanced" class="advanced-panel">
+        <div class="advanced-grid">
+          <label class="field">
+            <span>中心经度</span>
+            <el-input-number
+              v-model="form.longitude"
+              :step="0.0001"
+              :precision="6"
+              controls-position="right"
+              @input="onManualCoordinateChange"
+              @change="onManualCoordinateChange"
+              @update:model-value="onManualCoordinateChange"
+            />
+          </label>
+          <label class="field">
+            <span>中心纬度</span>
+            <el-input-number
+              v-model="form.latitude"
+              :step="0.0001"
+              :precision="6"
+              controls-position="right"
+              @input="onManualCoordinateChange"
+              @change="onManualCoordinateChange"
+              @update:model-value="onManualCoordinateChange"
+            />
+          </label>
+          <label class="field">
+            <span>输入坐标系</span>
+            <el-select v-model="form.coordinateSystem">
+              <el-option label="GCJ-02（高德坐标）" value="GCJ02" />
+              <el-option label="WGS-84（浏览器坐标）" value="WGS84" />
+            </el-select>
+          </label>
+        </div>
+        <div class="advanced-foot">
+          <p class="advanced-hint">仅开发调试或特殊场景使用，普通搜索无需填写。</p>
+          <el-button @click="restoreDefaultCenter">恢复默认中心</el-button>
+        </div>
+      </div>
+
+      <p class="privacy-hint">定位仅用于本次周边查询，不保存你的实时位置。</p>
     </section>
 
     <div v-if="result && !result.amapConfigured" class="notice notice--warning">
       <el-icon><Warning /></el-icon>
-      <span>{{ result.message || '当前未配置高德 Web 服务 Key，已进入本地缓存降级模式（非实时高德数据）。' }}</span>
+      <span>当前暂未接入实时场馆数据，已展示缓存数据（降级），结果可能不是最新。</span>
     </div>
     <div v-else-if="result?.degraded" class="notice notice--warning">
       <el-icon><Warning /></el-icon>
-      <span>{{ result.message || '高德服务暂不可用，已降级展示本地缓存（非实时高德数据）。' }}</span>
+      <span>实时场馆数据暂不可用，已展示缓存数据（降级），结果可能不是最新。</span>
     </div>
 
-    <StatePanel v-if="loading" type="loading" />
+    <div ref="resultsTopRef" class="results-area">
+      <StatePanel v-if="loading" type="loading" />
     <StatePanel
       v-else-if="consentRequired"
       type="empty"
       title="需要先开启「附近运动场所定位」授权"
-      description="周边搜索只在本次请求中使用你的位置坐标（WGS-84 自动转换为 GCJ-02，不保存实时经纬度）。请先在授权设置中开启 LOCATION 用途授权后再搜索。"
+      description="周边搜索需要使用你的位置信息，仅用于本次查询且不保存实时位置。请先在授权设置中开启「附近运动场所定位」授权后再搜索。"
     >
       <el-button type="primary" @click="router.push('/student/growth/consents')">前往授权设置</el-button>
     </StatePanel>
-    <StatePanel v-else-if="error" type="error" title="场所搜索失败" :description="error" @retry="handleSearch" />
+    <StatePanel v-else-if="error" type="error" title="场所搜索失败" :description="error" @retry="handleSearch()" />
     <StatePanel
       v-else-if="result && total === 0"
       type="empty"
       title="附近没有找到符合条件的运动场所"
-      description="可以尝试扩大搜索半径、更换场所类型或调整中心点经纬度。"
+      description="可以尝试扩大搜索范围、更换场所类型，或点击「使用我的位置」重新定位"
     />
 
     <template v-else-if="result">
       <div class="result-meta">
-        <span><el-icon><Location /></el-icon>中心点（{{ result.coordinateSystem || 'GCJ-02' }}）{{ Number(result.longitude).toFixed(6) }}, {{ Number(result.latitude).toFixed(6) }} · 半径 {{ result.radius }} 米</span>
+        <span>
+          <el-icon><Location /></el-icon>
+          搜索中心：{{ lastSearchCenterLabel }} · 搜索范围 {{ lastSearchRadiusLabel }}
+        </span>
         <span>共 {{ total }} 个结果{{ result.cacheUsed ? ' · 含缓存数据' : '' }}</span>
         <span class="source-chip" :class="result.dataSource === 'AMAP_V5' ? 'source-chip--live' : 'source-chip--fallback'">
-          数据来源：{{ result.dataSource === 'AMAP_V5' ? '高德 v5 接口' : result.amapConfigured ? '高德异常 · 本地缓存降级' : '未配置 Key · 本地缓存降级' }}
+          数据来源：{{ result.dataSource === 'AMAP_V5' ? '实时数据' : '缓存数据（降级）' }}
         </span>
       </div>
 
       <div class="venue-grid">
         <article v-for="v in result.venues" :key="v.poiId" class="venue-card">
-          <VenueImage
-            :photo-url="v.photoUrl"
-            :photo-status="v.photoStatus"
-            :placeholder-path="v.placeholderPath"
-            :placeholder-label="v.placeholderLabel"
-          />
+          <div class="venue-card__media">
+            <VenueImage
+              :photo-url="v.photoUrl"
+              :photo-status="v.photoStatus"
+              :placeholder-path="v.placeholderPath"
+              :placeholder-label="v.placeholderLabel"
+            />
+          </div>
           <div class="venue-card__body">
             <div class="venue-card__top">
               <h3>{{ v.name }}</h3>
-              <span class="distance">{{ formatDistance(v.distanceM) }}</span>
             </div>
             <p class="type-line">
-              <span>{{ v.typeName || v.typeCode }}</span>
+              <span class="status-chip">{{ v.typeName || v.typeCode }}</span>
               <span class="status-chip" :class="photoStatusTone(v.photoStatus)">{{ photoStatusLabel(v.photoStatus) }}</span>
+              <span v-if="v.photoStatus === 'VALID' && v.photoUrl" class="status-chip">图片来源：高德地图</span>
               <span v-if="v.fromCache" class="status-chip status--info">本地缓存</span>
             </p>
-            <p class="address">{{ v.address || '地址未提供' }}</p>
+            <p class="address">
+              <el-icon><Location /></el-icon>
+              <span>{{ v.address || '地址未提供' }}</span>
+            </p>
             <div class="venue-card__foot">
-              <span class="poi-id">POI {{ v.poiId }}</span>
-              <el-button text type="primary" size="small" @click="openMap(v)">在高德地图查看</el-button>
+              <span class="distance">{{ formatDistance(v.distanceM) }}</span>
+              <el-button text type="primary" size="small" @click="openMap(v)">
+                <el-icon><TopRight /></el-icon>
+                <span>在地图应用中查看</span>
+              </el-button>
             </div>
           </div>
         </article>
       </div>
 
-      <div v-if="totalPages > 1" class="pagination-bar">
+      <div v-if="pageLoading || pageError" class="page-feedback" aria-live="polite">
+        <template v-if="pageError">
+          <span class="page-feedback__error">加载失败：{{ pageError }}</span>
+          <el-button text type="primary" size="small" @click="retryPage">重试</el-button>
+        </template>
+        <span v-else class="page-feedback__loading">正在加载第 {{ pendingPage }} 页…</span>
+      </div>
+
+      <div v-if="showPagination" class="pagination-bar">
         <el-pagination
           :current-page="page"
-          :page-size="form.limit"
-          :page-sizes="PAGE_SIZES"
+          :page-size="PAGE_LIMIT"
           :total="total"
+          :pager-count="5"
           background
-          layout="total, sizes, prev, pager, next"
+          layout="total, prev, pager, next"
           @current-change="onPageChange"
-          @size-change="onSizeChange"
         />
       </div>
     </template>
+    </div>
   </div>
 </template>
 
@@ -299,35 +515,123 @@ onMounted(() => {
   box-shadow: var(--shadow-card);
 }
 
+.center-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.center-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.center-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.center-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 
-.field--wide {
-  grid-column: span 2;
-}
-
 .field :deep(.el-input-number),
-.field :deep(.el-select) {
+.field :deep(.el-select),
+.field :deep(.el-input) {
   width: 100%;
 }
 
-.filter-actions {
-  margin-top: var(--space-2);
+.advanced-bar {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.advanced-toggle:hover {
+  color: var(--color-primary-hover);
+}
+
+.advanced-toggle .el-icon {
+  transition: transform 0.16s ease;
+}
+
+.advanced-toggle.is-open .el-icon {
+  transform: rotate(180deg);
+}
+
+.advanced-panel {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.advanced-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  gap: var(--space-2);
+}
+
+.advanced-hint {
+  margin: 0;
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
 }
 
 .privacy-hint {
@@ -399,52 +703,106 @@ onMounted(() => {
   gap: 4px;
 }
 
+.results-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
+}
+
 .venue-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-4);
 }
 
 .venue-card {
-  background: var(--color-bg-surface);
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4);
+  gap: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-3);
+  background: var(--color-bg-surface);
   box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.venue-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-popover);
+}
+
+.venue-card__media {
+  flex: 0 0 280px;
+  width: 280px;
+  height: 168px;
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.venue-card__media :deep(.venue-image) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: var(--radius-md);
+}
+
+.venue-card__media :deep(.venue-image__badge) {
+  display: none;
+}
+
+.venue-card__media :deep(.venue-image__img--placeholder) {
+  object-fit: contain;
 }
 
 .venue-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .venue-card__top {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .venue-card__top h3 {
-  font-size: var(--text-base);
-  font-weight: 600;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 0;
   color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .distance {
   flex: none;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .type-line {
@@ -452,16 +810,18 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 
 .status-chip {
-  font-size: var(--text-2xs);
   padding: 1px 6px;
-  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-muted);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
 }
 
 .status--success { color: var(--color-success); border-color: var(--color-success-border); background: var(--color-success-soft); }
@@ -470,25 +830,62 @@ onMounted(() => {
 .status--info { color: var(--color-info); border-color: var(--color-info-border); background: var(--color-info-soft); }
 
 .address {
-  font-size: var(--text-xs);
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
   color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
   line-height: 1.6;
-  min-height: 20px;
+}
+
+.address .el-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+}
+
+.address span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .venue-card__foot {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-top: 1px solid var(--color-border-light);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  margin-top: auto;
   padding-top: var(--space-2);
-  margin-top: 2px;
+  border-top: 1px solid var(--color-border-light);
 }
 
-.poi-id {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  color: var(--color-text-placeholder);
+.page-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 32px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.page-feedback__error {
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
+.page-feedback__loading {
+  color: var(--color-text-secondary);
 }
 
 .pagination-bar {
@@ -504,22 +901,71 @@ onMounted(() => {
   row-gap: 8px;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
+  .venue-card__media {
+    flex-basis: 220px;
+    width: 220px;
+    height: 132px;
+  }
   .filter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .venue-grid {
+  .field--keywords {
+    grid-column: 1 / -1;
+  }
+  .advanced-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 640px) {
+  .venue-card {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .venue-card__media {
+    flex: none;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+  }
+  .venue-card__media :deep(.venue-image) {
+    border: 0;
+    border-radius: 0;
+  }
+  .venue-card__body {
+    padding: var(--space-4);
+  }
   .filter-grid,
-  .venue-grid {
+  .advanced-grid {
     grid-template-columns: 1fr;
   }
-  .field--wide {
-    grid-column: span 1;
+  .field--keywords {
+    grid-column: auto;
+  }
+  .center-row {
+    align-items: flex-start;
+  }
+  .center-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .advanced-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .page-feedback {
+    justify-content: flex-start;
+  }
+  .pagination-bar {
+    justify-content: center;
+  }
+  .pagination-bar :deep(.el-pagination) {
+    justify-content: center;
   }
 }
 </style>

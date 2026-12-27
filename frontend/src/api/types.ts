@@ -499,6 +499,65 @@ export interface MyTestSummary {
   reportStatus: string | null
 }
 
+/** EXAM-03 成绩申诉状态。 */
+export type ScoreAppealStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN' | 'CORRECTED'
+
+/** EXAM-03 学生/处理结果申诉视图。 */
+export interface ScoreAppealView {
+  id: number
+  testId: number
+  batchId: number
+  studentId: number
+  studentName: string | null
+  studentLogin: string | null
+  reason: string
+  status: ScoreAppealStatus
+  resolutionNote: string | null
+  resolvedBy: number | null
+  resolvedByName: string | null
+  resolvedAt: string | null
+  revisionTestId: number | null
+  revisionTestRevision: number | null
+  revisionTestStatus: string | null
+  createdAt: string
+}
+
+/** 教师/管理员批次申诉列表（附成绩快照）。 */
+export interface ScoreAppealStaffView extends ScoreAppealView {
+  batchName: string
+  total: number | null
+  grade: string | null
+  attemptType: AttemptType
+  testRevision: number
+}
+
+/** 学生当前已发布成绩的公示、确认与申诉状态。 */
+export interface ScorePublicityView {
+  testId: number
+  batchId: number
+  batchName: string
+  term: string
+  revision: number
+  attemptType: AttemptType
+  total: number | null
+  grade: string | null
+  publishedAt: string
+  publicityEndsAt: string | null
+  inPublicityWindow: boolean
+  confirmed: boolean
+  confirmedAt: string | null
+  appeal: ScoreAppealView | null
+  canConfirm: boolean
+  canAppeal: boolean
+  canWithdraw: boolean
+}
+
+/** 受理申诉并创建更正修订的返回值。 */
+export interface ScoreAppealAcceptResult {
+  appeal: ScoreAppealView
+  revisionTestId: number
+}
+
 export interface StudentTestDetailResponse {
   id: number
   batchId: number
@@ -817,4 +876,45 @@ export interface AuditLogView {
   targetId: number | null
   reason: string | null
   createdAt: string
+}
+
+// ---------------------------------------------------------------------------
+// FR-08 管理员体测组织进度与教师工作量（只读聚合；Rate 复用上方统一定义）
+// ---------------------------------------------------------------------------
+
+export interface AdminTeacherWorkloadSummary {
+  teacherCount: number
+  batchCount: number
+  classCount: number
+  expectedCount: number
+  testedCount: number
+  exemptCount: number
+  pendingExemptionCount: number
+  pendingMakeupCount: number
+  completionRate: Rate | null
+}
+
+export interface TeacherWorkloadRow {
+  teacherId: number
+  displayName: string
+  login: string
+  enabled: boolean
+  authorizedClassCount: number
+  authorizedClassNames: string[]
+  batchCount: number
+  batchClassCount: number
+  expectedCount: number
+  testedCount: number
+  exemptCount: number
+  pendingExemptionCount: number
+  pendingMakeupCount: number
+  completionRate: Rate | null
+}
+
+export interface AdminTeacherWorkload {
+  selectedTerm: string | null
+  availableTerms: string[]
+  summary: AdminTeacherWorkloadSummary
+  teachers: TeacherWorkloadRow[]
+  notes: string[]
 }

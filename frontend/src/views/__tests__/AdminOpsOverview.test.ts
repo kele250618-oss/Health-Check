@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import ElementPlus from 'element-plus'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminOpsOverview from '@/views/admin/AdminOpsOverview.vue'
@@ -7,12 +7,14 @@ const mocks = vi.hoisted(() => ({
   listAllExemptions: vi.fn(),
   listAllBatches: vi.fn(),
   exportNationalCsv: vi.fn(),
+  getAdminTeacherWorkload: vi.fn(),
 }))
 
 vi.mock('@/api/admin', () => ({
   listAllExemptions: mocks.listAllExemptions,
   listAllBatches: mocks.listAllBatches,
   exportNationalCsv: mocks.exportNationalCsv,
+  getAdminTeacherWorkload: mocks.getAdminTeacherWorkload,
 }))
 
 function exemption(overrides: Record<string, unknown>) {
@@ -49,8 +51,103 @@ const batches = [
     isDemo: true,
     mode: 'DEMO',
     status: 'OPEN',
+    createdByName: '教师一',
+    stats: {
+      totalStudents: 5,
+      exemptCount: 0,
+      pendingExemptionCount: 0,
+      expectedCount: 5,
+      testedCount: 4,
+      pendingMakeupCount: 1,
+      draftCount: 0,
+      scoredCount: 0,
+      reviewedCount: 0,
+      notStartedCount: 0,
+      archivedCount: 0,
+    },
+  },
+  {
+    id: 2,
+    classId: 2,
+    className: '计算机 2025-2 班',
+    name: '2026 秋季补测',
+    term: '2026-2027-1',
+    ruleSetId: 2,
+    ruleSetCode: 'DEMO_2024',
+    ruleSetName: '演示规则',
+    ruleSetVersion: 1,
+    isDemo: true,
+    mode: 'DEMO',
+    status: 'OPEN',
+    createdByName: null,
+    // 旧夹具/局部响应缺少 stats：页面应按 0 / — 安全展示。
   },
 ]
+
+const workload = {
+  selectedTerm: null,
+  availableTerms: ['2026-2027-1', '2025-2026-2'],
+  summary: {
+    teacherCount: 2,
+    batchCount: 2,
+    classCount: 2,
+    expectedCount: 5,
+    testedCount: 4,
+    exemptCount: 0,
+    pendingExemptionCount: 0,
+    pendingMakeupCount: 1,
+    completionRate: { value: 0.8, numerator: 4, denominator: 5 },
+  },
+  teachers: [
+    {
+      teacherId: 2,
+      displayName: '教师一',
+      login: 'teacher1',
+      enabled: true,
+      authorizedClassCount: 1,
+      authorizedClassNames: ['计算机 2025-1 班'],
+      batchCount: 1,
+      batchClassCount: 1,
+      expectedCount: 5,
+      testedCount: 4,
+      exemptCount: 0,
+      pendingExemptionCount: 0,
+      pendingMakeupCount: 1,
+      completionRate: { value: 0.8, numerator: 4, denominator: 5 },
+    },
+    {
+      teacherId: 3,
+      displayName: '教师二',
+      login: 'teacher2',
+      enabled: false,
+      authorizedClassCount: 0,
+      authorizedClassNames: [],
+      batchCount: 0,
+      batchClassCount: 0,
+      expectedCount: 0,
+      testedCount: 0,
+      exemptCount: 0,
+      pendingExemptionCount: 0,
+      pendingMakeupCount: 0,
+      completionRate: null,
+    },
+  ],
+  notes: [
+    '人数按批次累计，完成率为已测（当前已发布）人数/应测人数。',
+    '教师工作量按批次创建人归属；管理员创建的批次不计入教师工作量，仅计入全校汇总。',
+    '本页仅展示聚合计数，不展示学生个人明细，不作为教师绩效考核依据。',
+  ],
+}
+
+function workloadForTerm(selectedTerm: string | null) {
+  return { ...workload, selectedTerm }
+}
+
+function buttonByText(wrapper: VueWrapper, text: string) {
+  const button = wrapper.findAll('button').find((item) => item.text().includes(text))
+  expect(button, `未找到按钮：${text}`).toBeTruthy()
+  return button!
+}
 
 async function mountOverview(attach = false) {
   const wrapper = mount(
@@ -70,6 +167,7 @@ describe('免测与批次总览（AUD-10 只读 + EXAM-05 样例导出入口）'
       exemption({ id: 3, status: 'REJECTED' }),
     ])
     mocks.listAllBatches.mockResolvedValue(batches)
+    mocks.getAdminTeacherWorkload.mockResolvedValue(workload)
     mocks.exportNationalCsv.mockResolvedValue({
       fileName: 'national-export-batch-1-20261227-0051.csv',
       csv: '\uFEFF学号,姓名\r\nstudent_a,学生甲\r\n',
@@ -131,5 +229,127 @@ describe('免测与批次总览（AUD-10 只读 + EXAM-05 样例导出入口）'
     await exportButton!.trigger('click')
     await flushPromises()
     expect(wrapper.text()).not.toContain('数据校验提示')
+  })
+
+  it('首次并行加载教师工作量，展示汇总、教师表、停用标签、无数据完成率与说明', async () => {
+    const wrapper = await mountOverview()
+    const text = wrapper.text()
+
+    expect(mocks.listAllExemptions).toHaveBeenCalledTimes(1)
+    expect(mocks.listAllBatches).toHaveBeenCalledTimes(1)
+    expect(mocks.getAdminTeacherWorkload).toHaveBeenCalledWith(undefined)
+    expect(text).toContain('体测组织进度与教师工作量')
+    expect(text).toContain('教师账号数')
+    expect(text).toContain('体测批次')
+    expect(text).toContain('覆盖班级')
+    expect(text).toContain('应测')
+    expect(text).toContain('已测（已发布）')
+    expect(text).toContain('待补测')
+    expect(text).toContain('完成率')
+    expect(text).toContain('80.0%')
+    expect(text).toContain('教师一')
+    expect(text).toContain('teacher1')
+    expect(text).toContain('计算机 2025-1 班')
+    expect(text).toContain('已停用')
+    expect(text).toContain('人数按批次累计')
+    expect(text).toContain('按批次创建人归属')
+    expect(text).toContain('不展示学生个人明细')
+    expect(text).toContain('不作为教师绩效考核依据')
+
+    const termSelect = wrapper.findComponent({ name: 'ElSelect' })
+    const selectInput = termSelect.find('input')
+    expect(
+      selectInput.attributes('aria-label') || termSelect.attributes('aria-label') || '',
+    ).toContain('学期筛选')
+
+    const teacherRows = wrapper.findAll('.workload-table tbody tr')
+    expect(teacherRows).toHaveLength(2)
+    const disabledRow = teacherRows.find((row) => row.text().includes('teacher2'))
+    expect(disabledRow).toBeTruthy()
+    expect(disabledRow!.findAll('td').at(-1)!.text()).toBe('—')
+  })
+
+  it('切换学期只重新请求工作量接口，并按同一学期过滤批次列表', async () => {
+    const wrapper = await mountOverview()
+    expect(wrapper.text()).toContain('2026 秋季补测')
+
+    mocks.getAdminTeacherWorkload.mockResolvedValueOnce(workloadForTerm('2025-2026-2'))
+    const select = wrapper.findComponent({ name: 'ElSelect' })
+    select.vm.$emit('update:modelValue', '2025-2026-2')
+    select.vm.$emit('change', '2025-2026-2')
+    await flushPromises()
+
+    expect(mocks.getAdminTeacherWorkload).toHaveBeenLastCalledWith('2025-2026-2')
+    expect(mocks.listAllExemptions).toHaveBeenCalledTimes(1)
+    expect(mocks.listAllBatches).toHaveBeenCalledTimes(1)
+    expect(wrapper.text()).toContain('2026 春季体测')
+    expect(wrapper.text()).not.toContain('2026 秋季补测')
+  })
+
+  it('选中无批次学期时批次列表显示该学期暂无批次', async () => {
+    mocks.getAdminTeacherWorkload
+      .mockResolvedValueOnce(workload)
+      .mockResolvedValueOnce({
+        ...workloadForTerm('2099-2100 学年第一学期'),
+        availableTerms: [...workload.availableTerms, '2099-2100 学年第一学期'],
+      })
+    const wrapper = await mountOverview()
+    const select = wrapper.findComponent({ name: 'ElSelect' })
+    select.vm.$emit('update:modelValue', '2099-2100 学年第一学期')
+    select.vm.$emit('change', '2099-2100 学年第一学期')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('该学期暂无批次')
+  })
+
+  it('批次列表展示负责教师与进度列，缺少 stats 时按 0 / — 安全展示', async () => {
+    const wrapper = await mountOverview()
+    const batchTable = wrapper.find('.batch-table')
+    expect(batchTable.exists()).toBe(true)
+    const rows = batchTable.findAll('tbody tr')
+    expect(rows).toHaveLength(2)
+
+    const springRow = rows.find((row) => row.text().includes('2026 春季体测'))!
+    const springCells = springRow.findAll('td')
+    expect(springCells[2].text()).toBe('教师一')
+    expect(springCells[4].text()).toBe('5')
+    expect(springCells[5].text()).toBe('4')
+    expect(springCells[6].text()).toBe('1')
+    expect(springCells[7].text()).toBe('80.0%')
+
+    const autumnRow = rows.find((row) => row.text().includes('2026 秋季补测'))!
+    const autumnCells = autumnRow.findAll('td')
+    expect(autumnCells[2].text()).toBe('管理员/未指定')
+    expect(autumnCells[4].text()).toBe('0')
+    expect(autumnCells[5].text()).toBe('0')
+    expect(autumnCells[6].text()).toBe('0')
+    expect(autumnCells[7].text()).toBe('—')
+  })
+
+  it('暂无教师数据时展示教师工作量空态', async () => {
+    mocks.getAdminTeacherWorkload.mockResolvedValueOnce({ ...workload, teachers: [] })
+    const wrapper = await mountOverview()
+    expect(wrapper.text()).toContain('暂无教师数据')
+  })
+
+  it('工作量接口失败只影响新区块，重试只重新请求工作量接口', async () => {
+    mocks.getAdminTeacherWorkload.mockRejectedValueOnce(new Error('教师工作量接口暂不可用'))
+    const wrapper = await mountOverview()
+    expect(wrapper.text()).toContain('教师工作量加载失败')
+    expect(wrapper.text()).toContain('教师工作量接口暂不可用')
+    expect(wrapper.text()).toContain('全校免测总览')
+    expect(wrapper.text()).toContain('批次列表（只读）')
+    expect(wrapper.text()).toContain('学生甲')
+    expect(mocks.listAllExemptions).toHaveBeenCalledTimes(1)
+    expect(mocks.listAllBatches).toHaveBeenCalledTimes(1)
+
+    await buttonByText(wrapper, '重新加载').trigger('click')
+    await flushPromises()
+
+    expect(mocks.getAdminTeacherWorkload).toHaveBeenCalledTimes(2)
+    expect(mocks.listAllExemptions).toHaveBeenCalledTimes(1)
+    expect(mocks.listAllBatches).toHaveBeenCalledTimes(1)
+    expect(wrapper.text()).not.toContain('教师工作量加载失败')
+    expect(wrapper.text()).toContain('教师一')
   })
 })

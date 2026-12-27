@@ -33,4 +33,13 @@ public interface AnnouncementMapper {
     @Update("UPDATE announcements SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP(3), " +
             "updated_at = CURRENT_TIMESTAMP(3) WHERE id = #{id} AND status = 'PUBLISHED'")
     int revoke(Long id);
+
+    /** 仅草稿可删除；已发布/已撤回公告保留接收记录。 */
+    @Delete("DELETE FROM announcements WHERE id = #{id} AND status = 'DRAFT'")
+    int deleteDraft(Long id);
+
+    /** 已撤回公告恢复到已发布；撤回时的投递副本由 NotificationMapper 恢复。 */
+    @Update("UPDATE announcements SET status = 'PUBLISHED', revoked_at = NULL, " +
+            "updated_at = CURRENT_TIMESTAMP(3) WHERE id = #{id} AND status = 'REVOKED'")
+    int restore(Long id);
 }

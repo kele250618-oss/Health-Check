@@ -7,6 +7,7 @@
 > **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
 > **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
 > **2026-12-28 00:20 并行增量说明**：当前工作区另有 V15 `credential_version`、V16 公告管理、公告/班级成员导入、账户下拉菜单与切换账号等并行改动；接口/迁移/表格统计待并行会话统一收口，本文件第 1 节个人中心 2 条与 `SESSION_REVOKED` 错误已按最新行为更新。
+> **2026-12-28 02:35 EXAM-03 新增**：V18 新增成绩确认/公示/申诉（`score_confirmations`、`score_appeals`），新增 `ScorePublicityController`（`/api/v1/me`，仅 STUDENT）与 `ScoreAppealStaffController`（`/api/v1`，TEACHER/ADMIN）共 7 条路径；接口、状态机、通知与审计见第 16 节。
 
 ## 1. 认证、会话与 CSRF
 
@@ -880,24 +881,30 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 ## 15. 通知中心、账号批量导入与国标上报样例导出（2026-12-27 功能补齐，EXAM-04/05/07）
 
-> CSRF：所有 POST 均需 `X-XSRF-TOKEN`；登录后令牌轮换需重新 `GET /auth/csrf`。通知写入为尽力而为（失败不影响业务主流程，记 `log.warn`）。
+> CSRF：所有写请求（POST/PUT/PATCH/DELETE）均需 `X-XSRF-TOKEN`；登录后令牌轮换需重新 `GET /auth/csrf`。通知写入为尽力而为（失败不影响业务主流程，记 `log.warn`）。
 
 ### 15.1 站内通知中心（EXAM-04，三角色）
 
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM` / `EXEMPTION_SUBMITTED` / `GROWTH_ADJUSTMENT_REQUESTED` / `GROWTH_RESUME_REQUESTED`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
-| GET | `/notifications/unread-count` | 已登录 | 未读数 `{unreadCount}`；顶栏铃铛在进入应用、路由切换、页面可见时每 60s 及 `visibilitychange` 回到可见时刷新（隐藏暂停） |
+| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM` / `EXEMPTION_SUBMITTED` / `GROWTH_ADJUSTMENT_REQUESTED` / `GROWTH_RESUME_REQUESTED` / `SCORE_APPEAL_SUBMITTED` / `SCORE_APPEAL_ACCEPTED` / `SCORE_APPEAL_REJECTED` / `SCORE_APPEAL_CORRECTED` / `GROWTH_REVIEW_SUBMITTED`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`；`archivedOnly` 可选布尔，`true` 时仅返回本人归档（`archived_by_user=1`）的记录，忽略 `unreadOnly` 并支持 `type` 筛选。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
+| GET | `/notifications/unread-count` | 已登录 | 未读数 `{unreadCount}`；顶栏铃铛在进入应用、路由切换、页面可见时每 60s 及 `visibilitychange` 回到可见时刷新（隐藏暂停）；SSE 连接正常时以 SSE 事件即时更新 |
+| GET | `/notifications/preferences` | 已登录 | 本人通知偏好 `{dndEnabled, optionalTypes:{...}, mandatoryTypes:[...]}`；未保存过按全部可选类型开启、DND 关闭返回 |
+| PUT | `/notifications/preferences` | 已登录 | 更新本人通知偏好（需 CSRF）：`dndEnabled` 与 `optionalTypes`（可选类型键）；缺省字段保留当前值，未知类型或 null 值 422 `VALIDATION_ERROR`；DND 开启时暂停全部可选通知，强制类型不受影响 |
+| GET | `/notifications/stream` | 已登录 | SSE 未读流（`text/event-stream`）：连接后先推送初始 `unread` 事件，事件数据为 `{"unreadCount":N}`；30 分钟超时由浏览器 EventSource 自动重连；60s 轮询保留为降级，不发送通知正文/标题 |
 | POST | `/notifications/{id}/read` | 已登录 | 标记单条已读，返回更新后的 `NotificationView`；仅本人未读可标记（他人/不存在统一 404，幂等重复标记成功） |
 | POST | `/notifications/{id}/unread` | 已登录 | 标记单条未读，返回更新后的 `NotificationView`：已读→未读（`read_at` 置空）；仅本人，已未读时幂等返回当前状态；他人/不存在统一 404 `NOTIFICATION_NOT_FOUND`；不写审计、不发通知 |
 | POST | `/notifications/read-all` | 已登录 | 全部已读，返回 `{marked}` |
-| DELETE | `/notifications/{id}` | 已登录 | 删除本人单条通知（软删除，`deleted_at` 置时；立即从本人列表、筛选与未读计数中排除）；他人/不存在/已删除统一 404 `NOTIFICATION_NOT_FOUND`；管理员也只能操作自己的通知，不提供代删；不写审计 |
+| DELETE | `/notifications/{id}` | 已登录 | 删除本人单条通知（软删除并标记 `archived_by_user=1`；立即从本人列表、筛选与未读计数中排除，进入本人「已归档」）；他人/不存在/已删除统一 404 `NOTIFICATION_NOT_FOUND`；管理员也只能操作自己的通知，不提供代删；不写审计 |
+| POST | `/notifications/{id}/restore` | 已登录 | 恢复本人归档通知（`deleted_at` 置空、`archived_by_user=0`），返回 `NotificationView`；仅本人本人归档可恢复，公告已撤回的副本不可恢复（等公告恢复后用户可再恢复）；他人/不存在/未归档/公告已撤回统一 404；管理员不能代恢复；不写审计 |
 
 事件来源：教师创建补测（MAKEUP_CREATED，通知该学生）、管理员发布批次报告（REPORT_PUBLISHED，通知批次全体有成绩学生，链接 `/student/history`）、免测审核完成（EXEMPTION_REVIEWED，通知申请学生，含批次名与审核意见）。
 
-教师侧事件：学生提交/重新提交免测申请 → 班级内启用教师（`EXEMPTION_SUBMITTED`，链接 `/teacher/batches/{batchId}`）；学生提交训练计划人工调整申请 → 班级内启用教师（`GROWTH_ADJUSTMENT_REQUESTED`，链接 `/teacher/growth/adjustments`）；学生申请恢复已暂停训练计划 → 班级内启用教师（`GROWTH_RESUME_REQUESTED`，同链接）。仅通知班级已授权且启用的教师，不发给未授权教师或管理员；通知写失败不影响主流程。
+教师侧事件：学生提交/重新提交免测申请 → 班级内启用教师（`EXEMPTION_SUBMITTED`，链接 `/teacher/batches/{batchId}`）；学生提交训练计划人工调整申请 → 班级内启用教师（`GROWTH_ADJUSTMENT_REQUESTED`，链接 `/teacher/growth/adjustments`）；学生申请恢复已暂停训练计划 → 班级内启用教师（`GROWTH_RESUME_REQUESTED`，同链接）；学生生成训练周报待复核 → 班级内启用教师（`GROWTH_REVIEW_SUBMITTED`，链接 `/teacher/growth/reviews`）。仅通知班级已授权且启用的教师，不发给未授权教师或管理员；通知写失败不影响主流程。
 
-> 通知列表、筛选、未读计数、标记已读/未读与全部已读均只作用于 `deleted_at IS NULL` 的记录；公告撤回产生的投递副本也使用同一软删除字段。
+> 通知列表、筛选、未读计数、标记已读/未读与全部已读均只作用于 `deleted_at IS NULL` 的记录；公告撤回产生的投递副本也使用同一软删除字段（`archived_by_user=0`），用户本人删除为 `archived_by_user=1`，仅后者可在「已归档」中由本人恢复。`archivedOnly=true` 只返回用户本人归档，不包含公告撤回产生的副本。
+>
+> 通知偏好与免打扰（V21）：可选类型为 `REPORT_PUBLISHED`、`EXEMPTION_REVIEWED`、`MAKEUP_CREATED`、`SCORE_APPEAL_ACCEPTED`、`SCORE_APPEAL_REJECTED`、`SCORE_APPEAL_CORRECTED`；强制类型为 `SYSTEM`、`EXEMPTION_SUBMITTED`、`GROWTH_ADJUSTMENT_REQUESTED`、`GROWTH_RESUME_REQUESTED`、`GROWTH_REVIEW_SUBMITTED`、`SCORE_APPEAL_SUBMITTED`。DND 或类型关闭期间调用 `notify` 不生成对应站内通知，重新开启后不补发；已有通知不因关闭偏好被删除。SSE 只推送未读数量，不包含通知标题/正文；REST 列表仍逐次校验本人权限。
 
 ### 15.2 账号 CSV 批量导入（EXAM-07，ADMIN）
 
@@ -916,7 +923,7 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 
 ### 15.4 系统公告管理（ADMIN，2026-12-28 读侧升级后续）
 
-系统公告仅 ADMIN 管理，标题 1～120 字、内容 1～500 字、`link` 可选且仅支持以 `/` 开头、不能以 `//` 开头的站内路径；写操作继续要求 CSRF。公告状态为 `DRAFT` / `PUBLISHED` / `REVOKED`；发布时向当前所有启用账号（含管理员）写一条 `type=SYSTEM` 的通知，编辑已发布公告同步修改投递副本并保留用户已读状态，撤回使用通知软删除（不删除公告及接收记录）。响应 `AnnouncementView` 含 `id/title/content/link/status/createdBy/recipientCount/createdAt/updatedAt/publishedAt/revokedAt`。
+系统公告仅 ADMIN 管理，标题 1～120 字、内容 1～500 字、`link` 可选且仅支持以 `/` 开头、不能以 `//` 开头的站内路径；写操作继续要求 CSRF。公告状态为 `DRAFT` / `PUBLISHED` / `REVOKED`；发布时向当前所有启用账号（含管理员）写一条 `type=SYSTEM` 的通知，编辑已发布公告同步修改投递副本并保留用户已读状态，撤回使用通知软删除（不删除公告及接收记录）；草稿可删除；已撤回公告可恢复发布。响应 `AnnouncementView` 含 `id/title/content/link/status/createdBy/recipientCount/createdAt/updatedAt/publishedAt/revokedAt`。
 
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
@@ -925,5 +932,117 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 | PUT | `/admin/announcements/{id}` | ADMIN | 编辑草稿或已发布公告（已撤回报 409）；已发布时同步更新投递副本；写 `ANNOUNCEMENT_UPDATE` |
 | POST | `/admin/announcements/{id}/publish` | ADMIN | 仅 `DRAFT` 可发布；向所有启用账号群发 SYSTEM 通知；写 `ANNOUNCEMENT_PUBLISH` |
 | POST | `/admin/announcements/{id}/revoke` | ADMIN | 仅 `PUBLISHED` 可撤回；状态改 `REVOKED`，软删除投递副本、保留接收记录；写 `ANNOUNCEMENT_REVOKE` |
+| POST | `/admin/announcements/{id}/restore` | ADMIN | 仅 `REVOKED` 可恢复发布；状态改 `PUBLISHED`、清 `revoked_at`，恢复公告级撤回的通知副本（`archived_by_user=0`）；用户本人归档的副本不恢复；写 `ANNOUNCEMENT_RESTORE` |
+| DELETE | `/admin/announcements/{id}` | ADMIN | 仅 `DRAFT` 可删除，204；已发布/已撤回报 409；写 `ANNOUNCEMENT_DELETE` |
 
 错误：公告不存在 404 `ANNOUNCEMENT_NOT_FOUND`；状态不允许 409 `ANNOUNCEMENT_STATE_CONFLICT`；参数/链接校验失败 422 `VALIDATION_ERROR` 且 `fieldErrors` 指向 `title/content/link`。前端入口：`/admin/announcements`（管理端菜单「系统公告」）。
+
+## 16. 成绩确认、公示与申诉（EXAM-03，V18，2026-12-28 新增）
+
+> 本次新增 2 个 Controller：`ScorePublicityController`（`/api/v1/me`，仅 STUDENT）与 `ScoreAppealStaffController`（`/api/v1`，TEACHER/ADMIN）；V18 新增 `score_confirmations`、`score_appeals` 两表并扩展通知 `chk_notifications_type`。既有成绩发布/更正修订状态机、`MyTestSummary`、`StudentTestDetailResponse`、`TestDetailResponse` 字段不变。所有 POST 均需 `X-XSRF-TOKEN`。
+
+### 16.1 公示期与状态口径
+
+- 公示期：`publicityEndsAt = tests.published_at + healthcheck.score-publicity.window-days`（默认 7，允许 1~30）；每次请求动态计算；当前时间 `<= publicityEndsAt` 视为公示期内，过期返回 409 `PUBLICITY_WINDOW_CLOSED`。
+- 仅 `tests.is_current = 1 AND tests.status = 'PUBLISHED'` 的当前发布版本可确认/申诉；旧归档版本不可操作。
+- 确认：`score_confirmations` 每个 `(test_id, student_id)` 至多一条；重复确认幂等（即使公示期结束也返回当前状态）；确认不改变成绩，不影响公示期内申诉。
+- 申诉：`score_appeals` 每个 `(test_id, student_id)` 终身一条；撤回后不可再次提交；状态 `PENDING → WITHDRAWN / REJECTED / ACCEPTED → CORRECTED`。
+- 申诉理由去首尾空白后 10~500 字；处理意见去首尾空白后 2~500 字。**参数校验沿用项目统一异常风格：空值/长度不符返回 422 `VALIDATION_ERROR` 且 `fieldErrors` 指向 `reason` / `note`（非 400）**。
+- 学生访问他人成绩/申诉统一 404（`TEST_NOT_FOUND` / `APPEAL_NOT_FOUND`），不泄露存在性；教师/管理员通过 `AccessService.requireStaffBatchAccess/requireStaffTestAccess` 校验班级授权，未授权 403。
+
+### 16.2 学生端（`/api/v1/me`，仅 STUDENT）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/me/score-publicity` | 返回本人当前发布成绩列表 `ScorePublicityView[]`，按 `publishedAt` 倒序；字段：`testId,batchId,batchName,term,revision,attemptType,total,grade,publishedAt,publicityEndsAt,inPublicityWindow,confirmed,confirmedAt,appeal,canConfirm,canAppeal,canWithdraw`。无当前发布成绩返回 `[]`。**口径（2026-12-28 裁决 A）**：仅返回当前已发布版本；更正修订发布后旧成绩归档，原申诉 `CORRECTED` 不再出现在本接口，学生通过 `SCORE_APPEAL_CORRECTED` 通知与“全部记录”新成绩查看，教师/管理员列表仍展示 `CORRECTED` |
+| POST | `/me/tests/{id}/confirmation` | 确认本人当前发布成绩；幂等；成功返回更新后的 `ScorePublicityView`，写 `SCORE_CONFIRMED` 审计（target=TEST）；非本人/非当前发布按规则 404/409；过期 409 `PUBLICITY_WINDOW_CLOSED` |
+| POST | `/me/tests/{id}/appeals` | body `{reason}`（10~500 字）；仅本人当前发布且公示期内；创建 `PENDING` 申诉并返回 `ScoreAppealView`；写 `SCORE_APPEAL_SUBMITTED` 审计；通知该班启用教师 `SCORE_APPEAL_SUBMITTED`（链接 `/teacher/batches/{batchId}?tab=appeals`）；重复/撤回后再提交 409 `APPEAL_ALREADY_EXISTS`；过期 409 `PUBLICITY_WINDOW_CLOSED`；404 `TEST_NOT_FOUND` |
+| POST | `/me/score-appeals/{id}/withdraw` | 仅本人、仅 `PENDING`；改 `WITHDRAWN` 并写 `SCORE_APPEAL_WITHDRAWN`；返回 `ScoreAppealView`；非本人 404 `APPEAL_NOT_FOUND`；非 PENDING 409 `APPEAL_NOT_PENDING` |
+
+### 16.3 教师/管理员端（`/api/v1`，TEACHER/ADMIN）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/batches/{batchId}/score-appeals?status=&keyword=` | 批次申诉列表 `ScoreAppealStaffView[]`（含学生姓名/学号、成绩总分/等级/修订、理由、状态、处理人/时间/意见、关联修订 id/修订号/状态）；`status` 可选 `PENDING/ACCEPTED/REJECTED/WITHDRAWN/CORRECTED`，`keyword` 匹配学生姓名/学号；需批次访问权；未授权教师 403 `CLASS_FORBIDDEN` |
+| POST | `/score-appeals/{id}/reject` | body `{note}`（2~500 字）；需成绩所属班级访问权；仅 `PENDING`；改 `REJECTED`，记录处理人/时间/意见；写 `SCORE_APPEAL_REJECTED`；通知学生 `SCORE_APPEAL_REJECTED`（链接 `/student/history?tab=appeals`）；返回 `ScoreAppealView` |
+| POST | `/score-appeals/{id}/accept` | body `{note}`（2~500 字）；需成绩所属班级访问权；仅 `PENDING`；校验当前发布；调用既有 `TestService.createRevision` 创建 DRAFT 更正修订（原因 `成绩申诉受理：` + note，截断至 500 字）；申诉改 `ACCEPTED` 并记录 `revision_test_id`；写 `SCORE_APPEAL_ACCEPTED`；通知学生 `SCORE_APPEAL_ACCEPTED`；返回 `{appeal, revisionTestId}`。若已有进行中修订返回 409 `ACTIVE_REVISION_EXISTS`，申诉保持 `PENDING`；非当前发布 409 `NOT_CURRENT_PUBLISHED` |
+
+### 16.4 更正修订发布与自动办结
+
+`TestService.publish` 发布替代旧版（`oldId`）的更正修订后，直接通过 `ScoreAppealMapper.findOpenByTestId(oldId)` + `markCorrected` 将旧成绩上 `PENDING/ACCEPTED` 申诉更新为 `CORRECTED`，补写 `revision_test_id = 新成绩 id`、`resolved_at`（已有则保留、空则当前时间）与 `resolution_note`（已有处理意见保留、空则“更正成绩已发布”）；写 `SCORE_APPEAL_CORRECTED` 审计；通知学生 `SCORE_APPEAL_CORRECTED`（链接 `/student/history?tab=appeals`）。本地通知失败不影响发布主流程；`TestService` 仅注入 `ScoreAppealMapper`，不注入 `ScoreAppealService`，避免循环依赖。
+
+> 学生端展示口径（裁决 A）：`/me/score-publicity` 只读当前发布版本；原申诉 `CORRECTED` 状态在教师/管理员批次申诉列表、通知、审计中保留，学生端通过 `SCORE_APPEAL_CORRECTED` 通知与“全部记录”中的新成绩查看。学生页不再渲染“已更正”申诉状态分支，也不承诺本页自动更新为“已更正”。
+
+### 16.5 配置、通知类型与审计动作
+
+- 配置：`healthcheck.score-publicity.window-days`（环境变量 `SCORE_PUBLICITY_WINDOW_DAYS`），默认 7，`@Min(1) @Max(30)`；非法值启动校验失败。
+- 通知类型（V18 起共 11 类）：新增 `SCORE_APPEAL_SUBMITTED`（成绩申诉）、`SCORE_APPEAL_ACCEPTED`（申诉受理）、`SCORE_APPEAL_REJECTED`（申诉驳回）、`SCORE_APPEAL_CORRECTED`（成绩更正）；同步 `NotificationService` 常量/`ALLOWED_TYPES`、V18 CHECK、前端 `NOTIFICATION_TYPE_LABELS`。
+- 审计动作：`SCORE_CONFIRMED`（target=TEST）、`SCORE_APPEAL_SUBMITTED`、`SCORE_APPEAL_WITHDRAWN`、`SCORE_APPEAL_ACCEPTED`、`SCORE_APPEAL_REJECTED`、`SCORE_APPEAL_CORRECTED`（后五者 target=SCORE_APPEAL）。
+- 前端入口：学生 `/student/history?tab=appeals`（页签“成绩确认与申诉”）；教师 `/teacher/batches/{batchId}?tab=appeals`（页签“成绩申诉”，PENDING 行可驳回/受理更正，受理成功跳 `/teacher/tests/{revisionTestId}`）。
+
+## 17. 体测组织进度与教师工作量（FR-08，2026-12-28 新增，只读）
+
+> 只读聚合接口，无迁移、无新依赖、无模型/高德调用，不写审计、通知、成绩或其他业务状态。新增 DTO `AdminTeacherWorkloadResponse`；不改既有 `BatchSummary`、`AnalyticsResponse`、`AdminAnalyticsResponse` 等结构。前端仅增强 `/admin/overview`。
+
+### 17.1 管理员聚合接口
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/analytics/admin/teacher-workload?term=` | ADMIN（`@PreAuthorize("hasRole('ADMIN')")`） | 管理员按学期查看教师工作量与全校体测组织进度；未登录 401，教师/学生 403；GET 不改状态，不需要 CSRF |
+
+查询参数 `term` 可选：服务端先去首尾空白，空字符串/未传视为全部学期；按 `batches.term` 精确匹配。指定学期无匹配批次返回 200 空结果，不返回 422/500。`availableTerms` 为全部 `batches.term` 去重并按最近批次 id 降序。
+
+### 17.2 响应字段
+
+```json
+{
+  "selectedTerm": "2026-2027 学年第一学期",
+  "availableTerms": ["2023-2024 学年第二学期", "2026-2027 学年第一学期", "2025-2026 学年第二学期"],
+  "summary": {
+    "teacherCount": 4,
+    "batchCount": 2,
+    "classCount": 2,
+    "expectedCount": 5,
+    "testedCount": 2,
+    "exemptCount": 1,
+    "pendingExemptionCount": 0,
+    "pendingMakeupCount": 3,
+    "completionRate": { "value": 0.4000, "numerator": 2, "denominator": 5 }
+  },
+  "teachers": [
+    {
+      "teacherId": 2,
+      "displayName": "王老师",
+      "login": "teacher1",
+      "enabled": true,
+      "authorizedClassCount": 2,
+      "authorizedClassNames": ["2024级 社会体育指导与管理 1 班", "2024级 运动训练 2 班"],
+      "batchCount": 1,
+      "batchClassCount": 1,
+      "expectedCount": 2,
+      "testedCount": 1,
+      "exemptCount": 1,
+      "pendingExemptionCount": 0,
+      "pendingMakeupCount": 1,
+      "completionRate": { "value": 0.5000, "numerator": 1, "denominator": 2 }
+    }
+  ],
+  "notes": [
+    "人数按批次累计，完成率为已测（当前已发布）人数/应测人数。",
+    "教师工作量按批次创建人归属；管理员创建的批次不计入教师工作量，仅计入全校汇总。",
+    "本页仅展示聚合计数，不展示学生个人明细，不作为教师绩效考核依据。"
+  ]
+}
+```
+
+口径：
+
+- `summary.teacherCount` 为当前响应中的教师账号数（全部学期/有批次学期为所有 `role='TEACHER'` 账号，含停用；指定学期无匹配批次时为 0 且 `teachers=[]`）；`batchCount`/`classCount` 统计筛选学期全部批次（含管理员创建/无创建人批次）。
+- 教师范围为全部 `users.role='TEACHER'` 账号（含停用，`enabled` 原样返回）；`authorizedClassCount/authorizedClassNames` 取当前 `members.role_in_class='TEACHER'` 的班级，不随学期变化。
+- 教师负责批次仅统计筛选学期内 `batches.created_by = teacher.id`；管理员创建/无创建人批次不计入任何教师，但计入全校 `summary`。`batchCount` 与 `batchClassCount` 分别按负责批次数量、负责批次涉及班级去重数统计。
+- 所有人数直接复用 `BatchService.stats(batchId)` 的 `BatchStats`，按批次累加（同一学生跨批次累计）：`expectedCount=totalStudents-exemptCount`、`testedCount` 为当前已发布且未免测人数、`pendingMakeupCount=expectedCount-testedCount`、`exemptCount`/`pendingExemptionCount` 同 `BatchStats`。教师按 `batchCount` 降序、`teacherId` 升序，不显示名次/排名。
+- `completionRate` 复用 `AnalyticsResponse.Rate(value,numerator,denominator)`；`value = BigDecimal.valueOf(numerator).divide(denominator, 4, HALF_UP)`（0~1）。`expectedCount<=0` 返回 `null`；汇总完成率用汇总后的 `testedCount/expectedCount` 计算，不平均教师完成率。前端无法计算/分母为 0 显示“—”，不以 0% 代替无数据。
+- 指定学期无匹配批次时 HTTP 200：`summary` 各项 0、`completionRate=null`、`teachers=[]`，`notes` 增加“所选学期暂无体测批次”。
+- 响应只含聚合计数与教师姓名/登录名、授权班级名；不返回学生姓名、学号、登录名、成绩、等级或明细，不返回密码/密钥。
+- 前端：`frontend/src/api/admin.ts` 的 `getAdminTeacherWorkload(term?)` 调用本接口（`term` 为空不传/undefined）；`/admin/overview` 的“体测组织进度与教师工作量”区块独立加载/错误/重试，学期筛选同步过滤下方批次列表，并新增负责教师、应测、已测/已发布、待补测、完成率列。
+- 自动化：`TeacherWorkloadIntegrationTest` 7 项覆盖 401/403、全部学期汇总、指定学期、空白/未知 term、管理员创建批次、授权班级、BatchStats 口径、应测为 0、停用教师与无学生明细；前端对应测试见 `progress.md`/`test-record.md`。

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.healthcheck.mapper.ScoreAppealMapper">
+
+    <sql id="appealViewColumns">
+        a.id, a.test_id, a.batch_id, a.student_id,
+        s.display_name AS student_name, s.login AS student_login,
+        a.reason, a.status, a.resolution_note, a.resolved_by,
+        rb.display_name AS resolved_by_name, a.resolved_at,
+        a.revision_test_id, rt.revision AS revision_test_revision,
+        rt.status AS revision_test_status, a.created_at
+    </sql>
+
+    <select id="findById" resultType="ScoreAppeal">
+        SELECT * FROM score_appeals WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="ScoreAppeal">
+        SELECT * FROM score_appeals WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="findByTestAndStudent" resultType="ScoreAppeal">
+        SELECT * FROM score_appeals
+        WHERE test_id = #{testId} AND student_id = #{studentId}
+        LIMIT 1
+    </select>
+
+    <select id="findOpenByTestId" resultType="ScoreAppeal">
+        SELECT * FROM score_appeals
+        WHERE test_id = #{testId} AND status IN ('PENDING', 'ACCEPTED')
+        ORDER BY id
+        FOR UPDATE
+    </select>
+
+    <select id="findViewById" resultType="com.healthcheck.dto.ScoreAppealView">
+        SELECT <include refid="appealViewColumns"/>
+        FROM score_appeals a
+        JOIN users s ON s.id = a.student_id
+        LEFT JOIN users rb ON rb.id = a.resolved_by
+        LEFT JOIN tests rt ON rt.id = a.revision_test_id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="findViewsByStudent" resultType="com.healthcheck.dto.ScoreAppealView">
+        SELECT <include refid="appealViewColumns"/>
+        FROM score_appeals a
+        JOIN users s ON s.id = a.student_id
+        LEFT JOIN users rb ON rb.id = a.resolved_by
+        LEFT JOIN tests rt ON rt.id = a.revision_test_id
+        WHERE a.student_id = #{studentId}
+        ORDER BY a.id DESC
+    </select>
+
+    <select id="findStaffViews" resultType="com.healthcheck.dto.ScoreAppealStaffView">
+        SELECT <include refid="appealViewColumns"/>,
+               b.name AS batch_name, t.total, t.grade, t.attempt_type,
+               t.revision AS test_revision
+        FROM score_appeals a
+        JOIN users s ON s.id = a.student_id
+        JOIN tests t ON t.id = a.test_id
+        JOIN batches b ON b.id = a.batch_id
+        LEFT JOIN users rb ON rb.id = a.resolved_by
+        LEFT JOIN tests rt ON rt.id = a.revision_test_id
+        WHERE a.batch_id = #{batchId}
+        <if test="status != null and status != ''">
+            AND a.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (s.display_name LIKE CONCAT('%', #{keyword}, '%') OR s.login LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY a.created_at DESC, a.id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO score_appeals(test_id, batch_id, student_id, reason, status)
+        VALUES(#{testId}, #{batchId}, #{studentId}, #{reason}, #{status})
+    </insert>
+
+    <update id="withdraw">
+        UPDATE score_appeals
+        SET status = 'WITHDRAWN', resolved_by = NULL, resolved_at = NOW(3), resolution_note = NULL
+        WHERE id = #{id} AND student_id = #{studentId} AND status = 'PENDING'
+    </update>
+
+    <update id="reject">
+        UPDATE score_appeals
+        SET status = 'REJECTED', resolved_by = #{resolvedBy}, resolved_at = NOW(3), resolution_note = #{note}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="accept">
+        UPDATE score_appeals
+        SET status = 'ACCEPTED', resolved_by = #{resolvedBy}, resolved_at = NOW(3),
+            resolution_note = #{note}, revision_test_id = #{revisionTestId}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="markCorrected">
+        UPDATE score_appeals
+        SET status = 'CORRECTED', revision_test_id = #{revisionTestId},
+            resolved_at = COALESCE(resolved_at, NOW(3)),
+            resolution_note = COALESCE(resolution_note, #{note})
+        WHERE id = #{id} AND status IN ('PENDING', 'ACCEPTED')
+    </update>
+
+</mapper>

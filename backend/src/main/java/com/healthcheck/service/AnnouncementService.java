@@ -31,6 +31,7 @@ public class AnnouncementService {
     private final NotificationMapper notificationMapper;
     private final AccessService accessService;
     private final AuditService auditService;
+    private final NotificationStreamService notificationStreamService;
 
     public List<AnnouncementView> list() {
         requireAdmin();
@@ -79,6 +80,7 @@ public class AnnouncementService {
         }
         int sent = notificationMapper.insertAnnouncementForAll(
                 id, announcement.getTitle(), announcement.getContent(), announcement.getLink());
+        notificationStreamService.unreadChangedAllAfterCommit();
         auditService.log(admin.getId(), "ANNOUNCEMENT_PUBLISH", "ANNOUNCEMENT", id,
                 "发布系统公告《" + announcement.getTitle() + "》，接收账号 " + sent);
         return view(id);
@@ -92,8 +94,36 @@ public class AnnouncementService {
             throw ApiException.conflict("ANNOUNCEMENT_STATE_CONFLICT", "仅已发布公告可撤回");
         }
         notificationMapper.archiveAnnouncementForAll(id);
+        notificationStreamService.unreadChangedAllAfterCommit();
         auditService.log(admin.getId(), "ANNOUNCEMENT_REVOKE", "ANNOUNCEMENT", id,
                 "撤回系统公告《" + announcement.getTitle() + "》");
+        return view(id);
+    }
+
+    /** 删除草稿；已发布/已撤回公告不能删除，保留接收记录。 */
+    @Transactional
+    public void deleteDraft(Long id) {
+        SecurityUser admin = requireAdmin();
+        Announcement announcement = requireAnnouncement(id);
+        if (announcementMapper.deleteDraft(id) == 0) {
+            throw ApiException.conflict("ANNOUNCEMENT_STATE_CONFLICT", "仅草稿公告可删除");
+        }
+        auditService.log(admin.getId(), "ANNOUNCEMENT_DELETE", "ANNOUNCEMENT", id,
+                "删除系统公告草稿《" + announcement.getTitle() + "》");
+    }
+
+    /** 已撤回公告恢复到已发布：恢复公告级撤回的投递副本，不恢复用户本人归档的副本。 */
+    @Transactional
+    public AnnouncementView restore(Long id) {
+        SecurityUser admin = requireAdmin();
+        Announcement announcement = requireAnnouncement(id);
+        if (announcementMapper.restore(id) == 0) {
+            throw ApiException.conflict("ANNOUNCEMENT_STATE_CONFLICT", "仅已撤回公告可恢复");
+        }
+        int restored = notificationMapper.restoreAnnouncementForAll(id);
+        notificationStreamService.unreadChangedAllAfterCommit();
+        auditService.log(admin.getId(), "ANNOUNCEMENT_RESTORE", "ANNOUNCEMENT", id,
+                "恢复系统公告《" + announcement.getTitle() + "》，恢复接收副本 " + restored);
         return view(id);
     }
 

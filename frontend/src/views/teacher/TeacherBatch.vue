@@ -24,14 +24,17 @@ import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import {
+  acceptScoreAppeal,
   commitCsv,
   createTest,
   downloadCsvTemplate,
   getBatch,
   getBatchRoster,
   getTest,
+  listBatchScoreAppeals,
   previewCsv,
   publishTest,
+  rejectScoreAppeal,
   reviewExemption,
   scoreTest,
   updateBatchStatus,
@@ -45,6 +48,7 @@ import type {
   CsvRowError,
   ExemptionView,
   RosterRow,
+  ScoreAppealStaffView,
   TestDetailResponse,
 } from '@/api/types'
 import {
@@ -588,12 +592,104 @@ function exemptionLabel(status: string): string {
   return status
 }
 
+// ==================== EXAM-03 成绩申诉 ====================
+const appeals = ref<ScoreAppealStaffView[]>([])
+const appealStatusFilter = ref('ALL')
+const appealKeyword = ref('')
+const appealLoading = ref(false)
+const appealError = ref('')
+const pendingAppealCount = computed(() => appeals.value.filter((row) => row.status === 'PENDING').length)
+
+const appealActionDialog = ref(false)
+const appealActionMode = ref<'accept' | 'reject'>('reject')
+const appealActionTarget = ref<ScoreAppealStaffView | null>(null)
+const appealActionNote = ref('')
+const appealActionError = ref('')
+const appealActionSubmitting = ref(false)
+const appealActionNoteLength = computed(() => appealActionNote.value.trim().length)
+const appealActionNoteValid = computed(() => appealActionNoteLength.value >= 2 && appealActionNoteLength.value <= 500)
+
+function appealStatusLabel(status: string): string {
+  if (status === 'PENDING') return '待处理'
+  if (status === 'ACCEPTED') return '已受理'
+  if (status === 'REJECTED') return '已驳回'
+  if (status === 'WITHDRAWN') return '已撤回'
+  if (status === 'CORRECTED') return '已更正'
+  return status
+}
+
+async function loadAppeals() {
+  appealLoading.value = true
+  appealError.value = ''
+  try {
+    appeals.value = await listBatchScoreAppeals(batchId.value, {
+      status: appealStatusFilter.value === 'ALL' ? undefined : appealStatusFilter.value,
+      keyword: appealKeyword.value,
+    })
+  } catch (error) {
+    appealError.value = error instanceof ApiError ? error.message : '成绩申诉加载失败'
+  } finally {
+    appealLoading.value = false
+  }
+}
+
+function openAppealAction(row: ScoreAppealStaffView, mode: 'accept' | 'reject') {
+  if (row.status !== 'PENDING') return
+  appealActionTarget.value = row
+  appealActionMode.value = mode
+  appealActionNote.value = ''
+  appealActionError.value = ''
+  appealActionDialog.value = true
+}
+
+async function submitAppealAction() {
+  if (!appealActionTarget.value || appealActionSubmitting.value) return
+  if (!appealActionNoteValid.value) {
+    appealActionError.value = '处理意见须为 2~500 个字符'
+    return
+  }
+  appealActionSubmitting.value = true
+  appealActionError.value = ''
+  const target = appealActionTarget.value
+  try {
+    if (appealActionMode.value === 'reject') {
+      await rejectScoreAppeal(target.id, appealActionNote.value.trim())
+      ElMessage.success('已驳回成绩申诉')
+      appealActionDialog.value = false
+      await loadAppeals()
+    } else {
+      const result = await acceptScoreAppeal(target.id, appealActionNote.value.trim())
+      ElMessage.success('已受理并创建更正修订')
+      appealActionDialog.value = false
+      await router.push(`/teacher/tests/${result.revisionTestId}`)
+    }
+  } catch (error) {
+    appealActionError.value =
+      error instanceof ApiError ? error.message : appealActionMode.value === 'accept' ? '受理失败，请稍后重试' : '驳回失败，请稍后重试'
+  } finally {
+    appealActionSubmitting.value = false
+  }
+}
+
+function goAppealRevision(row: ScoreAppealStaffView) {
+  if (row.revisionTestId) {
+    void router.push(`/teacher/tests/${row.revisionTestId}`)
+  }
+}
+
+watch([appealStatusFilter, appealKeyword], () => {
+  if (activeTab.value === 'appeals') void loadAppeals()
+})
+
 function onTabChange(name: string | number) {
   if (name === 'entry') {
     if (!entryStudentId.value) {
       const target = chooseDefaultEntryStudent()
       if (target) loadEntryStudent(target)
     }
+  }
+  if (name === 'appeals') {
+    void loadAppeals()
   }
 }
 
@@ -608,6 +704,9 @@ watch(
     keyword.value = ''
     statusFilter.value = 'ALL'
     exemptionFilter.value = 'ALL'
+    appealStatusFilter.value = 'ALL'
+    appealKeyword.value = ''
+    appeals.value = []
     activeTab.value = 'roster'
     loadAll()
   },
@@ -615,12 +714,15 @@ watch(
 
 onMounted(() => {
   const tab = typeof route.query.tab === 'string' ? route.query.tab : ''
-  if (['roster', 'entry', 'import', 'exemptions'].includes(tab)) activeTab.value = tab
+  if (['roster', 'entry', 'import', 'exemptions', 'appeals'].includes(tab)) activeTab.value = tab
   loadAll().then(() => {
     if (activeTab.value === 'entry') {
       const studentId = Number(route.query.studentId)
       const target = Number.isFinite(studentId) && studentId > 0 ? studentId : chooseDefaultEntryStudent()
       if (target) loadEntryStudent(target)
+    }
+    if (activeTab.value === 'appeals') {
+      void loadAppeals()
     }
   })
 })
@@ -1277,6 +1379,118 @@ onMounted(() => {
             </div>
           </section>
         </el-tab-pane>
+
+        <!-- ============ EXAM-03 成绩申诉 ============ -->
+        <el-tab-pane name="appeals">
+          <template #label>
+            成绩申诉
+            <span v-if="pendingAppealCount > 0" class="tab-badge">{{ pendingAppealCount }}</span>
+          </template>
+          <section class="hc-card hc-card--padded">
+            <div class="table-toolbar">
+              <div class="table-toolbar__left">
+                <el-select v-model="appealStatusFilter" style="width: 150px" aria-label="申诉状态筛选" data-testid="appeal-status-filter">
+                  <el-option label="全部状态" value="ALL" />
+                  <el-option label="待处理" value="PENDING" />
+                  <el-option label="已受理" value="ACCEPTED" />
+                  <el-option label="已驳回" value="REJECTED" />
+                  <el-option label="已撤回" value="WITHDRAWN" />
+                  <el-option label="已更正" value="CORRECTED" />
+                </el-select>
+                <el-input
+                  v-model="appealKeyword"
+                  placeholder="搜索学生姓名或学号"
+                  clearable
+                  :prefix-icon="Search"
+                  style="width: 230px"
+                />
+                <span class="table-toolbar__count">{{ appeals.length }} 条申诉</span>
+              </div>
+              <div class="table-toolbar__right">
+                <PageHelpTip
+                  label="成绩申诉说明"
+                  content="学生仅可在成绩公示期内对本人当前已发布成绩提交一次申诉；待处理申诉可撤回。教师受理后将创建新的草稿更正修订，需继续完成评分、复核与发布；更正修订发布后原申诉自动办结并通知学生。"
+                />
+                <el-button plain :icon="RefreshRight" :loading="appealLoading" @click="loadAppeals">刷新</el-button>
+              </div>
+            </div>
+
+            <StatePanel v-if="appealLoading" type="loading" compact title="正在加载成绩申诉" />
+            <StatePanel
+              v-else-if="appealError"
+              type="error"
+              compact
+              title="成绩申诉加载失败"
+              :description="appealError"
+              @retry="loadAppeals"
+            />
+            <StatePanel
+              v-else-if="appeals.length === 0"
+              type="empty"
+              compact
+              title="暂无成绩申诉"
+              description="学生提交成绩复核申请后会显示在这里；可调整状态或关键词筛选。"
+            />
+
+            <div v-else class="table-shell">
+              <el-table :data="appeals" style="width: 100%">
+                <el-table-column label="学生" min-width="140">
+                  <template #default="{ row }">
+                    <strong>{{ row.studentName || '—' }}</strong>
+                    <div class="muted mono">{{ row.studentLogin }}</div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="成绩" min-width="170">
+                  <template #default="{ row }">
+                    <div class="appeal-score-cell">
+                      <strong class="num">{{ formatScore(row.total) }} 分</strong>
+                      <span v-if="row.grade" class="muted">{{ row.grade }}</span>
+                      <span class="muted">修订 {{ row.testRevision }} · {{ STATUS_LABELS[row.attemptType] || row.attemptType }}</span>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="申诉理由" min-width="240">
+                  <template #default="{ row }">
+                    <el-tooltip :content="row.reason" placement="top" :show-after="300">
+                      <span class="reason-text appeal-reason-text">{{ row.reason }}</span>
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+                <el-table-column label="状态" min-width="100">
+                  <template #default="{ row }">
+                    <StatusTag :status="row.status" :label="appealStatusLabel(row.status)" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="提交 / 处理信息" min-width="220">
+                  <template #default="{ row }">
+                    <div class="review-meta">
+                      <span>提交：{{ formatDateTime(row.createdAt) }}</span>
+                      <span v-if="row.resolvedAt">
+                        处理：{{ row.resolvedByName || '—' }} · {{ formatDateTime(row.resolvedAt) }}
+                      </span>
+                      <span v-if="row.resolutionNote" class="review-meta__comment">意见：{{ row.resolutionNote }}</span>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" min-width="190" fixed="right">
+                  <template #default="{ row }">
+                    <div v-if="row.status === 'PENDING'" class="table-actions">
+                      <el-button type="primary" link :icon="Check" @click="openAppealAction(row, 'accept')">受理更正</el-button>
+                      <el-button type="danger" link :icon="Close" @click="openAppealAction(row, 'reject')">驳回</el-button>
+                    </div>
+                    <div v-else-if="row.status === 'ACCEPTED'" class="table-actions">
+                      <el-button type="primary" link :icon="EditPen" @click="goAppealRevision(row)">去处理修订</el-button>
+                    </div>
+                    <div v-else-if="row.status === 'CORRECTED' && row.revisionTestId" class="table-actions">
+                      <el-button type="primary" link @click="goAppealRevision(row)">查看更正成绩</el-button>
+                    </div>
+                    <span v-else class="muted">只读</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </section>
+        </el-tab-pane>
       </el-tabs>
     </template>
 
@@ -1311,6 +1525,59 @@ onMounted(() => {
         <el-button @click="reviewDialog = false">取消</el-button>
         <el-button :type="reviewApproved ? 'primary' : 'danger'" :loading="reviewSubmitting" @click="submitReview">
           {{ reviewApproved ? '确认批准' : '确认驳回' }}
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- EXAM-03 成绩申诉处理对话框 -->
+    <el-dialog
+      v-model="appealActionDialog"
+      :title="appealActionMode === 'accept' ? '受理成绩申诉并创建更正修订' : '驳回成绩申诉'"
+      width="min(540px, 94vw)"
+      destroy-on-close
+    >
+      <div class="appeal-action-dialog">
+        <p v-if="appealActionTarget" class="appeal-action-dialog__summary">
+          学生：<strong>{{ appealActionTarget.studentName || '—' }}</strong>
+          <span class="mono">{{ appealActionTarget.studentLogin }}</span>
+          · 成绩 {{ formatScore(appealActionTarget.total) }} 分
+          <template v-if="appealActionTarget.grade">（{{ appealActionTarget.grade }}）</template>
+        </p>
+        <p class="appeal-action-dialog__reason">
+          <span>申诉理由：</span>{{ appealActionTarget?.reason }}
+        </p>
+        <p v-if="appealActionMode === 'accept'" class="appeal-action-dialog__hint">
+          受理后将创建一条 DRAFT 更正修订并进入评分、复核、发布流程；申诉变为“已受理”，待更正修订发布后自动办结为“已更正”并通知学生。
+          若该生已有进行中的更正修订，本次受理会被拒绝且申诉保持待处理。
+        </p>
+        <p v-else class="appeal-action-dialog__hint">
+          驳回后维持原成绩，申诉变为“已驳回”并通知学生；驳回意见将展示给学生。
+        </p>
+        <label class="appeal-action-dialog__label" for="appeal-action-note">
+          处理意见（2~500 字，必填）
+        </label>
+        <el-input
+          id="appeal-action-note"
+          v-model="appealActionNote"
+          type="textarea"
+          :rows="4"
+          maxlength="500"
+          show-word-limit
+          resize="vertical"
+          :placeholder="appealActionMode === 'accept' ? '例如：同意受理，将核对原始记录并更正成绩。' : '例如：原始记录与成绩一致，维持原成绩。'"
+        />
+        <div class="appeal-action-dialog__meta">已输入 {{ appealActionNoteLength }} 字（2~500 字）</div>
+        <p v-if="appealActionError" class="appeal-action-dialog__error" role="alert">{{ appealActionError }}</p>
+      </div>
+      <template #footer>
+        <el-button @click="appealActionDialog = false">取消</el-button>
+        <el-button
+          :type="appealActionMode === 'accept' ? 'primary' : 'danger'"
+          :loading="appealActionSubmitting"
+          :disabled="!appealActionNoteValid"
+          @click="submitAppealAction"
+        >
+          {{ appealActionMode === 'accept' ? '确认受理并创建修订' : '确认驳回' }}
         </el-button>
       </template>
     </el-dialog>
@@ -2338,5 +2605,76 @@ onMounted(() => {
   .entry-side {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- EXAM-03 成绩申诉 ---------- */
+.appeal-score-cell {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.appeal-score-cell .num {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.appeal-reason-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+.appeal-action-dialog {
+  display: grid;
+  gap: 10px;
+}
+.appeal-action-dialog__summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.appeal-action-dialog__summary .mono {
+  margin: 0 4px;
+  color: var(--color-text-secondary);
+}
+.appeal-action-dialog__reason {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--color-bg-muted);
+  border-left: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.appeal-action-dialog__reason span {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.appeal-action-dialog__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+.appeal-action-dialog__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.appeal-action-dialog__meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+.appeal-action-dialog__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
 }
 </style>

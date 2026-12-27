@@ -33,6 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -703,5 +704,180 @@ class NotificationImportExportIntegrationTest {
         assertThat(notice.path("content").asText()).contains("学生丙").contains("student_c").contains("2026 年秋季学期模拟体测");
         assertThat(notice.path("link").asText()).isEqualTo("/teacher/batches/" + batchId);
         assertThat(notice.path("read").asBoolean()).isFalse();
+    }
+
+    @Test
+    @Order(12)
+    @DisplayName("n12 用户归档：已删除列表可见，本人可恢复；管理员不能代恢复；未读计数恢复")
+    void n12_archivedListAndRestoreOnlySelf() throws Exception {
+        notificationService.notify(studentAId, NotificationService.TYPE_SYSTEM,
+                "归档验收通知", "用于验证本人归档与恢复。", "/student/history");
+        int unreadBefore = unreadCountOf(studentA);
+        JsonNode target = notificationsOf(studentA).stream()
+                .filter(item -> "归档验收通知".equals(item.path("title").asText()))
+                .findFirst().orElseThrow();
+        long notificationId = target.path("id").asLong();
+
+        assertThat(doDelete(studentA, "/api/v1/notifications/" + notificationId).getResponse().getStatus())
+                .isEqualTo(204);
+        assertThat(unreadCountOf(studentA)).isEqualTo(unreadBefore - 1);
+        assertThat(notificationsOf(studentA).stream()
+                .noneMatch(item -> "归档验收通知".equals(item.path("title").asText()))).isTrue();
+
+        MvcResult archived = doGet(studentA,
+                "/api/v1/notifications?archivedOnly=true&page=1&size=10&type=SYSTEM");
+        assertThat(archived.getResponse().getStatus()).isEqualTo(200);
+        JsonNode archivedBody = body(archived);
+        assertThat(archivedBody.path("total").asInt()).isGreaterThanOrEqualTo(1);
+        assertThat(archivedBody.path("items").toString()).contains("归档验收通知");
+        assertThat(doPost(admin, "/api/v1/notifications/" + notificationId + "/restore", null)
+                .getResponse().getStatus()).isEqualTo(404);
+
+        MvcResult restored = doPost(studentA, "/api/v1/notifications/" + notificationId + "/restore", null);
+        assertThat(restored.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(restored).path("read").asBoolean()).isFalse();
+        assertThat(unreadCountOf(studentA)).isEqualTo(unreadBefore);
+        assertThat(notificationsOf(studentA).stream()
+                .anyMatch(item -> "归档验收通知".equals(item.path("title").asText()))).isTrue();
+        assertThat(body(doGet(studentA,
+                "/api/v1/notifications?archivedOnly=true&page=1&size=10&type=SYSTEM")).path("items").toString())
+                .doesNotContain("归档验收通知");
+    }
+
+    @Test
+    @Order(13)
+    @DisplayName("n13 公告生命周期：仅草稿可删除；已撤回公告恢复、不复活用户本人归档副本")
+    void n13_announcementDraftDeleteAndRevokedRestore() throws Exception {
+        MvcResult createdDraft = doPost(admin, "/api/v1/admin/announcements",
+                map("title", "删除验收草稿", "content", "仅用于删除草稿验收", "link", null));
+        assertThat(createdDraft.getResponse().getStatus()).isEqualTo(200);
+        long draftId = body(createdDraft).path("id").asLong();
+        assertThat(doDelete(admin, "/api/v1/admin/announcements/" + draftId).getResponse().getStatus())
+                .isEqualTo(204);
+        assertThat(doGet(admin, "/api/v1/admin/announcements").getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .doesNotContain("删除验收草稿");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_logs WHERE action = 'ANNOUNCEMENT_DELETE' AND target_id = ?",
+                Integer.class, draftId)).isEqualTo(1);
+
+        MvcResult created = doPost(admin, "/api/v1/admin/announcements",
+                map("title", "恢复验收公告", "content", "用于恢复已撤回公告验收", "link", "/student"));
+        assertThat(created.getResponse().getStatus()).isEqualTo(200);
+        long announcementId = body(created).path("id").asLong();
+        assertThat(doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/publish", null)
+                .getResponse().getStatus()).isEqualTo(200);
+        assertThat(doDelete(admin, "/api/v1/admin/announcements/" + announcementId).getResponse().getStatus())
+                .isEqualTo(409);
+        assertThat(notificationsOf(studentB).stream()
+                .filter(item -> "恢复验收公告".equals(item.path("title").asText()))
+                .findFirst()).isPresent();
+        long userCopyId = notificationsOf(studentB).stream()
+                .filter(item -> "恢复验收公告".equals(item.path("title").asText()))
+                .findFirst().orElseThrow().path("id").asLong();
+        assertThat(doDelete(studentB, "/api/v1/notifications/" + userCopyId).getResponse().getStatus())
+                .isEqualTo(204);
+
+        assertThat(doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/revoke", null)
+                .getResponse().getStatus()).isEqualTo(200);
+        assertThat(doPost(studentB, "/api/v1/notifications/" + userCopyId + "/restore", null)
+                .getResponse().getStatus()).isEqualTo(404);
+        assertThat(notificationsOf(studentB).stream()
+                .anyMatch(item -> "恢复验收公告".equals(item.path("title").asText()))).isFalse();
+        assertThat(doGet(studentB, "/api/v1/notifications?archivedOnly=true&page=1&size=10").getResponse()
+                .getContentAsString(StandardCharsets.UTF_8)).doesNotContain("恢复验收公告");
+
+        MvcResult restored = doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/restore", null);
+        assertThat(restored.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(restored).path("status").asText()).isEqualTo("PUBLISHED");
+        assertThat(body(restored).path("revokedAt").isNull()).isTrue();
+        assertThat(notificationsOf(studentA).stream()
+                .anyMatch(item -> "恢复验收公告".equals(item.path("title").asText()))).isTrue();
+        assertThat(notificationsOf(studentB).stream()
+                .anyMatch(item -> "恢复验收公告".equals(item.path("title").asText()))).isFalse();
+        assertThat(doGet(studentB, "/api/v1/notifications?archivedOnly=true&page=1&size=10").getResponse()
+                .getContentAsString(StandardCharsets.UTF_8)).contains("恢复验收公告");
+        assertThat(doPost(studentB, "/api/v1/notifications/" + userCopyId + "/restore", null)
+                .getResponse().getStatus()).isEqualTo(200);
+        assertThat(notificationsOf(studentB).stream()
+                .anyMatch(item -> "恢复验收公告".equals(item.path("title").asText()))).isTrue();
+        assertThat(doGet(studentB, "/api/v1/notifications?archivedOnly=true&page=1&size=10").getResponse()
+                .getContentAsString(StandardCharsets.UTF_8)).doesNotContain("恢复验收公告");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_logs WHERE action = 'ANNOUNCEMENT_RESTORE' AND target_id = ?",
+                Integer.class, announcementId)).isEqualTo(1);
+    }
+
+    @Test
+    @Order(14)
+    @DisplayName("n14 通知偏好/免打扰：可选类型可关闭；DND 暂停可选；系统通知始终保留")
+    void n14_notificationPreferencesAndDnd() throws Exception {
+        assertThat(mockMvc.perform(get("/api/v1/notifications/preferences")).andReturn()
+                .getResponse().getStatus()).isEqualTo(401);
+        MvcResult defaults = doGet(studentA, "/api/v1/notifications/preferences");
+        assertThat(defaults.getResponse().getStatus()).isEqualTo(200);
+        JsonNode defaultPref = body(defaults);
+        assertThat(defaultPref.path("dndEnabled").asBoolean()).isFalse();
+        assertThat(defaultPref.path("optionalTypes").path("REPORT_PUBLISHED").asBoolean()).isTrue();
+        assertThat(defaultPref.path("optionalTypes").has("SYSTEM")).isFalse();
+        assertThat(defaultPref.path("mandatoryTypes").toString()).contains("SYSTEM");
+
+        MvcResult selected = doPut(studentA, "/api/v1/notifications/preferences",
+                map("dndEnabled", false, "optionalTypes", map("REPORT_PUBLISHED", false)));
+        assertThat(selected.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(selected).path("optionalTypes").path("REPORT_PUBLISHED").asBoolean()).isFalse();
+
+        notificationService.notify(studentAId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "偏好-成绩发布", "已关闭成绩发布通知", null);
+        notificationService.notify(studentAId, NotificationService.TYPE_SYSTEM,
+                "偏好-系统通知", "系统通知强制保留", null);
+        assertThat(notificationsOf(studentA).stream()
+                .noneMatch(item -> "偏好-成绩发布".equals(item.path("title").asText()))).isTrue();
+        assertThat(notificationsOf(studentA).stream()
+                .anyMatch(item -> "偏好-系统通知".equals(item.path("title").asText()))).isTrue();
+
+        MvcResult dnd = doPut(studentA, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "optionalTypes", map("REPORT_PUBLISHED", true)));
+        assertThat(dnd.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(dnd).path("dndEnabled").asBoolean()).isTrue();
+        notificationService.notify(studentAId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "偏好-DND成绩", "免打扰期间不生成", null);
+        notificationService.notify(studentAId, NotificationService.TYPE_MAKEUP_CREATED,
+                "偏好-DND补测", "免打扰期间不生成", null);
+        notificationService.notify(studentAId, NotificationService.TYPE_SYSTEM,
+                "偏好-DND系统", "免打扰不影响系统通知", null);
+        assertThat(notificationsOf(studentA).stream()
+                .noneMatch(item -> item.path("title").asText().startsWith("偏好-DND成绩")
+                        || item.path("title").asText().startsWith("偏好-DND补测"))).isTrue();
+        assertThat(notificationsOf(studentA).stream()
+                .anyMatch(item -> "偏好-DND系统".equals(item.path("title").asText()))).isTrue();
+
+        MvcResult invalid = doPut(studentA, "/api/v1/notifications/preferences",
+                map("dndEnabled", false, "optionalTypes", map("SYSTEM", false)));
+        assertThat(invalid.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(invalid).path("fieldErrors").toString()).contains("SYSTEM");
+
+        MvcResult restored = doPut(studentA, "/api/v1/notifications/preferences",
+                map("dndEnabled", false, "optionalTypes", map(
+                        "REPORT_PUBLISHED", true, "EXEMPTION_REVIEWED", true, "MAKEUP_CREATED", true,
+                        "SCORE_APPEAL_ACCEPTED", true, "SCORE_APPEAL_REJECTED", true,
+                        "SCORE_APPEAL_CORRECTED", true)));
+        assertThat(restored.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(restored).path("dndEnabled").asBoolean()).isFalse();
+    }
+
+    @Test
+    @Order(15)
+    @DisplayName("n15 SSE 未读流：匿名 401；登录后可建立 text/event-stream 并收到初始未读数")
+    void n15_sseUnreadStream() throws Exception {
+        assertThat(mockMvc.perform(get("/api/v1/notifications/stream")).andReturn()
+                .getResponse().getStatus()).isEqualTo(401);
+        MvcResult result = mockMvc.perform(get("/api/v1/notifications/stream")
+                        .session(studentA.session).accept(org.springframework.http.MediaType.TEXT_EVENT_STREAM))
+                .andExpect(request().asyncStarted()).andReturn();
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(result.getResponse().getContentType()).startsWith("text/event-stream");
+        assertThat(result.getResponse().getContentAsString()).contains("event:unread");
+        assertThat(result.getResponse().getContentAsString()).contains("unreadCount");
+        result.getRequest().getAsyncContext().complete();
     }
 }

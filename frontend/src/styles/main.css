@@ -582,6 +582,7 @@ button {
 
 /* 极端长文本：页面、弹窗和抽屉中的连续长串允许在需要时换行 */
 .page-wrap,
+.page,
 .el-dialog__body,
 .el-drawer__body {
   overflow-wrap: anywhere;

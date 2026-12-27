@@ -54,6 +54,8 @@ describe('格式化与区间工具', () => {
       'ANNOUNCEMENT_UPDATE',
       'ANNOUNCEMENT_PUBLISH',
       'ANNOUNCEMENT_REVOKE',
+      'ANNOUNCEMENT_DELETE',
+      'ANNOUNCEMENT_RESTORE',
     ]
     for (const action of actions) {
       expect(auditActionLabel(action)).not.toBe(action)

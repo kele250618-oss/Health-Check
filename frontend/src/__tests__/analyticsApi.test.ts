@@ -2,6 +2,7 @@ import MockAdapter from 'axios-mock-adapter'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { http } from '@/api/http'
 import { getAdminAnalytics, getBatchAnalytics } from '@/api/analytics'
+import { getAdminTeacherWorkload } from '@/api/admin'
 import { getMyTest } from '@/api/student'
 import type { AnalyticsResponse } from '@/api/types'
 
@@ -85,6 +86,28 @@ describe('FR-06 前端 API 对接实际后端契约', () => {
     mock.resetHistory()
     await getAdminAnalytics({ ruleSetId: null, term: '', classId: null })
     expect(mock.history.get[0].params).toEqual({})
+  })
+
+  it('FR-08 管理员教师工作量请求 /analytics/admin/teacher-workload，term 为空不发送参数', async () => {
+    mock.onGet('/analytics/admin/teacher-workload').reply(200, {
+      selectedTerm: null,
+      availableTerms: ['2026-2027 学年第一学期'],
+      summary: {},
+      teachers: [],
+      notes: [],
+    })
+
+    await getAdminTeacherWorkload('2026-2027 学年第一学期')
+    expect(mock.history.get).toHaveLength(1)
+    expect(mock.history.get[0].url).toBe('/analytics/admin/teacher-workload')
+    expect(mock.history.get[0].params).toEqual({ term: '2026-2027 学年第一学期' })
+
+    mock.resetHistory()
+    await getAdminTeacherWorkload()
+    expect(mock.history.get[0].params).toBeUndefined()
+    mock.resetHistory()
+    await getAdminTeacherWorkload('')
+    expect(mock.history.get[0].params).toBeUndefined()
   })
 
   it('学生成绩详情直接保留 levelInfo 等级契约（含 DEMO 未配置等级）', async () => {

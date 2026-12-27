@@ -115,6 +115,7 @@ const badgeText = computed(() => {
       :src="currentSrc"
       :alt="showFallbackBadge ? label : '场所实景图片'"
       class="venue-image__img"
+      :class="{ 'venue-image__img--placeholder': showFallbackBadge }"
       loading="lazy"
       decoding="async"
       @loadstart="startTimeout"
@@ -161,6 +162,11 @@ const badgeText = computed(() => {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* 占位图/失败回退图完整展示，不裁切、不拉伸；真实照片仍为 cover 铺满 */
+.venue-image__img--placeholder {
+  object-fit: contain;
 }
 
 .venue-image__loading {

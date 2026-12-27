@@ -76,6 +76,10 @@ public interface UserMapper {
     @Select("SELECT * FROM users WHERE role = #{role} AND enabled = 1 ORDER BY id")
     List<User> findEnabledByRole(String role);
 
+    /** FR-08：账号归属统计需包含停用账号，enabled 原样返回。 */
+    @Select("SELECT * FROM users WHERE role = #{role} ORDER BY id")
+    List<User> findByRole(String role);
+
     @Select("SELECT COUNT(*) FROM users WHERE role = #{role}")
     long countByRole(String role);
 

@@ -1,0 +1,172 @@
+{
+  "startedAt": "2026-12-27T18:53:30.349Z",
+  "frontend": "http://127.0.0.1:5173",
+  "backend": "http://127.0.0.1:18083",
+  "runId": "20261227185330",
+  "checks": [
+    {
+      "name": "学生 /me/score-publicity 返回 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "学生当前已发布成绩至少 2 条",
+      "ok": true,
+      "detail": "实际 2 条"
+    },
+    {
+      "name": "找到主批次可确认/申诉成绩",
+      "ok": true,
+      "detail": "2026 年秋季学期模拟体测 (#2)"
+    },
+    {
+      "name": "找到历史批次可申诉成绩",
+      "ok": true,
+      "detail": "2025-2026 学年春季学期模拟体测（历史对照） (#1)"
+    },
+    {
+      "name": "主批次在公示期内",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "历史批次在公示期内",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "公示截止时间由后端返回",
+      "ok": true,
+      "detail": "2027-01-04T02:53:25.081 / 2027-01-04T02:53:24.767"
+    },
+    {
+      "name": "学生确认成绩成功并展示已确认",
+      "ok": true,
+      "detail": "总分仍为 86"
+    },
+    {
+      "name": "确认不改成绩",
+      "ok": true,
+      "detail": "86 → 86"
+    },
+    {
+      "name": "申诉提交成功（2026 年秋季学期模拟体测）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "申诉提交成功（2025-2026 学年春季学期模拟体测（历史对照））",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "已确认后仍可提交申诉（AC-05）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "教师收到成绩申诉提交通知",
+      "ok": true,
+      "detail": "SCORE_APPEAL_SUBMITTED × 2"
+    },
+    {
+      "name": "教师申诉通知链接指向批次申诉页签",
+      "ok": true,
+      "detail": "/teacher/batches/2?tab=appeals | /teacher/batches/1?tab=appeals"
+    },
+    {
+      "name": "教师驳回 PENDING 申诉成功",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "教师受理申诉后跳转到更正修订评分页",
+      "ok": true,
+      "detail": "修订记录 #4"
+    },
+    {
+      "name": "更正修订可计算评分",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "更正修订报告生成完成且可复核",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "更正修订发布成功且成为当前发布版本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "发布后教师批次申诉列表显示已更正",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "学生收到申诉驳回通知",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "学生收到申诉受理通知",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "学生收到成绩更正通知",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "成绩更正通知链接指向学生申诉页签",
+      "ok": true,
+      "detail": "/student/history?tab=appeals"
+    },
+    {
+      "name": "驳回后学生仍看到原成绩与已驳回申诉",
+      "ok": true,
+      "detail": "原始记录与现场一致，维持原成绩（20261227185330）"
+    },
+    {
+      "name": "更正修订成为学生当前发布成绩",
+      "ok": true,
+      "detail": "修订 2"
+    },
+    {
+      "name": "学生页展示驳回处理意见",
+      "ok": true,
+      "detail": "原始记录与现场一致，维持原成绩（20261227185330）"
+    },
+    {
+      "name": "学生通知中心显示“成绩更正”类型",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器无未预期页面错误/console 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "gaps": [
+    {
+      "name": "学生成绩确认页未展示已更正状态",
+      "detail": "AC-14/FR-12 要求学生页显示“已更正”；/me/score-publicity 仅返回当前发布记录，原已归档成绩上的 CORRECTED 申诉未出现在列表，学生只能看到更正通知和新的当前成绩。"
+    }
+  ],
+  "failures": [],
+  "ids": {
+    "acceptTestId": 2,
+    "rejectTestId": 1,
+    "acceptBatchId": 1,
+    "rejectBatchId": 2,
+    "appealAcceptId": 1,
+    "appealRejectId": 2,
+    "revisionTestId": 4
+  },
+  "pageErrors": [],
+  "finishedAt": "2026-12-27T18:53:47.430Z",
+  "ok": true
+}

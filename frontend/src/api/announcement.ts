@@ -46,3 +46,14 @@ export async function revokeAnnouncement(id: number): Promise<AnnouncementItem> 
   const { data } = await http.post<AnnouncementItem>(`/admin/announcements/${id}/revoke`)
   return data
 }
+
+/** 仅草稿公告可删除。 */
+export async function deleteAnnouncement(id: number): Promise<void> {
+  await http.delete(`/admin/announcements/${id}`)
+}
+
+/** 恢复已撤回公告；只恢复公告级撤回的通知副本，用户本人归档的不恢复。 */
+export async function restoreAnnouncement(id: number): Promise<AnnouncementItem> {
+  const { data } = await http.post<AnnouncementItem>(`/admin/announcements/${id}/restore`)
+  return data
+}

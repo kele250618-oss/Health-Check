@@ -2,7 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Check, Pointer } from '@element-plus/icons-vue'
+import { Check, Pointer, Setting } from '@element-plus/icons-vue'
+import NotificationPreferencesDialog from '@/components/NotificationPreferencesDialog.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
@@ -12,6 +13,7 @@ import {
   markNotificationUnread,
   NOTIFICATION_TYPE_LABELS,
   queryNotifications,
+  restoreNotification,
   type NotificationItem,
 } from '@/api/notification'
 import { formatDateTime } from '@/utils/format'
@@ -36,10 +38,14 @@ const typeFilter = ref('')
 const markingAll = ref(false)
 const pendingUnreadIds = ref<number[]>([])
 const pendingDeleteIds = ref<number[]>([])
+const pendingRestoreIds = ref<number[]>([])
+const preferencesVisible = ref(false)
 let loadSeq = 0
 
 const typeLabel = (type: string) => NOTIFICATION_TYPE_LABELS[type] ?? type
-const hasFilters = computed(() => activeTab.value === 'unread' || typeFilter.value.length > 0)
+const isArchived = computed(() => activeTab.value === 'archived')
+const hasFilters = computed(() =>
+  activeTab.value === 'unread' || activeTab.value === 'archived' || typeFilter.value.length > 0)
 const pagerVisible = computed(() => total.value > size.value)
 
 function isInternalLink(link: string | null | undefined): link is string {
@@ -54,13 +60,18 @@ function isPendingDelete(id: number) {
   return pendingDeleteIds.value.includes(id)
 }
 
+function isPendingRestore(id: number) {
+  return pendingRestoreIds.value.includes(id)
+}
+
 function queryParams() {
-  return {
+  const params = {
     page: page.value,
     size: size.value,
     type: typeFilter.value || null,
     unreadOnly: activeTab.value === 'unread',
   }
+  return activeTab.value === 'archived' ? { ...params, archivedOnly: true } : params
 }
 
 async function load() {
@@ -101,6 +112,7 @@ watch([activeTab, typeFilter], () => {
 })
 
 async function open(item: NotificationItem) {
+  if (isArchived.value) return
   if (!item.read) {
     try {
       const updated = await markNotificationRead(item.id)
@@ -136,7 +148,7 @@ async function removeNotification(item: NotificationItem) {
   if (isPendingDelete(item.id) || isPendingUnread(item.id)) return
   try {
     await ElMessageBox.confirm(
-      `删除后该通知将不再显示，且当前无法恢复。确认删除《${item.title}》？`,
+      `删除后通知会移入「已归档」，可在已归档页签恢复。确认删除《${item.title}》？`,
       '删除通知',
       { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' },
     )
@@ -156,8 +168,22 @@ async function removeNotification(item: NotificationItem) {
   }
 }
 
+async function restore(item: NotificationItem) {
+  if (isPendingRestore(item.id)) return
+  pendingRestoreIds.value = [...pendingRestoreIds.value, item.id]
+  try {
+    await restoreNotification(item.id)
+    ElMessage.success('通知已恢复')
+    await load()
+  } catch (ex) {
+    ElMessage.error(ex instanceof Error ? ex.message : '恢复失败，请稍后重试')
+  } finally {
+    pendingRestoreIds.value = pendingRestoreIds.value.filter((id) => id !== item.id)
+  }
+}
+
 async function markAll() {
-  if (markingAll.value || unreadCount.value === 0) return
+  if (markingAll.value || unreadCount.value === 0 || isArchived.value) return
   markingAll.value = true
   try {
     const result = await markAllNotificationsRead()
@@ -201,13 +227,14 @@ onMounted(() => {
     <PageHeader
       eyebrow="站内消息"
       title="通知中心"
-      description="成绩发布、免测审核、补测安排等事件的站内提醒；仅本人可见，外部短信 / 微信渠道未启用。"
+      description="成绩发布、免测审核、补测安排等事件的站内提醒；仅本人可见，删除后可归档并恢复，外部短信 / 微信渠道未启用。"
     >
       <template #actions>
+        <el-button :icon="Setting" @click="preferencesVisible = true">通知偏好</el-button>
         <el-button
           class="mark-all"
           :icon="Check"
-          :disabled="unreadCount === 0"
+          :disabled="unreadCount === 0 || activeTab === 'archived'"
           :loading="markingAll"
           @click="markAll"
         >
@@ -225,6 +252,7 @@ onMounted(() => {
               <span>未读（{{ unreadCount }}）</span>
             </template>
           </el-tab-pane>
+          <el-tab-pane label="已归档" name="archived" />
         </el-tabs>
         <div class="filter-field">
           <label class="filter-field__label" for="notification-type-filter">通知类型</label>
@@ -266,6 +294,12 @@ onMounted(() => {
       description="成绩发布、免测审核结果与补测安排会在这里提醒你。"
     />
     <StatePanel
+      v-else-if="items.length === 0 && activeTab === 'archived' && typeFilter.length === 0"
+      type="empty"
+      title="暂无归档通知"
+      description="删除的通知会保留在这里，可随时恢复；公告撤回的通知不在此列。"
+    />
+    <StatePanel
       v-else-if="items.length === 0 && hasFilters"
       type="empty"
       title="当前筛选下没有通知"
@@ -286,9 +320,9 @@ onMounted(() => {
           <button
             type="button"
             class="notice"
-            :class="{ 'notice--unread': !item.read, 'notice--link': isInternalLink(item.link) }"
+            :class="{ 'notice--unread': !item.read, 'notice--link': !isArchived && isInternalLink(item.link) }"
             :aria-label="`${item.read ? '已读' : '未读'}通知：${item.title}`"
-            :disabled="isPendingUnread(item.id) || isPendingDelete(item.id)"
+            :disabled="isArchived || isPendingUnread(item.id) || isPendingDelete(item.id) || isPendingRestore(item.id)"
             @click="open(item)"
           >
             <span class="notice__dot" aria-hidden="true"></span>
@@ -299,32 +333,45 @@ onMounted(() => {
                 <time class="notice__time">{{ formatDateTime(item.createdAt) }}</time>
               </span>
               <span v-if="item.content" class="notice__content">{{ item.content }}</span>
-              <span v-if="isInternalLink(item.link)" class="notice__go">
+              <span v-if="!isArchived && isInternalLink(item.link)" class="notice__go">
                 <el-icon><Pointer /></el-icon>
                 前往查看
               </span>
             </span>
           </button>
           <div class="notice-actions">
-            <button
-              v-if="item.read"
-              type="button"
-              class="notice__unread-action"
-              :disabled="isPendingUnread(item.id) || isPendingDelete(item.id)"
-              :aria-label="`将「${item.title}」标记为未读`"
-              @click.stop="markUnread(item)"
-            >
-              标记未读
-            </button>
-            <button
-              type="button"
-              class="notice__delete-action"
-              :disabled="isPendingDelete(item.id) || isPendingUnread(item.id)"
-              :aria-label="`删除通知：${item.title}`"
-              @click.stop="removeNotification(item)"
-            >
-              删除
-            </button>
+            <template v-if="isArchived">
+              <button
+                type="button"
+                class="notice__restore-action"
+                :disabled="isPendingRestore(item.id)"
+                :aria-label="`恢复通知：${item.title}`"
+                @click.stop="restore(item)"
+              >
+                恢复
+              </button>
+            </template>
+            <template v-else>
+              <button
+                v-if="item.read"
+                type="button"
+                class="notice__unread-action"
+                :disabled="isPendingUnread(item.id) || isPendingDelete(item.id)"
+                :aria-label="`将「${item.title}」标记为未读`"
+                @click.stop="markUnread(item)"
+              >
+                标记未读
+              </button>
+              <button
+                type="button"
+                class="notice__delete-action"
+                :disabled="isPendingDelete(item.id) || isPendingUnread(item.id)"
+                :aria-label="`删除通知：${item.title}`"
+                @click.stop="removeNotification(item)"
+              >
+                删除
+              </button>
+            </template>
           </div>
         </li>
       </ul>
@@ -341,6 +388,8 @@ onMounted(() => {
         />
       </div>
     </section>
+
+    <NotificationPreferencesDialog v-model="preferencesVisible" />
   </div>
 </template>
 
@@ -500,9 +549,12 @@ onMounted(() => {
 }
 
 .notice__title {
+  min-width: 0;
+  max-width: 100%;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .notice--unread .notice__title {
@@ -538,7 +590,8 @@ onMounted(() => {
 }
 
 .notice__unread-action,
-.notice__delete-action {
+.notice__delete-action,
+.notice__restore-action {
   flex-shrink: 0;
   padding: 4px 8px;
   border: 1px solid var(--color-border);
@@ -566,8 +619,19 @@ onMounted(() => {
   color: var(--color-danger);
 }
 
+.notice__restore-action {
+  color: var(--color-primary);
+}
+
+.notice__restore-action:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
 .notice__unread-action:disabled,
-.notice__delete-action:disabled {
+.notice__delete-action:disabled,
+.notice__restore-action:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }

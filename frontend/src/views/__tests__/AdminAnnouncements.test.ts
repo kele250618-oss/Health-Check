@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   updateAnnouncement: vi.fn(),
   publishAnnouncement: vi.fn(),
   revokeAnnouncement: vi.fn(),
+  deleteAnnouncement: vi.fn(),
+  restoreAnnouncement: vi.fn(),
 }))
 
 vi.mock('@/api/announcement', () => ({
@@ -17,6 +19,8 @@ vi.mock('@/api/announcement', () => ({
   updateAnnouncement: mocks.updateAnnouncement,
   publishAnnouncement: mocks.publishAnnouncement,
   revokeAnnouncement: mocks.revokeAnnouncement,
+  deleteAnnouncement: mocks.deleteAnnouncement,
+  restoreAnnouncement: mocks.restoreAnnouncement,
 }))
 
 function announcement(overrides: Record<string, unknown> = {}) {
@@ -90,6 +94,8 @@ describe('系统公告管理（ADMIN）', () => {
     mocks.updateAnnouncement.mockResolvedValue(announcement({ id: 1, title: '系统维护通知（更新）' }))
     mocks.publishAnnouncement.mockResolvedValue(announcement({ id: 1, status: 'PUBLISHED', recipientCount: 8 }))
     mocks.revokeAnnouncement.mockResolvedValue(announcement({ id: 2, status: 'REVOKED', recipientCount: 8 }))
+    mocks.deleteAnnouncement.mockResolvedValue(undefined)
+    mocks.restoreAnnouncement.mockResolvedValue(announcement({ id: 3, status: 'PUBLISHED', recipientCount: 8 }))
   })
 
   afterEach(() => {
@@ -110,7 +116,9 @@ describe('系统公告管理（ADMIN）', () => {
     expect(text).toContain('接收账号')
     expect(buttonByText(wrapper, '新建公告')).toBeDefined()
     expect(rowByText(wrapper, '系统维护通知')!.text()).toContain('发布')
+    expect(rowByText(wrapper, '系统维护通知')!.text()).toContain('删除')
     expect(rowByText(wrapper, '成绩发布安排')!.text()).toContain('撤回')
+    expect(rowByText(wrapper, '旧公告')!.text()).toContain('恢复')
   })
 
   it('保存新公告草稿并重新加载列表', async () => {
@@ -163,6 +171,20 @@ describe('系统公告管理（ADMIN）', () => {
     await rowByText(wrapper, '成绩发布安排')!.findAll('button').find((b) => b.text().includes('撤回'))!.trigger('click')
     await flushPromises()
     expect(mocks.revokeAnnouncement).toHaveBeenCalledWith(2)
+    expect(mocks.listAnnouncements).toHaveBeenCalledTimes(3)
+  })
+
+  it('删除草稿与恢复已撤回公告都需确认，成功后重新加载列表', async () => {
+    const wrapper = await mountPage()
+    await rowByText(wrapper, '系统维护通知')!.findAll('button').find((b) => b.text().includes('删除'))!.trigger('click')
+    await flushPromises()
+    expect(ElMessageBox.confirm).toHaveBeenCalled()
+    expect(mocks.deleteAnnouncement).toHaveBeenCalledWith(1)
+    expect(mocks.listAnnouncements).toHaveBeenCalledTimes(2)
+
+    await rowByText(wrapper, '旧公告')!.findAll('button').find((b) => b.text().includes('恢复'))!.trigger('click')
+    await flushPromises()
+    expect(mocks.restoreAnnouncement).toHaveBeenCalledWith(3)
     expect(mocks.listAnnouncements).toHaveBeenCalledTimes(3)
   })
 })

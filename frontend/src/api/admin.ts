@@ -1,5 +1,6 @@
 import { http } from './http'
 import type {
+  AdminTeacherWorkload,
   AuditLogView,
   BatchSummary,
   ClassCandidatesResponse,
@@ -308,5 +309,14 @@ export async function exportNationalCsv(batchId: number): Promise<NationalExport
 
 export async function listAllBatches(): Promise<BatchSummary[]> {
   const { data } = await http.get<BatchSummary[]>('/batches')
+  return data
+}
+
+/* ---------------- FR-08 体测组织进度与教师工作量（只读聚合） ---------------- */
+
+export async function getAdminTeacherWorkload(term?: string): Promise<AdminTeacherWorkload> {
+  const { data } = await http.get<AdminTeacherWorkload>('/analytics/admin/teacher-workload', {
+    params: term ? { term } : undefined,
+  })
   return data
 }

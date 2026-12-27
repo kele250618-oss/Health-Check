@@ -117,6 +117,11 @@ app:
       default-radius-meters: 3000
       max-results: 20
 
+healthcheck:
+  score-publicity:
+    # EXAM-03 成绩公示期（天）：默认 7，允许 1~30；截止时间 = published_at + window-days。
+    window-days: ${SCORE_PUBLICITY_WINDOW_DAYS:7}
+
 logging:
   level:
     root: INFO

@@ -28,7 +28,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class NotificationService {
 
-    /** 允许的通知类型（与通知迁移 CHECK 约束一致，V17 扩展教师侧事件类型）。 */
+    /** 允许的通知类型（与通知迁移 CHECK 约束一致，V17 教师事件、V18 成绩申诉、V20 周报待复核）。 */
     public static final String TYPE_REPORT_PUBLISHED = "REPORT_PUBLISHED";
     public static final String TYPE_EXEMPTION_REVIEWED = "EXEMPTION_REVIEWED";
     public static final String TYPE_MAKEUP_CREATED = "MAKEUP_CREATED";
@@ -36,6 +36,11 @@ public class NotificationService {
     public static final String TYPE_EXEMPTION_SUBMITTED = "EXEMPTION_SUBMITTED";
     public static final String TYPE_GROWTH_ADJUSTMENT_REQUESTED = "GROWTH_ADJUSTMENT_REQUESTED";
     public static final String TYPE_GROWTH_RESUME_REQUESTED = "GROWTH_RESUME_REQUESTED";
+    public static final String TYPE_SCORE_APPEAL_SUBMITTED = "SCORE_APPEAL_SUBMITTED";
+    public static final String TYPE_SCORE_APPEAL_ACCEPTED = "SCORE_APPEAL_ACCEPTED";
+    public static final String TYPE_SCORE_APPEAL_REJECTED = "SCORE_APPEAL_REJECTED";
+    public static final String TYPE_SCORE_APPEAL_CORRECTED = "SCORE_APPEAL_CORRECTED";
+    public static final String TYPE_GROWTH_REVIEW_SUBMITTED = "GROWTH_REVIEW_SUBMITTED";
 
     private static final int MAX_LIST_LIMIT = 100;
     private static final int DEFAULT_LIST_LIMIT = 20;
@@ -44,11 +49,15 @@ public class NotificationService {
     private static final int MAX_PAGE_SIZE = 50;
     private static final Set<String> ALLOWED_TYPES = Set.of(
             TYPE_REPORT_PUBLISHED, TYPE_EXEMPTION_REVIEWED, TYPE_MAKEUP_CREATED, TYPE_SYSTEM,
-            TYPE_EXEMPTION_SUBMITTED, TYPE_GROWTH_ADJUSTMENT_REQUESTED, TYPE_GROWTH_RESUME_REQUESTED);
+            TYPE_EXEMPTION_SUBMITTED, TYPE_GROWTH_ADJUSTMENT_REQUESTED, TYPE_GROWTH_RESUME_REQUESTED,
+            TYPE_SCORE_APPEAL_SUBMITTED, TYPE_SCORE_APPEAL_ACCEPTED, TYPE_SCORE_APPEAL_REJECTED,
+            TYPE_SCORE_APPEAL_CORRECTED, TYPE_GROWTH_REVIEW_SUBMITTED);
 
     private final NotificationMapper notificationMapper;
     private final AccessService accessService;
     private final ClassMapper classMapper;
+    private final NotificationPreferenceService notificationPreferenceService;
+    private final NotificationStreamService notificationStreamService;
 
     /**
      * 系统内部写入一条站内通知。非事务方法：由调用方事务携带写入；
@@ -59,6 +68,9 @@ public class NotificationService {
             return;
         }
         try {
+            if (!notificationPreferenceService.isDeliverable(userId, type)) {
+                return;
+            }
             Notification notification = new Notification();
             notification.setUserId(userId);
             notification.setType(truncate(type, 30));
@@ -66,6 +78,7 @@ public class NotificationService {
             notification.setContent(truncate(content, 500));
             notification.setLink(truncate(link, 200));
             notificationMapper.insert(notification);
+            notificationStreamService.unreadChangedAfterCommit(userId);
         } catch (Exception ex) {
             log.warn("站内通知写入失败（不影响主业务）：userId={}, type={}, reason={}", userId, type, ex.getMessage());
         }
@@ -95,17 +108,21 @@ public class NotificationService {
      * type/unreadOnly 在两种模式下都生效；unreadCount 始终是全局未读数，不受筛选影响。
      */
     public NotificationPageResponse listMine(Integer limit, Integer page, Integer size,
-                                             String type, Boolean unreadOnly) {
+                                             String type, Boolean unreadOnly, Boolean archivedOnly) {
         SecurityUser user = accessService.requireUser();
         String normalizedType = normalizeType(type);
         boolean onlyUnread = Boolean.TRUE.equals(unreadOnly);
+        boolean archived = Boolean.TRUE.equals(archivedOnly);
         int unread = notificationMapper.countUnread(user.getId());
 
         if (page == null && size == null) {
             int legacySize = limit == null || limit < 1
                     ? DEFAULT_LIST_LIMIT : Math.min(limit, MAX_LIST_LIMIT);
-            List<NotificationView> items = notificationMapper.findPageByUser(
-                            user.getId(), normalizedType, onlyUnread, 0L, legacySize).stream()
+            List<NotificationView> items = (archived
+                    ? notificationMapper.findArchivedPageByUser(
+                            user.getId(), normalizedType, 0L, legacySize)
+                    : notificationMapper.findPageByUser(
+                            user.getId(), normalizedType, onlyUnread, 0L, legacySize)).stream()
                     .map(NotificationView::from)
                     .toList();
             return new NotificationPageResponse(items, unread, items.size(), 1, legacySize);
@@ -113,20 +130,31 @@ public class NotificationService {
 
         int actualPage = page == null || page < 1 ? DEFAULT_PAGE : page;
         int actualSize = size == null ? DEFAULT_PAGE_SIZE : Math.max(1, Math.min(size, MAX_PAGE_SIZE));
-        int total = notificationMapper.countByUser(user.getId(), normalizedType, onlyUnread);
+        int total = archived
+                ? notificationMapper.countArchivedByUser(user.getId(), normalizedType)
+                : notificationMapper.countByUser(user.getId(), normalizedType, onlyUnread);
         long offset = (long) (actualPage - 1) * actualSize;
         List<NotificationView> items = offset >= total
                 ? List.of()
-                : notificationMapper.findPageByUser(
-                        user.getId(), normalizedType, onlyUnread, offset, actualSize).stream()
+                : (archived
+                        ? notificationMapper.findArchivedPageByUser(
+                                user.getId(), normalizedType, offset, actualSize)
+                        : notificationMapper.findPageByUser(
+                                user.getId(), normalizedType, onlyUnread, offset, actualSize)).stream()
                 .map(NotificationView::from)
                 .toList();
         return new NotificationPageResponse(items, unread, total, actualPage, actualSize);
     }
 
     /** 兼容旧调用方的 limit 重载；Controller 现已显式传入分页与筛选参数。 */
+    public NotificationPageResponse listMine(Integer limit, Integer page, Integer size,
+                                             String type, Boolean unreadOnly) {
+        return listMine(limit, page, size, type, unreadOnly, null);
+    }
+
+    /** 兼容更旧调用方的 limit 重载。 */
     public NotificationPageResponse listMine(Integer limit) {
-        return listMine(limit, null, null, null, null);
+        return listMine(limit, null, null, null, null, null);
     }
 
     public UnreadCountResponse unreadCount() {
@@ -143,6 +171,7 @@ public class NotificationService {
             throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
         }
         notificationMapper.markRead(id, user.getId());
+        notificationStreamService.unreadChangedAfterCommit(user.getId());
         return NotificationView.from(notificationMapper.findById(id));
     }
 
@@ -158,12 +187,15 @@ public class NotificationService {
         if (updated == null) {
             throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
         }
+        notificationStreamService.unreadChangedAfterCommit(user.getId());
         return NotificationView.from(updated);
     }
 
     public MarkAllReadResponse markAllRead() {
         SecurityUser user = accessService.requireUser();
-        return new MarkAllReadResponse(notificationMapper.markAllRead(user.getId()));
+        int marked = notificationMapper.markAllRead(user.getId());
+        notificationStreamService.unreadChangedAfterCommit(user.getId());
+        return new MarkAllReadResponse(marked);
     }
 
     /** 删除本人单条通知：软删除（仅从本人通知中心隐藏），不扩大管理员代删能力。 */
@@ -172,6 +204,21 @@ public class NotificationService {
         if (notificationMapper.softDelete(id, user.getId()) == 0) {
             throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
         }
+        notificationStreamService.unreadChangedAfterCommit(user.getId());
+    }
+
+    /** 恢复本人归档的通知；公告撤回产生的副本不在本人恢复范围，仍统一返回 404。 */
+    public NotificationView restore(Long id) {
+        SecurityUser user = accessService.requireUser();
+        if (notificationMapper.restore(id, user.getId()) == 0) {
+            throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
+        }
+        Notification restored = notificationMapper.findById(id);
+        if (restored == null) {
+            throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
+        }
+        notificationStreamService.unreadChangedAfterCommit(user.getId());
+        return NotificationView.from(restored);
     }
 
     private String normalizeType(String type) {

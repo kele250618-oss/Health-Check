@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import type { EChartsOption } from 'echarts'
 import { ArrowLeft, ArrowRight, DataAnalysis, RefreshRight, Sort } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -13,14 +14,19 @@ import EChart from '@/components/EChart.vue'
 import GradeScaleBand from '@/components/GradeScaleBand.vue'
 import {
   compareMyTests,
+  confirmMyScore,
   fetchMyTrend,
   getMyTest,
+  listMyScorePublicity,
   listMyTests,
+  submitScoreAppeal,
+  withdrawScoreAppeal,
 } from '@/api/student'
 import { ApiError } from '@/api/http'
 import type {
   ComparisonResponse,
   MyTestSummary,
+  ScorePublicityView,
   StudentTestDetailResponse,
   TrendResponse,
 } from '@/api/types'
@@ -37,10 +43,11 @@ import {
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
 import { gradeReferenceLines } from '@/utils/analytics'
 
+const route = useRoute()
 const router = useRouter()
 
-// 页签默认「成绩对比」；只有一条记录时仅剩「全部记录」页签
-const activeTab = ref('compare')
+// 页签默认「成绩对比」；只有一条记录时仅剩「全部记录」页签；支持 /student/history?tab=appeals 直达
+const activeTab = ref(route.query.tab === 'appeals' ? 'appeals' : 'compare')
 
 const loading = ref(true)
 const loadError = ref('')
@@ -56,6 +63,18 @@ const compError = ref('')
 const trend = ref<TrendResponse | null>(null)
 const trendLoading = ref(false)
 const trendError = ref('')
+
+// ---------- EXAM-03 成绩确认与申诉 ----------
+const publicity = ref<ScorePublicityView[]>([])
+const publicityLoading = ref(false)
+const publicityError = ref('')
+const appealDialog = ref(false)
+const appealTarget = ref<ScorePublicityView | null>(null)
+const appealReason = ref('')
+const appealSubmitting = ref(false)
+const appealError = ref('')
+const appealReasonLength = computed(() => appealReason.value.trim().length)
+const appealReasonValid = computed(() => appealReasonLength.value >= 10 && appealReasonLength.value <= 500)
 
 const trendPoints = computed(() => trend.value?.points || [])
 
@@ -215,8 +234,9 @@ async function loadTests() {
     tests.value = await listMyTests()
     comparison.value = null
     trend.value = null
-    // 少于两条记录时「成绩对比」「可比趋势」页签不渲染，需把默认页签落到「全部记录」，否则无页签高亮、内容区空白
-    if (tests.value.length < 2) {
+    // 少于两条记录时「成绩对比」「可比趋势」页签不渲染，需把默认页签落到「全部记录」，否则无页签高亮、内容区空白；
+    // 但 ?tab=appeals 直达或用户已切到「成绩确认与申诉」时保留该页签。
+    if (tests.value.length < 2 && activeTab.value !== 'appeals') {
       activeTab.value = 'records'
     }
     if (tests.value.length >= 2) {
@@ -233,6 +253,132 @@ async function loadTests() {
     loadError.value = error instanceof ApiError ? error.message : '历史成绩加载失败'
   } finally {
     loading.value = false
+  }
+}
+
+async function loadPublicity() {
+  if (publicityLoading.value) return
+  publicityLoading.value = true
+  publicityError.value = ''
+  try {
+    publicity.value = await listMyScorePublicity()
+  } catch (error) {
+    publicityError.value = error instanceof ApiError ? error.message : '成绩确认与申诉数据加载失败'
+  } finally {
+    publicityLoading.value = false
+  }
+}
+
+function replacePublicity(updated: ScorePublicityView) {
+  const index = publicity.value.findIndex((item) => item.testId === updated.testId)
+  if (index >= 0) {
+    publicity.value.splice(index, 1, updated)
+  } else {
+    publicity.value.unshift(updated)
+  }
+}
+
+function publicityStatus(view: ScorePublicityView): { status: string; label: string } {
+  if (view.appeal) {
+    switch (view.appeal.status) {
+      case 'PENDING':
+        return { status: 'PENDING', label: '申诉待处理' }
+      case 'ACCEPTED':
+        return { status: 'ACCEPTED', label: '申诉已受理' }
+      case 'REJECTED':
+        return { status: 'REJECTED', label: '申诉已驳回' }
+      case 'WITHDRAWN':
+        return { status: 'WITHDRAWN', label: '申诉已撤回' }
+      default:
+        return { status: view.appeal.status, label: view.appeal.status }
+    }
+  }
+  if (view.confirmed) return { status: 'APPROVED', label: '已确认无异议' }
+  if (!view.inPublicityWindow) return { status: 'EXPIRED', label: '公示期已结束' }
+  return { status: 'PENDING', label: '待确认' }
+}
+
+function appealHint(view: ScorePublicityView): string {
+  if (!view.appeal) return ''
+  switch (view.appeal.status) {
+    case 'PENDING':
+      return '申诉已提交，等待教师处理；处理前可撤回。'
+    case 'ACCEPTED':
+      return '已受理，等待教师更正并重新发布；公示期内仍可查看当前成绩。'
+    case 'REJECTED':
+      return `处理意见：${view.appeal.resolutionNote || '—'}`
+    case 'WITHDRAWN':
+      return '申诉已撤回；同一成绩版本不可再次提交申诉。'
+    default:
+      return ''
+  }
+}
+
+async function confirmPublicity(view: ScorePublicityView) {
+  if (!view.canConfirm) return
+  try {
+    await ElMessageBox.confirm(
+      '确认后表示你对本次已发布成绩无异议，不会修改成绩；如仍有疑问，公示期内仍可申请复核。',
+      '确认成绩',
+      { confirmButtonText: '确认无异议', cancelButtonText: '再想想', type: 'info' },
+    )
+  } catch {
+    return
+  }
+  try {
+    const updated = await confirmMyScore(view.testId)
+    replacePublicity(updated)
+    ElMessage.success('已确认成绩无异议')
+  } catch (error) {
+    ElMessage.error(error instanceof ApiError ? error.message : '确认成绩失败，请稍后重试')
+  }
+}
+
+function openAppeal(view: ScorePublicityView) {
+  if (!view.canAppeal) return
+  appealTarget.value = view
+  appealReason.value = ''
+  appealError.value = ''
+  appealDialog.value = true
+}
+
+async function submitAppeal() {
+  if (!appealTarget.value || appealSubmitting.value) return
+  if (!appealReasonValid.value) {
+    appealError.value = '申诉理由须为 10~500 个字符，请写明项目、原始成绩或疑问点'
+    return
+  }
+  appealSubmitting.value = true
+  appealError.value = ''
+  try {
+    await submitScoreAppeal(appealTarget.value.testId, appealReason.value.trim())
+    ElMessage.success('申诉已提交，等待教师处理')
+    appealDialog.value = false
+    await loadPublicity()
+  } catch (error) {
+    appealError.value = error instanceof ApiError ? error.message : '提交申诉失败，请稍后重试'
+  } finally {
+    appealSubmitting.value = false
+  }
+}
+
+async function withdrawPublicity(view: ScorePublicityView) {
+  if (!view.appeal || !view.canWithdraw) return
+  try {
+    await ElMessageBox.confirm(
+      '撤回后该成绩版本不可再次提交申诉；如仍有疑问，请在公示期内重新确认成绩状态或联系任课教师。',
+      '撤回申诉',
+      { confirmButtonText: '撤回申诉', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await withdrawScoreAppeal(view.appeal.id)
+    ElMessage.success('申诉已撤回')
+    await loadPublicity()
+  } catch (error) {
+    ElMessage.error(error instanceof ApiError ? error.message : '撤回申诉失败，请稍后重试')
   }
 }
 
@@ -333,7 +479,14 @@ async function retryDetail() {
   if (activeSummary.value) await openDetail(activeSummary.value)
 }
 
-onMounted(loadTests)
+watch(activeTab, (tab) => {
+  if (tab === 'appeals') void loadPublicity()
+})
+
+onMounted(async () => {
+  await loadTests()
+  if (activeTab.value === 'appeals') await loadPublicity()
+})
 </script>
 
 <template>
@@ -609,6 +762,83 @@ onMounted(loadTests)
         </div>
       </section>
         </el-tab-pane>
+        <!-- ============ EXAM-03 成绩确认与申诉 ============ -->
+        <el-tab-pane label="成绩确认与申诉" name="appeals">
+          <div class="appeal-panel">
+            <StatePanel
+              v-if="publicityLoading"
+              type="loading"
+              compact
+              title="正在读取成绩公示与申诉状态"
+            />
+            <StatePanel
+              v-else-if="publicityError"
+              type="error"
+              compact
+              title="成绩确认与申诉数据加载失败"
+              :description="publicityError"
+              @retry="loadPublicity"
+            />
+            <StatePanel
+              v-else-if="publicity.length === 0"
+              type="empty"
+              compact
+              title="暂无可确认或申诉的成绩"
+              description="仅你本人当前已发布的成绩会出现在这里；教师完成评分、复核并发布后可查看公示截止时间并确认或申请复核。"
+            />
+            <template v-else>
+              <div class="hc-card appeal-note">
+                <strong>成绩确认与公示说明</strong>
+                <p>
+                  成绩发布后由后端按公示期开放确认与申诉（截止时间见每张卡片，前端不写死天数）。确认仅表示无异议，不修改成绩，也不影响公示期内申请复核；
+                  每个成绩版本仅可提交一次申诉，撤回后不可再次提交。受理后教师将创建更正修订并重新发布；更正发布后原申诉办结，
+                  新成绩会出现在“全部记录”，并通过站内通知告知（本页仅展示当前发布版本，不保留旧成绩上的“已更正”申诉状态）。
+                </p>
+              </div>
+              <article v-for="view in publicity" :key="view.testId" class="hc-card appeal-card">
+                <div class="appeal-card__head">
+                  <div class="appeal-card__title">
+                    <h3>{{ view.batchName }}</h3>
+                    <span class="muted">{{ view.term }} · 修订 {{ view.revision }} · {{ STATUS_LABELS[view.attemptType] || view.attemptType }}</span>
+                  </div>
+                  <div class="appeal-card__score">
+                    <span>总分</span>
+                    <strong class="num">{{ formatScore(view.total) }}</strong>
+                    <span v-if="view.grade" class="grade-chip">{{ view.grade }}</span>
+                    <StatusTag :status="publicityStatus(view).status" :label="publicityStatus(view).label" />
+                  </div>
+                </div>
+
+                <div class="appeal-card__meta">
+                  <span>发布日期：{{ formatDateTime(view.publishedAt) }}</span>
+                  <span>公示截止：{{ view.publicityEndsAt ? formatDateTime(view.publicityEndsAt) : '—' }}</span>
+                  <span v-if="view.inPublicityWindow" class="appeal-window-open">公示期内</span>
+                  <span v-else class="appeal-window-closed">公示期已结束</span>
+                </div>
+
+                <p v-if="view.appeal" class="appeal-card__hint">{{ appealHint(view) }}</p>
+                <p v-if="view.appeal && view.appeal.reason" class="appeal-card__reason">
+                  <span>申诉理由：</span>{{ view.appeal.reason }}
+                </p>
+
+                <div class="appeal-card__actions">
+                  <el-button
+                    type="primary"
+                    :disabled="!view.canConfirm"
+                    :loading="false"
+                    @click="confirmPublicity(view)"
+                  >
+                    {{ view.confirmed ? '已确认' : '确认成绩' }}
+                  </el-button>
+                  <el-button v-if="view.canAppeal" plain @click="openAppeal(view)">申请复核</el-button>
+                  <el-button v-if="view.canWithdraw" plain type="danger" @click="withdrawPublicity(view)">撤回申请</el-button>
+                  <span v-if="!view.inPublicityWindow && !view.appeal" class="muted">公示期已结束，无法确认或申请复核。</span>
+                  <span v-if="view.confirmed" class="appeal-confirmed-note">已确认无异议</span>
+                </div>
+              </article>
+            </template>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </template>
 
@@ -670,6 +900,45 @@ onMounted(loadTests)
         </template>
       </div>
     </el-drawer>
+
+    <el-dialog
+      v-model="appealDialog"
+      title="申请成绩复核"
+      width="min(560px, 94vw)"
+      destroy-on-close
+    >
+      <div class="appeal-dialog">
+        <p class="appeal-dialog__hint">
+          将针对「{{ appealTarget?.batchName || '当前批次' }}」的当前发布成绩提交复核申请。请写明项目、原始成绩或疑问点；
+          理由须为 10~500 字，每个成绩版本仅可提交一次，撤回后不可再次提交。
+        </p>
+        <el-input
+          v-model="appealReason"
+          type="textarea"
+          :rows="5"
+          maxlength="500"
+          show-word-limit
+          resize="vertical"
+          placeholder="示例：50 米跑原始成绩与现场记录不一致，申请复核……"
+          aria-label="成绩复核申诉理由"
+        />
+        <div class="appeal-dialog__meta">
+          已输入 {{ appealReasonLength }} 字（10~500 字）
+        </div>
+        <p v-if="appealError" class="appeal-dialog__error" role="alert">{{ appealError }}</p>
+      </div>
+      <template #footer>
+        <el-button @click="appealDialog = false">取消</el-button>
+        <el-button
+          type="primary"
+          :loading="appealSubmitting"
+          :disabled="!appealReasonValid"
+          @click="submitAppeal"
+        >
+          提交复核申请
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -1348,6 +1617,157 @@ onMounted(loadTests)
   }
   .drawer-score__meta {
     align-items: flex-start;
+  }
+}
+
+/* ---------- EXAM-03 成绩确认与申诉 ---------- */
+.appeal-panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.appeal-note {
+  padding: var(--space-4);
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+.appeal-note strong {
+  color: var(--color-text);
+}
+.appeal-note p {
+  margin: 0;
+}
+.appeal-card {
+  padding: var(--space-4);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.appeal-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.appeal-card__title {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.appeal-card__title h3 {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.appeal-card__title .muted {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.appeal-card__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.appeal-card__score strong {
+  font-size: var(--text-xl);
+  color: var(--color-text);
+}
+.appeal-card__score .num {
+  font-variant-numeric: tabular-nums;
+}
+.grade-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+.appeal-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.appeal-window-open {
+  color: var(--color-success);
+  font-weight: 500;
+}
+.appeal-window-closed {
+  color: var(--color-text-secondary);
+}
+.appeal-card__hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--color-border-strong);
+  background: var(--color-bg-muted);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.appeal-card__reason {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.appeal-card__reason span {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.appeal-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.appeal-card__actions .el-button + .el-button {
+  margin-left: 0;
+}
+.appeal-confirmed-note {
+  font-size: var(--text-xs);
+  color: var(--color-success);
+}
+.appeal-dialog {
+  display: grid;
+  gap: 10px;
+}
+.appeal-dialog__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+.appeal-dialog__meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+.appeal-dialog__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .appeal-card__head {
+    flex-direction: column;
+  }
+  .appeal-card__score {
+    justify-content: flex-start;
   }
 }
 </style>

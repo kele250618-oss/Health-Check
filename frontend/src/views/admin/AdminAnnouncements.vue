@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { EditPen, Plus, Promotion, RefreshLeft } from '@element-plus/icons-vue'
+import { Delete, EditPen, Plus, Promotion, RefreshLeft, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
   createAnnouncement,
+  deleteAnnouncement,
   listAnnouncements,
   publishAnnouncement,
+  restoreAnnouncement,
   revokeAnnouncement,
   updateAnnouncement,
   type AnnouncementItem,
@@ -194,6 +196,52 @@ async function revoke(row: AnnouncementItem) {
   }
 }
 
+async function removeDraft(row: AnnouncementItem) {
+  if (actionId.value !== null) return
+  try {
+    await ElMessageBox.confirm(
+      `删除草稿后不可恢复。确认删除《${row.title}》？`,
+      '删除系统公告草稿',
+      { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  actionId.value = row.id
+  try {
+    await deleteAnnouncement(row.id)
+    ElMessage.success('公告草稿已删除')
+    await load()
+  } catch (ex) {
+    ElMessage.error(errorMessage(ex, '删除失败，请稍后重试'))
+  } finally {
+    actionId.value = null
+  }
+}
+
+async function restore(row: AnnouncementItem) {
+  if (actionId.value !== null) return
+  try {
+    await ElMessageBox.confirm(
+      `恢复后该公告将重新发布，撤回时隐藏的通知会恢复；用户自行删除的通知仍保持归档。确认恢复《${row.title}》？`,
+      '恢复系统公告',
+      { confirmButtonText: '恢复', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  actionId.value = row.id
+  try {
+    await restoreAnnouncement(row.id)
+    ElMessage.success('公告已恢复发布')
+    await load()
+  } catch (ex) {
+    ElMessage.error(errorMessage(ex, '恢复失败，请稍后重试'))
+  } finally {
+    actionId.value = null
+  }
+}
+
 onMounted(load)
 </script>
 
@@ -202,7 +250,7 @@ onMounted(load)
     <PageHeader
       eyebrow="管理端 · 通知"
       title="系统公告"
-      description="面向全校启用账号发布系统通知；草稿可继续编辑，发布后可同步修改或撤回。"
+      description="面向全校启用账号发布系统通知；草稿可编辑/删除，发布后可同步修改或撤回，已撤回公告可恢复发布。"
     >
       <template #actions>
         <el-button type="primary" :icon="Plus" @click="openCreate">新建公告</el-button>
@@ -248,7 +296,7 @@ onMounted(load)
         <el-table-column label="更新时间" width="168">
           <template #default="{ row }">{{ formatDateTime(row.updatedAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="210" fixed="right">
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <div class="row-actions">
               <el-button
@@ -272,6 +320,17 @@ onMounted(load)
                 发布
               </el-button>
               <el-button
+                v-if="row.status === 'DRAFT'"
+                link
+                type="danger"
+                :icon="Delete"
+                :loading="actionId === row.id"
+                :disabled="actionId !== null"
+                @click="removeDraft(row)"
+              >
+                删除
+              </el-button>
+              <el-button
                 v-if="row.status === 'PUBLISHED'"
                 link
                 type="danger"
@@ -281,6 +340,17 @@ onMounted(load)
                 @click="revoke(row)"
               >
                 撤回
+              </el-button>
+              <el-button
+                v-if="row.status === 'REVOKED'"
+                link
+                type="primary"
+                :icon="RefreshRight"
+                :loading="actionId === row.id"
+                :disabled="actionId !== null"
+                @click="restore(row)"
+              >
+                恢复
               </el-button>
             </div>
           </template>

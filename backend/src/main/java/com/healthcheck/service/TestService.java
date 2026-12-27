@@ -37,6 +37,7 @@ public class TestService {
     private final AccessService accessService;
     private final AuditService auditService;
     private final NotificationService notificationService;
+    private final ScoreAppealMapper scoreAppealMapper;
     private final StudentGroupResolver studentGroupResolver;
 
     public List<TestListRow> listBatchTests(Long batchId, String status, String keyword) {
@@ -378,12 +379,29 @@ public class TestService {
         auditService.log(actor.getId(), "TEST_PUBLISHED", "TEST", testId,
                 "发布修订 " + test.getRevision() + (oldId == null ? "（首次发布）" : "，替代旧版 " + oldId));
         Batch publishBatch = batchMapper.findById(test.getBatchId());
+        String publishBatchName = publishBatch == null ? String.valueOf(test.getBatchId()) : publishBatch.getName();
         // 站内通知（EXAM-04）：成绩发布告知学生本人；写失败不影响发布主流程
         notificationService.notify(test.getStudentId(), NotificationService.TYPE_REPORT_PUBLISHED,
                 "体测成绩已发布",
-                "批次「" + (publishBatch == null ? String.valueOf(test.getBatchId()) : publishBatch.getName())
-                        + "」修订 " + test.getRevision() + " 的成绩已发布，可查看报告与历史成绩。",
+                "批次「" + publishBatchName + "」修订 " + test.getRevision()
+                        + " 的成绩已发布，可查看报告与历史成绩。",
                 "/student/history");
+        // EXAM-03：更正修订发布后，旧成绩上 PENDING/ACCEPTED 的申诉自动办结为 CORRECTED。
+        // 直接使用 ScoreAppealMapper + AuditService + NotificationService，避免 TestService 依赖 ScoreAppealService 形成环。
+        if (oldId != null) {
+            for (ScoreAppeal appeal : scoreAppealMapper.findOpenByTestId(oldId)) {
+                if (scoreAppealMapper.markCorrected(appeal.getId(), testId, "更正成绩已发布") == 0) {
+                    continue;
+                }
+                auditService.log(actor.getId(), "SCORE_APPEAL_CORRECTED", "SCORE_APPEAL", appeal.getId(),
+                        "更正修订 " + testId + " 已发布，原成绩版本 " + oldId + " 的申诉自动办结");
+                notificationService.notify(appeal.getStudentId(), NotificationService.TYPE_SCORE_APPEAL_CORRECTED,
+                        "成绩更正已发布",
+                        "批次「" + publishBatchName + "」修订 " + test.getRevision()
+                                + " 的成绩已更正并发布，可查看最新成绩。",
+                        "/student/history?tab=appeals");
+            }
+        }
         return testQueryService.buildStaffDetail(testMapper.findById(testId));
     }
 

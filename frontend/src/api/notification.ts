@@ -11,6 +11,11 @@ export interface NotificationItem {
     | 'EXEMPTION_SUBMITTED'
     | 'GROWTH_ADJUSTMENT_REQUESTED'
     | 'GROWTH_RESUME_REQUESTED'
+    | 'SCORE_APPEAL_SUBMITTED'
+    | 'SCORE_APPEAL_ACCEPTED'
+    | 'SCORE_APPEAL_REJECTED'
+    | 'SCORE_APPEAL_CORRECTED'
+    | 'GROWTH_REVIEW_SUBMITTED'
     | string
   title: string
   content: string | null
@@ -36,6 +41,17 @@ export interface MarkAllReadResult {
   marked: number
 }
 
+export interface NotificationPreferences {
+  dndEnabled: boolean
+  optionalTypes: Record<string, boolean>
+  mandatoryTypes: string[]
+}
+
+export interface NotificationPreferencesPayload {
+  dndEnabled: boolean
+  optionalTypes: Record<string, boolean>
+}
+
 export async function listNotifications(limit = 50): Promise<NotificationPage> {
   const { data } = await http.get<NotificationPage>('/notifications', { params: { limit } })
   return data
@@ -47,6 +63,7 @@ export async function queryNotifications(params: {
   size: number
   type?: string | null
   unreadOnly?: boolean
+  archivedOnly?: boolean
 }): Promise<NotificationPage> {
   const query: Record<string, string | number | boolean> = {
     page: params.page,
@@ -54,12 +71,25 @@ export async function queryNotifications(params: {
   }
   if (params.type) query.type = params.type
   if (params.unreadOnly) query.unreadOnly = true
+  if (params.archivedOnly) query.archivedOnly = true
   const { data } = await http.get<NotificationPage>('/notifications', { params: query })
   return data
 }
 
 export async function getUnreadCount(): Promise<UnreadCount> {
   const { data } = await http.get<UnreadCount>('/notifications/unread-count')
+  return data
+}
+
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  const { data } = await http.get<NotificationPreferences>('/notifications/preferences')
+  return data
+}
+
+export async function updateNotificationPreferences(
+  payload: NotificationPreferencesPayload,
+): Promise<NotificationPreferences> {
+  const { data } = await http.put<NotificationPreferences>('/notifications/preferences', payload)
   return data
 }
 
@@ -78,9 +108,15 @@ export async function markAllNotificationsRead(): Promise<MarkAllReadResult> {
   return data
 }
 
-/** 删除本人通知（后端软删除，不再出现在通知中心/未读计数中）。 */
+/** 删除本人通知（后端软删除并标记用户归档，不再出现在通知中心/未读计数中）。 */
 export async function deleteNotification(id: number): Promise<void> {
   await http.delete(`/notifications/${id}`)
+}
+
+/** 恢复本人归档的通知；公告撤回产生的副本不能由用户恢复。 */
+export async function restoreNotification(id: number): Promise<NotificationItem> {
+  const { data } = await http.post<NotificationItem>(`/notifications/${id}/restore`)
+  return data
 }
 
 /** 通知类型中文名（未知类型回退原码展示）。 */
@@ -92,4 +128,9 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   EXEMPTION_SUBMITTED: '免测申请',
   GROWTH_ADJUSTMENT_REQUESTED: '计划调整',
   GROWTH_RESUME_REQUESTED: '计划恢复',
+  SCORE_APPEAL_SUBMITTED: '成绩申诉',
+  SCORE_APPEAL_ACCEPTED: '申诉受理',
+  SCORE_APPEAL_REJECTED: '申诉驳回',
+  SCORE_APPEAL_CORRECTED: '成绩更正',
+  GROWTH_REVIEW_SUBMITTED: '周报待复核',
 }

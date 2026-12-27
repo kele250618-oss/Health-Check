@@ -1,6 +1,7 @@
 package com.healthcheck;
 
 import com.healthcheck.config.AppProperties;
+import com.healthcheck.config.ScorePublicityProperties;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -11,7 +12,7 @@ import java.util.TimeZone;
 
 @SpringBootApplication
 @MapperScan({"com.healthcheck.mapper", "com.healthcheck.growth.mapper", "com.healthcheck.ext.mapper"})
-@EnableConfigurationProperties(AppProperties.class)
+@EnableConfigurationProperties({AppProperties.class, ScorePublicityProperties.class})
 @EnableAsync
 public class HealthCheckApplication {
 

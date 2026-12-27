@@ -10,6 +10,9 @@ const mocks = vi.hoisted(() => ({
   markNotificationUnread: vi.fn(),
   markAllNotificationsRead: vi.fn(),
   deleteNotification: vi.fn(),
+  restoreNotification: vi.fn(),
+  getNotificationPreferences: vi.fn(),
+  updateNotificationPreferences: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
@@ -22,6 +25,9 @@ vi.mock('@/api/notification', () => ({
   markNotificationUnread: mocks.markNotificationUnread,
   markAllNotificationsRead: mocks.markAllNotificationsRead,
   deleteNotification: mocks.deleteNotification,
+  restoreNotification: mocks.restoreNotification,
+  getNotificationPreferences: mocks.getNotificationPreferences,
+  updateNotificationPreferences: mocks.updateNotificationPreferences,
   NOTIFICATION_TYPE_LABELS: {
     REPORT_PUBLISHED: '成绩发布',
     EXEMPTION_REVIEWED: '免测审核',
@@ -30,6 +36,11 @@ vi.mock('@/api/notification', () => ({
     EXEMPTION_SUBMITTED: '免测申请',
     GROWTH_ADJUSTMENT_REQUESTED: '计划调整',
     GROWTH_RESUME_REQUESTED: '计划恢复',
+    SCORE_APPEAL_SUBMITTED: '成绩申诉',
+    SCORE_APPEAL_ACCEPTED: '申诉受理',
+    SCORE_APPEAL_REJECTED: '申诉驳回',
+    SCORE_APPEAL_CORRECTED: '成绩更正',
+    GROWTH_REVIEW_SUBMITTED: '周报待复核',
   },
 }))
 
@@ -103,6 +114,17 @@ describe('通知中心（EXAM-04 站内）', () => {
     )
     mocks.markAllNotificationsRead.mockReset().mockResolvedValue({ marked: 1 })
     mocks.deleteNotification.mockReset().mockResolvedValue(undefined)
+    mocks.restoreNotification.mockReset().mockResolvedValue(item({ id: 3, title: '已归档通知', read: true }))
+    mocks.getNotificationPreferences.mockReset().mockResolvedValue({
+      dndEnabled: false,
+      optionalTypes: { REPORT_PUBLISHED: true },
+      mandatoryTypes: ['SYSTEM'],
+    })
+    mocks.updateNotificationPreferences.mockReset().mockResolvedValue({
+      dndEnabled: false,
+      optionalTypes: { REPORT_PUBLISHED: true },
+      mandatoryTypes: ['SYSTEM'],
+    })
     vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
   })
 
@@ -127,7 +149,7 @@ describe('通知中心（EXAM-04 站内）', () => {
     expect(text).toContain('前往查看')
     expect(text).not.toContain('最近通知（50 条）')
     const tabs = wrapper.findAll('.el-tabs__item')
-    expect(tabs).toHaveLength(2)
+    expect(tabs).toHaveLength(3)
     expect(tabs[0].text()).toContain('全部')
     expect(tabs[1].text()).toContain('未读')
     expect(tabs[1].text()).toContain('1')
@@ -308,6 +330,39 @@ describe('通知中心（EXAM-04 站内）', () => {
     expect(wrapper.text()).toContain('未读 0 条（全部通知）')
   })
 
+  it('已归档页签请求 archivedOnly，仅显示恢复操作；恢复后重新加载', async () => {
+    const wrapper = await mountCenter()
+    mocks.queryNotifications
+      .mockResolvedValueOnce(
+        page({
+          items: [item({ id: 3, title: '已归档通知', read: false, link: '/student/history' })],
+          unreadCount: 1,
+          total: 1,
+        }),
+      )
+      .mockResolvedValueOnce(page({ items: [], unreadCount: 0, total: 0 }))
+
+    await wrapper.findAll('.el-tabs__item')[2].trigger('click')
+    await flushPromises()
+    expect(mocks.queryNotifications).toHaveBeenLastCalledWith({
+      page: 1,
+      size: 10,
+      type: null,
+      unreadOnly: false,
+      archivedOnly: true,
+    })
+    expect(wrapper.find('button.notice').attributes('disabled')).toBeDefined()
+    expect(wrapper.findAll('.notice__delete-action')).toHaveLength(0)
+    expect(wrapper.findAll('.notice__unread-action')).toHaveLength(0)
+    expect(wrapper.findAll('.notice__restore-action')).toHaveLength(1)
+
+    await wrapper.find('.notice__restore-action').trigger('click')
+    await flushPromises()
+    expect(mocks.restoreNotification).toHaveBeenCalledWith(3)
+    expect(mocks.queryNotifications).toHaveBeenCalledTimes(3)
+    expect(wrapper.text()).toContain('暂无归档通知')
+  })
+
   it('标记未读失败时提示错误且不改变列表状态', async () => {
     const errorSpy = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({ close: () => {} }) as never)
     const wrapper = await mountCenter()
@@ -399,5 +454,24 @@ describe('通知中心（EXAM-04 站内）', () => {
     await flushPromises()
     expect(mocks.queryNotifications).toHaveBeenCalledTimes(2)
     expect(wrapper.text()).toContain('体测成绩已发布')
+  })
+
+  it('成绩申诉四类通知展示中文类型标签', async () => {
+    mocks.queryNotifications.mockResolvedValueOnce(
+      page({
+        items: [
+          item({ id: 41, type: 'SCORE_APPEAL_SUBMITTED', title: '有新的成绩申诉待处理' }),
+          item({ id: 42, type: 'SCORE_APPEAL_ACCEPTED', title: '成绩申诉已受理' }),
+          item({ id: 43, type: 'SCORE_APPEAL_REJECTED', title: '成绩申诉已驳回' }),
+          item({ id: 44, type: 'SCORE_APPEAL_CORRECTED', title: '成绩更正已发布' }),
+        ],
+      }),
+    )
+    const wrapper = await mountCenter()
+    const text = wrapper.text()
+    expect(text).toContain('成绩申诉')
+    expect(text).toContain('申诉受理')
+    expect(text).toContain('申诉驳回')
+    expect(text).toContain('成绩更正')
   })
 })

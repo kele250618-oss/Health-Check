@@ -1,21 +1,27 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
+import ElementPlus, { ElMessageBox } from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import StudentHistory from '@/views/student/StudentHistory.vue'
 import type { ChartDataTable } from '@/utils/chart'
-import type { RuleLevelInfo, StudentTestDetailResponse } from '@/api/types'
+import type { RuleLevelInfo, ScorePublicityView, StudentTestDetailResponse } from '@/api/types'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  routeQuery: {} as Record<string, string>,
   listMyTests: vi.fn(),
   compareMyTests: vi.fn(),
   fetchMyTrend: vi.fn(),
   getMyTest: vi.fn(),
+  listMyScorePublicity: vi.fn(),
+  confirmMyScore: vi.fn(),
+  submitScoreAppeal: vi.fn(),
+  withdrawScoreAppeal: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: mocks.push }),
+  useRoute: () => ({ query: mocks.routeQuery }),
 }))
 
 vi.mock('@/api/student', () => ({
@@ -23,6 +29,10 @@ vi.mock('@/api/student', () => ({
   compareMyTests: mocks.compareMyTests,
   fetchMyTrend: mocks.fetchMyTrend,
   getMyTest: mocks.getMyTest,
+  listMyScorePublicity: mocks.listMyScorePublicity,
+  confirmMyScore: mocks.confirmMyScore,
+  submitScoreAppeal: mocks.submitScoreAppeal,
+  withdrawScoreAppeal: mocks.withdrawScoreAppeal,
 }))
 
 vi.mock('@/components/EChart.vue', () => ({
@@ -160,6 +170,51 @@ const detail: StudentTestDetailResponse = {
   levelInfo: gbLevelInfo,
 }
 
+function publicity(overrides: Partial<ScorePublicityView> = {}): ScorePublicityView {
+  return {
+    testId: 12,
+    batchId: 2,
+    batchName: '2026 秋季体测',
+    term: '2026-2027-1',
+    revision: 1,
+    attemptType: 'MAKEUP',
+    total: 91,
+    grade: '优秀',
+    publishedAt: '2026-12-20T10:00:00',
+    publicityEndsAt: '2026-12-27T10:00:00',
+    inPublicityWindow: true,
+    confirmed: false,
+    confirmedAt: null,
+    appeal: null,
+    canConfirm: true,
+    canAppeal: true,
+    canWithdraw: false,
+    ...overrides,
+  }
+}
+
+function appeal(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 31,
+    testId: 12,
+    batchId: 2,
+    studentId: 4,
+    studentName: '学生甲',
+    studentLogin: 'student_a',
+    reason: '50 米跑原始成绩与预期不一致，申请复核',
+    status: 'PENDING',
+    resolutionNote: null,
+    resolvedBy: null,
+    resolvedByName: null,
+    resolvedAt: null,
+    revisionTestId: null,
+    revisionTestRevision: null,
+    revisionTestStatus: null,
+    createdAt: '2026-12-21T10:00:00',
+    ...overrides,
+  }
+}
+
 function mountPage() {
   return mount(StudentHistory, {
     global: { plugins: [ElementPlus] },
@@ -174,10 +229,12 @@ function flat(wrapper: ReturnType<typeof mountPage>): string {
 describe('StudentHistory 可比趋势与不可比提示', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.routeQuery = {}
     mocks.listMyTests.mockResolvedValue(tests)
     mocks.compareMyTests.mockResolvedValue(comparable)
     mocks.fetchMyTrend.mockResolvedValue(trend)
     mocks.getMyTest.mockResolvedValue(detail)
+    mocks.listMyScorePublicity.mockResolvedValue([])
   })
 
   afterEach(() => {
@@ -276,17 +333,163 @@ describe('StudentHistory 可比趋势与不可比提示', () => {
     wrapper.unmount()
   })
 
-  it('仅一条记录时只剩「全部记录」页签且默认选中，避免无高亮与内容空白', async () => {
+  it('仅一条记录时只剩「全部记录」与「成绩确认与申诉」页签，且「全部记录」默认选中', async () => {
     mocks.listMyTests.mockResolvedValue([tests[0]])
     const wrapper = mountPage()
     await flushPromises()
     await nextTick()
 
-    // 只有「全部记录」一个页签，且它是激活态（默认 activeTab 已从 compare 落到 records）
+    // 只有一条记录时「成绩对比」「可比趋势」不渲染；全部记录与 EXAM-03 申诉页签保留，默认落在全部记录
     const tabItems = wrapper.findAll('.el-tabs__item')
-    expect(tabItems).toHaveLength(1)
+    expect(tabItems).toHaveLength(2)
     expect(tabItems[0].text()).toContain('全部记录')
     expect(tabItems[0].classes()).toContain('is-active')
+    expect(tabItems[1].text()).toContain('成绩确认与申诉')
+    wrapper.unmount()
+  })
+
+  it('?tab=appeals 直达“成绩确认与申诉”页签并加载公示状态；已确认时按钮禁用', async () => {
+    mocks.routeQuery = { tab: 'appeals' }
+    mocks.listMyScorePublicity.mockResolvedValue([
+      publicity({ testId: 12, confirmed: true, confirmedAt: '2026-12-21T09:00:00', canConfirm: false }),
+      publicity({ testId: 11, batchId: 1, batchName: '2026 春季体测', total: 82, grade: '良好' }),
+    ])
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    expect(mocks.listMyScorePublicity).toHaveBeenCalledTimes(1)
+    const tab = wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('成绩确认与申诉'))
+    expect(tab).toBeTruthy()
+    expect(tab!.classes()).toContain('is-active')
+    const text = flat(wrapper)
+    expect(text).toContain('公示截止')
+    expect(text).toContain('已确认无异议')
+    expect(text).toContain('2026 春季体测')
+    // 2026-12-28 口径 A：学生页仅展示当前发布版本；更正后通过通知与“全部记录”新成绩查看，不承诺本页显示“已更正”。
+    expect(text).toContain('新成绩会出现在“全部记录”')
+    expect(text).not.toContain('本页状态自动更新为“已更正”')
+
+    const buttons = Array.from(document.body.querySelectorAll('button'))
+    const confirmedButton = buttons.find((button) => (button.textContent || '').replace(/\s+/g, '') === '已确认') as HTMLButtonElement
+    expect(confirmedButton).toBeTruthy()
+    expect(confirmedButton.disabled).toBe(true)
+    const pendingConfirm = buttons.find((button) => (button.textContent || '').replace(/\s+/g, '') === '确认成绩') as HTMLButtonElement
+    expect(pendingConfirm).toBeTruthy()
+    expect(pendingConfirm.disabled).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('确认成绩：二次确认后调用接口并更新为已确认', async () => {
+    mocks.routeQuery = { tab: 'appeals' }
+    mocks.listMyScorePublicity.mockResolvedValue([publicity()])
+    const confirmSpy = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
+    mocks.confirmMyScore.mockResolvedValue(
+      publicity({ confirmed: true, confirmedAt: '2026-12-21T09:00:00', canConfirm: false }),
+    )
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const button = Array.from(document.body.querySelectorAll('button')).find(
+      (item) => (item.textContent || '').replace(/\s+/g, '') === '确认成绩',
+    ) as HTMLButtonElement
+    button.click()
+    await flushPromises()
+    await nextTick()
+
+    expect(confirmSpy).toHaveBeenCalled()
+    expect(mocks.confirmMyScore).toHaveBeenCalledWith(12)
+    expect(flat(wrapper)).toContain('已确认无异议')
+    expect((button.textContent || '').replace(/\s+/g, '')).toBe('已确认')
+    confirmSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('申请复核：10~500 字校验，提交成功后刷新列表为待处理', async () => {
+    mocks.routeQuery = { tab: 'appeals' }
+    mocks.listMyScorePublicity.mockResolvedValueOnce([publicity()])
+    mocks.listMyScorePublicity.mockResolvedValueOnce([
+      publicity({ appeal: appeal() as never, canAppeal: false, canWithdraw: true }),
+    ])
+    mocks.submitScoreAppeal.mockResolvedValue(appeal() as never)
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const open = Array.from(document.body.querySelectorAll('button')).find(
+      (item) => (item.textContent || '').replace(/\s+/g, '') === '申请复核',
+    ) as HTMLButtonElement
+    open.click()
+    await flushPromises()
+    await nextTick()
+
+    const textarea = document.body.querySelector('.appeal-dialog textarea') as HTMLTextAreaElement
+    expect(textarea).toBeTruthy()
+    textarea.value = '太短'
+    textarea.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    let submit = Array.from(document.body.querySelectorAll('button')).find(
+      (item) => (item.textContent || '').replace(/\s+/g, '') === '提交复核申请',
+    ) as HTMLButtonElement
+    expect(submit.disabled).toBe(true)
+
+    const reason = '50 米跑原始成绩与现场记录不一致，申请复核'
+    textarea.value = reason
+    textarea.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    submit = Array.from(document.body.querySelectorAll('button')).find(
+      (item) => (item.textContent || '').replace(/\s+/g, '') === '提交复核申请',
+    ) as HTMLButtonElement
+    expect(submit.disabled).toBe(false)
+    submit.click()
+    await flushPromises()
+    await nextTick()
+
+    expect(mocks.submitScoreAppeal).toHaveBeenCalledWith(12, reason)
+    expect(mocks.listMyScorePublicity).toHaveBeenCalledTimes(2)
+    expect(flat(wrapper)).toContain('申诉待处理')
+    expect(flat(wrapper)).toContain('申诉已提交，等待教师处理')
+    wrapper.unmount()
+  })
+
+  it('撤回申请：二次确认后调用撤回接口并刷新状态', async () => {
+    mocks.routeQuery = { tab: 'appeals' }
+    const pending = publicity({ appeal: appeal() as never, canAppeal: false, canWithdraw: true })
+    const withdrawn = publicity({
+      appeal: appeal({ status: 'WITHDRAWN', resolvedAt: '2026-12-21T11:00:00' }) as never,
+      canAppeal: false,
+      canWithdraw: false,
+    })
+    mocks.listMyScorePublicity.mockResolvedValueOnce([pending])
+    mocks.listMyScorePublicity.mockResolvedValueOnce([withdrawn])
+    mocks.withdrawScoreAppeal.mockResolvedValue(appeal({ status: 'WITHDRAWN' }) as never)
+    const confirmSpy = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const button = Array.from(document.body.querySelectorAll('button')).find(
+      (item) => (item.textContent || '').replace(/\s+/g, '') === '撤回申请',
+    ) as HTMLButtonElement
+    button.click()
+    await flushPromises()
+    await nextTick()
+
+    expect(confirmSpy).toHaveBeenCalled()
+    expect(mocks.withdrawScoreAppeal).toHaveBeenCalledWith(31)
+    expect(flat(wrapper)).toContain('申诉已撤回')
+    confirmSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('公示/申诉加载失败展示错误态', async () => {
+    mocks.routeQuery = { tab: 'appeals' }
+    mocks.listMyScorePublicity.mockRejectedValueOnce(new Error('boom'))
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    expect(flat(wrapper)).toContain('成绩确认与申诉数据加载失败')
     wrapper.unmount()
   })
 })

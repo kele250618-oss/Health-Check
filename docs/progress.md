@@ -1826,3 +1826,275 @@ ode --check 通过，尚未在本轮完整验证通过。
 - **产品修复**：GrowthTemplateService 允许 status=REJECTED 筛选（教师端“已驳回”422）；V17 audit P1-03b 通过。其余 audit 早期失败均为脚本/夹具问题（P0-05 时序、P1-06 page.innerText、P1-04/04b 夹具）。
 - **团队边界**：team-20 复用/核验 external 五链；task-25 v2 核验时外部 18080/5173/5175 残留 preview 未停、未动 external 原始日志；18081/5176/5177 已释放；无我方残留进程。
 - **仍未完成**：未提交/未最终冻结（HEAD 7c2e679 + dirty 200+）；H-04c 按组提交和日志 force-add、H-03 最终数字统一待做；物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项未验证；外部个别 README 仍有旧数字（team/lead-stageD-auth、D-results-final.md），已在本团队核验文档标注。
+
+### 94. 顶栏账户区“去 UI 味”视觉精修与回退备份（2026-12-28 01:16～01:25，Asia/Shanghai；未提交）
+
+依据用户“先改动、留取备份”的要求，在 §82 已实现的账户菜单、切换账号与退出登录基础上，仅做前端视觉与交互细节精修；未改会话逻辑、路由、接口、后端、数据库或验证机制。核心流程仍以 §82 为准。
+
+**备份**
+- 改动前原文件备份：`.runtime/backup/account-menu-visual-20261228-011611/`（6 个文件 + `manifest.json` + `restore.ps1`）。恢复脚本已在隔离目录实际执行并逐文件 SHA-256 校验通过；恢复命令见 `RESTORE.md`。备份目录不入库。
+- 备份中的 `docs/progress.md` 已包含工作区并行的 §90～§93，恢复该文件不会丢失并行记录。
+
+**改动**
+- `frontend/src/layouts/AppLayout.vue`：删除触发器遗留左边框；头像改为中性方底加 1px `--color-border`，避免主色过度强调；登录名升为 `--text-xs` 并加省略；箭头图标改为 14px 上下箭头条件渲染，移除旋转过渡；菜单宽 216px、`max-width: calc(100vw - var(--space-4))`、圆角 `--radius-md`；退出项 hover 统一 `--color-bg-hover`，不再使用 danger-soft；补充触发器与菜单项 `:active` 态。账户结构、ARIA、键盘、命令分发、pending、通知清理、切换/退出逻辑均未改。
+- `frontend/src/views/LoginView.vue`：切换提示移除 `InfoFilled` 填充图标，保持纯文字主色提示条；登录成功提示由“欢迎回来…”改为“登录成功”；`switched=1` 忽略 redirect 的逻辑未改。
+- `frontend/src/layouts/__tests__/AppLayoutAccountMenu.test.ts`：新增“取消切换确认不退出、pending 清除后可再次展开”的 1 项用例（共 9 项）。
+- 未改 `tests/e2e/browser_flow.mjs`：§82 已把 `logoutUI()` 改为“账户触发器 → `.topbar__logout` → 确认退出登录”，本次核对保留。
+- 本文件。
+
+**验证（实跑）**
+- 环境：本会话 PATH 无 npm；使用 DSH Node v24.21.0 直接执行等价命令（vue-tsc、vitest、vite）。工作区 5173/18080/3307 运行中。
+- `vue-tsc --noEmit`：退出码 0。
+- Vitest：**40 文件 198 项全部通过**（0 失败；账户菜单 9、LoginView 8、AppLayoutNotifications 1）。日志 `.runtime/account-menu-verify/vitest.log`。
+- Vite build：成功，2428 modules，8.66 s；日志 `.runtime/account-menu-verify/build.log`。
+- 无头 Edge 定向浏览器：**120 项检查通过**（1440/1100/768/390；四个视口文档/body/顶栏横向溢出均 0；216px 菜单边界均在视口内；390px 头像可点击、登录名/角色标签隐藏；菜单宽/圆角/边框/项高/字号/危险色、Esc 焦点、ArrowDown 聚焦、切换账号确认文案与 `/login?switched=1`、无 redirect、提示条样式、无填充图标、无旧账号密码预填/本地存储、带 redirect 的 switched 入口登录 teacher1 落 `/teacher`、退出登录确认与“已安全退出”、退出后受保护页回登录页）。
+- 浏览器证据：`.runtime/account-menu-verify/report.json`、`account-menu-{1440,1100,768,390}.png`、`login-switched-390.png`；仅本地，未写入 `docs/evidence`。未运行完整 `browser_flow.mjs`、后端测试、性能或真实模型。
+
+**边界**
+- 未改后端、SecurityConfig、数据库迁移、接口、路由或会话机制；未新增依赖。演示账号 `student_a`、`teacher1` 登录/切换/退出产生常规 LOGIN/LOGOUT 审计；未改账号资料和业务数据。未提交、未推送。
+
+### 95. 账户确认框去警告图标与危险按钮语义（2026-12-28 01:26～01:30，Asia/Shanghai；未提交）
+
+继续处理 §94 遗留的确认框细节：切换账号与退出登录不再向 `ElMessageBox.confirm` 传 `type: 'warning'`，移除 Element Plus 默认的黄色警告图标；改为 `confirmButtonType`——切换账号主按钮为 `primary`，退出登录主按钮为 `danger`。确认框标题、正文、确认/取消按钮文案保持不变。
+
+**改动文件**
+- `frontend/src/layouts/AppLayout.vue`：`terminateSession` 的确认选项由 `type: 'warning'` 改为按 reason 映射 `confirmButtonType`；未改会话终止、通知清理、pending 或跳转逻辑。
+- `frontend/src/layouts/__tests__/AppLayoutAccountMenu.test.ts`：同步两处确认选项断言（切换 `primary`、退出 `danger`）。
+- 本文件。
+
+**备份**
+- 本轮开始前的 3 文件备份：`.runtime/backup/account-menu-confirm-20261228-012632/`（AppLayout、账户菜单测试、本文件）；恢复脚本已隔离执行并逐文件 SHA-256 校验通过。
+- §94 的 6 文件基线备份 `.runtime/backup/account-menu-visual-20261228-011611/` 保留不变。
+
+**验证（实跑）**
+- `vue-tsc --noEmit`：退出码 0；Vitest：**40 文件 198 项全部通过**；Vite build：成功，2428 modules，9.66 s。
+- 无头 Edge 定向浏览器（390×844，**20 项检查通过**）：两个确认框均无 `.el-message-box__status` 警告图标、仅保留关闭图标；切换账号主按钮含 `el-button--primary` 且计算背景等于 `--color-primary`；退出登录主按钮含 `el-button--danger` 且计算背景等于 `--color-danger`；两个确认框均在 390px 视口内；取消切换不退出；确认退出后回到 `/login` 并提示“已安全退出”。
+- 证据：`.runtime/account-menu-verify/confirm-report.json`、`switch-confirm-390.png`、`logout-confirm-390.png`；仅本地。§94 的 120 项菜单/切换/退出检查保留；本轮只验证确认框变更，未重跑完整 `browser_flow.mjs`、后端测试或真实模型。
+
+### 96. 回退：移除附近运动场所「空间分析工具」双页签（2026-12-28 02:10～02:18，Asia/Shanghai；未提交）
+
+按用户“空间分析工具删除，不要其下的两个功能”要求，撤回本轮新增的附近运动场所空间分析模块：
+- `frontend/src/views/student/StudentExtVenues.vue`：删除「空间分析工具」标题、两张大卡片页签（「场所分布图」「点位热力分析」）及地图/热力面板包装，恢复原有 `PageHeader` → 筛选面板 → 降级提示 → 加载/授权/错误/空态 → 结果列表/分页顺序；保留并行会话的中心点来源、定位、排队重载、高级设置与结果逻辑。
+- 删除 `frontend/src/components/VenueHeatmap.vue` 与 `frontend/src/components/__tests__/VenueHeatmap.test.ts`。
+- `frontend/src/views/__tests__/StudentExtVenues.test.ts`：移除本功能新增的 2 项页签测试，保留原 8 项。
+- `frontend/src/styles/main.css`：移除本轮新增的 `--color-spatial-blue` / `--color-spatial-cyan` / `--color-spatial-soft` 三个令牌。
+- `outputs/spatial-analysis-tool/` 的独立设计稿不属于当前页面功能，保留未删。
+- 本文件。
+
+**验证（实跑）**
+- `vue-tsc --noEmit`：退出码 0。
+- Vitest：**41 文件 206 项全部通过**；`StudentExtVenues.test.ts` 8 项保持通过。
+- Vite build：成功，2428 modules，10.09 s。
+- 无头 Edge（真实 `student_a` 登录与真实高德接口）：页面不再包含「空间分析工具」「场所分布图」「点位热力分析」；原 h1「附近运动场所」、筛选面板、20 条场所结果仍显示；1440/390 文档与 body 横向溢出均为 0。
+- 证据 `.runtime/venue-tabs-verify/removed-1440.png`、`removed-390.png`、`rollback-vitest.log`、`rollback-build.log`。
+- 未改后端、接口、路由或数据库；未提交、未推送。
+
+### 97. 全局功能搜索与快捷跳转（FR-07，仅前端，2026-12-28 02:17～02:36，Asia/Shanghai；未提交）
+
+按 `docs/需求分析.md` §3.6、§4、§8.1 第 9 条实现前端功能搜索；不新增后端接口、数据库迁移或权限模型，不改 `SecurityConfig` 与既有路由守卫。保留工作区并行未提交改动，未执行 reset/checkout/stash/clean/commit。
+
+**改动文件**
+- 新增 `frontend/src/config/featureSearch.ts`：集中维护页面别名，提供从路由元数据生成索引和标题/别名匹配排序的纯函数。
+- 新增 `frontend/src/components/FeatureSearch.vue`：顶栏搜索入口、搜索面板、键盘/焦点交互与当前角色索引。
+- `frontend/src/layouts/AppLayout.vue`：仅在顶栏右侧挂载 `<FeatureSearch />`，保留原有账户菜单、通知、切换账号与退出逻辑。
+- 新增 `frontend/src/components/__tests__/FeatureSearch.test.ts`：16 项。
+- 文档：`docs/需求实现文档.md`、`docs/需求分析.md`、`docs/progress.md`、`docs/test-record.md`、`README.md`。
+
+**实现要点**
+- 入口与交互：所有已登录角色在顶栏看到“搜索功能”入口；桌面 `Ctrl+K` / `Cmd+K` 打开，`Esc` 关闭，方向键上下选择，`Enter` 或点击跳转，输入框自动聚焦；触发器原生 `button`、可聚焦并有 focus-visible 样式；`window` 快捷键监听在组件卸载时移除。
+- 索引与过滤：使用 `router.getRoutes()`，只取 `meta.title` 存在且 `meta.roles` 包含当前角色的静态路由；排除 `meta.public`、含 `:`/`*` 的动态路由、根布局/无标题路由；保留通知中心、个人中心等 `hideInMenu` 静态页；不显示无权限标题/路径。
+- 别名与排序：标题、`eyebrow` 与集中维护的中文别名均可匹配，不区分大小写并 trim；标题精确/前缀优先，其后标题包含、别名/关键词、模块名；同分保持路由原始顺序；空输入展示当前角色可访问页面，无匹配显示“未找到匹配功能”。
+- 权限边界：点击结果调用既有 `router.push(path)`，不拼接参数、不绕过路由守卫；不请求任何后端接口，不查询学生、成绩、账号、日志或 AI 内容；不新增后端 API、表、迁移或权限模型。
+- 可访问性：搜索面板使用 Element Plus Dialog 的焦点管理与遮罩，触发器/输入框/结果具备 `aria-label`、`aria-expanded`、`role=combobox/listbox/option`、`aria-activedescendant`，结果可用鼠标或键盘操作。
+
+**验证（实跑）**
+- 环境：本机 Node 22.23.4 + npm 10.9.9；后端 18080 未改动。日志目录 `.runtime/fr07-search-verify/`。
+- `npm run typecheck`：退出码 0（`final-typecheck.log`）。
+- `npm test -- --run`：退出码 0；**43 文件 238 项全部通过**，其中 `FeatureSearch.test.ts` 16 项。定向 4 文件 32 项也通过（FeatureSearch 16、AppLayoutAccountMenu 9、AppLayoutNotifications 1、router 6）。
+- `npm run build`：退出码 0；**2432 modules，13.40s**（`final-build.log`）。
+- 定向无头 Edge（最新生产构建，临时 preview）：1440/390 两个视口通过；`Ctrl+K` 打开并自动聚焦输入框，搜索“改密”命中个人中心并用 Enter 跳转 `/account`，跳转后关闭面板并清空关键词，`Esc` 关闭；390px 触发器为 32px 图标按钮、页面与顶栏无横向溢出、通知铃铛与账户入口可见、面板未越出视口。证据 `browser-check.log`。
+- 全量运行期间并行会话的临时 `_tmp_select.test.ts` 与 `StudentHistory` 一条用例一度造成瞬时失败；并行修改结束后最终全量通过。
+
+**未执行项与环境观察**
+- 检查时运行中的 5173 Vite 实例（PID 49228，00:17 启动）所服务 AppLayout 模块未包含新组件；本轮未重启共享 5173，使用最新构建的临时 preview（5190，代理请求 Origin 重写到已允许的 5173）完成定向检查。后续 02:43 已重启 5173 并完成全系统 UI 复查，见 §101。
+- 未执行完整浏览器 E2E、后端测试、性能基准、真实模型/高德调用；未新增依赖、后端 API、迁移或权限变更；未提交、未推送。
+
+### 98. 附近运动场所改为固定每页 5 条 + 服务端分页（FR-02 子项，2026-12-28 02:32～02:45，Asia/Shanghai；未提交）
+
+按用户要求与学生端 §8.1 第 10 条，将 /student/ext/venues 从“每页 10 条 + 加载更多/无限滚动”改为“固定每页 5 条 + 分页换页”；只改前端页面与测试，保留工作区并行未提交改动，未执行 reset/checkout/stash/clean/commit。
+
+**改动文件**
+- rontend/src/views/student/StudentExtVenues.vue：PAGE_LIMIT=5；移除 loadingMore/loadMoreError/etryLoadMore/loadMoreSentinelRef/IntersectionObserver/loadMore 及“加载更多/正在加载更多/已显示全部”文案与哨兵；新增 page、pendingPage、pageLoading、pageError、	otalPages、showPagination；load() 新搜索固定 page=1；新增 equestPage()/etryPage()。
+- rontend/src/views/__tests__/StudentExtVenues.test.ts：重写分页相关测试，共 15 项；保留/补充授权、定位、高级设置、地图入口、卡片结构测试。
+- docs/需求实现文档.md：更新 F4/F5 行并新增 §2.3.1（每页 5 条、服务端分页、无加载更多、改动与测试证据）；不改写历史冻结基线。
+- docs/progress.md、docs/test-record.md：本记录与 §69。
+
+**分页实现**
+- 首次搜索传 page=1, limit=5；翻页使用最近一次 lastSearch 的坐标/关键词/类型/范围/坐标系，传目标页与 limit=5；成功后用响应 enues 整体替换当前页，不追加旧页。
+- 保留 equestSeq：快速连续翻页仅采用最新目标页响应；新搜索/定位/恢复默认/筛选变化/重新搜索均使旧响应失效并回到第 1 页。
+- 保留当前页结果和页码的局部翻页：pageLoading 时显示“正在加载第 X 页…”，不清空页面、不显示全屏 loading；失败时显示“加载失败：…”与“重试”，保留当前页列表/页码，etryPage() 只重发目标页；取消/完成不覆盖旧页。
+- 分页控件：el-pagination，:current-page="page"、:page-size="PAGE_LIMIT=5"、:total="total"、:pager-count="5"、ackground、layout="total, prev, pager, next"，不显示 sizes/jumper；showPagination = total > 5 && totalPages > 1；总数 ≤5 或 1 页时不渲染。390px 下 pagination-bar 居中/换行、无页面横向溢出。
+- 保留定位、搜索、CONSENT_REQUIRED 授权拦截并跳转 /student/growth/consents、数据来源/缓存降级提示、地图应用入口、图片三态等既有功能。
+
+**验证（实跑）**
+- 
+pm run typecheck：退出码 0。
+- 
+pm test -- --run：**43 文件 240 项全部通过**；StudentExtVenues.test.ts **15 项**通过（默认 page=1/limit=5、8 条分页点击第 2 页仅剩 3 条、总数 ≤5 隐藏分页、关键词/类型/范围/定位/恢复默认/重新搜索回到第 1 页、翻页失败保留当前页并重试、快速翻页过期响应保护、CONSENT_REQUIRED 授权跳转、定位/高级设置/地图入口/卡片结构）。退出码 0。
+- 
+pm run build：成功（Vite 构建通过），退出码 0。
+- 无头 Edge（最新构建，mock 8 条数据）：第 1 页 5 条、el-pagination 存在且无 sizes/jumper；点击第 2 页后仅显示第 6～8 条、当前页=2；390px 页面横向溢出 0、分页控件宽 358px。真实高德当前结果集仅 5 条（分页隐藏符合口径）；无 console/page 业务错误。
+
+**未执行/边界**
+- 未运行完整浏览器 E2E、性能基准、真实模型/高德调用；未改后端接口、数据库/迁移、路由、权限或 FR-07 搜索框；未提交/推送。并行会话改动（FR-07 等）保留。
+
+### 99. EXAM-03 成绩确认、公示与申诉（V18，2026-12-28 02:18～02:46，Asia/Shanghai；未提交）
+
+按 `docs/EXAM-03_成绩确认公示与申诉_需求与实现提示词.md` 实现学生确认/公示/申诉与教师/管理员处理闭环；未改既有成绩/报告/免测/更正修订状态机与既有 `MyTestSummary`/`StudentTestDetailResponse`/`TestDetailResponse` 字段。工作区并行改动（FR-07、V19/V20、场地分页等）全部保留；未提交、未执行 git 写操作。
+
+**改动文件**
+- 后端新增：`V18__score_publicity_appeals.sql`（`score_confirmations`、`score_appeals`、通知类型 CHECK 扩展）、`ScorePublicityController`、`ScoreAppealStaffController`、`ScorePublicityService`、`ScoreAppealService`、`ScoreConfirmation`/`ScoreAppeal`、`ScoreConfirmationMapper`/`ScoreAppealMapper`（含 XML）、`ScorePublicityProperties` 及 7 个 DTO；修改 `TestService.publish`（旧成绩 PENDING/ACCEPTED 申诉自动转 `CORRECTED`）、`NotificationService`（4 类 `SCORE_APPEAL_*` 通知与白名单）、`application.yml`（公示期配置）。
+- 前端：`views/student/StudentHistory.vue` 新增「成绩确认与申诉」页签（`?tab=appeals`、公示截止、确认/申请复核/撤回/弹窗校验）、`views/teacher/TeacherBatch.vue` 新增「成绩申诉」页签（`?tab=appeals`、状态/关键词筛选、驳回/受理弹窗、跳转修订）；`api/student.ts`/`api/teacher.ts`/`api/types.ts`/`api/notification.ts` 与 `utils/format.ts` 增补 API、类型、通知/审计标签；测试 `StudentHistory.test.ts` 9 项、`TeacherBatchAppeals.test.ts` 5 项及通知/格式相关断言。
+- 文档：`docs/api.md` 第 16 节、`docs/需求实现文档.md`（EXAM-03 已实现与边界）、本节、`docs/test-record.md` §70、`README.md`、`docs/AI交接_未完成子任务清单_2026-12-27.md`、`docs/功能检查与不足点清单.md`；UI 排版证据 `docs/evidence/ui-audit/exam03-20261228/`。
+
+**接口与关键口径**
+- 学生（仅 STUDENT，`/api/v1/me`）：`GET /score-publicity`、`POST /tests/{id}/confirmation`、`POST /tests/{id}/appeals`、`POST /score-appeals/{id}/withdraw`；教师/管理员（TEACHER/ADMIN，`/api/v1`）：`GET /batches/{batchId}/score-appeals?status=&keyword=`、`POST /score-appeals/{id}/reject`、`POST /score-appeals/{id}/accept`。均沿用 Session + CSRF；未登录 401、越权 403、他人资源 404、缺失 CSRF 按既有规则拦截。
+- 仅当前发布版本（`is_current=1 AND status='PUBLISHED'`）可确认/申诉；公示期 `publicityEndsAt=published_at+window-days`（默认 7、1～30 可配、每次动态计算），过期 409 `PUBLICITY_WINDOW_CLOSED`。确认幂等且不改分；每 `(test_id,student_id)` 终身一条申诉，撤回/重复再提交 409 `APPEAL_ALREADY_EXISTS`；申诉 `10～500` 字、处理意见 `2～500` 字沿用统一 422 `VALIDATION_ERROR`（原文 AC-06 写 400，未改全局异常风格）。
+- 教师受理在存在进行中修订时返回 409 `ACTIVE_REVISION_EXISTS` 并保持 PENDING；成功受理调用既有 `TestService.createRevision` 生成 DRAFT 更正修订并返回 `revisionTestId`；更正修订发布后旧成绩上 PENDING/ACCEPTED 申诉自动 `CORRECTED`、记录 `revision_test_id`、写审计并通知学生。`TestService` 仅注入 `ScoreAppealMapper` 避免循环依赖。
+- 通知新增 `SCORE_APPEAL_SUBMITTED/ACCEPTED/REJECTED/CORRECTED`（链接分别为教师批次申诉页/学生历史申诉页）；审计新增 `SCORE_CONFIRMED` 与 5 个 `SCORE_APPEAL_*` 动作。
+
+**验证（实跑）**
+- 后端定向：`ScoreAppealIntegrationTest` **13/13 通过**（0 失败/错误/跳过；surefire 最新 6.016 s；覆盖 AC-01～AC-16，含过期、幂等、重复/撤回、越权 404/403、驳回、受理创建修订、409 冲突、发布自动 CORRECTED、通知/审计）。
+- 后端全量：当前 **20 个测试类 185 项全部通过**（0 失败/错误/跳过；`exam03-backend-full.log` 185/185，BUILD SUCCESS，58.846 s；最新 surefire 汇总同）。
+- 前端：`npm run typecheck` 退出码 0（02:44）；`npm test -- --run` **43 文件 242 项全部通过**（0 失败，02:43～02:44，含并行通知/场地改动；本轮 EXAM-03 定向 4 文件 34 项通过：StudentHistory 9、TeacherBatchAppeals 5、NotificationCenter 14、format 6）；`npm run build` 退出码 0，Vite 22.02 s（`.runtime/exam03-build-current.log`）。
+- 界面：390/768 只读排版复查通过（无横向溢出、教师操作列 190px 同处一行、弹窗在视口内；见 `docs/evidence/ui-audit/exam03-20261228/README.md`）；隔离库定向 UI 跑通学生确认/申请复核与教师申诉列表（截图见 `.runtime/exam03-*-390/768.png`），未将 mock 排版检查写成真实接口验收。
+- 测试数字含并行工作区改动；本轮新增后端测试 13 项、前端 EXAM-03 相关新增/扩展用例；实现会话未运行完整浏览器 E2E、性能基准；真实模型/高德未纳入。
+- **浏览器全生命周期补验（lead，02:53～02:54，隔离环境）**：当前源码独立构建后端 18083 + 新库 `health_check_exam03_lead`（外部模型关闭，固定模板报告）+ 当前前端 5173（仅将 /api/v1 转发到 18083）；学生确认/提交申诉 → 教师驳回/受理 → 更正修订评分/报告/复核/发布 → 通知与页面状态。**29 项通过、0 失败；发现 1 个需求口径缺口**：更正发布后学生页不展示原申诉的“已更正”状态（`/me/score-publicity` 只返回当前发布记录；FR-12 却要求学生页显示）。未改产品源码；完整证据与口径选项见 [docs/evidence/exam03-verify/README.md](evidence/exam03-verify/README.md)。用户于 02:57 裁决选择 **A：保持当前“只读当前发布”的接口口径**，本轮不改产品代码，该差异登记为已知口径边界。02:58 按 A 完成文案清理：移除 `StudentHistory.vue` 无效的 `CORRECTED` 申诉状态分支及“本页状态自动更新为已更正”承诺，改为“新成绩会出现在‘全部记录’并通过站内通知告知”；同步 `EXAM-03` §2.8/§2.12 FR-12、`docs/api.md` §16 与 `docs/需求实现文档.md`；接口、数据库、状态机、教师端 `CORRECTED` 展示、通知与审计均未改。
+
+**边界**
+- 仅站内通知与既有更正修订链；未实现附件上传、公共成绩公示榜/导出、缓测补测、毕业综合成绩、隐私合规等其他范围；未改既有接口返回结构与权限模型；未提交/推送。
+
+### 100. 通知中心可扩展项：用户归档/恢复、公告草稿删除/撤回恢复、周报待复核教师事件（2026-12-28 02:36～02:52，Asia/Shanghai）
+
+按用户“执行”推进通知中心可继续扩展的产品项：用户删除的通知可归档并恢复；公告草稿可删除、已撤回公告可恢复发布；学生生成周报待复核时通知班级教师。既有未提交改动保留。
+
+**改动文件**
+- 迁移：`V19__notification_user_archive.sql`（`notifications.archived_by_user` + 索引，用于区分用户归档与公告撤回软删除）；`V20__growth_review_notification_type.sql`（通知 CHECK 增 `GROWTH_REVIEW_SUBMITTED`）。
+- 后端：`NotificationMapper` 新增 archived 查询/恢复（恢复仅限本人用户归档，且公告已撤回时不得恢复；公告级恢复只恢复 `archived_by_user=0` 的副本）、`NotificationService` 增加 `archivedOnly` 列表/恢复与周报类型、`NotificationController` 增 `GET archivedOnly` 与 `POST /{id}/restore`；`AnnouncementMapper/Service/Controller` 增草稿删除与已撤回复恢复；`GrowthReviewService` 生成 PENDING_REVIEW 周报后通知班级教师。
+- 前端：`NotificationCenter.vue` 增「已归档」页签（仅恢复操作、主按钮禁用、全部已读禁用、删除/恢复后重载）；`api/notification.ts` 增 archivedOnly/restore 与「周报待复核」标签；`AdminAnnouncements.vue` 增草稿删除/恢复按钮与确认；`api/announcement.ts`、`format.ts` 审计标签；对应测试。
+- 测试与证据：`NotificationImportExportIntegrationTest` 新增 n12（用户归档/恢复）与 n13（公告草稿删除、撤回恢复及用户归档边界）；`GrowthIntegrationTest` 补周报待复核教师通知断言；`tests/e2e/notification_archive_restore_flow.mjs`、`announcement_lifecycle_flow.mjs`、`teacher_review_notification_flow.mjs`；`docs/evidence/ui-audit/notification-extensions-20261228/`（10 张截图 + README）；`docs/api.md` §15.1/§15.4；本节、`docs/test-record.md` §71。
+
+**行为边界**
+- 用户删除写入 `archived_by_user=1`；已归档页只显示本人归档，公告撤回产生的副本不在其内；公告撤回期间用户归档副本也不显示，待公告恢复后可显示并恢复。管理员不能代恢复；重复/他人/公告已撤回统一 404。旧 `deleted_at` 记录默认 `archived_by_user=0`，不开放历史恢复（迁移无法区分旧数据）。
+- 公告仅 `DRAFT` 可删除、仅 `REVOKED` 可恢复；恢复不复活用户本人归档副本；草稿删除硬删除、无通知；越权仅 ADMIN；审计新增 `ANNOUNCEMENT_DELETE/RESTORE`。
+- 周报 `generate` 只在新建 `PENDING_REVIEW` 周报时发送 `GROWTH_REVIEW_SUBMITTED`，相同数据版本重复生成不重复通知；只通知班级启用教师，未授权不通知。
+
+**验证（实跑）**
+- 后端定向：`NotificationImportExportIntegrationTest` **13/13 通过**（含 n12/n13，02:47）；`GrowthIntegrationTest` **19/19 通过**（02:44，周报通知断言）。
+- 后端全量：**20 测试类 / 187 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 49.189 s，Maven 52.778 s（02:47～02:48）。当前全量还包含并行 V18 成绩申诉等资产。
+- 前端定向：`NotificationCenter.test.ts` **14/14**、`AdminAnnouncements.test.ts` **5/5**、`format.test.ts` **6/6** 通过；typecheck 退出码 0。
+- 前端全量（`--maxWorkers=2`）：**43 文件 / 242 项通过**，0 失败，56.39 s；Vite 构建退出码 0，2432 modules，13.63 s，输出 `.tmp-build-notify`。
+- 浏览器：归档/恢复（390×844、1440×900）、公告草稿删除/撤回恢复（1440×900）、周报待复核类型（390/1440）均实跑；页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。验收后清理测试通知/公告/审计；开发库已迁移至 V20，后端 JAR 已更新。
+
+**边界**：不实现 DND/通知偏好、SSE/WebSocket、外部渠道（沿用 [决策确认单 2026-12-28](决策确认单_2026-12-28_通知渠道与实时推送.md)）；不提供公告物理删除/定时/定向、历史旧数据恢复、公告撤回后保留用户已归档副本的独立恢复入口，也不增加其他教师事件。
+
+### 101. FR-07 后续：开发服务器恢复与全系统 UI 复查（2026-12-28 02:43～02:56，Asia/Shanghai；未提交）
+
+用户反馈“搜索栏在哪”，并要求检查整个系统 UI 与残留问题。本轮为只读界面复查，未改搜索组件、路由、权限、后端或迁移；只补了一处开发服务器监听配置。
+
+**根因与恢复**
+- 检查时 5173 的旧 Vite 进程（PID 49228，00:17 启动）服务的 AppLayout 模块仍不含 `FeatureSearch`，因此页面看不到搜索入口。
+- 首次按默认配置重启后，开发服务器因并行 Vitest 在 `frontend/src/views/__tests__` 下生成 `.tmpdir` 临时文件触发 `EBUSY` 文件监听异常退出；改用已有 `.tmp-build/vite.audit.config.mjs`（忽略临时目录）重启，当前 PID 15584，`http://127.0.0.1:5173` 已服务当前代码。
+- 为防止 `npm run dev` 再次被测试临时目录打崩，将同样的 `server.watch.ignored`（`.tmp*`、`*.tmpdir`、`.tmp-build`）补进 `frontend/vite.config.ts`。只改开发服务器配置，不影响业务代码、API、路由或数据库。
+- 搜索入口位置：顶栏右侧、通知铃铛左侧；>1100px 显示“搜索功能 + Ctrl K”，≤1100px 收为 32px 搜索图标（保留 `aria-label` 与 `title`）。
+
+**检查结果（实跑）**
+- 顶栏：`admin`/`teacher1`/`student_a` × 1440/1200/1100/1024/768/390 共 18 组；搜索入口、通知铃铛、账户入口、移动菜单/折叠按钮均可见且互不重叠；页面、顶栏、顶栏右侧横向溢出均为 0。账户菜单在 1440/390 均位于视口内，与搜索入口不重叠。
+- 静态路由：3 个角色共 44 条角色可访问路由 × 1440/390，共 88 次加载；无页面/顶栏溢出、无页面 JS 异常、无顶栏控件隐藏、无 `undefined`/`NaN` 文本占位、无破图。仅两处既有行为：`/student/growth/meals` 加载时调用既有推荐 `POST /growth/me/meals/recommend`；`/student/growth/reviews` 在无本周训练计划时返回既有 409（§90 已记录）。
+- 动态详情与 EXAM-03：`/student/history?tab=appeals`（2 张卡片，390 下申诉弹窗在视口内且无溢出）、`/teacher/batches/2`（1440/390，5 个页签全部可见，成绩申诉页为空态且工具栏无溢出）、`/teacher/batches/2/analytics`、`/teacher/tests/1`、`/admin/rules/3` 均无横向溢出；教师申诉行/受理弹窗及长文本已有 `docs/evidence/ui-audit/exam03-20261228/README.md` 的 390/768 证据。
+- 公共页与壳层：登录、403、404 在 1440/390 无溢出；移动侧栏可打开；通知弹层在 390 宽度 358px 且在视口内。当前 5173 的搜索面板在 390/1440 下可用 `Ctrl+K` 或点击打开，输入框聚焦，搜索“改密”命中个人中心，Esc 关闭，面板无溢出。
+- 复查期间并行会话重建/重启了后端：新申诉接口最初出现 404，后端重启后恢复；这是运行前后端版本同步问题，不属前端 UI 缺陷。
+- 证据：`.runtime/ui-audit-20261228/`（topbar/routes/dynamic/shell JSON、控制台与截图）；搜索入口截图 `topbar-{student,teacher,admin}-{1440,390}.png`、`search-panel-390.png`。
+- 验证：`npm run typecheck` 退出码 0；`npm test -- --run` 退出码 0，**43 文件 242 项全部通过**；`npm run build` 退出码 0，2432 modules，12.51s。未运行完整浏览器 E2E、后端测试、性能基准或真实模型；未提交、未推送。
+
+**边界**：教师端演示库当前没有申诉行，因此“成绩申诉”页在本轮真实数据中只验证了空态；带数据的行操作与受理/驳回弹窗依据既有 EXAM-03 只读排版证据。≤1100px 搜索入口为图标形态，桌面端完整标签仅在更宽视口显示。开发服务器当前仍使用 audit 配置运行，主配置已补忽略规则，后续由 `npm run dev` 启动也会生效。
+
+### 102. 通知中心长标题极端文本溢出修复（2026-12-28 02:56～03:00，Asia/Shanghai；未提交）
+
+在通知中心只读排版补查中发现：`/notifications` 的通知标题为横向 flex 子项，遇到连续长串时撑宽整行。以 mock 标题在 390/768 实测：
+
+- 390：页面横向溢出 1216，行 `scrollWidth/clientWidth=1573/324`；
+- 768：页面横向溢出 842，行 `1577/702`。
+
+**修复**
+- `frontend/src/views/NotificationCenter.vue`：`.notice__title` 增加 `min-width: 0; max-width: 100%; overflow-wrap: anywhere;`。
+- `frontend/src/styles/main.css`：长文本规则补充 `.page`，覆盖未使用 `.page-wrap` 的 `NotificationCenter`、`AdminAnnouncements`、`AdminOpsOverview`。
+
+**验证**
+- 390/768 复测：页面横向溢出 0，通知行 `324/324`、`702/702`；标题可换行；未点击恢复/删除。
+- 证据：`docs/evidence/ui-audit/notification-title-wrap-20261228/`（4 张前后截图 + README）。
+- 当前工作区前端：`vue-tsc --noEmit` 退出码 0；Vitest **43 文件 242 项**通过；Vite build 成功（2432 modules）。
+- 边界：未运行完整浏览器 E2E、后端测试、性能或真实模型；未改后端、接口、路由、权限；本轮未执行写操作。全量路由巡检中观察到并行新增的 SSE 前端请求 `/api/v1/notifications/stream` 在未同步的后端上返回 403，与本 CSS 修复无关，待并行 SSE/后端重启收口。
+
+### 103. FR-08 体测组织进度与教师工作量（后端只读聚合 + 前端 `/admin/overview`，2026-12-28 03:01～03:06，Asia/Shanghai；未提交）
+
+按 `docs/FR-08_体测组织进度与教师工作量统计_需求与实现提示词.md` 与 `docs/需求分析.md §3.7` 实施；只新增只读接口与管理员总览增强，不改教师端/学生端，不新增迁移、依赖或外部调用。
+
+**后端**
+- 新增 `backend/src/main/java/com/healthcheck/dto/AdminTeacherWorkloadResponse.java`（`Summary`/`TeacherWorkload` 嵌套记录）、`service/TeacherWorkloadService.java`；`AnalyticsController` 新增 `GET /api/v1/analytics/admin/teacher-workload`（ADMIN），`UserMapper` 新增只读 `findByRole` 以包含停用教师。
+- 聚合口径：`term` 先去空白，空=全部；`availableTerms` 按 `batches` 最近 id 降序去重；教师范围为全部 `role='TEACHER'` 账号（含停用）；授权班级取当前 `members.role_in_class='TEACHER'`；负责批次仅归 `batches.created_by`，管理员/无创建人批次只计全校汇总；所有人数复用 `BatchService.stats` 并按批次累加；完成率复用 `AnalyticsResponse.Rate`（den<=0 为 null）；教师按 `batchCount` 降序、`teacherId` 升序；未知学期返回 200 空结果并追加提示。
+- 服务只读 `@Transactional(readOnly=true)`，不写审计/通知/业务状态；响应不含学生个人明细。既有 `BatchStats`/`BatchSummary`/`AnalyticsResponse`/`AdminAnalyticsResponse` 结构未改。
+
+**前端**
+- `frontend/src/api/types.ts` 新增 `AdminTeacherWorkload`、`TeacherWorkloadRow`、`AdminTeacherWorkloadSummary`；`api/admin.ts` 新增 `getAdminTeacherWorkload(term?)`；`api` 使用 `/analytics/admin/teacher-workload`，空 term 不传参。
+- `AdminOpsOverview.vue` 在 PageHeader 后新增独立区块：学期筛选、汇总指标、教师工作量表（停用标签、授权班级 tooltip/截断、完成率含 `—`）、`notes`；独立 `workloadLoading/workloadError` + 重试，不阻塞原免测/批次列表。原 `load` 语义保留，新区块与其并行启动。
+- 同一 `selectedTerm` 前端过滤批次列表；批次新增负责教师（缺省“管理员/未指定”）、应测、已测/已发布、待补测、完成率；缺失 `stats` 安全降级为 0/—；保留 CSV 导出及弹窗。
+- 表格加 `.table-scroll` 容器，390px 只在容器内横向滚动，页面/body 无溢出；`FeatureSearch` 的 `/admin/overview` 别名补充“进度、体测进度、教师工作量、工作量统计、教师统计”。
+
+**验证（实跑）**
+- 后端定向：`.\mvnw.cmd -q -Dtest=TeacherWorkloadIntegrationTest test`，**7/7** 通过（`.runtime/fr08-backend-test.log`）。
+- 后端全量：`.\mvnw.cmd -q test`（隔离测试库 `health_check_test`，端口 3307），**23 个测试类、198 项，0 失败/0 错误/0 跳过**，含 `AnalyticsPerformanceBenchmark`；日志 `.runtime/fr08-backend-full.log`。首次全量因并行构建清理 `target/test-classes` 出现既有 `GrowthIntegrationTest`/`NutritionEstimatorTest` 的 `NoClassDefFound`，在确认无并行 Maven 后重跑通过；非 FR-08 断言失败。
+- 前端：`vue-tsc --noEmit` 退出 0；Vitest **44 文件 253 项**通过；`vite build` 成功（当前环境无 `npm` 可执行文件，使用项目脚本的等价 Node 入口执行）；定向 `AdminOpsOverview` 10 项、`FeatureSearch` 17 项、`analyticsApi` 4 项通过。
+- 浏览器（无头 Edge，登录与页面壳层为运行态；工作量/批次/免测接口为路由 mock）：1440 与 390 共 **19 项**通过——区块/汇总/教师表/停用标签/notes、首次并行加载、切换学期仅请求工作量接口、批次同步过滤、1440 无溢出、390 页面/body 无溢出、三张表仅在 `.table-scroll` 内横向滚动。证据 `.runtime/fr08-verify/`（`report.json`、截图）。
+- 未运行：完整浏览器 E2E、真实模型/外部调用、FR-08 独立性能基准、工作量 CSV/Excel 导出；未改演示库数据、未提交/推送。
+
+**边界**
+- 不返回学生姓名/学号/登录名/成绩/等级/明细；不制作教师排名或绩效结论；管理员创建批次不归教师但计入汇总；`expectedCount=0` 的完成率显示 `—`。
+- 验收证据：`docs/api.md` §17、`docs/test-record.md` §73、本文件 §103；`docs/需求分析.md` §3.7 与 `docs/需求实现文档.md` 已同步状态。
+
+### 104. 通知偏好/免打扰与 SSE 实时未读（2026-12-28 02:57～03:09，Asia/Shanghai）
+
+按用户“继续执行”，在通知中心可扩展项上落地最小的 DND/偏好与 SSE：可选通知类型可关闭或整体暂停，系统公告与教师待办强制；SSE 推送未读数并保留 60s 轮询。外部渠道仍不接入，未采用 WebSocket。
+
+**改动文件**
+- 迁移：`V21__notification_preferences.sql`（每用户一行偏好，DND 与 6 个可选类型开关；无行即默认全开）。
+- 后端：`NotificationPreference`/`NotificationPreferenceMapper`/`NotificationPreferenceService`、`NotificationPreferencesRequest/View`、`NotificationController` 的 `GET/PUT /notifications/preferences`；`NotificationService.notify` 按偏好过滤可选通知，`@Transactional` 场景经 `TransactionSynchronization.afterCommit` 触发 SSE；新增 `NotificationStreamService` 与 `GET /notifications/stream`（30 分钟超时，EventSource 自动重连）；标记已读/未读/全部已读/删除/恢复和公告发布/撤回/恢复均触发未读推送。
+- 前端：新增 `NotificationPreferencesDialog.vue`（可选类型开关、DND 总开关、强制类型说明），`NotificationCenter.vue` 页面头部“通知偏好”入口；`AppLayout.vue` 在登录后建立 EventSource 接收 `unread` 事件，60s 可见轮询保留；`api/notification.ts` 增偏好读写。
+- 测试：`NotificationImportExportIntegrationTest` 增 n14（偏好/ DND）、n15（SSE 初始未读事件）；前端新增 `NotificationPreferencesDialog.test.ts`（2 项），`AppLayoutNotifications.test.ts` 增 EventSource 推送/关闭断言（2 项）、`NotificationCenter.test.ts` 维持 14 项。
+- 证据与文档：`tests/e2e/notification_preferences_flow.mjs`、`notification_sse_flow.mjs`；`docs/evidence/ui-audit/notification-preferences-20261228/`（10 张截图 + README）；`docs/api.md` §15.1、`docs/决策确认单_2026-12-28_通知渠道与实时推送.md` 实施结果、`docs/需求实现文档.md` 顶部/§2.6.3/EXAM-04 行；本节、`docs/test-record.md` §74。
+
+**默认口径**
+- 可选类型：`REPORT_PUBLISHED`、`EXEMPTION_REVIEWED`、`MAKEUP_CREATED`、`SCORE_APPEAL_ACCEPTED`、`SCORE_APPEAL_REJECTED`、`SCORE_APPEAL_CORRECTED`。强制类型：`SYSTEM`、`EXEMPTION_SUBMITTED`、`GROWTH_ADJUSTMENT_REQUESTED`、`GROWTH_RESUME_REQUESTED`、`GROWTH_REVIEW_SUBMITTED`、`SCORE_APPEAL_SUBMITTED`。
+- 用户未保存偏好时全部可选开启、DND 关闭；`dndEnabled=true` 暂停所有可选通知，但系统公告与教师待办仍生成；按类型关闭期间 `notify` 不写对应站内通知，重新开启不补发；已有通知不删除。DND 是开关，不含按时段/时区静音、按渠道偏好。
+- 偏好读取失败时按默认投递，避免通知主流程被偏好异常阻断；强制类型不查询偏好。 
+- SSE 只发送 `{"unreadCount":N}` 的 `unread` 事件，不含标题/正文；事务内变更延迟到提交后推送；不采用 WebSocket。 
+- 外部渠道无凭据仍不接入；只保留 `docs/决策确认单_2026-12-28_通知渠道与实时推送.md` 中方案。
+
+**验证（实跑）**
+- 后端定向：`NotificationImportExportIntegrationTest` **15/15 通过**（n14 偏好/ DND、n15 SSE 初始流，03:03）；`GrowthIntegrationTest` 仍在全量通过。
+- 后端全量：**21 测试类 / 196 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 55.133 s，Maven 59.213 s（03:07～03:08；含并行 FR-08 工作量等测试资产）。
+- 前端定向：`NotificationCenter.test.ts` 14、`AppLayoutNotifications.test.ts` 2、`NotificationPreferencesDialog.test.ts` 2（共 18 项）通过；typecheck 退出码 0。
+- 前端全量（`--maxWorkers=2`）：**44 文件 / 253 项通过**，0 失败，56.41 s；Vite 构建退出码 0，2435 modules，12.53 s。
+- 浏览器：偏好对话框在 390/1440 均完成打开→开启 DND→保存→刷新验证持久化→切换类型；SSE 用同一临时账号两会话，页面 B“全部已读”后页面 A 的未读红点在 **约 40 ms** 内更新为 0（不依赖 60s 轮询）；页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。临时账号/通知/偏好/同意/成员/审计验收后已清理。
+
+**边界**：不实现时间型 DND、按渠道偏好、账号级静音、WebSocket、SSE 标题/正文推送、外部短信/微信/邮件；SSE 无服务端心跳但 30 分钟超时后客户端自动重连，60s 轮询为降级；此前被静音的可选通知不会补发。
+
+### 105. 当前重建构建上复跑阶段 D1/D2（2026-12-28 03:07～03:13，Asia/Shanghai；非最终冻结）
+
+按 Lead“执行”指令，在 03:03:40 重建 fat jar、03:04 重启 18080 后的当前工作区（V18 EXAM-03、V19/V20 通知归档/周报事件、V21 通知偏好/SSE、FR-07、FR-08、FR-02 场地分页；`health_check` V21、43 张表）上，使用当前 5173 前端与 18080 后端复跑阶段 D。
+
+- **D1 `fullchain_auth_flow.mjs`：61/61 通过**（0 失败/0 跳过，退出码 0，约 39 s）；证据 `docs/evidence/full-chain-20261227/team/current-build-d1/`、`stageD-auth-current-build.log`（39 张截图、1 个国标 CSV；旧审计证据快照 221 个文件前后一致）。
+- **D2 `fullchain_pages_flow.mjs`：61/61 通过**（失败 0、未启用/未验证 0，退出码 0，约 1 分 37 秒）；证据 `team/current-build-d2/`、`stageD-pages-current-build3.log`（70 张截图；管理员 26、教师 teacher1 14、teacher2 未授权 4、学生 17 项；无未预期 pageerror/console/API/请求失败）。
+- **过程发现（非当前代码缺陷）**：03:00 首轮 D2 曾出现 SSE `/notifications/stream` 403、`/analytics/admin/teacher-workload` 404 与管理员分析选择器超时；核对为 18080 仍运行 02:49 旧 jar（源码已新增 SSE/FR-08），03:04 重启后上述 403/404 均消失。
+- **测试脚本适配（未改业务源码/迁移/旧证据）**：附近运动场所按新 UI 先展开「高级设置」再校验中心点/坐标系，来源芯片改为「实时数据/缓存数据（降级）」、地图入口改「在地图应用中查看」；SSE 长连接在导航/关闭时的 `net::ERR_ABORTED` 不计为请求失败；周报无计划 409 仍仅在对应 `expectedApi` 命中时豁免。
+- **边界**：本轮为当前未提交工作区（V21 等）快照，不是最终冻结；D1/D2 覆盖认证/账户/通知/导入导出与角色页面回归，EXAM-03 写操作主链路由 `ScoreAppealIntegrationTest` 13/13 与 UI 证据覆盖，不将本结果写成 EXAM-03 浏览器 E2E；本轮未运行性能基准、真实外部模型/高德、物理打印/PDF、真实读屏/跨浏览器、RES-01/RES-02 人工证据与决策门控项。汇总见 `docs/evidence/full-chain-20261227/team/current-build-d-results.md`。

@@ -3,6 +3,8 @@ import type {
   ComparisonResponse,
   ExemptionView,
   MyTestSummary,
+  ScoreAppealView,
+  ScorePublicityView,
   StudentBatchView,
   StudentTestDetailResponse,
   TrendResponse,
@@ -40,5 +42,26 @@ export async function listMyExemptions(): Promise<ExemptionView[]> {
 
 export async function applyExemption(batchId: number, reason: string): Promise<ExemptionView> {
   const { data } = await http.post<ExemptionView>(`/batches/${batchId}/exemptions`, { reason })
+  return data
+}
+
+/** EXAM-03 学生本人当前已发布成绩的公示/确认/申诉状态。 */
+export async function listMyScorePublicity(): Promise<ScorePublicityView[]> {
+  const { data } = await http.get<ScorePublicityView[]>('/me/score-publicity')
+  return data
+}
+
+export async function confirmMyScore(testId: number): Promise<ScorePublicityView> {
+  const { data } = await http.post<ScorePublicityView>(`/me/tests/${testId}/confirmation`)
+  return data
+}
+
+export async function submitScoreAppeal(testId: number, reason: string): Promise<ScoreAppealView> {
+  const { data } = await http.post<ScoreAppealView>(`/me/tests/${testId}/appeals`, { reason })
+  return data
+}
+
+export async function withdrawScoreAppeal(appealId: number): Promise<ScoreAppealView> {
+  const { data } = await http.post<ScoreAppealView>(`/me/score-appeals/${appealId}/withdraw`)
   return data
 }

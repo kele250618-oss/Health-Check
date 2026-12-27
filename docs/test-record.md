@@ -799,3 +799,150 @@ v2 ZIP SHA-256 校验值
 - audit v2 环境：health_check_chain_v17 + 18081/5176/5177 + 01:04:12 脚本；业务源码 00:47:49；运行窗口内无变化。v1（chain_final）16/1/2 属夹具（无可用 SCHEDULED 课次）+ 旧脚本预期 409，不写成产品失败。
 - 产品级修复：GrowthTemplateService 允许 REJECTED 筛选（external，V17 验证）。
 - 未完成：工作区未提交/未最终冻结；H-04c/H-03；物理打印/读屏/真实模型/高德/RES 人工双评/决策门控项；外部个别 README 旧数字滞后。不得把本快照写成最终冻结基线。
+
+### 68. FR-07 全局功能搜索（仅前端，2026-12-28 02:17～02:36，Asia/Shanghai；未提交）
+
+本轮只实现 `docs/需求分析.md` §3.6 的 FR-07 前端搜索与跳转；不新增后端 API/表/迁移，不改 `SecurityConfig`、既有路由守卫或权限模型。
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 实现文件 | `frontend/src/components/FeatureSearch.vue`、`frontend/src/config/featureSearch.ts`、`frontend/src/layouts/AppLayout.vue`；新增 `frontend/src/components/__tests__/FeatureSearch.test.ts` 16 项 | 工作区未提交 |
+| `npm run typecheck` | 退出码 0，`vue-tsc --noEmit` 通过 | `.runtime/fr07-search-verify/final-typecheck.log` |
+| `npm test -- --run` | 退出码 0；**43 文件 238 项全部通过**（含并行工作区测试；本功能测试文件 16 项） | `.runtime/fr07-search-verify/final-vitest.log` |
+| 定向前端回归 | 退出码 0；4 文件 32 项通过：FeatureSearch 16、AppLayoutAccountMenu 9、AppLayoutNotifications 1、router 6 | `.runtime/fr07-search-verify/focused-tests.log` |
+| `npm run build` | 退出码 0；`vue-tsc` 通过，Vite **2432 modules，13.40s** | `.runtime/fr07-search-verify/final-build.log` |
+| 定向无头 Edge | 1440/390 通过：Ctrl+K 打开并自动聚焦；搜索“改密”命中个人中心，Enter 跳转 `/account`，跳转后关闭并清空；Esc 关闭；390px 页面/顶栏无横向溢出，铃铛/账户入口可见，面板未越出视口 | `.runtime/fr07-search-verify/browser-check.log` |
+
+说明：
+- 定向浏览器检查使用最新生产构建的临时 preview（5190），仅将代理请求的 Origin 重写到后端已允许的 `http://127.0.0.1:5173`；未改应用源码或后端 CORS。检查时 5173 旧 Vite 实例未热更新新组件，未重启共享 5173；后续 02:43 已重启并完成全系统 UI 复查（§72）。
+- 全量运行期间并行会话的临时 `_tmp_select.test.ts` 与 `StudentHistory` 一条用例一度造成瞬时失败，均为并行工作区变化；并行修复后最终全量通过。测试数字包含并行工作区改动，本功能新增文件 1 个、用例 16 项。
+- 未执行完整浏览器 E2E、后端测试、性能基准、真实模型/高德调用、打印或读屏；未提交、未推送。
+
+### 69. 附近运动场所固定每页 5 条 + 服务端分页（2026-12-28 02:32～02:45，Asia/Shanghai；未提交）
+
+只改前端 StudentExtVenues.vue 与 StudentExtVenues.test.ts；未改后端接口/迁移/路由/其他页面。完整说明见 progress.md §98 与 需求实现文档.md §2.3.1。
+
+| 检查 | 结果 |
+| --- | --- |
+| 
+pm run typecheck | 退出码 0 |
+| 
+pm test -- --run | **43 文件 240 项全部通过**，退出码 0 |
+| StudentExtVenues.test.ts | **15 项全部通过**（默认 page=1/limit=5、8 条分页、≤5 隐藏、筛选/定位/恢复/搜索重置第 1 页、翻页失败保留当前页并重试、过期响应保护、授权拦截、定位/高级设置/地图入口/卡片结构） |
+| 
+pm run build | 成功，退出码 0 |
+| 无头 Edge mock 8 条 | 第 1 页 5 条；点击第 2 页仅 3 条；无 sizes/jumper；390px 无横向溢出；无业务 console/page 错误 |
+| 真实高德返回 | 当前结果集 5 条，分页隐藏（符合总数 ≤5 口径） |
+
+未运行完整浏览器 E2E/性能/真实模型；未提交/推送；历史冻结基线保留。
+
+### 70. EXAM-03 成绩确认、公示与申诉（V18，2026-12-28 02:18～02:46，Asia/Shanghai；未提交）
+
+新增学生成绩确认/公示/申诉与教师/管理员处理闭环；不改既有成绩/报告/免测/更正修订状态机与既有 DTO。完整说明见 `progress.md` §99、`docs/api.md` §16、`需求实现文档.md` EXAM-03 行与 `EXAM-03_成绩确认公示与申诉_需求与实现提示词.md`；工作区并行改动均保留。
+
+**后端（JDK 17.0.17，测试库 `health_check_test_chain`；V18 已应用）**
+
+| 命令 | 实际结果 |
+|---|---|
+| `.\mvnw.cmd -B "-Dtest=ScoreAppealIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | **13 项通过**，0 失败/错误/跳过；surefire 最新 6.016 s；覆盖 AC-01～AC-16 |
+| `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 当前 **20 个测试类 185 项全部通过**，0 失败/错误/跳过；`exam03-backend-full.log` 185/185，BUILD SUCCESS，58.846 s |
+
+覆盖：无当前发布成绩空数组；默认 7 天公示期、确认幂等与审计；过期确认/申诉 409；确认后仍可申诉、理由 10~500 字、失败不落库；重复/撤回/撤回后再提交 409；学生越权/他人资源 404；教师/管理员列表与状态/关键词筛选、未授权 403；驳回 2~500 字、状态/通知/审计；已有进行中修订 409 保持 PENDING；受理创建 DRAFT 更正修订并返回 `revisionTestId`；更正修订评分复核发布后旧版归档、新版当前、ACCEPTED 申诉自动 CORRECTED；教师独立创建修订发布时 PENDING 申诉同样自动 CORRECTED；未登录 401、角色越权 403、缺 CSRF 拦截。
+
+**前端（Node 22/24 环境；TEMP/TMP 指向临时构建目录，结束后清理）**
+
+| 命令 | 实际结果 |
+|---|---|
+| `npm run typecheck` | 退出码 0（02:44） |
+| `npm test -- --run` | **43 文件 242 项全部通过**，0 失败（02:43～02:44，含并行通知/场地改动） |
+| EXAM-03 定向测试 4 文件 | **34 项通过**：StudentHistory 9、TeacherBatchAppeals 5、NotificationCenter 14、format 6 |
+| `npm run build` | 退出码 0，Vite 22.02 s（`.runtime/exam03-build-current.log`） |
+| 390/768 只读排版复查 | 无横向溢出；学生卡片/弹窗、教师操作列 190px 两按钮同处一行；见 `docs/evidence/ui-audit/exam03-20261228/README.md` |
+| 隔离库定向 UI | 学生确认/申请复核、教师申诉列表截图 `.runtime/exam03-*-390/768.png`；未写成完整 E2E |
+| 浏览器全生命周期（lead 独立补验） | 当前源码后端 18083 + 独立库 `health_check_exam03_lead` + 前端 5173（API 转发）；学生确认/申诉、教师驳回/受理、更正修订评分/报告/复核/发布、通知均通过：**29 项通过、0 失败**；**1 个需求口径缺口**（学生页不显示已更正的申诉，接口只读当前发布与 FR-12 文案不一致）；证据见 `docs/evidence/exam03-verify/README.md`；用户 02:57 裁决保持接口口径 A；02:58 已按 A 移除学生页无效的 `CORRECTED` 申诉分支与“本页自动更新为已更正”文案，改为新成绩在“全部记录”并通过通知告知；同步 FR-12/api/需求实现文档，未改接口/DB/状态机 |
+
+**口径与边界**
+- 参数校验沿用项目统一 **422 `VALIDATION_ERROR`**（需求文档 AC-06 写 400，未改全局异常风格）；学生他人/越权 404、教师未授权 403。
+- 未实现附件上传、公共成绩公示榜/导出、缓测补测、毕业综合成绩、隐私合规等；仅站内通知与更正修订链；未改既有接口返回结构；未提交/推送；实现会话未运行完整浏览器 E2E/性能/真实模型，lead 另行补做浏览器全生命周期（见上，含 1 个口径缺口）。
+
+### 71. 通知中心可扩展项：归档/恢复、公告草稿删除/撤回恢复、周报待复核（2026-12-28 02:36～02:52，Asia/Shanghai）
+
+| 命令/场景 | 实际结果 |
+| --- | --- |
+| `NotificationImportExportIntegrationTest`（V19/V20） | **13/13 通过**（n12 归档/恢复、n13 公告草稿删除/撤回恢复及用户归档边界），0 失败/错误/跳过；具体类/Maven 时间见 `progress.md` §100 |
+| `GrowthIntegrationTest` | **19/19 通过**（周报待复核教师通知、重复生成不重复通知） |
+| 后端全量 | **20 测试类 187 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 49.189 s，Maven 52.778 s（02:47～02:48；含并行 V18 成绩申诉资产） |
+| 前端定向 | `NotificationCenter.test.ts` **14/14**、`AdminAnnouncements.test.ts` **5/5**、`format.test.ts` **6/6** 通过 |
+| 前端 typecheck | 退出码 0 |
+| 前端全量 `vitest run --maxWorkers=2` | **43 文件 242 项通过**，0 失败，56.39 s |
+| 前端 build | 退出码 0，Vite 6.4.6，2432 modules，13.63 s，输出 `.tmp-build-notify` |
+| 浏览器 | 归档/恢复 390/1440、公告草稿删除/撤回恢复 1440、周报待复核 390/1440 均通过；横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401 |
+
+UI 证据见 [notification-extensions-20261228](evidence/ui-audit/notification-extensions-20261228/README.md)（10 张截图）。验收后清理测试通知、公告与审计；开发库迁移至 V20。覆盖边界：旧 `deleted_at` 记录无法追溯用户归档标记（默认 0）；公告撤回期间用户归档副本隐藏，公告恢复后可显示/由用户恢复；不实现 DND/偏好、SSE/WebSocket、外部渠道。
+
+### 72. FR-07 后续 UI 复查与 5173 恢复（2026-12-28 02:43～02:56，Asia/Shanghai；未提交）
+
+用户反馈搜索栏不可见，补做全系统 UI 复查。旧 5173 Vite 进程服务的 AppLayout 不含新搜索组件；首次默认配置重启时，并行 Vitest 临时目录触发 `EBUSY` 监听异常，随后改用 `.tmp-build/vite.audit.config.mjs` 重启（当前 PID 15584）。同时将 `.tmp*` / `*.tmpdir` / `.tmp-build` 忽略规则补进 `frontend/vite.config.ts`，防止 `npm run dev` 复发。
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 顶栏 | 3 角色 × 6 宽度（1440/1200/1100/1024/768/390）共 18 组；搜索入口、铃铛、账户、移动菜单/折叠按钮均可见且不重叠；页面/顶栏/右侧横向溢出 0 | `.runtime/ui-audit-20261228/topbar-report.json`、`topbar-*.png` |
+| 静态路由 | 44 条角色可访问路由 × 1440/390，共 88 次；无页面/顶栏溢出、无页面 JS 异常、无顶栏控件隐藏、无文本占位/破图；仅 `/student/growth/meals` 既有加载 POST 与 `/student/growth/reviews` 既有 409 | `routes-report.json`、`routes-run.log` |
+| 动态页 / EXAM-03 | 学生申诉页 2 张卡片、390 弹窗在视口内；教师批次（5 页签全部可见、申诉空态）、批次分析、教师测试详情、管理员规则详情在 1440/390 均无横向溢出 | `dynamic-report.json`、`dynamic-run.log`；教师带数据行/受理弹窗沿用 `docs/evidence/ui-audit/exam03-20261228/README.md` |
+| 公共页与壳层 | 登录/403/404 在 1440/390 无溢出；账户菜单在 1440/390 视口内与搜索不重叠；390 移动侧栏可打开；通知弹层 390 宽度 358 且在视口内 | `shell-report.json`、`shell-run.log`、`notification-panel-390.png` |
+| 搜索面板（当前 5173） | 390/1440：Ctrl+K/点击打开、输入框聚焦、“改密”命中个人中心、Esc 关闭；面板无溢出 | `shell-followup.log`、`search-panel-390.png`、`search-panel-1440.png` |
+| 全量测试 | `npm test -- --run` 退出码 0；**43 文件 242 项全部通过** | `.runtime/ui-audit-20261228/vitest.log` |
+| 配置验证 | `npm run typecheck` 退出码 0；`npm run build` 退出码 0，2432 modules，12.51s | `.runtime/ui-audit-20261228/typecheck.log`、`build.log` |
+
+说明：
+- 入口位置为顶栏右侧、通知铃铛左侧；>1100px 显示“搜索功能 + Ctrl K”，≤1100px 为 32px 图标。复查期间并行会话两次重建后端，新申诉接口最初 404、重启后恢复；本会话未改后端。
+- 本轮全量 Vitest 通过（43 文件 242 项，含并行工作区测试）。未运行完整浏览器 E2E、后端测试、性能或真实模型；未提交、未推送。
+- 当前 5173 仍由 audit 配置进程（PID 15584）提供服务；`frontend/vite.config.ts` 的主配置已补忽略规则，供后续 `npm run dev` 使用。
+
+### 73. FR-08 体测组织进度与教师工作量（后端只读聚合 + 前端总览，2026-12-28 03:01～03:06，Asia/Shanghai；未提交）
+
+| 项目 | 命令 | 实际结果 | 证据 |
+| --- | --- | --- | --- |
+| 后端定向 | `cd backend && .\mvnw.cmd -q "-Dtest=TeacherWorkloadIntegrationTest" test` | **7 项全部通过**；覆盖 401/403、全部/指定/空白/未知学期、管理员创建批次、教师授权班级、停用教师、BatchStats 一致性、应测为 0、无学生明细 | `.runtime/fr08-backend-test.log` |
+| 后端全量 | `cd backend && .\mvnw.cmd -q test`（隔离库 `health_check_test`，端口 3307） | **23 个测试类、198 项，0 失败/0 错误/0 跳过**（含已有 `AnalyticsPerformanceBenchmark`）；首次全量因并行构建清理目标类出现既有 growth 测试 `NoClassDefFound`，确认无并行 Maven 后重跑通过 | `.runtime/fr08-backend-full.log`、`backend/target/surefire-reports/*.txt` |
+| 前端类型检查 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit`（当前环境无 npm CLI，使用项目等价入口） | 退出码 0 | `.runtime/fr08-frontend-typecheck.out.log`、`.err.log` |
+| 前端全量单测 | `node node_modules/vitest/vitest.mjs run`（同上） | **44 文件、253 项全部通过**（0 失败） | `.runtime/fr08-frontend-vitest.out.log` |
+| 前端生产构建 | `node node_modules/vite/bin/vite.js build`（同上） | 退出码 0，生产构建成功 | `.runtime/fr08-frontend-build.out.log` |
+| FR-08 前端定向 | 上述 Vitest 全量包含 `AdminOpsOverview.test.ts` 10 项、`FeatureSearch.test.ts` 17 项、`analyticsApi.test.ts` 4 项 | 全部通过；覆盖首次并行加载、汇总/教师表、停用标签、切换学期只调用 workload 并过滤批次、空批次/空教师、工作量错误重试不阻塞原列表、批次进度列与 stats 缺失安全默认、CSV 导出保留、API 路径与空 term 不传参 | 同上 |
+| 浏览器定向 | 无头 Edge；登录/壳层使用运行态；workload/batches/exemptions 为路由 mock | **19 项全部通过**：1440 无溢出；390 页面/body 无溢出；三张表为容器内横向滚动（scrollWidth 1060/1180/860，clientWidth 324）；切换学期仅请求一次 workload 且批次同步过滤 | `.runtime/fr08-verify/report.json`、`fr08-overview-1440.png`、`fr08-overview-390.png` |
+
+说明：
+- 后端服务实现为只读 `@Transactional(readOnly=true)`；不写审计/通知/业务状态；复用了 `BatchService.stats` 与 `AnalyticsResponse.Rate`；未新增迁移、依赖或外部调用。
+- 测试库为独立 `health_check_test`，未触碰开发/演示库数据；后端全量与浏览器验证均未提交、未推送。
+- 当前环境未提供 npm CLI；使用 `frontend/package.json` 中 `typecheck`/`test`/`build` 对应的 Node 模块入口，命令和结果已如实记录。
+- 未运行：完整浏览器 E2E、真实模型、FR-08 独立性能基准、工作量 CSV/Excel 导出；浏览器验收确认的是新区块视觉/交互与溢出边界，后台数据正确性由集成测试断言。
+
+### 74. 通知偏好/免打扰与 SSE 实时未读（2026-12-28 02:57～03:09，Asia/Shanghai）
+
+| 命令/场景 | 实际结果 |
+| --- | --- |
+| `NotificationImportExportIntegrationTest`（V21） | **15/15 通过**（n14 偏好/DND、n15 SSE 初始 unread 事件），0 失败/错误/跳过；03:03 |
+| 后端全量 | **21 测试类 196 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 55.133 s，Maven 59.213 s（03:07～03:08；含并行 FR-08 工作量等资产） |
+| 前端定向 | `NotificationCenter.test.ts` 14、`AppLayoutNotifications.test.ts` 2、`NotificationPreferencesDialog.test.ts` 2（共 18 项）通过 |
+| 前端 typecheck | 退出码 0 |
+| 前端全量 `vitest run --maxWorkers=2` | **44 文件 253 项通过**，0 失败，56.41 s |
+| 前端 build | 退出码 0，Vite 6.4.6，2435 modules，12.53 s |
+| 浏览器 | 偏好对话框 390/1440：DND 与按类型开关保存/刷新持久化；SSE 同账号双会话：页面 B 全部已读后页面 A 在约 40 ms 内更新，不等待 60s 轮询；横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401 |
+
+UI 证据见 [notification-preferences-20261228](evidence/ui-audit/notification-preferences-20261228/README.md)（10 张截图）。测试使用临时账号 `notify_pref_student` / `notify_sse_student`（补齐班级/成长同意）；验收后清理其通知、偏好、同意、成员、审计和账号，开发库无残留测试账号；开发库迁移至 V21。
+
+覆盖边界：SSE 仅推未读数（无标题/正文），初始及变化事件、登录后连接、退出/卸载关闭和 60s 轮询降级均已验证；未实现时间型 DND、按渠道偏好、WebSocket、外部渠道；偏好读取失败按默认投递；被关闭类型不补发历史通知。
+
+### 75. 当前重建构建上阶段 D1/D2 复跑（2026-12-28 03:07～03:13，Asia/Shanghai；非最终冻结）
+
+在 03:03:40 重建 fat jar、03:04 重启 18080 后的当前工作区（V18 EXAM-03、V19/V20、V21 通知偏好/SSE、FR-07/FR-08 等；`health_check` V21、43 表）上复跑阶段 D 两套脚本。
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| `fullchain_auth_flow.mjs`（D1） | **61/61 通过**，0 失败/跳过，退出码 0，约 39 s | `full-chain-20261227/team/current-build-d1/`、`stageD-auth-current-build.log`（39 截图、1 CSV；旧审计证据 221 文件前后一致） |
+| `fullchain_pages_flow.mjs`（D2） | **61/61 通过**，失败 0、未启用/未验证 0，退出码 0，约 1 分 37 秒 | `full-chain-20261227/team/current-build-d2/`、`stageD-pages-current-build3.log`（70 截图；管理员 26、teacher1 14、teacher2 未授权 4、学生 17 项） |
+
+说明：
+- 03:00 首轮 D2 曾出现 SSE `/notifications/stream` 403、`/analytics/admin/teacher-workload` 404、分析页选择器超时；核对为 18080 仍运行 02:49 旧 jar、源码已新增 SSE/FR-08；03:04 重启后 403/404 消失，非当前代码缺陷。
+- 测试脚本已适配当前 UI 与 SSE：附近场所检查需先展开「高级设置」后再校验中心点/坐标系，来源文案改为「实时数据/缓存数据（降级）」，地图入口改「在地图应用中查看」；SSE 长连接在导航/关闭时的 `net::ERR_ABORTED` 不计为请求失败；周报 409 只在对应 `expectedApi` 命中时豁免。未改业务源码/迁移/旧证据。
+- 边界：当前未提交 V21 工作区快照，非最终冻结；EXAM-03 写操作主链路由 `ScoreAppealIntegrationTest` 13/13 与其 UI 证据覆盖，本记录不写成 EXAM-03 浏览器 E2E；未执行性能基准、真实模型/高德、真实打印/读屏、RES 人工证据与决策门控项。汇总见 `evidence/full-chain-20261227/team/current-build-d-results.md`。

@@ -273,6 +273,8 @@ function attachCollectors(page) {
   page.on('requestfailed', (req) => {
     const url = req.url()
     if (!isApiUrl(url)) return
+    // SSE 通知流是长连接：页面导航/关闭时浏览器会以 net::ERR_ABORTED 终止，属预期，不计为请求失败。
+    if (apiPath(url) === '/api/v1/notifications/stream') return
     page.__errors.requestfailed.push({
       method: req.method(),
       path: apiPath(url),
@@ -2824,8 +2826,23 @@ function buildStudentRoutes(ctx) {
       run: async (page, ctx2, entry) => {
         await menuGoto(page, entry, '/student/ext/venues', '附近运动场所')
         const { text } = await pageBasics(page, { headingEquals: '附近运动场所' })
-        for (const s of ['输入坐标系', '中心经度', '中心纬度', '搜索半径（米）', '场所类型', '每页条数', '搜索附近场所', '定位信息仅用于本次周边查询']) {
+        // 当前页面（FR-02 分页改造后）：常用筛选直接可见；手动中心点/输入坐标系收在「高级设置」折叠区。
+        for (const s of [
+          '场馆名称或关键词',
+          '场所类型',
+          '搜索范围',
+          '高级设置：手动指定中心点',
+          '搜索附近场所',
+          '定位仅用于本次周边查询，不保存你的实时位置。',
+        ]) {
           expectText(text, s, '附近运动场所页')
+        }
+        const advToggle = page.locator('.advanced-toggle').first()
+        await advToggle.click()
+        await page.locator('#venue-advanced').waitFor({ state: 'visible', timeout: 5000 })
+        const advText = await page.locator('#venue-advanced').innerText()
+        for (const s of ['输入坐标系', '中心经度', '中心纬度', '恢复默认中心']) {
+          expectText(advText, s, '附近运动场所高级设置')
         }
         if (extDisabled) {
           const err = await assertErrorPanel(page, ['未启用'], '附近运动场所页')
@@ -2863,15 +2880,24 @@ function buildStudentRoutes(ctx) {
         await meta.waitFor({ state: 'visible', timeout: 15000 })
         const metaText = await meta.innerText()
         expectText(metaText, '数据来源：', '附近运动场所结果')
-        expectAnyText(metaText, ['高德 v5 接口', '高德异常 · 本地缓存降级', '未配置 Key · 本地缓存降级'], '附近运动场所数据来源')
-        const degraded = metaText.includes('降级')
+        // 当前页面来源芯片：数据来源：实时数据 / 数据来源：缓存数据（降级）；保留旧版高德文案兼容。
+        expectAnyText(
+          metaText,
+          ['实时数据', '缓存数据（降级）', '高德 v5 接口', '高德异常 · 本地缓存降级', '未配置 Key · 本地缓存降级'],
+          '附近运动场所数据来源',
+        )
+        const venueTextNow = await page.locator('body').innerText()
+        const degraded = metaText.includes('降级') || venueTextNow.includes('降级')
         if (degraded) {
-          expectAnyText(text, ['未配置高德 Web 服务 Key', '高德服务暂不可用', '降级'], '附近运动场所降级提示')
+          expectAnyText(venueTextNow, ['未配置高德', '高德服务暂不可用', '降级', '缓存数据'], '附近运动场所降级提示')
         }
         const venueCards = await page.locator('.venue-card').count()
-        const source = metaText.includes('高德 v5 接口') ? '高德 v5 实时' : metaText.includes('高德异常') ? '高德异常·本地缓存降级' : '未配置 Key·本地缓存降级'
+        const source =
+          metaText.includes('实时数据') || metaText.includes('高德 v5 接口')
+            ? '高德实时数据'
+            : '缓存数据（降级）'
         entry.state = `LOCATION 已授权；数据来源=${source}；场所卡 ${venueCards} 个${degraded ? '；降级/占位提示可见' : ''}`
-        if (venueCards > 0) expectText(text, '在高德地图查看', '附近运动场所结果')
+        if (venueCards > 0) expectAnyText(text, ['在地图应用中查看', '在高德地图查看'], '附近运动场所结果')
         await shotFor(page, entry, 'student-ext-venues')
       },
     },

@@ -25,6 +25,7 @@ import com.healthcheck.report.ReportModelClient;
 import com.healthcheck.security.SecurityUser;
 import com.healthcheck.service.AccessService;
 import com.healthcheck.service.AuditService;
+import com.healthcheck.service.NotificationService;
 import com.healthcheck.service.TestQueryService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,7 @@ public class GrowthReviewService {
     private final ClassMapper classMapper;
     private final UserMapper userMapper;
     private final AuditService auditService;
+    private final NotificationService notificationService;
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
@@ -59,7 +61,8 @@ public class GrowthReviewService {
                                GrowthReviewMapper reviewMapper, com.healthcheck.growth.mapper.PlanAdjustmentMapper adjustmentMapper,
                                ReportModelClient modelClient, com.healthcheck.config.AppProperties appProperties,
                                TestQueryService testQueryService, AccessService legacyAccessService, ClassMapper classMapper,
-                               UserMapper userMapper, AuditService auditService, ObjectMapper objectMapper, Clock clock) {
+                               UserMapper userMapper, AuditService auditService, NotificationService notificationService,
+                               ObjectMapper objectMapper, Clock clock) {
         this.accessService = accessService;
         this.planService = planService;
         this.planMapper = planMapper;
@@ -73,6 +76,7 @@ public class GrowthReviewService {
         this.classMapper = classMapper;
         this.userMapper = userMapper;
         this.auditService = auditService;
+        this.notificationService = notificationService;
         this.objectMapper = objectMapper;
         this.clock = clock;
     }
@@ -117,6 +121,12 @@ public class GrowthReviewService {
         review.setRequestedBy(student.getId());
         reviewMapper.insert(review);
         auditService.log(student.getId(), "GROWTH_REVIEW_GENERATE", "growth_review", review.getId(), result.modelSource());
+        notificationService.notifyClassTeachers(classMapper.findStudentClassId(student.getId()),
+                NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED,
+                "训练周报待复核",
+                "学生" + student.getDisplayName() + "（" + student.getLogin()
+                        + "）提交了训练周报，请及时复核。",
+                "/teacher/growth/reviews");
         GrowthReview fresh = reviewMapper.findById(review.getId());
         return toWeeklyResponse(student, ctx, fresh, List.of("周报解释已生成，状态为「待教师复核」，复核通过前不展示解释内容。"));
     }

@@ -5,7 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Apple,
   ArrowDown,
-  ArrowLeft,
+  ArrowUp,
   Bell,
   Bowl,
   Calendar,
@@ -36,6 +36,7 @@ import {
 } from '@element-plus/icons-vue'
 import AppLogo from '@/components/AppLogo.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
+import FeatureSearch from '@/components/FeatureSearch.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import { getUnreadCount } from '@/api/notification'
 import { useAuthStore } from '@/stores/auth'
@@ -99,6 +100,7 @@ const topbarMenuRef = ref<HTMLButtonElement | null>(null)
 let shellReadyFrame: number | null = null
 let switchingTimer: number | null = null
 let unreadTimer: number | null = null
+let unreadStream: EventSource | null = null
 
 /** 折叠只作用于桌面端；窗口进入 ≤1100px 时忽略，回到桌面端后恢复。 */
 const desktopCollapsed = computed(() => collapsed.value && !isMobile.value)
@@ -263,6 +265,35 @@ function startUnreadPolling() {
   }, UNREAD_REFRESH_INTERVAL_MS)
 }
 
+/** 未读数实时增量（SSE）；EventSource 自动重连，60s 轮询保留为降级。 */
+function stopUnreadStream() {
+  if (unreadStream !== null) {
+    unreadStream.close()
+    unreadStream = null
+  }
+}
+
+function startUnreadStream() {
+  stopUnreadStream()
+  if (!auth.isAuthenticated || typeof EventSource === 'undefined') return
+  const source = new EventSource('/api/v1/notifications/stream')
+  unreadStream = source
+  source.addEventListener('unread', (event) => {
+    if (unreadStream !== source) return
+    try {
+      const payload = JSON.parse((event as MessageEvent).data) as { unreadCount?: unknown }
+      if (typeof payload.unreadCount === 'number') {
+        unreadCount.value = Math.max(0, payload.unreadCount)
+      }
+    } catch {
+      // 格式异常忽略，轮询仍会校正未读数
+    }
+  })
+  source.onerror = () => {
+    // 由浏览器 EventSource 自动重连；60s 轮询兜底，不主动断开
+  }
+}
+
 function handleVisibilityChange() {
   if (typeof document === 'undefined') return
   if (document.visibilityState === 'visible') {
@@ -292,8 +323,10 @@ watch(
   (authenticated) => {
     if (authenticated) {
       startUnreadPolling()
+      startUnreadStream()
     } else {
       stopUnreadPolling()
+      stopUnreadStream()
       closeAccountMenu()
       notificationPanelVisible.value = false
       unreadCount.value = 0
@@ -312,6 +345,7 @@ watch(notificationPanelVisible, async (open) => {
 onMounted(() => {
   void refreshUnread()
   startUnreadPolling()
+  startUnreadStream()
   mobileMedia?.addEventListener('change', handleMobileMediaChange)
   window.addEventListener('keydown', handleWindowKeydown)
   document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -327,6 +361,7 @@ onBeforeUnmount(() => {
   if (shellReadyFrame !== null) window.cancelAnimationFrame(shellReadyFrame)
   if (switchingTimer !== null) window.clearTimeout(switchingTimer)
   stopUnreadPolling()
+  stopUnreadStream()
   mobileMedia?.removeEventListener('change', handleMobileMediaChange)
   window.removeEventListener('keydown', handleWindowKeydown)
   document.removeEventListener('visibilitychange', handleVisibilityChange)
@@ -459,7 +494,7 @@ async function terminateSession(reason: SessionTerminationReason) {
       await ElMessageBox.confirm(confirm.message, confirm.title, {
         confirmButtonText: confirm.confirmButtonText,
         cancelButtonText: confirm.cancelButtonText,
-        type: 'warning',
+        confirmButtonType: reason === 'logout' ? 'danger' : 'primary',
       })
     } catch {
       return
@@ -601,6 +636,7 @@ function goAccountCenter() {
         </div>
 
         <div class="topbar__right">
+          <FeatureSearch />
           <button
             ref="notificationBellRef"
             class="topbar__bell"
@@ -638,12 +674,8 @@ function goAccountCenter() {
                 <strong>{{ auth.user?.displayName || '未登录' }}</strong>
                 <small>{{ auth.user?.login }}</small>
               </span>
-              <el-icon
-                class="topbar__account-chevron"
-                :class="{ 'is-open': accountMenuOpen }"
-                aria-hidden="true"
-              >
-                <ArrowDown />
+              <el-icon class="topbar__account-chevron" aria-hidden="true">
+                <component :is="accountMenuOpen ? ArrowUp : ArrowDown" />
               </el-icon>
             </button>
             <div
@@ -1134,9 +1166,8 @@ function goAccountCenter() {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 6px 4px var(--space-4);
+  padding: 4px var(--space-2);
   border: 0;
-  border-left: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: transparent;
   min-width: 0;
@@ -1150,6 +1181,10 @@ function goAccountCenter() {
 
 .topbar__user:hover,
 .topbar__account-trigger[aria-expanded='true'] {
+  background: var(--color-bg-hover);
+}
+
+.topbar__user:active {
   background: var(--color-bg-hover);
 }
 
@@ -1168,9 +1203,10 @@ function goAccountCenter() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-bg-surface);
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
   font-weight: 600;
   font-size: var(--text-sm);
 }
@@ -1192,20 +1228,20 @@ function goAccountCenter() {
 }
 
 .topbar__user-text small {
-  font-size: var(--text-2xs);
+  max-width: 120px;
+  overflow: hidden;
   color: var(--color-text-tertiary);
   font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbar__account-chevron {
   flex: none;
   color: var(--color-text-tertiary);
-  font-size: var(--text-xs);
-  transition: transform 0.16s ease;
-}
-
-.topbar__account-chevron.is-open {
-  transform: rotate(180deg);
+  font-size: var(--text-base);
 }
 
 /* ---------- 账户菜单：白底实色弹层，危险项单独着色 ---------- */
@@ -1214,10 +1250,11 @@ function goAccountCenter() {
   top: calc(100% + var(--space-2));
   right: 0;
   z-index: 50;
-  min-width: 208px;
+  width: 216px;
+  max-width: calc(100vw - var(--space-4));
   padding: var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-popover);
 }
@@ -1246,6 +1283,10 @@ function goAccountCenter() {
   background: var(--color-bg-hover);
 }
 
+.account-menu__item:active:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
 .account-menu__item:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
@@ -1268,11 +1309,6 @@ function goAccountCenter() {
 }
 
 .account-menu__item--danger {
-  color: var(--color-danger);
-}
-
-.account-menu__item--danger:hover:not(:disabled) {
-  background: var(--color-danger-soft);
   color: var(--color-danger);
 }
 

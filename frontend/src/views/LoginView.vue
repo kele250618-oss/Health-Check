@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { InfoFilled, Lock, Right, User } from '@element-plus/icons-vue'
+import { Lock, Right, User } from '@element-plus/icons-vue'
 import AppLogo from '@/components/AppLogo.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -92,7 +92,7 @@ async function submit() {
   }
   try {
     await auth.login(form.login.trim(), form.password)
-    ElMessage.success(`欢迎回来，${auth.user?.displayName || form.login}`)
+    ElMessage.success('登录成功')
     if (switchedFromAccount.value) {
       // 切换账号入口不沿用旧账号的回跳目标，直接进入新账号角色首页
       await router.replace(auth.homePath)
@@ -136,7 +136,6 @@ onMounted(loadDemoAccounts)
         </div>
 
         <div v-if="switchedFromAccount" class="login-notice" role="status">
-          <el-icon class="login-notice__icon" aria-hidden="true"><InfoFilled /></el-icon>
           <span>已退出当前账号，请登录其他账号</span>
         </div>
 
@@ -313,9 +312,6 @@ onMounted(loadDemoAccounts)
 }
 
 .login-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
   margin-top: var(--space-4);
   padding: 10px var(--space-3);
   border-radius: var(--radius-md);
@@ -324,12 +320,6 @@ onMounted(loadDemoAccounts)
   color: var(--color-primary);
   font-size: var(--text-sm);
   line-height: 1.6;
-}
-
-.login-notice__icon {
-  flex: none;
-  margin-top: 2px;
-  font-size: var(--text-md);
 }
 
 .login-alert {
