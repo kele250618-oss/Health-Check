@@ -541,7 +541,7 @@ async function loadGrowthEntry() {
     </template>
 
     <!-- 免测申请对话框 -->
-    <el-dialog v-model="exemptionDialog" title="提交免测申请" width="520px" destroy-on-close>
+    <el-dialog v-model="exemptionDialog" title="提交免测申请" width="min(520px, 94vw)" destroy-on-close>
       <div v-if="exemptionTarget" class="dialog-batch">
         <strong>{{ exemptionTarget.batchName }}</strong>
         <span>{{ exemptionTarget.term }} · {{ exemptionTarget.className }}</span>

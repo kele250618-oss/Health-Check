@@ -189,7 +189,7 @@ onMounted(async () => {
     </div>
 
     <!-- 详情 -->
-    <el-dialog v-model="detailDialog" title="周报内容" width="680px">
+    <el-dialog v-model="detailDialog" title="周报内容" width="min(680px, 94vw)">
       <template v-if="detail">
         <div class="detail-head">
           <div>
@@ -223,7 +223,7 @@ onMounted(async () => {
     </el-dialog>
 
     <!-- 复核 -->
-    <el-dialog v-model="reviewDialog" :title="form.decision === 'APPROVE' ? '通过周报解释' : '驳回周报解释'" width="480px" :close-on-click-modal="false">
+    <el-dialog v-model="reviewDialog" :title="form.decision === 'APPROVE' ? '通过周报解释' : '驳回周报解释'" width="min(480px, 94vw)" :close-on-click-modal="false">
       <p v-if="target" class="dialog-tip">
         {{ target.studentName }} · {{ target.weekStart }} 周 ·
         {{ form.decision === 'APPROVE' ? '通过后学生端立即可以看到解释内容。' : '驳回后学生端不展示解释内容，学生可撤回后重新生成。' }}

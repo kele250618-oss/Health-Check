@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { CircleCheck, FirstAidKit, InfoFilled, Promotion, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
@@ -161,8 +162,8 @@ onMounted(() => {
         <div class="panel__head">
           <div>
             <h2>运动前健康筛查</h2>
-            <p>请如实勾选，筛查结果仅用于生成参考性训练指南与转诊建议。</p>
           </div>
+          <PageHelpTip label="筛查说明" content="请如实勾选，筛查结果仅用于生成参考性训练指南与转诊建议。" />
         </div>
 
         <h3 class="group-title group-title--danger">高风险项（任一项勾选即进入转诊流程）</h3>
@@ -190,11 +191,13 @@ onMounted(() => {
         <div class="panel__head">
           <div>
             <h2>我的训练指南</h2>
-            <p>按最新发布体测生成，历史记录保留在下方列表。</p>
           </div>
-          <el-button text :loading="loading" @click="loadList()">
-            <el-icon><RefreshRight /></el-icon><span>刷新</span>
-          </el-button>
+          <div class="panel__head__side">
+            <PageHelpTip label="指南说明" content="按最新发布体测生成，历史记录保留在下方列表。" />
+            <el-button text :loading="loading" @click="loadList()">
+              <el-icon><RefreshRight /></el-icon><span>刷新</span>
+            </el-button>
+          </div>
         </div>
 
         <StatePanel v-if="loading && prescriptions.length === 0" type="loading" compact />
@@ -252,8 +255,8 @@ onMounted(() => {
                   <p>{{ selected.fittVpDraft.frequency?.note }}</p>
                 </div>
                 <div class="fitt-item">
-                  <span class="fitt-label">I · 强度 Intensity<em>主观疲劳感觉 RPE（0–10 分，越高越累）</em></span>
-                  <strong>RPE {{ selected.fittVpDraft.intensity?.rpeLow }}–{{ selected.fittVpDraft.intensity?.rpeHigh }} · {{ rpeLevelLabel(selected.fittVpDraft.intensity?.rpeLow, selected.fittVpDraft.intensity?.rpeHigh) }}</strong>
+                  <span class="fitt-label">I · 强度 Intensity<em title="RPE">主观疲劳感觉（0–10 分，越高越累）</em></span>
+                  <strong>疲劳评分 {{ selected.fittVpDraft.intensity?.rpeLow }}–{{ selected.fittVpDraft.intensity?.rpeHigh }} · {{ rpeLevelLabel(selected.fittVpDraft.intensity?.rpeLow, selected.fittVpDraft.intensity?.rpeHigh) }}</strong>
                   <p>{{ selected.fittVpDraft.intensity?.note }}</p>
                 </div>
                 <div class="fitt-item">
@@ -279,8 +282,8 @@ onMounted(() => {
                 </div>
                 <div>
                   <span class="fitt-label">关注项目<em>本次重点提升的体测项目</em></span>
-                  <p class="focus-codes">{{ focusLabel }}</p>
-                  <span v-if="weaknessLabel" class="weakness-tags">体测弱项：{{ weaknessLabel }}</span>
+                  <p class="focus-codes" :title="focusLabel">{{ focusLabel.replace(/（[\w-]+）/g, '') }}</p>
+                  <span v-if="weaknessLabel" class="weakness-tags" :title="weaknessLabel">体测弱项：{{ weaknessLabel.replace(/（[\w-]+）/g, '') }}</span>
                 </div>
               </div>
 
@@ -355,6 +358,12 @@ onMounted(() => {
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-3);
+}
+
+.panel__head__side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .panel__head h2 {

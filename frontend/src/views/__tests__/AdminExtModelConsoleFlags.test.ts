@@ -132,7 +132,9 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
     expect(text).toContain('停用后回退纯规则')
     expect(text).toContain('用户 #7')
     expect(text).toContain('2026-12-26 21:30')
-    expect(text).toContain('系统不提供删除开关接口')
+    expect(text).toContain('灰度说明')
+    const helpLabels = wrapper.findAll('.page-help').map((item) => item.attributes('aria-label') || '')
+    expect(helpLabels.some((label) => label.includes('系统不提供删除开关接口'))).toBe(true)
     wrapper.unmount()
   })
 
@@ -301,6 +303,9 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
 
     expect(wrapper.text()).toContain('模型接入与切换控制台')
     expect(wrapper.text()).toContain('灰度开关与回退')
+    expect(wrapper.text()).toContain('占位图说明')
+    expect(wrapper.html()).toContain('冲突仅提示，以规则层为准')
+    expect(wrapper.text()).not.toContain('图片三态为')
     expect(mocks.getConsole).toHaveBeenCalledTimes(1)
     expect(mocks.getFlags).toHaveBeenCalledTimes(1)
     wrapper.unmount()

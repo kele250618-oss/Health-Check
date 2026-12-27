@@ -1,7 +1,7 @@
 import MockAdapter from 'axios-mock-adapter'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, clearCsrfToken, http, setUnauthorizedHandler } from '@/api/http'
-import { fetchMe } from '@/api/auth'
+import { changeMyPassword, fetchMe, updateMyProfile } from '@/api/auth'
 import { createItem, listItems } from '@/api/admin'
 
 function readHeader(config: { headers?: unknown }, name: string): string {
@@ -24,6 +24,14 @@ describe('http 客户端：CSRF、401 与异常归一化', () => {
     mock.restore()
     clearCsrfToken()
     setUnauthorizedHandler(null)
+  })
+
+  it('焦点校验的 401 交给发起者，避免全局处理器抢先清理会话', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    mock.onGet('/me').reply(401)
+    await expect(fetchMe({ sessionProbe: true })).rejects.toMatchObject({ status: 401 })
+    expect(handler).not.toHaveBeenCalled()
   })
 
   it('写请求前自动获取 CSRF 令牌并放入 X-XSRF-TOKEN 请求头', async () => {
@@ -49,6 +57,44 @@ describe('http 客户端：CSRF、401 与异常归一化', () => {
     expect(result.id).toBe(9)
     expect(csrfCalls).toBe(1)
     expect(sentToken).toBe('tok-abc')
+  })
+
+  it('个人中心 PATCH/PUT 复用统一 http 与 CSRF 拦截器', async () => {
+    let csrfCalls = 0
+    const requests: { method: string; token: string; data: string }[] = []
+    mock.onGet(/\/auth\/csrf$/).reply(() => {
+      csrfCalls += 1
+      return [200, { token: 'tok-account', headerName: 'X-XSRF-TOKEN', parameterName: '_csrf' }]
+    })
+    mock.onPatch('/me/profile').reply((config) => {
+      requests.push({ method: 'PATCH', token: readHeader(config, 'X-XSRF-TOKEN'), data: String(config.data) })
+      return [200, { id: 4, login: 'student_a', displayName: '新名字', role: 'STUDENT' }]
+    })
+    mock.onPut('/me/password').reply((config) => {
+      requests.push({ method: 'PUT', token: readHeader(config, 'X-XSRF-TOKEN'), data: String(config.data) })
+      return [204]
+    })
+
+    const updated = await updateMyProfile({ displayName: '新名字' })
+    await changeMyPassword({
+      currentPassword: 'OldPass!123',
+      newPassword: 'NewPass!456',
+      confirmPassword: 'NewPass!456',
+    })
+
+    expect(updated.displayName).toBe('新名字')
+    expect(csrfCalls).toBe(1)
+    expect(requests).toHaveLength(2)
+    expect(requests[0].method).toBe('PATCH')
+    expect(requests[0].token).toBe('tok-account')
+    expect(JSON.parse(requests[0].data).displayName).toBe('新名字')
+    expect(requests[1].method).toBe('PUT')
+    expect(requests[1].token).toBe('tok-account')
+    expect(JSON.parse(requests[1].data)).toEqual({
+      currentPassword: 'OldPass!123',
+      newPassword: 'NewPass!456',
+      confirmPassword: 'NewPass!456',
+    })
   })
 
   it('CSRF 失效（403 CSRF_INVALID）时刷新令牌并自动重试一次', async () => {

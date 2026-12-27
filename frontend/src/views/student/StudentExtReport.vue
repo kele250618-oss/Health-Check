@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download, RefreshRight, MagicStick, WarnTriangleFilled, CircleCheck, Printer } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
@@ -220,15 +221,17 @@ onMounted(() => {
           <div class="panel__head">
             <div>
               <h2>第一层 · 实测结果</h2>
-              <p>原始录入成绩，只读，不被任何 AI 输出覆盖</p>
             </div>
-            <StatusTag status="READONLY" label="只读事实" subtle />
+            <div class="panel__head__side">
+              <PageHelpTip label="实测说明" content="原始录入成绩，只读，不被任何 AI 输出覆盖" />
+              <StatusTag status="READONLY" label="只读事实" subtle />
+            </div>
           </div>
           <el-table :data="report.measured" size="small" stripe>
             <el-table-column label="测试项目" min-width="112">
               <template #default="{ row }">
                 <strong>{{ row.itemName }}</strong>
-                <div class="measured-code mono">{{ row.itemCode }}</div>
+                <details><summary>项目编码</summary><div class="measured-code mono">{{ row.itemCode }}</div></details>
               </template>
             </el-table-column>
             <el-table-column label="实测值" min-width="96">
@@ -256,9 +259,11 @@ onMounted(() => {
           <div class="panel__head">
             <div>
               <h2>第二层 · 规则计算结果</h2>
-              <p>按当前评分规则版本计算，作为冲突比对唯一依据</p>
             </div>
-            <StatusTag status="READONLY" label="只读计算" subtle />
+            <div class="panel__head__side">
+              <PageHelpTip label="规则说明" content="按当前评分规则版本计算，作为冲突比对唯一依据" />
+              <StatusTag status="READONLY" label="只读计算" subtle />
+            </div>
           </div>
           <el-table :data="report.ruleResult" size="small" stripe>
             <el-table-column prop="itemName" label="测试项目" min-width="120" />
@@ -284,11 +289,13 @@ onMounted(() => {
         <div class="panel__head">
           <div>
             <h2>第三层 · AI 参考建议</h2>
-            <p>仅依据脱敏快照生成，不替代实测数据与规则计算</p>
           </div>
-          <div class="ai-panel__badges">
-            <StatusTag v-if="report.ai" :status="report.ai.status" :label="AI_STATUS_LABELS[report.ai.status] || report.ai.status" />
-            <StatusTag v-else status="NONE" label="尚无 AI 输出" subtle />
+          <div class="panel__head__side">
+            <PageHelpTip label="AI 说明" content="仅依据脱敏快照生成，不替代实测数据与规则计算" />
+            <div class="ai-panel__badges">
+              <StatusTag v-if="report.ai" :status="report.ai.status" :label="AI_STATUS_LABELS[report.ai.status] || report.ai.status" />
+              <StatusTag v-else status="NONE" label="尚无 AI 输出" subtle />
+            </div>
           </div>
         </div>
 
@@ -392,8 +399,11 @@ onMounted(() => {
         <div class="panel__head">
           <div>
             <h2>综合素质发展性参考描述（F7）</h2>
-            <p>结合体测与自报锻炼、劳动实践做发展性描述，仅供综合素质评价参考，不作为评价结论，不构成心理或医疗诊断。</p>
           </div>
+          <PageHelpTip
+            label="评价说明"
+            content="结合体测与自报锻炼、劳动实践做发展性描述，仅供综合素质评价参考，不作为评价结论，不构成心理或医疗诊断。"
+          />
         </div>
 
         <div class="quality-grid">
@@ -638,6 +648,12 @@ onMounted(() => {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.panel__head__side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .panel__head h2 {

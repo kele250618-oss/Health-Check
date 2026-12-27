@@ -2,10 +2,11 @@
 
 统一前缀：`/api/v1`。请求/响应除文件上传/下载外均为 UTF-8 JSON。
 
-> **文档覆盖说明（2026-12-26 第三轮文档同步）**：全系统 24 个 Controller、139 个映射注解 / 140 条唯一路径。本文正文覆盖认证/账号（含 `PUT /admin/users/{id}/profile`）/项目/规则/批次/CSV/报告/学生/免测/审计、growth（第 12 节）、FR-06（第 13 节），并新增第 14 节补录 ext（V2.0/V2.1）6 个控制器 27 条路径；由此 140 条唯一路径已在本文有对应说明。**2026-12-27 功能补齐后为 26 个 Controller、146 个映射注解 / 147 条唯一路径**（新增通知中心 4 条、账号导入 2 条、上报导出 1 条，见第 15 节）。接口字段、权限与错误码以当前源码和 `docs/需求实现文档.md` 为准；本文不替代运行验证。
+> **文档覆盖说明（2026-12-26 第三轮文档同步）**：全系统 24 个 Controller、139 个映射注解 / 140 条唯一路径。本文正文覆盖认证/账号（含 `PUT /admin/users/{id}/profile`）/项目/规则/批次/CSV/报告/学生/免测/审计、growth（第 12 节）、FR-06（第 13 节），并新增第 14 节补录 ext（V2.0/V2.1）6 个控制器 27 条路径；由此 140 条唯一路径已在本文有对应说明。**2026-12-27 当前工作区为 27 个 Controller、149 个映射注解 / 150 条唯一路径**（在 26/146/147 基础上新增：通知中心未读接口 1 条见第 15 节、个人中心 2 条见第 1 节；通知分页/筛选等完善亦见第 15 节）。接口字段、权限与错误码以当前源码和 `docs/需求实现文档.md` 为准；本文不替代运行验证。
 >
 > **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
 > **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+> **2026-12-28 00:20 并行增量说明**：当前工作区另有 V15 `credential_version`、V16 公告管理、公告/班级成员导入、账户下拉菜单与切换账号等并行改动；接口/迁移/表格统计待并行会话统一收口，本文件第 1 节个人中心 2 条与 `SESSION_REVOKED` 错误已按最新行为更新。
 
 ## 1. 认证、会话与 CSRF
 
@@ -21,8 +22,12 @@
 | GET | `/auth/demo-accounts` | 公开 | 仅 `APP_DEMO_ENABLED=true` 时返回演示账号（含演示密码与角色说明），生产置 `false` 返回 `[]` |
 | POST | `/sessions` | 公开 + CSRF | `{login, password}`；成功 200 返回当前用户；失败 401 `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED` |
 | GET | `/me` | 已登录 | 返回 `{id, login, displayName, role}`，实时查询 MySQL |
+| PATCH | `/me/profile` | 已登录 + CSRF | `{displayName}`；`trim` 后须为 1～50 个字符，空/超长返回 422 `VALIDATION_ERROR`（`fieldErrors[].field=displayName`）；成功 200 返回更新后的 `{id, login, displayName, role}`；写审计 `USER_DISPLAY_NAME_UPDATE`；身份仅取当前会话，不接受 `userId` 参数 |
+| PUT | `/me/password` | 已登录 + CSRF | `{currentPassword, newPassword, confirmPassword}`；三字段必填，`newPassword` 8～72 位，`confirmPassword` 必须完全一致（不一致 422 `VALIDATION_ERROR`，`fieldErrors` 指向 `confirmPassword`）；当前密码不匹配 422 `INVALID_CURRENT_PASSWORD`「当前密码不正确」；新旧密码相同 422 `PASSWORD_UNCHANGED`「新密码不能与当前密码相同」；成功 204，仅以 BCrypt 哈希写入 `users.password_hash` 并写审计 `USER_PASSWORD_CHANGE`（审计与响应不含明文/哈希密码）。初始实现不改变会话机制；00:10 后并行增量由 `UserMapper.updatePasswordHash` 同步递增 `users.credential_version`，`AccountStatusFilter` 使该账号其他旧会话在下一次请求返回 401 `SESSION_REVOKED`（当前会话可走退出通道，不新增会话注册表）；前端成功后仍调用退出流程重新登录 |
 | DELETE | `/sessions/current` | 已登录 + CSRF | 204；清空安全上下文并写审计 `LOGOUT` |
 | GET | `/dashboard` | 已登录 | 按角色返回首页指标 `{role, metrics}` |
+
+> 个人中心接口属于 `/api/v1/**` 已认证范围，写请求沿用现有 CSRF 校验。未登录 401 `UNAUTHORIZED`；缺少/失效 CSRF 403 `CSRF_INVALID`；字段/业务校验错误 422（`VALIDATION_ERROR` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED`）统一使用 `{code, message, fieldErrors}` 结构。`PATCH /me/profile` 与 `PUT /me/password` 均不接收目标用户 id，管理员重置他人密码/找回密码/强制首次改密不在本轮范围。
 
 **错误响应格式**
 
@@ -40,11 +45,11 @@
 
 | 状态 | 典型 code | 场景 |
 | --- | --- | --- |
-| 401 | `UNAUTHORIZED` / `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED` | 未登录、登录失败、账号被停用（含已登录会话被停用后下一次请求） |
+| 401 | `UNAUTHORIZED` / `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED` / `SESSION_REVOKED` | 未登录、登录失败、账号被停用（含已登录会话被停用后下一次请求）、改密递增 `credential_version` 后旧会话下一次请求（`SESSION_REVOKED`，当前会话退出通道除外） |
 | 403 | `FORBIDDEN` / `CLASS_FORBIDDEN` / `CSRF_INVALID` / `PREVIEW_FORBIDDEN` / `REPORT_NOT_PUBLISHED` | 角色/班级/记录越权、CSRF 失效、访问未发布报告 |
 | 404 | `*_NOT_FOUND` | 资源不存在（未授权草稿规则对学生/教师也返回 404） |
 | 409 | `VERSION_CONFLICT` / `ACTIVE_TEST_EXISTS` / `ACTIVE_REVISION_EXISTS` / `BATCH_CLOSED` / `EXEMPTION_APPROVED` / `RULE_SET_READONLY` / `PREVIEW_DIGEST_MISMATCH` 等 | 版本/状态/摘要/幂等冲突 |
-| 422 | `VALIDATION_ERROR` / `MISSING_ITEMS` / `RULE_CONFIG_ERROR` / `RULE_VALIDATION_FAILED` / `PREVIEW_HAS_ERRORS` / `FORMAL_CONFIG_INVALID` / `REPORT_NOT_REVIEWED` | 字段错误或业务校验失败 |
+| 422 | `VALIDATION_ERROR` / `MISSING_ITEMS` / `RULE_CONFIG_ERROR` / `RULE_VALIDATION_FAILED` / `PREVIEW_HAS_ERRORS` / `FORMAL_CONFIG_INVALID` / `REPORT_NOT_REVIEWED` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED` | 字段错误或业务校验失败 |
 | 500 | `INTERNAL_ERROR` | 未预期错误（不返回堆栈） |
 
 ---
@@ -65,6 +70,8 @@
 | PUT | `/admin/classes/{id}` | ADMIN | 同上；修改分组仅影响之后新建体测记录 |
 | GET | `/admin/classes/{id}/candidates` | ADMIN | 可加入学生（未归属任何班级、启用）与可授权教师（未在本班） |
 | POST | `/admin/classes/{id}/students` | ADMIN | `{userId}`；学生只能归属一个班级；重复 409 `ALREADY_MEMBER` |
+| POST | `/admin/classes/{id}/students/import/preview` | ADMIN | 班级名单预检（不写库）：请求 `{content}` 为 CSV 文本，每行一个登录名（首行表头 `登录名`/`login` 可自动识别），单次最多 500 行；返回 `rows/total/validCount/invalidCount`；不存在、非学生、停用、已在本班、已归属其他班级、文件内重复逐行报错 |
+| POST | `/admin/classes/{id}/students/import` | ADMIN | 确认导入：只把有效行加入当前班级，无效行跳过并返回逐行原因；`added/skipped/rows`；不创建账号；写 `CLASS_MEMBER_IMPORT` 审计；重复导入不会重复加成员 |
 | DELETE | `/admin/classes/{id}/students/{userId}` | ADMIN | 移除班级归属（保留历史成绩） |
 | POST | `/admin/classes/{id}/teachers` | ADMIN | `{userId}` 授权教师；可授权多个班级 |
 | DELETE | `/admin/classes/{id}/teachers/{userId}` | ADMIN | 撤销授权，立即生效（后续请求 403） |
@@ -879,12 +886,16 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/notifications?limit=` | 已登录 | 本人最近通知（`limit` 默认 20、上限 100）；每条含 `type`（REPORT_PUBLISHED / EXEMPTION_REVIEWED / MAKEUP_CREATED / SYSTEM）、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
-| GET | `/notifications/unread-count` | 已登录 | 未读数 `{count}`，顶栏铃铛轮询/路由切换刷新 |
-| POST | `/notifications/{id}/read` | 已登录 | 标记单条已读；仅本人未读可标记（他人/不存在统一 404，幂等重复标记成功） |
-| POST | `/notifications/read-all` | 已登录 | 全部已读，返回 `{updated}` |
+| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
+| GET | `/notifications/unread-count` | 已登录 | 未读数 `{unreadCount}`；顶栏铃铛在进入应用、路由切换、页面可见时每 60s 及 `visibilitychange` 回到可见时刷新（隐藏暂停） |
+| POST | `/notifications/{id}/read` | 已登录 | 标记单条已读，返回更新后的 `NotificationView`；仅本人未读可标记（他人/不存在统一 404，幂等重复标记成功） |
+| POST | `/notifications/{id}/unread` | 已登录 | 标记单条未读，返回更新后的 `NotificationView`：已读→未读（`read_at` 置空）；仅本人，已未读时幂等返回当前状态；他人/不存在统一 404 `NOTIFICATION_NOT_FOUND`；不写审计、不发通知 |
+| POST | `/notifications/read-all` | 已登录 | 全部已读，返回 `{marked}` |
+| DELETE | `/notifications/{id}` | 已登录 | 删除本人单条通知（软删除，`deleted_at` 置时；立即从本人列表、筛选与未读计数中排除）；他人/不存在/已删除统一 404 `NOTIFICATION_NOT_FOUND`；管理员也只能操作自己的通知，不提供代删；不写审计 |
 
 事件来源：教师创建补测（MAKEUP_CREATED，通知该学生）、管理员发布批次报告（REPORT_PUBLISHED，通知批次全体有成绩学生，链接 `/student/history`）、免测审核完成（EXEMPTION_REVIEWED，通知申请学生，含批次名与审核意见）。
+
+> 通知列表、筛选、未读计数、标记已读/未读与全部已读均只作用于 `deleted_at IS NULL` 的记录；公告撤回产生的投递副本也使用同一软删除字段。
 
 ### 15.2 账号 CSV 批量导入（EXAM-07，ADMIN）
 
@@ -900,3 +911,17 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
 | GET | `/admin/batches/{batchId}/national-export` | ADMIN | 按批次导出**已发布当前记录**（`PUBLISHED` + `is_current=1`）CSV：BOM + CRLF + 引号转义；列含学号/姓名/性别与年级中文/分组/类别/修订标记/总分/等级/各项目值与单位/缺测标注/规则版本/生成时间；`warnings[]` 数据校验告警（演示规则标记、性别或年级缺失、未发布记录数、免测通过数、空批次）；`scopeNote` 明确为**样例格式、非官方口径**（官方模板未确认前不对接）。写 NATIONAL_EXPORT 审计。前端入口：`/admin/overview` 导出弹窗 |
+
+### 15.4 系统公告管理（ADMIN，2026-12-28 读侧升级后续）
+
+系统公告仅 ADMIN 管理，标题 1～120 字、内容 1～500 字、`link` 可选且仅支持以 `/` 开头、不能以 `//` 开头的站内路径；写操作继续要求 CSRF。公告状态为 `DRAFT` / `PUBLISHED` / `REVOKED`；发布时向当前所有启用账号（含管理员）写一条 `type=SYSTEM` 的通知，编辑已发布公告同步修改投递副本并保留用户已读状态，撤回使用通知软删除（不删除公告及接收记录）。响应 `AnnouncementView` 含 `id/title/content/link/status/createdBy/recipientCount/createdAt/updatedAt/publishedAt/revokedAt`。
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/admin/announcements` | ADMIN | 管理列表（含草稿、已发布、已撤回），按 `id DESC`，带当前接收记录数 `recipientCount` |
+| POST | `/admin/announcements` | ADMIN | 新建草稿；返回 `AnnouncementView`，写 `ANNOUNCEMENT_CREATE` 审计；不投递 |
+| PUT | `/admin/announcements/{id}` | ADMIN | 编辑草稿或已发布公告（已撤回报 409）；已发布时同步更新投递副本；写 `ANNOUNCEMENT_UPDATE` |
+| POST | `/admin/announcements/{id}/publish` | ADMIN | 仅 `DRAFT` 可发布；向所有启用账号群发 SYSTEM 通知；写 `ANNOUNCEMENT_PUBLISH` |
+| POST | `/admin/announcements/{id}/revoke` | ADMIN | 仅 `PUBLISHED` 可撤回；状态改 `REVOKED`，软删除投递副本、保留接收记录；写 `ANNOUNCEMENT_REVOKE` |
+
+错误：公告不存在 404 `ANNOUNCEMENT_NOT_FOUND`；状态不允许 409 `ANNOUNCEMENT_STATE_CONFLICT`；参数/链接校验失败 422 `VALIDATION_ERROR` 且 `fieldErrors` 指向 `title/content/link`。前端入口：`/admin/announcements`（管理端菜单「系统公告」）。

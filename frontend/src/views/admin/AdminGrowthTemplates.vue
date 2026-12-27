@@ -331,7 +331,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <el-dialog v-model="dialog" :title="editingId ? '编辑模板草稿' : '新建模板草稿'" width="720px" :close-on-click-modal="false">
+    <el-dialog v-model="dialog" :title="editingId ? '编辑模板草稿' : '新建模板草稿'" width="min(720px, 94vw)" :close-on-click-modal="false">
       <el-form label-width="112px" label-position="left" class="tpl-form">
         <el-form-item label="模板编码">
           <el-input v-model="form.code" :disabled="editingId !== null" placeholder="大写字母、数字、下划线，如 SPRINT_DRILL_1" maxlength="40" />
@@ -445,6 +445,31 @@ onMounted(async () => {
   gap: var(--space-3);
   flex-wrap: wrap;
   align-items: center;
+}
+
+@media (max-width: 520px) {
+  .tpl-form :deep(.el-form-item) {
+    display: block;
+  }
+  .tpl-form :deep(.el-form-item__label) {
+    width: auto !important;
+    display: block;
+    text-align: left;
+    margin-bottom: 4px;
+  }
+  .tpl-form :deep(.el-form-item__content) {
+    margin-left: 0 !important;
+  }
+  .tpl-form__row > .el-form-item {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .tpl-form__row :deep(.el-select),
+  .tpl-form__row :deep(.el-textarea),
+  .tpl-form__row :deep(.el-input),
+  .tpl-form__row :deep(.el-input-number) {
+    width: 100% !important;
+  }
 }
 .range-sep {
   margin: 0 8px;

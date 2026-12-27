@@ -9,6 +9,8 @@ Thumbs.db
 .runtime/
 logs/
 *.log
+__pycache__/
+*.py[cod]
 
 # 环境变量（仅提交 .env.example）
 .env
@@ -37,8 +39,11 @@ frontend/.tmp-vite/
 # 2026-12-27 临时验证/备份/生成产物（仅本地，不上传）
 docs/_tmp_*
 tests/e2e/_tmp_*
+tests/e2e/.tmp-*
 tests/e2e/_debug_*
 tests/e2e/_spot_check.mjs
+header_hints*.txt
+scan_*.py
 docs/regression/
 outputs/
 scripts/_refresh_offers.py
@@ -46,6 +51,7 @@ scripts/_refresh_offers.py
 
 # 开题材料（含姓名、学号等个人信息，仅本地保存）
 开题材料/
+Previous materials/
 
 # 开题报告与答辩PPT（含姓名、学号等个人信息，仅本地保存）
 开题报告/

@@ -1,0 +1,702 @@
+{
+  "findings": [
+    {
+      "label": "/admin/rules",
+      "width": 390,
+      "headers": [
+        "规则版本",
+        "状态",
+        "来源与适用范围",
+        "结构",
+        "创建 / 启用",
+        "操作"
+      ],
+      "row": 1,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "编辑草稿",
+          "left": 179,
+          "right": 241,
+          "top": 374.1875,
+          "bottom": 394.1875,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "复制为新版本",
+          "left": 191,
+          "right": 281,
+          "top": 400.1875,
+          "bottom": 420.1875,
+          "w": 90,
+          "h": 20,
+          "sw": 88,
+          "cw": 88
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/rules",
+      "width": 390,
+      "headers": [
+        "规则版本",
+        "状态",
+        "来源与适用范围",
+        "结构",
+        "创建 / 启用",
+        "操作"
+      ],
+      "row": 2,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "查看版本",
+          "left": 179,
+          "right": 241,
+          "top": 444.1875,
+          "bottom": 464.1875,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "复制为新版本",
+          "left": 191,
+          "right": 281,
+          "top": 470.1875,
+          "bottom": 490.1875,
+          "w": 90,
+          "h": 20,
+          "sw": 88,
+          "cw": 88
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/rules",
+      "width": 390,
+      "headers": [
+        "规则版本",
+        "状态",
+        "来源与适用范围",
+        "结构",
+        "创建 / 启用",
+        "操作"
+      ],
+      "row": 3,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "查看版本",
+          "left": 179,
+          "right": 241,
+          "top": 514.1875,
+          "bottom": 534.1875,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "复制为新版本",
+          "left": 191,
+          "right": 281,
+          "top": 540.1875,
+          "bottom": 560.1875,
+          "w": 90,
+          "h": 20,
+          "sw": 88,
+          "cw": 88
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/ext/model-console#模型渠道",
+      "width": 390,
+      "headers": [
+        "渠道",
+        "API Key",
+        "健康状态",
+        "优先级 / 参数",
+        "状态",
+        "操作"
+      ],
+      "row": 1,
+      "cellW": 156,
+      "cellScrollW": 156,
+      "buttons": [
+        {
+          "text": "探测",
+          "left": 209,
+          "right": 273,
+          "top": 623.1875,
+          "bottom": 647.1875,
+          "w": 64,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        },
+        {
+          "text": "设为默认",
+          "left": 209,
+          "right": 297,
+          "top": 651.1875,
+          "bottom": 675.1875,
+          "w": 88,
+          "h": 24,
+          "sw": 86,
+          "cw": 86
+        },
+        {
+          "text": "编辑",
+          "left": 209,
+          "right": 271,
+          "top": 679.1875,
+          "bottom": 703.1875,
+          "w": 62,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/ext/model-console#模型渠道",
+      "width": 390,
+      "headers": [
+        "渠道",
+        "API Key",
+        "健康状态",
+        "优先级 / 参数",
+        "状态",
+        "操作"
+      ],
+      "row": 2,
+      "cellW": 156,
+      "cellScrollW": 156,
+      "buttons": [
+        {
+          "text": "探测",
+          "left": 209,
+          "right": 273,
+          "top": 722.1875,
+          "bottom": 746.1875,
+          "w": 64,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        },
+        {
+          "text": "设为默认",
+          "left": 209,
+          "right": 297,
+          "top": 750.1875,
+          "bottom": 774.1875,
+          "w": 88,
+          "h": 24,
+          "sw": 86,
+          "cw": 86
+        },
+        {
+          "text": "编辑",
+          "left": 209,
+          "right": 271,
+          "top": 778.1875,
+          "bottom": 802.1875,
+          "w": 62,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/rules",
+      "width": 768,
+      "headers": [
+        "规则版本",
+        "状态",
+        "来源与适用范围",
+        "结构",
+        "创建 / 启用",
+        "操作"
+      ],
+      "row": 1,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "编辑草稿",
+          "left": 557,
+          "right": 619,
+          "top": 302.1875,
+          "bottom": 322.1875,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "复制为新版本",
+          "left": 569,
+          "right": 659,
+          "top": 328.1875,
+          "bottom": 348.1875,
+          "w": 90,
+          "h": 20,
+          "sw": 88,
+          "cw": 88
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/rules",
+      "width": 768,
+      "headers": [
+        "规则版本",
+        "状态",
+        "来源与适用范围",
+        "结构",
+        "创建 / 启用",
+        "操作"
+      ],
+      "row": 2,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "查看版本",
+          "left": 557,
+          "right": 619,
+          "top": 372.1875,
+          "bottom": 392.1875,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "复制为新版本",
+          "left": 569,
+          "right": 659,
+          "top": 398.1875,
+          "bottom": 418.1875,
+          "w": 90,
+          "h": 20,
+          "sw": 88,
+          "cw": 88
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/rules",
+      "width": 768,
+      "headers": [
+        "规则版本",
+        "状态",
+        "来源与适用范围",
+        "结构",
+        "创建 / 启用",
+        "操作"
+      ],
+      "row": 3,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "查看版本",
+          "left": 557,
+          "right": 619,
+          "top": 442.1875,
+          "bottom": 462.1875,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "复制为新版本",
+          "left": 569,
+          "right": 659,
+          "top": 468.1875,
+          "bottom": 488.1875,
+          "w": 90,
+          "h": 20,
+          "sw": 88,
+          "cw": 88
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/ext/model-console#模型渠道",
+      "width": 768,
+      "headers": [
+        "渠道",
+        "API Key",
+        "健康状态",
+        "优先级 / 参数",
+        "状态",
+        "操作"
+      ],
+      "row": 1,
+      "cellW": 156,
+      "cellScrollW": 156,
+      "buttons": [
+        {
+          "text": "探测",
+          "left": 587,
+          "right": 651,
+          "top": 533.1875,
+          "bottom": 557.1875,
+          "w": 64,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        },
+        {
+          "text": "设为默认",
+          "left": 587,
+          "right": 675,
+          "top": 561.1875,
+          "bottom": 585.1875,
+          "w": 88,
+          "h": 24,
+          "sw": 86,
+          "cw": 86
+        },
+        {
+          "text": "编辑",
+          "left": 587,
+          "right": 649,
+          "top": 589.1875,
+          "bottom": 613.1875,
+          "w": 62,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/admin/ext/model-console#模型渠道",
+      "width": 768,
+      "headers": [
+        "渠道",
+        "API Key",
+        "健康状态",
+        "优先级 / 参数",
+        "状态",
+        "操作"
+      ],
+      "row": 2,
+      "cellW": 156,
+      "cellScrollW": 156,
+      "buttons": [
+        {
+          "text": "探测",
+          "left": 587,
+          "right": 651,
+          "top": 632.1875,
+          "bottom": 656.1875,
+          "w": 64,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        },
+        {
+          "text": "设为默认",
+          "left": 587,
+          "right": 675,
+          "top": 660.1875,
+          "bottom": 684.1875,
+          "w": 88,
+          "h": 24,
+          "sw": 86,
+          "cw": 86
+        },
+        {
+          "text": "编辑",
+          "left": 587,
+          "right": 649,
+          "top": 688.1875,
+          "bottom": 712.1875,
+          "w": 62,
+          "h": 24,
+          "sw": 62,
+          "cw": 62
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/teacher/batches/1",
+      "width": 390,
+      "headers": [
+        "学生",
+        "当前进度",
+        "修订 / 类型",
+        "总分",
+        "报告",
+        "操作"
+      ],
+      "row": 3,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "因故",
+          "left": 179,
+          "right": 213,
+          "top": 1138.234375,
+          "bottom": 1158.234375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "缺测",
+          "left": 219,
+          "right": 253,
+          "top": 1138.234375,
+          "bottom": 1158.234375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "录入成绩",
+          "left": 179,
+          "right": 241,
+          "top": 1158.234375,
+          "bottom": 1178.234375,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/teacher/batches/1",
+      "width": 390,
+      "headers": [
+        "学生",
+        "当前进度",
+        "修订 / 类型",
+        "总分",
+        "报告",
+        "操作"
+      ],
+      "row": 4,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "因故",
+          "left": 179,
+          "right": 213,
+          "top": 1203.734375,
+          "bottom": 1223.734375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "缺测",
+          "left": 219,
+          "right": 253,
+          "top": 1203.734375,
+          "bottom": 1223.734375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "申请免测",
+          "left": 259,
+          "right": 321,
+          "top": 1203.734375,
+          "bottom": 1223.734375,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "录入成绩",
+          "left": 179,
+          "right": 241,
+          "top": 1223.734375,
+          "bottom": 1243.734375,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/teacher/batches/1",
+      "width": 768,
+      "headers": [
+        "学生",
+        "当前进度",
+        "修订 / 类型",
+        "总分",
+        "报告",
+        "操作"
+      ],
+      "row": 3,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "因故",
+          "left": 557,
+          "right": 591,
+          "top": 976.34375,
+          "bottom": 996.34375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "缺测",
+          "left": 597,
+          "right": 631,
+          "top": 976.34375,
+          "bottom": 996.34375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "录入成绩",
+          "left": 557,
+          "right": 619,
+          "top": 996.34375,
+          "bottom": 1016.34375,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    },
+    {
+      "label": "/teacher/batches/1",
+      "width": 768,
+      "headers": [
+        "学生",
+        "当前进度",
+        "修订 / 类型",
+        "总分",
+        "报告",
+        "操作"
+      ],
+      "row": 4,
+      "cellW": 190,
+      "cellScrollW": 190,
+      "buttons": [
+        {
+          "text": "因故",
+          "left": 557,
+          "right": 591,
+          "top": 1041.84375,
+          "bottom": 1061.84375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "缺测",
+          "left": 597,
+          "right": 631,
+          "top": 1041.84375,
+          "bottom": 1061.84375,
+          "w": 34,
+          "h": 20,
+          "sw": 32,
+          "cw": 32
+        },
+        {
+          "text": "申请免测",
+          "left": 637,
+          "right": 699,
+          "top": 1041.84375,
+          "bottom": 1061.84375,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        },
+        {
+          "text": "录入成绩",
+          "left": 557,
+          "right": 619,
+          "top": 1061.84375,
+          "bottom": 1081.84375,
+          "w": 62,
+          "h": 20,
+          "sw": 60,
+          "cw": 60
+        }
+      ],
+      "outside": [],
+      "clipped": [],
+      "wrapped": true
+    }
+  ]
+}

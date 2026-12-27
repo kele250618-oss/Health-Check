@@ -5,6 +5,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Connection, Edit, Plus, RefreshRight, SetUp, Switch, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
@@ -350,8 +351,8 @@ onMounted(loadConsole)
         <div class="panel__head">
           <div>
             <h2>模型渠道（API Key 仅显示掩码）</h2>
-            <p>新建后先「探测」；只有探测健康的渠道才能设为默认或作为全局手动切换目标。</p>
           </div>
+          <PageHelpTip label="渠道说明" content="新建后先「探测」；只有探测健康的渠道才能设为默认或作为全局手动切换目标。" />
         </div>
 
         <StatePanel v-if="consoleState.providers.length === 0" type="empty" compact title="尚未配置模型渠道" description="点击右上角「新增模型渠道」录入 DeepSeek / 智谱等 OpenAI 兼容接口。" />
@@ -417,9 +418,12 @@ onMounted(loadConsole)
         <div class="panel__head">
           <div>
             <h2>手动路由与热切换</h2>
-              <p>GLOBAL 指向全局默认；CLASS 按班级 ID 覆盖；BIZ 按业务类型覆盖。热切换即时生效，无需重启后端。</p>
-            </div>
           </div>
+          <PageHelpTip
+            label="路由说明"
+            content="GLOBAL 指向全局默认；CLASS 按班级 ID 覆盖；BIZ 按业务类型覆盖。热切换即时生效，无需重启后端。"
+          />
+        </div>
           <div class="route-form">
             <label class="field">
               <span>范围类型</span>
@@ -493,9 +497,12 @@ onMounted(loadConsole)
         <div class="panel__head">
           <div>
             <h2>场所占位图配置</h2>
-              <p>图片三态为：真实图有效 / 加载失败 / 缺失占位图；占位图路径须位于前端 /static/placeholders/。</p>
-            </div>
           </div>
+          <PageHelpTip
+            label="占位图说明"
+            content="场所图片按三种情况展示：实景图有效时显示实景图并标注来源；实景图加载失败或超时，回退到占位图并提示重试；没有有效实景图时直接显示占位图。占位图须放在前端 public/static/placeholders/ 下，配置路径以 /static/placeholders/ 开头。"
+          />
+        </div>
           <el-table :data="consoleState.placeholders" size="small" stripe>
             <el-table-column label="POI 类型" min-width="150">
               <template #default="{ row }">
@@ -525,8 +532,8 @@ onMounted(loadConsole)
           <div class="panel__head">
             <div>
               <h2>模型切换与熔断日志</h2>
-              <p>仅追加记录：手动切换、熔断热切换、主模型恢复。</p>
             </div>
+            <PageHelpTip label="切换日志说明" content="仅追加记录：手动切换、熔断热切换、主模型恢复。" />
           </div>
           <StatePanel v-if="consoleState.switchLogs.length === 0" type="empty" compact title="暂无切换日志" />
           <el-table v-else :data="consoleState.switchLogs" size="small" max-height="320">
@@ -560,8 +567,8 @@ onMounted(loadConsole)
           <div class="panel__head">
             <div>
               <h2>AI 审计日志</h2>
-              <p>记录模型调用、冲突拦截、纯规则回退与人工复核，不存明文密钥。</p>
             </div>
+            <PageHelpTip label="审计日志说明" content="记录模型调用、规则回退及冲突。扩展报告的冲突仅提示，以规则层为准。" />
           </div>
           <StatePanel v-if="consoleState.auditLogs.length === 0" type="empty" compact title="暂无审计记录" />
           <el-table v-else :data="consoleState.auditLogs" size="small" max-height="320">
@@ -593,7 +600,7 @@ onMounted(loadConsole)
       </el-tabs>
     </template>
 
-    <el-dialog v-model="providerDialogVisible" :title="editingId === null ? '新增模型渠道' : `编辑模型渠道 #${editingId}`" width="620px" append-to-body>
+    <el-dialog v-model="providerDialogVisible" :title="editingId === null ? '新增模型渠道' : `编辑模型渠道 #${editingId}`" width="min(620px, 94vw)" append-to-body>
       <div class="dialog-form">
         <div class="dialog-grid">
           <label class="field">
@@ -653,7 +660,7 @@ onMounted(loadConsole)
       </template>
     </el-dialog>
 
-    <el-dialog v-model="placeholderDialogVisible" :title="`编辑占位图 · ${editingPlaceholder?.poiTypeCode || ''}`" width="520px" append-to-body>
+    <el-dialog v-model="placeholderDialogVisible" :title="`编辑占位图 · ${editingPlaceholder?.poiTypeCode || ''}`" width="min(520px, 94vw)" append-to-body>
       <div class="dialog-form">
         <label class="field">
           <span>场所类型名称</span>
@@ -758,6 +765,13 @@ onMounted(loadConsole)
   min-width: 0;
 }
 
+.panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .panel__head h2 {
   font-size: var(--text-md);
   font-weight: 600;
@@ -819,6 +833,10 @@ onMounted(loadConsole)
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.row-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 
 .route-form {

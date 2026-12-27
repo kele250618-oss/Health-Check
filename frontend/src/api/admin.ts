@@ -241,6 +241,51 @@ export async function importUsers(content: string): Promise<UserImportResultResp
   return data
 }
 
+/* ---------------- 班级名单批量导入（EXAM-07 剩余）：两阶段 ---------------- */
+
+export interface ClassMemberImportRow {
+  line: number
+  login: string | null
+  displayName: string | null
+  valid: boolean
+  errors: string[]
+}
+
+export interface ClassMemberImportPreviewResponse {
+  rows: ClassMemberImportRow[]
+  total: number
+  validCount: number
+  invalidCount: number
+}
+
+export interface ClassMemberImportResultResponse {
+  added: number
+  skipped: number
+  rows: ClassMemberImportRow[]
+}
+
+export async function previewClassMemberImport(
+  classId: number,
+  content: string,
+): Promise<ClassMemberImportPreviewResponse> {
+  const { data } = await http.post<ClassMemberImportPreviewResponse>(
+    `/admin/classes/${classId}/students/import/preview`,
+    { content },
+  )
+  return data
+}
+
+export async function importClassMembers(
+  classId: number,
+  content: string,
+): Promise<ClassMemberImportResultResponse> {
+  const { data } = await http.post<ClassMemberImportResultResponse>(
+    `/admin/classes/${classId}/students/import`,
+    { content },
+  )
+  return data
+}
+
 /* ---------------- 国标上报样例导出（EXAM-05 样例部分） ---------------- */
 
 export interface NationalExport {

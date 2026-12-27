@@ -83,7 +83,7 @@ onMounted(loadRules)
       </template>
     </PageHeader>
 
-    <el-dialog v-model="constraintDialogVisible" title="评分规则校验与版本约束" width="560px">
+    <el-dialog v-model="constraintDialogVisible" title="评分规则校验与版本约束" width="min(560px, 94vw)">
       <section class="constraint-section">
         <h3>版本管理约束</h3>
         <p>评分规则按版本管理：草稿可编辑；启用前必须通过区间连续性、权重合计与样例校验；已启用版本只读，修订须复制为新版本；历史批次始终锁定其创建时的版本。</p>
@@ -159,7 +159,7 @@ onMounted(loadRules)
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" min-width="190" fixed="right">
+          <el-table-column label="操作" min-width="210" fixed="right">
             <template #default="{ row }">
               <div class="table-actions">
                 <el-button link type="primary" @click="openRule(row)">{{ row.status === 'DRAFT' ? '编辑草稿' : '查看版本' }}</el-button>

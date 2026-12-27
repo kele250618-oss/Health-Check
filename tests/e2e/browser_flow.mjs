@@ -107,6 +107,7 @@ async function loginUI(page, loginName, landing) {
 }
 
 async function logoutUI(page) {
+  await page.locator('.topbar__account-trigger').click()
   await page.locator('.topbar__logout').click()
   await page.locator('.el-message-box__btns button', { hasText: '退出登录' }).click()
   await page.waitForURL('**/login', { timeout: 10000 })

@@ -73,6 +73,21 @@ describe('路由守卫：登录态、角色边界与静态页', () => {
     expect(router.currentRoute.value.query.from).toBe('/teacher/batches/1/analytics')
   })
 
+  it('/account 个人中心：三种角色可访问，未登录访问重定向登录并携带 redirect', async () => {
+    setUser(null)
+    await router.push('/account')
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(router.currentRoute.value.query.redirect).toBe('/account')
+
+    for (const user of [student, teacher, admin]) {
+      setActivePinia(createPinia())
+      setUser(user)
+      await router.push('/account')
+      expect(router.currentRoute.value.name).toBe('account')
+      expect(router.currentRoute.value.path).toBe('/account')
+    }
+  })
+
   it('已登录用户访问登录页会回到对应角色首页；未知路径显示 404', async () => {
     setUser(null)
     await router.push('/forbidden')

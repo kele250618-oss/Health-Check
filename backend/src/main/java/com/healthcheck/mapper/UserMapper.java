@@ -25,6 +25,15 @@ public interface UserMapper {
     @Update("UPDATE users SET sex = #{sex}, grade = #{grade} WHERE id = #{id}")
     int updateProfile(@Param("id") Long id, @Param("sex") String sex, @Param("grade") String grade);
 
+    /** 个人中心：当前用户自行修改显示名。 */
+    @Update("UPDATE users SET display_name = #{displayName} WHERE id = #{id}")
+    int updateDisplayName(@Param("id") Long id, @Param("displayName") String displayName);
+
+    /** 个人中心：当前用户自行修改登录密码（仅写 BCrypt 哈希）并递增凭据版本，使旧会话失效。 */
+    @Update("UPDATE users SET password_hash = #{passwordHash}, credential_version = credential_version + 1 " +
+            "WHERE id = #{id}")
+    int updatePasswordHash(@Param("id") Long id, @Param("passwordHash") String passwordHash);
+
     @Update("UPDATE users SET enabled = #{enabled} WHERE id = #{id}")
     int updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);
 
@@ -84,4 +93,16 @@ public interface UserMapper {
             </script>
             """)
     List<String> findExistingLogins(@Param("logins") List<String> logins);
+
+    /** 班级名单批量导入：按登录名一次取回用户（含角色/启用状态），避免逐行查询。 */
+    @Select("""
+            <script>
+            SELECT * FROM users
+            WHERE login IN
+            <foreach collection="logins" item="l" open="(" separator="," close=")">
+                #{l}
+            </foreach>
+            </script>
+            """)
+    List<User> findByLogins(@Param("logins") List<String> logins);
 }

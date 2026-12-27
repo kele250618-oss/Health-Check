@@ -29,8 +29,10 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -131,6 +133,19 @@ class NotificationImportExportIntegrationTest {
         return mockMvc.perform(builder).andReturn();
     }
 
+    private MvcResult doPut(Session session, String path, Object payload) throws Exception {
+        MockHttpServletRequestBuilder builder = put(path).session(session.session)
+                .header(CSRF_HEADER, session.csrf);
+        if (payload != null) {
+            builder.contentType(MediaType.APPLICATION_JSON).content(json(payload));
+        }
+        return mockMvc.perform(builder).andReturn();
+    }
+
+    private MvcResult doDelete(Session session, String path) throws Exception {
+        return mockMvc.perform(delete(path).session(session.session).header(CSRF_HEADER, session.csrf)).andReturn();
+    }
+
     private List<JsonNode> notificationsOf(Session session) throws Exception {
         MvcResult result = doGet(session, "/api/v1/notifications");
         assertThat(result.getResponse().getStatus()).isEqualTo(200);
@@ -146,6 +161,35 @@ class NotificationImportExportIntegrationTest {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?", Integer.class, userId, type);
         return count == null ? 0 : count;
+    }
+
+    /**
+     * 给 student_b 布置稳定的 12 条通知夹具：
+     * 每类 3 条；id 偶数已读、奇数未读，因此全局未读 6 条；
+     * SYSTEM 3 条中仅 11 号未读。每个新测试开始时重建，避免相互依赖。
+     */
+    private void seedPaginationFixtureForStudentB() {
+        jdbcTemplate.update("DELETE FROM notifications WHERE user_id = ?", studentBId);
+        for (int i = 1; i <= 12; i++) {
+            String type = switch ((i - 1) / 3) {
+                case 0 -> NotificationService.TYPE_REPORT_PUBLISHED;
+                case 1 -> NotificationService.TYPE_EXEMPTION_REVIEWED;
+                case 2 -> NotificationService.TYPE_MAKEUP_CREATED;
+                default -> NotificationService.TYPE_SYSTEM;
+            };
+            String readAt = i % 2 == 0 ? "CURRENT_TIMESTAMP(3)" : "NULL";
+            jdbcTemplate.update(
+                    "INSERT INTO notifications(user_id, type, title, content, link, read_at) " +
+                            "VALUES(?, ?, ?, ?, ?, " + readAt + ")",
+                    studentBId, type, "分页通知" + i, "分页测试内容" + i,
+                    i == 1 ? "/student/history" : null);
+        }
+    }
+
+    private int unreadCountOf(Session session) throws Exception {
+        MvcResult result = doGet(session, "/api/v1/notifications/unread-count");
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        return body(result).path("unreadCount").asInt();
     }
 
     // =====================================================================
@@ -331,5 +375,298 @@ class NotificationImportExportIntegrationTest {
         Integer auditCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM audit_logs WHERE action = 'NATIONAL_EXPORT'", Integer.class);
         assertThat(auditCount).isGreaterThanOrEqualTo(1);
+    }
+
+    // =====================================================================
+    // 通知读侧升级：服务端分页、筛选、标记未读
+    // =====================================================================
+    @Test
+    @Order(5)
+    @DisplayName("n05 通知服务端分页：12 条按页返回、越界为空、旧 limit 模式兼容")
+    void n05_notificationPaginationAndLegacyMode() throws Exception {
+        seedPaginationFixtureForStudentB();
+
+        MvcResult first = doGet(studentB, "/api/v1/notifications?page=1&size=5");
+        assertThat(first.getResponse().getStatus()).isEqualTo(200);
+        JsonNode firstBody = body(first);
+        assertThat(firstBody.path("items").size()).isEqualTo(5);
+        assertThat(firstBody.path("total").asInt()).isEqualTo(12);
+        assertThat(firstBody.path("unreadCount").asInt()).isEqualTo(6);
+        assertThat(firstBody.path("page").asInt()).isEqualTo(1);
+        assertThat(firstBody.path("size").asInt()).isEqualTo(5);
+        List<JsonNode> firstItems = toList(firstBody.path("items"));
+        assertThat(firstItems.get(0).path("id").asLong()).isGreaterThan(firstItems.get(1).path("id").asLong());
+
+        MvcResult third = doGet(studentB, "/api/v1/notifications?page=3&size=5");
+        assertThat(third.getResponse().getStatus()).isEqualTo(200);
+        JsonNode thirdBody = body(third);
+        assertThat(thirdBody.path("items").size()).isEqualTo(2);
+        assertThat(thirdBody.path("total").asInt()).isEqualTo(12);
+        assertThat(thirdBody.path("page").asInt()).isEqualTo(3);
+        assertThat(thirdBody.path("size").asInt()).isEqualTo(5);
+
+        MvcResult outOfRange = doGet(studentB, "/api/v1/notifications?page=99&size=5");
+        assertThat(outOfRange.getResponse().getStatus()).isEqualTo(200);
+        JsonNode outOfRangeBody = body(outOfRange);
+        assertThat(outOfRangeBody.path("items").isArray()).isTrue();
+        assertThat(outOfRangeBody.path("items").size()).isZero();
+        assertThat(outOfRangeBody.path("total").asInt()).isEqualTo(12);
+        assertThat(outOfRangeBody.path("page").asInt()).isEqualTo(99);
+        assertThat(outOfRangeBody.path("unreadCount").asInt()).isEqualTo(6);
+
+        MvcResult clampedPage = doGet(studentB, "/api/v1/notifications?page=0&size=5");
+        assertThat(clampedPage.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(clampedPage).path("page").asInt()).isEqualTo(1);
+
+        MvcResult legacy = doGet(studentB, "/api/v1/notifications?limit=5");
+        assertThat(legacy.getResponse().getStatus()).isEqualTo(200);
+        JsonNode legacyBody = body(legacy);
+        assertThat(legacyBody.path("items").size()).isEqualTo(5);
+        assertThat(legacyBody.path("total").asInt()).isEqualTo(5);
+        assertThat(legacyBody.path("page").asInt()).isEqualTo(1);
+        assertThat(legacyBody.path("size").asInt()).isEqualTo(5);
+        assertThat(legacyBody.path("unreadCount").asInt()).isEqualTo(6);
+
+        // 同时传 page/size 与 limit 时，以 page/size 为准。
+        MvcResult precedence = doGet(studentB, "/api/v1/notifications?limit=99&page=2&size=5");
+        assertThat(precedence.getResponse().getStatus()).isEqualTo(200);
+        JsonNode precedenceBody = body(precedence);
+        assertThat(precedenceBody.path("items").size()).isEqualTo(5);
+        assertThat(precedenceBody.path("total").asInt()).isEqualTo(12);
+        assertThat(precedenceBody.path("page").asInt()).isEqualTo(2);
+        assertThat(precedenceBody.path("size").asInt()).isEqualTo(5);
+    }
+
+    @Test
+    @Order(6)
+    @DisplayName("n06 通知筛选：type、unreadOnly 单独与组合；非法 type 400、未登录 401")
+    void n06_notificationFiltersAndValidation() throws Exception {
+        seedPaginationFixtureForStudentB();
+
+        MvcResult byType = doGet(studentB, "/api/v1/notifications?page=1&size=10&type=SYSTEM");
+        assertThat(byType.getResponse().getStatus()).isEqualTo(200);
+        JsonNode byTypeBody = body(byType);
+        assertThat(byTypeBody.path("total").asInt()).isEqualTo(3);
+        assertThat(byTypeBody.path("items").size()).isEqualTo(3);
+        assertThat(byTypeBody.path("unreadCount").asInt()).isEqualTo(6);
+        assertThat(toList(byTypeBody.path("items")))
+                .allMatch(item -> "SYSTEM".equals(item.path("type").asText()));
+
+        MvcResult unreadOnly = doGet(studentB, "/api/v1/notifications?page=1&size=10&unreadOnly=true");
+        assertThat(unreadOnly.getResponse().getStatus()).isEqualTo(200);
+        JsonNode unreadOnlyBody = body(unreadOnly);
+        assertThat(unreadOnlyBody.path("total").asInt()).isEqualTo(6);
+        assertThat(unreadOnlyBody.path("items").size()).isEqualTo(6);
+        assertThat(unreadOnlyBody.path("unreadCount").asInt()).isEqualTo(6);
+        assertThat(toList(unreadOnlyBody.path("items")))
+                .allMatch(item -> !item.path("read").asBoolean());
+
+        MvcResult combined = doGet(studentB,
+                "/api/v1/notifications?page=1&size=10&type=SYSTEM&unreadOnly=true");
+        assertThat(combined.getResponse().getStatus()).isEqualTo(200);
+        JsonNode combinedBody = body(combined);
+        assertThat(combinedBody.path("total").asInt()).isEqualTo(1);
+        assertThat(combinedBody.path("items").size()).isEqualTo(1);
+        assertThat(combinedBody.path("items").get(0).path("title").asText()).isEqualTo("分页通知11");
+        assertThat(combinedBody.path("unreadCount").asInt()).isEqualTo(6);
+
+        // 旧 limit 模式同样接受筛选，但 total 仍为当前 items.size。
+        MvcResult legacyTyped = doGet(studentB, "/api/v1/notifications?limit=5&type=SYSTEM");
+        assertThat(legacyTyped.getResponse().getStatus()).isEqualTo(200);
+        JsonNode legacyTypedBody = body(legacyTyped);
+        assertThat(legacyTypedBody.path("items").size()).isEqualTo(3);
+        assertThat(legacyTypedBody.path("total").asInt()).isEqualTo(3);
+        assertThat(legacyTypedBody.path("page").asInt()).isEqualTo(1);
+        assertThat(legacyTypedBody.path("size").asInt()).isEqualTo(5);
+
+        MvcResult invalidType = doGet(studentB, "/api/v1/notifications?page=1&size=10&type=UNKNOWN");
+        assertThat(invalidType.getResponse().getStatus()).isEqualTo(400);
+        assertThat(body(invalidType).path("code").asText()).isEqualTo("INVALID_NOTIFICATION_TYPE");
+
+        MvcResult anonymous = mockMvc.perform(get("/api/v1/notifications?page=1&size=10")).andReturn();
+        assertThat(anonymous.getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    @Order(7)
+    @DisplayName("n07 标记未读：已读转未读、未读数 +1、重复幂等，他人通知 404")
+    void n07_markUnreadFlow() throws Exception {
+        seedPaginationFixtureForStudentB();
+        Long readId = jdbcTemplate.queryForObject(
+                "SELECT id FROM notifications WHERE user_id = ? AND title = '分页通知12'",
+                Long.class, studentBId);
+        int auditBefore = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_logs", Integer.class);
+        int notificationCountBefore = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM notifications", Integer.class);
+
+        assertThat(unreadCountOf(studentB)).isEqualTo(6);
+
+        MvcResult marked = doPost(studentB, "/api/v1/notifications/" + readId + "/unread", null);
+        assertThat(marked.getResponse().getStatus()).isEqualTo(200);
+        JsonNode markedBody = body(marked);
+        assertThat(markedBody.path("read").asBoolean()).isFalse();
+        assertThat(markedBody.path("readAt").isNull()).isTrue();
+        assertThat(unreadCountOf(studentB)).isEqualTo(7);
+        // 标记未读不写审计、不发新通知。
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_logs", Integer.class))
+                .isEqualTo(auditBefore);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM notifications", Integer.class))
+                .isEqualTo(notificationCountBefore);
+
+        // 已是未读时再次调用保持幂等。
+        MvcResult repeated = doPost(studentB, "/api/v1/notifications/" + readId + "/unread", null);
+        assertThat(repeated.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(repeated).path("read").asBoolean()).isFalse();
+        assertThat(unreadCountOf(studentB)).isEqualTo(7);
+
+        // 学生对他人通知操作统一 404，不泄露通知是否存在。
+        MvcResult foreign = doPost(studentA, "/api/v1/notifications/" + readId + "/unread", null);
+        assertThat(foreign.getResponse().getStatus()).isEqualTo(404);
+        assertThat(body(foreign).path("code").asText()).isEqualTo("NOTIFICATION_NOT_FOUND");
+    }
+
+    // =====================================================================
+    // 通知中心后续：SYSTEM 公告发布/编辑/撤回
+    // =====================================================================
+    @Test
+    @Order(8)
+    @DisplayName("n08 系统公告：草稿不投递、发布群发、编辑同步、撤回软删并保留接收记录")
+    void n08_systemAnnouncementLifecycle() throws Exception {
+        int enabledUsers = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE enabled = 1", Integer.class);
+        List<JsonNode> before = notificationsOf(studentA);
+        int unreadBefore = unreadCountOf(studentA);
+
+        MvcResult created = doPost(admin, "/api/v1/admin/announcements",
+                map("title", "系统公告验收", "content", "系统公告验收正文", "link", "/student/history"));
+        assertThat(created.getResponse().getStatus()).isEqualTo(200);
+        JsonNode createdBody = body(created);
+        long announcementId = createdBody.path("id").asLong();
+        assertThat(createdBody.path("status").asText()).isEqualTo("DRAFT");
+        assertThat(createdBody.path("recipientCount").asInt()).isZero();
+        assertThat(notificationsOf(studentA).stream()
+                .noneMatch(item -> "系统公告验收".equals(item.path("title").asText()))).isTrue();
+
+        MvcResult editedDraft = doPut(admin, "/api/v1/admin/announcements/" + announcementId,
+                map("title", "系统公告验收（草稿更新）", "content", "草稿正文已更新", "link", "/student"));
+        assertThat(editedDraft.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(editedDraft).path("status").asText()).isEqualTo("DRAFT");
+        assertThat(notificationsOf(studentA).size()).isEqualTo(before.size());
+
+        MvcResult published = doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/publish", null);
+        assertThat(published.getResponse().getStatus()).isEqualTo(200);
+        JsonNode publishedBody = body(published);
+        assertThat(publishedBody.path("status").asText()).isEqualTo("PUBLISHED");
+        assertThat(publishedBody.path("recipientCount").asInt()).isEqualTo(enabledUsers);
+        assertThat(publishedBody.path("publishedAt").isNull()).isFalse();
+        List<JsonNode> afterPublish = notificationsOf(studentA);
+        assertThat(afterPublish.size()).isEqualTo(before.size() + 1);
+        JsonNode announcementNotification = afterPublish.stream()
+                .filter(item -> "系统公告验收（草稿更新）".equals(item.path("title").asText()))
+                .findFirst().orElseThrow();
+        assertThat(announcementNotification.path("type").asText()).isEqualTo("SYSTEM");
+        assertThat(announcementNotification.path("link").asText()).isEqualTo("/student");
+        assertThat(announcementNotification.path("read").asBoolean()).isFalse();
+        assertThat(unreadCountOf(studentA)).isEqualTo(unreadBefore + 1);
+
+        MvcResult editedPublished = doPut(admin, "/api/v1/admin/announcements/" + announcementId,
+                map("title", "系统公告验收（已发布更新）", "content", "发布后更新正文", "link", "/student/history"));
+        assertThat(editedPublished.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(editedPublished).path("status").asText()).isEqualTo("PUBLISHED");
+        List<JsonNode> afterEdit = notificationsOf(studentA);
+        assertThat(afterEdit.size()).isEqualTo(before.size() + 1);
+        assertThat(afterEdit.stream().anyMatch(item -> "系统公告验收（已发布更新）".equals(item.path("title").asText())))
+                .isTrue();
+        assertThat(afterEdit.stream().anyMatch(item -> "系统公告验收（草稿更新）".equals(item.path("title").asText())))
+                .isFalse();
+        assertThat(unreadCountOf(studentA)).isEqualTo(unreadBefore + 1);
+
+        MvcResult revoked = doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/revoke", null);
+        assertThat(revoked.getResponse().getStatus()).isEqualTo(200);
+        JsonNode revokedBody = body(revoked);
+        assertThat(revokedBody.path("status").asText()).isEqualTo("REVOKED");
+        assertThat(revokedBody.path("revokedAt").isNull()).isFalse();
+        assertThat(revokedBody.path("recipientCount").asInt()).isEqualTo(enabledUsers);
+        List<JsonNode> afterRevoke = notificationsOf(studentA);
+        assertThat(afterRevoke.size()).isEqualTo(before.size());
+        assertThat(afterRevoke.stream().noneMatch(item -> item.path("title").asText().startsWith("系统公告验收")))
+                .isTrue();
+        assertThat(unreadCountOf(studentA)).isEqualTo(unreadBefore);
+
+        // 状态机：已撤回不可再发布或编辑，二次撤回失败。
+        assertThat(doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/publish", null)
+                .getResponse().getStatus()).isEqualTo(409);
+        assertThat(doPost(admin, "/api/v1/admin/announcements/" + announcementId + "/revoke", null)
+                .getResponse().getStatus()).isEqualTo(409);
+        assertThat(doPut(admin, "/api/v1/admin/announcements/" + announcementId,
+                map("title", "不可编辑", "content", "不可编辑", "link", null))
+                .getResponse().getStatus()).isEqualTo(409);
+
+        for (String action : List.of("ANNOUNCEMENT_CREATE", "ANNOUNCEMENT_UPDATE",
+                "ANNOUNCEMENT_PUBLISH", "ANNOUNCEMENT_REVOKE")) {
+            Integer count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM audit_logs WHERE action = ?", Integer.class, action);
+            assertThat(count).as(action).isGreaterThanOrEqualTo(1);
+        }
+    }
+
+    @Test
+    @Order(9)
+    @DisplayName("n09 系统公告：仅 ADMIN 可管理，标题/链接校验与公告列表")
+    void n09_systemAnnouncementPermissionsAndValidation() throws Exception {
+        assertThat(doGet(studentA, "/api/v1/admin/announcements").getResponse().getStatus()).isEqualTo(403);
+        assertThat(doGet(teacher, "/api/v1/admin/announcements").getResponse().getStatus()).isEqualTo(403);
+        assertThat(doPost(studentA, "/api/v1/admin/announcements",
+                map("title", "学生不可发布", "content", "内容", "link", null)).getResponse().getStatus())
+                .isEqualTo(403);
+        assertThat(doGet(admin, "/api/v1/admin/announcements").getResponse().getStatus()).isEqualTo(200);
+
+        MvcResult invalidLink = doPost(admin, "/api/v1/admin/announcements",
+                map("title", "链接不合法", "content", "内容", "link", "https://example.com"));
+        assertThat(invalidLink.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(invalidLink).path("fieldErrors").toString()).contains("link");
+
+        MvcResult blankTitle = doPost(admin, "/api/v1/admin/announcements",
+                map("title", "   ", "content", "内容", "link", null));
+        assertThat(blankTitle.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(blankTitle).path("fieldErrors").toString()).contains("title");
+
+        MvcResult missing = doPost(admin, "/api/v1/admin/announcements/999999/publish", null);
+        assertThat(missing.getResponse().getStatus()).isEqualTo(404);
+        assertThat(body(missing).path("code").asText()).isEqualTo("ANNOUNCEMENT_NOT_FOUND");
+    }
+
+    @Test
+    @Order(10)
+    @DisplayName("n10 删除通知：仅本人软删除；列表与未读数同步；他人/管理员不可代删")
+    void n10_softDeleteNotificationOnlySelf() throws Exception {
+        notificationService.notify(studentAId, NotificationService.TYPE_SYSTEM,
+                "删除验收通知", "用于验证本人软删除。", null);
+        List<JsonNode> before = notificationsOf(studentA);
+        JsonNode target = before.stream()
+                .filter(item -> "删除验收通知".equals(item.path("title").asText()))
+                .findFirst().orElseThrow();
+        long targetId = target.path("id").asLong();
+        int unreadBefore = unreadCountOf(studentA);
+
+        MvcResult deleted = doDelete(studentA, "/api/v1/notifications/" + targetId);
+        assertThat(deleted.getResponse().getStatus()).isEqualTo(204);
+        assertThat(notificationsOf(studentA).size()).isEqualTo(before.size() - 1);
+        assertThat(notificationsOf(studentA).stream()
+                .noneMatch(item -> "删除验收通知".equals(item.path("title").asText()))).isTrue();
+        assertThat(unreadCountOf(studentA)).isEqualTo(unreadBefore - 1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT deleted_at FROM notifications WHERE id = ?", java.sql.Timestamp.class, targetId)).isNotNull();
+
+        MvcResult repeated = doDelete(studentA, "/api/v1/notifications/" + targetId);
+        assertThat(repeated.getResponse().getStatus()).isEqualTo(404);
+        assertThat(body(repeated).path("code").asText()).isEqualTo("NOTIFICATION_NOT_FOUND");
+
+        Long foreignId = jdbcTemplate.queryForObject(
+                "SELECT id FROM notifications WHERE user_id = ? AND deleted_at IS NULL ORDER BY id LIMIT 1",
+                Long.class, studentBId);
+        assertThat(doDelete(studentA, "/api/v1/notifications/" + foreignId).getResponse().getStatus()).isEqualTo(404);
+        // 管理员只能删除自己的通知，不能用本接口代删他人通知。
+        assertThat(doDelete(admin, "/api/v1/notifications/" + foreignId).getResponse().getStatus()).isEqualTo(404);
     }
 }

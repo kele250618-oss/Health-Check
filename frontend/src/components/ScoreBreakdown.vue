@@ -92,7 +92,7 @@ function componentText(item: ScoreItemView): string {
             <div class="score-row__name-wrap">
               <div class="score-row__name">
                 <strong>{{ item.itemName }}</strong>
-                <code class="mono">{{ item.itemCode }}</code>
+                <details><summary>项目编码</summary><code class="mono">{{ item.itemCode }}</code></details>
                 <span v-if="item.derived" class="score-row__derived-tag">派生指标</span>
               </div>
               <div class="score-row__value">

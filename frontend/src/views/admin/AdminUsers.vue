@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <el-dialog v-model="dialogVisible" title="新建账号" width="520px" destroy-on-close>
+    <el-dialog v-model="dialogVisible" title="新建账号" width="min(520px, 94vw)" destroy-on-close>
       <div class="dialog-hint">
         新账号创建后可在“班级与授权”中分配班级归属（学生）或授予班级访问权限（教师）。演示环境默认初始密码为
         <code>Demo@1234</code>，正式使用请更换为强密码。
@@ -448,7 +448,7 @@ onBeforeUnmount(() => {
       </template>
     </el-dialog>
 
-    <el-dialog v-model="profileVisible" title="设置学生性别与年级" width="460px" destroy-on-close>
+    <el-dialog v-model="profileVisible" title="设置学生性别与年级" width="min(460px, 94vw)" destroy-on-close>
       <div class="dialog-hint">
         国标《国家学生体质健康标准（2014年修订）》大学组按“年级 + 性别”套用不同评分表（如 UG1_M 为大一男生）。
         未设置时，该生在正式批次中将按班级默认分组处理，可能无法命中对应评分表。
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
       </template>
     </el-dialog>
 
-    <el-dialog v-model="importVisible" title="批量导入账号（CSV）" width="720px" destroy-on-close>
+    <el-dialog v-model="importVisible" title="批量导入账号（CSV）" width="min(720px, 94vw)" destroy-on-close>
       <div class="dialog-hint">
         支持 CSV 两阶段导入：先「预检」得到逐行校验结果（不写库），确认后「导入」创建有效行。
         列序：<code>登录名,姓名,角色,密码,性别,年级</code>；首行表头可保留（自动识别），性别/年级仅学生填写、

@@ -512,8 +512,8 @@ onMounted(async () => {
       <el-table :data="pagedFoods" stripe>
         <el-table-column label="食物" min-width="130">
           <template #default="{ row }">
-            <strong>{{ row.name }}</strong>
-            <div class="muted">{{ row.aliases.length ? `别名：${row.aliases.join('、')}` : '无别名' }}</div>
+            <strong :title="row.name">{{ row.name }}</strong>
+            <div class="muted" :title="row.aliases.join('、')">{{ row.aliases.length ? `别名：${row.aliases.join('、')}` : '无别名' }}</div>
           </template>
         </el-table-column>
         <el-table-column label="类别" min-width="76">
@@ -583,7 +583,7 @@ onMounted(async () => {
     <el-dialog
       v-model="foodDialog"
       :title="editingRow ? '编辑食物营养信息' : '手动新增食物'"
-      width="720px"
+      width="min(720px, 94vw)"
       :close-on-click-modal="false"
     >
       <el-form label-width="120px" label-position="left">
@@ -648,7 +648,7 @@ onMounted(async () => {
     </el-dialog>
 
     <!-- 大模型检索弹窗 -->
-    <el-dialog v-model="lookupDialog" title="调用大模型检索食物营养草稿" width="840px" :close-on-click-modal="false">
+    <el-dialog v-model="lookupDialog" title="调用大模型检索食物营养草稿" width="min(840px, 94vw)" :close-on-click-modal="false">
       <p class="dialog-tip">
         输入 1~5 个校内或校外常见食物名称（每行一个，或用顿号、逗号分隔）。大模型只返回营养参考草稿，不会自动入库；请逐条核对与修改后点击“确认入库”。
         检索记录只保存最终确认的条目与模型名称，方便日后追溯数据来源。

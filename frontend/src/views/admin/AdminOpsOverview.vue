@@ -237,7 +237,7 @@ onMounted(load)
     </template>
 
     <!-- 上报导出结果弹窗 -->
-    <el-dialog v-model="exportVisible" title="国标上报样例导出" width="560px">
+    <el-dialog v-model="exportVisible" title="国标上报样例导出" width="min(560px, 94vw)">
       <template v-if="exportResult">
         <el-alert
           type="info"
@@ -299,6 +299,7 @@ onMounted(load)
 
 .cell-main {
   display: block;
+  white-space: normal;
   font-size: var(--text-sm);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;

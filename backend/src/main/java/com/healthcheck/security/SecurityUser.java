@@ -15,14 +15,17 @@ public class SecurityUser implements UserDetails {
     private final Long id;
     private final String login;
     private final String passwordHash;
+    private final Integer credentialVersion;
     private final String displayName;
     private final String role;
     private final boolean enabled;
 
-    public SecurityUser(Long id, String login, String passwordHash, String displayName, String role, boolean enabled) {
+    public SecurityUser(Long id, String login, String passwordHash, Integer credentialVersion,
+                        String displayName, String role, boolean enabled) {
         this.id = id;
         this.login = login;
         this.passwordHash = passwordHash;
+        this.credentialVersion = credentialVersion;
         this.displayName = displayName;
         this.role = role;
         this.enabled = enabled;
@@ -30,7 +33,8 @@ public class SecurityUser implements UserDetails {
 
     public static SecurityUser from(User user) {
         return new SecurityUser(user.getId(), user.getLogin(), user.getPasswordHash(),
-                user.getDisplayName(), user.getRole(), Boolean.TRUE.equals(user.getEnabled()));
+                user.getCredentialVersion(), user.getDisplayName(), user.getRole(),
+                Boolean.TRUE.equals(user.getEnabled()));
     }
 
     @Override

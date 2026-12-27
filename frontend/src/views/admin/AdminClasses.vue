@@ -11,11 +11,14 @@ import {
   createClass,
   getClassCandidates,
   getClassMembers,
+  importClassMembers,
   listAccessibleClasses,
+  previewClassMemberImport,
   removeClassStudent,
   removeClassTeacher,
   updateClass,
 } from '@/api/admin'
+import type { ClassMemberImportPreviewResponse } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { ClassCandidatesResponse, ClassMembersResponse, ClassView, MemberView } from '@/api/types'
 import { fieldErrorMap, formatDateTime } from '@/utils/format'
@@ -190,6 +193,57 @@ const memberUserId = ref<number | null>(null)
 const memberSaving = ref(false)
 const memberError = ref('')
 
+// ---------- 班级名单批量导入（两阶段） ----------
+const IMPORT_TEMPLATE = '登录名\n20240001\n20240002'
+const memberImportVisible = ref(false)
+const memberImportContent = ref('')
+const memberImportPreview = ref<ClassMemberImportPreviewResponse | null>(null)
+const memberImportPreviewing = ref(false)
+const memberImportSubmitting = ref(false)
+const memberImportError = ref('')
+
+function openMemberImport() {
+  if (!selectedId.value) return
+  memberImportContent.value = ''
+  memberImportPreview.value = null
+  memberImportError.value = ''
+  memberImportVisible.value = true
+}
+
+async function runMemberImportPreview() {
+  if (!selectedId.value || memberImportPreviewing.value || !memberImportContent.value.trim()) {
+    if (!memberImportContent.value.trim()) memberImportError.value = '请粘贴或填入 CSV 内容后再预检'
+    return
+  }
+  memberImportPreviewing.value = true
+  memberImportError.value = ''
+  try {
+    memberImportPreview.value = await previewClassMemberImport(selectedId.value, memberImportContent.value)
+  } catch (error) {
+    memberImportError.value = error instanceof ApiError ? error.message : '预检失败，请稍后重试'
+    memberImportPreview.value = null
+  } finally {
+    memberImportPreviewing.value = false
+  }
+}
+
+async function confirmMemberImport() {
+  if (!selectedId.value || memberImportSubmitting.value || !memberImportPreview.value
+    || memberImportPreview.value.validCount === 0) return
+  memberImportSubmitting.value = true
+  memberImportError.value = ''
+  try {
+    const result = await importClassMembers(selectedId.value, memberImportContent.value)
+    ElMessage.success(`批量导入完成：加入 ${result.added} 名学生，跳过 ${result.skipped} 行无效内容`)
+    memberImportVisible.value = false
+    await loadClasses(selectedId.value, false)
+  } catch (error) {
+    memberImportError.value = error instanceof ApiError ? error.message : '导入失败，请稍后重试'
+  } finally {
+    memberImportSubmitting.value = false
+  }
+}
+
 const memberCandidates = computed(() =>
   memberKind.value === 'STUDENT' ? candidates.value.students : candidates.value.teachers,
 )
@@ -347,7 +401,10 @@ onMounted(() => loadClasses())
                 <h3>班级学生</h3>
                 <p>学生只能归属一个班级；移除后可使用“加入学生”重新分配。</p>
               </div>
-              <el-button type="primary" plain :icon="Plus" @click="openAddMember('STUDENT')">加入学生</el-button>
+              <div class="member-block__actions">
+                <el-button plain @click="openMemberImport">批量导入名单</el-button>
+                <el-button type="primary" plain :icon="Plus" @click="openAddMember('STUDENT')">加入学生</el-button>
+              </div>
             </div>
 
             <StatePanel v-if="studentMembers.length === 0" type="empty" compact title="班级暂无学生" description="请先在“账号管理”创建学生账号，再点击“加入学生”。" />
@@ -391,7 +448,7 @@ onMounted(() => loadClasses())
     </div>
 
     <!-- 新建/编辑班级 -->
-    <el-dialog v-model="classDialog" :title="classMode === 'create' ? '新建班级' : '编辑班级信息'" width="520px" destroy-on-close>
+    <el-dialog v-model="classDialog" :title="classMode === 'create' ? '新建班级' : '编辑班级信息'" width="min(520px, 94vw)" destroy-on-close>
       <div v-if="classError" class="dialog-error" role="alert">{{ classError }}</div>
       <el-form ref="classFormRef" :model="classForm" :rules="classRules" label-position="right" label-width="96px">
         <el-form-item label="班级名称" prop="name">
@@ -415,7 +472,7 @@ onMounted(() => loadClasses())
     </el-dialog>
 
     <!-- 添加成员 -->
-    <el-dialog v-model="memberDialog" :title="memberKind === 'STUDENT' ? '加入学生' : '授权教师'" width="500px" destroy-on-close>
+    <el-dialog v-model="memberDialog" :title="memberKind === 'STUDENT' ? '加入学生' : '授权教师'" width="min(500px, 94vw)" destroy-on-close>
       <div class="dialog-hint">
         {{ memberKind === 'STUDENT'
           ? '仅列出尚未归属任何班级且已启用的学生账号。如需新增学生，请先前往“账号管理”创建。'
@@ -450,6 +507,58 @@ onMounted(() => loadClasses())
           @click="submitAddMember"
         >
           {{ memberKind === 'STUDENT' ? '加入班级' : '确认授权' }}
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量导入班级学生 -->
+    <el-dialog v-model="memberImportVisible" title="批量导入班级学生" width="min(720px, 94vw)" destroy-on-close>
+      <div class="dialog-hint">
+        导入当前班级 <strong>{{ selectedClass?.name || '—' }}</strong>：每行一个登录名，首行表头可保留（自动识别），单次最多 500 行。
+        仅匹配已存在且启用的学生账号，不创建账号；已在本班、归属其他班级、非学生、停用或文件内重复的行会被跳过并显示原因。
+        先「预检（不写库）」，确认后再「导入有效行」。
+      </div>
+      <div v-if="memberImportError" class="dialog-error" role="alert">{{ memberImportError }}</div>
+      <el-input
+        v-model="memberImportContent"
+        type="textarea"
+        :rows="6"
+        :placeholder="IMPORT_TEMPLATE"
+        class="import-textarea"
+        spellcheck="false"
+      />
+      <div class="import-actions">
+        <el-button :loading="memberImportPreviewing" :disabled="!memberImportContent.trim()" @click="runMemberImportPreview">
+          预检（不写库）
+        </el-button>
+      </div>
+      <template v-if="memberImportPreview">
+        <div class="import-summary">
+          <span>共 {{ memberImportPreview.total }} 行</span>
+          <el-tag size="small" type="success" effect="light">有效 {{ memberImportPreview.validCount }}</el-tag>
+          <el-tag size="small" type="danger" effect="light">无效 {{ memberImportPreview.invalidCount }}</el-tag>
+        </div>
+        <el-table :data="memberImportPreview.rows" size="small" max-height="260" stripe>
+          <el-table-column prop="line" label="行" width="56" />
+          <el-table-column prop="login" label="登录名" min-width="140" show-overflow-tooltip />
+          <el-table-column prop="displayName" label="姓名" min-width="110" show-overflow-tooltip />
+          <el-table-column label="校验结果" min-width="220" show-overflow-tooltip>
+            <template #default="{ row }">
+              <el-tag v-if="row.valid" size="small" type="success" effect="light">通过</el-tag>
+              <span v-else class="import-errors">{{ row.errors.join('；') }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
+      <template #footer>
+        <el-button @click="memberImportVisible = false">取消</el-button>
+        <el-button
+          type="primary"
+          :loading="memberImportSubmitting"
+          :disabled="!memberImportPreview || memberImportPreview.validCount === 0"
+          @click="confirmMemberImport"
+        >
+          导入有效行
         </el-button>
       </template>
     </el-dialog>
@@ -657,6 +766,13 @@ onMounted(() => loadClasses())
   line-height: 1.55;
 }
 
+.member-block__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
 .member-list {
   list-style: none;
   margin: 0;
@@ -748,6 +864,33 @@ onMounted(() => loadClasses())
   color: var(--color-danger);
   font-size: var(--text-sm);
   line-height: 1.6;
+}
+
+.import-textarea :deep(textarea) {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.import-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  flex-wrap: wrap;
+}
+
+.import-errors {
+  color: var(--color-danger);
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 960px) {

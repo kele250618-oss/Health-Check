@@ -802,25 +802,27 @@ onMounted(() => {
                     <span v-else class="muted">—</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="操作" min-width="190" fixed="right">
+                <el-table-column label="操作" min-width="250" fixed="right">
                   <template #default="{ row }">
-                    <EntryActions :row="row" :batch-id="batchId" :closed="batch.status === 'CLOSED'"
-                      :busy="missingBusy || entryLoading || !!entryAction" @missing="markMissing" @applied="loadAll(false)" />
-                    <div class="table-actions">
-                      <template v-if="row.exemptionStatus === 'APPROVED'">
-                        <span class="muted">免测已通过</span>
-                      </template>
-                      <template v-else-if="row.testId">
-                        <el-button type="primary" link @click="goTestDetail(row.testId)">
-                          {{ row.status === 'PUBLISHED' ? '查看成绩' : '继续处理' }}
-                        </el-button>
-                        <el-button v-if="['DRAFT', 'SCORED'].includes(row.status)" link @click="openEntry(row.studentId)">快速录入</el-button>
-                      </template>
-                      <template v-else>
-                        <el-button type="primary" link @click="openEntry(row.studentId)">
-                          {{ batch.status === 'CLOSED' ? '创建补测' : '录入成绩' }}
-                        </el-button>
-                      </template>
+                    <div class="batch-actions">
+                      <EntryActions :row="row" :batch-id="batchId" :closed="batch.status === 'CLOSED'"
+                        :busy="missingBusy || entryLoading || !!entryAction" @missing="markMissing" @applied="loadAll(false)" />
+                      <div class="table-actions">
+                        <template v-if="row.exemptionStatus === 'APPROVED'">
+                          <span class="muted">免测已通过</span>
+                        </template>
+                        <template v-else-if="row.testId">
+                          <el-button type="primary" link @click="goTestDetail(row.testId)">
+                            {{ row.status === 'PUBLISHED' ? '查看成绩' : '继续处理' }}
+                          </el-button>
+                          <el-button v-if="['DRAFT', 'SCORED'].includes(row.status)" link @click="openEntry(row.studentId)">快速录入</el-button>
+                        </template>
+                        <template v-else>
+                          <el-button type="primary" link @click="openEntry(row.studentId)">
+                            {{ batch.status === 'CLOSED' ? '创建补测' : '录入成绩' }}
+                          </el-button>
+                        </template>
+                      </div>
                     </div>
                   </template>
                 </el-table-column>
@@ -1282,7 +1284,7 @@ onMounted(() => {
     <el-dialog
       v-model="reviewDialog"
       :title="reviewApproved ? '批准免测申请' : '驳回免测申请'"
-      width="520px"
+      width="min(520px, 94vw)"
       destroy-on-close
     >
       <div v-if="reviewTarget" class="review-target">
@@ -1486,6 +1488,13 @@ onMounted(() => {
 .table-toolbar__count {
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
+}
+
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .student-cell {

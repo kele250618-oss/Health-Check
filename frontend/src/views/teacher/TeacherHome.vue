@@ -345,9 +345,9 @@ onMounted(loadAll)
       </div>
     </template>
 
-    <el-dialog v-model="createVisible" title="新建体测批次" width="560px" destroy-on-close>
+    <el-dialog v-model="createVisible" title="新建体测批次" width="min(560px, 94vw)" destroy-on-close>
       <div v-if="createError" class="dialog-error" role="alert">{{ createError }}</div>
-      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-position="right" label-width="96px">
+      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-position="right" label-width="112px">
         <el-form-item label="授权班级" prop="classId">
           <el-select v-model="createForm.classId" placeholder="请选择已授权班级" style="width: 100%" @change="onClassChange">
             <el-option v-for="cls in classes" :key="cls.id" :label="`${cls.name}（${cls.studentCount} 人）`" :value="cls.id" />
@@ -389,7 +389,7 @@ onMounted(loadAll)
       </template>
     </el-dialog>
 
-    <el-dialog v-model="rosterVisible" :title="`${rosterClass?.name || ''} · 学生名单`" width="640px" destroy-on-close>
+    <el-dialog v-model="rosterVisible" :title="`${rosterClass?.name || ''} · 学生名单`" width="min(640px, 94vw)" destroy-on-close>
       <p class="roster-hint">仅显示您所授班级的学生名单，用于体测信息登记核对；不提供体测指标编辑。</p>
       <StatePanel v-if="rosterLoading" type="loading" compact title="正在加载学生名单" description="正在读取该班学生信息。" />
       <StatePanel v-else-if="rosterError" type="error" compact title="学生名单加载失败" :description="rosterError" @retry="retryRoster" />

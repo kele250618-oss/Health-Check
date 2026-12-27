@@ -1,0 +1,821 @@
+{
+  "runId": "20261227163704",
+  "startedAt": "2026-12-27T16:37:04.664Z",
+  "finishedAt": "2026-12-27T16:37:34.788Z",
+  "baseUrl": "http://127.0.0.1:5177",
+  "browser": {
+    "headless": true
+  },
+  "evidenceDir": "docs/evidence/full-chain-20261227/team/lead-stageD-auth",
+  "preflightOk": true,
+  "summary": {
+    "total": 61,
+    "passed": 60,
+    "failed": 1,
+    "skipped": 0
+  },
+  "checks": [
+    {
+      "id": "A-01",
+      "name": "匿名访问受保护页面 → /login?redirect=<目标>",
+      "status": "PASS",
+      "detail": "redirect=/student/history；演示账号卡片 6 个",
+      "durationMs": 465
+    },
+    {
+      "id": "A-02",
+      "name": "匿名 API 401：/me、/notifications、/admin/users",
+      "status": "PASS",
+      "detail": "三个受保护接口均返回 401 UNAUTHORIZED",
+      "durationMs": 23
+    },
+    {
+      "id": "A-03",
+      "name": "登录表单空值/短值本地校验，不发起 POST /sessions",
+      "status": "PASS",
+      "detail": "空值/短值均本地拦截，未发 POST /sessions",
+      "durationMs": 286
+    },
+    {
+      "id": "A-04",
+      "name": "错误口令登录：401 INVALID_CREDENTIALS 并展示提示",
+      "status": "PASS",
+      "detail": "401 INVALID_CREDENTIALS；提示「账号或密码错误」",
+      "durationMs": 550
+    },
+    {
+      "id": "P-01",
+      "name": "管理员登录进入 /admin；顶栏显示名/登录名/账户入口与 /me 一致",
+      "status": "PASS",
+      "detail": "admin / 系统管理员；顶栏入口=menu",
+      "durationMs": 626
+    },
+    {
+      "id": "P-02",
+      "name": "后端为当前代码：/me/profile、/me/password、通知分页新契约可用",
+      "status": "PASS",
+      "detail": "PATCH/PUT 校验 422；通知分页 page/size 字段存在；当前通知 total=0 unread=0",
+      "durationMs": 64
+    },
+    {
+      "id": "P-03",
+      "name": "前端为当前源码：账户入口/个人中心页面与公告弹层可用",
+      "status": "PASS",
+      "detail": "/account 页面与公告弹层均为当前实现",
+      "durationMs": 1272
+    },
+    {
+      "id": "M-01",
+      "name": "账号 CSV 导入预检：只校验不写库，有效 1/无效 3 与行级错误正确",
+      "status": "PASS",
+      "detail": "4 行：有效 1、无效 3；预检后库中仍无该账号",
+      "durationMs": 827
+    },
+    {
+      "id": "M-02",
+      "name": "账号 CSV 导入确认：创建 1 个、跳过 3 行；新账号出现在列表且信息正确",
+      "status": "PASS",
+      "detail": "user id=11 login=e2e_d1_my62mp08；响应未回显密码",
+      "durationMs": 1052
+    },
+    {
+      "id": "M-03",
+      "name": "国标样例导出弹窗：DEMO 样例口径、告警、文件名/行数元数据正确",
+      "status": "PASS",
+      "detail": "batch=2 模式=DEMO 规则=DEMO_2024 行数=2 告警=2；样例口径已明示",
+      "durationMs": 446
+    },
+    {
+      "id": "M-04",
+      "name": "国标样例 CSV 真实下载：下载事件、文件名、BOM/表头/行数/内容与接口一致",
+      "status": "PASS",
+      "detail": "下载 national-export-batch-2-20261228-0037.csv（707 bytes，2 数据行）；与接口 csv 一致",
+      "durationMs": 705
+    },
+    {
+      "id": "T-01",
+      "name": "导入的临时账号登录并进入 /student；顶栏显示名/登录名正确",
+      "status": "PASS",
+      "detail": "e2e_d1_my62mp08 / D1认证临时账号；登录回跳 /student",
+      "durationMs": 618
+    },
+    {
+      "id": "T-02",
+      "name": "个人中心入口与账号信息展示正确（登录名/角色/不可修改/回填/高亮）",
+      "status": "PASS",
+      "detail": "顶栏入口(menu)进入 /account；登录名/角色/说明/回填/高亮/会话失效提示正确",
+      "durationMs": 301
+    },
+    {
+      "id": "T-03",
+      "name": "显示名客户端校验：空与超长拦截，不发 PATCH",
+      "status": "PASS",
+      "detail": "空与 51 字符均被前端拦截，未发 PATCH，服务端显示名未变",
+      "durationMs": 375
+    },
+    {
+      "id": "T-04",
+      "name": "显示名后端 422（空/超长）且不落库",
+      "status": "PASS",
+      "detail": "空/纯空白/51 字符均 422 VALIDATION_ERROR（displayName）；未落库",
+      "durationMs": 158
+    },
+    {
+      "id": "T-05",
+      "name": "显示名修改成功：trim、PATCH 200、顶栏同步、刷新持久化",
+      "status": "PASS",
+      "detail": "PATCH 200；trim 后 \"D1更名测试\"；顶栏即时同步；刷新后持久化",
+      "durationMs": 385
+    },
+    {
+      "id": "T-06",
+      "name": "显示名恢复初始值并同步顶栏",
+      "status": "PASS",
+      "detail": "显示名恢复为 D1认证临时账号",
+      "durationMs": 55
+    },
+    {
+      "id": "T-07",
+      "name": "密码客户端校验：必填、长度（短/超长）、两次不一致，不发 PUT",
+      "status": "PASS",
+      "detail": "必填/短密码/73 位/两次不一致均本地拦截，未发 PUT",
+      "durationMs": 436
+    },
+    {
+      "id": "T-08",
+      "name": "当前密码错误：422 INVALID_CURRENT_PASSWORD，字段错误且不登出",
+      "status": "PASS",
+      "detail": "PUT 422 INVALID_CURRENT_PASSWORD；字段错误展示；未登出",
+      "durationMs": 422
+    },
+    {
+      "id": "T-09",
+      "name": "新旧密码相同：422 PASSWORD_UNCHANGED，字段错误且不登出",
+      "status": "PASS",
+      "detail": "PUT 422 PASSWORD_UNCHANGED；字段错误展示；未登出",
+      "durationMs": 461
+    },
+    {
+      "id": "T-10A",
+      "name": "改密前建立第二会话（用于验证改密后其他会话失效）",
+      "status": "PASS",
+      "detail": "e2e_d1_my62mp08 第二会话已登录（/student），用于验证改密后旧会话失效",
+      "durationMs": 506
+    },
+    {
+      "id": "T-10",
+      "name": "改密成功：PUT 204 → DELETE 204 → 登录页；提示正确",
+      "status": "PASS",
+      "detail": "PUT 204 → 提示“密码已修改，请重新登录” → DELETE 204 → /login；/me 401",
+      "durationMs": 477
+    },
+    {
+      "id": "T-10B",
+      "name": "改密后其他会话失效：旧会话 GET /me → 401 SESSION_REVOKED；访问受保护页回登录页",
+      "status": "PASS",
+      "detail": "旧会话 GET /me → 401 SESSION_REVOKED；访问 /notifications → /login?redirect=/notifications；/me 401",
+      "durationMs": 339
+    },
+    {
+      "id": "T-11",
+      "name": "旧密码失效：旧密码登录 401 INVALID_CREDENTIALS 并提示",
+      "status": "PASS",
+      "detail": "旧口令登录 401 INVALID_CREDENTIALS；提示「账号或密码错误」",
+      "durationMs": 309
+    },
+    {
+      "id": "T-12",
+      "name": "新密码登录成功进入 /student",
+      "status": "PASS",
+      "detail": "新口令登录 200，进入 /student；显示名仍为 D1认证临时账号",
+      "durationMs": 155
+    },
+    {
+      "id": "T-13",
+      "name": "改回初始口令并验证可登录（可重复性）",
+      "status": "PASS",
+      "detail": "新口令改回初始口令成功，初始口令可再次登录",
+      "durationMs": 455
+    },
+    {
+      "id": "T-14",
+      "name": "已登录访问 /login 自动回到 /student",
+      "status": "PASS",
+      "detail": "已登录访问 /login → 自动回 /student",
+      "durationMs": 114
+    },
+    {
+      "id": "T-15A",
+      "name": "账户菜单“切换账号”：确认 → DELETE 204 → /login?switched=1 → 重新登录成功",
+      "status": "PASS",
+      "detail": "账户菜单“切换账号”→ 确认 → DELETE 204 → /login?switched=1 → 原口令重新登录 /student",
+      "durationMs": 969
+    },
+    {
+      "id": "T-15",
+      "name": "退出登录：确认框 → DELETE 204 → /login；/me 401",
+      "status": "PASS",
+      "detail": "账户菜单/退出确认框 → DELETE 204 → /login；/me 401",
+      "durationMs": 424
+    },
+    {
+      "id": "T-16",
+      "name": "匿名访问 /account → /login?redirect=/account；登录后回跳 /account",
+      "status": "PASS",
+      "detail": "匿名 /account → /login?redirect=/account → 登录后回到 /account",
+      "durationMs": 661
+    },
+    {
+      "id": "T-17",
+      "name": "匿名访问 /student/history?view=trend → 登录后回跳并保留 query",
+      "status": "PASS",
+      "detail": "匿名 /student/history?view=trend → 登录后回到同路径且保留 query",
+      "durationMs": 840
+    },
+    {
+      "id": "T-18",
+      "name": "匿名访问 /admin/users → 学生登录后回退 /student（角色不匹配）",
+      "status": "PASS",
+      "detail": "redirect=/admin/users 对学生非法 → 回退 /student（未进入 /forbidden 或 /admin/users）",
+      "durationMs": 624
+    },
+    {
+      "id": "T-19",
+      "name": "开放重定向防护：redirect=//evil.example → 回 /student",
+      "status": "PASS",
+      "detail": "redirect=//evil.example 被拒绝 → 回退 /student",
+      "durationMs": 632
+    },
+    {
+      "id": "T-20",
+      "name": "开放重定向防护：redirect=https://evil.example → 回 /student",
+      "status": "PASS",
+      "detail": "redirect=https://evil.example 被拒绝 → 回退 /student",
+      "durationMs": 630
+    },
+    {
+      "id": "T-21",
+      "name": "会话失效 401：清 Cookie 触发请求 → /login?redirect=/notifications；重新登录回跳",
+      "status": "PASS",
+      "detail": "清 Cookie → GET 401 → 清理登录态并跳 /login?redirect=/notifications → 重新登录回跳",
+      "durationMs": 881
+    },
+    {
+      "id": "T-22",
+      "name": "最终退出登录；/me 401",
+      "status": "PASS",
+      "detail": "退出 → /login；/me 401",
+      "durationMs": 395
+    },
+    {
+      "id": "E-01",
+      "name": "teacher1 登录进入 /teacher；顶栏显示名/登录名与 /me 一致",
+      "status": "PASS",
+      "detail": "teacher1 / 王老师",
+      "durationMs": 610
+    },
+    {
+      "id": "E-02",
+      "name": "教师访问 /admin/users 被路由守卫拦截到 /forbidden",
+      "status": "PASS",
+      "detail": "教师 /admin/users → /forbidden?from=/admin/users；说明“教师 → 系统管理员”",
+      "durationMs": 291
+    },
+    {
+      "id": "E-03",
+      "name": "教师 API 越权 403：账号/审计/国标导出/导入预检",
+      "status": "PASS",
+      "detail": "账号列表/审计/国标导出/导入预检 均 403 FORBIDDEN",
+      "durationMs": 32
+    },
+    {
+      "id": "E-04",
+      "name": "教师可访问 /account 与 /notifications，信息正确且无加载错误",
+      "status": "PASS",
+      "detail": "教师通知 total=0 unread=0",
+      "durationMs": 405
+    },
+    {
+      "id": "E-05",
+      "name": "教师退出登录：DELETE 204 → /login；/me 401",
+      "status": "PASS",
+      "detail": "退出 → /login；/me 401",
+      "durationMs": 488
+    },
+    {
+      "id": "S-01",
+      "name": "学生登录进入 /student；顶栏显示名/登录名与 /me 一致",
+      "status": "PASS",
+      "detail": "student_a / 学生甲",
+      "durationMs": 206
+    },
+    {
+      "id": "S-02",
+      "name": "学生访问 /admin/users 与 /teacher 均被拦截到 /forbidden",
+      "status": "PASS",
+      "detail": "学生 /admin/users 与 /teacher → /forbidden；角色与所需角色说明正确",
+      "durationMs": 364
+    },
+    {
+      "id": "S-03",
+      "name": "学生 API 越权 403：账号/国标导出/批次列表/导入预检",
+      "status": "PASS",
+      "detail": "账号列表/国标导出/批次列表/导入预检 均 403 FORBIDDEN",
+      "durationMs": 32
+    },
+    {
+      "id": "S-04",
+      "name": "学生可访问 /account 与 /notifications",
+      "status": "PASS",
+      "detail": "学生可访问 /account 与 /notifications（total=2 unread=2）",
+      "durationMs": 429
+    },
+    {
+      "id": "S-05",
+      "name": "已登录访问 /login 自动回 /student",
+      "status": "PASS",
+      "detail": "已登录访问 /login → 自动回 /student",
+      "durationMs": 109
+    },
+    {
+      "id": "N-01",
+      "name": "顶栏铃铛未读数/红点与 unread-count 一致",
+      "status": "PASS",
+      "detail": "unread=2；铃铛 aria-label「打开公告，2 条未读」+ 红点",
+      "durationMs": 430
+    },
+    {
+      "id": "N-02",
+      "name": "公告弹层打开：标题/未读数/列表与接口一致",
+      "status": "PASS",
+      "detail": "rows=2（接口 2），header「公告 2 未读 全部已读」",
+      "durationMs": 290
+    },
+    {
+      "id": "N-03",
+      "name": "公告详情打开不自动已读：标题/类型/内容/未读状态正确，未读数不变",
+      "status": "PASS",
+      "detail": "详情标题「体测成绩已发布」；状态未读；未读数保持 2",
+      "durationMs": 348
+    },
+    {
+      "id": "N-04",
+      "name": "详情中标记已读：POST 200、详情/列表/铃铛同步、按钮态正确",
+      "status": "PASS",
+      "detail": "POST 200 read=true；未读 2→1；铃铛/弹层同步；按钮态正确",
+      "durationMs": 338
+    },
+    {
+      "id": "N-05",
+      "name": "关闭公告后焦点回到铃铛；重开“查看全部通知”进入通知中心",
+      "status": "PASS",
+      "detail": "关闭详情→关闭弹层→焦点回铃铛；重开→“查看全部通知”→ /notifications",
+      "durationMs": 1557
+    },
+    {
+      "id": "N-06",
+      "name": "通知中心列表/未读筛选/全部已读/清除筛选正确",
+      "status": "PASS",
+      "detail": "total=2；未读筛选 1 条；全部已读 marked=1；清除筛选后未读 0",
+      "durationMs": 763
+    },
+    {
+      "id": "N-07",
+      "name": "幂等：read-all 再次调用 marked=0；单条 read 重复 200 read=true",
+      "status": "PASS",
+      "detail": "read-all 再次调用 marked=0；通知 2 连续 read 两次均 200/read=true",
+      "durationMs": 59
+    },
+    {
+      "id": "N-08",
+      "name": "恢复通知初始未读状态（集合/计数/总数与初始一致）",
+      "status": "PASS",
+      "detail": "未读集合与计数已恢复为初始：total=2 unread=2 ids=[2,1]",
+      "durationMs": 402
+    },
+    {
+      "id": "N-09",
+      "name": "学生退出登录；/me 401",
+      "status": "PASS",
+      "detail": "退出 → /login；/me 401",
+      "durationMs": 409
+    },
+    {
+      "id": "C-01",
+      "name": "管理员在账号管理停用临时账号（PATCH 200、状态已停用、API enabled=false）",
+      "status": "PASS",
+      "detail": "user id=11 已停用；列表/API 均显示已停用",
+      "durationMs": 1167
+    },
+    {
+      "id": "T-23",
+      "name": "停用账号登录被拒：401 ACCOUNT_DISABLED 并提示",
+      "status": "PASS",
+      "detail": "停用账号登录 401 ACCOUNT_DISABLED；提示「账号已停用，请联系管理员」",
+      "durationMs": 558
+    },
+    {
+      "id": "C-02",
+      "name": "审计留痕与敏感回显检查（导入/导出/显示名/改密）",
+      "status": "PASS",
+      "detail": "USER_IMPORT=3、NATIONAL_EXPORT=3、USER_DISPLAY_NAME_UPDATE=6、USER_PASSWORD_CHANGE=6；无明文口令/哈希",
+      "durationMs": 47
+    },
+    {
+      "id": "C-03",
+      "name": "管理员退出登录：DELETE 204 → /login；/me 401",
+      "status": "PASS",
+      "detail": "退出 → /login；/me 401",
+      "durationMs": 431
+    },
+    {
+      "id": "Z-01",
+      "name": "无未预期 console/page error（仅允许已登记 401/403/422 网络日志）",
+      "status": "PASS",
+      "detail": "pageerror=0；未预期 console error=0；预期内 401/403/422 控制台日志 55 条（已在 result.json 登记）",
+      "durationMs": 0
+    },
+    {
+      "id": "Z-02",
+      "name": "旧证据无覆盖：docs/evidence 非 team/ 区域前后快照一致",
+      "status": "FAIL",
+      "detail": "受保护旧证据发生变化（6 个文件）：docs/evidence/ui-audit/fix-2026-12-27-followup/actions-after.json, docs/evidence/ui-audit/fix-2026-12-27-followup/actions-before.json, docs/evidence/ui-audit/fix-2026-12-27-followup/dialog-after.json, docs/evidence/ui-audit/fix-2026-12-27-followup/dialog-before.json, docs/evidence/ui-audit/fix-2026-12-27-followup/long-text.json, docs/evidence/ui-audit/fix-2026-12-27-followup/routes-390-768.json",
+      "durationMs": 30
+    }
+  ],
+  "residue": {
+    "tempAccount": {
+      "login": "e2e_d1_my62mp08",
+      "userId": 11,
+      "displayName": "D1认证临时账号",
+      "disabled": true,
+      "passwordState": "initial",
+      "note": "账号无删除接口：导入创建的临时账号在验证后停用，作为可接受的残留；显示名/口令已恢复为初始值。"
+    },
+    "cleanup": {
+      "login": "e2e_d1_my62mp08",
+      "existed": true,
+      "disabled": true,
+      "displayName": "D1认证临时账号",
+      "passwordState": "initial",
+      "actions": [],
+      "error": null
+    },
+    "notifications": {
+      "account": "student_a",
+      "initialTotal": 2,
+      "initialUnread": 2,
+      "initialUnreadIds": [
+        2,
+        1
+      ],
+      "restored": true,
+      "note": "脚本结束前按初始未读集合恢复；只读/未读切换不新增通知，总数不变。"
+    },
+    "auditLogs": "追加式残留：USER_IMPORT / NATIONAL_EXPORT / USER_DISPLAY_NAME_UPDATE / USER_PASSWORD_CHANGE 及停用账号等审计日志为预期记录，不清理。",
+    "batchesAndTests": "未创建批次/成绩/报告，未触发发布/补测/免测审核，未产生业务数据变更。",
+    "notes": []
+  },
+  "export": {
+    "fileName": "national-export-batch-2-20261228-0037.csv",
+    "rowCount": 2,
+    "warnings": [
+      "该批次绑定演示规则 DEMO_2024 v1，导出内容仅作样例，不是正式国标评分口径。",
+      "2 名学生性别或年级未设置，国标正式分组前需在「账号管理」补充。"
+    ],
+    "batchId": 2,
+    "ruleSetCode": "DEMO_2024",
+    "downloadSaved": "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\lead-stageD-auth\\downloads\\national-export-batch-2-20261228-0037.csv"
+  },
+  "evidence": {
+    "screenshots": [
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/login-redirect.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/login-validation.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/login-invalid-credentials.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-home.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-account.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-notification-panel.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-import-preview.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-import-created.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-national-export-dialog.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-student-home.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-account.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-account-name-errors.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-account-name-updated.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-account-password-errors.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-account-wrong-current.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-account-same-password.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/login-after-password-change.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-second-session-revoked.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-login-old-password.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-switched-relogin.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-history-redirect.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/temp-session-expired-relogin.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/teacher-home.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/teacher-forbidden-admin.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/teacher-account-notifications.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-home.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-forbidden-admin.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-account.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-bell-unread.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-panel.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-detail-unread.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-detail-read.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-center.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-center-unread.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-center-empty.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-center-all-read.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/student-notification-restored.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/admin-temp-disabled.png",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/screenshots/login-disabled-account.png"
+    ],
+    "downloads": [
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/downloads/national-export-batch-2-20261228-0037.csv"
+    ],
+    "logs": [
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/run-20261227163704.log",
+      "docs/evidence/full-chain-20261227/team/lead-stageD-auth/result-20261227163704.json"
+    ]
+  },
+  "diagnostics": {
+    "pageErrors": [],
+    "unexpectedConsoleErrors": [],
+    "expectedConsoleErrors": [
+      {
+        "label": "anon",
+        "phase": "A-01",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "anon",
+        "phase": "A-02",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "anon",
+        "phase": "A-02",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "anon",
+        "phase": "A-02",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "anon",
+        "phase": "A-04",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "anon",
+        "phase": "A-04",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "admin",
+        "phase": "P-01",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "admin",
+        "phase": "P-02",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "admin",
+        "phase": "P-02",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-01",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-01",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-04",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-04",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-04",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-08",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-09",
+        "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+      },
+      {
+        "label": "temp-second-session",
+        "phase": "T-10A",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp-second-session",
+        "phase": "T-10",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-10",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp-second-session",
+        "phase": "T-10B",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp-second-session",
+        "phase": "T-10B",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp-second-session",
+        "phase": "T-10B",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-11",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-13",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-14",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-15A",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-15A",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-15A",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-15",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-16",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-17",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-18",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-18",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-19",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-19",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-20",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-20",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-21",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "temp",
+        "phase": "T-22",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "teacher",
+        "phase": "E-01",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "teacher",
+        "phase": "E-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "teacher",
+        "phase": "E-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "teacher",
+        "phase": "E-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "teacher",
+        "phase": "E-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "teacher",
+        "phase": "E-05",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "student:student_a",
+        "phase": "E-05",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "student:student_a",
+        "phase": "S-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "student:student_a",
+        "phase": "S-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "student:student_a",
+        "phase": "S-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "student:student_a",
+        "phase": "S-03",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "label": "student:student_a",
+        "phase": "N-09",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "cleanup",
+        "phase": "C-01",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "disabled",
+        "phase": "T-23",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "disabled",
+        "phase": "T-23",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      },
+      {
+        "label": "admin",
+        "phase": "C-03",
+        "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      }
+    ]
+  }
+}

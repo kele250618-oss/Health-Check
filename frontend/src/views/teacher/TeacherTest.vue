@@ -889,7 +889,7 @@ onBeforeUnmount(() => {
     </template>
 
     <!-- 复核对话框 -->
-    <el-dialog v-model="reviewDialog" title="确认复核通过" width="520px" destroy-on-close>
+    <el-dialog v-model="reviewDialog" title="确认复核通过" width="min(520px, 94vw)" destroy-on-close>
       <div v-if="detail" class="dialog-summary">
         <strong>{{ detail.studentName }} · 修订 {{ detail.revision }}</strong>
         <span>总分 {{ formatScore(detail.total) }} 分 · 报告：{{ detail.report?.status === 'COMPLETED' ? '模型生成' : '固定模板' }}</span>
@@ -908,7 +908,7 @@ onBeforeUnmount(() => {
     </el-dialog>
 
     <!-- 更正修订对话框 -->
-    <el-dialog v-model="revisionDialog" title="创建更正修订" width="540px" destroy-on-close>
+    <el-dialog v-model="revisionDialog" title="创建更正修订" width="min(540px, 94vw)" destroy-on-close>
       <div v-if="detail" class="dialog-summary">
         <strong>当前发布修订 {{ detail.revision }} 将保持不变</strong>
         <p>创建修订后会生成新的草稿并复制原始录入值；新修订完成评分、复核并发布前，学生仍看到旧版，旧报告不会被绑定到新成绩。</p>

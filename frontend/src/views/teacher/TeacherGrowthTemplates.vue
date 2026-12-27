@@ -198,7 +198,7 @@ onMounted(load)
       />
     </div>
 
-    <el-dialog v-model="dialog" :title="form.decision === 'APPROVE' ? '通过并启用模板' : '驳回模板'" width="480px" :close-on-click-modal="false">
+    <el-dialog v-model="dialog" :title="form.decision === 'APPROVE' ? '通过并启用模板' : '驳回模板'" width="min(480px, 94vw)" :close-on-click-modal="false">
       <p v-if="target" class="dialog-tip">
         {{ target.code }} v{{ target.version }} · {{ target.name }}。
         {{ form.decision === 'APPROVE' ? '通过后同一编码的旧启用版本会自动下架，新计划将使用本版本。' : '驳回后管理员可修改并重新提交。' }}

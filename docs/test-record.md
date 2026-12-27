@@ -429,3 +429,274 @@ Java 17.0.17、Node 24.24.0。确认 127.0.0.1:3307/health_check_test 位于项�
 **H-04c 审计（integrator，02:36；不属 `a0f2cc9` 冻结基线）**：post-freeze 外部改动自洽；当前工作区前端 32 文件 138 项、typecheck/build 通过；新增公告弹层/品牌 FitInsight/约束说明弹窗；H-02 的 30 张截图与 browser-flow 日志为更名前旧品牌、尚未重跑；性能最新 02:21 报告 worst 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0），398.5 ms 为 `a0f2cc9` 冻结时点独立日志，329.9 ms 历史；正式冻结 commit 仍 `a0f2cc9`，H-04c 未提交。**以上均不作最终基线。**
 
 **后续**：H-04c 收口 post-freeze（含 469.009 ms 复核、AdminItems/AdminRules/AppLayout/NotificationPanel/format 等、品牌/图 2-1、EXAM-04 公告弹层需求、H-02 旧品牌截图重跑）；task-3 A17 证据合并；RES-01/35 例人工核算与 RES-02 正式双评；图 3-1 重绘或时点图注、W5 其余图形与答辩材料；决策门控项。
+
+### 48. RES-02 智谱实测与独立盲评材料（2026-12-27 03:47 补记，Asia/Shanghai）
+
+本节记录本地 res02-live 套，保留 §47 冻结时点。01:39～01:43 只读确认 127.0.0.1:3307 的 health_check_test 有 14 次成功迁移、GB_2014 v1 共 8 组 1004 条规则。读取[冻结档案](evidence/res02-samples.json) P01～P20，未重算或覆写。独立 Java 17 程序调用项目 ConfigurableModelClient、ReportGenerator 和 ReportOutputValidator，不写 reports 表。使用环境变量 ZAI_API_KEY，仅向智谱发送事实编号、项目编码、分值及白名单编号与适用项目，无姓名账号。
+
+- glm-5.3-flash，提示词 v1，温度 0，超时 60 秒。首例 10.394 秒通过后串行完成其余 19 例。20 次真实请求，20 次 COMPLETED 且来源 MODEL，失败 0、回退 0、无重试或 Mock。调用累计 200.914 秒，平均 10.046 秒。见[逐次记录](evidence/res02-live/attempts.jsonl)及[输出与独立失败清单 failures](evidence/res02-live/coordinator.json)。
+- 后端校验 JSON 字段、项目及事实归属、强弱顺序、建议白名单、摘要长度及数字。人工仍须评价表述、相关性和事实准确性。
+- 20 份固定模板与 20 份模型报告打乱编为 V01～V40。[甲卷](evidence/res02-live/RES-02_独立盲评_甲.xlsx)和[乙卷](evidence/res02-live/RES-02_独立盲评_乙.xlsx)各 4 页。逐份回读比对五字段及编号，检查文件内部无来源标签、隐藏表和对方评价页。人工评分、意见、签字和时间均空白。未在桌面 Excel 实测。
+
+[协调人总表](evidence/res02-live/coordinator.xlsx)与 JSON 含来源，不对评价人分发。人工双评 0/20 组，尚无人工质量结论。
+
+### 49. RES-02 回收与统计脚本（2026-12-27 03:49，Asia/Shanghai）
+
+[回收脚本](../scripts/res02_collect.py)仅用 Python 3.10+ 标准库。协调人保留两份签核原件，先人工核验签字真实性及材料版本，再在项目根目录执行以下示例，替换甲乙路径并指定不存在的输出目录。
+
+```powershell
+python scripts/res02_collect.py --a "回收/甲.xlsx" --b "回收/乙.xlsx" --key docs/evidence/res02-live/coordinator.json --out "回收/统计01"
+```
+
+仅适用 §48 的 V01～V40。甲乙均须填写三项整数分、五项是非核对、本人文字签名及日期时间。每人签名保持一致，两人不同。按盲号配对并核查档案与来源映射，忽略原表 L 列缓存，按五项重新判断是否全部通过。核对填否的报告仍计入统计。单元格或配对异常见校验清单.csv，错误退出后换新目录重跑。结构、公式或路径异常直接报错。
+
+全部通过才生成差异汇总.csv 与论文统计表.csv。按来源、维度分别计算 20 份报告的双人均分及其样本标准差、平均绝对差、同分数与同分率（0～1）、差值至少 2 分的数量。事实核对通过数按报告计，跨维度重复展示，不累加。表内不导出签字和自由文本，典型分歧按盲号回看原件。来源信息仅限协调人。
+
+**独立合成夹具实测**。使用内置 Python 执行 `python -B scripts/test_res02_collect.py`，12 项通过，0 失败，0.364 秒。覆盖反序配对、统计值、拒绝覆盖、缺项缺行、重复、越界及非整数、签名缺失或相同、日期、错档、核对漏填、公式和映射异常。仅在临时目录生成测试数据，未以正式卷跑统计。正式两卷 SHA-256 前后一致。人工双评仍为 0/20 组。
+
+### 50. RES-01 人工核算回收与差异统计（2026-12-27 13:16，Asia/Shanghai）
+
+[回收脚本](../scripts/res01_collect.py)使用 Python 3.10+ 标准库。协调人先核实独立签核原件和原始输入版本。在项目根目录替换路径运行，输出目录须为新目录。
+
+```powershell
+python scripts/res01_collect.py --a "回收/甲.xlsx" --b "回收/乙.xlsx" --out "回收/RES01-01"
+```
+
+- 读取两份文件的「核算甲」「核算乙」工作表。以 §44 的 [冻结原件](evidence/rule-audit-30.xlsx)「系统结果」为准，命令行核验原件 SHA-256。按编号配对，要求 C01～C32 与 S01～S03 齐全。C01、C16 同输入仍按两个计划编号统计。
+- 核对分组、状态、必填字段、精度、单项与加权分 0～100、单项加分 0～10、加分合计及扣减 0～20、总分 0～120、等级、依据、签名和时间。异常行只填状态、异常项目、依据、签名和时间。每人文字签名一致，两人不同。拒绝输入公式。脚本无法证明签字真实性或独立核算。
+- 数据异常写校验清单.csv 并停止统计。文件、表头、公式或版本错误直接退出。完整时输出差异汇总.csv 与论文统计表.csv。逐例列出甲对系统、乙对系统、甲对乙的差异字段和总分差（前者减后者）。只做比对，原因留给人工复核。
+- 分开统计计划计分 30 例、计划异常 2 例与补测 3 例。全字段一致率以各组案例数为分母，涵盖状态、BMI、单项、加权、加分、扣减、总分、等级、异常项目与规范值。总分和等级一致率、平均与最大绝对误差限双方均有分数的案例，无可比值留空。三方全字段一致数在三行重复展示，不得累加。
+
+**独立合成测试**。用内置 Python 运行 `python -B scripts/test_res01_collect.py`，13 项通过，0 失败，0.719 秒。覆盖反序、同总分异单项、状态分歧、异常误填零、分母与误差、缺行缺项、重复、错组、越界、签字、时间、公式及拒绝覆盖。仅使用临时目录内独立生成的甲乙和系统夹具。正式工作簿仅查看结构与校验哈希，前后 SHA-256 一致。未生成正式统计或人工结论。
+
+### 51. RES-01 独立核算卷检查（2026-12-27 13:18，Asia/Shanghai）
+
+由 §44 归档生成[甲卷](evidence/RES-01_独立核算_甲.xlsx)和[乙卷](evidence/RES-01_独立核算_乙.xlsx)。每卷仅有填写说明、原始输入和本人核算页。逐格回读比对原始输入 B5:O40、核算页 B5:AE40，均与原件相同。工作簿内部检查未发现公式、外链、系统结果、差异汇总或对方信息。原件 SHA-256 保持不变。
+
+使用 res01_collect.read_sheet 分别读取 35 行，编号集合均为 C01～C32 和 S01～S03，数据行只有编号、分组有值。空白卷仅检查读取兼容性，不作为签核完成的输入。独立合成回归 `python -B scripts/test_res01_collect.py` 13 项通过，0 失败，0.722 秒。未在桌面 Excel 实测。
+
+### 52. RES-01 与 RES-02 独立分发包（2026-12-27 13:19，Asia/Shanghai）
+
+[甲卷](evidence/res-distribution/人工验收_甲卷.zip)与[乙卷](evidence/res-distribution/人工验收_乙卷.zip)分别通过 ZIP 完整性及文件白名单检查。每包仅有本人核算卷、V 版盲评卷与填写说明。两份 Excel 与各自原件逐字节相同。核算 3 页、盲评 4 页，均可见。检查内部 XML 和附件，未发现对方卷别、系统结果、来源映射、模型标签、外链或批注。回收脚本只读识别每人 35 个核算编号及 40 个盲号，人工输入区为空。
+
+Python 3.12.16 串行运行 scripts/test_res01_collect.py（13 项，0.625 秒）和 scripts/test_res02_collect.py（12 项，0.312 秒），合成测试共 25 项，0 失败。未执行正式回收或代填。使用[协调人指南](RES-01与RES-02协调人回收与统计指南.md)分发，勿发送整个目录。
+
+### 53. RES-01、RES-02 分发包到统计表的隔离演练（2026-12-27 13:22，Asia/Shanghai）
+
+**仅合成夹具，未产生人工证据。** 在项目根目录执行 `python -B scripts/rehearse_res.py`。本机使用内置 Python 3.12 与 Node 自带环境的 @oai/artifact-tool 读写演练副本，仅演练需要该工具，回收命令仍只依赖 Python 标准库。[演练入口](../scripts/rehearse_res.py)检查 ZIP 清单及 CRC，甲乙分目录解压，复制冻结系统原件、来源映射和回收脚本到临时目录。[夹具生成器](../scripts/res_fixture.mjs)只在演练标记目录生成带 SYNTHETIC 标识的测试卷，使用独立构造的分数和测试标记，乙卷逆序。串行执行真实 CLI，读取 CSV 验证，不保留填写副本及统计文件。
+
+首轮 RES-01 接受当天未来签核时间。两脚本原先仅比较日期，均已改为比较完整时间。修复后重新解压并运行全流程，退出码 0，耗时 9.33 秒。
+
+| 校验场景 | RES-01 | RES-02 |
+| --- | --- | --- |
+| 正常输入含可比差异 | 35 行明细、9 行统计 | 40 行明细、6 行统计 |
+| 空白卷 | 拦截，280 条问题 | 拦截，800 条问题 |
+| 组合异常 | 拦截，9 条问题 | 拦截，8 条问题 |
+| 当天未来签核时间 | 拦截，1 条问题 | 拦截，1 条问题 |
+| 重复输出目录 | 拒绝，原统计不变 | 拒绝，原统计不变 |
+
+问题数按校验项计。组合异常覆盖重复、缺失、错组或错档、越界、漏签、异常行填零或漏核对。数据错误仅生成校验清单，RES-02 空映射在创建输出目录前拒绝。正常路径核对总分差、同分异项、异常分母、双评均分、标准差、绝对差和核对分歧。临时目录自动清理，11 份归档材料 SHA-256 前后一致。
+
+串行回归 `python -B scripts/test_res01_collect.py` 13 项通过（0.583 秒），`python -B scripts/test_res02_collect.py` 12 项通过（0.318 秒），共 0 失败。未使用桌面 Excel 或真实签核件。
+
+### 54. 桌面 Excel 兼容性验收（2026-12-27 13:26，Asia/Shanghai）
+
+Windows 本机 Microsoft Excel 16.0 Build 20625，PowerShell STA 通过 COM 调用独立隐藏实例。使用内置 Python 执行 `python -B scripts/rehearse_res.py --excel`，由[桌面验收脚本](../scripts/res_excel_check.ps1)在临时目录内串行打开甲乙两包的 4 份副本。仅用 SYNTHETIC 数据。修复后全流程退出码 0，11.67 秒。
+
+- 核算卷检查首尾行 D 状态、S 等级。盲评卷检查首尾行 D:F 整数 1～5、G:K 是否。共检查 40 个位置。列表可用，Excel Validation.Value 能识别有效和无效值。原包四卷均未启用无效输入停止提示，不能依赖桌面端阻止错误输入。仅在临时副本启用 ShowError，保存重开后核实停止样式及校验。未人工点击下拉箭头或弹窗。
+- 4 份均完成填写、计算、另存 XLSX、关闭和重开，盲评 L6 分别返回通过和未通过。首次对接发现 Excel 将数值 -2.2 保存为 -2.2000000000000002，66 个合成值被误拒。res01_collect.py 对数值单元格采用等值 binary64 短表示后执行原精度检查，文本不放宽，-2.21 仍被拒绝。
+- 两个 CLI 实读 Excel 保存件。核算输出 35 行差异、9 行统计，盲评输出 40 行差异、6 行统计。空白、组合错误、未来签核时间、重复输出及错误映射按 §53 预期拦截。两组单测分别 15/15（0.745 秒）、12/12（0.315 秒），0 失败。
+- 临时副本和统计文件已清理，11 份材料 SHA-256 未变。正式分发包未应用停止提示设置。未产生人工签核、盲评或论文结果。
+
+### 55. RES 正式分发 v2 停止提示回归（2026-12-27 13:28，Asia/Shanghai）
+
+从只读原件另存四份空白卷至 res-distribution-v2。原 ZIP 及原工作簿保留。核算 D6:D40、S6:S40 和盲评 D6:F45、G6:K45 启用 ShowError、停止样式与中文提示。核对新旧非空单元格及展开后的共享公式，数据相同。每包仅本人两卷和说明，输入栏空白，未发现来源映射或对方信息。
+
+- 本机 Excel 16.0 Build 20625，执行 `python -B scripts/rehearse_res.py --excel`，11.75 秒，退出码 0。验收脚本不再修改提示设置。解压后直接检查 8 个区域、首尾行 40 个位置的规则及有效和无效输入，临时合成填写、保存、重开后复查，80 行盲评公式结果正确。COM 检查，未人工点击弹窗。
+- 核算生成 35 行差异、9 行统计，盲评 40 行差异、6 行统计。空白、组合错误、未来签核、重复输出、错误映射均拦截。普通隔离演练也通过。17 份材料回归前后哈希相同，旧包哈希与首次打包记录一致。临时文件已清理。
+- 串行运行 test_res01_collect.py 和 test_res02_collect.py，分别 15/15（0.735 秒）、12/12（0.325 秒）。未生成正式人工结论。
+
+v2 ZIP SHA-256 校验值
+
+- 甲卷 `54f7c989a86e9f9015aac79bbd36337b754471f60f1a01f95adbc700622f2a4c`
+- 乙卷 `cca1aa84aefd7a850709b7a9f4409677e2f72628fbf0f3ba3db565d4b5181d43`
+
+### 56. 当前工作区串行全量回归（2026-12-27 23:03，Asia/Shanghai）
+
+**2026-12-27 23:03 工作区回归基线（Asia/Shanghai）** · 以 `7c2e679` 加未提交源码为准。Flyway V14、39 张业务表、GB_2014 v1 共 8 组 1004 条。后端 17 类 155 项、前端 35 文件 162 项全部通过，类型检查及生产构建通过。
+
+测试配置默认 3306，本次显式设置 TEST_DB_URL 指向 127.0.0.1:3307/health_check_test。运行前后查库均为 0 个其他连接。测试库执行 clean/migrate，未连接开发库。后端源码无改动。前端无 npm，使用 Node 直调，TEMP/TMP 指向 frontend/.tmp-build 下本轮独立目录，结束后清理该子目录。
+
+| 工作目录 | 命令 | 实测结果 |
+|---|---|---|
+| backend，JDK 17.0.17 | `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 155 项通过，失败、错误、跳过均为 0，34.762 秒 |
+| frontend | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 首次 TS2559，明确 Axios 配置类型后退出 0，9.08 秒 |
+| frontend | `node node_modules/vitest/vitest.mjs run` | 35 文件 162 项，失败 0，25.80 秒 |
+| frontend | `node node_modules/vite/bin/vite.js build` | Vite 6.4.6，退出 0，11.46 秒 |
+
+修复多标签页焦点校验与重新登录的竞态。仅该校验请求的 401 由发起者核对用户对象后处理，常规请求仍走全局处理。新增旧 200、旧 401 和拦截器隔离用例。管理员审计提示改为冲突仅提示，以规则层为准。登录回跳保留合法主区域和公共通知路径，管理员直接访问教学视角的既有权限未改。前端组件及 HTTP 测试使用模拟数据，未运行浏览器 E2E、性能基准、外部模型或人工研究。
+
+[回归证据](regression/20261227-2259/results.txt) · [后端](regression/20261227-2259/backend.txt) · [前端](regression/20261227-2259/frontend.txt) · [构建](regression/20261227-2259/build.txt)
+
+### 57. 个人中心与账户自助改密（2026-12-27 23:37～2026-12-28 00:10 初始实现与验收；00:10 后并行增量见节末，Asia/Shanghai）
+
+本轮新增 `PATCH /api/v1/me/profile`（显示名）与 `PUT /api/v1/me/password`（自助改密），以及 `/account` 个人中心、顶栏入口、API/审计标签与测试。**初始实现（00:10 前）**未修改 `SecurityConfig`、迁移、现有登录/退出/`GET /me`/CSRF 逻辑；不实现管理员重置他人密码、找回密码、强制首次改密、MFA、登录限流/锁定，不新增会话注册表、不主动踢出其他会话。**00:10 后并行增量**新增 V15 凭据版本/旧会话失效、V16 公告管理、账户下拉菜单/切换账号、班级成员导入等，均已保留；本节末尾补充当前状态与复验。工作区已有未提交改动均保留，未提交。
+
+**后端（JDK 17.0.17，隔离测试库 `health_check_test`；运行时从 `.env` 加载 `TEST_DB_URL/TEST_DB_USER/DB_PASSWORD`，不改 `.env`）**
+
+新增 `AccountController`/`AccountService`/`UpdateDisplayNameRequest`/`ChangePasswordRequest`、`UserMapper.updateDisplayName/updatePasswordHash` 与 `AccountIntegrationTest`（8 项）。测试使用随机临时账号，`@AfterEach` 删除该账号及其审计，不修改 seed 账号；本次全量后 `health_check_test` 临时账号与新增动作审计均为 0，保留 7 个用户。
+
+| 命令 | 实际结果 |
+|---|---|
+| `cd backend; .\mvnw.cmd -B "-Dtest=AccountIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 初始实现 8 项通过，退出码 0，26.997 s；V15 后 00:19 复验 **8/8 通过，13.74 s（Maven 38.375 s）** |
+| `cd backend; .\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | **初始验收基线：18 测试类 166 项通过，失败/错误/跳过 0**，退出码 0，56.265 s（23:58 最新复跑；23:49 无并行时 45.069 s） |
+
+说明：并行会话的测试/清理进程多次重建 `health_check_test`，运行期间出现 `flyway_schema_history`/业务表缺失等环境性失败（如 23:48 的 121 项中 9 失败/3 错误、后续重跑初段表缺失，均非本任务断言失败）；确认无并行测试负载后重跑 166/166 通过。当时 166 项含并行会话未提交的通知后端与新增 3 项通知测试；本轮新增 `AccountIntegrationTest` 8 项。00:10 后新增 V15/V16、公告/班级导入等改动，当前后端测试文件为 19 个；最新全量基线由并行会话收口，本节的 166 项仅作初始基线。覆盖：
+
+- 未登录 `GET /me`、`PATCH /me/profile`、`PUT /me/password` → 401；已登录缺 CSRF 的 PATCH/PUT → 403 `CSRF_INVALID`。
+- 显示名：`trim` 后保存成功、返回更新后的 `CurrentUserResponse`、`GET /me` 同步；请求体额外 `userId` 不生效；空/仅空格/51 字 → 422 `VALIDATION_ERROR` 且 `fieldErrors` 含 `displayName`；审计 `USER_DISPLAY_NAME_UPDATE`、`targetType=USER`、`targetId=当前用户`、固定说明。
+- 改密：三字段必填、`newPassword` 过短/过长、`confirmPassword` 不一致（422 `VALIDATION_ERROR` 指向 `newPassword`/`confirmPassword`）；当前密码错误 422 `INVALID_CURRENT_PASSWORD`「当前密码不正确」；新旧相同 422 `PASSWORD_UNCHANGED`「新密码不能与当前密码相同」；成功 204 且响应体为空；旧密码登录 401 `INVALID_CREDENTIALS`、新密码登录 200；BCrypt 哈希变化；审计 `USER_PASSWORD_CHANGE`、`targetType=USER`、`targetId=当前用户`、reason「用户自助修改登录密码」且不含旧/新密码、`$2` 或 `password` 字样。**V15 后并行会话更新断言**：双会话中另一旧会话在下一次请求返回 401 `SESSION_REVOKED`，当前会话可走 DELETE 退出通道后失效，`credential_version` 递增为 1；00:19 定向复验 8/8 通过。
+
+**前端（Node 22.23.2 / npm 10.9.8，TEMP/TMP 指向 `frontend/.tmp-build/account`，结束后清理）**
+
+| 命令 | 实际结果 |
+|---|---|
+| `cd frontend; npm run typecheck` | 退出码 0 |
+| `cd frontend; npm test -- --run` | 初始验收基线 **37 文件 180 项全部通过，0 失败**，18.37 s；00:19 账户定向 5 文件 41 项通过（4.75 s） |
+| `cd frontend; npm run build` | 退出码 0，16.30 s |
+
+本轮新增：`AccountCenter.test.ts` 8 项（账号信息/StatePanel；显示名必填、超长、保存成功更新 `auth.user`；后端显示名 422 字段错误；密码必填/8~72/两次一致；当前密码错误 422；403/网络错误；成功提示+`auth.logout()`+登录跳转）；`http.test.ts` 新增 1 项（PATCH/PUT 经统一 http 与 CSRF 拦截器）；`router.test.ts` 新增 1 项（`/account` 三角色可访问、未登录带 redirect）；`postLoginTarget.test.ts` 扩展 `/account` 公共回跳；`format.test.ts` 扩展两个审计标签。当前 180 项含并行会话新增前端用例（含 `AppLayoutNotifications.test.ts` 等）；本轮净新增 10 项。
+
+**定向浏览器巡检（初始实现，顶栏当时为账户区 RouterLink；无头 Edge，5173；登录/退出真实 18080，`PATCH /me/profile`、`PUT /me/password` 路由拦截 mock，未修改演示账号资料/密码，仅正常登录/退出产生会话与 LOGIN/LOGOUT 审计）**
+
+- 初始顶栏用户区为 `A[href="/account"]`，`aria-label`/`title`=个人中心；键盘 focus+Enter 进入 `/account`；1440 无横向溢出，390 页面与顶栏溢出均为 0，卡片宽 358px。00:13 后并行增量改为账户下拉菜单（个人中心/切换账号/退出登录）。
+- 显示名前端空值/超长校验、后端 422 字段错误、保存成功后顶栏显示名即时变化；密码必填/两次不一致/错误当前密码 422 错误展示；成功改密出现「密码已修改，请重新登录」、调用退出并跳转 `/login`；无 JS 页面异常。
+- 验证期间并行会话于 23:55 重新打包并重启 18080（`target/health-check-backend-1.0.0.jar` 已含 `AccountController` 等类；本任务未自行重启服务）；定向巡检的 profile/password 使用拦截 mock，真实新接口由后端 AccountIntegrationTest 覆盖。完整 `browser_flow`/`growth_flow`/`analytics_flow`/性能基准/真实模型均未运行，未清空开发库 `health_check`。
+
+**真实 18080 API 演练（临时账号；临时账号与全部审计清理）**
+- 直连 `http://127.0.0.1:18080`（不经 5173 代理）：登录 200（`Live API User`）→ `PATCH /me/profile` 200 返回「Live API 验收」（额外 `userId` 不生效）、`GET /me` 同步 → 错误当前密码 422 `INVALID_CURRENT_PASSWORD`「当前密码不正确」→ 正确改密 204 → 退出 204 → 旧密码登录 401 `INVALID_CREDENTIALS` → 新密码登录 200（显示名仍为「Live API 验收」）→ 退出 204。
+- 检查：`users.password_hash` 变更且为 BCrypt；`audit_logs` 两条动作 `USER_DISPLAY_NAME_UPDATE`/`USER_PASSWORD_CHANGE`，`targetType=USER`、`targetId=当前用户`、固定说明不含密码；临时账号及审计清理为 0，未改 seed 账号。
+- 补充修复：真实界面演练发现错误当前密码 422 后 Element Plus 因 `el-form-item required` + 缺少 `el-form :model` 额外显示英文 `newPassword is required`/`confirmPassword is required`；已补 `:model`、移除内建 `required` 规则（保留自有中文校验），AccountCenter 测试新增负向断言并重跑全量通过。
+- 修复后真实页面直连复测（00:09～00:10，临时账号）：因并行全链路会话将 5173 的 Vite 代理切至 18081，本次仅在浏览器侧把 `/api/v1/**` 转发到真实 18080（页面仍由 5173 提供，不改 Vite 代理、不干扰并行 18081）。结果：登录 200 → 顶栏个人中心入口（`A[href=/account]`、aria/title=个人中心、桌面标签显示）键盘 Enter 进入 → 显示名保存 200（顶栏即时「验收改名」，刷新后保留；390 卡片宽 358px、页面/topbar 溢出 0）→ 错误当前密码 422（显示中文错误、无英文 required 误报）→ 正确改密 204 → 出现「密码已修改，请重新登录」→ 自动退出到 `/login` → 旧密码登录 401「账号或密码错误」→ 新密码登录 200（顶栏显示「验收改名」）→ 退出 204。实际请求序列与真实 18080 交互完整；`PATCH` 200、`PUT` 422/204、`DELETE` 204、旧密码 401、新密码 200；DB 两组审计与 BCrypt 新哈希正确；临时账号与审计清理为 0；页面无 JS 异常。
+
+**后续并行增量与账户定向复验（00:10～00:20，非本任务初始范围，保留）**
+- 后端：`V15__account_credential_version.sql`（`users.credential_version`，改密递增）、`V16__announcements.sql`（公告管理 + 通知公告来源/软删除）、`AccountStatusFilter`/`SecurityUser`/`User`/`UserMapper` 更新；改密后其他旧会话下一次请求 401 `SESSION_REVOKED`，当前会话仅放行退出；`AccountIntegrationTest` 更新为双会话断言；并行会话另增公告管理、班级成员导入及测试（后端测试文件 19 个）。
+- 前端：`AppLayout.vue` 账户区改为下拉菜单（个人中心/切换账号/退出登录，键盘/焦点/外部点击/Esc 与 `sessionBusy` 防重复）；`LoginView.vue` 支持 `?switched=1` 提示与切换后登录首页；`AccountCenter.vue` 提示改密使其他已登录会话失效；新增 `AppLayoutAccountMenu.test.ts`、`AdminClasses.test.ts` 等（前端测试文件 39 个）。
+- 00:19 账户定向复验：`AccountIntegrationTest` 8/8 通过（13.74 s，Maven 38.375 s）；前端 `AccountCenter`/`AppLayoutAccountMenu`/`LoginView`/`router`/`postLoginTarget` 5 文件 41 项通过（4.75 s）。初始基线 18 类 166 项 / 37 文件 180 项不再作为当前全量；最新全量、公告/导入与迁移口径由并行会话收口。
+
+**边界**：管理员重置他人密码、忘记密码/邮箱/短信验证、强制首次改密、密码过期、MFA、登录限流/锁定仍均未实现；**旧会话失效**已由 00:10 后并行增量通过 `V15` `credential_version` + `AccountStatusFilter` 实现（当前会话退出流程不变，不新增会话注册表、不是实时踢下线）。
+
+### 58. 通知中心读侧升级（P0：服务端分页/筛选、标记未读、未读定时刷新）（2026-12-27 23:36～2026-12-28 00:00，Asia/Shanghai）
+
+只改通知读侧后端与前端，未改 V14/迁移/表结构/4 类通知/触发点，未改 `NotificationPanel.vue`、路由权限或其他模块；工作区既有改动全部保留，未提交。
+
+**后端（JDK 17.0.17，独立测试库 `health_check_test_notify`）**
+
+| 命令 | 实际结果 |
+|---|---|
+| `.\mvnw.cmd -B "-Dtest=NotificationImportExportIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 7 项通过（n01～n07），失败/错误/跳过 0，退出码 0，11.88 s |
+| `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | **18 测试类 166 项全部通过，失败/错误/跳过 0**，退出码 0，测试类耗时合计 72.901 s，Maven 总耗时 01:16（23:52～23:53） |
+
+说明：全量使用独立 schema `health_check_test_notify`（`TEST_DB_URL` 指向 3307），避免并行会话对共享 `health_check_test` 的 flyway clean/migrate 竞争；最初在共享库运行时出现的表结构缺失属环境性失败，独立库 166/166 通过，未触碰开发库。当前 166 项包含本轮通知新增 3 项与并行会话的 `AccountIntegrationTest` 8 项；通知类现为 7 项（新增 n05 分页兼容/越界、n06 筛选/400/401、n07 标记未读/幂等/他人 404）。覆盖：
+
+- 分页：12 条 fixture，`page=1&size=5` → 5 条、total=12、page=1、size=5；`page=3` → 2 条；`page=99` → 空 items、total=12；`page=0` → page=1；`limit=5` 旧模式 → 5 条、total=5、page=1、size=5；`page/size` 与 `limit` 同传时以分页参数为准。
+- 筛选：`type=SYSTEM` → total=3、items=3；`unreadOnly=true` → total=6；`type=SYSTEM&unreadOnly=true` → total=1；各次 `unreadCount` 保持全局 6；旧 `limit` 模式也支持筛选；非法 `type=UNKNOWN` → 400 `INVALID_NOTIFICATION_TYPE`；未登录 → 401。
+- 标记未读：已读→未读成功、`readAt=null`、全局未读 +1（6→7）；重复调用幂等保持 7；学生对他人通知 → 404 `NOTIFICATION_NOT_FOUND`；不写审计、不新增通知。
+- 旧模式回归 `limit=5` 返回最多 5 条且 `total=items.size`。
+
+**前端（本会话 PATH 无 npm；按 §56 使用 DSH 运行时 Node v24.21.0 直调等价命令）**
+
+| 命令 | 实际结果 |
+|---|---|
+| `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 退出码 0，41.03 s |
+| `node node_modules/vitest/vitest.mjs run` | **37 文件 180 项全部通过，0 失败**，12.04 s |
+| `node node_modules/vite/bin/vite.js build --outDir .tmp-build-notify`（TEMP/TMP/TMPDIR 指向 `frontend/.tmp-build`） | 退出码 0，Vite 6.4.6，2424 modules，22.07 s；未覆盖 `dist` |
+
+本轮通知相关净新增 8 项：`NotificationCenter.test.ts` 4→11 项（服务端参数、筛选/分页、链接安全、标记未读成功/失败、全部已读、空态/错误重试），新增 `AppLayoutNotifications.test.ts` 1 项（60s 定时、隐藏暂停、可见立即刷新、退出登录与卸载停止）。当前 180 项还包含并行会话的 `AccountCenter` 等新增用户例。
+
+**浏览器（无头 Edge，5173，后端 18080 新 jar，开发库 `health_check`）**
+
+- `tests/e2e/notifications_upgrade.mjs` 在 1440×900 与 390×844 各跑 11 个状态，共 22 张整页截图及 `metrics.json`，证据目录 [notification-upgrade](evidence/ui-audit/notification-upgrade/)。
+- 两视口 `problems=[]`：页面横向溢出 0、筛选区溢出 0、分页器溢出 0、真实 JS 异常 0；390px 筛选区自动换行、1440px 同行；正常流程仅登录 bootstrap 401 控制台日志，错误态主动中断请求额外 1 条 `net::ERR_FAILED`。
+- fixture：给 `student_a` 增加 12 条 `通知验收` 数据（原 2 条已读，共 14 条/未读 6）；已验证全部/未读/类型筛选、筛选重置、第 2 页、标记未读（6→7）、全部已读（→0）、未读筛选空态、清除筛选、错误态和重试；验收后清理，`student_a` 恢复 2 条已读。未运行完整既有业务 E2E、性能基准、真实模型或人工研究。
+
+文档同步：[api.md §15.1](api.md)、[需求实现文档 §2.6.2](需求实现文档.md)、[progress.md §81](progress.md)、本节；UI 证据与夹具说明见 [notification-upgrade/README.md](evidence/ui-audit/notification-upgrade/README.md)。
+
+### 59. 全链路阶段 A/B 收口与阶段 C/D 准备（2026-12-28 00:22，Asia/Shanghai）
+
+用户 00:21 决定先收口；本轮只冻结阶段 A/B 实测与阶段 C/D 准备，不宣称核心 E2E 五链或阶段 D 已通过。证据索引与下一轮 runbook 见 [docs/evidence/full-chain-20261227/README.md](evidence/full-chain-20261227/README.md)。
+
+| 项目 | 本轮实测/状态 | 证据 |
+| --- | --- | --- |
+| 后端全量 | 18 类 **166 项**全通过，0 失败/错误/跳过，BUILD SUCCESS，01:03 min，退出码 0 | docs/evidence/full-chain-20261227/backend-full.log |
+| 前端 typecheck | ue-tsc --noEmit 0 错误，30.396 s | rontend-typecheck.log |
+| 前端 Vitest | **37 文件 180 项**全通过，0 失败/跳过 | rontend-vitest.log |
+| 前端 build | 成功，dist 113 资源，Vite 26.08 s | rontend-build.log |
+| 后端健康 | 18080 /auth/csrf 200；开发/测试库 Flyway V14 / 39 业务表 | ackend-health.log |
+| browser_flow | 并行会话 25/25（18081/5173，中间工作区，非最终冻结） | rowser-flow.log |
+| growth_flow | 并行会话 19/19（同库串联） | growth-flow.log |
+| aud_flow | **未通过**（并行会话两次失败：jar 锁/aud-server 日志断言、dedicated model fixture required）；我方 +17 行最小页签/重入适配，待下轮验证 | ud-flow.log、	ests/e2e/aud_flow.mjs |
+| aud03_local / analytics_flow | **未执行**（需 health_check_test 6 账号 fixture / AnalyticsIntegrationTest 夹具与 18090） | runbook §4.2/§4.3 |
+| 阶段 D 脚本 | ull_chain_audit.mjs 1524 行与计划已写；静态检查通过；**未运行** | udit-script-plan.md |
+
+**边界**：阶段 A 运行后并行会话仍在改源码（00:20 仍有修改）；5173 被并行会话占用、源码未静默，E2E 无法独占，故阶段 C/D 延后。未改业务代码/DB/迁移；仅 ud_flow.mjs 最小适配与新增 E2E/审计脚本；未提交/未推送。未验证项：aud_flow/aud03_local/analytics_flow、阶段 D、物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项。
+
+### 60. 班级成员名单 CSV 批量导入（2026-12-28 00:16～00:25，Asia/Shanghai）
+
+按本会话用户“任务包1→2→3”的选择，在 `V15` 凭据版本（任务包1）基础上完成 **任务包2：班级成员名单 CSV 批量导入**。任务包3的核心浏览器 E2E 未由本会话运行；项目记录 §83 显示用户 00:21 决定核心 E2E/阶段 D 留待下一轮，并行会话已准备 `fullchain_auth_flow.mjs` 等脚本，本会话不重复造脚本、不把未运行写成通过。本轮保留所有并行改动，未改 V16/公告等并行功能、开发库或运行服务；未提交。
+
+**新增/修改**
+- 后端：`AdminClassController` 的 `POST /{id}/students/import/preview`、`POST /{id}/students/import`；`ClassService.previewStudentImport/importStudents`；4 个 DTO；`UserMapper.findByLogins`、`ClassMapper.findStudentMemberships`；复用 `classes/members/users`，无新增迁移。
+- 测试：`ClassMemberImportIntegrationTest`（2 项）；前端 `AdminClasses.test.ts`（2 项）。
+- 前端：`AdminClasses.vue` 导入按钮/对话框/预检表/确认导入；`api/admin.ts` 类型与函数；`format.ts` 审计标签。
+- 文档：`api.md`、`需求实现文档`、`AI交接`、`progress` §84、本节。
+
+**验证结果（实跑）**
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `cd backend; .\mvnw.cmd -B "-Dtest=ClassMemberImportIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | **2/2 通过**，0 失败/错误/跳过；测试类 10.46 s，Maven 22.332 s |
+| `cd backend; .\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | **19 个测试类 170 项通过**，0 失败/错误/跳过，BUILD SUCCESS，01:04 min（00:22；含 V16/公告、账户菜单等并行资产） |
+| 前端 `vue-tsc --noEmit` | 退出码 0 |
+| 前端 `vitest run src/views/__tests__/AdminClasses.test.ts` | **2/2 通过** |
+| 前端 `vitest run` | **40 文件 196 项通过**，0 失败，23.42 s（00:25；含并行 `AdminAnnouncements` 等测试） |
+
+**覆盖与边界**
+- 后端集成覆盖：预检不写库、有效行写入、重复导入全部跳过（已在本班/其他班级/重复/不存在/停用/非学生）、管理员可导入而教师 403、未知班级 404、`CLASS_MEMBER_IMPORT` 审计、无账号创建。
+- 前端组件覆盖：预检结果渲染（有效 1/无效 1）、逐行“账号不存在”、确认导入调用与刷新、无有效行时禁用确认。
+- 未运行浏览器端到端班级导入；未实现 SSO/学籍同步、教师端导入、导入撤销/历史、复杂多列 CSV 解析、导入后的即时逐人错误定位扩展。
+- 任务包1 `AccountIntegrationTest` 8/8 于 00:11 定向通过，并包含在 19/170 全量中；V15 双会话断言见 `progress` §80/§84。组内并发/环境说明：全量测试运行期间并行会话仍在修改工作区；本数字是 2026-12-28 00:22/00:25 当前快照，不是最终冻结基线。前端 Vitest 首次因沙箱阻止 esbuild 子进程返回 spawn EPERM，按项目记录放宽沙箱后通过。
+
+### 61. 通知中心后续第1项：管理端 SYSTEM 公告（2026-12-28 00:00～00:28，Asia/Shanghai）
+
+仅 ADMIN 可新建、编辑、发布、撤回 SYSTEM 公告；草稿不投递，发布时向所有启用账号（含管理员）各写一条 SYSTEM 通知，编辑已发布公告同步投递副本，撤回使用通知软删除并保留接收记录。未做定时发布、定向投放、公告物理删除/恢复。`V14` 未改，新增 `V16__announcements.sql`（`announcements` 表 + `notifications.announcement_id/deleted_at`）；通知读取与计数统一过滤软删除。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `NotificationImportExportIntegrationTest`（`health_check_test_notify`，V16） | **9/9 通过**（n08 公告全生命周期、n09 权限/校验），0 失败/错误/跳过，退出码 0；Maven 22.113 s，测试类 18.67 s |
+| 后端全量 | **19 测试类 170 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 73.725 s，Maven 01:17（00:24～00:26；含并行 V15/账户菜单/班级成员导入等资产） |
+| `vitest src/views/__tests__/AdminAnnouncements.test.ts` | **4/4 通过** |
+| 前端 typecheck | 退出码 0 |
+| 前端 `vitest run` | 当前 40 文件 196 项通过（含并行资产；§60 00:25 记录；默认并发复跑曾出现 1 条既有 `sessionRevalidation` 节流 flake，限并发复跑全绿） |
+| 前端 build | 退出码 0，Vite 6.4.6，2428 modules，14.13 s，输出 `.tmp-build-notify`，未覆盖 `dist` |
+
+目标公告 UI：无头 Edge 1440×900 实际执行 `/admin/announcements` 空态→新建草稿→发布→编辑已发布→撤回，5 张截图存 [notification-admin-20261228](evidence/ui-audit/notification-admin-20261228/README.md)；横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 预期 401。验收后已清理测试公告、投递通知和对应公告审计。
+
+覆盖与边界：公告草稿/发布/编辑/撤回、仅 ADMIN、标题/链接校验、404/409/422、审计、管理员投递副本同步与软删除保留接收数均由 n08/n09 验证；AdminAnnouncements 组件覆盖列表、新建草稿、编辑、发布/撤回调接口与确认。未覆盖定时发布、按角色/班级定向、公告附件/富文本、物理删除、撤回后恢复和草稿删除。
+
+### 62. 通知中心后续第2项：用户删除/归档通知（2026-12-28 00:29～00:35，Asia/Shanghai）
+
+用户本人删除自己的单条通知，后端软删除（复用 `V16` 的 `deleted_at`，无新增迁移）；仅本人、管理员不代删、不设自动保留期、不提供恢复/归档列表入口。删除后从列表、筛选与未读计数排除。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `NotificationImportExportIntegrationTest`（`health_check_test_notify`） | **10/10 通过**（n10 删除软删除/计数/他人与管理员 404），0 失败/错误/跳过，退出码 0；测试类 12.65 s，Maven 31.446 s (00:32) |
+| 后端全量 | **19 测试类 171 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 40.814 s，Maven 44.884 s (00:34～00:35) |
+| `vitest src/views/__tests__/NotificationCenter.test.ts` | **12/12 通过** |
+| 前端 typecheck | 退出码 0 |
+| 前端全量 `vitest run --maxWorkers=2` | **40 文件 197 项通过**，0 失败，43.90 s；默认并发全量复跑另见 1 条既有 `sessionRevalidation` 节流 flake（限并发通过） |
+| 前端 build | 退出码 0，Vite 6.4.6，2428 modules，11.80 s，输出 `.tmp-build-notify`，未覆盖 `dist` |
+
+浏览器：390×844 / 1440×900 打开 `/notifications`，删除指定未读通知；前后计数 4/2→3/1、3/1→2/0，页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。证据见 [notification-delete-20261228](evidence/ui-audit/notification-delete-20261228/README.md)（4 张截图）；验收后清理临时通知，学生原有 2 条恢复。
+
+覆盖与边界：n10 覆盖本人软删除、列表/未读同步、`deleted_at` 落库、重复/他人/管理员代删 404；组件测试覆盖删除确认、接口调用、重载与未读变化。未实现归档列表/恢复/批量删除/管理员代删/自动清理，未写用户删除审计。

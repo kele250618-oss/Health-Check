@@ -48,6 +48,12 @@ describe('格式化与区间工具', () => {
       'FEATURE_FLAG_CHANGE',
       'MODEL_ROUTE_SWITCH',
       'USER_PROFILE_UPDATE',
+      'USER_DISPLAY_NAME_UPDATE',
+      'USER_PASSWORD_CHANGE',
+      'ANNOUNCEMENT_CREATE',
+      'ANNOUNCEMENT_UPDATE',
+      'ANNOUNCEMENT_PUBLISH',
+      'ANNOUNCEMENT_REVOKE',
     ]
     for (const action of actions) {
       expect(auditActionLabel(action)).not.toBe(action)

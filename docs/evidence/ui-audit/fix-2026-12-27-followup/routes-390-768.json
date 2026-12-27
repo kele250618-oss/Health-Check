@@ -1,0 +1,19 @@
+{
+  "routeChecks": 90,
+  "problems": [
+    {
+      "role": "student",
+      "path": "/student/growth/reviews",
+      "width": 390,
+      "type": "console",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/reviews",
+      "width": 768,
+      "type": "console",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ]
+}

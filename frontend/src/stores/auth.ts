@@ -2,19 +2,9 @@ import { defineStore } from 'pinia'
 import { fetchMe, loginApi, logoutApi } from '@/api/auth'
 import { clearCsrfToken, refreshCsrfToken } from '@/api/http'
 import type { CurrentUser, Role } from '@/api/types'
+import { homePathForRole } from '@/router/roleAccess'
 
-export function homePathForRole(role?: Role | null): string {
-  switch (role) {
-    case 'STUDENT':
-      return '/student'
-    case 'TEACHER':
-      return '/teacher'
-    case 'ADMIN':
-      return '/admin'
-    default:
-      return '/login'
-  }
-}
+export { homePathForRole }
 
 interface AuthState {
   user: CurrentUser | null

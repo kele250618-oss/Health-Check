@@ -536,7 +536,7 @@ onMounted(async () => {
     </template>
 
     <!-- 菜品弹窗 -->
-    <el-dialog v-model="dishDialog" :title="dishEditingId ? '编辑菜品档案' : '新建菜品'" width="680px" :close-on-click-modal="false">
+    <el-dialog v-model="dishDialog" :title="dishEditingId ? '编辑菜品档案' : '新建菜品'" width="min(680px, 94vw)" :close-on-click-modal="false">
       <el-form label-width="110px" label-position="left">
         <div class="form-row">
           <el-form-item label="菜品编码">
@@ -618,7 +618,7 @@ onMounted(async () => {
     </el-dialog>
 
     <!-- 供应弹窗 -->
-    <el-dialog v-model="offerDialog" :title="offerEditingId ? '编辑供应' : '新增供应'" width="520px" :close-on-click-modal="false">
+    <el-dialog v-model="offerDialog" :title="offerEditingId ? '编辑供应' : '新增供应'" width="min(520px, 94vw)" :close-on-click-modal="false">
       <el-form label-width="110px" label-position="left">
         <template v-if="!offerEditingId">
           <el-form-item label="菜品">

@@ -473,7 +473,7 @@ onMounted(loadTests)
                   <tr v-for="item in comparison.items" :key="item.itemCode">
                     <td>
                       <strong>{{ item.itemName }}</strong>
-                      <code class="mono">{{ item.itemCode }}</code>
+                      <details><summary>项目编码</summary><code class="mono">{{ item.itemCode }}</code></details>
                     </td>
                     <td>
                       <span class="num">{{ formatRaw(item.baseValue) }}</span>
@@ -1203,6 +1203,11 @@ onMounted(loadTests)
 .history-card__action {
   display: flex;
   justify-content: flex-end;
+}
+
+.drawer-head {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .drawer-head h3 {

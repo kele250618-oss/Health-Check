@@ -16,6 +16,7 @@ export class ApiError extends Error {
 }
 
 interface RetryableConfig extends InternalAxiosRequestConfig {
+  sessionProbe?: boolean
   _csrfRetried?: boolean
   skipCsrf?: boolean
 }
@@ -91,7 +92,7 @@ http.interceptors.response.use(
         throw normalizeError(retryError)
       }
     }
-    if (axiosError.response?.status === 401 && !isAuthEndpoint(config?.url)) {
+    if (axiosError.response?.status === 401 && !config?.sessionProbe && !isAuthEndpoint(config?.url)) {
       unauthorizedHandler?.()
     }
     throw normalizeError(axiosError)

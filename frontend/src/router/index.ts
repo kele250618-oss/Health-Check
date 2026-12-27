@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { homePathForRole, useAuthStore } from '@/stores/auth'
+import { homePathForRole } from '@/router/roleAccess'
+import { useAuthStore } from '@/stores/auth'
 import type { Role } from '@/api/types'
 
 declare module 'vue-router' {
@@ -204,6 +205,12 @@ const routes: RouteRecordRaw[] = [
         meta: { roles: ['ADMIN'], title: '审计日志', eyebrow: '管理端' },
       },
       {
+        path: 'admin/announcements',
+        name: 'admin-announcements',
+        component: () => import('@/views/admin/AdminAnnouncements.vue'),
+        meta: { roles: ['ADMIN'], title: '系统公告', eyebrow: '管理端 · 通知' },
+      },
+      {
         path: 'admin/growth/templates',
         name: 'admin-growth-templates',
         component: () => import('@/views/admin/AdminGrowthTemplates.vue'),
@@ -239,6 +246,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/NotificationCenter.vue'),
         meta: { roles: ['STUDENT', 'TEACHER', 'ADMIN'], title: '通知中心', eyebrow: '站内消息', hideInMenu: true },
       },
+      {
+        path: 'account',
+        name: 'account',
+        component: () => import('@/views/AccountCenter.vue'),
+        meta: { roles: ['STUDENT', 'TEACHER', 'ADMIN'], title: '个人中心', eyebrow: '账号', hideInMenu: true },
+      },
     ],
   },
   {
@@ -267,11 +280,11 @@ router.beforeEach(async (to) => {
     await auth.bootstrap()
   }
   if (to.path === '/') {
-    return auth.isAuthenticated ? auth.homePath : { name: 'login' }
+    return auth.isAuthenticated ? homePathForRole(auth.role) : { name: 'login' }
   }
   if (to.meta.public) {
     if (to.name === 'login' && auth.isAuthenticated) {
-      return auth.homePath
+      return homePathForRole(auth.role)
     }
     return true
   }

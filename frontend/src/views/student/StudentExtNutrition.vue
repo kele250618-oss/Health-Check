@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Food, InfoFilled, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
   generateNutrition,
@@ -99,8 +100,8 @@ onMounted(loadLatest)
         <div class="panel__head">
           <div>
             <h2>基础信息与训练负荷</h2>
-            <p>计算结果为一般性参考区间，特殊健康状况以医嘱为准。</p>
           </div>
+          <PageHelpTip label="营养说明" content="计算结果为一般性参考区间，特殊健康状况以医嘱为准。" />
         </div>
 
         <div class="field-row">

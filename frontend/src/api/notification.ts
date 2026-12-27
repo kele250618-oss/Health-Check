@@ -16,6 +16,8 @@ export interface NotificationPage {
   items: NotificationItem[]
   unreadCount: number
   total: number
+  page?: number
+  size?: number
 }
 
 export interface UnreadCount {
@@ -31,6 +33,23 @@ export async function listNotifications(limit = 50): Promise<NotificationPage> {
   return data
 }
 
+/** 通知中心服务端分页与筛选；type 为空时不传该参数。 */
+export async function queryNotifications(params: {
+  page: number
+  size: number
+  type?: string | null
+  unreadOnly?: boolean
+}): Promise<NotificationPage> {
+  const query: Record<string, string | number | boolean> = {
+    page: params.page,
+    size: params.size,
+  }
+  if (params.type) query.type = params.type
+  if (params.unreadOnly) query.unreadOnly = true
+  const { data } = await http.get<NotificationPage>('/notifications', { params: query })
+  return data
+}
+
 export async function getUnreadCount(): Promise<UnreadCount> {
   const { data } = await http.get<UnreadCount>('/notifications/unread-count')
   return data
@@ -41,9 +60,19 @@ export async function markNotificationRead(id: number): Promise<NotificationItem
   return data
 }
 
+export async function markNotificationUnread(id: number): Promise<NotificationItem> {
+  const { data } = await http.post<NotificationItem>(`/notifications/${id}/unread`)
+  return data
+}
+
 export async function markAllNotificationsRead(): Promise<MarkAllReadResult> {
   const { data } = await http.post<MarkAllReadResult>('/notifications/read-all')
   return data
+}
+
+/** 删除本人通知（后端软删除，不再出现在通知中心/未读计数中）。 */
+export async function deleteNotification(id: number): Promise<void> {
+  await http.delete(`/notifications/${id}`)
 }
 
 /** 通知类型中文名（未知类型回退原码展示）。 */

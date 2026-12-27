@@ -580,6 +580,33 @@ button {
   flex-wrap: wrap;
 }
 
+/* 极端长文本：页面、弹窗和抽屉中的连续长串允许在需要时换行 */
+.page-wrap,
+.el-dialog__body,
+.el-drawer__body {
+  overflow-wrap: anywhere;
+}
+
+/* 弹窗/抽屉中的标签可能承载回退原因、卡片标题等长文本，不能继续强制单行 */
+.el-dialog__body .el-tag,
+.el-drawer__body .el-tag {
+  max-width: 100%;
+  height: auto;
+}
+
+.el-dialog__body .el-tag .el-tag__content,
+.el-drawer__body .el-tag .el-tag__content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .el-dialog__body {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
+
 /* ---------- Transitions：仅保留极轻淡入（去位移、去中间空白帧） ----------
    路由出口整页替换：旧页立即消失、新页 120ms 淡入，避免 out-in 切换时的
    “内容消失—上移淡入”造成页面每次跳转/刷新都像在抽搐。 */

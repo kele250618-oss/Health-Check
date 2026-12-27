@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Apple,
+  ArrowDown,
   ArrowLeft,
   Bell,
   Bowl,
@@ -20,11 +21,13 @@ import {
   Food,
   Histogram,
   KnifeFork,
+  Loading,
   Location,
   Memo,
   Notebook,
   Odometer,
   Setting,
+  Switch,
   SwitchButton,
   Tickets,
   TrendCharts,
@@ -46,13 +49,21 @@ interface MenuItem {
   badge?: string
 }
 
+type SessionTerminationReason = 'switch' | 'logout'
+
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const loggingOut = ref(false)
 const unreadCount = ref(0)
 const notificationPanelVisible = ref(false)
 const notificationBellRef = ref<HTMLButtonElement | null>(null)
+const accountMenuOpen = ref(false)
+const accountMenuRootRef = ref<HTMLDivElement | null>(null)
+const accountMenuTriggerRef = ref<HTMLButtonElement | null>(null)
+const accountMenuRef = ref<HTMLDivElement | null>(null)
+const sessionPending = ref<SessionTerminationReason | null>(null)
+const sessionBusy = computed(() => sessionPending.value !== null)
+const UNREAD_REFRESH_INTERVAL_MS = 60_000
 
 /** 桌面端侧边栏折叠偏好：首屏渲染前同步读取，避免先展开再折叠的闪烁。 */
 const SIDEBAR_STORAGE_KEY = 'hc.sidebar.collapsed'
@@ -87,6 +98,7 @@ const sidebarCloseRef = ref<HTMLButtonElement | null>(null)
 const topbarMenuRef = ref<HTMLButtonElement | null>(null)
 let shellReadyFrame: number | null = null
 let switchingTimer: number | null = null
+let unreadTimer: number | null = null
 
 /** 折叠只作用于桌面端；窗口进入 ≤1100px 时忽略，回到桌面端后恢复。 */
 const desktopCollapsed = computed(() => collapsed.value && !isMobile.value)
@@ -108,7 +120,95 @@ function closeMobile(returnFocus = false) {
   }
 }
 
+function closeAccountMenu(returnFocus = false) {
+  if (!accountMenuOpen.value) return
+  accountMenuOpen.value = false
+  if (returnFocus) {
+    void nextTick(() => accountMenuTriggerRef.value?.focus())
+  }
+}
+
+function getAccountMenuItems(): HTMLButtonElement[] {
+  if (!accountMenuRef.value) return []
+  return Array.from(
+    accountMenuRef.value.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not([disabled])'),
+  )
+}
+
+function focusAccountMenuItem(position: 'first' | 'last') {
+  const items = getAccountMenuItems()
+  if (items.length === 0) return
+  const target = position === 'first' ? items[0] : items[items.length - 1]
+  target.focus()
+}
+
+function openAccountMenu(focusPosition: 'first' | 'last' = 'first') {
+  accountMenuOpen.value = true
+  void nextTick(() => focusAccountMenuItem(focusPosition))
+}
+
+function toggleAccountMenu() {
+  if (accountMenuOpen.value) closeAccountMenu()
+  else openAccountMenu()
+}
+
+function handleAccountTriggerKeydown(event: KeyboardEvent) {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    openAccountMenu(event.key === 'ArrowUp' ? 'last' : 'first')
+    return
+  }
+  if (event.key === 'Escape' && accountMenuOpen.value) {
+    event.preventDefault()
+    closeAccountMenu(true)
+  }
+}
+
+function handleAccountMenuKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    closeAccountMenu(true)
+    return
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+  const items = getAccountMenuItems()
+  if (items.length === 0) return
+  event.preventDefault()
+  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement)
+  let nextIndex = currentIndex
+  if (event.key === 'Home') {
+    nextIndex = 0
+  } else if (event.key === 'End') {
+    nextIndex = items.length - 1
+  } else if (event.key === 'ArrowDown') {
+    nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length
+  } else {
+    nextIndex = currentIndex < 0 ? items.length - 1 : (currentIndex - 1 + items.length) % items.length
+  }
+  items[nextIndex]?.focus()
+}
+
+function handleAccountFocusOut(event: FocusEvent) {
+  if (!accountMenuOpen.value) return
+  const next = event.relatedTarget as Node | null
+  if (next && accountMenuRootRef.value?.contains(next)) return
+  accountMenuOpen.value = false
+}
+
+function handleDocumentPointerDown(event: PointerEvent) {
+  if (!accountMenuOpen.value) return
+  const target = event.target
+  if (target instanceof Node && accountMenuRootRef.value?.contains(target)) return
+  accountMenuOpen.value = false
+}
+
 function handleWindowKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && accountMenuOpen.value) {
+    event.preventDefault()
+    closeAccountMenu(true)
+    return
+  }
   if (event.key === 'Escape' && mobileOpen.value) {
     event.preventDefault()
     closeMobile(true)
@@ -145,12 +245,59 @@ async function refreshUnread() {
   }
 }
 
+/** 顶部未读红点 60s 轻量刷新：仅登录且页面可见时轮询，隐藏即暂停。 */
+function stopUnreadPolling() {
+  if (unreadTimer !== null) {
+    window.clearInterval(unreadTimer)
+    unreadTimer = null
+  }
+}
+
+function startUnreadPolling() {
+  stopUnreadPolling()
+  if (!auth.isAuthenticated || typeof document === 'undefined' || document.visibilityState !== 'visible') return
+  unreadTimer = window.setInterval(() => {
+    if (auth.isAuthenticated && document.visibilityState === 'visible') {
+      void refreshUnread()
+    }
+  }, UNREAD_REFRESH_INTERVAL_MS)
+}
+
+function handleVisibilityChange() {
+  if (typeof document === 'undefined') return
+  if (document.visibilityState === 'visible') {
+    if (auth.isAuthenticated) {
+      void refreshUnread()
+      startUnreadPolling()
+    } else {
+      stopUnreadPolling()
+    }
+  } else {
+    stopUnreadPolling()
+  }
+}
+
 watch(
   () => route.fullPath,
   () => {
+    closeAccountMenu()
     if (mobileOpen.value) closeMobile()
     if (notificationPanelVisible.value) notificationPanelVisible.value = false
     refreshUnread()
+  },
+)
+
+watch(
+  () => auth.isAuthenticated,
+  (authenticated) => {
+    if (authenticated) {
+      startUnreadPolling()
+    } else {
+      stopUnreadPolling()
+      closeAccountMenu()
+      notificationPanelVisible.value = false
+      unreadCount.value = 0
+    }
   },
 )
 
@@ -164,8 +311,11 @@ watch(notificationPanelVisible, async (open) => {
 
 onMounted(() => {
   void refreshUnread()
+  startUnreadPolling()
   mobileMedia?.addEventListener('change', handleMobileMediaChange)
   window.addEventListener('keydown', handleWindowKeydown)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  document.addEventListener('pointerdown', handleDocumentPointerDown, true)
   // 首帧画完后再开启宽度过渡，避免首屏折叠态播放动画
   shellReadyFrame = window.requestAnimationFrame(() => {
     shellReadyFrame = null
@@ -176,15 +326,20 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (shellReadyFrame !== null) window.cancelAnimationFrame(shellReadyFrame)
   if (switchingTimer !== null) window.clearTimeout(switchingTimer)
+  stopUnreadPolling()
   mobileMedia?.removeEventListener('change', handleMobileMediaChange)
   window.removeEventListener('keydown', handleWindowKeydown)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
 })
 
 function openNotifications() {
+  closeAccountMenu()
   notificationPanelVisible.value = true
 }
 
 function openNotificationCenter() {
+  closeAccountMenu()
   notificationPanelVisible.value = false
   void router.push('/notifications')
 }
@@ -231,6 +386,7 @@ const menus = computed<MenuItem[]>(() => {
       { to: '/admin/items', label: '项目字典', icon: Notebook, match: '/admin/items' },
       { to: '/admin/rules', label: '评分规则版本', icon: Setting, match: '/admin/rules' },
       { to: '/admin/audit', label: '审计日志', icon: Document, match: '/admin/audit' },
+      { to: '/admin/announcements', label: '系统公告', icon: Bell, match: '/admin/announcements' },
       { to: '/admin/overview', label: '免测与批次总览', icon: Tickets, match: '/admin/overview' },
       { to: '/admin/growth/templates', label: '训练模板录入', icon: Memo, match: '/admin/growth/templates' },
       { to: '/admin/growth/canteen', label: '食堂菜品与供应', icon: Bowl, match: '/admin/growth/canteen' },
@@ -270,29 +426,75 @@ function isActive(item: MenuItem): boolean {
   return route.path.startsWith(item.match + '/')
 }
 
-async function handleLogout() {
-  if (loggingOut.value) return
+interface SessionTerminationConfirm {
+  title: string
+  message: string
+  confirmButtonText: string
+  cancelButtonText: string
+}
+
+const SESSION_TERMINATION_CONFIRM: Record<SessionTerminationReason, SessionTerminationConfirm> = {
+  switch: {
+    title: '切换账号',
+    message: '切换账号会退出当前账号并返回登录页，请重新登录其他账号。未保存的修改将丢失。',
+    confirmButtonText: '切换账号',
+    cancelButtonText: '取消',
+  },
+  logout: {
+    title: '退出登录',
+    message: '退出后需重新登录才能继续查看成绩与教学数据。',
+    confirmButtonText: '退出登录',
+    cancelButtonText: '继续使用',
+  },
+}
+
+/** 切换账号与退出登录共用一次会话终止流程：单一 pending 防重复，清理后统一回登录页。 */
+async function terminateSession(reason: SessionTerminationReason) {
+  if (sessionPending.value) return
+  closeAccountMenu(true)
+  sessionPending.value = reason
+  const confirm = SESSION_TERMINATION_CONFIRM[reason]
   try {
-    await ElMessageBox.confirm('退出后需重新登录才能继续查看成绩与教学数据。', '退出登录', {
-      confirmButtonText: '退出登录',
-      cancelButtonText: '继续使用',
-      type: 'warning',
-    })
-  } catch {
-    return
-  }
-  loggingOut.value = true
-  try {
+    try {
+      await ElMessageBox.confirm(confirm.message, confirm.title, {
+        confirmButtonText: confirm.confirmButtonText,
+        cancelButtonText: confirm.cancelButtonText,
+        type: 'warning',
+      })
+    } catch {
+      return
+    }
+    closeAccountMenu()
+    notificationPanelVisible.value = false
+    unreadCount.value = 0
+    stopUnreadPolling()
     try {
       await auth.logout()
     } catch {
-      // 后端不可达时本地登录态已在 store 中清理
+      // 退出接口失败时，auth.logout() 的 finally 已清理本地用户与 CSRF，仍继续返回登录页
     }
-    ElMessage.success('已安全退出')
-    await router.replace({ name: 'login' })
+    if (reason === 'logout') {
+      ElMessage.success('已安全退出')
+      await router.replace({ name: 'login' })
+      return
+    }
+    await router.replace({ name: 'login', query: { switched: '1' } })
   } finally {
-    loggingOut.value = false
+    sessionPending.value = null
   }
+}
+
+function handleSwitchAccount() {
+  void terminateSession('switch')
+}
+
+function handleLogout() {
+  void terminateSession('logout')
+}
+
+function goAccountCenter() {
+  closeAccountMenu()
+  void router.push('/account')
 }
 </script>
 
@@ -394,7 +596,7 @@ async function handleLogout() {
           <div class="topbar__crumb">
             <span>{{ currentEyebrow }}</span>
             <i>/</i>
-            <strong>{{ currentTitle }}</strong>
+            <strong :title="currentTitle">{{ currentTitle }}</strong>
           </div>
         </div>
 
@@ -413,17 +615,95 @@ async function handleLogout() {
             <span v-if="unreadCount > 0" class="topbar__bell-dot" aria-hidden="true"></span>
           </button>
           <span class="topbar__role">{{ roleLabel }}</span>
-          <div class="topbar__user">
-            <span class="topbar__avatar">{{ userInitial }}</span>
-            <span class="topbar__user-text">
-              <strong>{{ auth.user?.displayName || '未登录' }}</strong>
-              <small>{{ auth.user?.login }}</small>
-            </span>
+          <div
+            ref="accountMenuRootRef"
+            class="topbar__account"
+            @focusout="handleAccountFocusOut"
+          >
+            <button
+              ref="accountMenuTriggerRef"
+              class="topbar__user topbar__account-trigger"
+              :class="{ 'topbar__user--active': route.path === '/account' }"
+              type="button"
+              aria-haspopup="menu"
+              :aria-expanded="accountMenuOpen"
+              aria-controls="account-menu"
+              :aria-label="`账户菜单：${auth.user?.displayName || '未登录'}`"
+              title="账户菜单"
+              @click="toggleAccountMenu"
+              @keydown="handleAccountTriggerKeydown"
+            >
+              <span class="topbar__avatar">{{ userInitial }}</span>
+              <span class="topbar__user-text">
+                <strong>{{ auth.user?.displayName || '未登录' }}</strong>
+                <small>{{ auth.user?.login }}</small>
+              </span>
+              <el-icon
+                class="topbar__account-chevron"
+                :class="{ 'is-open': accountMenuOpen }"
+                aria-hidden="true"
+              >
+                <ArrowDown />
+              </el-icon>
+            </button>
+            <div
+              v-if="accountMenuOpen"
+              id="account-menu"
+              ref="accountMenuRef"
+              class="account-menu"
+              role="menu"
+              aria-label="账户菜单"
+              @keydown="handleAccountMenuKeydown"
+            >
+              <button
+                type="button"
+                class="account-menu__item"
+                role="menuitem"
+                :disabled="sessionBusy"
+                @click="goAccountCenter"
+              >
+                <el-icon aria-hidden="true"><User /></el-icon>
+                <span class="account-menu__label">个人中心</span>
+              </button>
+              <button
+                type="button"
+                class="account-menu__item"
+                role="menuitem"
+                :disabled="sessionBusy"
+                :aria-busy="sessionPending === 'switch'"
+                @click="handleSwitchAccount"
+              >
+                <el-icon
+                  v-if="sessionPending === 'switch'"
+                  class="account-menu__spinner"
+                  aria-hidden="true"
+                >
+                  <Loading />
+                </el-icon>
+                <el-icon v-else aria-hidden="true"><Switch /></el-icon>
+                <span class="account-menu__label">切换账号</span>
+              </button>
+              <div class="account-menu__divider" role="separator"></div>
+              <button
+                type="button"
+                class="account-menu__item account-menu__item--danger topbar__logout"
+                role="menuitem"
+                :disabled="sessionBusy"
+                :aria-busy="sessionPending === 'logout'"
+                @click="handleLogout"
+              >
+                <el-icon
+                  v-if="sessionPending === 'logout'"
+                  class="account-menu__spinner"
+                  aria-hidden="true"
+                >
+                  <Loading />
+                </el-icon>
+                <el-icon v-else aria-hidden="true"><SwitchButton /></el-icon>
+                <span class="account-menu__label">退出登录</span>
+              </button>
+            </div>
           </div>
-          <el-button text class="topbar__logout" :loading="loggingOut" @click="handleLogout">
-            <el-icon v-if="!loggingOut"><SwitchButton /></el-icon>
-            <span>退出</span>
-          </el-button>
         </div>
       </header>
 
@@ -845,13 +1125,41 @@ async function handleLogout() {
   background: var(--color-danger);
 }
 
+.topbar__account {
+  position: relative;
+  flex: 0 0 auto;
+}
+
 .topbar__user {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: var(--space-4);
+  padding: 4px 6px 4px var(--space-4);
+  border: 0;
   border-left: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
   min-width: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.topbar__user:hover,
+.topbar__account-trigger[aria-expanded='true'] {
+  background: var(--color-bg-hover);
+}
+
+.topbar__user:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.topbar__user--active {
+  background: var(--color-primary-soft);
 }
 
 .topbar__avatar {
@@ -889,9 +1197,93 @@ async function handleLogout() {
   font-family: var(--font-mono);
 }
 
-.topbar__logout {
-  color: var(--color-text-secondary);
-  font-weight: 500;
+.topbar__account-chevron {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  transition: transform 0.16s ease;
+}
+
+.topbar__account-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+/* ---------- 账户菜单：白底实色弹层，危险项单独着色 ---------- */
+.account-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 50;
+  min-width: 208px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.account-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.account-menu__item:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
+.account-menu__item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.account-menu__item:disabled {
+  color: var(--color-text-tertiary);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.account-menu__item .el-icon {
+  flex: none;
+  font-size: var(--text-md);
+}
+
+.account-menu__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.account-menu__item--danger {
+  color: var(--color-danger);
+}
+
+.account-menu__item--danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.account-menu__divider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-border-light);
+}
+
+.account-menu__spinner {
+  animation: hc-spin 1s linear infinite;
 }
 
 .content {
@@ -1060,15 +1452,33 @@ async function handleLogout() {
 
 @media (max-width: 768px) {
   .topbar {
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-2);
+    height: auto;
+    min-height: var(--topbar-h);
+  }
+  .topbar,
+  .topbar__left,
+  .topbar__right {
+    gap: var(--space-2);
+  }
+  .topbar__user {
+    padding: 4px var(--space-2);
+  }
+  .topbar__crumb {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--space-1);
+  }
+  .topbar__crumb > span {
+    grid-column: 1 / -1;
+    font-size: var(--text-xs);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .topbar__role {
     display: none;
   }
   .topbar__user-text small {
-    display: none;
-  }
-  .topbar__logout span {
     display: none;
   }
   .content {

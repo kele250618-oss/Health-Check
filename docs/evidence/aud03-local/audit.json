@@ -1,15 +1,15 @@
 {
-  "finishedAt": "2026-12-26T12:31:44.137Z",
-  "durationMs": 8541,
+  "finishedAt": "2026-12-27T16:27:17.949Z",
+  "durationMs": 9076,
   "modelCalls": 4,
   "evidence": [
     {
       "biz": "REPORT_EXPLAIN",
       "status": "SUCCESS",
-      "outputId": 5,
+      "outputId": 1,
       "events": [
         {
-          "id": 7,
+          "id": 1,
           "event": "LLM_CALL"
         }
       ],
@@ -19,10 +19,10 @@
     {
       "biz": "QUALITY_EVAL",
       "status": "SUCCESS",
-      "outputId": 6,
+      "outputId": 2,
       "events": [
         {
-          "id": 8,
+          "id": 2,
           "event": "LLM_CALL"
         }
       ],
@@ -32,14 +32,14 @@
     {
       "biz": "REPORT_EXPLAIN",
       "status": "CONFLICT",
-      "outputId": 7,
+      "outputId": 3,
       "events": [
         {
-          "id": 9,
+          "id": 3,
           "event": "LLM_CALL"
         },
         {
-          "id": 10,
+          "id": 4,
           "event": "CONFLICT_DETECTED"
         }
       ],
@@ -49,14 +49,14 @@
     {
       "biz": "QUALITY_EVAL",
       "status": "CONFLICT",
-      "outputId": 8,
+      "outputId": 4,
       "events": [
         {
-          "id": 11,
+          "id": 5,
           "event": "LLM_CALL"
         },
         {
-          "id": 12,
+          "id": 6,
           "event": "CONFLICT_DETECTED"
         }
       ],

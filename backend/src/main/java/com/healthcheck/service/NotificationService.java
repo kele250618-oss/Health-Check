@@ -6,13 +6,16 @@ import com.healthcheck.dto.MarkAllReadResponse;
 import com.healthcheck.dto.NotificationPageResponse;
 import com.healthcheck.dto.NotificationView;
 import com.healthcheck.dto.UnreadCountResponse;
+import com.healthcheck.mapper.ClassMapper;
 import com.healthcheck.mapper.NotificationMapper;
 import com.healthcheck.security.SecurityUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 站内通知服务（EXAM-04 站内部分）。
@@ -30,11 +33,22 @@ public class NotificationService {
     public static final String TYPE_EXEMPTION_REVIEWED = "EXEMPTION_REVIEWED";
     public static final String TYPE_MAKEUP_CREATED = "MAKEUP_CREATED";
     public static final String TYPE_SYSTEM = "SYSTEM";
+    public static final String TYPE_EXEMPTION_SUBMITTED = "EXEMPTION_SUBMITTED";
+    public static final String TYPE_GROWTH_ADJUSTMENT_REQUESTED = "GROWTH_ADJUSTMENT_REQUESTED";
+    public static final String TYPE_GROWTH_RESUME_REQUESTED = "GROWTH_RESUME_REQUESTED";
 
     private static final int MAX_LIST_LIMIT = 100;
+    private static final int DEFAULT_LIST_LIMIT = 20;
+    private static final int DEFAULT_PAGE = 1;
+    private static final int DEFAULT_PAGE_SIZE = 10;
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final Set<String> ALLOWED_TYPES = Set.of(
+            TYPE_REPORT_PUBLISHED, TYPE_EXEMPTION_REVIEWED, TYPE_MAKEUP_CREATED, TYPE_SYSTEM,
+            TYPE_EXEMPTION_SUBMITTED, TYPE_GROWTH_ADJUSTMENT_REQUESTED, TYPE_GROWTH_RESUME_REQUESTED);
 
     private final NotificationMapper notificationMapper;
     private final AccessService accessService;
+    private final ClassMapper classMapper;
 
     /**
      * 系统内部写入一条站内通知。非事务方法：由调用方事务携带写入；
@@ -57,15 +71,44 @@ public class NotificationService {
         }
     }
 
-    /** 本人最近通知列表（默认 20，最多 100 条），附带未读数。 */
-    public NotificationPageResponse listMine(Integer limit) {
+    /**
+     * 本人通知列表。
+     * 不传 page/size 时兼容旧 limit 模式；传任一参数即进入服务端分页模式。
+     * type/unreadOnly 在两种模式下都生效；unreadCount 始终是全局未读数，不受筛选影响。
+     */
+    public NotificationPageResponse listMine(Integer limit, Integer page, Integer size,
+                                             String type, Boolean unreadOnly) {
         SecurityUser user = accessService.requireUser();
-        int size = limit == null || limit < 1 ? 20 : Math.min(limit, MAX_LIST_LIMIT);
-        List<NotificationView> items = notificationMapper.findRecentByUser(user.getId(), size).stream()
+        String normalizedType = normalizeType(type);
+        boolean onlyUnread = Boolean.TRUE.equals(unreadOnly);
+        int unread = notificationMapper.countUnread(user.getId());
+
+        if (page == null && size == null) {
+            int legacySize = limit == null || limit < 1
+                    ? DEFAULT_LIST_LIMIT : Math.min(limit, MAX_LIST_LIMIT);
+            List<NotificationView> items = notificationMapper.findPageByUser(
+                            user.getId(), normalizedType, onlyUnread, 0L, legacySize).stream()
+                    .map(NotificationView::from)
+                    .toList();
+            return new NotificationPageResponse(items, unread, items.size(), 1, legacySize);
+        }
+
+        int actualPage = page == null || page < 1 ? DEFAULT_PAGE : page;
+        int actualSize = size == null ? DEFAULT_PAGE_SIZE : Math.max(1, Math.min(size, MAX_PAGE_SIZE));
+        int total = notificationMapper.countByUser(user.getId(), normalizedType, onlyUnread);
+        long offset = (long) (actualPage - 1) * actualSize;
+        List<NotificationView> items = offset >= total
+                ? List.of()
+                : notificationMapper.findPageByUser(
+                        user.getId(), normalizedType, onlyUnread, offset, actualSize).stream()
                 .map(NotificationView::from)
                 .toList();
-        int unread = notificationMapper.countUnread(user.getId());
-        return new NotificationPageResponse(items, unread, items.size());
+        return new NotificationPageResponse(items, unread, total, actualPage, actualSize);
+    }
+
+    /** 兼容旧调用方的 limit 重载；Controller 现已显式传入分页与筛选参数。 */
+    public NotificationPageResponse listMine(Integer limit) {
+        return listMine(limit, null, null, null, null);
     }
 
     public UnreadCountResponse unreadCount() {
@@ -85,9 +128,46 @@ public class NotificationService {
         return NotificationView.from(notificationMapper.findById(id));
     }
 
+    /** 标记单条未读：仅本人；已读→未读，已未读时重复调用幂等返回当前状态。 */
+    public NotificationView markUnread(Long id) {
+        SecurityUser user = accessService.requireUser();
+        Notification notification = notificationMapper.findById(id);
+        if (notification == null || !notification.getUserId().equals(user.getId())) {
+            throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
+        }
+        notificationMapper.markUnread(id, user.getId());
+        Notification updated = notificationMapper.findById(id);
+        if (updated == null) {
+            throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
+        }
+        return NotificationView.from(updated);
+    }
+
     public MarkAllReadResponse markAllRead() {
         SecurityUser user = accessService.requireUser();
         return new MarkAllReadResponse(notificationMapper.markAllRead(user.getId()));
+    }
+
+    /** 删除本人单条通知：软删除（仅从本人通知中心隐藏），不扩大管理员代删能力。 */
+    public void delete(Long id) {
+        SecurityUser user = accessService.requireUser();
+        if (notificationMapper.softDelete(id, user.getId()) == 0) {
+            throw ApiException.notFound("NOTIFICATION_NOT_FOUND", "通知不存在");
+        }
+    }
+
+    private String normalizeType(String type) {
+        if (type == null) {
+            return null;
+        }
+        String trimmed = type.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (!ALLOWED_TYPES.contains(trimmed)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_NOTIFICATION_TYPE", "通知类型不合法");
+        }
+        return trimmed;
     }
 
     private String truncate(String value, int max) {

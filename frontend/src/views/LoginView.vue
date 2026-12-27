@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { Lock, Right, User } from '@element-plus/icons-vue'
+import { InfoFilled, Lock, Right, User } from '@element-plus/icons-vue'
 import AppLogo from '@/components/AppLogo.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { fetchDemoAccounts } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import type { DemoAccount } from '@/api/types'
+import { resolvePostLoginTarget } from '@/router/postLoginTarget'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS } from '@/utils/format'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
+const switchedFromAccount = computed(() => route.query.switched === '1')
 
 const formRef = ref<FormInstance>()
 const form = reactive({ login: '', password: '' })
@@ -91,11 +93,11 @@ async function submit() {
   try {
     await auth.login(form.login.trim(), form.password)
     ElMessage.success(`欢迎回来，${auth.user?.displayName || form.login}`)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
-    if (redirect.startsWith('/') && !redirect.startsWith('//') && redirect !== '/login') {
-      await router.replace(redirect)
-    } else {
+    if (switchedFromAccount.value) {
+      // 切换账号入口不沿用旧账号的回跳目标，直接进入新账号角色首页
       await router.replace(auth.homePath)
+    } else {
+      await router.replace(resolvePostLoginTarget(router, auth, route.query.redirect))
     }
   } catch (error) {
     if (error instanceof ApiError) {
@@ -131,6 +133,11 @@ onMounted(loadDemoAccounts)
         <div class="login-card__head">
           <h2>账号登录</h2>
           <p>高校体质健康测试成绩记录、评分与解读</p>
+        </div>
+
+        <div v-if="switchedFromAccount" class="login-notice" role="status">
+          <el-icon class="login-notice__icon" aria-hidden="true"><InfoFilled /></el-icon>
+          <span>已退出当前账号，请登录其他账号</span>
         </div>
 
         <div v-if="errorMessage" class="login-alert" role="alert">
@@ -303,6 +310,26 @@ onMounted(loadDemoAccounts)
   font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-text-tertiary);
+}
+
+.login-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.login-notice__icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: var(--text-md);
 }
 
 .login-alert {

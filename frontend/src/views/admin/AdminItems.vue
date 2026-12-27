@@ -267,7 +267,7 @@ onMounted(() => loadItems())
       </template>
     </PageHeader>
 
-    <el-dialog v-model="constraintDialogVisible" title="项目字典口径与维护约束" width="560px">
+    <el-dialog v-model="constraintDialogVisible" title="项目字典口径与维护约束" width="min(560px, 94vw)">
       <section class="constraint-section">
         <h3>标准依据</h3>
         <p>项目字典须依据《国家学生体质健康标准（2014年修订）》维护，具体标准口径以该标准及校方确认的正式评分依据为准。</p>
@@ -425,7 +425,7 @@ onMounted(() => loadItems())
       </div>
     </section>
 
-    <el-dialog v-model="dialogVisible" :title="editMode === 'create' ? '新建体测项目' : `编辑项目 · ${form.code}`" width="640px" destroy-on-close>
+    <el-dialog v-model="dialogVisible" :title="editMode === 'create' ? '新建体测项目' : `编辑项目 · ${form.code}`" width="min(640px, 94vw)" destroy-on-close>
       <div class="dialog-hint">
         项目编码创建后不可修改；单位一旦被规则引用将锁定。小数位数与成绩方向为国标口径元数据，用于规则维护、录入提示与后续统计，不替代评分规则版本校验。
       </div>

@@ -1,0 +1,1516 @@
+{
+  "totalOpened": 42,
+  "issueCount": 10,
+  "issues": [
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "width": 390,
+      "component": "AdminOpsOverview",
+      "key": "exportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 560,
+            "height": 120,
+            "top": 126.59375,
+            "right": 560,
+            "bottom": 246.59375,
+            "left": 0
+          },
+          "title": "国标上报样例导出",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "width": 390,
+      "component": "AdminGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 1144.5625,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 1271.15625,
+            "left": 11.703125
+          },
+          "title": "新建模板草稿",
+          "bodyOverflow": {
+            "sw": 352,
+            "cw": 335,
+            "sh": 1025,
+            "ch": 1025
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "width": 390,
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 217,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 343.59375,
+            "left": 0
+          },
+          "title": "批准免测申请",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 79,
+            "ch": 79
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "width": 390,
+      "component": "TeacherGrowthAdjustments",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 480,
+            "height": 247,
+            "top": 126.59375,
+            "right": 480,
+            "bottom": 373.59375,
+            "left": 0
+          },
+          "title": "通过调整申请",
+          "bodyOverflow": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 109,
+            "ch": 109
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "width": 390,
+      "component": "TeacherGrowthReviews",
+      "key": "detailDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 680,
+            "height": 120,
+            "top": 126.59375,
+            "right": 680,
+            "bottom": 246.59375,
+            "left": 0
+          },
+          "title": "周报内容",
+          "bodyOverflow": {
+            "sw": 648,
+            "cw": 648,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "width": 390,
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 342.09375,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 468.6875,
+            "left": 0
+          },
+          "title": "确认复核通过",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 204,
+            "ch": 204
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/2",
+      "width": 390,
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 342.09375,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 468.6875,
+            "left": 0
+          },
+          "title": "确认复核通过",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 204,
+            "ch": 204
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 390,
+      "component": "StudentHome",
+      "key": "exemptionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 238,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 364.59375,
+            "left": 0
+          },
+          "title": "提交免测申请",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 100,
+            "ch": 100
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "width": 390,
+      "component": "StudentGrowthPlan",
+      "key": "logDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 560,
+            "height": 320,
+            "top": 126.59375,
+            "right": 560,
+            "bottom": 446.59375,
+            "left": 0
+          },
+          "title": "完成反馈 ·",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 182,
+            "ch": 182
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/meals",
+      "width": 390,
+      "component": "StudentGrowthMeals",
+      "key": "swapDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 560,
+            "height": 120,
+            "top": 126.59375,
+            "right": 560,
+            "bottom": 246.59375,
+            "left": 0
+          },
+          "title": "锁定两道，替换一道",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "width": 390,
+      "component": "AdminAudit",
+      "key": "detailVisible",
+      "boxes": [
+        {
+          "cls": "audit-drawer el-drawer rtl open",
+          "rect": {
+            "x": 15.609375,
+            "y": 0,
+            "width": 374.390625,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 15.609375
+          },
+          "title": "审计详情审计详情",
+          "bodyOverflow": {
+            "sw": 374,
+            "cw": 374,
+            "sh": 757,
+            "ch": 757
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "width": 390,
+      "component": "AdminClasses",
+      "key": "classDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 375.140625,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 501.734375,
+            "left": 11.703125
+          },
+          "title": "新建班级",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 237,
+            "ch": 237
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "width": 390,
+      "component": "AdminUsers",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 515.734375,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 642.328125,
+            "left": 11.703125
+          },
+          "title": "新建账号",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 378,
+            "ch": 378
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "width": 390,
+      "component": "AdminItems",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 888.390625,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 1014.984375,
+            "left": 11.703125
+          },
+          "title": "新建体测项目",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 750,
+            "ch": 750
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "width": 390,
+      "component": "AdminRules",
+      "key": "constraintDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 468.71875,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 595.3125,
+            "left": 11.703125
+          },
+          "title": "评分规则校验与版本约束",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 349,
+            "ch": 349
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "width": 390,
+      "component": "AdminOpsOverview",
+      "key": "exportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 560,
+            "height": 120,
+            "top": 126.59375,
+            "right": 560,
+            "bottom": 246.59375,
+            "left": 0
+          },
+          "title": "国标上报样例导出",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "width": 390,
+      "component": "AdminExtModelConsole",
+      "key": "providerDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 1002.5625,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 1129.15625,
+            "left": 11.703125
+          },
+          "title": "新增模型渠道",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 883,
+            "ch": 883
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "width": 390,
+      "component": "AdminGrowthCanteen",
+      "key": "dishDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 1216.5625,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 1343.15625,
+            "left": 11.703125
+          },
+          "title": "新建菜品",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 1079,
+            "ch": 1079
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "width": 390,
+      "component": "AdminGrowthFoodLibrary",
+      "key": "foodDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 1008.953125,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 1135.546875,
+            "left": 11.703125
+          },
+          "title": "手动新增食物",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 889,
+            "ch": 889
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "width": 390,
+      "component": "AdminGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 1144.5625,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 1271.15625,
+            "left": 11.703125
+          },
+          "title": "新建模板草稿",
+          "bodyOverflow": {
+            "sw": 352,
+            "cw": 335,
+            "sh": 1025,
+            "ch": 1025
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "width": 768,
+      "component": "AdminAudit",
+      "key": "detailVisible",
+      "boxes": [
+        {
+          "cls": "audit-drawer el-drawer rtl open",
+          "rect": {
+            "x": 208,
+            "y": 0,
+            "width": 560,
+            "height": 844,
+            "top": 0,
+            "right": 768,
+            "bottom": 844,
+            "left": 208
+          },
+          "title": "审计详情审计详情",
+          "bodyOverflow": {
+            "sw": 560,
+            "cw": 560,
+            "sh": 757,
+            "ch": 757
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "width": 768,
+      "component": "AdminClasses",
+      "key": "classDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 124,
+            "y": 126.59375,
+            "width": 520,
+            "height": 358.09375,
+            "top": 126.59375,
+            "right": 644,
+            "bottom": 484.6875,
+            "left": 124
+          },
+          "title": "新建班级",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 220,
+            "ch": 220
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "width": 768,
+      "component": "AdminUsers",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 124,
+            "y": 126.59375,
+            "width": 520,
+            "height": 495.9375,
+            "top": 126.59375,
+            "right": 644,
+            "bottom": 622.53125,
+            "left": 124
+          },
+          "title": "新建账号",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 358,
+            "ch": 358
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "width": 768,
+      "component": "AdminItems",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 64,
+            "y": 126.59375,
+            "width": 640,
+            "height": 620.59375,
+            "top": 126.59375,
+            "right": 704,
+            "bottom": 747.1875,
+            "left": 64
+          },
+          "title": "新建体测项目",
+          "bodyOverflow": {
+            "sw": 608,
+            "cw": 608,
+            "sh": 483,
+            "ch": 483
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "width": 768,
+      "component": "AdminRules",
+      "key": "constraintDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 104,
+            "y": 126.59375,
+            "width": 560,
+            "height": 402.4375,
+            "top": 126.59375,
+            "right": 664,
+            "bottom": 529.03125,
+            "left": 104
+          },
+          "title": "评分规则校验与版本约束",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 282,
+            "ch": 282
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "width": 768,
+      "component": "AdminOpsOverview",
+      "key": "exportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 104,
+            "y": 126.59375,
+            "width": 560,
+            "height": 120,
+            "top": 126.59375,
+            "right": 664,
+            "bottom": 246.59375,
+            "left": 104
+          },
+          "title": "国标上报样例导出",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "width": 768,
+      "component": "AdminExtModelConsole",
+      "key": "providerDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 74,
+            "y": 126.59375,
+            "width": 620,
+            "height": 643.375,
+            "top": 126.59375,
+            "right": 694,
+            "bottom": 769.96875,
+            "left": 74
+          },
+          "title": "新增模型渠道",
+          "bodyOverflow": {
+            "sw": 588,
+            "cw": 588,
+            "sh": 523,
+            "ch": 523
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "width": 768,
+      "component": "AdminGrowthCanteen",
+      "key": "dishDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 44,
+            "y": 126.59375,
+            "width": 680,
+            "height": 821.375,
+            "top": 126.59375,
+            "right": 724,
+            "bottom": 947.96875,
+            "left": 44
+          },
+          "title": "新建菜品",
+          "bodyOverflow": {
+            "sw": 648,
+            "cw": 648,
+            "sh": 683,
+            "ch": 683
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "width": 768,
+      "component": "AdminGrowthFoodLibrary",
+      "key": "foodDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 24,
+            "y": 126.59375,
+            "width": 720,
+            "height": 548.78125,
+            "top": 126.59375,
+            "right": 744,
+            "bottom": 675.375,
+            "left": 24
+          },
+          "title": "手动新增食物",
+          "bodyOverflow": {
+            "sw": 688,
+            "cw": 688,
+            "sh": 429,
+            "ch": 429
+          }
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "width": 768,
+      "component": "AdminGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 24,
+            "y": 126.59375,
+            "width": 720,
+            "height": 969.375,
+            "top": 126.59375,
+            "right": 744,
+            "bottom": 1095.96875,
+            "left": 24
+          },
+          "title": "新建模板草稿",
+          "bodyOverflow": {
+            "sw": 688,
+            "cw": 688,
+            "sh": 849,
+            "ch": 849
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher",
+      "width": 390,
+      "component": "TeacherHome",
+      "key": "createVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 320,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 446.59375,
+            "left": 11.703125
+          },
+          "title": "新建体测批次",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 182,
+            "ch": 182
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "width": 390,
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 217,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 343.59375,
+            "left": 0
+          },
+          "title": "批准免测申请",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 79,
+            "ch": 79
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "width": 390,
+      "component": "TeacherGrowthAdjustments",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 480,
+            "height": 247,
+            "top": 126.59375,
+            "right": 480,
+            "bottom": 373.59375,
+            "left": 0
+          },
+          "title": "通过调整申请",
+          "bodyOverflow": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 109,
+            "ch": 109
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "width": 390,
+      "component": "TeacherGrowthReviews",
+      "key": "detailDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 680,
+            "height": 120,
+            "top": 126.59375,
+            "right": 680,
+            "bottom": 246.59375,
+            "left": 0
+          },
+          "title": "周报内容",
+          "bodyOverflow": {
+            "sw": 648,
+            "cw": 648,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "width": 390,
+      "component": "TeacherGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 11.703125,
+            "y": 126.59375,
+            "width": 366.59375,
+            "height": 247,
+            "top": 126.59375,
+            "right": 378.296875,
+            "bottom": 373.59375,
+            "left": 11.703125
+          },
+          "title": "通过并启用模板",
+          "bodyOverflow": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 109,
+            "ch": 109
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "width": 390,
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 342.09375,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 468.6875,
+            "left": 0
+          },
+          "title": "确认复核通过",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 204,
+            "ch": 204
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/2",
+      "width": 390,
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 342.09375,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 468.6875,
+            "left": 0
+          },
+          "title": "确认复核通过",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 204,
+            "ch": 204
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher",
+      "width": 768,
+      "component": "TeacherHome",
+      "key": "createVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 104,
+            "y": 126.59375,
+            "width": 560,
+            "height": 320,
+            "top": 126.59375,
+            "right": 664,
+            "bottom": 446.59375,
+            "left": 104
+          },
+          "title": "新建体测批次",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 182,
+            "ch": 182
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "width": 768,
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 124,
+            "y": 126.59375,
+            "width": 520,
+            "height": 217,
+            "top": 126.59375,
+            "right": 644,
+            "bottom": 343.59375,
+            "left": 124
+          },
+          "title": "批准免测申请",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 79,
+            "ch": 79
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "width": 768,
+      "component": "TeacherGrowthAdjustments",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 144,
+            "y": 126.59375,
+            "width": 480,
+            "height": 247,
+            "top": 126.59375,
+            "right": 624,
+            "bottom": 373.59375,
+            "left": 144
+          },
+          "title": "通过调整申请",
+          "bodyOverflow": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 109,
+            "ch": 109
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "width": 768,
+      "component": "TeacherGrowthReviews",
+      "key": "detailDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 44,
+            "y": 126.59375,
+            "width": 680,
+            "height": 120,
+            "top": 126.59375,
+            "right": 724,
+            "bottom": 246.59375,
+            "left": 44
+          },
+          "title": "周报内容",
+          "bodyOverflow": {
+            "sw": 648,
+            "cw": 648,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "width": 768,
+      "component": "TeacherGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 144,
+            "y": 126.59375,
+            "width": 480,
+            "height": 247,
+            "top": 126.59375,
+            "right": 624,
+            "bottom": 373.59375,
+            "left": 144
+          },
+          "title": "通过并启用模板",
+          "bodyOverflow": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 109,
+            "ch": 109
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "width": 768,
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 124,
+            "y": 126.59375,
+            "width": 520,
+            "height": 342.09375,
+            "top": 126.59375,
+            "right": 644,
+            "bottom": 468.6875,
+            "left": 124
+          },
+          "title": "确认复核通过",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 204,
+            "ch": 204
+          }
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/2",
+      "width": 768,
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 124,
+            "y": 126.59375,
+            "width": 520,
+            "height": 342.09375,
+            "top": 126.59375,
+            "right": 644,
+            "bottom": 468.6875,
+            "left": 124
+          },
+          "title": "确认复核通过",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 204,
+            "ch": 204
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 390,
+      "component": "StudentHome",
+      "key": "exemptionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 520,
+            "height": 238,
+            "top": 126.59375,
+            "right": 520,
+            "bottom": 364.59375,
+            "left": 0
+          },
+          "title": "提交免测申请",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 100,
+            "ch": 100
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/history",
+      "width": 390,
+      "component": "StudentHistory",
+      "key": "detailDrawer",
+      "boxes": [
+        {
+          "cls": "history-drawer el-drawer rtl open",
+          "rect": {
+            "x": 15.609375,
+            "y": 0,
+            "width": 374.390625,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 15.609375
+          },
+          "title": "成绩详情体测成绩",
+          "bodyOverflow": {
+            "sw": 374,
+            "cw": 374,
+            "sh": 757,
+            "ch": 757
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "width": 390,
+      "component": "StudentGrowthPlan",
+      "key": "logDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 560,
+            "height": 320,
+            "top": 126.59375,
+            "right": 560,
+            "bottom": 446.59375,
+            "left": 0
+          },
+          "title": "完成反馈 ·",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 182,
+            "ch": 182
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/meals",
+      "width": 390,
+      "component": "StudentGrowthMeals",
+      "key": "swapDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 0,
+            "y": 126.59375,
+            "width": 560,
+            "height": 120,
+            "top": 126.59375,
+            "right": 560,
+            "bottom": 246.59375,
+            "left": 0
+          },
+          "title": "锁定两道，替换一道",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "width": 768,
+      "component": "StudentHome",
+      "key": "exemptionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 124,
+            "y": 126.59375,
+            "width": 520,
+            "height": 238,
+            "top": 126.59375,
+            "right": 644,
+            "bottom": 364.59375,
+            "left": 124
+          },
+          "title": "提交免测申请",
+          "bodyOverflow": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 100,
+            "ch": 100
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/history",
+      "width": 768,
+      "component": "StudentHistory",
+      "key": "detailDrawer",
+      "boxes": [
+        {
+          "cls": "history-drawer el-drawer rtl open",
+          "rect": {
+            "x": 208,
+            "y": 0,
+            "width": 560,
+            "height": 844,
+            "top": 0,
+            "right": 768,
+            "bottom": 844,
+            "left": 208
+          },
+          "title": "成绩详情体测成绩",
+          "bodyOverflow": {
+            "sw": 560,
+            "cw": 560,
+            "sh": 757,
+            "ch": 757
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "width": 768,
+      "component": "StudentGrowthPlan",
+      "key": "logDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 104,
+            "y": 126.59375,
+            "width": 560,
+            "height": 320,
+            "top": 126.59375,
+            "right": 664,
+            "bottom": 446.59375,
+            "left": 104
+          },
+          "title": "完成反馈 ·",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 182,
+            "ch": 182
+          }
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/meals",
+      "width": 768,
+      "component": "StudentGrowthMeals",
+      "key": "swapDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "rect": {
+            "x": 104,
+            "y": 126.59375,
+            "width": 560,
+            "height": 120,
+            "top": 126.59375,
+            "right": 664,
+            "bottom": 246.59375,
+            "left": 104
+          },
+          "title": "锁定两道，替换一道",
+          "bodyOverflow": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          }
+        }
+      ]
+    }
+  ]
+}

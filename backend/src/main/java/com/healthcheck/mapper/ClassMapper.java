@@ -70,6 +70,18 @@ public interface ClassMapper {
             "AND NOT EXISTS (SELECT 1 FROM members m WHERE m.user_id = u.id AND m.role_in_class = 'STUDENT') ORDER BY u.id")
     List<com.healthcheck.domain.User> findUnassignedStudents();
 
+    /** 班级名单批量导入：一次取回目标学生的既有班级归属，避免逐行查询。 */
+    @Select("""
+            <script>
+            SELECT * FROM members
+            WHERE role_in_class = 'STUDENT' AND user_id IN
+            <foreach collection="userIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            </script>
+            """)
+    List<Member> findStudentMemberships(@Param("userIds") List<Long> userIds);
+
     @Select("SELECT u.* FROM users u WHERE u.role = 'TEACHER' AND u.enabled = 1 " +
             "AND NOT EXISTS (SELECT 1 FROM members m WHERE m.user_id = u.id AND m.class_id = #{classId} AND m.role_in_class = 'TEACHER') ORDER BY u.id")
     List<com.healthcheck.domain.User> findTeachersNotInClass(Long classId);

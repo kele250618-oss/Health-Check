@@ -912,7 +912,7 @@ onMounted(async () => {
     </template>
 
     <!-- 换菜弹窗 -->
-    <el-dialog v-model="swapDialog" title="锁定两道，替换一道" width="560px" :close-on-click-modal="false">
+    <el-dialog v-model="swapDialog" title="锁定两道，替换一道" width="min(560px, 94vw)" :close-on-click-modal="false">
       <template v-if="swapCombo">
         <p class="dialog-tip">选择要替换掉的菜，另外两道会保持锁定；系统只会从当前在售供应中找能补齐缺失食物组的替代菜品。</p>
         <el-radio-group v-model="swapReplacedOfferId" class="swap-radio">

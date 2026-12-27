@@ -1,0 +1,29 @@
+{
+  "note": "修复前截图通过恢复旧样式（取消弹窗内连续长串换行、取消标签换行、取消弹窗 body 高度上限）复现；修复后为当前代码。",
+  "checks": {
+    "390": {
+      "before": {
+        "bodyScrollWidth": 1762,
+        "bodyClientWidth": 335
+      },
+      "after": {
+        "bodyScrollWidth": 335,
+        "bodyClientWidth": 335,
+        "bodyScrollHeight": 1335,
+        "bodyClientHeight": 591
+      }
+    },
+    "768": {
+      "before": {
+        "bodyScrollWidth": 1762,
+        "bodyClientWidth": 648
+      },
+      "after": {
+        "bodyScrollWidth": 648,
+        "bodyClientWidth": 648,
+        "bodyScrollHeight": 832,
+        "bodyClientHeight": 591
+      }
+    }
+  }
+}

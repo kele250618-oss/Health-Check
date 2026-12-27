@@ -35,6 +35,18 @@ public class AdminClassController {
         return classService.addStudent(id, request.userId());
     }
 
+    @PostMapping("/{id}/students/import/preview")
+    public ClassMemberImportPreviewResponse previewStudentImport(@PathVariable Long id,
+                                                                 @Valid @RequestBody ClassMemberImportRequest request) {
+        return classService.previewStudentImport(id, request.content());
+    }
+
+    @PostMapping("/{id}/students/import")
+    public ClassMemberImportResultResponse importStudents(@PathVariable Long id,
+                                                         @Valid @RequestBody ClassMemberImportRequest request) {
+        return classService.importStudents(id, request.content());
+    }
+
     @DeleteMapping("/{id}/students/{userId}")
     public ClassMembersResponse removeStudent(@PathVariable Long id, @PathVariable Long userId) {
         return classService.removeStudent(id, userId);

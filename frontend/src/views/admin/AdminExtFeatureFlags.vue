@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Edit, Plus, RefreshRight, Switch } from '@element-plus/icons-vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
@@ -254,12 +255,12 @@ onMounted(loadFlags)
     <div class="panel__head flags-panel__head">
       <div>
         <h2>灰度开关与回退</h2>
-        <p>
-          V2 扩展能力灰度开关：CLASS 按班级 ID 覆盖且优先于 GLOBAL；未配置默认启用；
-          <strong>回退方式只有停用（enabled=false）并回退纯规则</strong>，系统不提供删除开关接口。
-        </p>
       </div>
       <div class="flags-panel__actions">
+        <PageHelpTip
+          label="灰度说明"
+          content="V2 扩展能力灰度开关：CLASS 按班级 ID 覆盖且优先于 GLOBAL；未配置默认启用；回退方式只有停用（enabled=false）并回退纯规则，系统不提供删除开关接口。"
+        />
         <el-button :loading="loading" @click="loadFlags"><el-icon><RefreshRight /></el-icon><span>刷新开关</span></el-button>
         <el-button type="primary" :disabled="loading || loadErrorKind === 'FORBIDDEN'" @click="openCreateForm">
           <el-icon><Plus /></el-icon><span>新增/修改开关</span>
@@ -465,6 +466,7 @@ onMounted(loadFlags)
 .flags-panel__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 

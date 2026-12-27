@@ -7,6 +7,8 @@ import { useAuthStore } from '@/stores/auth'
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
+  resolve: vi.fn(),
+  routeQuery: {} as Record<string, unknown>,
   fetchDemoAccounts: vi.fn(),
   loginApi: vi.fn(),
   logoutApi: vi.fn(),
@@ -16,8 +18,8 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ query: {} }),
-  useRouter: () => ({ replace: mocks.replace }),
+  useRoute: () => ({ query: mocks.routeQuery }),
+  useRouter: () => ({ replace: mocks.replace, resolve: mocks.resolve }),
 }))
 
 vi.mock('@/api/auth', () => ({
@@ -54,6 +56,8 @@ function mountLogin() {
 describe('LoginView 登录表单、演示账号与异常状态', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.routeQuery = {}
+    mocks.resolve.mockReset()
     mocks.fetchDemoAccounts.mockResolvedValue(demoAccounts)
     mocks.refreshCsrfToken.mockResolvedValue('tok')
     mocks.loginApi.mockResolvedValue(studentUser)
@@ -95,6 +99,79 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     expect(mocks.loginApi).toHaveBeenCalledWith('student_a', 'Demo@1234')
     expect(useAuthStore().user).toEqual(studentUser)
     expect(mocks.replace).toHaveBeenCalledWith('/student')
+    wrapper.unmount()
+  })
+
+  it('带无权限 redirect 登录时回退当前角色首页，不进入越权页面', async () => {
+    mocks.routeQuery = { redirect: '/admin/users' }
+    mocks.resolve.mockReturnValue({
+      path: '/admin/users',
+      fullPath: '/admin/users',
+      name: 'admin-users',
+      meta: { roles: ['ADMIN'] },
+      matched: [{ name: 'admin-users', meta: { roles: ['ADMIN'] } }],
+    })
+    const wrapper = mountLogin()
+    await flushPromises()
+    await wrapper.find('.account').trigger('click')
+    await wrapper.find('.login-submit').trigger('click')
+    await flushPromises()
+    await flushPromises()
+    expect(mocks.resolve).toHaveBeenCalledWith('/admin/users')
+    expect(mocks.replace).toHaveBeenCalledWith('/student')
+    expect(mocks.replace).not.toHaveBeenCalledWith('/admin/users')
+    wrapper.unmount()
+  })
+
+  it('带 query/hash 的合法 redirect 登录后完整保留路径', async () => {
+    mocks.routeQuery = { redirect: '/student/history?tab=trend&range=2#latest' }
+    mocks.resolve.mockReturnValue({
+      path: '/student/history',
+      fullPath: '/student/history?tab=trend&range=2#latest',
+      name: 'student-history',
+      meta: { roles: ['STUDENT'] },
+      matched: [{ name: 'student-history', meta: { roles: ['STUDENT'] } }],
+    })
+    const wrapper = mountLogin()
+    await flushPromises()
+    await wrapper.find('.account').trigger('click')
+    await wrapper.find('.login-submit').trigger('click')
+    await flushPromises()
+    await flushPromises()
+    expect(mocks.resolve).toHaveBeenCalledWith('/student/history?tab=trend&range=2#latest')
+    expect(mocks.replace).toHaveBeenCalledWith('/student/history?tab=trend&range=2#latest')
+    wrapper.unmount()
+  })
+
+  it('切换账号返回登录页时在表单顶部显示主色提示而不是错误提示', async () => {
+    mocks.routeQuery = { switched: '1' }
+    const wrapper = mountLogin()
+    await flushPromises()
+    const notice = wrapper.find('.login-notice')
+    expect(notice.exists()).toBe(true)
+    expect(notice.text()).toContain('已退出当前账号，请登录其他账号')
+    expect(notice.classes()).not.toContain('login-alert')
+    expect(wrapper.find('.login-alert').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('switched=1 且带 redirect 时登录成功忽略回跳，仍进入新角色首页', async () => {
+    mocks.routeQuery = { switched: '1', redirect: '/student/history' }
+    mocks.resolve.mockReturnValue({
+      path: '/student/history',
+      fullPath: '/student/history',
+      name: 'student-history',
+      meta: { roles: ['STUDENT'] },
+      matched: [{ name: 'student-history', meta: { roles: ['STUDENT'] } }],
+    })
+    const wrapper = mountLogin()
+    await flushPromises()
+    await wrapper.find('.account').trigger('click')
+    await wrapper.find('.login-submit').trigger('click')
+    await flushPromises()
+    await flushPromises()
+    expect(mocks.replace).toHaveBeenCalledWith('/student')
+    expect(mocks.replace).not.toHaveBeenCalledWith('/student/history')
     wrapper.unmount()
   })
 

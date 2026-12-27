@@ -180,14 +180,31 @@ try{
   assert.match(await page.locator('.quality-result').innerText(),/AI 生成完成/)
   await shot('11-success-mock',page.locator('.quality-result'))
   await login('admin','admin')
+  // 保证可重复执行：若上一轮中途失败停留在 MANUAL，先通过接口恢复 AUTO，避免首次选择 primary 与当前值相同而不触发切换请求。
+  const routeBefore = await api('/growth/ai/model')
+  if (routeBefore.mode !== 'AUTO' || routeBefore.selectedKey) {
+    await api('/growth/ai/model', 'POST', { key: 'auto' })
+  }
   await go('/admin/ext/model-console')
+  // 2026-12-26 四页签改造后，模型路由组件在第二个「模型路由」页签内；先切页签再做只读路由校验。
+  // 刷新页面后 el-tabs 会回到默认「模型渠道」页签，因此每次 reload 后都要重新激活「模型路由」。
+  const activateRoutingTab = async () => {
+    const routingTab = page.locator('.el-tabs__item', { hasText: '模型路由' }).first()
+    if (await routingTab.count()) {
+      await routingTab.click()
+      await page.waitForTimeout(300)
+    }
+  }
+  await activateRoutingTab()
   const control=page.locator('.growth-route')
   await control.locator('.el-select').waitFor()
   for(const [key,mode] of [['primary','MANUAL'],['auto','AUTO']]){
+    await activateRoutingTab()
     await control.locator('.el-select').click()
     const [switched]=await Promise.all([wait('/growth/ai/model'),page.locator('.el-select-dropdown__item:visible').filter({hasText:key==='primary'?'local-e2e':'自动路由'}).first().click()])
     assert.equal((await switched.json()).mode,mode)
     await page.reload({waitUntil:'networkidle'})
+    await activateRoutingTab()
     assert.equal((await api('/growth/ai/model')).mode,mode)
     await shot(mode==='MANUAL'?'12-manual':'13-auto',control)
   }

@@ -194,7 +194,7 @@ onMounted(async () => {
       </el-table>
     </div>
 
-    <el-dialog v-model="dialog" :title="form.decision === 'APPROVE' ? '通过调整申请' : '驳回调整申请'" width="480px" :close-on-click-modal="false">
+    <el-dialog v-model="dialog" :title="form.decision === 'APPROVE' ? '通过调整申请' : '驳回调整申请'" width="min(480px, 94vw)" :close-on-click-modal="false">
       <p v-if="target" class="dialog-tip">
         {{ target.studentName }} · {{ target.typeLabel }} · {{ target.reasonCode || '—' }}
         <template v-if="target.type === 'RESUME'">：通过后计划立即恢复为执行中。</template>

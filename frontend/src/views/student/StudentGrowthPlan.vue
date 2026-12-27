@@ -632,7 +632,7 @@ onMounted(loadAll)
             <label class="form-field">
               <span>关注项目</span>
               <el-select v-model="previewForm.focus" filterable allow-create placeholder="选择或输入项目编码" style="width: 220px">
-                <el-option v-for="o in focusOptions" :key="o.value" :label="`${o.label}（${o.value}）`" :value="o.value" />
+                <el-option v-for="o in focusOptions" :key="o.value" :label="o.label" :title="o.value" :value="o.value" />
               </el-select>
             </label>
             <label class="form-field">
@@ -774,7 +774,7 @@ onMounted(loadAll)
     </template>
 
     <!-- 打卡反馈弹窗 -->
-    <el-dialog v-model="logDialog" :title="`完成反馈 · ${logSession?.name || ''}`" width="560px" :close-on-click-modal="false">
+    <el-dialog v-model="logDialog" :title="`完成反馈 · ${logSession?.name || ''}`" width="min(560px, 94vw)" :close-on-click-modal="false">
       <template v-if="!logResult">
         <p v-if="logSession" class="dialog-tip">
           {{ logSession.date }} {{ logSession.startTime }} · 参考强度 {{ logSession.intensityLow }}–{{ logSession.intensityHigh }} / 10。
@@ -856,7 +856,7 @@ onMounted(loadAll)
     </el-dialog>
 
     <!-- 改期 -->
-    <el-dialog v-model="rescheduleDialog" title="改期" width="440px" :close-on-click-modal="false">
+    <el-dialog v-model="rescheduleDialog" title="改期" width="min(440px, 94vw)" :close-on-click-modal="false">
       <el-form label-width="100px" label-position="left">
         <el-form-item label="当前安排">
           <span>{{ rescheduleSessionTarget?.date }} {{ rescheduleSessionTarget?.startTime }} · {{ rescheduleSessionTarget?.name }}</span>
@@ -879,7 +879,7 @@ onMounted(loadAll)
     </el-dialog>
 
     <!-- 调整 -->
-    <el-dialog v-model="adjustDialog" title="调整本次课次" width="500px" :close-on-click-modal="false">
+    <el-dialog v-model="adjustDialog" title="调整本次课次" width="min(500px, 94vw)" :close-on-click-modal="false">
       <p class="dialog-tip">{{ adjustSession?.date }} {{ adjustSession?.startTime }} · {{ adjustSession?.name }}</p>
       <el-form label-width="110px" label-position="left">
         <el-form-item label="调整方式">
@@ -914,7 +914,7 @@ onMounted(loadAll)
     </el-dialog>
 
     <!-- 暂停 -->
-    <el-dialog v-model="pauseDialog" title="暂停计划" width="460px" :close-on-click-modal="false">
+    <el-dialog v-model="pauseDialog" title="暂停计划" width="min(460px, 94vw)" :close-on-click-modal="false">
       <el-form label-width="90px" label-position="left">
         <el-form-item label="暂停原因">
           <el-radio-group v-model="pauseForm.reasonCode">
