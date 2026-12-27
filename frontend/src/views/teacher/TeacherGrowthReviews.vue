@@ -174,7 +174,7 @@ onMounted(async () => {
         <el-table-column label="生成时间" min-width="150">
           <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" min-width="210" fixed="right">
+        <el-table-column label="操作" min-width="250" fixed="right">
           <template #default="{ row }">
             <div class="row-actions">
               <el-button size="small" :icon="View" @click="openDetail(row)">查看内容</el-button>

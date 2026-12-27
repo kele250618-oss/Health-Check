@@ -132,6 +132,8 @@ function wire(page, label) {
     const loc = msg.location()?.url || ''
     // 预期内的鉴权/校验失败（401/403/422）不视为未预期控制台错误；其余一律记录。
     if (/status of (401|403|422)/.test(text) || /(401|403|422)/.test(text)) return
+    // 计划无可调整课次时，调整接口按业务返回 409 NO_TARGET_SESSION，脚本按条件跳过，不应记为未预期控制台错误。
+    if (/\/growth\/me\/plans\/\d+\/adjustments/.test(loc) && /status of 409/.test(text)) return
     if (text.includes('net::ERR_ABORTED')) return
     if (loc.includes('/favicon')) return
     consoleIssues.push(`[${label}] console: ${text}${loc ? ` @ ${loc}` : ''}`)

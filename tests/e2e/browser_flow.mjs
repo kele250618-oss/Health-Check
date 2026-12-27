@@ -446,6 +446,13 @@ try {
     pass('规则治理：启用版本只读、复制新版本草稿、保存并校验通过（保留草稿）')
 
     await goto(page, '/admin/audit')
+    // 审计页已改为客户端分页，默认每页 10 条；把每页调到 50 后再断言本链路刚产生的动作。
+    const auditSizeSelect = page.locator('.pagination-bar .el-pagination__sizes .el-select').first()
+    if (await auditSizeSelect.count()) {
+      await auditSizeSelect.click()
+      await page.locator('.el-select-dropdown__item:visible').filter({ hasText: '50' }).first().click()
+      await page.waitForTimeout(600)
+    }
     const auditText = await page.locator('body').innerText()
     ok(auditText.includes('发布成绩') && auditText.includes('复核通过') && auditText.includes('创建账号'), '审计日志展示发布/复核/账号等动作')
     await shot(page, '46-admin-audit.png', true)

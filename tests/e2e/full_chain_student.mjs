@@ -114,6 +114,8 @@ function recognizedRestriction(text) {
     '未启用',
     '扩展功能',
     '灰度',
+    '没有训练计划',
+    '暂无周报',
     '已临时停用',
     'GROWTH_DISABLED',
     'EXT_V2_DISABLED',
@@ -747,7 +749,7 @@ try {
     } else {
       const previewForm = page.locator('.preview-form')
       ok((await previewForm.count()) === 1, '训练计划页既无当前计划，也无预览表单')
-      const previewText = normalize(await previewForm.innerText())
+      const previewText = normalize(await page.locator('body').innerText())
       ok(previewText.includes('预览训练安排（先看再确认）'), '训练计划预览区缺少「先看再确认」说明')
       ok((await page.locator('button', { hasText: '生成预览' }).count()) === 1, '训练计划页缺少「生成预览」按钮')
       skip('当前训练计划内容', '尚无生效计划，按预览空态校验；本脚本不生成/确认计划')

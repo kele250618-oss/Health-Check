@@ -307,7 +307,7 @@ onMounted(async () => {
         <el-table-column label="更新时间" min-width="150">
           <template #default="{ row }">{{ formatDateTime(row.updatedAt) }}</template>
         </el-table-column>
-        <el-table-column label="操作" min-width="150" fixed="right">
+        <el-table-column label="操作" min-width="180" fixed="right">
           <template #default="{ row }">
             <div class="row-actions">
               <template v-if="row.status === 'DRAFT' || row.status === 'REJECTED'">
