@@ -1,0 +1,10 @@
+# 预期 API 4xx（未启用/未授权/业务空态/越权校验）
+[EXPECTED] 401 GET /api/v1/me · 未登录探测 /me 返回 401（预期） · [admin/auth-login-page]
+[EXPECTED] 401 GET /api/v1/me · 未登录探测 /me 返回 401（预期） · [admin/auth-login-redirect]
+[EXPECTED] 403 GET /api/v1/batches/2/roster · teacher2 未授权批次/班级访问（403 预期） · [TEACHER/teacher2-batch-forbidden]
+[EXPECTED] 403 GET /api/v1/batches/2 · teacher2 未授权批次/班级访问（403 预期） · [TEACHER/teacher2-batch-forbidden]
+[EXPECTED] 403 GET /api/v1/analytics/teacher/batches/2 · teacher2 未授权批次/班级访问（403 预期） · [TEACHER/teacher2-analytics-forbidden]
+[EXPECTED] 409 GET /api/v1/growth/me/reviews · 本周无训练计划（NO_PLAN_FOR_WEEK，预期业务态） · [STUDENT/student-growth-reviews]
+
+# 未预期 API ≥400
+（无）

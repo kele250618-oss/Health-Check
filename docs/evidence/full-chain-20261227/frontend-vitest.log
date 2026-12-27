@@ -1,0 +1,113 @@
+﻿=== task-17 阶段A 前端 Vitest ===
+startedAt=2026-12-27 23:53:32
+endedAt=2026-12-27 23:53:55
+cwd=C:\Users\ASUS\Desktop\Health Check\frontend
+command=npm test -- --run
+node=v22.23.4
+npm=10.9.9
+TEMP=C:\Users\ASUS\Desktop\Health Check\frontend\.tmp-build-task17
+exitCode=0
+durationSec=22.836
+
+
+> health-check-frontend@1.0.0 test
+> vitest run --run
+
+
+ RUN  v3.2.7 C:/Users/ASUS/Desktop/Health Check/frontend
+
+ ✓ src/__tests__/auth.test.ts (4 tests) 61ms
+ ✓ src/__tests__/analyticsApi.test.ts (3 tests) 18ms
+ ✓ src/__tests__/http.test.ts (6 tests) 53ms
+ ✓ src/utils/__tests__/analytics.test.ts (10 tests) 17ms
+ ✓ src/utils/__tests__/format.test.ts (6 tests) 11ms
+ ✓ src/utils/__tests__/auditReason.test.ts (9 tests) 11ms
+ ✓ src/components/__tests__/StatePanel.test.ts (3 tests) 78ms
+ ✓ src/__tests__/sessionRevalidation.test.ts (6 tests) 262ms
+ ✓ src/components/__tests__/ReportPanel.test.ts (3 tests) 138ms
+ ✓ src/components/__tests__/PageHeader.test.ts (2 tests) 644ms
+   ✓ PageHeader 页面说明 > 将页面说明收为操作区上方的问号帮助入口  623ms
+ ✓ src/router/__tests__/postLoginTarget.test.ts (11 tests) 18ms
+ ✓ src/views/__tests__/measurement.test.ts (2 tests) 6ms
+ ✓ src/components/__tests__/ScoreBreakdown.test.ts (2 tests) 79ms
+ ✓ src/views/__tests__/GrowthModelRoute.test.ts (4 tests) 1468ms
+   ✓ 管理员指定并恢复自动路由  872ms
+   ✓ 只有自动路由时禁用下拉  345ms
+ ✓ src/components/__tests__/NotificationPanel.test.ts (10 tests) 1729ms
+   ✓ 公告中心弹层与公告详情（EXAM-04 交互升级） > 每次打开重新拉取 50 条公告，并展示未读/已读行与未读数  453ms
+ ✓ src/views/__tests__/StudentExtReport.test.ts (2 tests) 1098ms
+   ✓ 两层均提示冲突并保留原文  757ms
+   ✓ 无冲突时不误报  339ms
+ ✓ src/views/__tests__/EntryActions.test.ts (3 tests) 92ms
+ ✓ src/views/__tests__/LoginView.test.ts (6 tests) 791ms
+ ✓ src/components/__tests__/GradeScaleBand.test.ts (7 tests) 154ms
+ ✓ src/layouts/__tests__/AppLayoutNotifications.test.ts (1 test) 92ms
+ ✓ src/views/__tests__/AdminItems.test.ts (3 tests) 1809ms
+   ✓ AdminItems 口径与约束 > 在“新建项目”上方提供页面说明入口，悬停显示说明  1179ms
+   ✓ AdminItems 口径与约束 > 从表格打开右侧详情抽屉，完整展示被省略的长文本  386ms
+ ✓ src/views/__tests__/AdminRules.test.ts (1 test) 423ms
+   ✓ AdminRules 校验与约束 > 按版本管理约束与校验数据约束展示规则校验与版本约束  421ms
+ ✓ src/views/__tests__/AdminUsers.test.ts (2 tests) 1647ms
+   ✓ AdminUsers 账号列表服务端分页 > 首次加载请求第 1 页并展示总数与分页换页控件  1018ms
+   ✓ AdminUsers 账号列表服务端分页 > 点击下一页按钮重新请求第 2 页并替换当前页数据  627ms
+ ✓ src/views/__tests__/AdminOpsOverview.test.ts (4 tests) 1641ms
+   ✓ 免测与批次总览（AUD-10 只读 + EXAM-05 样例导出入口） > 渲染免测总览与批次列表，展示状态筛选与导出按钮  583ms
+   ✓ 免测与批次总览（AUD-10 只读 + EXAM-05 样例导出入口） > 状态筛选只保留对应状态的免测申请  433ms
+   ✓ 免测与批次总览（AUD-10 只读 + EXAM-05 样例导出入口） > 点击导出调用接口，弹窗展示样例口径说明与校验告警  419ms
+ ✓ src/utils/__tests__/growth.test.ts (2 tests) 5ms
+ ✓ src/views/__tests__/StudentHistory.test.ts (4 tests) 1582ms
+   ✓ StudentHistory 可比趋势与不可比提示 > 趋势图提供数据表与长描述，等级参考线来自规则版本，并保留不可比记录说明  697ms
+   ✓ StudentHistory 可比趋势与不可比提示 > 不可比记录保持“不可直接比较”提示，不绘制趋势线  316ms
+   ✓ StudentHistory 可比趋势与不可比提示 > 历史详情抽屉按 levelInfo 展示等级带（总分区不变）  458ms
+ ✓ src/utils/__tests__/extLabels.test.ts (2 tests) 5ms
+ ✓ src/components/__tests__/EChart.test.ts (7 tests) 363ms
+ ✓ src/views/__tests__/StudentHome.test.ts (2 tests) 762ms
+   ✓ StudentHome 学生图表与等级带 > 单项图 tooltip 含原始值/单位/得分/权重/贡献/规则区间，缺测不补 0，并提供数据表与长描述  403ms
+   ✓ StudentHome 学生图表与等级带 > 有等级配置时在总分区显示等级带、当前等级与距下一等级差距  357ms
+ ✓ src/views/__tests__/AdminAnalytics.test.ts (5 tests) 2781ms
+   ✓ 管理员全局统计分析页 > 展示 KPI、等级构成、分数段、单项率、分组对比与规则版本覆盖，不展示个人明细  804ms
+   ✓ 管理员全局统计分析页 > 筛选条件变化后按当前条件重新加载（规则版本/学期/班级/聚合维度）  540ms
+   ✓ 管理员全局统计分析页 > 打印本页调用 window.print；打印/导出入口带 no-print，图表卡片保留打印  519ms
+   ✓ 管理员全局统计分析页 > 小样本抑制时隐藏 KPI 与分数图表，仍保留规则版本和模型治理信息  410ms
+   ✓ 管理员全局统计分析页 > DEMO 规则不显示等级类指标与等级构成图，分组图改用有效样本数  504ms
+ ✓ src/views/__tests__/AccountCenter.test.ts (8 tests) 2773ms
+   ✓ AccountCenter 个人中心与自助改密 > 显示名必填/长度校验，保存成功后更新 auth.user 与表单  597ms
+   ✓ AccountCenter 个人中心与自助改密 > 后端显示名 422 字段错误展示在对应表单项且不改本地用户  300ms
+   ✓ AccountCenter 个人中心与自助改密 > 密码必填、8~72 位长度与两次输入一致前端校验失败时不请求接口  1000ms
+   ✓ AccountCenter 个人中心与自助改密 > 当前密码错误时展示后端 422 INVALID_CURRENT_PASSWORD 错误  371ms
+ ✓ src/views/__tests__/TeacherBatchAnalytics.test.ts (6 tests) 1878ms
+   ✓ TeacherBatchAnalytics 教师班级/批次分析 > 有等级配置：展示 6 项 KPI、等级构成/总分数段/单项达成率与 n/规则版本/生成时间，且不展示个人明细或名次  642ms
+   ✓ TeacherBatchAnalytics 教师班级/批次分析 > DEMO/未配置等级：不显示及格率与优秀率 KPI、不渲染等级构成图，仅保留分数段与单项图  353ms
+ ✓ src/views/__tests__/AdminExtModelConsoleFlags.test.ts (9 tests) 3580ms
+   ✓ AdminExtFeatureFlags 扩展灰度开关与回退面板 > GLOBAL 保存提交 scopeType=GLOBAL 且 scopeKey=*，成功后重新加载列表  686ms
+   ✓ AdminExtFeatureFlags 扩展灰度开关与回退面板 > CLASS 非法 scopeKey 在前端被校验且不提交  362ms
+   ✓ AdminExtFeatureFlags 扩展灰度开关与回退面板 > 停用开关作为回退，提交 enabled=false  483ms
+   ✓ AdminExtFeatureFlags 扩展灰度开关与回退面板 > 保存返回 403 时展示权限不足而非成功  584ms
+   ✓ AdminExtFeatureFlags 扩展灰度开关与回退面板 > 保存返回 422 时展示参数校验错误  409ms
+   ✓ AdminExtFeatureFlags 扩展灰度开关与回退面板 > 管理控制台在既有管理员路由页面中挂载「灰度开关与回退」区域  646ms
+ ✓ src/views/__tests__/NotificationCenter.test.ts (11 tests) 3557ms
+   ✓ 通知中心（EXAM-04 站内） > 渲染服务端分页结果与全局未读数；默认每页 10 条且 total 不超过页大小时隐藏分页器  392ms
+   ✓ 通知中心（EXAM-04 站内） > 未读页签与类型筛选都向服务端发请求；切换筛选时页码重置为 1  662ms
+   ✓ 通知中心（EXAM-04 站内） > 分页器显示总数；翻页与改每页大小都重新请求服务端  671ms
+   ✓ 通知中心（EXAM-04 站内） > 无通知时显示暂无通知；筛选无结果时显示当前筛选空态并可清除筛选  365ms
+ ✓ src/__tests__/router.test.ts (6 tests) 11632ms
+   ✓ 路由守卫：登录态、角色边界与静态页 > 未登录访问受保护页面重定向到登录页并携带 redirect  7529ms
+   ✓ 路由守卫：登录态、角色边界与静态页 > 学生访问教师端或管理端 -> 403 权限不足页，并记录来源路径  365ms
+   ✓ 路由守卫：登录态、角色边界与静态页 > 教师不能访问学生端与管理端；管理员可进入治理台并可使用教学视角  1654ms
+   ✓ 路由守卫：登录态、角色边界与静态页 > 已登录用户访问登录页会回到对应角色首页；未知路径显示 404  2055ms
+ ✓ src/views/__tests__/AdminAnalyticsExport.test.ts (5 tests) 3568ms
+   ✓ AdminAnalytics PNG/CSV 导出与打印/无障碍收尾 > 逐图导出 PNG：点击按钮调用 ECharts getDataURL，文件名带图表名/规则版本/筛选范围/生成时间  952ms
+   ✓ AdminAnalytics PNG/CSV 导出与打印/无障碍收尾 > 小样本 suppressed：指标图不渲染也不可导出；治理信息保留，全部图表 PNG 与 CSV 均不可导出  586ms
+   ✓ AdminAnalytics PNG/CSV 导出与打印/无障碍收尾 > 导出 CSV：内容含筛选范围/规则版本/生成时间与各聚合区，且不含个人明细或名次  1092ms
+   ✓ AdminAnalytics PNG/CSV 导出与打印/无障碍收尾 > 图表具备短/长描述与数据表回退；分组表只有群体标签与统计列，无姓名/学号/名次列  510ms
+   ✓ AdminAnalytics PNG/CSV 导出与打印/无障碍收尾 > 打印前自动展开全部图表数据表、打印后恢复；页头操作与筛选区为 no-print，图表卡片保留打印  426ms
+ ✓ src/views/__tests__/StudentGrowthMeals.test.ts (3 tests) 2283ms
+   ✓ StudentGrowthMeals 外出就餐一等场景 > 默认进入「外出就餐」：加载启用食物列表并展示每 100 克营养、份量与过敏原  741ms
+   ✓ StudentGrowthMeals 外出就餐一等场景 > 加入食物后按份量折算并合计，标记忌口时高亮命中过敏原，并提示信息不完整  880ms
+   ✓ StudentGrowthMeals 外出就餐一等场景 > 「用自由查询核对这一餐」：带入食名与克数调用营养查询，并展示过敏原列  660ms
+
+ Test Files  37 passed (37)
+      Tests  180 passed (180)
+   Start at  23:53:35
+   Duration  19.86s (transform 36.48s, setup 14.08s, collect 262.36s, tests 47.11s, environment 145.18s, prepare 17.12s)
+

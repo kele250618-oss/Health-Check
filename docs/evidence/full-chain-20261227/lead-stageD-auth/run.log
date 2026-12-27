@@ -1,0 +1,80 @@
+[16:34:23] D1 认证/账户/通知/导入导出 E2E 开始；RUN_ID=20261227163423；BASE=http://127.0.0.1:5177
+[16:34:23] 证据目录：C:\Users\ASUS\Desktop\Health Check\docs\evidence\full-chain-20261227\lead-stageD-auth
+[16:34:23] 临时账号（本次导入创建）：e2e_d1_my62j8x4（显示名 D1认证临时账号）
+[16:34:23] 旧证据保护快照：docs/evidence 非 team/ 区域共 1301 个文件
+[16:34:24] 浏览器：C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe（headless=true）
+[16:34:24] === 阶段 A：匿名访问 / 401 / 登录页校验 ===
+[16:34:24] PASS A-01 匿名访问受保护页面 → /login?redirect=<目标> — redirect=/student/history；演示账号卡片 6 个
+[16:34:24] PASS A-02 匿名 API 401：/me、/notifications、/admin/users — 三个受保护接口均返回 401 UNAUTHORIZED
+[16:34:25] PASS A-03 登录表单空值/短值本地校验，不发起 POST /sessions — 空值/短值均本地拦截，未发 POST /sessions
+[16:34:25] PASS A-04 错误口令登录：401 INVALID_CREDENTIALS 并展示提示 — 401 INVALID_CREDENTIALS；提示「账号或密码错误」
+[16:34:26] === 阶段 P：管理员登录与当前 jar/前端预检 ===
+[16:34:26] PASS P-01 管理员登录进入 /admin；顶栏显示名/登录名/账户入口与 /me 一致 — admin / 系统管理员；顶栏入口=menu
+[16:34:27] PASS P-02 后端为当前代码：/me/profile、/me/password、通知分页新契约可用 — PATCH/PUT 校验 422；通知分页 page/size 字段存在；当前通知 total=0 unread=0
+[16:34:28] PASS P-03 前端为当前源码：账户入口/个人中心页面与公告弹层可用 — /account 页面与公告弹层均为当前实现
+[16:34:28] === 阶段 M：账号 CSV 导入 / 国标样例导出与下载 ===
+[16:34:29] PASS M-01 账号 CSV 导入预检：只校验不写库，有效 1/无效 3 与行级错误正确 — 4 行：有效 1、无效 3；预检后库中仍无该账号
+[16:34:30] PASS M-02 账号 CSV 导入确认：创建 1 个、跳过 3 行；新账号出现在列表且信息正确 — user id=9 login=e2e_d1_my62j8x4；响应未回显密码
+[16:34:31] PASS M-03 国标样例导出弹窗：DEMO 样例口径、告警、文件名/行数元数据正确 — batch=2 模式=DEMO 规则=DEMO_2024 行数=2 告警=2；样例口径已明示
+[16:34:32] PASS M-04 国标样例 CSV 真实下载：下载事件、文件名、BOM/表头/行数/内容与接口一致 — 下载 national-export-batch-2-20261228-0034.csv（707 bytes，2 数据行）；与接口 csv 一致
+[16:34:32] === 阶段 T：临时账号个人中心 / 改密 / 401 / 登录回跳 ===
+[16:34:33] PASS T-01 导入的临时账号登录并进入 /student；顶栏显示名/登录名正确 — e2e_d1_my62j8x4 / D1认证临时账号；登录回跳 /student
+[16:34:33] PASS T-02 个人中心入口与账号信息展示正确（登录名/角色/不可修改/回填/高亮） — 顶栏入口(menu)进入 /account；登录名/角色/说明/回填/高亮/会话失效提示正确
+[16:34:33] PASS T-03 显示名客户端校验：空与超长拦截，不发 PATCH — 空与 51 字符均被前端拦截，未发 PATCH，服务端显示名未变
+[16:34:34] PASS T-04 显示名后端 422（空/超长）且不落库 — 空/纯空白/51 字符均 422 VALIDATION_ERROR（displayName）；未落库
+[16:34:34] PASS T-05 显示名修改成功：trim、PATCH 200、顶栏同步、刷新持久化 — PATCH 200；trim 后 "D1更名测试"；顶栏即时同步；刷新后持久化
+[16:34:34] PASS T-06 显示名恢复初始值并同步顶栏 — 显示名恢复为 D1认证临时账号
+[16:34:35] PASS T-07 密码客户端校验：必填、长度（短/超长）、两次不一致，不发 PUT — 必填/短密码/73 位/两次不一致均本地拦截，未发 PUT
+[16:34:35] PASS T-08 当前密码错误：422 INVALID_CURRENT_PASSWORD，字段错误且不登出 — PUT 422 INVALID_CURRENT_PASSWORD；字段错误展示；未登出
+[16:34:36] PASS T-09 新旧密码相同：422 PASSWORD_UNCHANGED，字段错误且不登出 — PUT 422 PASSWORD_UNCHANGED；字段错误展示；未登出
+[16:34:37] PASS T-10A 改密前建立第二会话（用于验证改密后其他会话失效） — e2e_d1_my62j8x4 第二会话已登录（/student），用于验证改密后旧会话失效
+[16:34:37] PASS T-10 改密成功：PUT 204 → DELETE 204 → 登录页；提示正确 — PUT 204 → 提示“密码已修改，请重新登录” → DELETE 204 → /login；/me 401
+[16:34:38] PASS T-10B 改密后其他会话失效：旧会话 GET /me → 401 SESSION_REVOKED；访问受保护页回登录页 — 旧会话 GET /me → 401 SESSION_REVOKED；访问 /notifications → /login?redirect=/notifications；/me 401
+[16:34:38] PASS T-11 旧密码失效：旧密码登录 401 INVALID_CREDENTIALS 并提示 — 旧口令登录 401 INVALID_CREDENTIALS；提示「账号或密码错误」
+[16:34:38] PASS T-12 新密码登录成功进入 /student — 新口令登录 200，进入 /student；显示名仍为 D1认证临时账号
+[16:34:39] PASS T-13 改回初始口令并验证可登录（可重复性） — 新口令改回初始口令成功，初始口令可再次登录
+[16:34:39] PASS T-14 已登录访问 /login 自动回到 /student — 已登录访问 /login → 自动回 /student
+[16:34:40] PASS T-15A 账户菜单“切换账号”：确认 → DELETE 204 → /login?switched=1 → 重新登录成功 — 账户菜单“切换账号”→ 确认 → DELETE 204 → /login?switched=1 → 原口令重新登录 /student
+[16:34:40] PASS T-15 退出登录：确认框 → DELETE 204 → /login；/me 401 — 账户菜单/退出确认框 → DELETE 204 → /login；/me 401
+[16:34:41] PASS T-16 匿名访问 /account → /login?redirect=/account；登录后回跳 /account — 匿名 /account → /login?redirect=/account → 登录后回到 /account
+[16:34:42] PASS T-17 匿名访问 /student/history?view=trend → 登录后回跳并保留 query — 匿名 /student/history?view=trend → 登录后回到同路径且保留 query
+[16:34:43] PASS T-18 匿名访问 /admin/users → 学生登录后回退 /student（角色不匹配） — redirect=/admin/users 对学生非法 → 回退 /student（未进入 /forbidden 或 /admin/users）
+[16:34:44] PASS T-19 开放重定向防护：redirect=//evil.example → 回 /student — redirect=//evil.example 被拒绝 → 回退 /student
+[16:34:44] PASS T-20 开放重定向防护：redirect=https://evil.example → 回 /student — redirect=https://evil.example 被拒绝 → 回退 /student
+[16:34:59] FAIL T-21 会话失效 401：清 Cookie 触发请求 → /login?redirect=/notifications；重新登录回跳 — page.waitForResponse: Timeout 15000ms exceeded while waiting for event "response"
+[16:35:05] FAIL T-22 最终退出登录；/me 401 — locator.waitFor: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('.topbar__logout').first() to be visible[22m
+
+[16:35:05] === 阶段 E：教师角色认证与越权 ===
+[16:35:06] PASS E-01 teacher1 登录进入 /teacher；顶栏显示名/登录名与 /me 一致 — teacher1 / 王老师
+[16:35:06] FAIL E-02 教师访问 /admin/users 被路由守卫拦截到 /forbidden — 所需角色说明：期望包含「需要「管理员」角色」，实际「FitInsight 体质健康测试系统 403 权限不足，无法访问该页面 当前账号角色为「教师」，访问该页面需要「系统管理员」角色。 学生仅可查看本人已发布数据，教师仅可访问已授权班级。 你尝试访问的是 /admin/users。 返回我的首页 返回上一页 如确需访问，请联系系统管理员为账号开通相应班级授权或角色。」
+[16:35:07] PASS E-03 教师 API 越权 403：账号/审计/国标导出/导入预检 — 账号列表/审计/国标导出/导入预检 均 403 FORBIDDEN
+[16:35:07] PASS E-04 教师可访问 /account 与 /notifications，信息正确且无加载错误 — 教师通知 total=0 unread=0
+[16:35:08] PASS E-05 教师退出登录：DELETE 204 → /login；/me 401 — 退出 → /login；/me 401
+[16:35:08] === 阶段 S/N：学生角色、越权与通知全流程 ===
+[16:35:08] 选择通知测试账号：student_a（total=2 unread=2）
+[16:35:09] PASS S-01 学生登录进入 /student；顶栏显示名/登录名与 /me 一致 — student_a / 学生甲
+[16:35:09] FAIL S-02 学生访问 /admin/users 与 /teacher 均被拦截到 /forbidden — 所需角色说明：期望包含「需要「管理员」角色」，实际「FitInsight 体质健康测试系统 403 权限不足，无法访问该页面 当前账号角色为「学生」，访问该页面需要「系统管理员」角色。 学生仅可查看本人已发布数据，教师仅可访问已授权班级。 你尝试访问的是 /admin/users。 返回我的首页 返回上一页 如确需访问，请联系系统管理员为账号开通相应班级授权或角色。」
+[16:35:09] PASS S-03 学生 API 越权 403：账号/国标导出/批次列表/导入预检 — 账号列表/国标导出/批次列表/导入预检 均 403 FORBIDDEN
+[16:35:09] PASS S-04 学生可访问 /account 与 /notifications — 学生可访问 /account 与 /notifications（total=2 unread=2）
+[16:35:10] PASS S-05 已登录访问 /login 自动回 /student — 已登录访问 /login → 自动回 /student
+[16:35:10] 通知初始状态：total=2 unread=2 unreadIds=[2,1]
+[16:35:10] PASS N-01 顶栏铃铛未读数/红点与 unread-count 一致 — unread=2；铃铛 aria-label「打开公告，2 条未读」+ 红点
+[16:35:10] PASS N-02 公告弹层打开：标题/未读数/列表与接口一致 — rows=2（接口 2），header「公告 2 未读 全部已读」
+[16:35:11] PASS N-03 公告详情打开不自动已读：标题/类型/内容/未读状态正确，未读数不变 — 详情标题「体测成绩已发布」；状态未读；未读数保持 2
+[16:35:11] PASS N-04 详情中标记已读：POST 200、详情/列表/铃铛同步、按钮态正确 — POST 200 read=true；未读 2→1；铃铛/弹层同步；按钮态正确
+[16:35:13] PASS N-05 关闭公告后焦点回到铃铛；重开“查看全部通知”进入通知中心 — 关闭详情→关闭弹层→焦点回铃铛；重开→“查看全部通知”→ /notifications
+[16:35:13] PASS N-06 通知中心列表/未读筛选/全部已读/清除筛选正确 — total=2；未读筛选 1 条；全部已读 marked=1；清除筛选后未读 0
+[16:35:13] PASS N-07 幂等：read-all 再次调用 marked=0；单条 read 重复 200 read=true — read-all 再次调用 marked=0；通知 2 连续 read 两次均 200/read=true
+[16:35:14] PASS N-08 恢复通知初始未读状态（集合/计数/总数与初始一致） — 未读集合与计数已恢复为初始：total=2 unread=2 ids=[2,1]
+[16:35:14] PASS N-09 学生退出登录；/me 401 — 退出 → /login；/me 401
+[16:35:14] === 阶段 C：清理与审计 ===
+[16:35:15] PASS C-01 管理员在账号管理停用临时账号（PATCH 200、状态已停用、API enabled=false） — user id=9 已停用；列表/API 均显示已停用
+[16:35:16] 清理核对：{"login":"e2e_d1_my62j8x4","existed":true,"disabled":true,"displayName":"D1认证临时账号","passwordState":"initial","actions":[],"error":null}
+[16:35:17] PASS T-23 停用账号登录被拒：401 ACCOUNT_DISABLED 并提示 — 停用账号登录 401 ACCOUNT_DISABLED；提示「账号已停用，请联系管理员」
+[16:35:17] PASS C-02 审计留痕与敏感回显检查（导入/导出/显示名/改密） — USER_IMPORT=1、NATIONAL_EXPORT=1、USER_DISPLAY_NAME_UPDATE=2、USER_PASSWORD_CHANGE=2；无明文口令/哈希
+[16:35:17] PASS C-03 管理员退出登录：DELETE 204 → /login；/me 401 — 退出 → /login；/me 401
+[16:35:17] === 阶段 Z：全局诊断与旧证据保护 ===
+[16:35:17] PASS Z-01 无未预期 console/page error（仅允许已登记 401/403/422 网络日志） — pageerror=0；未预期 console error=0；预期内 401/403/422 控制台日志 54 条（已在 result.json 登记）
+[16:35:17] FAIL Z-02 旧证据无覆盖：docs/evidence 非 team/ 区域前后快照一致 — 受保护旧证据发生变化（43 个文件）：docs/evidence/full-chain-20261227/lead-stageD-auth/downloads/national-export-batch-2-20261228-0034.csv, docs/evidence/full-chain-20261227/lead-stageD-auth/run-20261227163423.log, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-account.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-home.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-import-created.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-import-preview.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-national-export-dialog.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-notification-panel.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/admin-temp-disabled.png, docs/evidence/full-chain-20261227/lead-stageD-auth/screenshots/fail-E-02-1798389306985.png

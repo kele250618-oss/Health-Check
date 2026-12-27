@@ -90,3 +90,16 @@
 - 本会话快照日志：`docs/evidence/full-chain-20261227/` 下 `stageA-*-current.log`、`browser-flow-current.log`、`growth-flow-current.log`、`aud-flow.log`、`aud03-local.log`、`analytics-flow.log`、`stageC-analytics-fixture.log`
 - 阶段 D：`docs/evidence/full-chain-20261227/team/lead-stageD-auth/`、`docs/evidence/full-chain-20261227/lead-stageD-pages/`
 - 浏览器截图：`docs/evidence/01-*.png`～`71-*.png`、`docs/evidence/growth-*.png`、`docs/evidence/aud-e2e/`、`docs/evidence/aud03-local/`、`docs/evidence/analytics/`（均在本轮运行中重生成/覆盖；旧版本可从 Git 历史取回）
+
+---
+
+## 附：V17 工作区最终复跑（2026-12-28 00:47～00:57）
+
+并行会话在 00:44～00:46 提交 `c6fab56`/`2009e28`（含 V17 教师事件通知）后，本会话在隔离库上重新执行：
+
+- **阶段 A**：后端 **19 类 172 项**通过（`stageA-backend-final-v17.log`，00:48）；前端 typecheck 退出 0、**40 文件 197 项**通过、build 成功（`stageA-*-final-v17.log`，00:48）。
+- **核心 C（V17 当前）**：`browser_flow` **25/25**（`browser-flow-v17.log`，00:54）；`growth_flow` **19/19**（`growth-flow-v17.log`，00:54）；`aud_flow` **退出 0**，25.172 s（`aud-flow-v17.log`，00:55）；`aud03_local` **4/4**，8.199 s（`aud03-local-v17.log`，00:55）；`analytics_flow` **10/10**（`analytics-flow-v17.log`，00:56；`AnalyticsIntegrationTest` 13/13）。
+- **阶段 D**：并行团队 `fullchain_auth_flow` **61/61**（00:46，`tests/e2e/.runtime/package3-auth-20261228/`）、`fullchain_pages_flow` **61/61**（00:45，`team/lead-stageD-pages/`）；详见 `team/D-results-final.md`。本会话早先 V16 的 `full_chain_audit` 16/19 中，P0-05 未在 D1/D2 复现；P1-03b（模板 REJECTED 筛选 422）与 P1-06（脚本 innerText 参数）仍需在原脚本层面复核。
+- **测试适配**：`tests/e2e/browser_flow.mjs` 在 `/admin/audit` 增加将分页大小设为 50 的步骤（审计页已改客户端分页，默认每页 10 条，否则本链路产生的“发布成绩/复核通过/创建账号”不在首页）；脚本改动未提交，需纳入最终审查。
+- 备份：`.runtime/backup/20261228-005432/`（aud 夹具重建前 `health_check_test`）。
+- 仍非最终冻结：并行会话继续更新 UI/文档；真实模型、性能、物理打印/读屏、RES-01/RES-02 人工与决策门控项未纳入通过。

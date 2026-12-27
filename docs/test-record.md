@@ -641,15 +641,15 @@ v2 ZIP SHA-256 校验值
 
 **边界**：阶段 A 运行后并行会话仍在改源码（00:20 仍有修改）；5173 被并行会话占用、源码未静默，E2E 无法独占，故阶段 C/D 延后。未改业务代码/DB/迁移；仅 ud_flow.mjs 最小适配与新增 E2E/审计脚本；未提交/未推送。未验证项：aud_flow/aud03_local/analytics_flow、阶段 D、物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项。
 
-### 60. 班级成员名单 CSV 批量导入（2026-12-28 00:16～00:25，Asia/Shanghai）
+### 本会话任务记录：班级成员名单 CSV 批量导入与任务包3 E2E（2026-12-28 00:16～00:46，Asia/Shanghai）
 
-按本会话用户“任务包1→2→3”的选择，在 `V15` 凭据版本（任务包1）基础上完成 **任务包2：班级成员名单 CSV 批量导入**。任务包3的核心浏览器 E2E 未由本会话运行；项目记录 §83 显示用户 00:21 决定核心 E2E/阶段 D 留待下一轮，并行会话已准备 `fullchain_auth_flow.mjs` 等脚本，本会话不重复造脚本、不把未运行写成通过。本轮保留所有并行改动，未改 V16/公告等并行功能、开发库或运行服务；未提交。
+按本会话用户“任务包1→2→3”的选择，在 `V15` 凭据版本（任务包1）基础上完成 **任务包2：班级成员名单 CSV 批量导入**。任务包3在并行全链路任务占用期间等待，00:45 后确认无活动 E2E/源码写入，本会话于 00:46 独立复跑 `fullchain_auth_flow.mjs` **61/61**；并行 `team/lead-stageD-pages` 00:45 **61/61** 覆盖 GB_2014 等页面入口。本轮保留所有并行改动，未改 V16/公告等并行功能、开发库或运行服务；未提交。
 
 **新增/修改**
 - 后端：`AdminClassController` 的 `POST /{id}/students/import/preview`、`POST /{id}/students/import`；`ClassService.previewStudentImport/importStudents`；4 个 DTO；`UserMapper.findByLogins`、`ClassMapper.findStudentMemberships`；复用 `classes/members/users`，无新增迁移。
 - 测试：`ClassMemberImportIntegrationTest`（2 项）；前端 `AdminClasses.test.ts`（2 项）。
 - 前端：`AdminClasses.vue` 导入按钮/对话框/预检表/确认导入；`api/admin.ts` 类型与函数；`format.ts` 审计标签。
-- 文档：`api.md`、`需求实现文档`、`AI交接`、`progress` §84、本节。
+- 文档：`api.md`、`需求实现文档`、`AI交接`、`progress「本会话任务记录」`、本节。
 
 **验证结果（实跑）**
 
@@ -665,7 +665,9 @@ v2 ZIP SHA-256 校验值
 - 后端集成覆盖：预检不写库、有效行写入、重复导入全部跳过（已在本班/其他班级/重复/不存在/停用/非学生）、管理员可导入而教师 403、未知班级 404、`CLASS_MEMBER_IMPORT` 审计、无账号创建。
 - 前端组件覆盖：预检结果渲染（有效 1/无效 1）、逐行“账号不存在”、确认导入调用与刷新、无有效行时禁用确认。
 - 未运行浏览器端到端班级导入；未实现 SSO/学籍同步、教师端导入、导入撤销/历史、复杂多列 CSV 解析、导入后的即时逐人错误定位扩展。
-- 任务包1 `AccountIntegrationTest` 8/8 于 00:11 定向通过，并包含在 19/170 全量中；V15 双会话断言见 `progress` §80/§84。组内并发/环境说明：全量测试运行期间并行会话仍在修改工作区；本数字是 2026-12-28 00:22/00:25 当前快照，不是最终冻结基线。前端 Vitest 首次因沙箱阻止 esbuild 子进程返回 spawn EPERM，按项目记录放宽沙箱后通过。
+- 任务包1 `AccountIntegrationTest` 8/8 于 00:11 定向通过，并包含在 19/170 全量中；V15 双会话断言见 `progress` §80 与「本会话任务记录」。组内并发/环境说明：全量测试运行期间并行会话仍在修改工作区；本数字是 2026-12-28 00:22/00:25 当前快照，不是最终冻结基线。前端 Vitest 首次因沙箱阻止 esbuild 子进程返回 spawn EPERM，按项目记录放宽沙箱后通过。
+
+**任务包3 E2E（等待占用后执行）**：本会话 00:46 独立运行 `tests/e2e/fullchain_auth_flow.mjs` → **PASS=61 FAIL=0 SKIP=0**（匿名/登录回跳/开放重定向、三角色越权、账号 CSV 导入预检+确认、/account 显示名/改密+旧会话 `SESSION_REVOKED`、通知弹层/分页/已读/未读/恢复、国标样例导出真实下载、停用账号、审计与旧证据保护）；临时账号 `e2e_d1_my62yl50` 已停用、通知状态恢复，证据在 `tests/e2e/.runtime/package3-auth-20261228/`（未入库）。并行 `team/lead-stageD-auth` 00:38 61/61、`team/lead-stageD-pages` 00:45 61/61（含 GB_2014 规则页等）作为旁证；`progress` §87 的 60/1 为较早一轮，以 00:38/00:45/00:46 复跑为准。未运行浏览器端到端班级名单导入；班级导入仍仅由后端集成 + 前端组件覆盖。
 
 ### 61. 通知中心后续第1项：管理端 SYSTEM 公告（2026-12-28 00:00～00:28，Asia/Shanghai）
 
@@ -677,7 +679,7 @@ v2 ZIP SHA-256 校验值
 | 后端全量 | **19 测试类 170 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 73.725 s，Maven 01:17（00:24～00:26；含并行 V15/账户菜单/班级成员导入等资产） |
 | `vitest src/views/__tests__/AdminAnnouncements.test.ts` | **4/4 通过** |
 | 前端 typecheck | 退出码 0 |
-| 前端 `vitest run` | 当前 40 文件 196 项通过（含并行资产；§60 00:25 记录；默认并发复跑曾出现 1 条既有 `sessionRevalidation` 节流 flake，限并发复跑全绿） |
+| 前端 `vitest run` | 当前 40 文件 196 项通过（含并行资产；「本会话任务记录」00:25 记录；默认并发复跑曾出现 1 条既有 `sessionRevalidation` 节流 flake，限并发复跑全绿） |
 | 前端 build | 退出码 0，Vite 6.4.6，2428 modules，14.13 s，输出 `.tmp-build-notify`，未覆盖 `dist` |
 
 目标公告 UI：无头 Edge 1440×900 实际执行 `/admin/announcements` 空态→新建草稿→发布→编辑已发布→撤回，5 张截图存 [notification-admin-20261228](evidence/ui-audit/notification-admin-20261228/README.md)；横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 预期 401。验收后已清理测试公告、投递通知和对应公告审计。
@@ -740,3 +742,60 @@ v2 ZIP SHA-256 校验值
 教师端 UI：1440×900、390×844 打开通知中心，列表显示「免测申请」「计划调整」「计划恢复」，1440 下类型筛选「免测申请」后仅剩 1 条；横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。证据见 [teacher-event-notifications-20261228](evidence/ui-audit/teacher-event-notifications-20261228/README.md)（3 张截图）；验收后删除测试通知。
 
 覆盖与边界：触发点覆盖学生发起免测提交/重新提交、训练计划 MANUAL 申请、暂停计划恢复确认；通知写失败不影响主流程。未覆盖教师/管理员代提交、其他学生提交事件、DND/通知偏好、SSE/WebSocket、外部渠道；前端仅新增类型标签，无新增接口或页面。
+
+### 65. 通知中心后续第4项：免打扰/偏好、实时推送与外部渠道取舍（2026-12-28 00:46～00:48，Asia/Shanghai）
+
+本项为范围取舍，不改业务代码、依赖、接口、迁移、页面或测试：DND/通知偏好与 SSE/WebSocket 本轮不做，外部短信/微信/邮件无凭据不接入、只留方案。决策与前置条件见 [决策确认单 2026-12-28](决策确认单_2026-12-28_通知渠道与实时推送.md)。
+
+| 项 | 结果 |
+| --- | --- |
+| 代码/迁移 | 无新增代码、无新增迁移；当前迁移上限 V17，通知上限 7 类 |
+| 定向测试 | 无新增（本项不产生代码）；沿用 `AppLayoutNotifications.test.ts`（60s 可见轮询/隐藏暂停/退出清理）、`NotificationCenter.test.ts` 12 项、`NotificationImportExportIntegrationTest` 11 项 |
+| 最近全量基线 | 后端 **19 类 172 项**（00:44，0 失败/错误/跳过）；前端 **40 文件 197 项**（00:45，0 失败）；typecheck/build 通过；非最终冻结 |
+| UI | 无新增 UI；不新增 SSE/WebSocket、外部渠道入口或偏好页面 |
+| 文档 | `docs/决策确认单_2026-12-28_通知渠道与实时推送.md`、`docs/需求实现文档.md` §2.6.3、progress §89、本节 |
+
+结论：当前保留站内通知 + 60s 轮询、已读/本人删除与现有筛选；DND/偏好、实时推送、外部渠道均待产品/校方确认，未实现不写成已实现。外部渠道若要实施，需先确认校方账号/密钥/模板、用户同意与退订、联系方式与数据最小化，并另开开发任务包。
+
+### 66. V17 工作区核心 C 链复跑与阶段 D 最终结果（2026-12-28 00:47～00:57，Asia/Shanghai；非最终冻结）
+
+并行会话提交 `c6fab56`/`2009e28`（含 V17 教师事件通知）后，本会话在隔离库/端口上复跑当前工作区。详见[全链路快照报告](evidence/full-chain-20261227/lead-fullchain-report.md)及 `team/D-results-final.md`。
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 后端全量（隔离 `health_check_test_chain`） | **19 类 172 项通过**，0 失败/错误/跳过，`BUILD SUCCESS`，00:48 | `full-chain-20261227/stageA-backend-final-v17.log` |
+| 前端 typecheck / Vitest / build | typecheck 退出 0；**40 文件 197 项通过**，0 失败；build 成功（00:48） | `stageA-{typecheck,vitest,build}-final-v17.log` |
+| `browser_flow.mjs` | **25/25 通过**，退出码 0（00:54） | `browser-flow-v17.log` |
+| `growth_flow.mjs` | **19/19 通过**（13 步），退出码 0（00:54） | `growth-flow-v17.log` |
+| `aud_flow.mjs` | **通过**，退出码 0，25.172 s（00:55） | `aud-flow-v17.log`、`evidence/aud-e2e/` |
+| `aud03_local.mjs` | **4/4 场景通过**，8.199 s，退出码 0（00:55） | `aud03-local-v17.log`、`evidence/aud03-local/` |
+| `analytics_flow.mjs` | **10/10 通过**，退出码 0（00:56）；`AnalyticsIntegrationTest` 13/13 | `analytics-flow-v17.log`、`stageC-analytics-fixture-v17.log` |
+| `fullchain_auth_flow.mjs`（团队） | **61/61 通过**（00:46） | `tests/e2e/.runtime/package3-auth-20261228/`、`team/D-results-final.md` |
+| `fullchain_pages_flow.mjs`（团队） | **61/61 通过**（00:45） | `team/lead-stageD-pages/`、`team/D-results-final.md` |
+
+说明：
+- 核心 C 使用隔离库（`health_check_chain_v17`；aud/aud03/analytics 使用 `health_check_test`；测试库 `health_check_test_chain`）与 5177 重写代理 → 5176 preview（5173 被并行占用；脚本副本仅改前端 base）。aud 夹具为 6 账号 + seed 发布 + 删除 student_d + NUTRITION 授权；重建前备份 `.runtime/backup/20261228-005432/`；未调用真实模型/高德。
+- 本会话早先 V16 的 `full_chain_audit` 16/19 中 P0-05 未在 D1/D2 复现；P1-03b（模板 `status=REJECTED` 筛选 422）与 P1-06（脚本 `innerText` 参数错误）仍在原脚本层面待复核。
+- 测试适配：`tests/e2e/browser_flow.mjs` 在 `/admin/audit` 增加将分页大小设为 50 的步骤（审计页已改客户端分页，默认每页 10 条，否则本链路动作不在首页；未提交，需纳入最终审查）。
+- 仍未验证：真实外部模型、性能基准、物理打印/PDF、真实读屏/跨浏览器、RES-01/RES-02 人工双评、决策门控项；最终冻结前需再跑一次并统一归档。
+
+### 67. 全链路最终收口：V17 五链、阶段 D 与 audit 19/19（2026-12-28 00:47～01:08，Asia/Shanghai；非最终冻结）
+
+本文件 §66 的 V17 快照后，团队完成阶段 C/D 证据核验与 audit 补跑；完整索引见 [docs/evidence/full-chain-20261227/README.md](evidence/full-chain-20261227/README.md) §6。
+
+| 项目 | 最终 V17 结果 | 证据 |
+| --- | --- | --- |
+| 后端全量 | 19 类 172 项，0 失败/错误/跳过，BUILD SUCCESS | stageA-backend-final-v17.log |
+| 前端 typecheck / Vitest / build | 通过 / 40 文件 197 项 / 成功 | stageA-*-final-v17.log |
+| browser_flow | 25/25 | rowser-flow-v17.log |
+| growth_flow | 19/19 | growth-flow-v17.log |
+| aud_flow | PASS 25.172s | ud-flow-v17.log |
+| aud03_local | 4/4，8.199s | ud03-local-v17.log |
+| analytics_flow | 10/10 | nalytics-flow-v17.log |
+| 外部 D1 auth / D2 pages | 61/61 / 61/61 | 	eam/lead-stageD-auth/、	eam/lead-stageD-pages/、stageD-pages-rerun3.log |
+| full_chain_d_suite | auth/admin/teacher/student 全部通过 | stageD-role-suite-final-20261228-0103.log |
+| full_chain_audit v2 | **19/19 PASS，0 FAIL/0 SKIP，退出码 0** | 	ask25v2-audit-single.log、	eam/audit-single-19-v2/、	ask25-audit-single.md §7 |
+
+- audit v2 环境：health_check_chain_v17 + 18081/5176/5177 + 01:04:12 脚本；业务源码 00:47:49；运行窗口内无变化。v1（chain_final）16/1/2 属夹具（无可用 SCHEDULED 课次）+ 旧脚本预期 409，不写成产品失败。
+- 产品级修复：GrowthTemplateService 允许 REJECTED 筛选（external，V17 验证）。
+- 未完成：工作区未提交/未最终冻结；H-04c/H-03；物理打印/读屏/真实模型/高德/RES 人工双评/决策门控项；外部个别 README 旧数字滞后。不得把本快照写成最终冻结基线。

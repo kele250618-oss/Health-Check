@@ -1,5 +1,7 @@
 # 阶段 D 页面/功能定向核查：本轮实际运行记录（lead）
 
+> 后续更新：并行团队用 `fullchain_pages_flow.mjs` 在 00:43～00:45 完成更全面的 61 项页面/只读遍历，结果 **61/61 通过**，证据在 `team/lead-stageD-pages/`，详见 `team/D-results-final.md`。本目录的 `full_chain_audit.mjs` 16/19 是更早的独立深测脚本结果，P1-03b/P1-06 仍待该脚本层面复核。
+
 - 运行时间：2026-12-28 00:38～00:39（Asia/Shanghai）
 - 环境：前端 `http://127.0.0.1:5177`（重写代理 → 5176 preview），后端 `18081`（`.runtime/chain-backend-src` fat jar，V16 源码快照），DB `health_check_chain_final`
 - 脚本：`tests/e2e/full_chain_audit.mjs`（未改脚本；`HC_FRONTEND=5177`、`AUDIT_OUT=lead-stageD-pages`）

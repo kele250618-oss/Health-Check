@@ -1,18 +1,18 @@
 # 阶段 D 角色全路由脚本准备说明
 
-> 时点：2026-12-28 00:28（Asia/Shanghai）  
-> 状态：**脚本已准备，未运行**。按 2026-12-28 00:21 的收口决定，阶段 C 剩余链路与阶段 D 执行留待下一轮；本文件只记录本轮并行准备的脚本、覆盖范围、前置条件与风险。  
+> 时点：2026-12-28 00:28 起草；**2026-12-28 00:47–00:56 实际执行**（Asia/Shanghai）  
+> 状态：四份角色脚本与串行套件已实际运行，**全部 exit 0**；结果与跳过项见 [team/D-role-suite-results.md](team/D-role-suite-results.md) 与 [最终日志](stageD-role-suite-final-20261228-0103.log)。本文件保留覆盖范围、前置条件、写入开关与已知缺口，供复核与下一轮补测。  
 > 依据：[全系统链路跑通执行文件](../../全系统链路跑通执行文件.md)、[runbook.md](runbook.md)、[README.md](README.md)
 
 ## 1. 产物
 
 | 文件 | 行数（约） | 定位 | 本轮状态 |
 | --- | ---: | --- | --- |
-| [full_chain_auth.mjs](../../../tests/e2e/full_chain_auth.mjs) | 806 | 未登录/登录退出、redirect 回跳、三角色边界、会话失效、个人中心校验 | 仅 `node --check`，未运行 |
-| [full_chain_admin.mjs](../../../tests/e2e/full_chain_admin.mjs) | 950 | 管理员菜单/路由、用户与 CSV 预检、班级、项目、规则/GB、审计、总览导出、成长数据、模型控制台、分析、通知只读 | 仅 `node --check`，未运行 |
-| [full_chain_teacher.mjs](../../../tests/e2e/full_chain_teacher.mjs) | 706 | 教师工作台、批次工作台、成绩详情、分析/小样本、成长治理、处方、通知、对象级权限 | 仅 `node --check`，未运行 |
-| [full_chain_student.mjs](../../../tests/e2e/full_chain_student.mjs) | 1214 | 学生首页/历史、综合提升各页、扩展各页、公告弹层与通知中心、V14 已读状态 | 仅 `node --check`，未运行 |
-| [full_chain_d_suite.mjs](../../../tests/e2e/full_chain_d_suite.mjs) | 57 | 按认证 → 管理员 → 教师 → 学生顺序串行运行上述四个脚本，失败即停 | 仅 `node --check`，未运行 |
+| [full_chain_auth.mjs](../../../tests/e2e/full_chain_auth.mjs) | 806 | 未登录/登录退出、redirect 回跳、三角色边界、会话失效、个人中心校验 | **已运行**：72 项通过，exit 0 |
+| [full_chain_admin.mjs](../../../tests/e2e/full_chain_admin.mjs) | 950 | 管理员菜单/路由、用户与 CSV 预检、班级、项目、规则/GB、审计、总览导出、成长数据、模型控制台、分析、通知只读 | **已运行**：19 通过、2 门控跳过，exit 0 |
+| [full_chain_teacher.mjs](../../../tests/e2e/full_chain_teacher.mjs) | 706 | 教师工作台、批次工作台、成绩详情、分析/小样本、成长治理、处方、通知、对象级权限 | **已运行**：21 通过、2 条件跳过，exit 0 |
+| [full_chain_student.mjs](../../../tests/e2e/full_chain_student.mjs) | 1214 | 学生首页/历史、综合提升各页、扩展各页、公告弹层与通知中心、V14 已读状态 | **已运行**：16 通过、9 条件跳过，exit 0；通知已读关闭 |
+| [full_chain_d_suite.mjs](../../../tests/e2e/full_chain_d_suite.mjs) | 57 | 按认证 → 管理员 → 教师 → 学生顺序串行运行上述四个脚本，失败即停 | **已运行整包**：全部通过，exit 0 |
 
 另有并行会话产出的 [full_chain_audit.mjs](../../../tests/e2e/full_chain_audit.mjs) 与 [audit-script-plan.md](audit-script-plan.md)，侧重账号 CSV、个人中心、通知分页、GB 成绩、模板/调整审核等新增功能深测；本说明的四份脚本侧重**角色全路由冒烟与页面/接口可用性**，两者互补，不要同时运行。
 

@@ -1,0 +1,47 @@
+{
+  "note": "教师周报复核与训练模板页当前无待处理业务行，使用前端状态注入一条 mock 行验证操作列；未写入数据库。",
+  "cases": [
+    {
+      "page": "TeacherGrowthReviews",
+      "row": "PENDING_REVIEW mock",
+      "before": {
+        "width": 210,
+        "measuredCell": 218,
+        "wrapped": true
+      },
+      "after": {
+        "width": 250,
+        "measuredCell": 250,
+        "wrapped": false
+      }
+    },
+    {
+      "page": "AdminGrowthTemplates",
+      "row": "DRAFT mock",
+      "before": {
+        "width": 150,
+        "measuredCell": 154,
+        "wrapped": true
+      },
+      "after": {
+        "width": 180,
+        "measuredCell": 180,
+        "wrapped": false
+      }
+    },
+    {
+      "page": "TeacherGrowthAdjustments",
+      "row": "PENDING mock",
+      "before": {
+        "width": 150,
+        "measuredCell": 150,
+        "wrapped": false
+      },
+      "after": {
+        "width": 150,
+        "measuredCell": 150,
+        "wrapped": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "generatedAt": "2026-12-27T17:07:46.843Z",
+  "base": "http://127.0.0.1:5177",
+  "evidenceDir": "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2",
+  "counts": {
+    "total": 19,
+    "pass": 19,
+    "fail": 0,
+    "skip": 0
+  },
+  "results": [
+    {
+      "id": "P0-01",
+      "title": "登录回跳矩阵（合法保留/越权回退/开放重定向防护）",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "9/9 例通过：/admin/users→/student；/admin/analytics→/admin/analytics；/teacher/growth/templates→/teacher/growth/templates；/account→/account…",
+      "ms": 11189
+    },
+    {
+      "id": "P0-02",
+      "title": "未登录 401、角色 403（页面+API）、退出登录与受保护页重定向",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "未登录 401/redirect、学生+教师 403（页面与 API）、退出后回跳/重定向均符合",
+      "ms": 7774
+    },
+    {
+      "id": "P0-03",
+      "title": "管理员账号 CSV 两阶段导入：预检不写库→导入→临时账号可登录、无效行未创建",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "预检 3 行（有效 2/无效 1，未写库）→ 导入创建 2 个临时账号；无效行未创建",
+      "ms": 3010
+    },
+    {
+      "id": "P0-04",
+      "title": "账户中心（临时学生）：显示名保存、当前密码错误 422、改密成功→旧密码失败/新密码成功",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "显示名同步顶栏+/me；错误当前密码 422 不登出；改密成功回登录；旧密码失败/新密码成功且显示名保留",
+      "ms": 4798
+    },
+    {
+      "id": "P0-05",
+      "title": "通知：铃铛公告弹层（详情/标记已读/全部已读）+ 通知中心（未读/类型/分页/标记未读/跨用户隔离）",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "公告弹层 2 条（未读 2）；单条已读/全部已读/标记未读与接口同步；未读页签+类型筛选可用；SKIP 分页动作：当前 total=2（≤10，无 ≥11 条通知夹具；分页仅做隐藏/边界断言）；标记未读后未读数 0→1；页面全部已读后未读=0；跨用户通知无重叠",
+      "ms": 10738
+    },
+    {
+      "id": "P0-06",
+      "title": "管理员免测与批次总览：免测状态筛选 + 国标上报样例导出与真实 CSV 下载",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "免测筛选：待审核 1/已通过 0/未通过 0（共 1 条）；国标样例下载 national-export-batch-2-20261228-0106.csv（2 行，含学号/姓名等样例列）",
+      "ms": 3890
+    },
+    {
+      "id": "P1-01",
+      "title": "多标签页会话切换与清 Cookie 后 401 重定向",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "同 context 两页切换账号后 A 页提示并回登录；清 Cookie 后受保护页 401 重定向",
+      "ms": 5374
+    },
+    {
+      "id": "P1-02",
+      "title": "管理员/教师/学生已落地入口：GB_2014 只读、食物营养库、灰度页签、分析页、个人中心/通知",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "GB_2014（启用只读、8 组 1004 条）、管理端分析页、教师/学生个人中心与通知入口正常；食物营养库 5 行；灰度页签；未切换灰度开关",
+      "ms": 7660
+    },
+    {
+      "id": "P1-02b",
+      "title": "管理端分析页 CSV/PNG 下载与打印触发（按抑制态自适应）",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "当前为小样本抑制（KPI 0、图 1）：CSV 禁用=true、PNG 按钮=0、打印触发=1；非抑制态导出由专项测试覆盖",
+      "ms": 2496
+    },
+    {
+      "id": "P1-03",
+      "title": "训练模板审核：管理员创建提交→教师通过/驳回→下架",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "已准备 PENDING 模板夹具",
+      "ms": 78
+    },
+    {
+      "id": "P1-03b",
+      "title": "训练模板教师 UI 通过/驳回/下架与状态回写",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "教师端 UI：模板A「通过并启用」→ ENABLED（随后 API 下架为 DISABLED）；模板B「驳回」→ REJECTED 且审核意见回写",
+      "ms": 5462
+    },
+    {
+      "id": "P1-04",
+      "title": "计划调整审核：学生提交 MANUAL→教师驳回/通过→学生课次状态同步",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "已准备 PENDING 调整夹具",
+      "ms": 66
+    },
+    {
+      "id": "P1-04b",
+      "title": "计划调整教师 UI 驳回/通过与课次 CANCELLED 同步",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "教师 UI：调整 #1 驳回→REJECTED；调整 #2 通过→APPROVED，学生课次 #2 同步 CANCELLED",
+      "ms": 6625
+    },
+    {
+      "id": "P1-05",
+      "title": "GB_2014 学生乙真实夹具准备（缺则经 API 创建批次/CSV/评分/报告/复核/发布）",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "已创建真实 GB_2014 批次 #3 / test #6 并发布（报告 FALLBACK）",
+      "ms": 2199
+    },
+    {
+      "id": "P1-06",
+      "title": "GB_2014 学生乙页面等级带（真实页面，非 mock）",
+      "priority": "P1",
+      "status": "PASS",
+      "detail": "学生首页：GB_2014 总分/等级带（4 档阈值 ≥60/80/90、当前等级高亮、差距提示）正常（本轮新建真实 GB 夹具）",
+      "ms": 1461
+    },
+    {
+      "id": "P2-01",
+      "title": "390×844 关键页面无横向溢出且关键按钮可点",
+      "priority": "P2",
+      "status": "PASS",
+      "detail": "学生端 /student: overflow=0；学生端 /account: overflow=0；学生端 /notifications: overflow=0；管理端 /admin/overview: overflow=0；管理端 /admin/users: overflow=0；教师端 /teacher/growth/templates: overflow=0；教师端 /teacher/growth/adjustments: overflow=0",
+      "ms": 9801
+    },
+    {
+      "id": "P2-02",
+      "title": "审计日志核对（显示名/改密/导入/国标导出/模板/调整；无明文密码）",
+      "priority": "P2",
+      "status": "PASS",
+      "detail": "审计页可检索到：修改显示名、修改登录密码、批量导入账号、国标上报样例、复核运动模板、审核调整申请；页面无明文密码",
+      "ms": 4817
+    },
+    {
+      "id": "GLOBAL-CONSOLE",
+      "title": "未预期 console error / pageerror",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "无（已忽略预期内 401/403/422 资源失败）",
+      "ms": 0
+    },
+    {
+      "id": "GLOBAL-HTTP",
+      "title": "未预期 404/5xx 响应",
+      "priority": "P0",
+      "status": "PASS",
+      "detail": "无",
+      "ms": 0
+    }
+  ],
+  "consoleIssues": [],
+  "httpIssues": [],
+  "outOfScope": [
+    "通知分页翻页：需 ≥11 条通知夹具；当前开发库数量不足时仅验证无分页器/单页显示（已有后端/前端单测覆盖分页）",
+    "灰度开关实际切换：会改变全局行为，本脚本只读打开页签，不执行切换（由 ext_advanced_verify/专项验证覆盖）",
+    "管理端分析页非抑制态 CSV/PNG 导出触发：当前开发库分析结果为小样本抑制/空态（导出按设计禁用）；非抑制态 PNG/CSV 由 AdminAnalyticsExport 单测与 A17 合成夹具证据覆盖，需 ≥5 有效样本的演示数据时可在本脚本重跑验证",
+    "管理员重置他人密码、找回密码、强制首次改密、密码过期、MFA、登录限流/锁定：当前版本未实现，不在本轮范围",
+    "公告后台发布/编辑、通知删除、WebSocket 实时推送、≥11 条通知分页夹具：未实现/无夹具，不作通过断言",
+    "真实外部模型、高德真实 Key：不作为通过条件（本轮不调用）；依赖不可用时只允许清晰降级/占位",
+    "物理打印/PDF、真实读屏、灰度/色觉、Firefox/Safari/真实手机：本轮浏览器脚本未覆盖",
+    "决策门控项 EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09：只登记，不实现、不写相反断言",
+    "食物营养库临时新增→停用写入链路：本脚本只验证列表/筛选只读；写路径由现有单测/专项证据覆盖",
+    "管理端灰度开关实际切换：只读打开，不改变全局开关（由 ext_advanced_verify 专项覆盖）",
+    "计划暂停/恢复申请（RESUME）审核：本轮以 MANUAL 调整的驳回/通过覆盖教师调整审核与课次同步；RESUME 由现有 growth 单测/脚本覆盖",
+    "国标上报样例 CSV 口径：契约第 907 行明确列含“学号/姓名/性别/年级…”用于上报核对，故 task-19 矩阵“无姓名/学号”不按字面断言；脚本改为断言不泄露密码/哈希，并保留样例列校验。若 lead 要求严格匿名请另立口径"
+  ],
+  "artifacts": {
+    "tempAccounts": {
+      "created": true,
+      "student": "e2e_aud_s_MY63O7OT",
+      "teacher": "e2e_aud_t_MY63O7OT",
+      "studentDisabled": true,
+      "teacherDisabled": true
+    },
+    "gbFixture": {
+      "checked": true,
+      "ready": true,
+      "reused": false,
+      "batchId": 3,
+      "testId": 6,
+      "ruleSetId": 2
+    },
+    "templates": {
+      "a": {
+        "id": 13,
+        "code": "AUDIT_TPL_A_MY63O7OT",
+        "name": "阶段D临时模板A（通过后下架）",
+        "lockVersion": 1
+      },
+      "b": {
+        "id": 14,
+        "code": "AUDIT_TPL_B_MY63O7OT",
+        "name": "阶段D临时模板B（驳回）",
+        "lockVersion": 1
+      },
+      "approvedId": 13,
+      "disabled": true
+    },
+    "adjustments": {
+      "firstId": 1,
+      "secondId": 2,
+      "sessionId": 2,
+      "approved": true
+    },
+    "notifications": {
+      "initialUnread": 2,
+      "readTarget": "体测成绩已发布",
+      "allRead": true
+    },
+    "loginRedirects": [
+      "/admin/users→/student",
+      "/admin/analytics→/admin/analytics",
+      "/teacher/growth/templates→/teacher/growth/templates",
+      "/account→/account",
+      "/notifications→/notifications",
+      "//evil.example/path→/student",
+      "https://evil.example/x→/student",
+      "/forbidden→/teacher",
+      "/login→/admin"
+    ],
+    "import": {
+      "preview": "共 3 行 有效 2 无效 1",
+      "imported": true,
+      "toast": "批量导入完成：创建 2 个账号，跳过 1 行无效内容"
+    },
+    "overview": {
+      "filterCounts": {
+        "待审核": 1,
+        "已通过": 0,
+        "未通过": 0
+      },
+      "export": {
+        "fileName": "national-export-batch-2-20261228-0106.csv",
+        "rowCount": 2,
+        "path": "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\downloads\\national-export-batch-2-20261228-0106.csv",
+        "batchId": 2,
+        "dialogText": "国标上报样例导出 样例格式：官方上报表模板未确认前仅供校内核对，不作为正式上报文件；数据范围为该批次「已发布且为当前版」的成绩记录。 文件 national-export-batch-2-20261228-0106.csv · 数据 2 行 · 规则 DEMO_2024 v1 · 生成于 2026-12-28 01:0"
+      }
+    }
+  },
+  "cleanupNotes": [
+    "临时学生 e2e_aud_s_MY63O7OT 停用=200",
+    "临时教师 e2e_aud_t_MY63O7OT 停用=200"
+  ],
+  "evidence": [
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-forbidden-student.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-admin-import-preview.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-admin-import-done.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-account-center.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-account-displayname.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-account-wrong-password.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-account-password-changed.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-notification-panel.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-notification-detail-read.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-notification-center-filter.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-notification-mark-unread.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-admin-overview.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p0-admin-national-export-dialog.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-multi-tab-session-switch.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-admin-rules.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-admin-foods.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-admin-gray-flags.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-admin-analytics-suppressed.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-teacher-templates.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-teacher-adjustments.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p1-gb-student-band.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p2-390-student.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p2-390-account.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p2-390-notifications.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p2-390-overview.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\full-chain-20261227\\team\\audit-single-19-v2\\shots\\p2-admin-audit.png"
+  ]
+}

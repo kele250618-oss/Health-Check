@@ -1,0 +1,139 @@
+﻿=== task-17 阶段A 前端 build ===
+startedAt=2026-12-27 23:55:40
+endedAt=2026-12-27 23:56:23
+cwd=C:\Users\ASUS\Desktop\Health Check\frontend
+command=npm run build
+node=v22.23.4
+npm=10.9.9
+TEMP=C:\Users\ASUS\Desktop\Health Check\frontend\.tmp-build-task17
+preBuildDistIndexLastWrite=2026-12-27 23:55:30
+preBuildDistAssetFiles=113
+exitCode=0
+durationSec=43.231
+postBuildDistIndexLastWrite=2026-12-27 23:56:23
+postBuildDistAssetFiles=113
+
+
+> health-check-frontend@1.0.0 build
+> vue-tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2424 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                        0.92 kB │ gzip:   0.65 kB
+dist/assets/DemoBadge-CEywmWCN.css                     0.62 kB │ gzip:   0.29 kB
+dist/assets/TeacherGrowthAdjustments-BQ5XRJeB.css      0.89 kB │ gzip:   0.34 kB
+dist/assets/StatusTag-CaxgB1Z5.css                     1.07 kB │ gzip:   0.38 kB
+dist/assets/AdminGrowthCanteen-2gldRbDr.css            1.07 kB │ gzip:   0.39 kB
+dist/assets/AppLogo-B43km-yv.css                       1.30 kB │ gzip:   0.43 kB
+dist/assets/PageHeader-b9ZvMavG.css                    1.33 kB │ gzip:   0.54 kB
+dist/assets/NotFoundView-kXwvnSII.css                  1.39 kB │ gzip:   0.50 kB
+dist/assets/AdminGrowthTemplates-iLjIzLhj.css          1.40 kB │ gzip:   0.51 kB
+dist/assets/AdminOpsOverview-sTAoMrgN.css              1.52 kB │ gzip:   0.48 kB
+dist/assets/StudentGrowthConsents-BoKKdffm.css         1.62 kB │ gzip:   0.50 kB
+dist/assets/ForbiddenView-C21GlKPI.css                 1.86 kB │ gzip:   0.57 kB
+dist/assets/StatePanel-D0u4moZ9.css                    1.91 kB │ gzip:   0.57 kB
+dist/assets/AccountCenter-BRvHzwBs.css                 1.92 kB │ gzip:   0.58 kB
+dist/assets/TeacherGrowthReviews-CS_n_psz.css          1.92 kB │ gzip:   0.56 kB
+dist/assets/MetricCard-BMleCY9I.css                    2.11 kB │ gzip:   0.64 kB
+dist/assets/TeacherGrowthTemplates-BTVt0z5Q.css        2.21 kB │ gzip:   0.57 kB
+dist/assets/TeacherGrowthClass-CfM2xFXX.css            2.36 kB │ gzip:   0.64 kB
+dist/assets/AdminRules-D0-hAqSK.css                    2.84 kB │ gzip:   0.72 kB
+dist/assets/analytics-R_A6haBx.css                     2.93 kB │ gzip:   0.83 kB
+dist/assets/AdminUsers-B8n091FR.css                    2.99 kB │ gzip:   0.76 kB
+dist/assets/AdminAudit-3pA0C71f.css                    3.07 kB │ gzip:   0.82 kB
+dist/assets/StudentGrowthOverview-Dfq38FT-.css         3.10 kB │ gzip:   0.74 kB
+dist/assets/AdminGrowthFoodLibrary-DFaKW4Wd.css        3.32 kB │ gzip:   0.93 kB
+dist/assets/NotificationCenter-BEahHqbL.css            3.84 kB │ gzip:   0.96 kB
+dist/assets/StudentGrowthReviews-x5Ih20ad.css          3.96 kB │ gzip:   0.86 kB
+dist/assets/TeacherBatchAnalytics-ebA9ByN7.css         4.39 kB │ gzip:   0.91 kB
+dist/assets/LoginView-CBc0DbOB.css                     4.47 kB │ gzip:   1.15 kB
+dist/assets/AdminHome-CSF2zk7k.css                     4.61 kB │ gzip:   1.07 kB
+dist/assets/AdminItems-CBC5WiAP.css                    4.79 kB │ gzip:   1.18 kB
+dist/assets/GradeScaleBand-ChIMUrXv.css                5.34 kB │ gzip:   1.11 kB
+dist/assets/AdminClasses-Br8dTP5I.css                  5.45 kB │ gzip:   1.16 kB
+dist/assets/AdminAnalytics-Cdn2Eric.css                5.92 kB │ gzip:   1.17 kB
+dist/assets/TeacherExtPrescriptions-L40IwLZk.css       6.06 kB │ gzip:   1.15 kB
+dist/assets/TeacherHome-BWrm0xi7.css                   6.11 kB │ gzip:   1.29 kB
+dist/assets/StudentExtVenues-Bk9Uhc-r.css              6.34 kB │ gzip:   1.33 kB
+dist/assets/StudentGrowthProfile-BoSafait.css          6.74 kB │ gzip:   1.22 kB
+dist/assets/StudentExtNutrition-BTJDRgY4.css           6.78 kB │ gzip:   1.26 kB
+dist/assets/StudentExtTraining-CwDenFhi.css            7.17 kB │ gzip:   1.33 kB
+dist/assets/AdminExtModelConsole-h0i8XIoA.css          7.50 kB │ gzip:   1.36 kB
+dist/assets/AdminRuleEdit-DXNs8wzd.css                 8.59 kB │ gzip:   1.61 kB
+dist/assets/StudentHome-Dh8KbH8I.css                   9.36 kB │ gzip:   1.75 kB
+dist/assets/StudentGrowthPlan-Dd0g-H7I.css             9.45 kB │ gzip:   1.50 kB
+dist/assets/StudentGrowthMeals-DkU6a9gq.css           11.06 kB │ gzip:   1.85 kB
+dist/assets/StudentExtReport-DTkf0yhg.css             11.50 kB │ gzip:   2.09 kB
+dist/assets/TeacherTest-CF-qpqRH.css                  11.51 kB │ gzip:   1.96 kB
+dist/assets/StudentHistory-w95zPWh1.css               12.18 kB │ gzip:   2.07 kB
+dist/assets/ReportPanel-Bgblhi1k.css                  14.13 kB │ gzip:   2.37 kB
+dist/assets/TeacherBatch-CUhmgpYo.css                 18.13 kB │ gzip:   2.71 kB
+dist/assets/AppLayout-DQ9ku9_7.css                    20.38 kB │ gzip:   3.23 kB
+dist/assets/index-yfML2FkA.css                       376.71 kB │ gzip:  51.79 kB
+dist/assets/_plugin-vue_export-helper-DlAUqK2U.js      0.09 kB │ gzip:   0.10 kB
+dist/assets/analytics-DD5uGYsW.js                      0.43 kB │ gzip:   0.27 kB
+dist/assets/student-DxbZl92L.js                        0.60 kB │ gzip:   0.27 kB
+dist/assets/extLabels-_2wrJl1S.js                      0.62 kB │ gzip:   0.43 kB
+dist/assets/DemoBadge-Sgc-S6T9.js                      0.65 kB │ gzip:   0.51 kB
+dist/assets/StatusTag-BvUJIoyh.js                      0.70 kB │ gzip:   0.47 kB
+dist/assets/notification-CvA9Che_.js                   0.83 kB │ gzip:   0.45 kB
+dist/assets/itemMeta-C7dyegDO.js                       0.92 kB │ gzip:   0.61 kB
+dist/assets/AppLogo-BDCD8jIn.js                        0.94 kB │ gzip:   0.61 kB
+dist/assets/NotFoundView-DljZvmmp.js                   1.18 kB │ gzip:   0.76 kB
+dist/assets/MetricCard-H3j3IVH8.js                     1.19 kB │ gzip:   0.67 kB
+dist/assets/PageHeader-BJcWu3wG.js                     1.50 kB │ gzip:   0.78 kB
+dist/assets/auditReason-D1hQ7kJP.js                    1.51 kB │ gzip:   0.89 kB
+dist/assets/growth-BI4cTuJX.js                         1.78 kB │ gzip:   0.98 kB
+dist/assets/teacher-DOiP0j7t.js                        1.97 kB │ gzip:   0.56 kB
+dist/assets/StatePanel-KiVtsZe3.js                     2.03 kB │ gzip:   0.97 kB
+dist/assets/ForbiddenView-qgS4r3BV.js                  2.09 kB │ gzip:   1.20 kB
+dist/assets/ext-DSSHAlh4.js                            2.75 kB │ gzip:   0.66 kB
+dist/assets/admin-B1uSom37.js                          2.75 kB │ gzip:   0.64 kB
+dist/assets/StudentGrowthConsents-DQzSUdeH.js          4.30 kB │ gzip:   2.28 kB
+dist/assets/GradeScaleBand-DZU2DdXJ.js                 4.99 kB │ gzip:   2.16 kB
+dist/assets/growth-CZSsFZph.js                         5.07 kB │ gzip:   1.10 kB
+dist/assets/LoginView-CqzHSnBn.js                      6.23 kB │ gzip:   2.97 kB
+dist/assets/TeacherGrowthClass-BHfu3I5j.js             6.28 kB │ gzip:   2.99 kB
+dist/assets/NotificationCenter-B_P0vKzr.js             6.61 kB │ gzip:   3.03 kB
+dist/assets/AdminRules-r4a4AK1D.js                     6.66 kB │ gzip:   3.11 kB
+dist/assets/format-CG5UsmO8.js                         6.66 kB │ gzip:   3.08 kB
+dist/assets/AdminAudit-DVuIZ4je.js                     6.97 kB │ gzip:   3.19 kB
+dist/assets/AdminOpsOverview-Wuvp0Bn7.js               7.38 kB │ gzip:   3.16 kB
+dist/assets/TeacherGrowthAdjustments-CVjwYfy8.js       7.41 kB │ gzip:   3.26 kB
+dist/assets/AccountCenter-CL-5yv58.js                  7.52 kB │ gzip:   2.80 kB
+dist/assets/TeacherGrowthTemplates-D5s3zzMZ.js         8.05 kB │ gzip:   3.78 kB
+dist/assets/AdminHome-BY9hLlkM.js                      8.63 kB │ gzip:   3.79 kB
+dist/assets/TeacherGrowthReviews-BW6PJcGz.js           9.26 kB │ gzip:   3.72 kB
+dist/assets/StudentGrowthOverview-2REYYYRJ.js          9.49 kB │ gzip:   4.36 kB
+dist/assets/StudentExtNutrition-v3vvBOHb.js            9.60 kB │ gzip:   3.97 kB
+dist/assets/TeacherExtPrescriptions-mt6wZfwQ.js       10.76 kB │ gzip:   4.34 kB
+dist/assets/ReportPanel-nODiQNpV.js                   11.56 kB │ gzip:   4.57 kB
+dist/assets/StudentExtVenues-Cu0pl1eI.js              12.16 kB │ gzip:   5.07 kB
+dist/assets/StudentExtTraining-DnFy94gp.js            12.63 kB │ gzip:   5.38 kB
+dist/assets/AdminGrowthTemplates-ARscfe6r.js          13.74 kB │ gzip:   5.28 kB
+dist/assets/StudentGrowthReviews-viB7SgJP.js          13.86 kB │ gzip:   5.36 kB
+dist/assets/AdminClasses-DW21puZg.js                  14.39 kB │ gzip:   5.19 kB
+dist/assets/StudentGrowthProfile-D7SqohCM.js          14.64 kB │ gzip:   5.45 kB
+dist/assets/TeacherHome-DD9diiJ3.js                   16.07 kB │ gzip:   6.34 kB
+dist/assets/AdminUsers-B5xEOaFX.js                    16.71 kB │ gzip:   6.31 kB
+dist/assets/StudentExtReport-p9J3ytwc.js              17.44 kB │ gzip:   6.04 kB
+dist/assets/AdminItems-D9LOVVSY.js                    17.85 kB │ gzip:   6.30 kB
+dist/assets/AppLayout-BpuS__UY.js                     19.22 kB │ gzip:   7.07 kB
+dist/assets/StudentHistory-GQ6bJCot.js                19.36 kB │ gzip:   7.09 kB
+dist/assets/StudentHome-CkiyYwAj.js                   19.37 kB │ gzip:   7.82 kB
+dist/assets/AdminGrowthCanteen-DdKhprOF.js            22.51 kB │ gzip:   7.18 kB
+dist/assets/AdminRuleEdit-Bhe5IrSW.js                 23.94 kB │ gzip:   8.80 kB
+dist/assets/AdminGrowthFoodLibrary-K0TJSa2b.js        24.91 kB │ gzip:   8.14 kB
+dist/assets/TeacherBatchAnalytics-Du5owG09.js         26.42 kB │ gzip:   8.63 kB
+dist/assets/TeacherTest-CeGBAoma.js                   27.45 kB │ gzip:   9.47 kB
+dist/assets/StudentGrowthMeals-DYSQFFNX.js            33.52 kB │ gzip:  11.23 kB
+dist/assets/StudentGrowthPlan-B_c3gVKf.js             34.60 kB │ gzip:  11.20 kB
+dist/assets/AdminExtModelConsole-CwPG7lHw.js          36.24 kB │ gzip:  11.81 kB
+dist/assets/AdminAnalytics-DXJam2Lr.js                37.16 kB │ gzip:  11.05 kB
+dist/assets/TeacherBatch-CTbobhun.js                  41.89 kB │ gzip:  14.53 kB
+dist/assets/analytics-BSrFjxPv.js                    527.85 kB │ gzip: 177.29 kB
+dist/assets/index-D-g8qPjl.js                      1,182.34 kB │ gzip: 391.78 kB
+✓ built in 26.08s

@@ -1,0 +1,50 @@
+========================================================================
+Full-chain 2026-12-27 / Stage B backend health & Flyway check (task-16)
+========================================================================
+checked_at=2026-12-27 23:57:34
+mode=read-only (no writes to health_check; no service restart/kill by task-16; test DB only rebuilt by task-16 full test)
+
+---- preflight snapshot before task-16 full test (2026-12-27 23:52:10-23:52:30) ----
+port_18080_owner_preflight=47988 (listener)
+pid_47988_name=java.exe (JDK25: D:\文件\Java\jdk-25.0.2\bin\java.exe -jar backend\target\health-check-backend-1.0.0.jar)
+pid_47988_start=2026-12-27 22:49:21
+pid_38640_name=java.exe (C:\Program Files\Common Files\Oracle\Java\javapath\java.exe -jar backend\target\health-check-backend-1.0.0.jar)
+pid_38640_start=2026-12-27 22:49:21
+pid_35104_name=node.exe (vite dev server on 5173)
+external_activity_observed_at_235210=java PID 8844 (Maven wrapper) and PID 39444 (java) were present at 23:52:10 (not task-16; task-16 full test had not started yet)
+serial_execution_note=task-16 full test ran 23:54:07-23:55:15 (captured in backend-full.log; first run 23:52:31-23:53:53 also 166/166). The pre-run process check at 23:54:05 matched process names mvn/surefire and reported 0, but Java-based Maven/surefire processes run as java.exe; external Maven test activity was observed in this shared workspace at 23:52:10 and after 23:55:40 (e.g., PIDs 31780/5264, 9012/23876/3216/50724), and isolated DBs health_check_test_chain / health_check_test_notify were created by other tasks. task-16 itself ran its tests serially (one Maven run at a time) and did not start any E2E; cross-check: lead's isolated run stageA-backend-test-final.log on health_check_test_chain also reports 166/166.
+note=task-16 issued no kill/restart command for 47988/38640.
+
+---- 18080 service change observed during window (external, not task-16) ----
+pid_18080_owner_after=12116
+pid_12116_name=java.exe
+pid_12116_start=2026-12-27 23:55:17
+pid_12116_cmdline="D:\文件\Java\jdk-17.0.17\bin\java.exe" -jar target\health-check-backend-1.0.0.jar
+pid_47988_alive_at_235545=False pid_38640_alive_at_235545=False
+note=18080 was replaced externally at 23:55:17 (new JDK17 PID 12116); task-16 observed but did not stop/kill/restart the old processes. The health checks below are against the current 18080 listener.
+
+---- HTTP health checks (GET 127.0.0.1:18080, current listener PID 12116) ----
+GET /api/v1/auth/csrf status=200 time_ms=108.7 content_type=application/json;charset=UTF-8 body_bytes=100 has_token=True
+GET /api/v1/auth/demo-accounts status=200 time_ms=48.3 content_type=application/json;charset=UTF-8 body_bytes=852 accounts=1 (body not logged: contains demo credentials)
+
+---- Flyway & table checks (read-only; MySQL 127.0.0.1:3307) ----
+env_DB_URL=jdbc:mysql://127.0.0.1:3307/health_check?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+env_TEST_DB_URL=jdbc:mysql://127.0.0.1:3307/health_check_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+[health_check] (dev DB; read-only throughout)
+  flyway_latest_version=14
+  base_tables_excluding_flyway_history=39
+  failed_migrations=0
+  latest_history=14 | notifications | success=1 ;; 13 | food library | success=1 ;; 12 | dish nutrition facts | success=1
+[health_check_test] (test DB)
+  after task-16 full test (23:55:44 read-only sample): flyway_latest_version=14, base_tables_excluding_flyway_history=39
+  final check at 2026-12-27 23:57:34: flyway_latest_version=14, base_tables_excluding_flyway_history=39, failed_migrations=0
+  latest_history=14 | notifications | success=1 ;; 13 | food library | success=1 ;; 12 | dish nutrition facts | success=1
+  note=between 23:56:20 and 23:56:36 another external Maven test process (PID 5264/47080 etc., not task-16) was rebuilding health_check_test; read-only samples caught transient mid-migration state (V9/37 then V10/38). After that external test finished, DB is V14/39 with 0 failed migrations as shown.
+
+---- post-check state ----
+port_18080_listener_owner=12116
+pid_12116_alive=True pid_47988_alive=False pid_38640_alive=False
+external_java_test_processes_observed=at 23:55:40 PIDs 31780/5264; at 23:57:22 PIDs 9012/23876/3216/50724 (external Maven/surefire; not task-16); by 23:58 only PID 12116 (18080 backend) and vite PID 35104 remained
+other_test_dbs_present=health_check_test_chain, health_check_test_notify (created by other tasks; not touched by task-16)
+git_changed_count_now=94
+conclusion=18080 responds 200; dev DB health_check is Flyway V14 with 39 base tables (0 failed migrations, read-only); test DB health_check_test is V14 with 39 base tables after rebuilds (0 failed migrations); uncommitted workspace changes preserved; no frontend/doc/source changes by task-16 except allowed logs.

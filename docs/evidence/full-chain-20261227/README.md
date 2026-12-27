@@ -1,8 +1,8 @@
 # 全系统链路跑通证据索引（阶段 A/B 与阶段 C/D 准备收口）
 
-> 时点：2026-12-28 00:22（Asia/Shanghai）  
+> 时点：2026-12-28 00:22 初版；00:57 更新（补充角色 D 套件实跑结果）  
 > 依据：[全系统链路跑通执行文件](../../全系统链路跑通执行文件.md)  
-> 决策：用户于 2026-12-28 00:21 确认 **先收口已完成项，核心 E2E 与阶段 D 留待下一轮**。  
+> 决策与后续：用户于 2026-12-28 00:21 曾确认 **先收口已完成项，核心 E2E 与阶段 D 留待下一轮**；00:30 后继续执行，阶段 C 五链与阶段 D 已有实跑证据（见 [lead-fullchain-report.md](lead-fullchain-report.md)、[team/D-results-final.md](team/D-results-final.md)、[team/D-role-suite-results.md](team/D-role-suite-results.md)）。  
 > 说明：本轮工作区存在多个并行会话（账户/通知/Announcement/UI 审计等持续改源码），**下表数字均为对应运行窗口的实测结果，不代表最终冻结基线**；未执行项不写成通过。
 
 ---
@@ -62,14 +62,15 @@
 
 ---
 
-## 4. 阶段 D：脚本准备（未运行）
+## 4. 阶段 D：脚本准备与角色套件实跑
 
 | 产物 | 说明 |
 | --- | --- |
-| [full_chain_audit.mjs](../../../tests/e2e/full_chain_audit.mjs) | 1524 行；17 个步骤 + 全局 console/404/5xx 检查；覆盖登录回跳、401/403、账户中心显示名/改密、通知分页与已读/公告弹层、账号 CSV 两阶段导入、管理员总览/国标样例 CSV、GB_2014、模板/调整审核、390 无溢出、审计动作等；`node --check` 与 JSDoc/TS 静态检查通过 |
+| [full_chain_audit.mjs](../../../tests/e2e/full_chain_audit.mjs) | 1524 行；17 个步骤 + 全局 console/404/5xx 检查；覆盖登录回跳、401/403、账户中心显示名/改密、通知分页与已读/公告弹层、账号 CSV 两阶段导入、管理员总览/国标样例 CSV、GB_2014、模板/调整审核、390 无溢出、审计动作等；`node --check` 与 JSDoc/TS 静态检查通过；外部实跑结果为 **16 PASS / 3 FAIL**，详见 [lead-fullchain-report.md](lead-fullchain-report.md) 与 [team/D-results-final.md](team/D-results-final.md) |
 | [audit-script-plan.md](audit-script-plan.md) | 覆盖矩阵、前置、运行命令、数据写入/清理、假定/跳过项；预计 2～4 分钟 |
-| [stageD-role-scripts-plan.md](stageD-role-scripts-plan.md) | 认证/管理员/教师/学生四份全路由脚本（`full_chain_auth/admin/teacher/student.mjs`）与串行套件 `full_chain_d_suite.mjs`；本轮仅准备、均未运行；覆盖与运行顺序见该说明 |
-| 状态 | **未运行**（四份角色脚本及 `full_chain_audit.mjs` 均未启动浏览器/未写 DB；`audit/` 目录不存在） |
+| [stageD-role-scripts-plan.md](stageD-role-scripts-plan.md) | 认证/管理员/教师/学生四份全路由脚本（`full_chain_auth/admin/teacher/student.mjs`）与串行套件 `full_chain_d_suite.mjs`；覆盖、运行顺序与缺口详见该说明 |
+| **角色 D 套件实跑** | **2026-12-28 00:47–00:56，串行套件 exit 0**：auth 72 项通过；admin 21 步骤 19 通过/2 门控跳过；teacher 21 通过/2 条件跳过；student 16 通过/9 条件跳过。最终日志 [stageD-role-suite-final-20261228-0103.log](stageD-role-suite-final-20261228-0103.log)，说明 [team/D-role-suite-results.md](team/D-role-suite-results.md) |
+| 状态 | 角色套件已实际运行；`full_chain_audit.mjs` 外部实跑 16 PASS/3 FAIL；两者覆盖不同，不能互相替代。阶段 C 旧表为 00:22 快照，后续五链通过情况以 [lead-fullchain-report.md](lead-fullchain-report.md) 和 [task20-verification.md](task20-verification.md) 为准 |
 
 **口径待确认**：国标样例 CSV 契约含学号/姓名（非匿名），脚本按契约列断言且不含密码/哈希；GB 夹具默认真实造数（会留 1 个 GB 批次/test）；通知翻页需 ≥11 条学生通知；模板/调整依赖 `GROWTH_ENABLED=true` + growth_flow 的 ACTIVE 计划；详见 plan。
 
@@ -82,3 +83,51 @@
 - 未提交/未推送；工作区仍有 180+ 并行改动（含 Announcement、账户状态、UI 审计证据等），需下一轮按组核对后统一提交。
 - **下一轮执行顺序**：源码冻结并静默 → 重跑阶段 A → 按 [runbook.md](runbook.md) 备份/临时 fat jar/独占 5173 → aud fixture（6 账号 + student_a 发布 + NUTRITION 授权）→ aud_flow/aud03_local → analytics_flow → 恢复 dev 服务 → 阶段 D `full_chain_audit.mjs`（先确认 GB/通知夹具）与 `full_chain_d_suite.mjs`（认证/管理员/教师/学生全路由，**两者不得并发**；通知已读顺序见 [stageD-role-scripts-plan.md](stageD-role-scripts-plan.md)）→ 归档日志（注意 `*.log` 被忽略，需 force-add 或加例外）→ 更新全部数字。
 - **不得写成已通过**：物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项（EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09）。
+
+---
+
+## 6. 最终更新（2026-12-28 01:08，Asia/Shanghai）
+
+> 以下为**最终轮（V17）实跑结果**，优先于上文 00:22～00:57 的快照表；上文保留为过程记录。源码最后业务改动为 00:47:49（2 个前端操作列布局微调），其后未再改业务源码；截至 01:08 仍未最终冻结/未提交。
+
+### 6.1 阶段 A（V17 源码，最终轮）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 后端全量 | **19 类 / 172 项**，0 失败/错误/跳过，BUILD SUCCESS | stageA-backend-final-v17.log |
+| 前端 typecheck | 通过，退出码 0 | stageA-typecheck-final-v17.log |
+| 前端 Vitest | **40 文件 / 197 项**通过 | stageA-vitest-final-v17.log |
+| 前端 build | 成功 | stageA-build-final-v17.log |
+
+### 6.2 阶段 C（V17 源码，五链全部通过）
+
+| 链路 | 结果 | 证据 |
+| --- | --- | --- |
+| browser_flow | **25/25** | rowser-flow-v17.log |
+| growth_flow | **19/19** | growth-flow-v17.log |
+| aud_flow | **PASS**（25.172 s） | ud-flow-v17.log |
+| aud03_local | **4/4**（8.199 s） | ud03-local-v17.log |
+| analytics_flow | **10/10** | nalytics-flow-v17.log |
+
+> 五链 V17 在隔离环境完成（18081/18089/18090/5176/5177 等，业务源码 00:47:49）；与外部早期 00:05–00:28 通过证据一起，见 [task20-verification.md](task20-verification.md)。aud_flow 的页签/reload/复位最小适配（	ests/e2e/aud_flow.mjs）已实际用于通过运行。
+
+### 6.3 阶段 D（V17 源码）
+
+| 套件 | 结果 | 证据 |
+| --- | --- | --- |
+| 外部 ullchain_auth_flow | **61/61**（V17 package3；V16 最终轮 61/61） | 	ests/e2e/.runtime/package3-auth-20261228/、	eam/lead-stageD-auth/ |
+| 外部 ullchain_pages_flow | **61/61**，退出码 0（rerun3） | stageD-pages-rerun3.log、	eam/lead-stageD-pages/ |
+| ull_chain_d_suite.mjs | **全部通过**：auth 51.4s / admin 48.9s / teacher 27.9s / student 34.4s，退出码 0 | stageD-role-suite-final-20261228-0103.log、	eam/D-role-suite-results.md |
+| ull_chain_audit.mjs v2 | **19/19 PASS，0 FAIL/0 SKIP，退出码 0**，01:06:14–01:07:47，wall 92.4s；26 张截图、1 个 CSV | 	ask25v2-audit-single.log、	eam/audit-single-19-v2/、	ask25-audit-single.md §7 |
+
+- **audit 单次 19/19 的最终环境**：health_check_chain_v17 + 18081（V17 jar/fixture 模型）+ 5176 preview + 5177 代理；脚本为 01:04:12 新版（预期 409 console 豁免）；运行窗口内业务源码 00:47:49、脚本 01:04:12 均未变。
+- **v1（chain_final）16 PASS/1 FAIL/2 SKIP 的根因**：唯一 SCHEDULED 课次已有 DONE 日志、另一课次 CANCELLED → NO_TARGET_SESSION；旧脚本未豁免预期 409 console。换 chain_v17 新夹具 + 新脚本后闭环。
+- **产品级修复（external）**：GrowthTemplateService 允许 status=REJECTED 筛选（修复教师端“已驳回”422），V17 重跑 P1-03b 通过；其余失败均为脚本/夹具问题。
+- **D1/D2 与 d_suite 覆盖不同**：D1 认证/会话/账户/通知/导入导出；D2 角色全路由；d_suite 四角色全路由套件；audit 为新增功能深测。均未把彼此写成互相替代。
+
+### 6.4 仍未完成/不得宣称
+
+- 仍为**未提交工作区**（HEAD 7c2e679 + 大量并行改动/证据；dirty 200+）；最终冻结、按组提交、日志 force-add、文档数字统一（H-03/H-04c）尚未完成。
+- 未验证：物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项（EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09）。
+- 18080/5173/5175 残留 preview 未由我方停止；5173 是否清理待后续统一处理。
+- 外部部分 README（	eam/lead-stageD-auth/README.md、D-results-final.md）仍有旧数字/环境描述滞后；本 README 与 	ask21-verification.md、	ask25-audit-single.md 已标注最新口径。

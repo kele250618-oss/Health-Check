@@ -1,5 +1,7 @@
 # 阶段 D1 认证/账户/通知/导入导出：本轮实际运行记录（lead）
 
+> 后续更新：2026-12-28 00:46 并行团队按同一脚本（T-21 改为清 Cookie 后刷新通知页、E-02/S-02 文案、Z-02 限定历史证据）复跑，得到 **61/61 PASS**；最终结果以本目录 `result-20261227164619.json`、`run-20261227164619.log` 及 `team/D-results-final.md` 为准。下文 60/61 是 lead 00:37 的较早运行记录。
+
 - 运行时间：2026-12-28 00:37～00:38（Asia/Shanghai）
 - 环境：前端 `http://127.0.0.1:5177`（重写代理 → 5176 preview），后端 `18081`（`.runtime/chain-backend-src` fat jar，当前 V16 源码快照），DB `health_check_chain_final`（seed + browser_flow + growth_flow + 本轮临时数据）
 - 脚本：`tests/e2e/fullchain_auth_flow.mjs` 的**运行副本**（运行后已删除；原脚本未改）

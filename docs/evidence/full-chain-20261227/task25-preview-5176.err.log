@@ -1,0 +1,6 @@
+01:04:44 [vite] http proxy error: /api/v1/growth/teacher/templates?status=PENDING
+Error: connect ECONNREFUSED 127.0.0.1:18081
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+01:04:44 [vite] http proxy error: /api/v1/notifications/unread-count
+Error: connect ECONNREFUSED 127.0.0.1:18081
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
