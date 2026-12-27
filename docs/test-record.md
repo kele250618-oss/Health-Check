@@ -722,3 +722,21 @@ v2 ZIP SHA-256 校验值
 - `full_chain_audit` 通过登录回跳、角色 403、账号 CSV、个人中心、管理员免测筛选+国标 CSV 下载、多标签页会话、GB/食物库/灰度/分析/个人中心/通知入口、分析导出/打印触发、计划调整审核、GB_2014 真实夹具准备、390 无溢出、审计标签等 16 项。3 项失败：P0-05 弹层列表数量 0 与接口 2 不一致（同环境 auth 流程通知弹层全部通过，需复核偶发/时序）；P1-03b 读取已驳回训练模板 `status=REJECTED` 返回 HTTP 422（脚本口径或 API 缺口待定）；P1-06 脚本 `page.innerText` 参数错误（非页面缺陷）。
 - 隔离与备份：DB 备份在 `.runtime/backup/20261227-234416/` 与 `20261228-002511/`；aud fixture 为 6 账号 + seed 发布 + 删除 student_d + NUTRITION 授权；无真实外部模型调用。
 - 时序边界：00:30 后并行会话继续增加 V17（教师事件通知）、通知删除、公告后续项；当前最新工作区基线以 `progress.md` §86 及后续记录为准。本快照不写成最终冻结；阶段 D 三项失败及 V17 后核心链路复跑仍待下一轮。
+
+### 64. 通知中心后续第3项：教师侧学生提交事件通知（2026-12-28 00:38～00:45，Asia/Shanghai）
+
+新增 `EXEMPTION_SUBMITTED`、`GROWTH_ADJUSTMENT_REQUESTED`、`GROWTH_RESUME_REQUESTED` 三种类型（`V17` 扩展 CHECK，不改表结构），学生提交免测/重新提交、训练计划人工调整、计划恢复待确认时通知班级内启用教师；不通知未授权教师、管理员，不扩大班级范围。
+
+| 命令/场景 | 实际结果 |
+| --- | --- |
+| `NotificationImportExportIntegrationTest`（独立测试库，V17） | **11/11 通过**（n11：免测提交只通知 class1 的 teacher1，teacher2 与管理员不收到，带批次链接），0 失败/错误/跳过 |
+| `GrowthIntegrationTest` | **19/19 通过**（a6 中人工调整、恢复请求均产生教师通知；未授权 teacher2 不收到） |
+| 后端全量 | **19 测试类 172 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 41.137 s，Maven 44.148 s（00:44） |
+| 前端 `NotificationCenter.test.ts` | **12/12 通过** |
+| 前端 typecheck | 退出码 0 |
+| 前端全量 `vitest run --maxWorkers=2` | **40 文件 197 项通过**，0 失败，42.45 s |
+| 前端 build | 退出码 0，Vite 6.4.6，2428 modules，11.49 s，输出 `.tmp-build-notify`，未覆盖 `dist` |
+
+教师端 UI：1440×900、390×844 打开通知中心，列表显示「免测申请」「计划调整」「计划恢复」，1440 下类型筛选「免测申请」后仅剩 1 条；横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。证据见 [teacher-event-notifications-20261228](evidence/ui-audit/teacher-event-notifications-20261228/README.md)（3 张截图）；验收后删除测试通知。
+
+覆盖与边界：触发点覆盖学生发起免测提交/重新提交、训练计划 MANUAL 申请、暂停计划恢复确认；通知写失败不影响主流程。未覆盖教师/管理员代提交、其他学生提交事件、DND/通知偏好、SSE/WebSocket、外部渠道；前端仅新增类型标签，无新增接口或页面。
