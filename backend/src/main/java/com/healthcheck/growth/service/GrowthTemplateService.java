@@ -44,9 +44,9 @@ public class GrowthTemplateService {
         accessService.requireEnabled();
         accessService.requireStaff();
         String normalized = status == null || status.isBlank() ? null : status.trim().toUpperCase();
-        if (normalized != null && !Set.of("DRAFT", "PENDING", "ENABLED", "DISABLED").contains(normalized)) {
+        if (normalized != null && !Set.of("DRAFT", "PENDING", "ENABLED", "DISABLED", "REJECTED").contains(normalized)) {
             throw ApiException.unprocessable("VALIDATION_ERROR", "不支持的模板状态筛选",
-                    List.of(new FieldErrorItem("status", "支持 DRAFT、PENDING、ENABLED、DISABLED")));
+                    List.of(new FieldErrorItem("status", "支持 DRAFT、REJECTED、PENDING、ENABLED、DISABLED")));
         }
         return templateMapper.list(normalized);
     }

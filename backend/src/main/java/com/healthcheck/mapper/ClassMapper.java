@@ -59,6 +59,10 @@ public interface ClassMapper {
     @Select("SELECT COUNT(*) FROM members WHERE class_id = #{classId} AND role_in_class = 'TEACHER'")
     int countTeachers(Long classId);
 
+    @Select("SELECT DISTINCT u.id FROM users u JOIN members m ON m.user_id = u.id " +
+            "WHERE m.class_id = #{classId} AND m.role_in_class = 'TEACHER' AND u.enabled = 1 ORDER BY u.id")
+    List<Long> findEnabledTeacherIds(Long classId);
+
     @Select("SELECT u.* FROM users u JOIN members m ON m.user_id = u.id " +
             "WHERE m.class_id = #{classId} AND m.role_in_class = 'STUDENT' ORDER BY u.id")
     List<com.healthcheck.domain.User> findStudents(Long classId);

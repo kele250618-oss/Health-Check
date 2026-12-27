@@ -3,7 +3,15 @@ import { http } from './http'
 /** 站内通知（EXAM-04 站内部分）：仅站内渠道，外部短信/微信/邮件未配置不启用。 */
 export interface NotificationItem {
   id: number
-  type: 'REPORT_PUBLISHED' | 'EXEMPTION_REVIEWED' | 'MAKEUP_CREATED' | 'SYSTEM' | string
+  type:
+    | 'REPORT_PUBLISHED'
+    | 'EXEMPTION_REVIEWED'
+    | 'MAKEUP_CREATED'
+    | 'SYSTEM'
+    | 'EXEMPTION_SUBMITTED'
+    | 'GROWTH_ADJUSTMENT_REQUESTED'
+    | 'GROWTH_RESUME_REQUESTED'
+    | string
   title: string
   content: string | null
   link: string | null
@@ -81,4 +89,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   EXEMPTION_REVIEWED: '免测审核',
   MAKEUP_CREATED: '补测安排',
   SYSTEM: '系统通知',
+  EXEMPTION_SUBMITTED: '免测申请',
+  GROWTH_ADJUSTMENT_REQUESTED: '计划调整',
+  GROWTH_RESUME_REQUESTED: '计划恢复',
 }

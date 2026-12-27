@@ -572,6 +572,12 @@ async function runNotifications() {
   const panelHead = (await panel.locator('.notice-head').innerText()).replace(/\s+/g, ' ')
   expect(panelHead.includes('公告'), `公告弹层标题异常：${panelHead}`)
   expect(panelHead.includes(`${initialUnread} 未读`), `公告弹层未读数异常：${panelHead}`)
+  // 弹层打开后列表可能仍处于 loading 状态；先等行渲染或状态区消失，再计数，避免时序误判。
+  await panel
+    .locator('.notice-row')
+    .first()
+    .waitFor({ state: 'visible', timeout: 10000 })
+    .catch(() => {})
   const rowCount = await panel.locator('.notice-row').count()
   expect(rowCount === items.length, `弹层列表数量 ${rowCount} 与接口 ${items.length} 不一致`)
   await shot(page, 'p0-notification-panel.png', { fullPage: false })
@@ -1280,7 +1286,9 @@ async function runGbStudentBandUI() {
   }
   const band = scope.locator('.grade-band').first()
   await band.waitFor({ state: 'visible', timeout: 10000 })
-  bandText = (await scope.innerText()).replace(/\s+/g, ' ')
+  bandText = (
+    scope === page ? await page.locator('body').innerText() : await scope.innerText()
+  ).replace(/\s+/g, ' ')
   expect(bandText.includes('GB_2014'), `学生乙页面未展示 GB_2014 成绩（运行 GB 夹具前置检查）：${bandText.slice(0, 160)}`)
   expect(!bandText.includes('该规则版本未配置等级'), 'GB_2014 学生页错误显示“该规则版本未配置等级”')
   const trackVisible = (await band.locator('.grade-band__track').count()) > 0

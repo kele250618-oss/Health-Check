@@ -669,4 +669,39 @@ class NotificationImportExportIntegrationTest {
         // 管理员只能删除自己的通知，不能用本接口代删他人通知。
         assertThat(doDelete(admin, "/api/v1/notifications/" + foreignId).getResponse().getStatus()).isEqualTo(404);
     }
+
+    @Test
+    @Order(11)
+    @DisplayName("n11 教师侧事件：学生提交免测申请只通知班级已授权教师，并带批次审核链接")
+    void n11_exemptionSubmittedNotifiesClassTeachers() throws Exception {
+        Session studentC = login("student_c", "Demo@1234");
+        long teacher1Id = jdbcTemplate.queryForObject(
+                "SELECT id FROM users WHERE login = 'teacher1'", Long.class);
+        long teacher2Id = jdbcTemplate.queryForObject(
+                "SELECT id FROM users WHERE login = 'teacher2'", Long.class);
+        int teacher1Before = countByType(teacher1Id, NotificationService.TYPE_EXEMPTION_SUBMITTED);
+        int teacher2Before = countByType(teacher2Id, NotificationService.TYPE_EXEMPTION_SUBMITTED);
+
+        MvcResult applied = doPost(studentC, "/api/v1/batches/" + batchId + "/exemptions",
+                map("reason", "教师侧事件验收：学生提交免测申请"));
+        assertThat(applied.getResponse().getStatus()).isEqualTo(200);
+        assertThat(countByType(teacher1Id, NotificationService.TYPE_EXEMPTION_SUBMITTED))
+                .isEqualTo(teacher1Before + 1);
+        assertThat(countByType(teacher2Id, NotificationService.TYPE_EXEMPTION_SUBMITTED))
+                .isEqualTo(teacher2Before);
+
+        MvcResult list = doGet(teacher,
+                "/api/v1/notifications?page=1&size=10&type=EXEMPTION_SUBMITTED");
+        assertThat(list.getResponse().getStatus()).isEqualTo(200);
+        List<JsonNode> notices = toList(body(list).path("items"));
+        assertThat(notices).isNotEmpty();
+        JsonNode notice = notices.stream()
+                .filter(n -> n.path("content").asText().contains("student_c"))
+                .findFirst().orElseThrow();
+        assertThat(notice.path("type").asText()).isEqualTo("EXEMPTION_SUBMITTED");
+        assertThat(notice.path("title").asText()).isEqualTo("有新的免测申请待审核");
+        assertThat(notice.path("content").asText()).contains("学生丙").contains("student_c").contains("2026 年秋季学期模拟体测");
+        assertThat(notice.path("link").asText()).isEqualTo("/teacher/batches/" + batchId);
+        assertThat(notice.path("read").asBoolean()).isFalse();
+    }
 }

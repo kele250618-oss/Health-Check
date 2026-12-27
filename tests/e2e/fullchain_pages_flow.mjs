@@ -125,7 +125,8 @@ const MENU = {
 }
 
 const ROLE_LABEL = { ADMIN: '管理员', TEACHER: '教师', STUDENT: '学生' }
-const ROLE_WORKSPACE = { ADMIN: '管理员工作区', TEACHER: '教师工作区', STUDENT: '学生工作区' }
+// AppLayout 的 roleLabel 为「管理员端/教师端/学生端」，侧栏渲染 roleLabel + 「工作区」。
+const ROLE_WORKSPACE = { ADMIN: '管理员端工作区', TEACHER: '教师端工作区', STUDENT: '学生端工作区' }
 const ROLE_TOP_ROLE = { ADMIN: '管理员端', TEACHER: '教师端', STUDENT: '学生端' }
 
 function log(msg) {
@@ -301,8 +302,11 @@ function isExpectedConsoleError(err, route) {
   const m = text.match(/Failed to load resource: the server responded with a status of (\d{3})/)
   if (m) {
     const status = Number(m[1])
+    // 401/403/404/409 等业务预期错误：console 的 “Failed to load resource” 只在对应路由的
+    // expectedApi 规则命中时豁免（周报无计划 409、未授权 403 等），其余仍判为未预期。
+    if (isApiUrl(url) && isExpectedApi(route, status, apiPath(url))) return true
     if (status === 401 || status === 403 || status === 404) {
-      if (isApiUrl(url)) return isExpectedApi(route, status, apiPath(url))
+      if (isApiUrl(url)) return false
       if (!url) return ((route && route.expectedApi) || []).some((r) => r.statuses.includes(status))
       // 静态资源/外部图片 404 等不影响系统链路判定
       return true
@@ -436,7 +440,10 @@ async function gotoPath(page, pathname, { ready = true } = {}) {
 async function pageBasics(page, { headingEquals = null, headingIncludes = [], headingRegex = null } = {}) {
   const h1Loc = page.locator('.page-head h1').first()
   await h1Loc.waitFor({ state: 'visible', timeout: 10000 })
-  const h1 = (await h1Loc.innerText()).trim()
+  // PageHeader 的 h1 形如 <h1><span>{{title}}</span><slot name="title-right"/></h1>；
+  // title-right 内的按钮文案（如“口径与约束”“校验与约束”）不应并入页面标题比较。
+  const titleSpan = h1Loc.locator('span').first()
+  const h1 = ((await titleSpan.count()) > 0 ? await titleSpan.innerText() : await h1Loc.innerText()).trim()
   const text = await contentText(page)
   expect(h1.length > 0, '页面标题为空')
   expect(!h1.includes('页面不存在'), '命中了 404 页面')
@@ -2412,7 +2419,17 @@ function buildStudentRoutes(ctx) {
       run: async (page, ctx2, entry) => {
         await menuGoto(page, entry, '/student/growth/consents', '授权设置')
         const { text } = await pageBasics(page, { headingEquals: '授权设置' })
-        expectText(text, '综合提升功能按用途单独授权', '授权设置页')
+        // PageHeader 的 description 通过 PageHelpTip 的 aria-label 暴露（非可见正文）；两者任一包含即可。
+        const consentHelp =
+          (await page
+            .locator('.page-head .page-help')
+            .first()
+            .getAttribute('aria-label')
+            .catch(() => '')) || ''
+        expect(
+          text.includes('综合提升功能按用途单独授权') || consentHelp.includes('综合提升功能按用途单独授权'),
+          '授权设置页说明应包含「综合提升功能按用途单独授权」（可见文本或页面说明 aria-label）',
+        )
         if (growthDisabled) {
           const err = await assertErrorPanel(page, ['未启用'], '授权设置页')
           expectText(err, '授权状态加载失败', '授权设置页')

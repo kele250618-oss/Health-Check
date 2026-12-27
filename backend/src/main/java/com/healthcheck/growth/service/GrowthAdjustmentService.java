@@ -9,10 +9,12 @@ import com.healthcheck.growth.dto.LogDtos;
 import com.healthcheck.growth.dto.PlanDtos;
 import com.healthcheck.growth.mapper.*;
 import com.healthcheck.mapper.BatchMapper;
+import com.healthcheck.mapper.ClassMapper;
 import com.healthcheck.mapper.UserMapper;
 import com.healthcheck.security.SecurityUser;
 import com.healthcheck.service.AccessService;
 import com.healthcheck.service.AuditService;
+import com.healthcheck.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,8 +38,10 @@ public class GrowthAdjustmentService {
     private final SessionLogMapper logMapper;
     private final ExerciseTemplateMapper templateMapper;
     private final BatchMapper batchMapper;
+    private final ClassMapper classMapper;
     private final UserMapper userMapper;
     private final AuditService auditService;
+    private final NotificationService notificationService;
     private final GrowthLogService logService;
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
     private final Clock clock;
@@ -112,6 +116,12 @@ public class GrowthAdjustmentService {
         PlanAdjustment adj = newAdj(plan, target.getId(), "MANUAL", "RPE_HIGH", request.sessionId() == null ? "STUDENT_REQUEST" : "RPE_HIGH",
                 "PENDING", target.getTemplateCode(), null, target.getTemplateSnapshot(), null, note, student.getId(), now);
         auditService.log(student.getId(), "GROWTH_ADJUST_REQUEST", "growth_plan", planId, "MANUAL");
+        notificationService.notifyClassTeachers(classMapper.findStudentClassId(student.getId()),
+                NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED,
+                "训练计划调整申请待审核",
+                "学生" + student.getDisplayName() + "（" + student.getLogin()
+                        + "）提交了训练计划人工调整申请，请及时审核。",
+                "/teacher/growth/adjustments");
         return planService.toAdjustmentView(adj, null);
     }
 

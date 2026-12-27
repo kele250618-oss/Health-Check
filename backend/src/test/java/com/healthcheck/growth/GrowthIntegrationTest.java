@@ -3,6 +3,7 @@ package com.healthcheck.growth;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.healthcheck.report.ModelRouteRegistry;
+import com.healthcheck.service.NotificationService;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -752,10 +753,30 @@ class GrowthIntegrationTest {
                 map("newDate", "2026-12-27", "slot", "MORNING")), 409, "PLAN_NOT_ACTIVE");
 
         // 学生申请恢复 → 生成 PENDING 调整单（不会自动恢复）
+        long teacher1Id = jdbc.queryForObject("SELECT id FROM users WHERE login = 'teacher1'", Long.class);
+        long teacher2Id = jdbc.queryForObject("SELECT id FROM users WHERE login = 'teacher2'", Long.class);
+        int resumeNoticeBefore1 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher1Id, NotificationService.TYPE_GROWTH_RESUME_REQUESTED);
+        int resumeNoticeBefore2 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher2Id, NotificationService.TYPE_GROWTH_RESUME_REQUESTED);
         JsonNode adj1 = expectOk(doPost(studentA, GROWTH + "/me/plans/" + planAId + "/resume-request", map("note", "已无不适，申请恢复")));
         assertThat(adj1.path("status").asText()).isEqualTo("PENDING");
         assertThat(adj1.path("type").asText()).isEqualTo("RESUME");
         resumeAdj1Id = adj1.path("id").asLong();
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher1Id, NotificationService.TYPE_GROWTH_RESUME_REQUESTED))
+                .isEqualTo(resumeNoticeBefore1 + 1);
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher2Id, NotificationService.TYPE_GROWTH_RESUME_REQUESTED))
+                .isEqualTo(resumeNoticeBefore2);
+        assertThat(jdbc.queryForObject(
+                "SELECT title FROM notifications WHERE user_id = ? AND type = ? ORDER BY id DESC LIMIT 1",
+                String.class, teacher1Id, NotificationService.TYPE_GROWTH_RESUME_REQUESTED))
+                .isEqualTo("训练计划恢复申请待确认");
         assertThat(expectOk(doGet(studentA, GROWTH + "/me/plans/current")).path("status").asText()).isEqualTo("PAUSED");
         // 重复申请 → 409
         expectError(doPost(studentA, GROWTH + "/me/plans/" + planAId + "/resume-request", map("note", "再次申请")),
@@ -802,9 +823,31 @@ class GrowthIntegrationTest {
         JsonNode curB = expectOk(doGet(studentB, GROWTH + "/me/plans/current"));
         List<Long> sessionIdsB = new ArrayList<>();
         curB.path("sessions").forEach(s -> sessionIdsB.add(s.path("id").asLong()));
+        int adjustNoticeBefore1 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher1Id, NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED);
+        int adjustNoticeBefore2 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher2Id, NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED);
         JsonNode manual = expectOk(doPost(studentB, GROWTH + "/me/plans/" + planBId + "/adjustments",
                 map("type", "MANUAL", "sessionId", sessionIdsB.get(0), "note", "最近考试多，想调整")));
         assertThat(manual.path("status").asText()).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher1Id, NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED))
+                .isEqualTo(adjustNoticeBefore1 + 1);
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?",
+                Integer.class, teacher2Id, NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED))
+                .isEqualTo(adjustNoticeBefore2);
+        assertThat(jdbc.queryForObject(
+                "SELECT title FROM notifications WHERE user_id = ? AND type = ? ORDER BY id DESC LIMIT 1",
+                String.class, teacher1Id, NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED))
+                .isEqualTo("训练计划调整申请待审核");
+        assertThat(jdbc.queryForObject(
+                "SELECT content FROM notifications WHERE user_id = ? AND type = ? ORDER BY id DESC LIMIT 1",
+                String.class, teacher1Id, NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED))
+                .contains("学生乙").contains("student_b");
         expectError(doPost(studentB, GROWTH + "/me/plans/" + planBId + "/adjustments",
                 map("type", "MANUAL", "sessionId", sessionIdsB.get(0), "note", "重复申请")), 409, "ADJUSTMENT_PENDING");
         JsonNode rejected = expectOk(doPost(teacher1, GROWTH + "/teacher/adjustments/" + manual.path("id").asLong() + "/review",

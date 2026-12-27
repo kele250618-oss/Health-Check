@@ -886,7 +886,7 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
+| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM` / `EXEMPTION_SUBMITTED` / `GROWTH_ADJUSTMENT_REQUESTED` / `GROWTH_RESUME_REQUESTED`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
 | GET | `/notifications/unread-count` | 已登录 | 未读数 `{unreadCount}`；顶栏铃铛在进入应用、路由切换、页面可见时每 60s 及 `visibilitychange` 回到可见时刷新（隐藏暂停） |
 | POST | `/notifications/{id}/read` | 已登录 | 标记单条已读，返回更新后的 `NotificationView`；仅本人未读可标记（他人/不存在统一 404，幂等重复标记成功） |
 | POST | `/notifications/{id}/unread` | 已登录 | 标记单条未读，返回更新后的 `NotificationView`：已读→未读（`read_at` 置空）；仅本人，已未读时幂等返回当前状态；他人/不存在统一 404 `NOTIFICATION_NOT_FOUND`；不写审计、不发通知 |
@@ -894,6 +894,8 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | DELETE | `/notifications/{id}` | 已登录 | 删除本人单条通知（软删除，`deleted_at` 置时；立即从本人列表、筛选与未读计数中排除）；他人/不存在/已删除统一 404 `NOTIFICATION_NOT_FOUND`；管理员也只能操作自己的通知，不提供代删；不写审计 |
 
 事件来源：教师创建补测（MAKEUP_CREATED，通知该学生）、管理员发布批次报告（REPORT_PUBLISHED，通知批次全体有成绩学生，链接 `/student/history`）、免测审核完成（EXEMPTION_REVIEWED，通知申请学生，含批次名与审核意见）。
+
+教师侧事件：学生提交/重新提交免测申请 → 班级内启用教师（`EXEMPTION_SUBMITTED`，链接 `/teacher/batches/{batchId}`）；学生提交训练计划人工调整申请 → 班级内启用教师（`GROWTH_ADJUSTMENT_REQUESTED`，链接 `/teacher/growth/adjustments`）；学生申请恢复已暂停训练计划 → 班级内启用教师（`GROWTH_RESUME_REQUESTED`，同链接）。仅通知班级已授权且启用的教师，不发给未授权教师或管理员；通知写失败不影响主流程。
 
 > 通知列表、筛选、未读计数、标记已读/未读与全部已读均只作用于 `deleted_at IS NULL` 的记录；公告撤回产生的投递副本也使用同一软删除字段。
 

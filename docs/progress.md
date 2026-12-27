@@ -1720,3 +1720,38 @@ ode --check 通过，尚未在本轮完整验证通过。
 - 浏览器：无头 Edge 390×844 / 1440×900 下删除指定未读通知，计数由 4/2→3/1 与 3/1→2/0；页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。验收后已清理测试通知，学生原有 2 条通知恢复。
 
 **边界**：未实现已删除/归档列表、恢复、批量删除、管理员代删、自动保留期/物理清理；未写用户操作审计。后续第 3～4 项继续按序处理。
+
+### 87. 全链路核心 E2E 与阶段 D 快照（2026-12-28 00:30～00:40，Asia/Shanghai；非最终冻结）
+
+本轮在保持全部未提交改动、未重置开发库的前提下，使用隔离库/端口完成核心 C 链与部分阶段 D；当时 5173 被并行会话长期占用，故使用 5177 重写代理 → 5176 preview 适配（脚本副本仅改前端 base，不改 DB、端口、账号与日志断言）。详[全链路快照报告](evidence/full-chain-20261227/lead-fullchain-report.md)。
+
+- **阶段 A 快照（00:29～00:30）**：后端 **18 类 170 项**、前端 **40 文件 196 项**全部通过，typecheck/build 退出码 0；日志 `stageA-*-current.log`。之后并行会话继续增加 V17 等改动，当前最新记录见 §86 及后续章节，本数字不是最终冻结值。
+- **核心 E2E（00:26～00:34 串行）**：`browser_flow` **25/25**；`growth_flow` **19/19**；`aud_flow` 退出码 0（5 项 AUD，27.265 s）；`aud03_local` **4/4**（9.076 s）；`analytics_flow` **10/10**（`AnalyticsIntegrationTest` **13/13**）。aud 夹具为 6 账号 + student_a 已发布 + NUTRITION 授权；analytics 由测试重建夹具；均未调用真实模型。
+- **阶段 D**：`fullchain_auth_flow` 61 项 **60 PASS / 1 FAIL**；唯一 FAIL 是并行会话改写 `ui-audit` 文件导致的 Z-02 旧证据假失败（T-21/T-22 前补 T-20 退出后重新登录、E-02/S-02 按当前 403“系统管理员”文案断言、证据目录放入 `team/` 后，其余均通过）。`full_chain_audit` 19 项 **16 PASS / 3 FAIL**：P0-05 弹层列表数量 0 与接口 2 不一致、P1-03b 已驳回模板状态筛选 HTTP 422、P1-06 脚本 `innerText` 参数错误；无未预期 console/pageerror，无未预期 404/5xx。
+- **未验证/后续**：P0-05、P1-03b、P1-06 复核；V17/通知删除/公告后续项；真实外部模型、性能基准、物理打印/读屏、RES-01/RES-02 人工双评、决策门控项均未纳入本轮通过。
+- **证据**：`docs/evidence/full-chain-20261227/` 下 current 日志、`team/lead-stageD-auth/`、`lead-stageD-pages/`；备份 `.runtime/backup/20261227-234416/` 与 `.runtime/backup/20261228-002511/`。
+
+### 88. 通知中心后续第3项：教师侧学生提交事件通知（2026-12-28 00:38～00:45，Asia/Shanghai）
+
+按序完成第 3 项：学生提交需教师处理的事件时，向所在班级内已授权且启用的教师写站内通知；未授权教师、管理员不发送。新增三个通知类型并迁移 CHECK 约束（`V17`）。
+
+**改动文件**
+- 迁移：`V17__teacher_event_notification_types.sql`，在 V14 CHECK 基础上扩展 `EXEMPTION_SUBMITTED`、`GROWTH_ADJUSTMENT_REQUESTED`、`GROWTH_RESUME_REQUESTED`；不改通知表结构。
+- 后端：`NotificationService` 新增三个类型常量、加入类型白名单、注入 `ClassMapper` 并提供 `notifyClassTeachers`（班级启用教师批量投递，空班级/写入失败静默不影响主业务）；`ClassMapper.findEnabledTeacherIds`。
+- 触发点：`ExemptionService.apply`（学生提交/重新提交免测申请 → `EXEMPTION_SUBMITTED`，链接 `/teacher/batches/{batchId}`）；`GrowthAdjustmentService.studentAdjust` 的 MANUAL 分支（计划人工调整申请 → `GROWTH_ADJUSTMENT_REQUESTED`，链接 `/teacher/growth/adjustments`）；`GrowthPlanService.requestResume` 的待确认分支（计划恢复申请 → `GROWTH_RESUME_REQUESTED`，同链接）。
+- 前端：`api/notification.ts` 类型注释与 `NOTIFICATION_TYPE_LABELS` 增补「免测申请」「计划调整」「计划恢复」；类型筛选自动包含这三项。
+- 测试：`NotificationImportExportIntegrationTest` n11（免测提交事件）；`GrowthIntegrationTest` a6 增补人工调整与恢复请求的教师通知断言（未授权教师不收到）。
+- 验证与证据：`tests/e2e/teacher_event_notifications_flow.mjs`、`docs/evidence/ui-audit/teacher-event-notifications-20261228/`（1440/390 列表与 1440 类型筛选，共 3 张截图 + README）；`docs/api.md` 类型白名单与教师事件说明；本节、`docs/test-record.md` §64。
+
+**行为**
+- 投递对象为 `members.role_in_class='TEACHER'` 且 `users.enabled=1` 的班级教师；不查管理员、不跨班、不因教师未授权而扩大到其他教师。仅学生本人发起的免测申请触发；教师/管理员代学生提交不触发该教师事件。
+- 学生提交或重新提交均生成一条教师事件；生成失败只记告警，不回滚主业务。教师从通知中心按类型筛选并点击「前往查看」进入对应批次或计划调整页。
+- 通知仍遵循既有本人口令与权限：列表/未读/标记已读与未读、删除、分页筛选均复用通知中心读侧；类型过滤接受三个新类型，非法类型仍 400。
+
+**验证（实跑）**
+- 后端定向：`GrowthIntegrationTest` **19/19 通过**；`NotificationImportExportIntegrationTest` **11/11 通过**（n11 增加），0 失败/错误/跳过；V17 在独立测试库 `health_check_test_notify` 成功 clean+migrate。
+- 后端全量：**19 测试类 172 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 41.137 s，Maven 44.148 s（00:44）。
+- 前端：`NotificationCenter.test.ts` **12/12 通过**；typecheck 退出码 0；全量（`--maxWorkers=2`）**40 文件 197 项通过**，0 失败，42.45 s；Vite 构建退出码 0，2428 modules，11.49 s，输出 `.tmp-build-notify`，未覆盖 `dist`。
+- 教师端 UI：无头 Edge 1440×900、390×844 打开 `/notifications`，三类标签均出现；1440 下类型筛选「免测申请」后列表仅剩 1 条。两视口横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401；验收后清理三条测试通知。
+
+**边界**：仅覆盖学生主动提交的三类事件（免测、训练计划人工调整、计划恢复）；教师/管理员提交、其他学工事件、DND/偏好、SSE/WebSocket 与外部渠道不在本项。后续第 4 项继续按序处理。

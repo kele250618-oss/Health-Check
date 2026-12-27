@@ -28,7 +28,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class NotificationService {
 
-    /** 允许的通知类型（与 V14 迁移 CHECK 约束一致）。 */
+    /** 允许的通知类型（与通知迁移 CHECK 约束一致，V17 扩展教师侧事件类型）。 */
     public static final String TYPE_REPORT_PUBLISHED = "REPORT_PUBLISHED";
     public static final String TYPE_EXEMPTION_REVIEWED = "EXEMPTION_REVIEWED";
     public static final String TYPE_MAKEUP_CREATED = "MAKEUP_CREATED";
@@ -68,6 +68,24 @@ public class NotificationService {
             notificationMapper.insert(notification);
         } catch (Exception ex) {
             log.warn("站内通知写入失败（不影响主业务）：userId={}, type={}, reason={}", userId, type, ex.getMessage());
+        }
+    }
+
+    /**
+     * 向班级内所有启用教师投递同一条事件通知；没有班级或教师时静默跳过。
+     * 单个教师写入失败不影响其他教师或业务主流程。
+     */
+    public void notifyClassTeachers(Long classId, String type, String title, String content, String link) {
+        if (classId == null) {
+            return;
+        }
+        try {
+            for (Long teacherId : classMapper.findEnabledTeacherIds(classId)) {
+                notify(teacherId, type, title, content, link);
+            }
+        } catch (Exception ex) {
+            log.warn("班级教师通知写入失败（不影响主业务）：classId={}, type={}, reason={}",
+                    classId, type, ex.getMessage());
         }
     }
 

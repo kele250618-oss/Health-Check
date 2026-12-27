@@ -27,6 +27,9 @@ vi.mock('@/api/notification', () => ({
     EXEMPTION_REVIEWED: '免测审核',
     MAKEUP_CREATED: '补测安排',
     SYSTEM: '系统通知',
+    EXEMPTION_SUBMITTED: '免测申请',
+    GROWTH_ADJUSTMENT_REQUESTED: '计划调整',
+    GROWTH_RESUME_REQUESTED: '计划恢复',
   },
 }))
 

@@ -11,10 +11,12 @@ import com.healthcheck.growth.domain.*;
 import com.healthcheck.growth.dto.LogDtos;
 import com.healthcheck.growth.dto.PlanDtos;
 import com.healthcheck.growth.mapper.*;
+import com.healthcheck.mapper.ClassMapper;
 import com.healthcheck.mapper.ExemptionMapper;
 import com.healthcheck.mapper.TestMapper;
 import com.healthcheck.security.SecurityUser;
 import com.healthcheck.service.AuditService;
+import com.healthcheck.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -44,7 +46,9 @@ public class GrowthPlanService {
     private final TestMapper testMapper;
     private final ExemptionMapper exemptionMapper;
     private final com.healthcheck.mapper.ResultMapper resultMapper;
+    private final ClassMapper classMapper;
     private final AuditService auditService;
+    private final NotificationService notificationService;
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
@@ -653,6 +657,12 @@ public class GrowthPlanService {
         PlanAdjustment adj = insertAdjustment(plan, null, "RESUME", plan.getPauseReason() == null ? "STUDENT_REQUEST" : plan.getPauseReason(),
                 "STUDENT_REQUEST", "PENDING", null, null, note, student.getId(), now);
         auditService.log(student.getId(), "GROWTH_PLAN_RESUME_REQUEST", "growth_plan", planId, "STUDENT_REQUEST");
+        notificationService.notifyClassTeachers(classMapper.findStudentClassId(student.getId()),
+                NotificationService.TYPE_GROWTH_RESUME_REQUESTED,
+                "训练计划恢复申请待确认",
+                "学生" + student.getDisplayName() + "（" + student.getLogin()
+                        + "）提交了训练计划恢复申请，请及时确认。",
+                "/teacher/growth/adjustments");
         return toAdjustmentView(adj, null);
     }
 

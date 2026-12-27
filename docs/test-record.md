@@ -700,3 +700,25 @@ v2 ZIP SHA-256 校验值
 浏览器：390×844 / 1440×900 打开 `/notifications`，删除指定未读通知；前后计数 4/2→3/1、3/1→2/0，页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。证据见 [notification-delete-20261228](evidence/ui-audit/notification-delete-20261228/README.md)（4 张截图）；验收后清理临时通知，学生原有 2 条恢复。
 
 覆盖与边界：n10 覆盖本人软删除、列表/未读同步、`deleted_at` 落库、重复/他人/管理员代删 404；组件测试覆盖删除确认、接口调用、重载与未读变化。未实现归档列表/恢复/批量删除/管理员代删/自动清理，未写用户删除审计。
+
+### 63. 全链路核心 E2E 与阶段 D 快照（2026-12-28 00:30～00:40，Asia/Shanghai；非最终冻结）
+
+在保持全部未提交改动、未重置 `health_check` 的前提下，使用隔离库（`health_check_chain_final`、`health_check_test`、`health_check_test_chain`）与隔离端口完成核心 C 链与部分阶段 D。因 5173 被并行会话占用，用 **5177 重写代理 → 5176 preview** 运行浏览器脚本；脚本副本仅把前端 base 改为 5177，未改 DB/端口/账号/日志断言。详[全链路快照报告](evidence/full-chain-20261227/lead-fullchain-report.md)。
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 后端全量（隔离测试库） | **18 类 170 项通过**，0 失败/错误/跳过，`BUILD SUCCESS`，47.631 s，退出码 0（00:29～00:30 快照） | `full-chain-20261227/stageA-backend-test-current.log` |
+| 前端 typecheck / Vitest / build | 退出 0；**40 文件 196 项通过**，0 失败；build 成功（00:29～00:30 快照） | `stageA-{typecheck,vitest,build}-current.log` |
+| `browser_flow.mjs` | **25/25 通过**，退出码 0，无未预期控制台/页面错误（00:32） | `full-chain-20261227/browser-flow-current.log` |
+| `growth_flow.mjs` | **19/19 通过**（13 步），退出码 0（00:34） | `full-chain-20261227/growth-flow-current.log` |
+| `aud_flow.mjs` | **通过**，退出码 0，27.265 s；5 项 AUD 断言与串行流程 | `full-chain-20261227/aud-flow.log`、`evidence/aud-e2e/` |
+| `aud03_local.mjs` | **4/4 场景通过**，9.076 s，退出码 0；本地 mock，无真实模型 | `full-chain-20261227/aud03-local.log`、`evidence/aud03-local/` |
+| `analytics_flow.mjs` | **10/10 通过**，退出码 0；`AnalyticsIntegrationTest` 13/13 | `full-chain-20261227/analytics-flow.log`、`stageC-analytics-fixture.log`、`evidence/analytics/` |
+| `fullchain_auth_flow.mjs`（阶段 D） | **60 PASS / 1 FAIL / 0 SKIP**（61 项）；唯一 FAIL 为并行会话改写 ui-audit 文件导致 Z-02 假失败 | `full-chain-20261227/team/lead-stageD-auth/{result-*.json,screenshots,downloads}` |
+| `full_chain_audit.mjs`（阶段 D） | **16 PASS / 3 FAIL / 0 SKIP**（19 项）；无未预期 console/pageerror、无 404/5xx | `full-chain-20261227/lead-stageD-pages/audit-results.json` |
+
+阶段 D 说明：
+- `fullchain_auth_flow` 覆盖匿名/登录回跳/开放重定向、三角色越权 403、账号 CSV 预检与导入、个人中心显示名/改密及旧会话 `SESSION_REVOKED`、通知弹层/通知中心/标记已读与未读恢复、国标样例导出真实下载、停用账号 `ACCOUNT_DISABLED`、审计无明文口令。运行副本做了三处测试适配：T-21 前补 T-20 退出后的重新登录（T-22 随之恢复）；E-02/S-02 按当前 403 页面“系统管理员”文案断言；证据目录置于 `team/`。Z-02 的 1 项 FAIL 因并行会话改动 `docs/evidence/ui-audit/fix-2026-12-27-followup/*.json`，非本脚本写入。
+- `full_chain_audit` 通过登录回跳、角色 403、账号 CSV、个人中心、管理员免测筛选+国标 CSV 下载、多标签页会话、GB/食物库/灰度/分析/个人中心/通知入口、分析导出/打印触发、计划调整审核、GB_2014 真实夹具准备、390 无溢出、审计标签等 16 项。3 项失败：P0-05 弹层列表数量 0 与接口 2 不一致（同环境 auth 流程通知弹层全部通过，需复核偶发/时序）；P1-03b 读取已驳回训练模板 `status=REJECTED` 返回 HTTP 422（脚本口径或 API 缺口待定）；P1-06 脚本 `page.innerText` 参数错误（非页面缺陷）。
+- 隔离与备份：DB 备份在 `.runtime/backup/20261227-234416/` 与 `20261228-002511/`；aud fixture 为 6 账号 + seed 发布 + 删除 student_d + NUTRITION 授权；无真实外部模型调用。
+- 时序边界：00:30 后并行会话继续增加 V17（教师事件通知）、通知删除、公告后续项；当前最新工作区基线以 `progress.md` §86 及后续记录为准。本快照不写成最终冻结；阶段 D 三项失败及 V17 后核心链路复跑仍待下一轮。

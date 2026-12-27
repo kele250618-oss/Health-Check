@@ -95,6 +95,16 @@ public class ExemptionService {
             auditService.log(actor.getId(), "EXEMPTION_APPLY", "EXEMPTION", exemption.getId(),
                     "提交免测申请，批次=" + batchId);
         }
+        if ("STUDENT".equals(actor.getRole())) {
+            boolean reapply = existing != null;
+            notificationService.notifyClassTeachers(batch.getClassId(),
+                    NotificationService.TYPE_EXEMPTION_SUBMITTED,
+                    reapply ? "学生重新提交了免测申请" : "有新的免测申请待审核",
+                    "学生" + student.getDisplayName() + "（" + student.getLogin() + "）在批次「"
+                            + batch.getName() + "」" + (reapply ? "重新提交了" : "提交了")
+                            + "免测申请，请及时审核。",
+                    "/teacher/batches/" + batchId);
+        }
         return exemptionMapper.findViewByBatchAndStudent(batchId, studentId);
     }
 
