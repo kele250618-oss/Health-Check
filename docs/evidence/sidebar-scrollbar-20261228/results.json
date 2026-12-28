@@ -1,0 +1,1288 @@
+{
+  "checks": [
+    {
+      "ok": true,
+      "msg": "admin 1440×900 首屏菜单未溢出",
+      "detail": {
+        "scrollH": 628,
+        "clientH": 628
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×900 无溢出时仍预留 6px 滚动条槽位",
+      "detail": 6
+    },
+    {
+      "ok": true,
+      "msg": "Chromium 未命中标准 scrollbar-width 分支",
+      "detail": "auto"
+    },
+    {
+      "ok": true,
+      "msg": "Edge 支持 selector(::-webkit-scrollbar)",
+      "detail": true
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×900 全部分组展开后菜单溢出",
+      "detail": {
+        "scrollH": 851,
+        "clientH": 628
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×900 溢出时滚动条宽 6px",
+      "detail": 6
+    },
+    {
+      "ok": true,
+      "msg": "nav 使用 scrollbar-gutter:stable + margin-right:-6px",
+      "detail": {
+        "gutter": "stable",
+        "marginRight": "-6px"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "溢出前后激活胶囊 x/宽度/右边完全一致（0 位移）",
+      "detail": {
+        "before": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        },
+        "after": {
+          "x": 14,
+          "y": 206.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 244.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "溢出前后激活项文字 x/宽度完全一致",
+      "detail": {
+        "before": {
+          "x": 64,
+          "y": 360.4,
+          "w": 167,
+          "h": 19.5,
+          "right": 231,
+          "bottom": 379.9
+        },
+        "after": {
+          "x": 64,
+          "y": 215.4,
+          "w": 167,
+          "h": 19.5,
+          "right": 231,
+          "bottom": 234.9
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "溢出前后全部分组箭头 x/right 完全一致",
+      "detail": {
+        "before": [
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          }
+        ],
+        "after": [
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          }
+        ]
+      }
+    },
+    {
+      "ok": true,
+      "msg": "溢出前后 nav 右侧留白一致",
+      "detail": {
+        "before": 9,
+        "after": 9
+      }
+    },
+    {
+      "ok": true,
+      "msg": "激活胶囊宽度稳定为内容区 227px",
+      "detail": {
+        "before": 227,
+        "after": 227
+      }
+    },
+    {
+      "ok": true,
+      "msg": "最长文案「班级成长汇总（治理视角）」「模型接入与切换控制台」单行不截断",
+      "detail": [
+        {
+          "t": "模型接入与切换控制台",
+          "scrollW": 167,
+          "clientW": 167,
+          "h": 19.5,
+          "ws": "nowrap"
+        },
+        {
+          "t": "班级成长汇总（治理视角）",
+          "scrollW": 167,
+          "clientW": 167,
+          "h": 19.5,
+          "ws": "nowrap"
+        }
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "溢出时 nav 无横向滚动、页面无横向溢出",
+      "detail": {
+        "navScrollW": 227,
+        "navClientW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "底部说明/版本贴底可见且紧接滚动区下沿（不遮挡）",
+      "detail": {
+        "navBottom": 764.1,
+        "bottomTop": 764.1,
+        "bottomBottom": 900
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1280×720 浅色：溢出 + 6px 滚动条 + 胶囊宽 227 + 无页面横向溢出",
+      "detail": {
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1280×720 分组箭头位置与无溢出时一致",
+      "detail": {
+        "now": {
+          "x": 217,
+          "right": 231
+        },
+        "base": {
+          "x": 217,
+          "right": 231
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1366×768 浅色：溢出 + 6px 滚动条 + 胶囊宽 227 + 无页面横向溢出",
+      "detail": {
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1366×768 分组箭头位置与无溢出时一致",
+      "detail": {
+        "now": {
+          "x": 217,
+          "right": 231
+        },
+        "base": {
+          "x": 217,
+          "right": 231
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×900 浅色：溢出 + 6px 滚动条 + 胶囊宽 227 + 无页面横向溢出",
+      "detail": {
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×900 分组箭头位置与无溢出时一致",
+      "detail": {
+        "now": {
+          "x": 217,
+          "right": 231
+        },
+        "base": {
+          "x": 217,
+          "right": 231
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×1400 全部分组展开后无溢出（用于与溢出态对比）",
+      "detail": {
+        "scrollH": 1128,
+        "clientH": 1128
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×1400 无溢出时槽位仍为 6px、胶囊宽 227",
+      "detail": {
+        "sb": 6,
+        "activeW": 227
+      }
+    },
+    {
+      "ok": true,
+      "msg": "业务徽章在无溢出与溢出两种状态下位置完全一致",
+      "detail": {
+        "tall": {
+          "t": "业务",
+          "x": 195,
+          "right": 231
+        },
+        "small": {
+          "t": "业务",
+          "x": 195,
+          "right": 231
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "分组箭头在无溢出与溢出两种状态下位置一致",
+      "detail": {
+        "tall": {
+          "x": 217,
+          "right": 231
+        },
+        "small": {
+          "x": 217,
+          "right": 231
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "激活胶囊在无溢出与溢出两种状态下完全一致",
+      "detail": {
+        "tall": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        },
+        "small": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1280×720 深色：6px 滚动条 + 胶囊宽 227 + 无页面横向溢出",
+      "detail": {
+        "dark": true,
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1366×768 深色：6px 滚动条 + 胶囊宽 227 + 无页面横向溢出",
+      "detail": {
+        "dark": true,
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 1440×900 深色：6px 滚动条 + 胶囊宽 227 + 无页面横向溢出",
+      "detail": {
+        "dark": true,
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227
+      }
+    },
+    {
+      "ok": true,
+      "msg": "折叠态 64px：滚动条与槽位隐藏、取消负边距",
+      "detail": {
+        "w": 64,
+        "sb": 0,
+        "mr": "0px",
+        "gutter": "auto"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "折叠态 15 项行高 40、图标居中、文字宽度 0",
+      "detail": {
+        "count": 15,
+        "heights": [
+          40
+        ],
+        "iconCenter": 31.5,
+        "sidebarCenter": 32,
+        "labelsW": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端 390×844 抽屉：256 宽、6px 槽位、无页面横向溢出",
+      "detail": {
+        "bodyX": 0,
+        "sidebarW": 256,
+        "sb": 6,
+        "overflow": true
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端 390×844 底部说明区可见",
+      "detail": {
+        "bottom": {
+          "x": 0,
+          "y": 708.1,
+          "w": 255,
+          "h": 135.9,
+          "right": 255,
+          "bottom": 844,
+          "display": "block"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端 360×740 抽屉：256 宽、6px 槽位、无页面横向溢出",
+      "detail": {
+        "bodyX": 0,
+        "sidebarW": 256,
+        "sb": 6,
+        "overflow": true
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端 360×740 底部说明区可见",
+      "detail": {
+        "bottom": {
+          "x": 0,
+          "y": 604.1,
+          "w": 255,
+          "h": 135.9,
+          "right": 255,
+          "bottom": 740,
+          "display": "block"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin 页面脚本错误为 0",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1280×720：槽位 6px、gutter stable、胶囊宽 227、无页面横向溢出",
+      "detail": {
+        "overflow": false,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1280×720 激活胶囊不因展开/滚动条出现而位移",
+      "detail": {
+        "initial": {
+          "x": 14,
+          "y": 164.2,
+          "w": 227,
+          "h": 40,
+          "right": 241,
+          "bottom": 204.2
+        },
+        "now": {
+          "x": 14,
+          "y": 164.2,
+          "w": 227,
+          "h": 40,
+          "right": 241,
+          "bottom": 204.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1280×720 底部说明未被遮挡",
+      "detail": {
+        "navBottom": 584.1,
+        "bottomTop": 584.1
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1366×768：槽位 6px、gutter stable、胶囊宽 227、无页面横向溢出",
+      "detail": {
+        "overflow": false,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1366×768 激活胶囊不因展开/滚动条出现而位移",
+      "detail": {
+        "initial": {
+          "x": 14,
+          "y": 164.2,
+          "w": 227,
+          "h": 40,
+          "right": 241,
+          "bottom": 204.2
+        },
+        "now": {
+          "x": 14,
+          "y": 164.2,
+          "w": 227,
+          "h": 40,
+          "right": 241,
+          "bottom": 204.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1366×768 底部说明未被遮挡",
+      "detail": {
+        "navBottom": 632.1,
+        "bottomTop": 632.1
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1440×900：槽位 6px、gutter stable、胶囊宽 227、无页面横向溢出",
+      "detail": {
+        "overflow": false,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1440×900 激活胶囊不因展开/滚动条出现而位移",
+      "detail": {
+        "initial": {
+          "x": 14,
+          "y": 164.2,
+          "w": 227,
+          "h": 40,
+          "right": 241,
+          "bottom": 204.2
+        },
+        "now": {
+          "x": 14,
+          "y": 164.2,
+          "w": 227,
+          "h": 40,
+          "right": 241,
+          "bottom": 204.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1440×900 底部说明未被遮挡",
+      "detail": {
+        "navBottom": 764.1,
+        "bottomTop": 764.1
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 1280×720 深色：6px 槽位、无横向溢出",
+      "detail": {
+        "dark": true,
+        "sb": 6,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher1 页面脚本错误为 0",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1280×720：槽位 6px、gutter stable、胶囊宽 227、无页面横向溢出",
+      "detail": {
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1280×720 激活胶囊不因展开/滚动条出现而位移",
+      "detail": {
+        "initial": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        },
+        "now": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1280×720 底部说明未被遮挡",
+      "detail": {
+        "navBottom": 584.1,
+        "bottomTop": 584.1
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1366×768：槽位 6px、gutter stable、胶囊宽 227、无页面横向溢出",
+      "detail": {
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1366×768 激活胶囊不因展开/滚动条出现而位移",
+      "detail": {
+        "initial": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        },
+        "now": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1366×768 底部说明未被遮挡",
+      "detail": {
+        "navBottom": 632.1,
+        "bottomTop": 632.1
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1440×900：槽位 6px、gutter stable、胶囊宽 227、无页面横向溢出",
+      "detail": {
+        "overflow": true,
+        "sb": 6,
+        "activeW": 227,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1440×900 激活胶囊不因展开/滚动条出现而位移",
+      "detail": {
+        "initial": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        },
+        "now": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1440×900 底部说明未被遮挡",
+      "detail": {
+        "navBottom": 764.1,
+        "bottomTop": 764.1
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 1280×720 深色：6px 槽位、无横向溢出",
+      "detail": {
+        "dark": true,
+        "sb": 6,
+        "bodyX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student_a 页面脚本错误为 0",
+      "detail": []
+    }
+  ],
+  "summary": {
+    "roles": {
+      "admin": {
+        "initial": {
+          "overflow": false,
+          "scrollbarPx": 6,
+          "activeW": 227
+        }
+      },
+      "teacher1": {
+        "initial": {
+          "overflow": false,
+          "scrollbarPx": 6,
+          "activeW": 227
+        },
+        "1280x720": {
+          "overflow": false,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "bodyX": 0,
+          "active": {
+            "x": 14,
+            "y": 164.2,
+            "w": 227,
+            "h": 40,
+            "right": 241,
+            "bottom": 204.2
+          },
+          "bottomTop": 584.1,
+          "navBottom": 584.1
+        },
+        "1366x768": {
+          "overflow": false,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "bodyX": 0,
+          "active": {
+            "x": 14,
+            "y": 164.2,
+            "w": 227,
+            "h": 40,
+            "right": 241,
+            "bottom": 204.2
+          },
+          "bottomTop": 632.1,
+          "navBottom": 632.1
+        },
+        "1440x900": {
+          "overflow": false,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "bodyX": 0,
+          "active": {
+            "x": 14,
+            "y": 164.2,
+            "w": 227,
+            "h": 40,
+            "right": 241,
+            "bottom": 204.2
+          },
+          "bottomTop": 764.1,
+          "navBottom": 764.1
+        }
+      },
+      "student_a": {
+        "initial": {
+          "overflow": false,
+          "scrollbarPx": 6,
+          "activeW": 227
+        },
+        "1280x720": {
+          "overflow": true,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "bodyX": 0,
+          "active": {
+            "x": 14,
+            "y": 351.2,
+            "w": 227,
+            "h": 38,
+            "right": 241,
+            "bottom": 389.2
+          },
+          "bottomTop": 584.1,
+          "navBottom": 584.1
+        },
+        "1366x768": {
+          "overflow": true,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "bodyX": 0,
+          "active": {
+            "x": 14,
+            "y": 351.2,
+            "w": 227,
+            "h": 38,
+            "right": 241,
+            "bottom": 389.2
+          },
+          "bottomTop": 632.1,
+          "navBottom": 632.1
+        },
+        "1440x900": {
+          "overflow": true,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "bodyX": 0,
+          "active": {
+            "x": 14,
+            "y": 351.2,
+            "w": 227,
+            "h": 38,
+            "right": 241,
+            "bottom": 389.2
+          },
+          "bottomTop": 764.1,
+          "navBottom": 764.1
+        }
+      }
+    },
+    "admin": {
+      "over1440": {
+        "dark": false,
+        "viewport": [
+          1440,
+          900
+        ],
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 900,
+          "right": 256,
+          "bottom": 900
+        },
+        "nav": {
+          "x": 14,
+          "y": 136.2,
+          "w": 233,
+          "h": 627.9,
+          "right": 247,
+          "bottom": 764.1,
+          "offsetW": 233,
+          "clientW": 227,
+          "scrollW": 227,
+          "scrollH": 851,
+          "clientH": 628,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "marginRight": "-6px",
+          "cssScrollbarWidth": "auto",
+          "cssScrollbarColor": "auto",
+          "overflow": true
+        },
+        "bottom": {
+          "x": 0,
+          "y": 764.1,
+          "w": 255,
+          "h": 135.9,
+          "right": 255,
+          "bottom": 900,
+          "display": "block"
+        },
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 206.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 244.2
+        },
+        "activeLabel": {
+          "x": 64,
+          "y": 215.4,
+          "w": 167,
+          "h": 19.5,
+          "right": 231,
+          "bottom": 234.9
+        },
+        "arrows": [
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          }
+        ],
+        "badges": [
+          {
+            "t": "业务",
+            "x": 195,
+            "right": 231
+          }
+        ],
+        "itemWidths": {
+          "系统治理台": 227,
+          "统计分析与可视化": 227,
+          "免测与批次总览": 227,
+          "账号管理": 227,
+          "班级与授权": 227,
+          "项目字典": 227,
+          "评分规则版本": 227,
+          "审计日志": 227,
+          "系统公告": 227,
+          "模型接入与切换控制台": 227,
+          "训练模板录入": 227,
+          "食堂菜品与供应": 227,
+          "食物营养库": 227,
+          "体测教学视角": 227,
+          "班级成长汇总（治理视角）": 227
+        },
+        "longLabels": [
+          {
+            "t": "模型接入与切换控制台",
+            "scrollW": 167,
+            "clientW": 167,
+            "h": 19.5,
+            "ws": "nowrap"
+          },
+          {
+            "t": "班级成长汇总（治理视角）",
+            "scrollW": 167,
+            "clientW": 167,
+            "h": 19.5,
+            "ws": "nowrap"
+          }
+        ],
+        "pseudoButton": {
+          "display": "none",
+          "width": "0px",
+          "height": "0px"
+        },
+        "supportsWebkitSelector": true,
+        "navRightGap": 9
+      },
+      "1280x720-light": {
+        "overflow": true,
+        "scrollbarPx": 6,
+        "gutter": "stable",
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 206.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 244.2
+        },
+        "arrow0": {
+          "x": 217,
+          "right": 231
+        },
+        "badge": {
+          "t": "业务",
+          "x": 195,
+          "right": 231
+        },
+        "bottomTop": 584.1,
+        "navBottom": 584.1
+      },
+      "1366x768-light": {
+        "overflow": true,
+        "scrollbarPx": 6,
+        "gutter": "stable",
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 206.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 244.2
+        },
+        "arrow0": {
+          "x": 217,
+          "right": 231
+        },
+        "badge": {
+          "t": "业务",
+          "x": 195,
+          "right": 231
+        },
+        "bottomTop": 632.1,
+        "navBottom": 632.1
+      },
+      "1440x900-light": {
+        "overflow": true,
+        "scrollbarPx": 6,
+        "gutter": "stable",
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 206.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 244.2
+        },
+        "arrow0": {
+          "x": 217,
+          "right": 231
+        },
+        "badge": {
+          "t": "业务",
+          "x": 195,
+          "right": 231
+        },
+        "bottomTop": 764.1,
+        "navBottom": 764.1
+      },
+      "tall": {
+        "dark": false,
+        "viewport": [
+          1440,
+          1400
+        ],
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 1400,
+          "right": 256,
+          "bottom": 1400
+        },
+        "nav": {
+          "x": 14,
+          "y": 136.2,
+          "w": 233,
+          "h": 1127.9,
+          "right": 247,
+          "bottom": 1264.1,
+          "offsetW": 233,
+          "clientW": 227,
+          "scrollW": 227,
+          "scrollH": 1128,
+          "clientH": 1128,
+          "scrollbarPx": 6,
+          "gutter": "stable",
+          "marginRight": "-6px",
+          "cssScrollbarWidth": "auto",
+          "cssScrollbarColor": "auto",
+          "overflow": false
+        },
+        "bottom": {
+          "x": 0,
+          "y": 1264.1,
+          "w": 255,
+          "h": 135.9,
+          "right": 255,
+          "bottom": 1400,
+          "display": "block"
+        },
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        },
+        "activeLabel": {
+          "x": 64,
+          "y": 360.4,
+          "w": 167,
+          "h": 19.5,
+          "right": 231,
+          "bottom": 379.9
+        },
+        "arrows": [
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          },
+          {
+            "x": 217,
+            "right": 231
+          }
+        ],
+        "badges": [
+          {
+            "t": "业务",
+            "x": 195,
+            "right": 231
+          }
+        ],
+        "itemWidths": {
+          "系统治理台": 227,
+          "统计分析与可视化": 227,
+          "免测与批次总览": 227,
+          "账号管理": 227,
+          "班级与授权": 227,
+          "项目字典": 227,
+          "评分规则版本": 227,
+          "审计日志": 227,
+          "系统公告": 227,
+          "模型接入与切换控制台": 227,
+          "训练模板录入": 227,
+          "食堂菜品与供应": 227,
+          "食物营养库": 227,
+          "体测教学视角": 227,
+          "班级成长汇总（治理视角）": 227
+        },
+        "longLabels": [
+          {
+            "t": "模型接入与切换控制台",
+            "scrollW": 167,
+            "clientW": 167,
+            "h": 19.5,
+            "ws": "nowrap"
+          },
+          {
+            "t": "班级成长汇总（治理视角）",
+            "scrollW": 167,
+            "clientW": 167,
+            "h": 19.5,
+            "ws": "nowrap"
+          }
+        ],
+        "pseudoButton": {
+          "display": "none",
+          "width": "0px",
+          "height": "0px"
+        },
+        "supportsWebkitSelector": true,
+        "navRightGap": 9
+      },
+      "1280x720-dark": {
+        "dark": true,
+        "overflow": true,
+        "scrollbarPx": 6,
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      },
+      "1366x768-dark": {
+        "dark": true,
+        "overflow": true,
+        "scrollbarPx": 6,
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      },
+      "1440x900-dark": {
+        "dark": true,
+        "overflow": true,
+        "scrollbarPx": 6,
+        "bodyX": 0,
+        "active": {
+          "x": 14,
+          "y": 351.2,
+          "w": 227,
+          "h": 38,
+          "right": 241,
+          "bottom": 389.2
+        }
+      },
+      "collapsed": {
+        "nav": {
+          "x": 12,
+          "y": 109.2,
+          "w": 39,
+          "h": 790.8,
+          "right": 51,
+          "bottom": 900,
+          "offsetW": 39,
+          "clientW": 39,
+          "scrollW": 39,
+          "scrollH": 791,
+          "clientH": 791,
+          "scrollbarPx": 0,
+          "gutter": "auto",
+          "marginRight": "0px",
+          "cssScrollbarWidth": "auto",
+          "cssScrollbarColor": "auto",
+          "overflow": false
+        },
+        "items": {
+          "count": 15,
+          "heights": [
+            40
+          ],
+          "iconCenter": 31.5,
+          "sidebarCenter": 32,
+          "labelsW": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "mobile": {
+      "390x844": {
+        "bodyX": 0,
+        "scrollbarPx": 6,
+        "overflow": true,
+        "sidebarW": 256,
+        "bottom": {
+          "x": 0,
+          "y": 708.1,
+          "w": 255,
+          "h": 135.9,
+          "right": 255,
+          "bottom": 844,
+          "display": "block"
+        }
+      },
+      "360x740": {
+        "bodyX": 0,
+        "scrollbarPx": 6,
+        "overflow": true,
+        "sidebarW": 256,
+        "bottom": {
+          "x": 0,
+          "y": 604.1,
+          "w": 255,
+          "h": 135.9,
+          "right": 255,
+          "bottom": 740,
+          "display": "block"
+        }
+      }
+    }
+  }
+}

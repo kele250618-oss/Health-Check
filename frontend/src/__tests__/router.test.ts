@@ -88,6 +88,27 @@ describe('路由守卫：登录态、角色边界与静态页', () => {
     }
   })
 
+  it('未登录可访问账号开通说明与忘记密码公开页，路由名称、路径与标题正确', async () => {
+    setUser(null)
+    await router.push('/register')
+    expect(router.currentRoute.value.name).toBe('account-open')
+    expect(router.currentRoute.value.path).toBe('/register')
+    expect(router.currentRoute.value.meta.public).toBe(true)
+    expect(router.currentRoute.value.meta.title).toBe('账号开通说明')
+    expect(document.title).toBe('账号开通说明 · FitInsight')
+
+    await router.push('/forgot-password')
+    expect(router.currentRoute.value.name).toBe('forgot-password')
+    expect(router.currentRoute.value.path).toBe('/forgot-password')
+    expect(router.currentRoute.value.meta.public).toBe(true)
+    expect(router.currentRoute.value.meta.title).toBe('忘记密码')
+    expect(document.title).toBe('忘记密码 · FitInsight')
+
+    // 不存在的路径仍走 404
+    await router.push('/register/no-such-path')
+    expect(router.currentRoute.value.name).toBe('not-found')
+  })
+
   it('已登录用户访问登录页会回到对应角色首页；未知路径显示 404', async () => {
     setUser(null)
     await router.push('/forbidden')

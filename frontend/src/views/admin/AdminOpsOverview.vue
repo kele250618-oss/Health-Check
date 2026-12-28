@@ -355,7 +355,7 @@ onMounted(() => {
                 <span class="cell-main">{{ row.reason }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="状态" width="92">
+            <el-table-column label="状态" width="80">
               <template #default="{ row }">
                 <el-tag size="small" :type="exemptionStatusTag(row.status)" effect="light">
                   {{ exemptionStatusLabel[row.status] ?? row.status }}
@@ -405,47 +405,47 @@ onMounted(() => {
         />
         <div v-else class="table-scroll table-scroll--batches">
           <el-table :data="filteredBatches" class="batch-table" stripe size="small">
-            <el-table-column label="批次" min-width="170">
+            <el-table-column label="批次" min-width="150">
               <template #default="{ row }">
                 <span class="cell-main">{{ row.name }}</span>
                 <span class="cell-sub">{{ row.term }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="班级" min-width="130">
+            <el-table-column label="班级" min-width="116">
               <template #default="{ row }">
                 <span class="cell-main">{{ row.className }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="负责教师" min-width="130">
+            <el-table-column label="负责教师" min-width="104">
               <template #default="{ row }">
                 <span class="cell-main">{{ row.createdByName || '管理员/未指定' }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="模式 / 规则" min-width="170">
+            <el-table-column label="模式 / 规则" min-width="156">
               <template #default="{ row }">
                 <span class="cell-main">{{ row.mode === 'FORMAL' ? '正式' : '演示' }} · {{ row.ruleSetCode }} v{{ row.ruleSetVersion }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="应测" width="70" align="right">
+            <el-table-column label="应测" width="60" align="right">
               <template #default="{ row }">{{ batchMetric(row, 'expectedCount') }}</template>
             </el-table-column>
-            <el-table-column label="已测/已发布" width="100" align="right">
+            <el-table-column label="已测/已发布" width="104" align="right">
               <template #default="{ row }">{{ batchMetric(row, 'testedCount') }}</template>
             </el-table-column>
-            <el-table-column label="待补测" width="80" align="right">
+            <el-table-column label="待补测" width="72" align="right">
               <template #default="{ row }">{{ batchMetric(row, 'pendingMakeupCount') }}</template>
             </el-table-column>
-            <el-table-column label="完成率" width="80" align="right">
+            <el-table-column label="完成率" width="72" align="right">
               <template #default="{ row }">{{ batchCompletionText(row) }}</template>
             </el-table-column>
-            <el-table-column label="状态" width="92">
+            <el-table-column label="状态" width="80">
               <template #default="{ row }">
                 <el-tag size="small" :type="row.status === 'OPEN' ? 'success' : 'info'" effect="light">
                   {{ batchStatusLabel[row.status] ?? row.status }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="上报样例" width="150">
+            <el-table-column label="上报样例" width="140">
               <template #default="{ row }">
                 <el-button
                   size="small"
@@ -548,7 +548,7 @@ onMounted(() => {
 }
 
 .table-scroll--batches :deep(.el-table) {
-  min-width: 1180px;
+  min-width: 1054px;
 }
 
 .table-scroll--workload :deep(.el-table) {

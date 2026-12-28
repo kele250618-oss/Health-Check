@@ -516,16 +516,16 @@ onMounted(async () => {
             <div class="muted" :title="row.aliases.join('、')">{{ row.aliases.length ? `别名：${row.aliases.join('、')}` : '无别名' }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="类别" min-width="76">
+        <el-table-column label="类别" min-width="70">
           <template #default="{ row }">{{ categoryLabel(row.category) }}</template>
         </el-table-column>
         <el-table-column label="每 100 克营养成分" min-width="184">
           <template #default="{ row }">
             <div class="num">能量 {{ fmtNutri(row.energyKcal100g) }} 千卡</div>
+            <div class="muted num">蛋白质 {{ fmtNutri(row.proteinG100g) }}g · 脂肪 {{ fmtNutri(row.fatG100g) }}g</div>
             <div class="muted num">
-              蛋白质 {{ fmtNutri(row.proteinG100g) }}g · 脂肪 {{ fmtNutri(row.fatG100g) }}g · 碳水 {{ fmtNutri(row.carbG100g) }}g
+              碳水 {{ fmtNutri(row.carbG100g) }}g · 钠 {{ row.sodiumMg100g === null || row.sodiumMg100g === undefined ? '—' : `${row.sodiumMg100g} mg` }}
             </div>
-            <div class="muted num">钠 {{ row.sodiumMg100g === null || row.sodiumMg100g === undefined ? '—' : `${row.sodiumMg100g} mg` }}</div>
           </template>
         </el-table-column>
         <el-table-column label="常见份量" min-width="128">
@@ -542,7 +542,7 @@ onMounted(async () => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="来源" min-width="84">
+        <el-table-column label="来源" min-width="80">
           <template #default="{ row }">
             <el-tag size="small" :type="row.source === 'LLM' ? 'warning' : row.source === 'ADMIN' ? 'success' : 'info'" effect="light">
               {{ row.sourceLabel || row.source }}
@@ -550,12 +550,12 @@ onMounted(async () => {
             <div v-if="row.modelName" class="muted">{{ row.modelName }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="状态" min-width="68">
+        <el-table-column label="状态" min-width="64">
           <template #default="{ row }">
             <el-tag size="small" :type="row.enabled ? 'success' : 'info'" effect="light">{{ row.enabled ? '启用' : '停用' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="最近更新" min-width="112">
+        <el-table-column label="最近更新" min-width="140">
           <template #default="{ row }">
             <div>{{ formatDateTime(row.updatedAt) }}</div>
             <div class="muted">版本 {{ row.lockVersion }}</div>
@@ -886,22 +886,32 @@ onMounted(async () => {
   }
 }
 
-/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+/* 表格单元格：内容过长时换行完整展示，不做单行省略 */
 .table-shell :deep(.cell) {
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .table-shell :deep(.cell > div),
 .table-shell :deep(.cell > span:not(.el-tag)),
 .table-shell :deep(.cell > strong) {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.table-shell :deep(.cell > span:not(.el-tag)),
 .table-shell :deep(.cell > strong) {
   display: block;
+}
+
+.table-shell :deep(.el-tag) {
+  max-width: 100%;
+  height: auto;
+}
+
+.table-shell :deep(.el-tag .el-tag__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 </style>

@@ -128,8 +128,8 @@ onMounted(async () => {
     <section class="hc-card hc-card--padded filter-bar">
       <label class="filter-field">
         <span>班级（仅显示本人获授权班级）</span>
-        <el-select v-model="classId" placeholder="选择班级" style="width: 260px">
-          <el-option v-for="c in classes" :key="c.id" :label="`${c.name}（${c.academicYear}级）`" :value="c.id" />
+        <el-select v-model="classId" fit-input-width placeholder="选择班级" style="width: 260px">
+          <el-option class="filter-field__option" v-for="c in classes" :key="c.id" :label="`${c.name}（${c.academicYear}级）`" :value="c.id" />
         </el-select>
       </label>
       <label class="filter-field">
@@ -245,6 +245,14 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.filter-field__option {
+  height: auto;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .filter-bar {
   display: flex;
   gap: var(--space-4);

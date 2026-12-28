@@ -422,50 +422,50 @@ onMounted(async () => {
               <div class="muted mono">{{ row.dishCode }} · #{{ row.id }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="窗口 / 食物组" min-width="160">
+          <el-table-column label="窗口 / 食物组" min-width="140">
             <template #default="{ row }">
               <div>{{ row.stall || '—' }}</div>
               <div class="muted">{{ foodGroupLabel(row.foodGroup) }}{{ row.groupMapping ? `（${splitCsv(row.groupMapping).map(foodGroupLabel).join(' + ')}）` : '' }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="营养成分（每份）" min-width="210">
+          <el-table-column label="营养成分（每份）" min-width="190">
             <template #default="{ row }">
               <template v-if="hasNutrition(row)">
                 <div class="num">能量 {{ fmtNutri(row.energyKcal) }} 千卡</div>
-                <div class="muted num">
-                  蛋白质 {{ fmtNutri(row.proteinG) }}g · 脂肪 {{ fmtNutri(row.fatG) }}g · 碳水 {{ fmtNutri(row.carbG) }}g
-                </div>
-                <div class="muted num">
-                  钠 {{ fmtNutri(row.sodiumMg) }}mg<template v-if="row.servingSizeG !== null"> · 每份约 {{ row.servingSizeG }}g</template>
-                </div>
+                <div class="muted num">蛋白质 {{ fmtNutri(row.proteinG) }}g · 脂肪 {{ fmtNutri(row.fatG) }}g</div>
+                <div class="muted num">碳水 {{ fmtNutri(row.carbG) }}g · 钠 {{ fmtNutri(row.sodiumMg) }}mg</div>
+                <div v-if="row.servingSizeG !== null" class="muted num">每份约 {{ row.servingSizeG }}g</div>
               </template>
               <span v-else class="muted">未维护</span>
             </template>
           </el-table-column>
-          <el-table-column label="过敏原 / 完整性" min-width="200">
+          <el-table-column label="过敏原 / 完整性" min-width="190">
             <template #default="{ row }">
               <div>{{ allergenText(row.allergens) }}</div>
-              <el-tag size="small" :type="row.allergenInfoComplete === false ? 'danger' : 'info'" effect="plain">
-                {{ row.allergenInfoComplete === false ? '信息不完整' : '信息完整' }} · {{ crossContactLabel(row.crossContact) }}
-              </el-tag>
+              <div class="allergen-state">
+                <el-tag size="small" :type="row.allergenInfoComplete === false ? 'danger' : 'info'" effect="plain">
+                  {{ row.allergenInfoComplete === false ? '信息不完整' : '信息完整' }}
+                </el-tag>
+                <span class="muted">交叉接触：{{ crossContactLabel(row.crossContact) }}</span>
+              </div>
             </template>
           </el-table-column>
-          <el-table-column label="价格" min-width="90">
+          <el-table-column label="价格" min-width="78">
             <template #default="{ row }"><span class="num">{{ yuan(row.priceCents) }} 元</span></template>
           </el-table-column>
-          <el-table-column label="状态" min-width="100">
+          <el-table-column label="状态" min-width="88">
             <template #default="{ row }">
               <el-tag size="small" :type="row.status === 'ON_SALE' ? 'success' : 'info'" effect="light">{{ row.status === 'ON_SALE' ? '在售' : '已售罄/停售' }}</el-tag>
               <div v-if="row.dishEnabled === false" class="muted">所属菜品已停用</div>
             </template>
           </el-table-column>
-          <el-table-column label="信息确认" min-width="160">
+          <el-table-column label="信息确认" min-width="140">
             <template #default="{ row }">
               <div>{{ formatDateTime(row.verifiedAt) }}</div>
               <div class="muted">版本 {{ row.lockVersion }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" min-width="90" fixed="right">
+          <el-table-column label="操作" min-width="84" fixed="right">
             <template #default="{ row }">
               <el-button size="small" @click="openOfferEdit(row)">编辑</el-button>
             </template>
@@ -480,16 +480,16 @@ onMounted(async () => {
       <StatePanel v-else-if="dishesError" type="error" title="菜品档案加载失败" :description="dishesError" @retry="loadDishes" />
       <div v-else class="hc-card table-shell">
         <el-table :data="dishes" stripe>
-          <el-table-column label="编码" min-width="130">
+          <el-table-column label="编码" min-width="136">
             <template #default="{ row }"><span class="mono">{{ row.code }}</span></template>
           </el-table-column>
-          <el-table-column label="名称 / 窗口" min-width="160">
+          <el-table-column label="名称 / 窗口" min-width="150">
             <template #default="{ row }">
               <strong>{{ row.name }}</strong>
               <div class="muted">{{ row.stall }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="食物组" min-width="140">
+          <el-table-column label="食物组" min-width="144">
             <template #default="{ row }">
               <div>{{ foodGroupLabel(row.foodGroup) }}</div>
               <div v-if="row.groupMapping" class="muted">{{ splitCsv(row.groupMapping).map(foodGroupLabel).join(' + ') }}</div>
@@ -499,15 +499,14 @@ onMounted(async () => {
             <template #default="{ row }">
               <template v-if="hasNutrition(row)">
                 <div class="num">能量 {{ fmtNutri(row.energyKcal) }} 千卡</div>
-                <div class="muted num">
-                  蛋白质 {{ fmtNutri(row.proteinG) }}g · 脂肪 {{ fmtNutri(row.fatG) }}g · 碳水 {{ fmtNutri(row.carbG) }}g · 钠 {{ fmtNutri(row.sodiumMg) }}mg
-                </div>
+                <div class="muted num">蛋白质 {{ fmtNutri(row.proteinG) }}g · 脂肪 {{ fmtNutri(row.fatG) }}g</div>
+                <div class="muted num">碳水 {{ fmtNutri(row.carbG) }}g · 钠 {{ fmtNutri(row.sodiumMg) }}mg</div>
                 <div v-if="row.servingSizeG !== null" class="muted num">每份约 {{ row.servingSizeG }}g</div>
               </template>
               <span v-else class="muted">未维护</span>
             </template>
           </el-table-column>
-          <el-table-column label="过敏原信息" min-width="220">
+          <el-table-column label="过敏原信息" min-width="204">
             <template #default="{ row }">
               <div>配料：{{ row.ingredients || '—' }}</div>
               <div class="muted">过敏原：{{ allergenText(row.allergens) }}</div>
@@ -516,7 +515,7 @@ onMounted(async () => {
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="交叉接触" min-width="140">
+          <el-table-column label="交叉接触" min-width="112">
             <template #default="{ row }">
               {{ crossContactLabel(row.crossContact) }}
             </template>
@@ -622,8 +621,8 @@ onMounted(async () => {
       <el-form label-width="110px" label-position="left">
         <template v-if="!offerEditingId">
           <el-form-item label="菜品">
-            <el-select v-model="offerForm.dishId" filterable style="width: 100%">
-              <el-option v-for="d in dishes" :key="d.id" :label="`${d.name}（${d.code} · ${foodGroupLabel(d.foodGroup)}）`" :value="d.id" />
+            <el-select v-model="offerForm.dishId" fit-input-width filterable style="width: 100%">
+              <el-option class="offer-form__option" v-for="d in dishes" :key="d.id" :label="`${d.name}（${d.code} · ${foodGroupLabel(d.foodGroup)}）`" :value="d.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="供应日期">
@@ -664,6 +663,14 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.offer-form__option {
+  height: auto;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .tabs-card {
   padding-top: 4px;
   padding-bottom: 0;
@@ -705,22 +712,40 @@ onMounted(async () => {
   color: var(--color-danger);
 }
 
-/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+/* 表格单元格：内容过长时换行完整展示，不做单行省略 */
+.allergen-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+}
+
 .table-shell :deep(.cell) {
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .table-shell :deep(.cell > div),
 .table-shell :deep(.cell > span:not(.el-tag)),
 .table-shell :deep(.cell > strong) {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.table-shell :deep(.cell > span:not(.el-tag)),
 .table-shell :deep(.cell > strong) {
   display: block;
+}
+
+.table-shell :deep(.el-tag) {
+  max-width: 100%;
+  height: auto;
+}
+
+.table-shell :deep(.el-tag .el-tag__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 </style>

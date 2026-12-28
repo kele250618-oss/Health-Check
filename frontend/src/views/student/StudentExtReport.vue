@@ -687,7 +687,7 @@ onMounted(() => {
 
 .measured-dict {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 4px;
   min-width: 0;
 }
@@ -708,8 +708,7 @@ onMounted(() => {
 .measured-dict__tag:last-child {
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .measured-dict__source {
@@ -720,9 +719,11 @@ onMounted(() => {
   overflow-wrap: anywhere;
 }
 
-/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+/* 表格单元格：字典标签与来源说明换行完整展示，不做单行省略 */
 .layer-grid :deep(.cell) {
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .layer-grid :deep(.cell > strong),
@@ -730,9 +731,8 @@ onMounted(() => {
 .layer-grid :deep(.measured-dict__source) {
   display: block;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ai-panel__badges {

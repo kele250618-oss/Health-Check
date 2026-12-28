@@ -332,7 +332,7 @@ onMounted(async () => {
     </div>
 
     <el-dialog v-model="dialog" :title="editingId ? '编辑模板草稿' : '新建模板草稿'" width="min(720px, 94vw)" :close-on-click-modal="false">
-      <el-form label-width="112px" label-position="left" class="tpl-form">
+      <el-form label-width="128px" label-position="left" class="tpl-form">
         <el-form-item label="模板编码">
           <el-input v-model="form.code" :disabled="editingId !== null" placeholder="大写字母、数字、下划线，如 SPRINT_DRILL_1" maxlength="40" />
         </el-form-item>

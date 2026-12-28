@@ -1451,7 +1451,12 @@ onMounted(() => {
                 </el-table-column>
                 <el-table-column label="申诉理由" min-width="240">
                   <template #default="{ row }">
-                    <el-tooltip :content="row.reason" placement="top" :show-after="300">
+                    <el-tooltip
+                      :content="row.reason"
+                      placement="top"
+                      :show-after="300"
+                      :popper-style="{ maxWidth: 'min(420px, calc(100vw - 32px))', overflowWrap: 'anywhere', whiteSpace: 'normal' }"
+                    >
                       <span class="reason-text appeal-reason-text">{{ row.reason }}</span>
                     </el-tooltip>
                   </template>

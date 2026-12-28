@@ -30,6 +30,27 @@ const demoAccounts = ref<DemoAccount[]>([])
 const demoLoading = ref(true)
 const demoError = ref('')
 
+const passwordFocused = ref(false)
+const capsLockOn = ref(false)
+const showCapsLock = computed(() => passwordFocused.value && capsLockOn.value)
+/** 演示区分隔线、加载/失败态与演示账号卡片统一显隐；生产环境无演示账号时整块隐藏，不展示空态提示。 */
+const showDemoSection = computed(
+  () => demoLoading.value || demoError.value.length > 0 || demoAccounts.value.length > 0,
+)
+
+function handlePasswordKey(event: KeyboardEvent) {
+  capsLockOn.value = event.getModifierState?.('CapsLock') ?? false
+}
+
+function handlePasswordFocus() {
+  passwordFocused.value = true
+}
+
+function handlePasswordBlur() {
+  passwordFocused.value = false
+  capsLockOn.value = false
+}
+
 const rules: FormRules = {
   login: [
     { required: true, message: '请输入账号', trigger: 'blur' },
@@ -135,6 +156,7 @@ onMounted(loadDemoAccounts)
         <div class="login-card__head">
           <h2>账号登录</h2>
           <p>高校体质健康测试成绩记录、评分与解读</p>
+          <p class="login-card__guide">请使用管理员或院系分配的账号登录</p>
         </div>
 
         <div v-if="switchedFromAccount" class="login-notice" role="status">
@@ -167,8 +189,18 @@ onMounted(loadDemoAccounts)
               autocomplete="current-password"
               show-password
               :prefix-icon="Lock"
+              @focus="handlePasswordFocus"
+              @blur="handlePasswordBlur"
+              @keydown="handlePasswordKey"
+              @keyup="handlePasswordKey"
               @keyup.enter="submit"
             />
+            <div class="password-assist">
+              <span class="caps-hint" role="status" aria-live="polite">
+                <template v-if="showCapsLock">大写锁定已开启</template>
+              </span>
+              <RouterLink class="auth-link" to="/forgot-password">忘记密码？</RouterLink>
+            </div>
           </el-form-item>
           <el-button
             class="login-submit"
@@ -183,51 +215,51 @@ onMounted(loadDemoAccounts)
           </el-button>
         </el-form>
 
-        <div class="login-divider"><span>开发环境演示账号</span></div>
+        <p class="login-aux">
+          <span>没有账号？</span>
+          <RouterLink class="auth-link" to="/register">查看账号开通说明</RouterLink>
+        </p>
 
-        <div class="demo-accounts">
-          <StatePanel
-            v-if="demoLoading"
-            type="loading"
-            compact
-            title="正在读取演示账号"
-            description="账号由后端环境变量 APP_DEMO_ENABLED 控制，生产环境应关闭。"
-          />
-          <StatePanel
-            v-else-if="demoError"
-            type="error"
-            compact
-            title="演示账号加载失败"
-            :description="demoError"
-            @retry="loadDemoAccounts"
-          />
-          <StatePanel
-            v-else-if="demoAccounts.length === 0"
-            type="empty"
-            compact
-            title="当前环境未开放演示账号"
-            description="请使用管理员分配的账号登录，或由后端环境开启 APP_DEMO_ENABLED 后重试。"
-          />
-          <div v-else class="account-grid">
-            <button
-              v-for="account in demoAccounts"
-              :key="account.login"
-              type="button"
-              class="account"
-              :class="[`account--${account.role.toLowerCase()}`]"
-              :title="`点击填入 ${account.login}`"
-              @click="fillAccount(account)"
-            >
-              <span class="account__role">{{ ROLE_LABELS[account.role] }}</span>
-              <span class="account__name">{{ account.displayName }}</span>
-              <span class="account__login mono">{{ account.login }}</span>
-              <span class="account__note">{{ account.note }}</span>
-            </button>
+        <template v-if="showDemoSection">
+          <div class="login-divider"><span>开发环境演示账号</span></div>
+
+          <div class="demo-accounts">
+            <StatePanel
+              v-if="demoLoading"
+              type="loading"
+              compact
+              title="正在读取演示账号"
+              description="账号由后端环境变量 APP_DEMO_ENABLED 控制，生产环境应关闭。"
+            />
+            <StatePanel
+              v-else-if="demoError"
+              type="error"
+              compact
+              title="演示账号加载失败"
+              :description="demoError"
+              @retry="loadDemoAccounts"
+            />
+            <div v-else class="account-grid">
+              <button
+                v-for="account in demoAccounts"
+                :key="account.login"
+                type="button"
+                class="account"
+                :class="[`account--${account.role.toLowerCase()}`]"
+                :title="`点击填入 ${account.login}`"
+                @click="fillAccount(account)"
+              >
+                <span class="account__role">{{ ROLE_LABELS[account.role] }}</span>
+                <span class="account__name">{{ account.displayName }}</span>
+                <span class="account__login mono">{{ account.login }}</span>
+                <span class="account__note">{{ account.note }}</span>
+              </button>
+            </div>
+            <p v-if="!demoLoading && !demoError && demoAccounts.length > 0" class="demo-accounts__hint">
+              点击账号卡片自动填入演示密码 <code>Demo@1234</code>。所有姓名与成绩均为虚构数据。
+            </p>
           </div>
-          <p v-if="!demoLoading && !demoError && demoAccounts.length > 0" class="demo-accounts__hint">
-            点击账号卡片自动填入演示密码 <code>Demo@1234</code>。所有姓名与成绩均为虚构数据。
-          </p>
-        </div>
+        </template>
       </div>
     </section>
   </div>
@@ -288,7 +320,7 @@ onMounted(loadDemoAccounts)
 .login-card {
   width: 100%;
   max-width: 440px;
-  padding: 32px;
+  padding: 28px 32px;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -311,6 +343,11 @@ onMounted(loadDemoAccounts)
   font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-text-tertiary);
+}
+
+.login-card__head .login-card__guide {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
 }
 
 .login-notice {
@@ -352,6 +389,68 @@ onMounted(loadDemoAccounts)
   margin-bottom: var(--space-4);
 }
 
+.login-card :deep(.el-form-item__content) {
+  flex-wrap: wrap;
+}
+
+/* 密码输入框下方辅助行固定高度，Caps Lock 提示出现/消失不挤动表单 */
+.password-assist {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 20px;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.password-assist .auth-link {
+  margin-left: auto;
+}
+
+.caps-hint {
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.caps-hint:empty {
+  display: none;
+}
+
+.auth-link {
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.login-aux {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
 .login-submit {
   width: 100%;
   height: 42px;
@@ -367,7 +466,7 @@ onMounted(loadDemoAccounts)
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: var(--space-5) 0 var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -443,14 +542,13 @@ onMounted(loadDemoAccounts)
 }
 
 .account__note {
+  display: block;
   margin-top: 2px;
   font-size: var(--text-2xs);
   line-height: 1.45;
   color: var(--color-text-tertiary);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .demo-accounts__hint {

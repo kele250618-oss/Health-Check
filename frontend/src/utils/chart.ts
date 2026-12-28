@@ -30,6 +30,7 @@ export function chartPalette(): {
   grid: string
   axis: string
   surface: string
+  hoverBand: string
   border: string
   textPrimary: string
   textSecondary: string
@@ -44,6 +45,7 @@ export function chartPalette(): {
     grid: cssVar('--chart-grid'),
     axis: cssVar('--chart-axis'),
     surface: cssVar('--chart-surface'),
+    hoverBand: cssVar('--chart-hover-band'),
     border: cssVar('--color-border'),
     textPrimary: cssVar('--color-text-primary'),
     textSecondary: cssVar('--color-text-secondary'),
@@ -64,11 +66,14 @@ export function chartTheme(): Record<string, unknown> {
       backgroundColor: palette.surface,
       borderColor: palette.border,
       borderWidth: 1,
+      transitionDuration: 0,
+      confine: true,
       textStyle: { color: palette.textPrimary },
       axisPointer: {
         lineStyle: { color: palette.axis },
         crossStyle: { color: palette.axis },
-        shadowStyle: { color: palette.grid },
+        // 悬停带使用低透明度令牌，不再用不透明网格色，避免覆盖柱子/网格线
+        shadowStyle: { color: palette.hoverBand },
       },
     },
     categoryAxis: {

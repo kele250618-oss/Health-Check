@@ -122,7 +122,7 @@ onMounted(loadRules)
 
       <div v-else class="table-shell">
         <el-table :data="ruleSets" style="width: 100%">
-          <el-table-column label="规则版本" min-width="220">
+          <el-table-column label="规则版本" min-width="200">
             <template #default="{ row }">
               <div class="rule-title">
                 <strong>{{ row.name }}</strong>
@@ -133,10 +133,10 @@ onMounted(loadRules)
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="状态" min-width="100">
+          <el-table-column label="状态" min-width="96">
             <template #default="{ row }"><StatusTag :status="row.status" /></template>
           </el-table-column>
-          <el-table-column label="来源与适用范围" min-width="240">
+          <el-table-column label="来源与适用范围" min-width="220">
             <template #default="{ row }">
               <div class="source-cell">
                 <span>{{ row.source || '—' }}</span>
@@ -144,22 +144,23 @@ onMounted(loadRules)
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="结构" min-width="170">
+          <el-table-column label="结构" min-width="160">
             <template #default="{ row }">
               <span class="struct-text">{{ row.ruleCount }} 条区间 · {{ row.itemCount }} 个项目</span>
               <small class="struct-sub">分组 {{ row.groups.join('、') || '—' }}</small>
             </template>
           </el-table-column>
-          <el-table-column label="创建 / 启用" min-width="170">
+          <el-table-column label="创建 / 启用" min-width="160">
             <template #default="{ row }">
               <div class="source-cell">
-                <span>{{ row.createdByName || '—' }} · {{ formatDateTime(row.createdAt) }}</span>
+                <span>{{ row.createdByName || '—' }}</span>
+                <small>创建 {{ formatDateTime(row.createdAt) }}</small>
                 <small v-if="row.publishedAt">启用 {{ formatDateTime(row.publishedAt) }}</small>
                 <small v-else>尚未启用</small>
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" min-width="210" fixed="right">
+          <el-table-column label="操作" min-width="200" fixed="right">
             <template #default="{ row }">
               <div class="table-actions">
                 <el-button link type="primary" @click="openRule(row)">{{ row.status === 'DRAFT' ? '编辑草稿' : '查看版本' }}</el-button>
@@ -315,9 +316,11 @@ onMounted(loadRules)
   color: var(--color-text-tertiary);
 }
 
-/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+/* 表格单元格：规则名称、来源与分组信息换行完整展示，不做单行省略 */
 .table-shell :deep(.cell) {
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .rule-title strong,
@@ -326,8 +329,7 @@ onMounted(loadRules)
 .struct-text,
 .struct-sub {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 </style>

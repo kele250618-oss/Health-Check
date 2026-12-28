@@ -1629,10 +1629,12 @@ pm run build 成功。
 pm run build 成功（113 个资源）。日志：docs/evidence/full-chain-20261227/backend-full.log、rontend-{typecheck,vitest,build}.log。**时序边界**：测试运行于 23:54–23:56，之后并行会话仍在改账户状态/Announcement/AppLayout/测试（00:20 仍有修改），故上述数字不是最终冻结基线，最终冻结后需重跑。
 - **阶段 B 准备**：备份到 .runtime/backup/full-chain-20261227-000032/（两库 dump、worktree diff、evidence-before.zip、external 证据快照 71 文件）；开发/测试库均为 Flyway V14 / 39 业务表（只读核验）；本轮未由我方重置任何 DB、未停 18080/5173、未提交。
 - **阶段 C（部分，含并行会话证据）**：并行全链路会话在 health_check_chain_20261227 上 rowser_flow **25/25**、growth_flow **19/19** 通过（日志 rowser-flow.log、growth-flow.log）；其 ud_flow 两次失败（先因 jar 被 18080 锁住导致 aud-server.log 断言失败，后因 dedicated model fixture required），ud03_local/nalytics_flow 未跑。**不得写成五链通过**。
-- **最小适配**：	ests/e2e/aud_flow.mjs +17 行：进入模型控制台先点「模型路由」页签、每次 eload 后重新激活；进入前若路由非 AUTO 先 POST /growth/ai/model {key:'auto'} 复位，避免失败后重跑不触发请求。未改端口/库名/账号断言；
+- **最小适配**：	ests/e2e/aud_flow.mjs +17 行：进入模型控制台先点「模型路由」页签、每次 
+eload 后重新激活；进入前若路由非 AUTO 先 POST /growth/ai/model {key:'auto'} 复位，避免失败后重跑不触发请求。未改端口/库名/账号断言；
 ode --check 通过，尚未在本轮完整验证通过。
 - **阶段 D 准备**：	ests/e2e/full_chain_audit.mjs（1524 行，17 步 + 全局 console/404/5xx；覆盖登录回跳、账户中心、通知分页/公告弹层、账号 CSV 导入、总览/国标 CSV、GB_2014、模板/调整审核、390、审计动作等）与 udit-script-plan.md 已完成；静态检查通过，**未运行**（未启动浏览器/未写 DB）。
-- **并发阻塞**：5173 被并行会话 preview 长期占用（aud 失败后 18089 释放但 5173 未释放）；源码在 00:13–00:20 持续变更（dirty 189→201）；不满足“独占 DB/端口 + 源码静默≥3 分钟”；18089/18090/18765 空闲。next 轮先协调释放 5173、冻结源码，再按 unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + NUTRITION 授权）→ aud_flow/aud03_local → analytics_flow；browser/growth 按最终源码复跑或核验。
+- **并发阻塞**：5173 被并行会话 preview 长期占用（aud 失败后 18089 释放但 5173 未释放）；源码在 00:13–00:20 持续变更（dirty 189→201）；不满足“独占 DB/端口 + 源码静默≥3 分钟”；18089/18090/18765 空闲。next 轮先协调释放 5173、冻结源码，再按 
+unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + NUTRITION 授权）→ aud_flow/aud03_local → analytics_flow；browser/growth 按最终源码复跑或核验。
 - **未验证/未执行**：aud_flow/aud03_local/analytics_flow、阶段 D 全系统浏览器核查、物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项（EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09）；均不写成通过。
 - **任务板**：task-16/17/18/19/23/24 完成；task-20/21 延后下一轮（保留脚本与备份）；task-22 为本收口记录。
 
@@ -1924,15 +1926,20 @@ ode --check 通过，尚未在本轮完整验证通过。
 按用户要求与学生端 §8.1 第 10 条，将 /student/ext/venues 从“每页 10 条 + 加载更多/无限滚动”改为“固定每页 5 条 + 分页换页”；只改前端页面与测试，保留工作区并行未提交改动，未执行 reset/checkout/stash/clean/commit。
 
 **改动文件**
-- rontend/src/views/student/StudentExtVenues.vue：PAGE_LIMIT=5；移除 loadingMore/loadMoreError/etryLoadMore/loadMoreSentinelRef/IntersectionObserver/loadMore 及“加载更多/正在加载更多/已显示全部”文案与哨兵；新增 page、pendingPage、pageLoading、pageError、	otalPages、showPagination；load() 新搜索固定 page=1；新增 equestPage()/etryPage()。
+- rontend/src/views/student/StudentExtVenues.vue：PAGE_LIMIT=5；移除 loadingMore/loadMoreError/
+etryLoadMore/loadMoreSentinelRef/IntersectionObserver/loadMore 及“加载更多/正在加载更多/已显示全部”文案与哨兵；新增 page、pendingPage、pageLoading、pageError、	otalPages、showPagination；load() 新搜索固定 page=1；新增 
+equestPage()/
+etryPage()。
 - rontend/src/views/__tests__/StudentExtVenues.test.ts：重写分页相关测试，共 15 项；保留/补充授权、定位、高级设置、地图入口、卡片结构测试。
 - docs/需求实现文档.md：更新 F4/F5 行并新增 §2.3.1（每页 5 条、服务端分页、无加载更多、改动与测试证据）；不改写历史冻结基线。
 - docs/progress.md、docs/test-record.md：本记录与 §69。
 
 **分页实现**
 - 首次搜索传 page=1, limit=5；翻页使用最近一次 lastSearch 的坐标/关键词/类型/范围/坐标系，传目标页与 limit=5；成功后用响应 enues 整体替换当前页，不追加旧页。
-- 保留 equestSeq：快速连续翻页仅采用最新目标页响应；新搜索/定位/恢复默认/筛选变化/重新搜索均使旧响应失效并回到第 1 页。
-- 保留当前页结果和页码的局部翻页：pageLoading 时显示“正在加载第 X 页…”，不清空页面、不显示全屏 loading；失败时显示“加载失败：…”与“重试”，保留当前页列表/页码，etryPage() 只重发目标页；取消/完成不覆盖旧页。
+- 保留 
+equestSeq：快速连续翻页仅采用最新目标页响应；新搜索/定位/恢复默认/筛选变化/重新搜索均使旧响应失效并回到第 1 页。
+- 保留当前页结果和页码的局部翻页：pageLoading 时显示“正在加载第 X 页…”，不清空页面、不显示全屏 loading；失败时显示“加载失败：…”与“重试”，保留当前页列表/页码，
+etryPage() 只重发目标页；取消/完成不覆盖旧页。
 - 分页控件：el-pagination，:current-page="page"、:page-size="PAGE_LIMIT=5"、:total="total"、:pager-count="5"、ackground、layout="total, prev, pager, next"，不显示 sizes/jumper；showPagination = total > 5 && totalPages > 1；总数 ≤5 或 1 页时不渲染。390px 下 pagination-bar 居中/换行、无页面横向溢出。
 - 保留定位、搜索、CONSENT_REQUIRED 授权拦截并跳转 /student/growth/consents、数据来源/缓存降级提示、地图应用入口、图片三态等既有功能。
 
@@ -2243,3 +2250,204 @@ pm run build：成功（Vite 构建通过），退出码 0。
 **边界**
 - 未运行完整浏览器 E2E/性能/真实模型；为满足“总最小宽≥1440 + 1920 无溢出”，本页在 1920 加宽至 1600，1440 仍因可用内容宽约 1103～1118 <1474 而横向滚动；此宽表策略仅作用于项目字典页。
 - 未改后端/数据库/接口/路由/权限/业务校验；未新增依赖；当前工作区含并行未提交改动，非最终冻结；未提交/推送。
+
+### 112. 左侧任务栏容器挤压、菜单文字截断与版本号换行修复（2026-12-28 18:11～18:52，Asia/Shanghai；未提交）
+
+按用户要求只改前端侧栏布局与样式，在既有未提交侧栏改动（宽度 256、菜单 label flex、角色/品牌防溢出）基础上完成纵向布局；不改菜单项数量/文案/路由/权限、业务页面、主题令牌、`--content-max`、`--topbar-h`、`--sidebar-w-collapsed`，保留并行工作区改动。
+
+**修复点**
+- `frontend/src/styles/main.css`：`--sidebar-w` 224→256（接入时该未提交改动已在工作区，保留）；折叠宽度 64 不变。
+- `frontend/src/layouts/AppLayout.vue`：
+  - `.sidebar` 定高 `100vh`、`overflow:hidden`，自身不再整体滚动；品牌/角色区 `flex:none` 固定顶部。
+  - `.sidebar__nav` 为唯一纵向滚动区（`flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden`），滚动条使用 `--color-scrollbar`；折叠态隐藏滚动条，折叠菜单项宽度改 100%，避免 64px 宽度下 1px 裁切。
+  - `.sidebar__note`、`.sidebar__foot` 设 `flex:none` 固定在底部；版本号容器 `flex-wrap:nowrap; white-space:nowrap`，两个 span 单行并可极端省略。
+  - `.menu-item__label` 保持 `flex:1 1 auto; min-width:0`，badge 保持 `flex:none`（接入时已存在），确保 256 宽度下管理端 15、学生端 12、教师端 6 项文案完整。
+- `frontend/src/layouts/__tests__/AppLayoutSidebarGroups.test.ts`：10 项通过；新增 256 宽度、纵向滚动结构、底部固定、版本号单行、label/badge 防挤压断言；既有分组/角色文案断言保留。
+
+**验证（实跑）**
+- 当前环境 PATH 无 `npm`，使用 bundled Node + pnpm 执行等价脚本：`test` **46 文件 295 项全部通过**（新增侧栏测试后），`typecheck` 退出码 0，`build` 退出码 0（Vite 9.03 s）。
+- 无头 Edge（真实 5173/18080，`admin`/`teacher1`/`student_a`）：1280/1440/1920 侧栏均 256px；15/6/12 个菜单文案 `scrollWidth == clientWidth`，0 截断，nav 横向溢出 0。
+- 1440×900/768：`.sidebar` 为 `overflow:hidden`，仅 `.sidebar__nav` 为 `overflow-y:auto`；admin 两高度、student 768 有菜单滚动；滚动到底后底部版本容器 top 保持 713.5/845.5，说明与版本始终可见；版本两个 span 均单行，`sidebar.scrollTop` 保持 0。
+- 折叠 64px：菜单项 15/6/12，label opacity/宽度为 0，无文字残影，nav 无滚动条占位、无 1px 裁切；移动 390/360：抽屉宽 256、页面/body 横向溢出 0、版本可见；浅/深色侧栏背景、分隔线、激活胶囊、引导线、徽章颜色正常；登录后 0 JS 异常、0 console error。
+
+**边界**
+- 未运行完整浏览器 E2E/性能/真实模型；未改后端/数据库/接口/路由/权限/业务页面/主题令牌/依赖；未改顶栏、内容区及 AdminItems 页面级 1600px 策略；未提交/推送。当前工作区仍含并行会话未提交改动，非最终冻结。
+
+### 113. 侧栏底部说明/版本号改为悬浮 overlay（2026-12-28 18:58～19:05，Asia/Shanghai；未提交）
+
+按用户要求，将 §112 中作为普通底部行的说明/版本区改为固定在侧栏底部的悬浮层；只改 `AppLayout.vue` 侧栏模板/样式与相关测试，未改其它页面、业务逻辑、菜单数据、路由和主题令牌。
+
+**实现**
+- 模板新增 `.sidebar__bottom`，包住 `.sidebar__note` 与 `.sidebar__foot`。
+- `.sidebar__bottom`：`position:absolute; left:0; right:0; bottom:0; z-index:5; padding:12px 14px 16px; background:var(--color-sidebar-bg); border-top:1px solid var(--color-sidebar-border)`；背景为不透明主题变量。
+- `.sidebar__nav` 保持唯一滚动区，设置 `padding-bottom:136px`（实测悬浮层高度 135.875px），保证滚到底时最后一项完整露出；折叠态 `padding-bottom:0` 且 `.sidebar__bottom { display:none; }`。
+- `.sidebar__note` 顶部外边距清零以贴合 overlay 顶部内边距；`.sidebar__foot` 继续单行、不换行、不溢出，版本号两段 span 可极端省略。
+- 更新 [AppLayoutSidebarGroups.test.ts](<frontend/src/layouts/__tests__/AppLayoutSidebarGroups.test.ts>)（10 项）断言：底部悬浮容器包裹说明/版本、absolute/z-index/背景/分隔线、nav padding-bottom、折叠隐藏；原菜单文案与宽度断言保留。
+
+**验证（实跑）**
+- 当前环境 PATH 无 `npm`，使用 bundled Node + pnpm 执行等价脚本：`test` **46 文件 295 项全部通过**，`typecheck` 退出码 0，`build` 退出码 0（Vite 8.53 s）。
+- 无头 Edge（真实 5173/18080，`admin`/`teacher1`/`student_a`）：1280/1440/1920 侧栏仍为 256px，15/6/12 个菜单文案 0 截断、nav 横向溢出 0；1440×900/768 实测 overlay 高 135.875px、nav padding-bottom 136px；滚动到底后，768 下管理员/学生最后一项底边均 616.19、overlay 顶边 632.13；900 下最后一项底边 748.19/748.00、overlay 顶边 764.13，均未被遮挡；说明/版本可见、版本号两段均单行、overlay position absolute / z-index 5 / 不透明背景；浅色 `rgb(248,249,249)`、深色 `rgb(19,22,21)`，顶部分隔线分别为 `rgb(230,233,232)`/`rgb(38,43,41)`。
+- 折叠 64px：overlay `display:none`、nav padding-bottom 0、label 宽度/透明度为 0；移动 390/360 抽屉宽 256、页面/body 横向溢出 0、overlay 底部可见。
+
+**边界**
+- 未运行完整浏览器 E2E/性能/真实模型；未改后端/数据库/接口/路由/权限/业务页面/主题令牌/依赖；未新增其它页面改动；未提交/推送。当前工作区仍含并行会话未提交改动，非最终冻结。
+
+### 114. 侧边栏巡检与修复：窄高视口菜单被压缩、底部说明遮挡滚动区、折叠态与移动端适配（2026-12-28 19:06～19:30，Asia/Shanghai；未提交）
+
+按用户要求只检查并修复左侧导航实现（`frontend/src/layouts/AppLayout.vue` 及其单测、验证脚本与证据），不改菜单项、文案、路由、权限、接口、后端、主题令牌及其它页面，保留工作区中并行会话的未提交改动。
+
+**定位到的问题与根因**
+1. **窄高视口菜单被压扁（布局错位 / 显示异常）**：`.sidebar__nav` 为定高纵向 flex 滚动容器，直接子项 `.sidebar__section-title`、`.menu-item` 未设 `flex: none`；菜单总高超过可用高度时，两者被 `flex-shrink:1` 压缩（1280×720 实测：`功能菜单` 标题 26px→8px、顶层菜单行 40px→21px；1366×768 为 25.8px），而 `.menu-group` 因内容 min-height 保持 40px，同行高不一致；`功能菜单` 被截成半行。
+2. **底部说明覆盖滚动区（滚动溢出）**：上一轮把 `.sidebar__bottom` 设为 `position:absolute` 覆盖在 `.sidebar__nav` 之上，并用固定 `padding-bottom:136px` 兜底；滚动条轨道与滑块底部 120px 被说明层遮住，末尾滑块会“消失”；说明区高度随字号/内容变化时 136px 立即失配；且固定 padding 在内容未溢出时也造成多余滚动。
+3. **折叠态角色胶囊异常**：侧栏折叠为 64px 时角色胶囊仅剩 40×34 的浅底椭圆 + 6px 圆点，没有文字，看起来像孤立按钮。
+4. **折叠态双层提示**：菜单链接同时保留原生 `title` 与 `el-tooltip`，折叠后 hover 会先出现自定义 tooltip、稍后再弹原生提示。
+5. **交互状态不完整**：菜单链接、侧栏关闭按钮、顶栏菜单/折叠按钮缺 `:focus-visible` 键盘焦点轮廓；顶栏菜单按钮无 hover 态。
+6. **移动端抽屉未锁页面滚动**：打开抽屉后背景页面仍可随滚轮/触摸滚动，`body` 仍为 `overflow: visible`；移动浏览器视口高度仅用 `100vh`。
+7. **分组展开/收起无过渡**：`v-if` 直接切换，未落实需求 SB-08 的 160–200ms 轻量过渡。
+
+**修复内容（`AppLayout.vue`）**
+- 滚动区子项禁止收缩：`.sidebar__section-title`、`.menu-group`、`.menu-group__header`、`.menu-item` 增加 `flex: none`；`menu-group__items` 拆出 `.menu-group__items-inner` 承载子项列；修复后 720/768 高视口行高稳定 40/38、标题 26、分组头 40。
+- 底部说明由绝对定位覆盖改为 flex 列尾部固定行：`.sidebar` 改为 `padding: var(--space-5) 14px 0` + `height:100vh; height:100dvh`；`.sidebar__bottom { flex:none; margin:0 -14px; padding:12px 14px 16px; }`；`.sidebar__nav` 去掉 `padding-bottom:136px` 改为 `var(--space-2)`。视觉仍为贴底通栏分隔线与说明，滚动条完整位于 menu 区内，`navBottom === bottomTop`（584.1/584.1、764.1/764.1 等），不再遮挡。
+- 折叠态角色区：`.shell--collapsed .sidebar__role` 去胶囊底色、收紧为 10px 高居中圆点。
+- 双提示：三处菜单链接 `:title` 改为 `desktopCollapsed ? undefined : item.label`，折叠态仅保留 `el-tooltip`。
+- 焦点与 hover：新增 `.menu-item:focus-visible`（2px `--color-sidebar-accent` 内描边）、`.sidebar__close` hover 与 focus-visible、`.topbar__menu`/`.topbar__collapse` 统一 hover 与 focus-visible；未改激活/悬停底色（实测激活项 hover 仍为 `rgb(231,235,234)`、字重 600，分组头 hover 为 `rgb(239,241,241)`）。
+- 分组动画：分组面板外层常驻（保证 `aria-controls` 指向有效节点），内层用 Vue `<Transition>` + WAAPI 做 0↔实际高度 180ms 高度/透明度过渡，结束清理内联 `overflow`；`prefers-reduced-motion: reduce` 或不支持 WAAPI 时直接完成；快速连点状态一致。
+- 移动端抽屉：`watch(mobileOpen)` 切换 `body.sidebar-open`，样式 `:global(body.sidebar-open){overflow:hidden}`，卸载时清理；Esc/遮罩/路由切换/跨断点仍按原逻辑关闭并恢复滚动。
+
+**修改文件**
+- `frontend/src/layouts/AppLayout.vue`（侧栏模板/样式/交互脚本，均为增量修改）
+- `frontend/src/layouts/__tests__/AppLayoutSidebarGroups.test.ts`（重写侧栏布局断言：flex 行、100dvh、底部 flex 行、子项 `flex:none`、focus-visible、折叠角色背景、移动端锁滚动；原分组折叠/持久化断言保留，仍 10 项）
+- 新增 `tests/e2e/_sidebar_audit.mjs`、`tests/e2e/_sidebar_behavior.mjs` 及证据目录 `docs/evidence/sidebar-audit-20261228/`（含 `README.md`、`metrics.json`、`behavior.log`、修复前 2 张局部放大图与修复后 16 张截图）
+
+**验证（实跑）**
+- `npm run typecheck`：退出码 0。
+- `npm test -- --run`：**46 文件 / 295 项全部通过**；其中 `AppLayoutSidebarGroups` 10 项、`AppLayout` 其余 2 文件 11 项通过。
+- `npm run build`：退出码 0（Vite 11.92s）。
+- `tests/e2e/_sidebar_behavior.mjs`（真实 5173/18080，admin）：**28/28 项通过**，控制台 0 错误（登录前预期 401 已过滤）。覆盖 720 高度滚动、全部展开滚到底最后一项底边 576.2 ≤ 说明区顶 584.1、行高 40/38、文字 0 截断、横向溢出 0、折叠态 tooltip/无原生 title/64px 对齐、抽屉锁滚动、Esc 与遮罩关闭还焦点、360/390/1024/1280 断点切换、减弱动效。
+- `tests/e2e/_sidebar_audit.mjs`：1440/1366/1280/1024/390、浅/深色、展开/折叠/抽屉、三角色截图与几何指标；补充核对 1920×1080（256 侧栏、nav 808/808、`navBottom=bottomTop=944.1`、body 横向溢出 0）。
+- `tests/e2e/_ui_metrics.mjs`（三角色全部路由只读巡检）：退出码 0，无异常。
+
+**边界**
+- 只改侧栏实现、单测、验证脚本与文档；未改后端/数据库/Flyway/接口/路由/菜单项/权限/主题令牌/其它页面；未新增依赖。
+- 未重建数据库、未跑依赖“空库 + seed”的完整浏览器 E2E；未做真实移动设备（仅无头 Edge 390/360 视口）与 Firefox/Safari 验证。
+- 当前工作区含并行会话未提交改动（`main.css`、多个 `views` 等），本次改动与它们在同文件/同目录并存，尚未提交/推送。
+
+### 115. 侧栏滚动条修复：6px 自定义细条、隐藏原生箭头、滚动条出现不改变菜单宽度（2026-12-28 19:20～19:35，Asia/Shanghai；未提交）
+
+按用户要求只修改 `frontend/src/layouts/AppLayout.vue` 中侧栏滚动条相关样式与对应单测，不改菜单项/文案/路由/权限/业务页面/主题令牌/底部版本号结构，并保留上一轮与并行会话改动。
+
+**根因（已核对并实测复现）**
+- `.sidebar__nav` 同时声明标准 `scrollbar-width: thin; scrollbar-color: ...` 与 `::-webkit-scrollbar`（8px）；Chromium/Edge 下标准属性生效并覆盖 webkit 自定义样式，实际渲染原生滚动条（含上下箭头按钮）且占用 10px 宽（修复前实测 1280×720：`offsetWidth 227 / clientWidth 217`）。
+- 未预留滚动条槽位，有/无滚动条时内容可用宽度不同（217 vs 227），激活胶囊、分组箭头、业务徽章与最长文案随之整体左移 10px（箭头 x 207→217、徽章 x 185→195、胶囊宽 217→227）。
+
+**改动**
+- `AppLayout.vue`：
+  - 删除 `.sidebar__nav` 上的 `scrollbar-width: thin` 与 `scrollbar-color`；新增 `scrollbar-gutter: stable; margin-right: -6px;`，将 6px 槽位移入侧栏 14px 右内边距，内容区恒为 227px；未改 `overflow-y: auto`（不常驻滚动条）。
+  - `::-webkit-scrollbar` 6px；新增 `::-webkit-scrollbar-button { display:none; width:0; height:0; }`、`::-webkit-scrollbar-thumb:hover { background: var(--color-text-tertiary); }`、`::-webkit-scrollbar-corner { background: transparent; }`；track 透明，thumb 使用 `var(--color-scrollbar)`。
+  - Firefox 专属 `@supports not selector(::-webkit-scrollbar)` 分支内才设置 `scrollbar-width: thin; scrollbar-color: ...`，折叠态在该分支内 `scrollbar-width: none`；折叠态规则改为 `margin-right: 0; padding-bottom: 0; scrollbar-gutter: auto;` + `::-webkit-scrollbar { display:none; }`。
+  - 保留既有：100vh/100dvh + overflow hidden、nav 唯一滚动区、底部说明 flex 固定行不遮挡、所有 nav 直接子项 `flex:none`、256px 宽度不变。
+- `AppLayoutSidebarGroups.test.ts`：新增断言——nav `scrollbar-gutter: stable`、`margin-right: -6px`、无 `scrollbar-width/color`；webkit 滚动条宽度 6px、button 隐藏且 0 尺寸、track/corner 透明、thumb 使用令牌与 hover 提亮；标准属性仅在 `@supports not selector(::-webkit-scrollbar)` 分支且 `thin`/`scrollbar-color` 各仅 1 处；折叠态 `margin-right:0 / scrollbar-gutter:auto / 无标准属性 / webkit display:none`。
+- 新增验证脚本 `tests/e2e/_sidebar_scrollbar_verify.mjs` 与证据 `docs/evidence/sidebar-scrollbar-20261228/`（修复前后截图、滚动条局部放大图、`verify.log`、`results.json`、`README.md`）。
+
+**验证（实跑，真实滚动条模式 `ignoreDefaultArgs:['--hide-scrollbars']`）**
+- `npm run typecheck` 退出码 0；`npm test -- --run` **46 文件 / 295 项通过**（侧栏 10 项）；`npm run build` 成功（13.38s）；上一轮 `_sidebar_behavior.mjs` 回归 **28/28** 通过。
+- `_sidebar_scrollbar_verify.mjs` **58/58 通过**（admin/teacher1/student_a × 1280×720/1366×768/1440×900 × 浅/深色 + 折叠 + 390/360 抽屉）：
+  - 滚动条占宽恒为 6px；溢出时 `offsetWidth 233 / clientWidth 227`；无溢出时槽位已预留但无滑块（1440×900 首屏 628/628、1440×1400 全展开 1128/1128）；
+  - 溢出前后激活胶囊 `x=14,w=227,right=241`、激活文字 `x=64,w=167`、4 个分组箭头 `x=217,right=231`、nav 右留白 9px 完全一致（差值 0）；业务徽章无溢出/溢出均 `x=195,right=231`；
+  - 最长文案「班级成长汇总（治理视角）」「模型接入与切换控制台」`scrollWidth == clientWidth == 167`、单行（高 19.5px）、不截断；
+  - 像素核验：浅色 thumb `#C9D2CF`/底 `#F8F9F9`，深色 thumb `#39413E`/底 `#131615`（与 `--color-scrollbar` 令牌一致）；无溢出槽位 3528/3528 像素为侧栏底色，无轨道/滑块；修复前局部图有原生上下箭头，修复后无（顶部/底部无箭头像素）；
+  - 计算样式 `scrollbar-width` 为 `auto`（Chromium 未命中 Firefox 分支），`CSS.supports('selector(::-webkit-scrollbar)') === true`；
+  - 底部说明区 `navBottom === bottomTop`（720: 584.1、768: 632.1、900: 764.1），始终可见；折叠 64px：滚动条占宽 0、`margin-right:0`、`gutter:auto`、15 项行高 40、图标中心 31.5 vs 侧栏中心 32、文字宽 0；390/360 抽屉 256 宽、槽位 6px、页面横向溢出 0；页面脚本 0 错误。
+
+**未实测**
+- 真实 Firefox 下 `@supports not selector(::-webkit-scrollbar)` 分支的实际渲染；thumb `:hover` 颜色仅由 CSS 规则与单测断言，未做像素实测；真实移动设备与 Firefox/Safari 未验证（仅无头 Edge 真实滚动条 + 390/360 视口）。未重建数据库、未跑依赖空库的完整 E2E。
+
+### 116. 图表鼠标悬停“糊成一块”修复：低透明度悬停带、tooltip 去过渡与 confine（2026-12-28 19:30～19:45，Asia/Shanghai；未提交）
+
+按用户要求只改前端图表主题（`main.css` 新增两个颜色令牌、`utils/chart.ts`、`AdminAnalytics.vue` 的 `coverageChartOption`）及对应单测；不改业务数据、接口、路由、页面布局/主题令牌命名、`EChart.vue` 初始化逻辑与其它页面样式。
+
+**根因（核对并实测复现）**
+- `chartTheme().tooltip.axisPointer.shadowStyle.color` 取 `palette.grid`（`--chart-grid` 不透明实色 `#E8EDEB`/`#2A302E`）；图表 `axisPointer.type='shadow'` 悬停时整块绘图区被实色覆盖。修复前 `/admin/analytics` 悬停截图（`before-coverage-hover-light.png`）显示“规则版本覆盖”整个绘图区变灰块、柱子和网格线被压住；`规则版本覆盖` 单系列横向条形铺满轴宽时最明显。
+- ECharts tooltip 默认 `transitionDuration: 0.4s`，出现/移动时短暂半透明发虚；未设 `confine`，修复前实测 tooltip `y=766` 溢出 canvas 顶边（784）约 18px。
+
+**改动**
+- `frontend/src/styles/main.css`：`:root` 增加 `--chart-hover-band: rgba(20, 32, 30, 0.06);`；`html.dark` 增加 `--chart-hover-band: rgba(232, 236, 234, 0.08);`。
+- `frontend/src/utils/chart.ts`：`chartPalette()` 新增 `hoverBand: cssVar('--chart-hover-band')`（含返回类型）；`chartTheme().tooltip` 增加 `transitionDuration: 0`、`confine: true`，`shadowStyle.color` 由 `palette.grid` 改为 `palette.hoverBand`，`backgroundColor` 保持不透明 `palette.surface`，未设置半透明/backdrop-filter/filter。
+- `frontend/src/views/admin/AdminAnalytics.vue`：`coverageChartOption` 的 `axisPointer` 改为 `{ type: 'none' }`（`trigger: 'axis'`、formatter 不变）；其余 4 个图表及 `StudentHome`、`TeacherBatchAnalytics` 等继续 `shadow`。
+- 单测：新增 `frontend/src/utils/__tests__/chart.test.ts`（2 项，浅/深色分别断言 `transitionDuration===0`、`confine===true`、`shadowStyle.color === --chart-hover-band` 且不等于 `--chart-grid`、背景为 `--chart-surface`、无 blur/filter 字段）；`frontend/src/views/__tests__/AdminAnalytics.test.ts` 新增 1 项（覆盖图 `axisPointer.type='none'`，其余 4 图 `trigger='axis'` + `shadow`）。测试从 main.css 解析令牌，不写死颜色。
+- 新增 `tests/e2e/_chart_tooltip_verify.mjs` 与证据 `docs/evidence/chart-tooltip-20261228/`（修复前/后截图、`verify.log`、`results.json`、`README.md`）。
+
+**验证（实跑）**
+- `npm run typecheck` 退出码 0；`npm test -- --run` **47 文件 / 298 项通过**（原 295 + 新增 3）；`npm run build` 成功（15.43s）。
+- `_chart_tooltip_verify.mjs`（1440 宽；admin/student_a；浅+深）：**33/33 项通过**，console error 0。
+  - `/admin/analytics` 规则版本覆盖：浅色 tooltip `rgb(255,255,255)`、深色 `rgb(23,26,25)`，均 `opacity=1`、`transition-duration: 0s`、`filter/backdrop-filter: none`；不同条形文本切换正常，空白区不出现、移出隐藏；tooltip 完整位于 canvas 内（tip 581..717.4 / 963.5..1069.5 vs canvas 297..825 / 857.5..1073.5）。
+  - 像素对比：浅色与深色 idle↔hover 在 tooltip 外扩 16px 之外差异像素均为 **0**（外扩 10px 内仅 tooltip 阴影），彻底无整块轴阴影；修复前整块灰块截图保留在 `before-*`。
+  - 学生端单项得分条形图（shadow）：悬停带白底像素 `(241,242,242)`，等于 `rgba(20,32,30,0.06)` 叠加 `#FFFFFF`；网格线 `#E8EDEB` 在带内为 `(220,225,223)` 仍可见；无实色 `#E8EDEB/#2A302E` 覆盖像素；tooltip 0s、不透明、在 canvas 内。
+  - 学生端历史趋势折线图：tooltip `rgb(255,255,255)`、0s、完整位于 canvas 内。
+
+**未实测**
+- 当前演示库有效样本 n=4<5：`/admin/analytics` 其余 4 个图表（等级构成、分数段、单项率、分组对比）与教师端批次分析页图表被小样本抑制未渲染，未做真实浏览器悬停；这些图表 option 仍为 `shadow` 且由单测断言，悬停带样式与学生端条形图共用同一 `chartTheme()`。
+- 真实 Firefox/Safari、触屏设备与其它数据集未验证。
+
+### 117. 其它角色图表页同类问题排查（2026-12-28 19:39～19:55，Asia/Shanghai；仅审计脚本/证据/文档，未改业务代码）
+
+排查“其他角色页面是否也有图表悬停糊块问题”。全量扫描 `frontend/src`：仅 4 个视图使用 ECharts（`AdminAnalytics.vue`、`TeacherBatchAnalytics.vue`、`StudentHome.vue`、`StudentHistory.vue`），全部通过 `EChart.vue` / `chartTheme()`；没有视图覆盖 tooltip 背景、过渡、`confine`、`shadowStyle` 或 `extraCssText`。除已特判的规则版本覆盖外，其余图表均为 `shadow` 或折线默认指示器，已继承第 116 节的 `hoverBand` 与 tooltip 修复。
+
+**验证（`tests/e2e/_chart_roles_audit.mjs`，72/72 通过，console error 0；证据 `docs/evidence/chart-other-roles-20261228/`）**
+- 学生端真实数据：`/student` 单项得分条形图、`/student/history`「可比趋势」折线图，浅/深色 tooltip 均不透明（`rgb(255,255,255)` / `rgb(23,26,25)`）、`transitionDuration:0s`、无 filter、完整位于 canvas 内；单项图悬停带浅色 `(241,242,242)`、深色 `(39,42,41)`，无实色网格覆盖。
+- 教师端：真实 `/teacher/batches/1/analytics` 因 `n=2<5` 被小样本抑制（0 图表，页面正常提示）；用 Playwright `page.route` 仅拦截 GET 注入单测虚构聚合夹具（`n=6`，不改数据库/后端）后 3 图（等级构成、总分数段、单项≥60 比例）浅/深色全部渲染，tooltip 与悬停带检查通过。
+- 管理端：同理夹具注入后 5 图（等级构成、总分数段、单项≥60 比例、各分组及格率、规则版本覆盖）浅/深色全部渲染；tooltip 检查全部通过；覆盖图无轴阴影（仅柱体自身 hover 提亮），其余 4 图悬停带为低透明度 `(241,242,242)` 浅 / `(39,42,41)` 深，`opaque_grid_from_bg = 0`，无整块灰块。
+- 像素核验：所有 shadow 图表浅色带为 `rgba(20,32,30,0.06)` over `#FFFFFF`，深色带为 `rgba(232,236,234,0.08)` over `#171A19`；无 `#E8EDEB`/`#2A302E` 从背景覆盖柱体或网格线；带内网格线仍可见（如 `#E8EDEB → (220,225,223)`）；最大差 ≤37 仅来自抗锯齿/柱体高亮。
+- 截图 36 张（各图 idle/hover、浅/深）+ `verify.log` + `results.json` + `README.md`。
+
+**结论与边界**
+- 其它角色页面无需再改业务代码；同类问题已由全局 `chartTheme()` 修复覆盖。当前演示库 `n=2<5` 抑制了管理端其余 4 图与教师端 3 图，故它们用浏览器内夹具验证（已注明），非真实数据；未测 Firefox/Safari、触屏与打印导出。
+
+### 118. 公开认证页面优化：登录页 Caps Lock/辅助入口与账号开通说明、忘记密码公开指引页（2026-12-28 19:40～19:58，Asia/Shanghai；未提交）
+
+按用户要求只优化公开认证体验；先核对现状（仅 `LoginView.vue` 一个公开认证页，后端无注册/找回接口，项目不做公开自助注册），本轮未新增公开注册、自助找回、验证码/邮件发送或任何假接口，未改后端/SecurityConfig/AuthController/数据库/认证 store/CSRF/Session/redirect 逻辑。
+
+**改动文件**
+- `frontend/src/views/LoginView.vue`（增量）：Caps Lock 提示（密码框 `keydown/keyup` 读 `event.getModifierState?.('CapsLock')`，仅聚焦且大写锁定时显示「大写锁定已开启」，`role=status` + `aria-live=polite`，固定 `min-height:20px` 行不挤动布局）；密码输入框下方右侧「忘记密码？」RouterLink `/forgot-password`；主按钮下「没有账号？查看账号开通说明」RouterLink `/register`；卡片头部补「请使用管理员或院系分配的账号登录」；演示区在 `!demoLoading && !demoError && demoAccounts.length===0` 时整体隐藏（含分隔线与“未开放演示账号”文案），loading/error/有账号三态保持不变；保留 `.login/.login-submit/.login-alert/.login-notice/.account` 等类名、`autocomplete`/`show-password`/redirect/switched 逻辑与错误保留账号行为。
+- 新增 `frontend/src/views/AccountOpenView.vue`（`/register`，name `account-open`，`public:true`，标题“账号开通说明”）：明确不开放自助注册，账号由管理员/院系教务按学籍或教师名单统一创建或 CSV 批量导入；分学生/教师/管理员说明开通方式；初始账号密码发放与传播安全、“个人中心”改显示名与密码（纯文字，无未登录直链）；返回登录主按钮 + 忘记密码链接；无表单/接口。
+- 新增 `frontend/src/views/ForgotPasswordView.vue`（`/forgot-password`，name `forgot-password`，`public:true`，标题“忘记密码”）：说明未启用短信/邮箱自助找回，通过管理员/院系教务核验后重置；`ol` 5 步（确认身份信息→联系教师/教务/管理员核验→管理员核实后重置→返回登录并用新密码→安全提示不会索要原密码）；返回登录主按钮 + 账号开通说明链接；无假输入框/发送按钮/接口。
+- `frontend/src/router/index.ts`：`/login` 后新增两条公开路由，其余守卫、`/login` 已登录重定向、404 逻辑不变。
+- 测试：`LoginView.test.ts` 新增 3 项（公开入口/头部说明、Caps Lock 显示与隐藏、空演示账号隐藏分隔线与提示），并在错误口令用例补“保留已填账号、不区分账号不存在”断言；新增 `PublicAuthPages.test.ts` 3 项（两页结构/文案/链接/无表单无接口无存储）；`router.test.ts` 新增公开路由名称/路径/标题与未知路径 404 断言。
+
+**验证（实跑）**
+- `cd frontend && pnpm test`：**48 文件 / 305 项全部通过**；`pnpm typecheck` 退出码 0；`pnpm build` 成功（12.91s）。
+- `tests/e2e/_public_auth_pages_verify.mjs`（真实 5173，无头 Edge）：**47/47 通过**，console error 0。证据 `docs/evidence/public-auth-pages-20261228/`（11 张 1440/390 浅/深色截图、`verify.log`、`results.json`、`README.md`）：
+  - 登录页公开入口与头部说明存在，无“立即注册/记住我”；autocomplete/show-password 保留；6 张演示卡片正常；点击演示卡片登录成功到达 `/student`。
+  - Caps Lock：聚焦+合成 keydown 报告 CapsLock 显示提示（role=status/aria-live=polite，84px 宽），失焦后为空且 `display:none`；主按钮 y 前后均 372.75 不位移。
+  - 演示账号为空（route 返回 `[]`）时分隔线与演示区 DOM 均为 0，无“未开放演示账号”文案；公开入口仍在。
+  - `/register` 与 `/forgot-password` 未登录可直达，标题分别为 `账号开通说明 · FitInsight`、`忘记密码 · FitInsight`，h1/main aria-labelledby/5 步 `ol` 正确；无 form/input/button、无“发送验证码/发送重置链接”；链接正确；Tab 聚焦后 outline 2px solid；390px 三个页面横向溢出 0，账号卡片单列堆叠；1440 深色三页 `html.dark` 生效且无溢出。
+
+**未实测 / 边界**
+- 未重置演示库，未跑依赖“空库 + seed”的完整 E2E（既有 e2e 依赖的登录文案已保留）；未改后端/数据库/接口/认证机制/其它页面样式。
+- Caps Lock 用真实浏览器合成事件验证，未在物理键盘 Caps Lock 与移动输入法下验证；未测 Firefox/Safari、读屏软件实际播报与真实移动设备。
+
+
+
+### 119. 全站页面 UI 巡检与修复：表格文本截断、宽表溢出、超高弹窗遮挡与登录页账号说明截断（2026-12-28 19:35～20:20，Asia/Shanghai；未提交）
+
+按用户要求对全部页面做 UI 正常性与风格一致性检查并修复。范围覆盖 admin / teacher1 / student_a 全部菜单页、个人中心、通知中心、动态详情页、公共页（登录 / 账号开通说明 / 忘记密码 / 403 / 404），1440×900 浅/深色 + 390×844，全部 el-tabs 页签及核心弹窗/抽屉；不改后端、接口、路由、权限、菜单数据与业务逻辑，不新增依赖。
+
+**发现并修复**
+- `AdminGrowthCanteen.vue`：每日供应/菜品档案两表原为单行 + ellipsis，营养值/过敏原/编码被截断，最小列宽 1160/1170 > 1134 产生横向滚动。去掉省略，单元格换行，过敏原标签与交叉接触分两行，营养值分行，列宽收拢为 1044/1126。
+- `AdminGrowthFoodLibrary.vue`：去掉单行省略，别名/营养值/默认份量/更新时间完整换行，列宽 994（最近更新 140）。
+- `AdminRules.vue`：去掉单行省略与 1110px 内部滚动，列宽 1036，规则名称/来源/分组/创建启用信息完整换行（创建人、创建时间、启用时间分行）。
+- `AdminOpsOverview.vue`：批次表 `min-width:1180px` 超出容器 1086 导致「上报样例」列与导出按钮被裁，列宽与表格最小宽收敛为 1086/1054。
+- `AdminExtModelConsole.vue`：去掉表格全局 nowrap，日志表操作人与变更列换行完整展示，列宽 196/116；4 个页签无截断/横向滚动。
+- `StudentExtReport.vue`：考核数据字典标签组与标准来源/说明允许换行，不再省略。
+- `StudentExtTraining.vue`：训练指南标签条改为自动换行，不再把后续标签裁成半张。
+- `styles/main.css`：全局 `.el-dialog` 改纵向 flex + `max-height: calc(85vh - 8px)`，header/footer 固定、body 滚动，解决新建菜品（821px）/新建模板（969px）等超高弹窗底部按钮超出 900 视口；仅正文滚动。
+- `AdminGrowthTemplates.vue`：弹窗标签宽 112→128，修复「单次时长（分钟）」折行。
+- `LoginView.vue`：演示账号说明去掉单行 line-clamp，允许完整换行；卡片上下内边距 32→28，1440×900 保持单屏 900。
+
+**验证（实跑）**
+- `cd frontend && npm run typecheck`：通过；`npm test`：48 文件 / 305 项全部通过；`npm run build`：成功。
+- 浏览器（真实 5173/18080，无头 Edge）：修复后 106 个角色-页面状态（浅 1440 / 深 1440 / 浅 390）无页面横向溢出、无文本截断、无深色白块，除登录前 `/auth/me` 预期 401 外无 console/page error；全部标签页与 26 个桌面弹窗 + 17 个移动弹窗无内容截断；超高弹窗 1440 底边 892≤900、390 底边 836≤844 且 footer 可见；`AdminItems` 1474px 宽表横向滚动为既有需求保留。
+- 证据：`docs/evidence/ui-audit/ui-check-20261228/`（`README.md`、`before/`、`after/`、`final/`、`final-public/`、`final-results.json`）。
+
+**边界**
+- 移动端宽表仍沿用既有内部横向滑动 + 固定操作列模式，未重做移动端卡片；未测 Firefox/Safari 与真实移动设备；保留并行会话未提交改动；未提交/推送。

@@ -1,0 +1,463 @@
+{
+  "checks": [
+    {
+      "ok": true,
+      "msg": "登录卡片显示“请使用管理员或院系分配的账号登录”"
+    },
+    {
+      "ok": true,
+      "msg": "主按钮下方显示账号开通说明入口"
+    },
+    {
+      "ok": true,
+      "msg": "登录页未出现“立即注册/记住我”等未授权入口"
+    },
+    {
+      "ok": true,
+      "msg": "密码区存在“忘记密码？”链接指向 /forgot-password",
+      "detail": "/forgot-password"
+    },
+    {
+      "ok": true,
+      "msg": "存在“查看账号开通说明”链接指向 /register",
+      "detail": "/register"
+    },
+    {
+      "ok": true,
+      "msg": "开发环境演示账号区正常显示",
+      "detail": {
+        "cards": 6
+      }
+    },
+    {
+      "ok": true,
+      "msg": "账号/密码 autocomplete 与 show-password 保留",
+      "detail": {
+        "username": "username",
+        "password": "current-password",
+        "type": "password",
+        "showPwd": true
+      }
+    },
+    {
+      "ok": true,
+      "msg": "密码框聚焦 + Caps Lock 开启时显示提示（role=status / aria-live=polite）",
+      "detail": {
+        "text": "大写锁定已开启",
+        "display": "block",
+        "w": 84,
+        "role": "status",
+        "live": "polite"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "失焦后 Caps Lock 提示隐藏",
+      "detail": {
+        "text": "",
+        "display": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "Caps Lock 提示出现/隐藏不挤动布局（主按钮 y 不变）",
+      "detail": {
+        "before": 372.75,
+        "during": 372.75,
+        "after": 372.75
+      }
+    },
+    {
+      "ok": true,
+      "msg": "登录页桌面无横向溢出",
+      "detail": 0
+    },
+    {
+      "ok": true,
+      "msg": "存在链接 focus-visible 2px 轮廓样式",
+      "detail": {
+        "outlineRule": "2px solid var(--color-primary)"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "登录页桌面浅色控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "演示账号为空时隐藏分隔线与演示区",
+      "detail": {
+        "divider": 0,
+        "demo": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "不显示演示账号空态/生产干扰文案"
+    },
+    {
+      "ok": true,
+      "msg": "隐藏演示区后公开入口与登录表单仍正常"
+    },
+    {
+      "ok": true,
+      "msg": "登录页空演示账号状态控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "未登录直达 /register，标题正确",
+      "detail": {
+        "path": "/register",
+        "title": "账号开通说明 · FitInsight"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "账号开通页语义结构与 AppLogo 正确",
+      "detail": {
+        "h1": "账号开通说明",
+        "mainLabelled": "account-open-title",
+        "hasBrand": true
+      }
+    },
+    {
+      "ok": true,
+      "msg": "页面明确不开放自助注册与统一开通方式"
+    },
+    {
+      "ok": true,
+      "msg": "按学生/教师/管理员三类角色说明开通方式"
+    },
+    {
+      "ok": true,
+      "msg": "包含初始密码安全与个人中心改密说明"
+    },
+    {
+      "ok": true,
+      "msg": "账号开通页无注册表单/输入框/按钮",
+      "detail": {
+        "forms": 0,
+        "inputs": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "返回登录与忘记密码链接正确",
+      "detail": [
+        {
+          "t": "FitInsight体质健康测试系统",
+          "href": "/login"
+        },
+        {
+          "t": "返回登录",
+          "href": "/login"
+        },
+        {
+          "t": "忘记密码？",
+          "href": "/forgot-password"
+        }
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "账号开通页桌面无横向溢出",
+      "detail": 0
+    },
+    {
+      "ok": true,
+      "msg": "从账号开通页可进入 /forgot-password，标题正确",
+      "detail": {
+        "path": "/forgot-password",
+        "title": "忘记密码 · FitInsight"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "忘记密码页语义结构与 AppLogo 正确"
+    },
+    {
+      "ok": true,
+      "msg": "明确未启用短信/邮箱自助找回"
+    },
+    {
+      "ok": true,
+      "msg": "重置密码步骤为 5 项有序列表",
+      "detail": [
+        "确认账号类型与本人身份信息 准备姓名、学号/工号、班级等",
+        "联系任课教师、院系教务或系统管理员核验身份 通过校内正式",
+        "管理员核实后重置密码 身份核验通过后，由管理员完成密码重",
+        "返回登录并使用新密码登录 登录后可在“个人中心”修改密码",
+        "安全提示 任何工作人员不会索要你的原密码，不要把密码发给"
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "五个步骤内容完整"
+    },
+    {
+      "ok": true,
+      "msg": "忘记密码页无假输入框/发送按钮/表单"
+    },
+    {
+      "ok": true,
+      "msg": "返回登录与账号开通说明链接正确",
+      "detail": [
+        {
+          "t": "FitInsight体质健康测试系统",
+          "href": "/login"
+        },
+        {
+          "t": "返回登录",
+          "href": "/login"
+        },
+        {
+          "t": "账号开通说明",
+          "href": "/register"
+        }
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "忘记密码页桌面无横向溢出",
+      "detail": 0
+    },
+    {
+      "ok": true,
+      "msg": "公开页 Tab 可依次聚焦链接且有可见轮廓",
+      "detail": {
+        "f1": {
+          "tag": "A",
+          "href": "/login"
+        },
+        "f2": {
+          "tag": "A",
+          "href": "/login",
+          "outline": "2px",
+          "style": "solid"
+        },
+        "f3": {
+          "tag": "A",
+          "text": "账号开通说明",
+          "outline": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "“返回登录”按钮可返回登录页"
+    },
+    {
+      "ok": true,
+      "msg": "公开页桌面控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "移动端 390px /login 无横向溢出",
+      "detail": {
+        "overflowX": 0,
+        "bodyWidth": 390
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端 390px /register 无横向溢出",
+      "detail": {
+        "overflowX": 0,
+        "bodyWidth": 390
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端 390px /forgot-password 无横向溢出",
+      "detail": {
+        "overflowX": 0,
+        "bodyWidth": 390
+      }
+    },
+    {
+      "ok": true,
+      "msg": "390px 登录页演示账号卡片单列堆叠",
+      "detail": {
+        "cards": [
+          {
+            "y": 532,
+            "w": 320
+          },
+          {
+            "y": 628.2,
+            "w": 320
+          }
+        ],
+        "sameRow": false
+      }
+    },
+    {
+      "ok": true,
+      "msg": "移动端公开页控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "深色主题 /login 生效且无横向溢出",
+      "detail": {
+        "isDark": true,
+        "bg": "rgb(16, 18, 17)",
+        "overflowX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "深色主题 /register 生效且无横向溢出",
+      "detail": {
+        "isDark": true,
+        "bg": "rgb(16, 18, 17)",
+        "overflowX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "深色主题 /forgot-password 生效且无横向溢出",
+      "detail": {
+        "isDark": true,
+        "bg": "rgb(16, 18, 17)",
+        "overflowX": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "深色公开页控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "登录页表单与演示账号填入/提交逻辑保持正常",
+      "detail": {
+        "filled": {
+          "login": "student_a",
+          "password": "filled"
+        },
+        "landed": "/student"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "登录提交过程控制台无错误",
+      "detail": []
+    }
+  ],
+  "data": {
+    "loginCaps": {
+      "shown": {
+        "text": "大写锁定已开启",
+        "display": "block",
+        "w": 84,
+        "role": "status",
+        "live": "polite"
+      },
+      "hidden": {
+        "text": "",
+        "display": "none"
+      },
+      "before": 372.75,
+      "during": 372.75,
+      "after": 372.75,
+      "duringOverflow": 0
+    },
+    "register": {
+      "path": "/register",
+      "title": "账号开通说明 · FitInsight",
+      "h1": "账号开通说明",
+      "mainLabelled": "account-open-title",
+      "hasBrand": true,
+      "text": "FitInsight\n体质健康测试系统\n公开指引\n\n账号指引\n\n账号开通说明\n\n本系统不开放公开自助注册。账号由学校管理员或院系教务按学籍或教师名单统一创建，或通过 CSV 批量导入。\n\n按角色开通方式\n学生\n\n由管理员或院系按班级名单开通。请向任课教师或院系教务核对姓名、学号、班级信息。\n\n教师\n\n由管理员开通账号并配置班级授权。\n\n管理员\n\n由系统管理员开通。\n\n初始账号与密码\n\n初始账号与密码由管理员统一发放。请勿在群聊、邮件或公共文档中传播密码。\n\n登录后可在“个人中心”修改显示名和密码。\n\n返回登录\n忘记密码？\n\n本页面仅提供账号开通说明，不提供注册申请或提交入口。",
+      "forms": 0,
+      "inputs": 0,
+      "buttons": 0,
+      "links": [
+        {
+          "t": "FitInsight体质健康测试系统",
+          "href": "/login"
+        },
+        {
+          "t": "返回登录",
+          "href": "/login"
+        },
+        {
+          "t": "忘记密码？",
+          "href": "/forgot-password"
+        }
+      ],
+      "overflowX": 0
+    },
+    "forgot": {
+      "path": "/forgot-password",
+      "title": "忘记密码 · FitInsight",
+      "h1": "忘记密码",
+      "mainLabelled": "forgot-password-title",
+      "hasBrand": true,
+      "text": "FitInsight\n体质健康测试系统\n公开指引\n\n账号指引\n\n忘记密码\n\n当前系统未启用短信或邮箱自助找回，请通过管理员或院系教务核验身份后重置密码。\n\n重置密码步骤\n确认账号类型与本人身份信息\n准备姓名、学号/工号、班级等本人身份信息，便于后续核验。\n联系任课教师、院系教务或系统管理员核验身份\n通过校内正式渠道联系，说明需要重置体测系统账号密码。\n管理员核实后重置密码\n身份核验通过后，由管理员完成密码重置。\n返回登录并使用新密码登录\n登录后可在“个人中心”修改密码和显示名。\n安全提示\n任何工作人员不会索要你的原密码，不要把密码发给他人或发在群聊中。\n返回登录\n账号开通说明\n\n本页面仅提供密码重置指引，不会提交任何重置请求。",
+      "steps": [
+        "确认账号类型与本人身份信息 准备姓名、学号/工号、班级等本人身份信息，便于后续核验。",
+        "联系任课教师、院系教务或系统管理员核验身份 通过校内正式渠道联系，说明需要重置体测系统账号密码。",
+        "管理员核实后重置密码 身份核验通过后，由管理员完成密码重置。",
+        "返回登录并使用新密码登录 登录后可在“个人中心”修改密码和显示名。",
+        "安全提示 任何工作人员不会索要你的原密码，不要把密码发给他人或发在群聊中。"
+      ],
+      "forms": 0,
+      "inputs": 0,
+      "buttons": 0,
+      "links": [
+        {
+          "t": "FitInsight体质健康测试系统",
+          "href": "/login"
+        },
+        {
+          "t": "返回登录",
+          "href": "/login"
+        },
+        {
+          "t": "账号开通说明",
+          "href": "/register"
+        }
+      ],
+      "overflowX": 0,
+      "focusableCount": 3
+    },
+    "keyboardFocus": {
+      "f1": {
+        "tag": "A",
+        "href": "/login"
+      },
+      "f2": {
+        "tag": "A",
+        "href": "/login",
+        "outline": "2px",
+        "style": "solid"
+      },
+      "f3": {
+        "tag": "A",
+        "text": "账号开通说明",
+        "outline": "2px",
+        "style": "solid"
+      }
+    },
+    "loginMobile": {
+      "cards": [
+        {
+          "y": 532,
+          "w": 320
+        },
+        {
+          "y": 628.2,
+          "w": 320
+        }
+      ],
+      "sameRow": false
+    }
+  }
+}

@@ -1,0 +1,28 @@
+- strong: FitInsight
+- text: 体质健康测试系统 演示规则 · 模拟数据
+- heading "FitInsight" [level=1]
+- paragraph: 高校体质健康测试成绩记录、评分与解读
+- heading "账号登录" [level=2]
+- paragraph: 高校体质健康测试成绩记录、评分与解读
+- text: "*账号"
+- img
+- textbox "*账号":
+  - /placeholder: 请输入账号，例如 student_a
+- text: "*密码"
+- img
+- textbox "*密码":
+  - /placeholder: 请输入密码
+- button "登录系统":
+  - text: 登录系统
+  - img
+- text: 开发环境演示账号
+- button "管理员 系统管理员 admin 系统管理员：账号、班级、项目与评分规则"
+- button "教师 王老师 teacher1 演示教师：已授权 1 个班级"
+- button "教师 李老师（未授权演示） teacher2 对照教师：未授权任何班级，用于验证 403"
+- button "学生 学生甲 student_a 学生甲：主演示学生"
+- button "学生 学生乙 student_b 学生乙：越权与对比演示"
+- button "学生 学生丙 student_c 学生丙：免测与待补测演示"
+- paragraph:
+  - text: 点击账号卡片自动填入演示密码
+  - code: Demo@1234
+  - text: 。所有姓名与成绩均为虚构数据。

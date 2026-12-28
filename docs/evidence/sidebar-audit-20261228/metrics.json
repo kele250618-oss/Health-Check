@@ -1,0 +1,2851 @@
+{
+  "admin1440": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 900,
+      "bottom": 900,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "900px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 627.9,
+      "bottom": 764.1,
+      "right": 241,
+      "scrollH": 628,
+      "clientH": 628,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 764.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 900,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 21,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "admin1440dark": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 900,
+      "bottom": 900,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "900px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(29, 34, 32)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 627.9,
+      "bottom": 764.1,
+      "right": 241,
+      "scrollH": 628,
+      "clientH": 628,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 764.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 900,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 21,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "adminCollapsed": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 900,
+      "bottom": 900,
+      "right": 64
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "900px"
+    },
+    "brand": {
+      "x": 12,
+      "y": 24,
+      "w": 39,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 51
+    },
+    "role": {
+      "x": 12,
+      "y": 85.2,
+      "w": 39,
+      "h": 10,
+      "bottom": 95.2,
+      "right": 51,
+      "bg": "rgba(0, 0, 0, 0)",
+      "radius": "0px"
+    },
+    "sectionTitle": {
+      "x": 12,
+      "y": 109.2,
+      "w": 39,
+      "h": 0,
+      "bottom": 109.2,
+      "right": 51,
+      "maxH": "0px"
+    },
+    "nav": {
+      "x": 12,
+      "y": 109.2,
+      "w": 39,
+      "h": 790.8,
+      "bottom": 900,
+      "right": 51,
+      "scrollH": 791,
+      "clientH": 791,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "0px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bottom": 0,
+      "right": 0,
+      "display": "none",
+      "position": "static"
+    },
+    "overlapWithBottom": 900,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 21,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 70,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 112,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 98,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 40,
+        "scrollW": 56,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 40,
+        "scrollW": 70,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "项目字典",
+        "h": 40,
+        "scrollW": 56,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 40,
+        "scrollW": 84,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "审计日志",
+        "h": 40,
+        "scrollW": 56,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "系统公告",
+        "h": 40,
+        "scrollW": 56,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "模型接入与切换控制台",
+        "h": 40,
+        "scrollW": 140,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "训练模板录入",
+        "h": 40,
+        "scrollW": 84,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "食堂菜品与供应",
+        "h": 40,
+        "scrollW": 98,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "食物营养库",
+        "h": 40,
+        "scrollW": 70,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "体测教学视角",
+        "h": 40,
+        "scrollW": 84,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "班级成长汇总（治理视角）",
+        "h": 40,
+        "scrollW": 168,
+        "clientW": 0,
+        "labelX": 40.5,
+        "iconX": 22.5,
+        "labelOverflow": true,
+        "lineHeight": "21px"
+      }
+    ],
+    "headers": [],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 0
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "router-link-active router-link-exact-active menu-item menu-item--top menu-item--active el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      }
+    ]
+  },
+  "admin1280x720": {
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 720,
+      "bottom": 720,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "720px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 447.9,
+      "bottom": 584.1,
+      "right": 241,
+      "scrollH": 537,
+      "clientH": 448,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 584.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 720,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 201,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "adminScrolled": {
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 720,
+      "bottom": 720,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "720px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 47.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 73.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 447.9,
+      "bottom": 584.1,
+      "right": 241,
+      "scrollH": 537,
+      "clientH": 448,
+      "scrollTop": 89,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 584.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 720,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 201,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "adminDrawer560": {
+    "viewport": {
+      "w": 1024,
+      "h": 560
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 560,
+      "bottom": 560,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "560px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 47.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 73.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 287.9,
+      "bottom": 424.1,
+      "right": 241,
+      "scrollH": 537,
+      "clientH": 288,
+      "scrollTop": 89,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 424.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 560,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 361,
+    "bodyOverflowStyle": "hidden",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "admin1366": {
+    "viewport": {
+      "w": 1366,
+      "h": 768
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 768,
+      "bottom": 768,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "768px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 95.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 121.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 495.9,
+      "bottom": 632.1,
+      "right": 241,
+      "scrollH": 537,
+      "clientH": 496,
+      "scrollTop": 41,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 632.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 768,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 153,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "adminMobileClosed": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "sidebar": {
+      "x": -268.8,
+      "y": 0,
+      "w": 256,
+      "h": 844,
+      "bottom": 844,
+      "right": -12.8
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "844px"
+    },
+    "brand": {
+      "x": -254.8,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": -27.8
+    },
+    "role": {
+      "x": -248.8,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": -33.8,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": -254.8,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": -27.8,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": -254.8,
+      "y": 136.2,
+      "w": 227,
+      "h": 571.9,
+      "bottom": 708.1,
+      "right": -27.8,
+      "scrollH": 572,
+      "clientH": 572,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": -268.8,
+      "y": 708.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 844,
+      "right": -13.8,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 280,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": -214.8,
+        "iconX": -242.8,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": -214.8,
+        "iconX": -242.8,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": -214.8,
+        "iconX": -242.8,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": -204.8,
+        "iconX": -230.8,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": -204.8,
+        "iconX": -230.8,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": -204.8,
+        "iconX": -230.8,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": -204.8,
+        "iconX": -230.8,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "adminMobileOpen": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 844,
+      "bottom": 844,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "844px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 571.9,
+      "bottom": 708.1,
+      "right": 241,
+      "scrollH": 572,
+      "clientH": 572,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 708.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 844,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 280,
+    "bodyOverflowStyle": "hidden",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "adminMobileScrolled": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 844,
+      "bottom": 844,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "844px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 571.9,
+      "bottom": 708.1,
+      "right": 241,
+      "scrollH": 572,
+      "clientH": 572,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 708.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 844,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 280,
+    "bodyOverflowStyle": "hidden",
+    "items": [
+      {
+        "t": "系统治理台",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "统计分析与可视化",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "免测与批次总览",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "账号管理",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "班级与授权",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "项目字典",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "评分规则版本",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "基础与权限",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "系统运维",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练与营养",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "教学视角",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 200
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "student1440": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 900,
+      "bottom": 900,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "900px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 627.9,
+      "bottom": 764.1,
+      "right": 241,
+      "scrollH": 628,
+      "clientH": 628,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 764.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 900,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 148,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "我的体质档案",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "历史成绩与对比",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "体测报告分层解读",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "综合提升工作台",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "训练计划与打卡",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "体质画像与模拟",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "饮食营养参考",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "每周复盘周报",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "授权设置",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "综合提升",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "健康指导",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 240
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      }
+    ]
+  },
+  "student720": {
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 720,
+      "bottom": 720,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "720px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 447.9,
+      "bottom": 584.1,
+      "right": 241,
+      "scrollH": 534,
+      "clientH": 448,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 584.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 720,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 393,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "我的体质档案",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "历史成绩与对比",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "体测报告分层解读",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      },
+      {
+        "t": "综合提升工作台",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "训练计划与打卡",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "体质画像与模拟",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "饮食营养参考",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "每周复盘周报",
+        "h": 38,
+        "scrollW": 167,
+        "clientW": 167,
+        "labelX": 64,
+        "iconX": 38,
+        "labelOverflow": false,
+        "lineHeight": "19.5px"
+      },
+      {
+        "t": "授权设置",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "综合提升",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "健康指导",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 240
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-item menu-item--top el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      }
+    ]
+  },
+  "teacher1440": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 900,
+      "bottom": 900,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "900px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 627.9,
+      "bottom": 764.1,
+      "right": 241,
+      "scrollH": 628,
+      "clientH": 628,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 764.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 900,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 36,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "学生成绩登记",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "教学与成长",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练治理",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "router-link-active router-link-exact-active menu-item menu-item--top menu-item--active el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  },
+  "teacher720": {
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 720,
+      "bottom": 720,
+      "right": 256
+    },
+    "sidebarOverflow": {
+      "y": "hidden",
+      "x": "hidden",
+      "height": "720px"
+    },
+    "brand": {
+      "x": 14,
+      "y": 24,
+      "w": 227,
+      "h": 61.2,
+      "bottom": 85.2,
+      "right": 241
+    },
+    "role": {
+      "x": 20,
+      "y": 85.2,
+      "w": 215,
+      "h": 34,
+      "bottom": 119.2,
+      "right": 235,
+      "bg": "rgb(239, 241, 241)",
+      "radius": "999px"
+    },
+    "sectionTitle": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 26,
+      "bottom": 162.2,
+      "right": 241,
+      "maxH": "32px"
+    },
+    "nav": {
+      "x": 14,
+      "y": 136.2,
+      "w": 227,
+      "h": 447.9,
+      "bottom": 584.1,
+      "right": 241,
+      "scrollH": 448,
+      "clientH": 448,
+      "scrollTop": 0,
+      "overflowY": "auto",
+      "padBottom": "8px"
+    },
+    "bottom": {
+      "x": 0,
+      "y": 584.1,
+      "w": 255,
+      "h": 135.9,
+      "bottom": 720,
+      "right": 255,
+      "display": "block",
+      "position": "static"
+    },
+    "overlapWithBottom": 0,
+    "bodyOverflowX": 0,
+    "bodyOverflowY": 431,
+    "bodyOverflowStyle": "visible",
+    "items": [
+      {
+        "t": "学生成绩登记",
+        "h": 40,
+        "scrollW": 177,
+        "clientW": 177,
+        "labelX": 54,
+        "iconX": 26,
+        "labelOverflow": false,
+        "lineHeight": "21px"
+      }
+    ],
+    "headers": [
+      {
+        "t": "教学与成长",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      },
+      {
+        "t": "训练治理",
+        "h": 40,
+        "scrollW": 185,
+        "clientW": 185
+      }
+    ],
+    "navChildren": [
+      {
+        "cls": "sidebar__section-title",
+        "h": 26
+      },
+      {
+        "cls": "router-link-active router-link-exact-active menu-item menu-item--top menu-item--active el-tooltip__trigger el-tooltip__trigger",
+        "h": 40
+      },
+      {
+        "cls": "sidebar__divider",
+        "h": 1
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      },
+      {
+        "cls": "menu-group",
+        "h": 42
+      }
+    ]
+  }
+}

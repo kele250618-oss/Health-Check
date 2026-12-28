@@ -1,0 +1,469 @@
+{
+  "checks": [
+    {
+      "ok": true,
+      "msg": "/admin/analytics 渲染规则版本覆盖条形图（其余图表因当前演示库 n<5 被小样本抑制）",
+      "detail": [
+        "规则版本覆盖条形图"
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖：可悬停到至少两个不同条形并切换 tooltip 内容",
+      "detail": [
+        {
+          "fy": 0.4,
+          "text": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置"
+        },
+        {
+          "fy": 0.7,
+          "text": "DEMO_2024 v1（模拟数据）有效样本：4批次：2；班级：1等级配置：未配置"
+        }
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（浅色）：悬停后 tooltip 可见",
+      "detail": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（浅色）：tooltip 背景不透明且无半透明发虚",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（浅色）：tooltip 背景为主题 surface（rgb(255, 255, 255)）",
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（浅色）：tooltip 过渡时长为 0（无淡入发虚）",
+      "detail": "0s"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（浅色）：tooltip 无 blur/filter/毛玻璃",
+      "detail": {
+        "filter": "none",
+        "backdropFilter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（浅色）：tooltip 完整位于图表区域内不被裁切",
+      "detail": {
+        "tip": {
+          "x": 581,
+          "y": 963.5,
+          "w": 136.4,
+          "h": 106,
+          "right": 717.4,
+          "bottom": 1069.5
+        },
+        "canvas": {
+          "x": 297,
+          "y": 857.5,
+          "w": 528,
+          "h": 216,
+          "right": 825,
+          "bottom": 1073.5
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖：移入另一条形后 tooltip 内容切换",
+      "detail": "DEMO_2024 v1（模拟数据）有效样本：4批次：2；班级：1等级配置：未配置"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖：另一条形 tooltip 同样不透明且不越界"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖：移入绘图区顶部空白处不出现 tooltip",
+      "detail": "hidden"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖：鼠标移出图表后 tooltip 隐藏",
+      "detail": "hidden"
+    },
+    {
+      "ok": true,
+      "msg": "已切换到深色主题"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（深色）：悬停后 tooltip 可见",
+      "detail": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（深色）：tooltip 背景不透明且无半透明发虚",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（深色）：tooltip 背景为主题 surface（rgb(23, 26, 25)）",
+      "detail": "rgb(23, 26, 25)"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（深色）：tooltip 过渡时长为 0（无淡入发虚）",
+      "detail": "0s"
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（深色）：tooltip 无 blur/filter/毛玻璃",
+      "detail": {
+        "filter": "none",
+        "backdropFilter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "规则版本覆盖（深色）：tooltip 完整位于图表区域内不被裁切",
+      "detail": {
+        "tip": {
+          "x": 581,
+          "y": 963.5,
+          "w": 136.4,
+          "h": 106,
+          "right": 717.4,
+          "bottom": 1069.5
+        },
+        "canvas": {
+          "x": 297,
+          "y": 857.5,
+          "w": 528,
+          "h": 216,
+          "right": 825,
+          "bottom": 1073.5
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "管理端 /admin/analytics 控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "学生端单项得分条形图（shadow 悬停带）：悬停后 tooltip 可见",
+      "detail": "50 米跑原始值：8.0 s得分：80.0 分权重：0.4贡献分：32.0000规则区间：[8, 9) s"
+    },
+    {
+      "ok": true,
+      "msg": "学生端单项得分条形图（shadow 悬停带）：tooltip 背景不透明且无半透明发虚",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端单项得分条形图（shadow 悬停带）：tooltip 背景为主题 surface（rgb(255, 255, 255)）",
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "ok": true,
+      "msg": "学生端单项得分条形图（shadow 悬停带）：tooltip 过渡时长为 0（无淡入发虚）",
+      "detail": "0s"
+    },
+    {
+      "ok": true,
+      "msg": "学生端单项得分条形图（shadow 悬停带）：tooltip 无 blur/filter/毛玻璃",
+      "detail": {
+        "filter": "none",
+        "backdropFilter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端单项得分条形图（shadow 悬停带）：tooltip 完整位于图表区域内不被裁切",
+      "detail": {
+        "tip": {
+          "x": 1238,
+          "y": 355.8,
+          "w": 135.9,
+          "h": 148,
+          "right": 1374,
+          "bottom": 503.8
+        },
+        "canvas": {
+          "x": 1041,
+          "y": 355.8,
+          "w": 354,
+          "h": 200,
+          "right": 1395,
+          "bottom": 555.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端历史趋势折线图：悬停后 tooltip 可见",
+      "detail": "2025-2026 学年春季学期模拟体测（历史对照）发布日期：2026-12-27总分：80.0 分类型：常规"
+    },
+    {
+      "ok": true,
+      "msg": "学生端历史趋势折线图：tooltip 背景不透明且无半透明发虚",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端历史趋势折线图：tooltip 背景为主题 surface（rgb(255, 255, 255)）",
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "ok": true,
+      "msg": "学生端历史趋势折线图：tooltip 过渡时长为 0（无淡入发虚）",
+      "detail": "0s"
+    },
+    {
+      "ok": true,
+      "msg": "学生端历史趋势折线图：tooltip 无 blur/filter/毛玻璃",
+      "detail": {
+        "filter": "none",
+        "backdropFilter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端历史趋势折线图：tooltip 完整位于图表区域内不被裁切",
+      "detail": {
+        "tip": {
+          "x": 651,
+          "y": 651.3,
+          "w": 321.9,
+          "h": 106,
+          "right": 972.9,
+          "bottom": 757.3
+        },
+        "canvas": {
+          "x": 305,
+          "y": 485.3,
+          "w": 1086,
+          "h": 292,
+          "right": 1391,
+          "bottom": 777.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端图表页控制台无错误",
+      "detail": []
+    }
+  ],
+  "data": {
+    "adminCharts": [
+      "规则版本覆盖条形图"
+    ],
+    "coverageHoverPoints": [
+      {
+        "fx": 0.5,
+        "fy": 0.4,
+        "text": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置"
+      },
+      {
+        "fx": 0.5,
+        "fy": 0.5,
+        "text": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置"
+      },
+      {
+        "fx": 0.5,
+        "fy": 0.6,
+        "text": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置"
+      },
+      {
+        "fx": 0.5,
+        "fy": 0.7,
+        "text": "DEMO_2024 v1（模拟数据）有效样本：4批次：2；班级：1等级配置：未配置"
+      },
+      {
+        "fx": 0.5,
+        "fy": 0.8,
+        "text": "DEMO_2024 v1（模拟数据）有效样本：4批次：2；班级：1等级配置：未配置"
+      },
+      {
+        "fx": 0.5,
+        "fy": 0.88,
+        "text": "DEMO_2024 v1（模拟数据）有效样本：4批次：2；班级：1等级配置：未配置"
+      }
+    ],
+    "coverageLight": {
+      "exists": true,
+      "visible": true,
+      "text": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置",
+      "rect": {
+        "x": 581,
+        "y": 963.5,
+        "w": 136.4,
+        "h": 106,
+        "right": 717.4,
+        "bottom": 1069.5
+      },
+      "canvas": {
+        "x": 297,
+        "y": 857.5,
+        "w": 528,
+        "h": 216,
+        "right": 825,
+        "bottom": 1073.5
+      },
+      "within": true,
+      "style": {
+        "backgroundColor": "rgb(255, 255, 255)",
+        "color": "rgb(26, 29, 28)",
+        "opacity": "1",
+        "transitionDuration": "0s",
+        "filter": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(0, 0, 0, 0.2) 1px 2px 10px 0px"
+      }
+    },
+    "coverageDark": {
+      "exists": true,
+      "visible": true,
+      "text": "GB_2014 v1有效样本：0批次：0；班级：0等级配置：已配置",
+      "rect": {
+        "x": 581,
+        "y": 963.5,
+        "w": 136.4,
+        "h": 106,
+        "right": 717.4,
+        "bottom": 1069.5
+      },
+      "canvas": {
+        "x": 297,
+        "y": 857.5,
+        "w": 528,
+        "h": 216,
+        "right": 825,
+        "bottom": 1073.5
+      },
+      "within": true,
+      "style": {
+        "backgroundColor": "rgb(23, 26, 25)",
+        "color": "rgb(232, 236, 234)",
+        "opacity": "1",
+        "transitionDuration": "0s",
+        "filter": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(0, 0, 0, 0.2) 1px 2px 10px 0px"
+      }
+    },
+    "adminErrors": [],
+    "coverageClips": {
+      "idleClipLight": {
+        "x": 289,
+        "y": 849,
+        "width": 544,
+        "height": 233
+      },
+      "idleClipDark": {
+        "x": 289,
+        "y": 849,
+        "width": 544,
+        "height": 233
+      }
+    },
+    "coverageHoverRectLight": {
+      "x": 581,
+      "y": 963.5,
+      "w": 136.4,
+      "h": 106,
+      "right": 717.4,
+      "bottom": 1069.5
+    },
+    "coverageHoverRectDark": {
+      "x": 581,
+      "y": 963.5,
+      "w": 136.4,
+      "h": 106,
+      "right": 717.4,
+      "bottom": 1069.5
+    },
+    "studentCharts": [
+      "各评分项目得分条形图"
+    ],
+    "studentItem": {
+      "exists": true,
+      "visible": true,
+      "text": "50 米跑原始值：8.0 s得分：80.0 分权重：0.4贡献分：32.0000规则区间：[8, 9) s",
+      "rect": {
+        "x": 1238,
+        "y": 355.8,
+        "w": 135.9,
+        "h": 148,
+        "right": 1374,
+        "bottom": 503.8
+      },
+      "canvas": {
+        "x": 1041,
+        "y": 355.8,
+        "w": 354,
+        "h": 200,
+        "right": 1395,
+        "bottom": 555.8
+      },
+      "within": true,
+      "style": {
+        "backgroundColor": "rgb(255, 255, 255)",
+        "color": "rgb(26, 29, 28)",
+        "opacity": "1",
+        "transitionDuration": "0s",
+        "filter": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(0, 0, 0, 0.2) 1px 2px 10px 0px"
+      }
+    },
+    "trendCharts": [
+      "可比批次体测总分趋势折线图"
+    ],
+    "studentTrend": {
+      "exists": true,
+      "visible": true,
+      "text": "2025-2026 学年春季学期模拟体测（历史对照）发布日期：2026-12-27总分：80.0 分类型：常规",
+      "rect": {
+        "x": 651,
+        "y": 651.3,
+        "w": 321.9,
+        "h": 106,
+        "right": 972.9,
+        "bottom": 757.3
+      },
+      "canvas": {
+        "x": 305,
+        "y": 485.3,
+        "w": 1086,
+        "h": 292,
+        "right": 1391,
+        "bottom": 777.3
+      },
+      "within": true,
+      "style": {
+        "backgroundColor": "rgb(255, 255, 255)",
+        "color": "rgb(26, 29, 28)",
+        "opacity": "1",
+        "transitionDuration": "0s",
+        "filter": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(0, 0, 0, 0.2) 1px 2px 10px 0px"
+      }
+    },
+    "studentErrors": []
+  }
+}

@@ -1,0 +1,2469 @@
+{
+  "results": [
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1206,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统治理台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2921,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统治理台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/analytics"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1380,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "统计分析与可视化 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2549,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "统计分析与可视化 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/users"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 921,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "账号管理 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1124,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "账号管理 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/classes"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级与授权 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1549,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级与授权 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/items"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1061,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "项目字典 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 4034,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "项目字典 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/rules"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分规则版本 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分规则版本 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/rules/new"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1263,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "新建评分规则 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1922,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "新建评分规则 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/audit"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "审计日志 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 971,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "审计日志 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/announcements"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统公告 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统公告 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/overview"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1355,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "免测与批次总览 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1833,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "免测与批次总览 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/growth/templates"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1085,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板录入 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1189,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板录入 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/growth/canteen"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1053,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "食堂菜品与供应 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1177,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "食堂菜品与供应 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/growth/foods"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "食物营养库 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1196,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "食物营养库 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/ext/model-console"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "模型接入与切换控制台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 985,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "模型接入与切换控制台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/account"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1003,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/notifications"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/teacher"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 936,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "学生体育测试成绩登记 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1993,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "学生体育测试成绩登记 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/teacher/growth/class"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级成长汇总 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1260,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级成长汇总 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/teacher/growth/templates"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板治理 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板治理 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/teacher/batches/2"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1309,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/teacher/batches/2/analytics"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级/批次分析 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 962,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级/批次分析 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/rules/3"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1654,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "规则版本详情 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2323,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "规则版本详情 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/admin/rules/2"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 2702,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "规则版本详情 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 3783,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "规则版本详情 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "admin",
+        "path": "/teacher/tests/1"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1740,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分与复核 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 3635,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分与复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "public",
+        "path": "/login"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1363,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统治理台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 3078,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统治理台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "public",
+        "path": "/forbidden"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "权限不足 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "权限不足 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "public",
+        "path": "/nope-404"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "页面不存在 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "页面不存在 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 936,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "学生体育测试成绩登记 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1993,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "学生体育测试成绩登记 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/growth/adjustments"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "计划调整审核 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "计划调整审核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/growth/reviews"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "周报解释复核 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "周报解释复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/growth/class"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级成长汇总 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级成长汇总 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/growth/templates"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板治理 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板治理 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/ext/prescriptions"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练处方复核 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练处方复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/account"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1003,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/notifications"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/batches/2"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1309,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/batches/2/analytics"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级/批次分析 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 962,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级/批次分析 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/batches/1"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1297,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "teacher",
+        "path": "/teacher/tests/1"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1740,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分与复核 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 3635,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分与复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 2061,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "我的体质档案 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 3593,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "我的体质档案 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/history"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "历史成绩与对比 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1289,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "历史成绩与对比 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/growth"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1048,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "综合提升工作台 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2075,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "综合提升工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/growth/consents"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1085,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "授权设置 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1877,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "授权设置 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/growth/profile"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1583,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "体质画像与情景模拟 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2920,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "体质画像与情景模拟 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/growth/plan"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1243,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练计划与打卡 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1727,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练计划与打卡 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/growth/meals"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1627,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "饮食营养参考 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2176,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "饮食营养参考 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/growth/reviews"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1468,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "每周复盘周报 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2467,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "每周复盘周报 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/ext/report"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1154,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "体测报告分层解读 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1754,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "体测报告分层解读 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/ext/training"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1225,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "健康筛查与训练指南 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 2815,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "健康筛查与训练指南 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/ext/nutrition"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "营养参考搭配 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "营养参考搭配 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/student/ext/venues"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "附近运动场所 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 855,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "附近运动场所 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/account"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 1003,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "light",
+        "role": "student",
+        "path": "/notifications"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        },
+        "mobile": {
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1304,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统治理台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/analytics"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1380,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "统计分析与可视化 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/users"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 921,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "账号管理 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/classes"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级与授权 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/items"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1061,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "项目字典 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/rules"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分规则版本 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/rules/new"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1263,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "新建评分规则 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/audit"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "审计日志 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/announcements"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统公告 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/overview"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1355,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "免测与批次总览 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/growth/templates"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1085,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板录入 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/growth/canteen"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1053,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "食堂菜品与供应 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/growth/foods"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "食物营养库 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/ext/model-console"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "模型接入与切换控制台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/account"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/notifications"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/teacher"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 936,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "学生体育测试成绩登记 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/teacher/growth/class"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级成长汇总 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/teacher/growth/templates"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板治理 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/teacher/batches/2"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/teacher/batches/2/analytics"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级/批次分析 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/rules/3"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1654,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "规则版本详情 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/admin/rules/2"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 2702,
+          "clipped": [],
+          "white": [
+            {
+              "cls": "el-switch__action",
+              "tag": "DIV",
+              "bg": "rgb(255, 255, 255)",
+              "w": 16,
+              "h": 16
+            }
+          ],
+          "overflow": false,
+          "title": "规则版本详情 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "admin",
+        "path": "/teacher/tests/1"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1740,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分与复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "public",
+        "path": "/login"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1324,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "系统治理台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "public",
+        "path": "/forbidden"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "权限不足 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "public",
+        "path": "/nope-404"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "页面不存在 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 936,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "学生体育测试成绩登记 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/growth/adjustments"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "计划调整审核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/growth/reviews"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "周报解释复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/growth/class"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级成长汇总 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/growth/templates"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练模板治理 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/ext/prescriptions"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练处方复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/account"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/notifications"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/batches/2"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/batches/2/analytics"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "班级/批次分析 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/batches/1"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "批次工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "teacher",
+        "path": "/teacher/tests/1"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1740,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "评分与复核 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 2061,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "我的体质档案 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/history"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "历史成绩与对比 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/growth"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1048,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "综合提升工作台 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/growth/consents"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1085,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "授权设置 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/growth/profile"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1583,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "体质画像与情景模拟 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/growth/plan"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1243,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "训练计划与打卡 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/growth/meals"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1627,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "饮食营养参考 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/growth/reviews"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1468,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "每周复盘周报 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/ext/report"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1154,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "体测报告分层解读 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/ext/training"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1225,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "健康筛查与训练指南 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/ext/nutrition"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "营养参考搭配 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/student/ext/venues"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "附近运动场所 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/account"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "个人中心 · FitInsight"
+        }
+      }
+    },
+    {
+      "meta": {
+        "mode": "dark",
+        "role": "student",
+        "path": "/notifications"
+      },
+      "views": {
+        "desktop": {
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "white": [],
+          "overflow": false,
+          "title": "通知中心 · FitInsight"
+        }
+      }
+    }
+  ],
+  "issues": [
+    {
+      "mode": "light",
+      "role": "admin",
+      "path": "/admin",
+      "issue": "console",
+      "text": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "mode": "light",
+      "role": "teacher",
+      "path": "/teacher",
+      "issue": "console",
+      "text": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "mode": "light",
+      "role": "student",
+      "path": "/student",
+      "issue": "console",
+      "text": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "mode": "dark",
+      "role": "admin",
+      "path": "/admin",
+      "issue": "console",
+      "text": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "mode": "dark",
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "viewport": 1440,
+      "issue": "white-in-dark",
+      "items": [
+        {
+          "cls": "el-switch__action",
+          "tag": "DIV",
+          "bg": "rgb(255, 255, 255)",
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    {
+      "mode": "dark",
+      "role": "teacher",
+      "path": "/teacher",
+      "issue": "console",
+      "text": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "mode": "dark",
+      "role": "student",
+      "path": "/student",
+      "issue": "console",
+      "text": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    }
+  ]
+}

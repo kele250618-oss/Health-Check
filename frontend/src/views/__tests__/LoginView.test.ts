@@ -1,9 +1,21 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
+import ElementPlus, { ElMessage } from 'element-plus'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick } from 'vue'
 import LoginView from '@/views/LoginView.vue'
 import { useAuthStore } from '@/stores/auth'
+
+const RouterLinkStub = defineComponent({
+  name: 'RouterLink',
+  props: { to: { type: [String, Object], required: true } },
+  setup(props, { slots }) {
+    return () => {
+      const to = typeof props.to === 'string' ? props.to : ''
+      return h('a', { href: to, 'data-to': to }, slots.default?.())
+    }
+  },
+})
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -48,14 +60,28 @@ function mountLogin() {
   const pinia = createPinia()
   setActivePinia(pinia)
   return mount(LoginView, {
-    global: { plugins: [pinia, ElementPlus] },
+    global: {
+      plugins: [pinia, ElementPlus],
+      stubs: { RouterLink: RouterLinkStub },
+    },
     attachTo: document.body,
   })
+}
+
+/** 在密码框上派发带 Caps Lock 状态的键盘事件（jsdom 的 KeyboardEvent 不支持 modifier 状态）。 */
+function dispatchCapsLockKey(input: HTMLInputElement, type: 'keydown' | 'keyup', on: boolean) {
+  const event = new KeyboardEvent(type, { key: 'CapsLock', bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'getModifierState', {
+    configurable: true,
+    value: (key: string) => key === 'CapsLock' && on,
+  })
+  input.dispatchEvent(event)
 }
 
 describe('LoginView 登录表单、演示账号与异常状态', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.spyOn(ElMessage, 'success').mockImplementation(() => ({ close: () => {} }) as never)
     mocks.routeQuery = {}
     mocks.resolve.mockReset()
     mocks.fetchDemoAccounts.mockResolvedValue(demoAccounts)
@@ -65,6 +91,7 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
 
   afterEach(() => {
     document.body.innerHTML = ''
+    vi.restoreAllMocks()
   })
 
   it('加载演示账号；未填写直接提交时显示表单校验错误且不调用登录接口', async () => {
@@ -185,6 +212,10 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     await flushPromises()
     await flushPromises()
     expect(wrapper.find('.login-alert').text()).toContain('账号或密码错误')
+    // 通用错误信息不区分账号不存在/密码错误，且保留用户已填账号
+    const loginInput = wrapper.find('input[autocomplete="username"]').element as HTMLInputElement
+    expect(loginInput.value).toBe('student_a')
+    expect(wrapper.text()).not.toContain('账号不存在')
     expect(mocks.replace).not.toHaveBeenCalled()
     expect(useAuthStore().user).toBeNull()
     wrapper.unmount()
@@ -204,6 +235,75 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('学生甲')
     expect(mocks.fetchDemoAccounts).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
+
+  it('提供忘记密码与账号开通说明公开入口，并保留密码框属性与头部登录说明', async () => {
+    const wrapper = mountLogin()
+    await flushPromises()
+    const forgot = wrapper.find('a[href="/forgot-password"]')
+    expect(forgot.exists()).toBe(true)
+    expect(forgot.text()).toBe('忘记密码？')
+    const open = wrapper.find('a[href="/register"]')
+    expect(open.exists()).toBe(true)
+    expect(open.text()).toBe('查看账号开通说明')
+    expect(wrapper.text()).toContain('没有账号？')
+    expect(wrapper.text()).toContain('请使用管理员或院系分配的账号登录')
+    expect(wrapper.text()).not.toContain('立即注册')
+    expect(wrapper.text()).not.toContain('记住我')
+    expect(wrapper.find('form').exists()).toBe(true)
+    const password = wrapper.find('input[autocomplete="current-password"]')
+    expect(password.exists()).toBe(true)
+    expect(password.attributes('type')).toBe('password')
+    expect(password.attributes('autocomplete')).toBe('current-password')
+    expect(wrapper.find('input[autocomplete="username"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('密码框聚焦且大写锁定时显示 Caps Lock 提示，失焦或关闭大写后隐藏', async () => {
+    const wrapper = mountLogin()
+    await flushPromises()
+    const password = wrapper.find('input[autocomplete="current-password"]')
+    const input = password.element as HTMLInputElement
+
+    // 未聚焦时即使按键事件报告 CapsLock，也不显示
+    dispatchCapsLockKey(input, 'keyup', true)
+    await nextTick()
+    expect(wrapper.find('.caps-hint').text()).toBe('')
+
+    await password.trigger('focus')
+    dispatchCapsLockKey(input, 'keydown', true)
+    await nextTick()
+    expect(wrapper.find('.caps-hint').text()).toBe('大写锁定已开启')
+    expect(wrapper.find('.caps-hint').attributes('role')).toBe('status')
+    expect(wrapper.find('.caps-hint').attributes('aria-live')).toBe('polite')
+
+    dispatchCapsLockKey(input, 'keyup', false)
+    await nextTick()
+    expect(wrapper.find('.caps-hint').text()).toBe('')
+
+    dispatchCapsLockKey(input, 'keyup', true)
+    await nextTick()
+    expect(wrapper.find('.caps-hint').text()).toBe('大写锁定已开启')
+
+    await password.trigger('blur')
+    await nextTick()
+    expect(wrapper.find('.caps-hint').text()).toBe('')
+    wrapper.unmount()
+  })
+
+  it('演示账号为空且加载完成、无错误时隐藏演示区分隔线与空态提示', async () => {
+    mocks.fetchDemoAccounts.mockResolvedValue([])
+    const wrapper = mountLogin()
+    await flushPromises()
+    expect(wrapper.find('.login-divider').exists()).toBe(false)
+    expect(wrapper.find('.demo-accounts').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('开发环境演示账号')
+    expect(wrapper.text()).not.toContain('当前环境未开放演示账号')
+    // 登录表单与公开入口仍正常保留
+    expect(wrapper.find('input[autocomplete="username"]').exists()).toBe(true)
+    expect(wrapper.find('.login-submit').exists()).toBe(true)
+    expect(wrapper.find('a[href="/register"]').exists()).toBe(true)
     wrapper.unmount()
   })
 })

@@ -260,6 +260,25 @@ describe('管理员全局统计分析页', () => {
     wrapper.unmount()
   })
 
+  it('规则版本覆盖为单系列横向条形图，不绘制整块轴阴影；其余图表保留轻量 shadow 轴提示', async () => {
+    const wrapper = await mountPage(makeData())
+    const charts = wrapper.findAllComponents({ name: 'EChartStub' })
+    expect(charts).toHaveLength(5)
+    const tooltips = charts.map((chart) => {
+      const option = chart.props('option') as {
+        tooltip?: { trigger?: string; axisPointer?: { type?: string }; formatter?: unknown }
+      }
+      return option.tooltip
+    })
+    // 等级构成、分数段、单项率、分组对比：保留 axis 触发 + shadow（配合低透明度 hoverBand）
+    expect(tooltips.slice(0, 4).every((t) => t?.trigger === 'axis' && t?.axisPointer?.type === 'shadow')).toBe(true)
+    // 规则版本覆盖：数据框仍为 axis 触发 + 原 formatter，但轴指示器为 none，避免整块阴影覆盖铺满轴宽的条形
+    expect(tooltips[4]?.trigger).toBe('axis')
+    expect(tooltips[4]?.axisPointer).toEqual({ type: 'none' })
+    expect(typeof tooltips[4]?.formatter).toBe('function')
+    wrapper.unmount()
+  })
+
   it('筛选条件变化后按当前条件重新加载（规则版本/学期/班级/聚合维度）', async () => {
     const wrapper = await mountPage(makeData())
     expect(mocks.getAdminAnalytics).toHaveBeenLastCalledWith({

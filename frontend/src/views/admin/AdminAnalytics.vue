@@ -683,7 +683,8 @@ const coverageChartOption = computed<EChartsOption>(() => {
     grid: { left: 4, right: 56, top: 8, bottom: 4, containLabel: true },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'shadow' },
+      // 单系列横向条形图常铺满轴宽，不画整块轴阴影，仅保留数据提示框
+      axisPointer: { type: 'none' },
       formatter: (params: unknown) => {
         const list = Array.isArray(params) ? (params as { dataIndex?: number }[]) : []
         const row = rows[list[0]?.dataIndex ?? -1]
@@ -965,26 +966,27 @@ onMounted(load)
         <el-select
           id="admin-rule-set"
           v-model="ruleSetId"
+          fit-input-width
           aria-label="筛选规则版本"
           placeholder="选择规则版本"
           style="width: 100%"
           :clearable="false"
           @change="load"
         >
-          <el-option v-for="item in ruleSetOptions" :key="item.id" :label="item.label" :value="item.id" />
+          <el-option class="analytics-toolbar__option" v-for="item in ruleSetOptions" :key="item.id" :label="item.label" :value="item.id" />
         </el-select>
         <p class="analytics-toolbar__hint">不同规则版本不合并计算等级与趋势；DEMO 规则标记为模拟数据。</p>
       </div>
       <div class="analytics-toolbar__field">
         <label for="admin-term">学期</label>
-        <el-select id="admin-term" v-model="term" aria-label="筛选学期" placeholder="全部学期" clearable style="width: 100%" @change="load">
-          <el-option v-for="item in termOptions" :key="item" :label="item" :value="item" />
+        <el-select id="admin-term" v-model="term" fit-input-width aria-label="筛选学期" placeholder="全部学期" clearable style="width: 100%" @change="load">
+          <el-option class="analytics-toolbar__option" v-for="item in termOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </div>
       <div class="analytics-toolbar__field">
         <label for="admin-class">班级</label>
-        <el-select id="admin-class" v-model="classId" aria-label="筛选班级" placeholder="全部班级" clearable style="width: 100%" @change="load">
-          <el-option v-for="item in classOptions" :key="item.id" :label="item.label" :value="item.id" />
+        <el-select id="admin-class" v-model="classId" fit-input-width aria-label="筛选班级" placeholder="全部班级" clearable style="width: 100%" @change="load">
+          <el-option class="analytics-toolbar__option" v-for="item in classOptions" :key="item.id" :label="item.label" :value="item.id" />
         </el-select>
       </div>
       <div class="analytics-toolbar__field">
@@ -1361,6 +1363,14 @@ onMounted(load)
 </template>
 
 <style scoped>
+.analytics-toolbar__option {
+  height: auto;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .analytics-toolbar {
   display: grid;
   grid-template-columns: repeat(4, minmax(160px, 1fr));

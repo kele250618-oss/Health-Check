@@ -551,7 +551,7 @@ onMounted(loadConsole)
             <el-table-column label="范围" min-width="96">
               <template #default="{ row }"><span class="mono cell-sub">{{ row.scopeType }}{{ row.scopeValue ? `:${row.scopeValue}` : '' }}</span></template>
             </el-table-column>
-            <el-table-column label="变更" min-width="220">
+            <el-table-column label="变更" min-width="196">
               <template #default="{ row }">
                 <div class="cell-main">
                   <span class="mono cell-sub">{{ row.fromProvider || '—' }} → {{ row.toProvider }}/{{ row.toModel }}</span>
@@ -559,7 +559,7 @@ onMounted(loadConsole)
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="operatorName" label="操作人" width="80" />
+            <el-table-column prop="operatorName" label="操作人" min-width="116" />
           </el-table>
         </section>
 
@@ -915,9 +915,11 @@ onMounted(loadConsole)
   }
 }
 
-/* 表格单元格默认单行省略；模型控制台 .cell-main 内的多行文本例外，允许断行并完整展示 */
+/* 表格单元格内容按列宽换行完整展示，不做单行省略 */
 :deep(.el-table .cell) {
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 :deep(.el-table .cell-main > *) {

@@ -534,8 +534,8 @@ onMounted(async () => {
         <div v-else class="compare-picker__controls">
           <div class="picker-field">
             <label for="base-select">基准成绩（较早）</label>
-            <el-select id="base-select" v-model="baseId" placeholder="选择基准成绩" size="large" style="width: 100%">
-              <el-option
+            <el-select id="base-select" v-model="baseId" fit-input-width placeholder="选择基准成绩" size="large" style="width: 100%">
+              <el-option class="picker-field__option"
                 v-for="test in tests"
                 :key="test.id"
                 :label="testLabel(test)"
@@ -551,8 +551,8 @@ onMounted(async () => {
 
           <div class="picker-field">
             <label for="other-select">对比成绩（较新）</label>
-            <el-select id="other-select" v-model="otherId" placeholder="选择对比成绩" size="large" style="width: 100%">
-              <el-option
+            <el-select id="other-select" v-model="otherId" fit-input-width placeholder="选择对比成绩" size="large" style="width: 100%">
+              <el-option class="picker-field__option"
                 v-for="test in tests"
                 :key="test.id"
                 :label="testLabel(test)"
@@ -943,6 +943,14 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.picker-field__option {
+  height: auto;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .eyebrow__line {
   width: 16px;
   height: 2px;

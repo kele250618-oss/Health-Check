@@ -1,0 +1,1780 @@
+{
+  "checks": [
+    {
+      "ok": true,
+      "msg": "student-item（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-item（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-item（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 1238,
+          "y": 355.8,
+          "w": 135.9,
+          "h": 148,
+          "right": 1374,
+          "bottom": 503.8
+        },
+        "canvas": {
+          "x": 1041,
+          "y": 355.8,
+          "w": 354,
+          "h": 200,
+          "right": 1395,
+          "bottom": 555.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-trend（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-trend（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-trend（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 622.3,
+          "w": 321.9,
+          "h": 106,
+          "right": 1189.9,
+          "bottom": 728.3
+        },
+        "canvas": {
+          "x": 305,
+          "y": 485.3,
+          "w": 1086,
+          "h": 292,
+          "right": 1391,
+          "bottom": 777.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端（light）控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "student-item（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-item（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-item（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 1238,
+          "y": 355.8,
+          "w": 135.9,
+          "h": 148,
+          "right": 1374,
+          "bottom": 503.8
+        },
+        "canvas": {
+          "x": 1041,
+          "y": 355.8,
+          "w": 354,
+          "h": 200,
+          "right": 1395,
+          "bottom": 555.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-trend（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-trend（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "student-trend（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 622.3,
+          "w": 321.9,
+          "h": 106,
+          "right": 1189.9,
+          "bottom": 728.3
+        },
+        "canvas": {
+          "x": 305,
+          "y": 485.3,
+          "w": 1086,
+          "h": 292,
+          "right": 1391,
+          "bottom": 777.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "学生端（dark）控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "教师端批次分析（真实演示库 n<5）：未渲染图表（与修复前一致，非故障）",
+      "detail": {
+        "chartCount": 0
+      }
+    },
+    {
+      "ok": true,
+      "msg": "教师端批次分析（真实数据）控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "教师端（light，夹具数据）渲染 3 个图表",
+      "detail": [
+        "等级构成条形图",
+        "总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图"
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "teacher-grade（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-grade（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-grade（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 528,
+          "y": 760.3,
+          "w": 159.7,
+          "h": 106,
+          "right": 687.7,
+          "bottom": 866.3
+        },
+        "canvas": {
+          "x": 301,
+          "y": 747.3,
+          "w": 518,
+          "h": 252,
+          "right": 819,
+          "bottom": 999.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-band（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-band（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-band（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 1104,
+          "y": 919.3,
+          "w": 159.7,
+          "h": 85,
+          "right": 1263.7,
+          "bottom": 1004.3
+        },
+        "canvas": {
+          "x": 877,
+          "y": 747.3,
+          "w": 518,
+          "h": 276,
+          "right": 1395,
+          "bottom": 1023.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-item（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-item（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-item（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 427.2,
+          "w": 318.1,
+          "h": 148,
+          "right": 1186.1,
+          "bottom": 575.2
+        },
+        "canvas": {
+          "x": 301,
+          "y": 427.2,
+          "w": 1094,
+          "h": 248,
+          "right": 1395,
+          "bottom": 675.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "教师端（light，夹具数据）控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "教师端（dark，夹具数据）渲染 3 个图表",
+      "detail": [
+        "等级构成条形图",
+        "总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图"
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "teacher-grade（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-grade（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-grade（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 528,
+          "y": 760.3,
+          "w": 159.7,
+          "h": 106,
+          "right": 687.7,
+          "bottom": 866.3
+        },
+        "canvas": {
+          "x": 301,
+          "y": 747.3,
+          "w": 518,
+          "h": 252,
+          "right": 819,
+          "bottom": 999.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-band（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-band（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-band（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 1104,
+          "y": 919.3,
+          "w": 159.7,
+          "h": 85,
+          "right": 1263.7,
+          "bottom": 1004.3
+        },
+        "canvas": {
+          "x": 877,
+          "y": 747.3,
+          "w": 518,
+          "h": 276,
+          "right": 1395,
+          "bottom": 1023.3
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-item（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-item（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "teacher-item（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 427.2,
+          "w": 318.1,
+          "h": 148,
+          "right": 1186.1,
+          "bottom": 575.2
+        },
+        "canvas": {
+          "x": 301,
+          "y": 427.2,
+          "w": 1094,
+          "h": 248,
+          "right": 1395,
+          "bottom": 675.2
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "教师端（dark，夹具数据）控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "管理端（light，夹具数据）渲染 5 个图表",
+      "detail": [
+        "全校等级构成条形图",
+        "全校总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图",
+        "各分组及格率条形图",
+        "规则版本覆盖条形图"
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "admin-grade（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-grade（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-grade（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 528,
+          "y": 799.8,
+          "w": 159.7,
+          "h": 106,
+          "right": 687.7,
+          "bottom": 905.8
+        },
+        "canvas": {
+          "x": 297,
+          "y": 799.8,
+          "w": 528,
+          "h": 228,
+          "right": 825,
+          "bottom": 1027.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-band（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-band（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-band（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 1102,
+          "y": 958.8,
+          "w": 159.7,
+          "h": 85,
+          "right": 1261.7,
+          "bottom": 1043.8
+        },
+        "canvas": {
+          "x": 871,
+          "y": 799.8,
+          "w": 528,
+          "h": 252,
+          "right": 1399,
+          "bottom": 1051.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-item（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-item（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-item（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 425.8,
+          "w": 318.1,
+          "h": 148,
+          "right": 1186.1,
+          "bottom": 573.8
+        },
+        "canvas": {
+          "x": 297,
+          "y": 425.8,
+          "w": 1102,
+          "h": 248,
+          "right": 1399,
+          "bottom": 673.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-group（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-group（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-group（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 835.5,
+          "w": 255.1,
+          "h": 127,
+          "right": 1123.1,
+          "bottom": 962.5
+        },
+        "canvas": {
+          "x": 297,
+          "y": 835.5,
+          "w": 1102,
+          "h": 240,
+          "right": 1399,
+          "bottom": 1075.5
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-coverage（light）：tooltip 不透明且背景为 浅色 surface",
+      "detail": {
+        "bg": "rgb(255, 255, 255)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-coverage（light）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-coverage（light）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 581,
+          "y": 557.4,
+          "w": 136.4,
+          "h": 106,
+          "right": 717.4,
+          "bottom": 663.4
+        },
+        "canvas": {
+          "x": 297,
+          "y": 557.4,
+          "w": 528,
+          "h": 200,
+          "right": 825,
+          "bottom": 757.4
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "管理端（light，夹具数据）控制台无错误",
+      "detail": []
+    },
+    {
+      "ok": true,
+      "msg": "管理端（dark，夹具数据）渲染 5 个图表",
+      "detail": [
+        "全校等级构成条形图",
+        "全校总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图",
+        "各分组及格率条形图",
+        "规则版本覆盖条形图"
+      ]
+    },
+    {
+      "ok": true,
+      "msg": "admin-grade（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-grade（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-grade（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 528,
+          "y": 799.8,
+          "w": 159.7,
+          "h": 106,
+          "right": 687.7,
+          "bottom": 905.8
+        },
+        "canvas": {
+          "x": 297,
+          "y": 799.8,
+          "w": 528,
+          "h": 228,
+          "right": 825,
+          "bottom": 1027.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-band（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-band（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-band（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 1102,
+          "y": 958.8,
+          "w": 159.7,
+          "h": 85,
+          "right": 1261.7,
+          "bottom": 1043.8
+        },
+        "canvas": {
+          "x": 871,
+          "y": 799.8,
+          "w": 528,
+          "h": 252,
+          "right": 1399,
+          "bottom": 1051.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-item（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-item（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-item（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 425.8,
+          "w": 318.1,
+          "h": 148,
+          "right": 1186.1,
+          "bottom": 573.8
+        },
+        "canvas": {
+          "x": 297,
+          "y": 425.8,
+          "w": 1102,
+          "h": 248,
+          "right": 1399,
+          "bottom": 673.8
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-group（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-group（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-group（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 868,
+          "y": 835.5,
+          "w": 255.1,
+          "h": 127,
+          "right": 1123.1,
+          "bottom": 962.5
+        },
+        "canvas": {
+          "x": 297,
+          "y": 835.5,
+          "w": 1102,
+          "h": 240,
+          "right": 1399,
+          "bottom": 1075.5
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-coverage（dark）：tooltip 不透明且背景为 深色 surface",
+      "detail": {
+        "bg": "rgb(23, 26, 25)",
+        "opacity": "1"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-coverage（dark）：tooltip 无过渡/无模糊",
+      "detail": {
+        "td": "0s",
+        "filter": "none"
+      }
+    },
+    {
+      "ok": true,
+      "msg": "admin-coverage（dark）：tooltip 完整位于图表区域内",
+      "detail": {
+        "tip": {
+          "x": 581,
+          "y": 557.4,
+          "w": 136.4,
+          "h": 106,
+          "right": 717.4,
+          "bottom": 663.4
+        },
+        "canvas": {
+          "x": 297,
+          "y": 557.4,
+          "w": 528,
+          "h": 200,
+          "right": 825,
+          "bottom": 757.4
+        }
+      }
+    },
+    {
+      "ok": true,
+      "msg": "管理端（dark，夹具数据）控制台无错误",
+      "detail": []
+    }
+  ],
+  "data": {
+    "charts": {
+      "student-item": {
+        "light": {
+          "key": "student-item",
+          "theme": "light",
+          "clip": {
+            "x": 1033,
+            "y": 347,
+            "width": 370,
+            "height": 217
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "50 米跑原始值：8.0 s得分：80.0 分权重：0.4贡献分：32.0000规则区间：[8, 9) s",
+            "rect": {
+              "x": 1238,
+              "y": 355.8,
+              "w": 135.9,
+              "h": 148,
+              "right": 1374,
+              "bottom": 503.8
+            },
+            "canvas": {
+              "x": 1041,
+              "y": 355.8,
+              "w": 354,
+              "h": 200,
+              "right": 1395,
+              "bottom": 555.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 1218,
+            "y": 435.8
+          }
+        },
+        "dark": {
+          "key": "student-item",
+          "theme": "dark",
+          "clip": {
+            "x": 1033,
+            "y": 347,
+            "width": 370,
+            "height": 217
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "50 米跑原始值：8.0 s得分：80.0 分权重：0.4贡献分：32.0000规则区间：[8, 9) s",
+            "rect": {
+              "x": 1238,
+              "y": 355.8,
+              "w": 135.9,
+              "h": 148,
+              "right": 1374,
+              "bottom": 503.8
+            },
+            "canvas": {
+              "x": 1041,
+              "y": 355.8,
+              "w": 354,
+              "h": 200,
+              "right": 1395,
+              "bottom": 555.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 1218,
+            "y": 435.8
+          }
+        }
+      },
+      "student-trend": {
+        "light": {
+          "key": "student-trend",
+          "theme": "light",
+          "clip": {
+            "x": 297,
+            "y": 477,
+            "width": 1102,
+            "height": 309
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "2025-2026 学年春季学期模拟体测（历史对照）发布日期：2026-12-27总分：80.0 分类型：常规",
+            "rect": {
+              "x": 868,
+              "y": 622.3,
+              "w": 321.9,
+              "h": 106,
+              "right": 1189.9,
+              "bottom": 728.3
+            },
+            "canvas": {
+              "x": 305,
+              "y": 485.3,
+              "w": 1086,
+              "h": 292,
+              "right": 1391,
+              "bottom": 777.3
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 602.1
+          }
+        },
+        "dark": {
+          "key": "student-trend",
+          "theme": "dark",
+          "clip": {
+            "x": 297,
+            "y": 477,
+            "width": 1102,
+            "height": 309
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "2025-2026 学年春季学期模拟体测（历史对照）发布日期：2026-12-27总分：80.0 分类型：常规",
+            "rect": {
+              "x": 868,
+              "y": 622.3,
+              "w": 321.9,
+              "h": 106,
+              "right": 1189.9,
+              "bottom": 728.3
+            },
+            "canvas": {
+              "x": 305,
+              "y": 485.3,
+              "w": 1086,
+              "h": 292,
+              "right": 1391,
+              "bottom": 777.3
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 602.1
+          }
+        }
+      },
+      "teacher-grade": {
+        "light": {
+          "key": "teacher-grade",
+          "theme": "light",
+          "clip": {
+            "x": 293,
+            "y": 739,
+            "width": 534,
+            "height": 269
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "良好人数：3 人占比：50.0%（n=6）等级阈值：≥ 80 分",
+            "rect": {
+              "x": 528,
+              "y": 760.3,
+              "w": 159.7,
+              "h": 106,
+              "right": 687.7,
+              "bottom": 866.3
+            },
+            "canvas": {
+              "x": 301,
+              "y": 747.3,
+              "w": 518,
+              "h": 252,
+              "right": 819,
+              "bottom": 999.3
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 508.2,
+            "y": 885.9
+          }
+        },
+        "dark": {
+          "key": "teacher-grade",
+          "theme": "dark",
+          "clip": {
+            "x": 293,
+            "y": 739,
+            "width": 534,
+            "height": 269
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "良好人数：3 人占比：50.0%（n=6）等级阈值：≥ 80 分",
+            "rect": {
+              "x": 528,
+              "y": 760.3,
+              "w": 159.7,
+              "h": 106,
+              "right": 687.7,
+              "bottom": 866.3
+            },
+            "canvas": {
+              "x": 301,
+              "y": 747.3,
+              "w": 518,
+              "h": 252,
+              "right": 819,
+              "bottom": 999.3
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 508.2,
+            "y": 885.9
+          }
+        }
+      },
+      "teacher-band": {
+        "light": {
+          "key": "teacher-band",
+          "theme": "light",
+          "clip": {
+            "x": 869,
+            "y": 739,
+            "width": 534,
+            "height": 293
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "70–79.9 分人数：1 人占比：16.7%（n=6）",
+            "rect": {
+              "x": 1104,
+              "y": 919.3,
+              "w": 159.7,
+              "h": 85,
+              "right": 1263.7,
+              "bottom": 1004.3
+            },
+            "canvas": {
+              "x": 877,
+              "y": 747.3,
+              "w": 518,
+              "h": 276,
+              "right": 1395,
+              "bottom": 1023.3
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 1084.2,
+            "y": 899.1
+          }
+        },
+        "dark": {
+          "key": "teacher-band",
+          "theme": "dark",
+          "clip": {
+            "x": 869,
+            "y": 739,
+            "width": 534,
+            "height": 293
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "70–79.9 分人数：1 人占比：16.7%（n=6）",
+            "rect": {
+              "x": 1104,
+              "y": 919.3,
+              "w": 159.7,
+              "h": 85,
+              "right": 1263.7,
+              "bottom": 1004.3
+            },
+            "canvas": {
+              "x": 877,
+              "y": 747.3,
+              "w": 518,
+              "h": 276,
+              "right": 1395,
+              "bottom": 1023.3
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 1084.2,
+            "y": 899.1
+          }
+        }
+      },
+      "teacher-item": {
+        "light": {
+          "key": "teacher-item",
+          "theme": "light",
+          "clip": {
+            "x": 293,
+            "y": 419,
+            "width": 1110,
+            "height": 265
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "50 米跑（单位 s）有效得分人数 n：6 人（适用 6 人，缺测 0 人）缺测不进入分母、不补 0得分 ≥60 人数：5 / 6 人得分 ≥60 比例：83.3%平均得分：82.5 分",
+            "rect": {
+              "x": 868,
+              "y": 427.2,
+              "w": 318.1,
+              "h": 148,
+              "right": 1186.1,
+              "bottom": 575.2
+            },
+            "canvas": {
+              "x": 301,
+              "y": 427.2,
+              "w": 1094,
+              "h": 248,
+              "right": 1395,
+              "bottom": 675.2
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 526.4
+          }
+        },
+        "dark": {
+          "key": "teacher-item",
+          "theme": "dark",
+          "clip": {
+            "x": 293,
+            "y": 419,
+            "width": 1110,
+            "height": 265
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "50 米跑（单位 s）有效得分人数 n：6 人（适用 6 人，缺测 0 人）缺测不进入分母、不补 0得分 ≥60 人数：5 / 6 人得分 ≥60 比例：83.3%平均得分：82.5 分",
+            "rect": {
+              "x": 868,
+              "y": 427.2,
+              "w": 318.1,
+              "h": 148,
+              "right": 1186.1,
+              "bottom": 575.2
+            },
+            "canvas": {
+              "x": 301,
+              "y": 427.2,
+              "w": 1094,
+              "h": 248,
+              "right": 1395,
+              "bottom": 675.2
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 526.4
+          }
+        }
+      },
+      "admin-grade": {
+        "light": {
+          "key": "admin-grade",
+          "theme": "light",
+          "clip": {
+            "x": 289,
+            "y": 791,
+            "width": 544,
+            "height": 245
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "良好人数：3 人占比：50.0%（n=6）等级阈值：≥ 80 分",
+            "rect": {
+              "x": 528,
+              "y": 799.8,
+              "w": 159.7,
+              "h": 106,
+              "right": 687.7,
+              "bottom": 905.8
+            },
+            "canvas": {
+              "x": 297,
+              "y": 799.8,
+              "w": 528,
+              "h": 228,
+              "right": 825,
+              "bottom": 1027.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 508.2,
+            "y": 925.2
+          }
+        },
+        "dark": {
+          "key": "admin-grade",
+          "theme": "dark",
+          "clip": {
+            "x": 289,
+            "y": 791,
+            "width": 544,
+            "height": 245
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "良好人数：3 人占比：50.0%（n=6）等级阈值：≥ 80 分",
+            "rect": {
+              "x": 528,
+              "y": 799.8,
+              "w": 159.7,
+              "h": 106,
+              "right": 687.7,
+              "bottom": 905.8
+            },
+            "canvas": {
+              "x": 297,
+              "y": 799.8,
+              "w": 528,
+              "h": 228,
+              "right": 825,
+              "bottom": 1027.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 508.2,
+            "y": 925.2
+          }
+        }
+      },
+      "admin-band": {
+        "light": {
+          "key": "admin-band",
+          "theme": "light",
+          "clip": {
+            "x": 863,
+            "y": 791,
+            "width": 544,
+            "height": 269
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "70–79.9 分人数：1 人占比：16.7%（n=6）",
+            "rect": {
+              "x": 1102,
+              "y": 958.8,
+              "w": 159.7,
+              "h": 85,
+              "right": 1261.7,
+              "bottom": 1043.8
+            },
+            "canvas": {
+              "x": 871,
+              "y": 799.8,
+              "w": 528,
+              "h": 252,
+              "right": 1399,
+              "bottom": 1051.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 1082.2,
+            "y": 938.4
+          }
+        },
+        "dark": {
+          "key": "admin-band",
+          "theme": "dark",
+          "clip": {
+            "x": 863,
+            "y": 791,
+            "width": 544,
+            "height": 269
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "70–79.9 分人数：1 人占比：16.7%（n=6）",
+            "rect": {
+              "x": 1102,
+              "y": 958.8,
+              "w": 159.7,
+              "h": 85,
+              "right": 1261.7,
+              "bottom": 1043.8
+            },
+            "canvas": {
+              "x": 871,
+              "y": 799.8,
+              "w": 528,
+              "h": 252,
+              "right": 1399,
+              "bottom": 1051.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 1082.2,
+            "y": 938.4
+          }
+        }
+      },
+      "admin-item": {
+        "light": {
+          "key": "admin-item",
+          "theme": "light",
+          "clip": {
+            "x": 289,
+            "y": 417,
+            "width": 1118,
+            "height": 265
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "50 米跑（单位 s）有效得分人数 n：6 人（适用 6 人，缺测 0 人）缺测不进入分母、不补 0得分 ≥60 人数：5 / 6 人得分 ≥60 比例：83.3%平均得分：82.5 分",
+            "rect": {
+              "x": 868,
+              "y": 425.8,
+              "w": 318.1,
+              "h": 148,
+              "right": 1186.1,
+              "bottom": 573.8
+            },
+            "canvas": {
+              "x": 297,
+              "y": 425.8,
+              "w": 1102,
+              "h": 248,
+              "right": 1399,
+              "bottom": 673.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 525
+          }
+        },
+        "dark": {
+          "key": "admin-item",
+          "theme": "dark",
+          "clip": {
+            "x": 289,
+            "y": 417,
+            "width": 1118,
+            "height": 265
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "50 米跑（单位 s）有效得分人数 n：6 人（适用 6 人，缺测 0 人）缺测不进入分母、不补 0得分 ≥60 人数：5 / 6 人得分 ≥60 比例：83.3%平均得分：82.5 分",
+            "rect": {
+              "x": 868,
+              "y": 425.8,
+              "w": 318.1,
+              "h": 148,
+              "right": 1186.1,
+              "bottom": 573.8
+            },
+            "canvas": {
+              "x": 297,
+              "y": 425.8,
+              "w": 1102,
+              "h": 248,
+              "right": 1399,
+              "bottom": 673.8
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 525
+          }
+        }
+      },
+      "admin-group": {
+        "light": {
+          "key": "admin-group",
+          "theme": "light",
+          "clip": {
+            "x": 289,
+            "y": 827,
+            "width": 1118,
+            "height": 257
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "2024级 社会体育指导与管理 1 班有效样本 n：6 人应测：6 人；已测：6 人；免测：1 人及格率：83.3%（5 / 6 人）平均总分：82.5 分",
+            "rect": {
+              "x": 868,
+              "y": 835.5,
+              "w": 255.1,
+              "h": 127,
+              "right": 1123.1,
+              "bottom": 962.5
+            },
+            "canvas": {
+              "x": 297,
+              "y": 835.5,
+              "w": 1102,
+              "h": 240,
+              "right": 1399,
+              "bottom": 1075.5
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 931.5
+          }
+        },
+        "dark": {
+          "key": "admin-group",
+          "theme": "dark",
+          "clip": {
+            "x": 289,
+            "y": 827,
+            "width": 1118,
+            "height": 257
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "2024级 社会体育指导与管理 1 班有效样本 n：6 人应测：6 人；已测：6 人；免测：1 人及格率：83.3%（5 / 6 人）平均总分：82.5 分",
+            "rect": {
+              "x": 868,
+              "y": 835.5,
+              "w": 255.1,
+              "h": 127,
+              "right": 1123.1,
+              "bottom": 962.5
+            },
+            "canvas": {
+              "x": 297,
+              "y": 835.5,
+              "w": 1102,
+              "h": 240,
+              "right": 1399,
+              "bottom": 1075.5
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 848,
+            "y": 931.5
+          }
+        }
+      },
+      "admin-coverage": {
+        "light": {
+          "key": "admin-coverage",
+          "theme": "light",
+          "clip": {
+            "x": 289,
+            "y": 549,
+            "width": 544,
+            "height": 217
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "GB_2014 v1有效样本：6批次：2；班级：2等级配置：已配置",
+            "rect": {
+              "x": 581,
+              "y": 557.4,
+              "w": 136.4,
+              "h": 106,
+              "right": 717.4,
+              "bottom": 663.4
+            },
+            "canvas": {
+              "x": 297,
+              "y": 557.4,
+              "w": 528,
+              "h": 200,
+              "right": 825,
+              "bottom": 757.4
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(255, 255, 255)",
+              "color": "rgb(26, 29, 28)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 561,
+            "y": 637.4
+          }
+        },
+        "dark": {
+          "key": "admin-coverage",
+          "theme": "dark",
+          "clip": {
+            "x": 289,
+            "y": 549,
+            "width": 544,
+            "height": 217
+          },
+          "hover": {
+            "exists": true,
+            "visible": true,
+            "text": "GB_2014 v1有效样本：6批次：2；班级：2等级配置：已配置",
+            "rect": {
+              "x": 581,
+              "y": 557.4,
+              "w": 136.4,
+              "h": 106,
+              "right": 717.4,
+              "bottom": 663.4
+            },
+            "canvas": {
+              "x": 297,
+              "y": 557.4,
+              "w": 528,
+              "h": 200,
+              "right": 825,
+              "bottom": 757.4
+            },
+            "within": true,
+            "style": {
+              "backgroundColor": "rgb(23, 26, 25)",
+              "color": "rgb(232, 236, 234)",
+              "opacity": "1",
+              "transitionDuration": "0s",
+              "filter": "none",
+              "backdropFilter": "none"
+            }
+          },
+          "hit": {
+            "x": 561,
+            "y": 637.4
+          }
+        }
+      }
+    },
+    "states": {
+      "teacherReal": {
+        "chartCount": 0,
+        "mentionsSuppression": true
+      },
+      "teacherMock-light": [
+        "等级构成条形图",
+        "总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图"
+      ],
+      "teacherMock-dark": [
+        "等级构成条形图",
+        "总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图"
+      ],
+      "adminMock-light": [
+        "全校等级构成条形图",
+        "全校总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图",
+        "各分组及格率条形图",
+        "规则版本覆盖条形图"
+      ],
+      "adminMock-dark": [
+        "全校等级构成条形图",
+        "全校总分数段分布条形图",
+        "各单项得分达到 60 分比例条形图",
+        "各分组及格率条形图",
+        "规则版本覆盖条形图"
+      ]
+    }
+  }
+}

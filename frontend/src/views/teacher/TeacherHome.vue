@@ -349,8 +349,8 @@ onMounted(loadAll)
       <div v-if="createError" class="dialog-error" role="alert">{{ createError }}</div>
       <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-position="right" label-width="112px">
         <el-form-item label="授权班级" prop="classId">
-          <el-select v-model="createForm.classId" placeholder="请选择已授权班级" style="width: 100%" @change="onClassChange">
-            <el-option v-for="cls in classes" :key="cls.id" :label="`${cls.name}（${cls.studentCount} 人）`" :value="cls.id" />
+          <el-select v-model="createForm.classId" fit-input-width placeholder="请选择已授权班级" style="width: 100%" @change="onClassChange">
+            <el-option class="create-form__option" v-for="cls in classes" :key="cls.id" :label="`${cls.name}（${cls.studentCount} 人）`" :value="cls.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="批次名称" prop="name">
@@ -360,8 +360,8 @@ onMounted(loadAll)
           <el-input v-model="createForm.term" maxlength="40" placeholder="例如：2026-2027 学年第一学期" />
         </el-form-item>
         <el-form-item label="评分规则版本" prop="ruleSetId">
-          <el-select v-model="createForm.ruleSetId" placeholder="选择已启用的规则版本" style="width: 100%">
-            <el-option
+          <el-select v-model="createForm.ruleSetId" fit-input-width placeholder="选择已启用的规则版本" style="width: 100%">
+            <el-option class="create-form__option"
               v-for="rule in ruleSets"
               :key="rule.id"
               :label="`${rule.name} · ${rule.code} v${rule.version}${rule.isDemo ? '（模拟数据）' : ''}`"
@@ -415,6 +415,14 @@ onMounted(loadAll)
 </template>
 
 <style scoped>
+.create-form__option {
+  height: auto;
+  padding-block: var(--space-2);
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

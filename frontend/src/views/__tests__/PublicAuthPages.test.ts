@@ -1,0 +1,139 @@
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import AccountOpenView from '@/views/AccountOpenView.vue'
+import ForgotPasswordView from '@/views/ForgotPasswordView.vue'
+
+const RouterLinkStub = defineComponent({
+  name: 'RouterLink',
+  props: { to: { type: [String, Object], required: true } },
+  setup(props, { slots }) {
+    return () => {
+      const to = typeof props.to === 'string' ? props.to : ''
+      return h('a', { href: to, 'data-to': to }, slots.default?.())
+    }
+  },
+})
+
+function mountPage(component: typeof AccountOpenView | typeof ForgotPasswordView) {
+  return mount(component, {
+    global: { stubs: { RouterLink: RouterLinkStub } },
+    attachTo: document.body,
+  })
+}
+
+describe('公开指引页：账号开通说明 / 忘记密码', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+  })
+
+  it('账号开通说明：说明不开放自助注册、按角色开通方式与初始密码安全提示', () => {
+    const wrapper = mountPage(AccountOpenView)
+    const main = wrapper.find('main.guide-page')
+    expect(main.exists()).toBe(true)
+    expect(main.attributes('aria-labelledby')).toBe('account-open-title')
+    expect(wrapper.find('.brand').exists()).toBe(true)
+
+    const title = wrapper.find('#account-open-title')
+    expect(title.exists()).toBe(true)
+    expect(title.element.tagName).toBe('H1')
+    expect(title.text()).toBe('账号开通说明')
+
+    const text = wrapper.text()
+    expect(text).toContain('本系统不开放公开自助注册')
+    expect(text).toContain('学校管理员或院系教务')
+    expect(text).toContain('CSV 批量导入')
+    expect(text).toContain('按角色开通方式')
+    expect(text).toContain('学生')
+    expect(text).toContain('由管理员或院系按班级名单开通')
+    expect(text).toContain('姓名、学号、班级信息')
+    expect(text).toContain('教师')
+    expect(text).toContain('由管理员开通账号并配置班级授权')
+    expect(text).toContain('管理员')
+    expect(text).toContain('由系统管理员开通')
+    expect(text).toContain('初始账号与密码由管理员统一发放')
+    expect(text).toContain('请勿在群聊、邮件或公共文档中传播密码')
+    expect(text).toContain('登录后可在“个人中心”修改显示名和密码')
+    expect(text).not.toContain('立即注册')
+
+    const back = wrapper.find('a.guide-btn[href="/login"]')
+    expect(back.exists()).toBe(true)
+    expect(back.text()).toBe('返回登录')
+    const forgot = wrapper.find('a.guide-link[href="/forgot-password"]')
+    expect(forgot.exists()).toBe(true)
+    expect(forgot.text()).toBe('忘记密码？')
+    expect(forgot.classes()).toContain('guide-link')
+
+    // 只有说明内容，没有注册/提交表单，也不调用任何接口
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.find('input').exists()).toBe(false)
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('textarea').exists()).toBe(false)
+    expect(wrapper.findAll('a')).toHaveLength(3)
+    wrapper.unmount()
+  })
+
+  it('忘记密码：说明未启用自助找回，给出五步有序指引且不含假输入框或发送按钮', () => {
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    const wrapper = mountPage(ForgotPasswordView)
+    const main = wrapper.find('main.guide-page')
+    expect(main.exists()).toBe(true)
+    expect(main.attributes('aria-labelledby')).toBe('forgot-password-title')
+    expect(wrapper.find('.brand').exists()).toBe(true)
+
+    const title = wrapper.find('#forgot-password-title')
+    expect(title.exists()).toBe(true)
+    expect(title.element.tagName).toBe('H1')
+    expect(title.text()).toBe('忘记密码')
+
+    const text = wrapper.text()
+    expect(text).toContain('当前系统未启用短信或邮箱自助找回')
+    expect(text).toContain('通过管理员或院系教务核验身份后重置密码')
+
+    const steps = wrapper.findAll('ol.guide-steps > li')
+    expect(steps).toHaveLength(5)
+    expect(steps[0].text()).toContain('确认账号类型与本人身份信息')
+    expect(steps[0].text()).toContain('姓名、学号/工号、班级')
+    expect(steps[1].text()).toContain('联系任课教师、院系教务或系统管理员核验身份')
+    expect(steps[2].text()).toContain('管理员核实后重置密码')
+    expect(steps[3].text()).toContain('返回登录并使用新密码登录')
+    expect(steps[3].text()).toContain('个人中心')
+    expect(steps[4].text()).toContain('任何工作人员不会索要你的原密码')
+    expect(steps[4].text()).toContain('不要把密码发给他人或发在群聊中')
+
+    const back = wrapper.find('a.guide-btn[href="/login"]')
+    expect(back.exists()).toBe(true)
+    expect(back.text()).toBe('返回登录')
+    const open = wrapper.find('a.guide-link[href="/register"]')
+    expect(open.exists()).toBe(true)
+    expect(open.text()).toBe('账号开通说明')
+    expect(open.classes()).toContain('guide-link')
+
+    // 不提供假邮箱/手机号输入框、发送验证码/重置链接按钮或表单
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.find('input').exists()).toBe(false)
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('textarea').exists()).toBe(false)
+    expect(text).not.toContain('发送验证码')
+    expect(text).not.toContain('发送重置链接')
+    expect(wrapper.findAll('a')).toHaveLength(3)
+    expect(fetchSpy).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('两个公开指引页均不写入浏览器存储', () => {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+    const open = mountPage(AccountOpenView)
+    const forgot = mountPage(ForgotPasswordView)
+    expect(window.localStorage.length).toBe(0)
+    expect(window.sessionStorage.length).toBe(0)
+    open.unmount()
+    forgot.unmount()
+  })
+})

@@ -379,11 +379,23 @@ interface MenuSection {
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
 
+export const THEME_STORAGE_KEY = 'hc.theme'
+export const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)'
+
+export const themeState: {
+  mode: Readonly<Ref<ThemeMode>>
+  resolvedTheme: Readonly<Ref<ResolvedTheme>>
+}
+
+export function initializeTheme(): void   // 应用入口调用一次：读取偏好、应用主题、订阅系统主题变化
+export function setMode(nextMode: ThemeMode): void
+export function toggleTheme(): void       // 在 light / dark 间切换并持久化
+
 export interface UseThemeReturn {
-  mode: Ref<ThemeMode>            // 用户偏好，默认 'system'
-  resolvedTheme: Ref<ResolvedTheme> // 实际生效主题
+  mode: Readonly<Ref<ThemeMode>>            // 用户偏好，默认 'system'；只读，修改统一走 setMode
+  resolvedTheme: Readonly<Ref<ResolvedTheme>> // 实际生效主题；只读
   setMode: (next: ThemeMode) => void
-  toggleTheme: () => void         // 在 light / dark 间切换并持久化
+  toggleTheme: () => void
 }
 
 export function useTheme(): UseThemeReturn
@@ -391,10 +403,12 @@ export function useTheme(): UseThemeReturn
 
 行为约定：
 
-- 首次调用时读取 `localStorage['hc.theme']`，值为 `light`/`dark`/`system` 之外时按 `system` 处理。
+- （已按此实现）`initializeTheme()` 读取 `localStorage['hc.theme']`，值为 `light`/`dark`/`system` 之外时按 `system` 处理；`useTheme()` 内部会兜底调用 `initializeTheme()`，可重复调用不重复初始化。
 - `resolvedTheme = mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode`。
-- `resolvedTheme` 变化时同步 `html.classList.toggle('dark', ...)`、`html.dataset.theme`、`html.style.colorScheme` 与 `meta[name="theme-color"]`。
-- 全局共享同一份响应式状态，避免多个组件各自创建监听器。
+- 主题变化时同步 `html.classList.toggle('dark', ...)`、`html.dataset.theme`、`html.style.colorScheme` 与 `meta[name="theme-color"]`。
+- 全局共享同一份响应式状态（`mode`/`resolvedTheme` 为只读 ref），组件不得直接改写；组件内通过 `setMode` / `toggleTheme` 修改。`useTheme()` 登记组件监听持有者，最后一个组件卸载后移除 `matchMedia` 监听。
+- 非组件场景（如 `EChart.vue` / `utils/chart.ts`）可读取 `themeState.resolvedTheme`，但修改仍调用 `setMode` / `toggleTheme`。
+- 打印样式：`main.css` 的 `@media print` 强制使用浅色令牌覆盖 `html.dark`，避免打印深色背景。
 
 ---
 

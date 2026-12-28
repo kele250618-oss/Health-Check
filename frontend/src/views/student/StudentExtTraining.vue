@@ -435,8 +435,8 @@ onMounted(() => {
 
 .rx-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  overflow-x: auto;
   padding-bottom: var(--space-1);
 }
 

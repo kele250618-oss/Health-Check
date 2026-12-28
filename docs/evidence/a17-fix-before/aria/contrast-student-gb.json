@@ -1,0 +1,74 @@
+[
+  {
+    "sel": ".echart__description",
+    "text": "单项得分（共 2 项，已评分 2 项）：50 米跑原始值 8.0 s",
+    "color": "rgb(138, 145, 142)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.22
+  },
+  {
+    "sel": ".topbar__crumb",
+    "text": "学生端 / 我的体质档案",
+    "color": "rgb(138, 145, 142)",
+    "bg": "rgb(246, 247, 247)",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "ratio": 3
+  },
+  {
+    "sel": ".topbar__user-text small",
+    "text": "student_a",
+    "color": "rgb(138, 145, 142)",
+    "bg": "rgb(246, 247, 247)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3
+  },
+  {
+    "sel": ".grade-band__summary-note",
+    "text": "等级带按满分 120 分展示，阈值取自当前规则版本。",
+    "color": "rgb(138, 145, 142)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.22
+  },
+  {
+    "sel": ".grade-band__legend-range",
+    "text": "≥ 0 分",
+    "color": "rgb(92, 99, 96)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 6.16
+  },
+  {
+    "sel": ".grade-band__legend-range",
+    "text": "≥ 60 分",
+    "color": "rgb(92, 99, 96)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 6.16
+  },
+  {
+    "sel": ".grade-band__legend-range",
+    "text": "≥ 80 分",
+    "color": "rgb(26, 29, 28)",
+    "bg": "rgb(233, 241, 239)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 14.8
+  },
+  {
+    "sel": ".grade-band__legend-range",
+    "text": "≥ 90 分",
+    "color": "rgb(92, 99, 96)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 6.16
+  }
+]

@@ -346,6 +346,12 @@ function handleVisibilityChange() {
   }
 }
 
+/** 移动端抽屉展开期间锁定页面滚动，避免遮罩后页面随触摸/滚轮滚动；关闭或卸载时恢复。 */
+watch(mobileOpen, (open) => {
+  if (typeof document === 'undefined') return
+  document.body.classList.toggle('sidebar-open', open)
+})
+
 watch(
   () => route.fullPath,
   () => {
@@ -405,6 +411,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleWindowKeydown)
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
+  if (typeof document !== 'undefined') document.body.classList.remove('sidebar-open')
 })
 
 function openNotifications() {
@@ -516,6 +523,23 @@ const menus = computed<MenuSection[]>(() => {
         items: [],
         groups: [
           {
+            key: 'admin-training',
+            title: '训练与营养',
+            items: [
+              { to: '/admin/growth/templates', label: '训练模板录入', icon: Memo, match: '/admin/growth/templates' },
+              { to: '/admin/growth/canteen', label: '食堂菜品与供应', icon: Bowl, match: '/admin/growth/canteen' },
+              { to: '/admin/growth/foods', label: '食物营养库', icon: Food, match: '/admin/growth/foods' },
+            ],
+          },
+          {
+            key: 'admin-teaching',
+            title: '教学视角',
+            items: [
+              { to: '/teacher', label: '体测教学视角', icon: Histogram, match: '/teacher', badge: '业务' },
+              { to: '/teacher/growth/class', label: '班级成长汇总（治理视角）', icon: DataAnalysis, match: '/teacher/growth/class' },
+            ],
+          },
+          {
             key: 'admin-access',
             title: '基础与权限',
             items: [
@@ -532,23 +556,6 @@ const menus = computed<MenuSection[]>(() => {
               { to: '/admin/audit', label: '审计日志', icon: Document, match: '/admin/audit' },
               { to: '/admin/announcements', label: '系统公告', icon: Bell, match: '/admin/announcements' },
               { to: '/admin/ext/model-console', label: '模型接入与切换控制台', icon: Connection, match: '/admin/ext/model-console' },
-            ],
-          },
-          {
-            key: 'admin-training',
-            title: '训练与营养',
-            items: [
-              { to: '/admin/growth/templates', label: '训练模板录入', icon: Memo, match: '/admin/growth/templates' },
-              { to: '/admin/growth/canteen', label: '食堂菜品与供应', icon: Bowl, match: '/admin/growth/canteen' },
-              { to: '/admin/growth/foods', label: '食物营养库', icon: Food, match: '/admin/growth/foods' },
-            ],
-          },
-          {
-            key: 'admin-teaching',
-            title: '教学视角',
-            items: [
-              { to: '/teacher', label: '体测教学视角', icon: Histogram, match: '/teacher', badge: '业务' },
-              { to: '/teacher/growth/class', label: '班级成长汇总（治理视角）', icon: DataAnalysis, match: '/teacher/growth/class' },
             ],
           },
         ],
@@ -723,6 +730,46 @@ function handleGroupKeydown(event: KeyboardEvent, key: string) {
   toggleGroup(key)
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/** 分组展开/收起：0 与内容实际高度之间做 180ms 高度 + 透明度过渡；不支持 WAAPI 或用户要求减弱动效时直接完成。 */
+function animateGroupPanel(el: Element, done: () => void, expand: boolean) {
+  const node = el as HTMLElement
+  if (prefersReducedMotion() || typeof node.animate !== 'function') {
+    done()
+    return
+  }
+  const contentHeight = node.scrollHeight
+  node.style.overflow = 'hidden'
+  const animation = node.animate(
+    [
+      { height: expand ? '0px' : `${contentHeight}px`, opacity: expand ? 0 : 1 },
+      { height: expand ? `${contentHeight}px` : '0px', opacity: expand ? 1 : 0 },
+    ],
+    { duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+  )
+  const finish = () => {
+    if (expand) node.style.overflow = ''
+    done()
+  }
+  animation.onfinish = finish
+  animation.oncancel = finish
+}
+
+function onGroupPanelEnter(el: Element, done: () => void) {
+  animateGroupPanel(el, done, true)
+}
+
+function onGroupPanelLeave(el: Element, done: () => void) {
+  animateGroupPanel(el, done, false)
+}
+
 function groupHeaderId(key: string): string {
   return `sidebar-group-header-${key}`
 }
@@ -864,7 +911,7 @@ function goAccountCenter() {
               :to="item.to"
               class="menu-item menu-item--top"
               :class="{ 'menu-item--active': isActive(item) }"
-              :title="item.label"
+              :title="desktopCollapsed ? undefined : item.label"
             >
               <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
               <span class="menu-item__label">{{ item.label }}</span>
@@ -888,7 +935,7 @@ function goAccountCenter() {
                 :to="item.to"
                 class="menu-item menu-item--top"
                 :class="{ 'menu-item--active': isActive(item) }"
-                :title="item.label"
+                :title="desktopCollapsed ? undefined : item.label"
               >
                 <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
                 <span class="menu-item__label">{{ item.label }}</span>
@@ -927,28 +974,34 @@ function goAccountCenter() {
                 role="group"
                 :aria-labelledby="groupHeaderId(group.key)"
               >
-                <template v-if="isGroupExpanded(group.key)">
-                  <el-tooltip
-                    v-for="item in group.items"
-                    :key="`child:${item.to}:${item.label}`"
-                    :content="item.label"
-                    placement="right"
-                    :disabled="!desktopCollapsed"
-                    :show-after="120"
-                    :hide-after="0"
-                  >
-                    <RouterLink
-                      :to="item.to"
-                      class="menu-item menu-item--child"
-                      :class="{ 'menu-item--active': isActive(item) }"
-                      :title="item.label"
+                <Transition
+                  name="menu-collapse"
+                  @enter="onGroupPanelEnter"
+                  @leave="onGroupPanelLeave"
+                >
+                  <div v-if="isGroupExpanded(group.key)" class="menu-group__items-inner">
+                    <el-tooltip
+                      v-for="item in group.items"
+                      :key="`child:${item.to}:${item.label}`"
+                      :content="item.label"
+                      placement="right"
+                      :disabled="!desktopCollapsed"
+                      :show-after="120"
+                      :hide-after="0"
                     >
-                      <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
-                      <span class="menu-item__label">{{ item.label }}</span>
-                      <em v-if="item.badge" class="menu-item__badge">{{ item.badge }}</em>
-                    </RouterLink>
-                  </el-tooltip>
-                </template>
+                      <RouterLink
+                        :to="item.to"
+                        class="menu-item menu-item--child"
+                        :class="{ 'menu-item--active': isActive(item) }"
+                        :title="desktopCollapsed ? undefined : item.label"
+                      >
+                        <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
+                        <span class="menu-item__label">{{ item.label }}</span>
+                        <em v-if="item.badge" class="menu-item__badge">{{ item.badge }}</em>
+                      </RouterLink>
+                    </el-tooltip>
+                  </div>
+                </Transition>
               </div>
             </div>
 
@@ -962,14 +1015,16 @@ function goAccountCenter() {
         </template>
       </nav>
 
-      <div class="sidebar__note">
-        <DemoBadge small text="演示环境" />
-        <p><strong>DEMO_2024</strong> 仅供模拟演示。评分规则以批次绑定的版本为准。</p>
-      </div>
+      <div class="sidebar__bottom">
+        <div class="sidebar__note">
+          <DemoBadge small text="演示环境" />
+          <p><strong>DEMO_2024</strong> 仅供模拟演示。评分规则以批次绑定的版本为准。</p>
+        </div>
 
-      <div class="sidebar__foot">
-        <span>FitInsight v1.0.0</span>
-        <span>Spring Boot · Vue 3</span>
+        <div class="sidebar__foot">
+          <span>FitInsight v1.0.0</span>
+          <span>Spring Boot · Vue 3</span>
+        </div>
       </div>
     </aside>
 
@@ -1159,6 +1214,11 @@ function goAccountCenter() {
 </template>
 
 <style scoped>
+/* 移动端抽屉打开时锁定页面滚动（由脚本 watch(mobileOpen) 切换类名） */
+:global(body.sidebar-open) {
+  overflow: hidden;
+}
+
 .shell {
   min-height: 100vh;
   --sidebar-current-w: var(--sidebar-w);
@@ -1170,18 +1230,23 @@ function goAccountCenter() {
 
 /* ---------- 侧栏：浅色为浅灰底 + 右分隔线，深色为近黑纯色，无渐变/点阵/投影 ---------- */
 .sidebar {
+  box-sizing: border-box;
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--sidebar-current-w);
+  height: 100vh;
+  /* 移动端浏览器工具栏伸缩时以动态视口高度为准，失败时回退 100vh */
+  height: 100dvh;
   z-index: 40;
   display: flex;
   flex-direction: column;
-  padding: var(--space-5) 14px 16px;
+  /* 底部说明区改为独立 flex 行贴底，侧栏底部不再保留内边距 */
+  padding: var(--space-5) 14px 0;
   color: var(--color-sidebar-text);
   background: var(--color-sidebar-bg);
   border-right: 1px solid var(--color-sidebar-border);
-  overflow-y: auto;
-  overflow-x: hidden;
+  /* 侧栏自身不滚动：品牌/角色固定在顶部，菜单区独立滚动，说明与版本固定在底部 */
+  overflow: hidden;
 }
 
 .sidebar--switching {
@@ -1197,6 +1262,7 @@ function goAccountCenter() {
 }
 
 .sidebar__brand {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1204,6 +1270,7 @@ function goAccountCenter() {
 }
 
 .sidebar__brand :deep(.brand) {
+  min-width: 0;
   gap: 10px;
   transition: gap 220ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -1218,7 +1285,10 @@ function goAccountCenter() {
 }
 
 .sidebar__close {
+  flex: none;
   display: none;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--color-sidebar-border);
   background: transparent;
   color: var(--color-sidebar-text);
@@ -1226,9 +1296,24 @@ function goAccountCenter() {
   height: 32px;
   border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.sidebar__close:hover {
+  background: var(--color-sidebar-hover);
+  color: var(--color-sidebar-text-strong);
+}
+
+.sidebar__close:focus-visible {
+  outline: 2px solid var(--color-sidebar-accent);
+  outline-offset: 2px;
 }
 
 .sidebar__role {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1255,10 +1340,13 @@ function goAccountCenter() {
 }
 
 .sidebar__role-label {
+  min-width: 0;
+  text-overflow: ellipsis;
   max-width: 160px;
 }
 
 .sidebar__role-dot {
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -1266,6 +1354,7 @@ function goAccountCenter() {
 }
 
 .sidebar__role-code {
+  flex: none;
   max-width: 80px;
   margin-left: auto;
   font-family: var(--font-mono);
@@ -1287,10 +1376,64 @@ function goAccountCenter() {
 .sidebar__nav {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
   gap: 2px;
+  /* 唯一滚动区：品牌/角色固定在顶部、说明/版本固定在底部，只有菜单区滚动；
+     滚动条完整落在菜单区高度内，不会被底部说明遮挡 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  /* 始终为 6px 滚动条预留槽位，再用负右边距把槽位移入侧栏 14px 内边距：
+     菜单内容可用宽度在“有滚动条 / 无滚动条”两种状态下完全一致，行内元素不跳动 */
+  scrollbar-gutter: stable;
+  margin-right: -6px;
+  padding-bottom: var(--space-2);
+}
+
+/* Chromium / Edge：只用 ::-webkit-scrollbar 自定义 6px 细滚动条，隐藏原生上下箭头按钮 */
+.sidebar__nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar__nav::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.sidebar__nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar);
+  border-radius: var(--radius-pill);
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+.sidebar__nav::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox（不支持 ::-webkit-scrollbar）：仅在此分支使用标准细滚动条，Chromium 不命中 */
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar__nav {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+
+  .shell--collapsed .sidebar__nav {
+    scrollbar-width: none;
+  }
 }
 
 .sidebar__section-title {
+  /* 作为滚动容器的直接 flex 子项必须禁止收缩，否则菜单超高时标题/菜单行会被压扁 */
+  flex: none;
   max-height: 32px;
   padding: 0 10px 8px;
   overflow: hidden;
@@ -1306,6 +1449,7 @@ function goAccountCenter() {
 }
 
 .menu-group {
+  flex: none;
   display: flex;
   flex-direction: column;
 }
@@ -1316,6 +1460,7 @@ function goAccountCenter() {
 
 /* 分组标题：整行 40px 可点击行，浅底胶囊 hover，展开时显示箭头 */
 .menu-group__header {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1377,10 +1522,13 @@ function goAccountCenter() {
 
 .menu-group__items {
   position: relative;
+  margin-top: var(--menu-item-gap);
+}
+
+.menu-group__items-inner {
   display: flex;
   flex-direction: column;
   gap: var(--menu-item-gap);
-  margin-top: var(--menu-item-gap);
 }
 
 /* 子项左侧 1px 竖向引导线；仅展开时显示（距侧栏左约 20px） */
@@ -1403,6 +1551,8 @@ function goAccountCenter() {
 
 .menu-item {
   position: relative;
+  /* 禁止在菜单超高时被压缩：行高必须严格保持 40px / 38px */
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--menu-gap);
@@ -1433,6 +1583,11 @@ function goAccountCenter() {
   font-weight: 600;
 }
 
+.menu-item:focus-visible {
+  outline: 2px solid var(--color-sidebar-accent);
+  outline-offset: -2px;
+}
+
 .menu-item__icon {
   flex: none;
   width: var(--menu-icon-size);
@@ -1449,8 +1604,7 @@ function goAccountCenter() {
 
 .menu-item__label {
   display: block;
-  flex: 0 1 auto;
-  width: 100%;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -1475,10 +1629,21 @@ function goAccountCenter() {
   color: var(--color-primary);
 }
 
+/* 底部说明/版本：flex 列尾部固定行，贴在侧栏底部并通栏显示分隔线；
+   与菜单滚动区并列而非覆盖，滚动条与最后一项不会被遮挡 */
+.sidebar__bottom {
+  flex: none;
+  margin: 0 -14px;
+  padding: 12px 14px 16px;
+  background: var(--color-sidebar-bg);
+  border-top: 1px solid var(--color-sidebar-border);
+}
+
 /* 侧栏底部说明：低对比度纯文本，模拟数据徽章保持清晰 */
 .sidebar__note {
+  flex: none;
   max-height: 160px;
-  margin-top: var(--space-5);
+  margin-top: 0;
   padding: 0 8px;
   overflow: hidden;
   transition:
@@ -1503,13 +1668,15 @@ function goAccountCenter() {
 }
 
 .sidebar__foot {
+  flex: none;
   max-height: 80px;
-  margin-top: auto;
   padding: 20px 8px 2px;
   display: flex;
+  flex-wrap: nowrap;
   justify-content: space-between;
   gap: 8px;
   overflow: hidden;
+  white-space: nowrap;
   font-size: var(--text-2xs);
   color: var(--color-sidebar-text-muted);
   transition:
@@ -1517,6 +1684,13 @@ function goAccountCenter() {
     padding 220ms cubic-bezier(0.2, 0, 0, 1),
     opacity 120ms ease,
     visibility 0s linear 0s;
+}
+
+.sidebar__foot > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .main {
@@ -1584,9 +1758,17 @@ function goAccountCenter() {
     color 0.16s ease;
 }
 
+.topbar__menu:hover,
 .topbar__collapse:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
+}
+
+.topbar__menu:focus-visible,
+.topbar__collapse:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-color: var(--color-primary);
 }
 
 .topbar__crumb {
@@ -1917,6 +2099,18 @@ function goAccountCenter() {
   padding-right: 0;
 }
 
+/* 折叠态菜单区仍可纵向滚动，但不显示滚动条，避免 64px 宽度下挤占图标居中区域；
+   取消负右边距与稳定槽位，保证 40px 行宽内图标/激活胶囊保持居中 */
+.shell--collapsed .sidebar__nav {
+  margin-right: 0;
+  padding-bottom: 0;
+  scrollbar-gutter: auto;
+}
+
+.shell--collapsed .sidebar__nav::-webkit-scrollbar {
+  display: none;
+}
+
 .shell--collapsed .sidebar__brand :deep(.brand) {
   gap: 0;
 }
@@ -1928,10 +2122,14 @@ function goAccountCenter() {
 }
 
 .shell--collapsed .sidebar__role {
-  margin: 0 0 16px;
-  padding: 8px 0;
+  /* 折叠时只保留角色状态圆点，去掉胶囊底色，避免呈现成无文字的孤立按钮 */
+  margin: 0 0 14px;
+  padding: 2px 0;
+  height: 10px;
   justify-content: center;
   gap: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .shell--collapsed .sidebar__role-label,
@@ -1964,7 +2162,7 @@ function goAccountCenter() {
 }
 
 .shell--collapsed .menu-item {
-  width: 40px;
+  width: 100%;
   height: var(--menu-row-height);
   justify-content: center;
   gap: 0;
@@ -1983,34 +2181,8 @@ function goAccountCenter() {
   display: none;
 }
 
-.shell--collapsed .sidebar__note {
-  max-height: 0;
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    max-height 220ms cubic-bezier(0.2, 0, 0, 1),
-    margin-top 220ms cubic-bezier(0.2, 0, 0, 1),
-    padding 220ms cubic-bezier(0.2, 0, 0, 1),
-    opacity 120ms ease,
-    visibility 0s linear 220ms;
-}
-
-.shell--collapsed .sidebar__foot {
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    max-height 220ms cubic-bezier(0.2, 0, 0, 1),
-    padding 220ms cubic-bezier(0.2, 0, 0, 1),
-    opacity 120ms ease,
-    visibility 0s linear 220ms;
+.shell--collapsed .sidebar__bottom {
+  display: none;
 }
 
 /* 移动端遮罩淡入淡出；离开时由 Transition 保留到动画结束 */
