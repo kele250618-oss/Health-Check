@@ -1042,3 +1042,59 @@ UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-ha
 实现要点：删除列隐藏/列切换监听；1474px 列宽总和；`.table-shell` 原生横向滚动 + 10px 滚动条；移除中间层 overflow 使 `fixed="right"` 固定列相对外层吸右；长文本完整换行；Shift+滚轮/方向键/拖动；ResizeObserver + resize 溢出提示；仅本页 1920 加宽到 1600 以消除溢出；深色全变量。
 
 边界：未运行完整浏览器 E2E/性能/真实模型；1440 仍横向滚动（可用内容约 1103～1118 < 1474）；1920 仅项目字典页加宽到 1600；未改后端/数据库/接口/路由/权限/业务校验；未提交/推送；当前工作区含并行 AccountCenter/V22 改动，非最终冻结。
+
+### 81. TEST-01 前端全量测试稳定性修复（2026-12-28 20:35～20:44，Asia/Shanghai；未提交）
+
+只改测试侧（`frontend/src/test/setup.ts`、`frontend/src/__tests__/router.test.ts`、`frontend/src/views/__tests__/AdminExtModelConsoleFlags.test.ts`）；未改 `vitest.config.ts`、业务源码、路由实现、API、后端、迁移、样式与公开认证页。DOC-01 已在同轮先完成（见 `progress.md` §121），两者未混改。工作区并行文档改动保留；未提交/推送。
+
+**复现与根因**
+- 既有 20:35 构建检查（`HEAD=4ccc072`）：前端全量 `npm test` 连续 2 次 48 文件/305 项中 304 通过；`router.test.ts` 首个 `beforeEach` 在全量并行下 30s 超时（单文件 7/7 通过），`AdminExtModelConsoleFlags.test.ts` 结束后 5 条 `requestAnimationFrame is not defined` 未处理拒绝。
+- 本轮修复前实跑（20:40～20:42，机器已热）：全量 `npm test` 连续 3 次均 **48 文件 / 305 项通过**（16.01s / 14.82s / 15.82s，退出码 0）；单跑 router 7/7（4.71s，测试 2.44s）、单跑 AdminExt 9/9（3.63s）也通过。**未在本机热缓存下复现原超时**，但确认了根因条件：全量并行时 router 首次导航 8.36s（单跑 2.44s）；jsdom 直接探测 `requestAnimationFrame=undefined`、`cancelAnimationFrame=undefined`；`AdminExtModelConsoleFlags` 使用 `ElMessage` 但无消息清理。
+- 根因 1：`src/test/setup.ts` 未提供 rAF/cAF；jsdom 默认关闭 `pretendToBeVisual`；Element Plus `ElMessage` 过渡在测试卸载后仍调度 rAF，产生未处理拒绝；测试未主动关闭消息。
+- 根因 2：`router.test.ts` 使用单例 router，`beforeEach` 首次 `router.replace('/login')` 触发 `LoginView.vue` 懒加载；全量并行冷启动/编译竞争下 30s hook 预算不足（单文件仅 2.4s）；测试文件无预热，且全局 hookTimeout 仍为 30000。
+
+**修复点**
+- `frontend/src/test/setup.ts`：新增 `requestAnimationFrame` / `cancelAnimationFrame` polyfill（setTimeout 16ms / clearTimeout），同时挂到 `window` 与 `globalThis`，不改动已有 ResizeObserver/matchMedia/scrollTo stub。
+- `frontend/src/views/__tests__/AdminExtModelConsoleFlags.test.ts`：新增 `afterEach` 清理（`ElMessage.closeAll()` → `flushPromises` → 35ms 等待 rAF/过渡 → 清空 body → `vi.restoreAllMocks`）；新增第 10 项稳定性回归测试（rAF/cAF 存在、帧回调可执行、取消后不执行）。测试数 9→10。
+- `frontend/src/__tests__/router.test.ts`：测试侧预热 `import '@/views/LoginView.vue'`（不改业务路由懒加载），`beforeEach` 增加 60s 单钩子安全预算（全局 `hookTimeout` 仍 30000）；7 项路由断言全部保留、未弱化。
+- `frontend/vitest.config.ts`：未改（`testTimeout/hookTimeout` 仍 30000）。
+
+**修复后实跑**
+| 命令 | 结果 |
+|---|---|
+| 定向 `vitest run src/__tests__/router.test.ts` | 7/7 通过，测试耗时 1.57s（修复前 2.44s），总 4.00s，退出码 0 |
+| 定向 `vitest run src/views/__tests__/AdminExtModelConsoleFlags.test.ts` | **10/10** 通过，总 3.64s，退出码 0 |
+| `npm run typecheck` | 退出码 0 |
+| `npm test` 第 1 次（20:43:20） | **48 文件 / 306 项全部通过**，18.00s（wall 19.17s），退出码 0，无 unhandled/FAIL/rAF/ReferenceError/Vue warn |
+| `npm test` 第 2 次（20:43:40） | **48 文件 / 306 项全部通过**，14.99s（wall 16.26s），退出码 0，无上述错误 |
+| `npm test` 第 3 次（20:43:56） | **48 文件 / 306 项全部通过**，13.92s（wall 15.14s），退出码 0，无上述错误 |
+| `npm run build` | 退出码 0，Vite 10.74s |
+
+- 三次全量均检查 `FAIL | Hook timed out | requestAnimationFrame | Unhandled | unhandled | ReferenceError | Vue warn`，均无命中；测试数由 305 增至 306（新增 1 项稳定性回归，未删减断言）。
+- 日志保存在本机 `.runtime/doc01-test01/`（忽略目录，未入库）；本次未新增/改动证据目录。
+
+**边界**
+- 本机热缓存下未复现原 30s 超时；修复基于原构建检查事实、并行/单跑耗时差与 jsdom 缺 rAF 的实测证据，未将“未复现”写成“复现”；原失败条件已通过预热、清理与安全预算降低。
+- 未运行完整浏览器 E2E/真实模型/性能/后端测试；未改后端/数据库/接口/路由实现/业务源码/公开认证页；未提交/推送；工作区含并行未提交文档改动，非最终冻结。
+
+### 82. SEC-01c 管理员重置密码 + 强制首次改密（2026-12-28 21:01～21:36，Asia/Shanghai；未提交；最终全量已实跑）
+
+**实现范围**：`V23__user_must_change_password.sql`；`POST /api/v1/admin/users/{id}/reset-password`（ADMIN、CSRF、无请求体、一次性 16 位强随机临时密码、BCrypt、`credential_version+1`、`must_change_password=1`、`USER_PASSWORD_RESET` 审计、禁止重置自己/停用、404/409/422、GET 405）；`CurrentUserResponse`/登录/`GET /me` 增加 `mustChangePassword`；`AccountStatusFilter` 强制改密门禁（白名单 `GET /me`、`GET /auth/csrf`、`PUT /me/password`、`DELETE /sessions/current`；其余 403 `PASSWORD_CHANGE_REQUIRED`，不清会话）；改密成功清标记、递增凭据版本、旧会话 401 `SESSION_REVOKED`；前端 `AdminUsers` 重置入口/临时密码弹窗（复制、关闭/卸载清空、错误提示）、`LoginView`/路由守卫强制 `/account`（除 `/account` 外全部重定向）、`AccountCenter` 强制改密态（锁定账号安全，提示“管理员已重置你的密码，请先修改密码后继续使用”）、`AppLayout` 通知/SSE 暂停、`ForgotPasswordView`/`AccountOpenView`/FAQ/安全提示新口径、`format.ts` 审计标签；公开页仍无表单/接口/验证码，不开放公开注册/自助找回。详见 `progress.md` §125、`api.md` §1.1/§2、`SEC-01c_..._需求分析与实现文档.md`。
+
+**测试文件（当前工作区）**
+- 后端新增：`backend/src/test/java/com/healthcheck/PasswordResetIntegrationTest.java`（5 项：重置后旧会话/强制改密门禁/改密恢复/未登录 401/重复重置等）、`UserPasswordResetIntegrationTest.java`（6 项：管理员重置成功与审计无明文/门禁/旧会话失效/拒绝非法目标/非 ADMIN 403/缺 CSRF 403 等）。
+- 前端更新：`AdminUsers.test.ts`（6 项）、`LoginView.test.ts`（13 项）、`router.test.ts`（8 项）、`AccountCenter.test.ts`（27 项）、`PublicAuthPages.test.ts`（3 项）、`AppLayoutNotifications.test.ts`（3 项）、`format.test.ts`（6 项）；原有分页/导入/启停/个人中心/路由/登录断言保留。
+
+**验证命令与结果（实跑，21:22～21:36）**
+
+| 项目 | 命令 | 结果 |
+| --- | --- | --- |
+| 后端定向（新增两类） | `cd backend; .\mvnw.cmd -B "-Dtest=PasswordResetIntegrationTest,UserPasswordResetIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test`（隔离库 `health_check_test`，127.0.0.1:3307） | **11 项通过**：`PasswordResetIntegrationTest` 5/5、`UserPasswordResetIntegrationTest` 6/6；0 失败/错误/跳过；`BUILD SUCCESS`（21:28，日志 `.runtime/sec01c-final-targeted.log`） |
+| 后端全量/打包 | `cd backend; .\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`；`.\mvnw.cmd -B -DskipTests package` | 全量 **24 个测试类 / 215 项通过**，0 失败/错误/跳过，`BUILD SUCCESS`（21:30:47，55.684 s；日志 `.runtime/sec01c-final-backend-full.log`）；日志含 `Database: jdbc:mysql://127.0.0.1:3307/health_check_test`、`Successfully applied 23 migrations ... now at version v23`；`package` **BUILD SUCCESS**（21:30:59，`.runtime/sec01c-final-package.log`） |
+| 前端定向 | `vitest run src/views/__tests__/AdminUsers.test.ts src/views/__tests__/LoginView.test.ts src/__tests__/router.test.ts src/views/__tests__/AccountCenter.test.ts src/views/__tests__/PublicAuthPages.test.ts src/layouts/__tests__/AppLayoutNotifications.test.ts src/utils/__tests__/format.test.ts` | **7 文件 / 66 项通过**，0 失败（21:36，5.21 s；含强制首次改密成功流；日志 `.runtime/sec01c-final-targeted-frontend.log`） |
+| 前端 typecheck/全量/build | `npm run typecheck`；`npm test -- --run`；`npm run build` | typecheck 退出码 **0**（`.runtime/sec01c-final-typecheck.log`）；全量 **48 文件 / 316 项通过**，0 失败（21:36，14.56 s，`.runtime/sec01c-final-vitest.log`）；build 退出码 **0**、Vite 9.60 s（`.runtime/sec01c-final-build.log`）。`48 文件/306 项` 为 20:44 TEST-01 时点，不是本轮 |
+| 证据 | 测试/构建日志归档 | `docs/evidence/sec01c-20261228/README.md` + `logs/`（backend-targeted/full/package、frontend-targeted/full/typecheck/build 共 7 份，含 SHA-256；原始 `.runtime/sec01c-final-*.log` 同源）。**未产出/未运行 SEC-01c 专用浏览器 E2E 截图**；不把既有 UI 巡检或 mock 证据当浏览器验收 |
+
+**覆盖断言（实跑）**：管理员重置返回一次性临时密码且仅存 BCrypt；目标旧密码失效、旧会话 401 `SESSION_REVOKED`、`credential_version` 递增；`must_change_password=1`；临时密码登录后 `mustChangePassword=true`；强制改密期间白名单外接口 403 `PASSWORD_CHANGE_REQUIRED`、资料修改被拦截且不落库；改密长度/一致性校验失败保持强制态；改密成功 204、标记清零、凭据版本递增、旧会话失效、退出后新密码可登录并恢复业务访问；禁止重置自己 422 `CANNOT_RESET_SELF`、停用 422 `USER_DISABLED`、不存在 404 `USER_NOT_FOUND`、非法 id 422 `INVALID_PARAMETER`、非 ADMIN 403、未登录 401、缺 CSRF 403 `CSRF_INVALID`；重复重置使旧临时密码/旧临时会话失效且审计仅两次、无明文；GET 重置路径 405；审计无临时密码/旧密码/哈希、无站内通知。前端覆盖重置入口显隐/本人原因/取消/确认/复制/关闭清空/403-404-409-422-网络错误、强制登录跳转、守卫除 `/account` 外全部重定向、强制态默认/锁定/不拉业务接口、公开页新文案与无表单/接口、通知/SSE 暂停、审计标签。
+
+**边界**：仅工作区未提交实现（不属于 `4ccc072` 基线）；未实现公开注册、短信/邮箱自助找回、密码过期、MFA、登录限流/锁定、管理员重置站内通知、演示账号/HTTPS/Secure Cookie；未运行完整浏览器 E2E/真实模型/性能；未改开题材料/开题报告/开题答辩PPT/隐私原文件；未提交/推送。

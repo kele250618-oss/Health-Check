@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import ElementPlus, { ElMessageBox, ElSelect, ElSwitch } from 'element-plus'
+import ElementPlus, { ElMessage, ElMessageBox, ElSelect, ElSwitch } from 'element-plus'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import AdminExtFeatureFlags from '../admin/AdminExtFeatureFlags.vue'
 import AdminExtModelConsole from '../admin/AdminExtModelConsole.vue'
 import { ApiError } from '@/api/http'
@@ -84,6 +84,16 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
     vi.clearAllMocks()
     document.body.innerHTML = ''
     confirmSpy = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
+  })
+
+  afterEach(async () => {
+    // ElMessage 会创建脱离 wrapper 的全局消息节点并使用过渡动画；
+    // 先主动关闭并等待 rAF/清除定时器，避免测试环境销毁后遗留未处理拒绝。
+    ElMessage.closeAll()
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 35))
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
   })
 
   it('加载并渲染已配置、未配置与未知 flagKey 的开关行', async () => {
@@ -309,6 +319,25 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
     expect(mocks.getConsole).toHaveBeenCalledTimes(1)
     expect(mocks.getFlags).toHaveBeenCalledTimes(1)
     wrapper.unmount()
+  })
+
+  it('测试环境提供 requestAnimationFrame / cancelAnimationFrame，避免 ElMessage 清理时未处理拒绝', async () => {
+    expect(typeof window.requestAnimationFrame).toBe('function')
+    expect(typeof window.cancelAnimationFrame).toBe('function')
+    expect(typeof globalThis.requestAnimationFrame).toBe('function')
+    expect(typeof globalThis.cancelAnimationFrame).toBe('function')
+
+    const frameTime = await new Promise<number>((resolve) => {
+      window.requestAnimationFrame((time) => resolve(time))
+    })
+    expect(typeof frameTime).toBe('number')
+
+    const callback = vi.fn()
+    const handle = window.requestAnimationFrame(callback)
+    expect(typeof handle).toBe('number')
+    window.cancelAnimationFrame(handle)
+    await new Promise((resolve) => setTimeout(resolve, 35))
+    expect(callback).not.toHaveBeenCalled()
   })
 
   it('加载网络失败时展示可重试状态，点击重试后恢复列表', async () => {

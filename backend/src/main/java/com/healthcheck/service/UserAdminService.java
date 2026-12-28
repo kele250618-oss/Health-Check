@@ -8,6 +8,7 @@ import com.healthcheck.dto.PageResponse;
 import com.healthcheck.dto.UserImportPreviewResponse;
 import com.healthcheck.dto.UserImportResultResponse;
 import com.healthcheck.dto.UserImportRowResult;
+import com.healthcheck.dto.UserPasswordResetResponse;
 import com.healthcheck.dto.UserProfileRequest;
 import com.healthcheck.dto.UserView;
 import com.healthcheck.mapper.UserMapper;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -27,6 +29,14 @@ import java.util.regex.Pattern;
 @Service
 @RequiredArgsConstructor
 public class UserAdminService {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String PASSWORD_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final String PASSWORD_LOWER = "abcdefghijkmnopqrstuvwxyz";
+    private static final String PASSWORD_DIGITS = "23456789";
+    private static final String PASSWORD_SYMBOLS = "!@#$%^&*-_=+";
+    private static final String PASSWORD_ALL = PASSWORD_UPPER + PASSWORD_LOWER + PASSWORD_DIGITS + PASSWORD_SYMBOLS;
+    private static final int TEMPORARY_PASSWORD_LENGTH = 16;
 
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
@@ -118,6 +128,58 @@ public class UserAdminService {
         auditService.log(actor.getId(), enabled ? "USER_ENABLE" : "USER_DISABLE", "USER", id,
                 (enabled ? "启用" : "停用") + "账号 " + target.getLogin());
         return toView(userMapper.findById(id));
+    }
+
+    /** 管理员重置他人密码：生成一次性临时密码，仅放入成功响应；不落审计详情/日志，不提供再次查询。 */
+    @Transactional
+    public UserPasswordResetResponse resetPassword(Long id) {
+        accessService.requireAdmin();
+        SecurityUser actor = accessService.requireUser();
+        User target = userMapper.findById(id);
+        if (target == null) {
+            throw ApiException.notFound("USER_NOT_FOUND", "账号不存在");
+        }
+        if (actor.getId().equals(target.getId())) {
+            throw ApiException.unprocessable("CANNOT_RESET_SELF", "不能通过该功能重置当前登录账号，请前往个人中心修改密码");
+        }
+        if (!Boolean.TRUE.equals(target.getEnabled())) {
+            throw ApiException.unprocessable("USER_DISABLED", "账号已停用，不能重置密码");
+        }
+        String temporaryPassword;
+        do {
+            temporaryPassword = generateTemporaryPassword();
+        } while (temporaryPassword.equals(target.getLogin()));
+        int updated = userMapper.resetPassword(target.getId(), passwordEncoder.encode(temporaryPassword));
+        if (updated != 1) {
+            throw ApiException.conflict("USER_STATE_CHANGED", "账号状态已变化，请刷新后重试");
+        }
+        auditService.log(actor.getId(), "USER_PASSWORD_RESET", "USER", target.getId(),
+                "管理员重置账号 " + target.getLogin() + " 的密码，要求首次登录修改");
+        return new UserPasswordResetResponse(target.getId(), target.getLogin(), target.getDisplayName(),
+                temporaryPassword, true);
+    }
+
+    /** 16 位强随机临时密码：至少含大写、小写、数字、符号各一，排除易混淆字符；不含明文存储。 */
+    private String generateTemporaryPassword() {
+        char[] chars = new char[TEMPORARY_PASSWORD_LENGTH];
+        chars[0] = randomChar(PASSWORD_UPPER);
+        chars[1] = randomChar(PASSWORD_LOWER);
+        chars[2] = randomChar(PASSWORD_DIGITS);
+        chars[3] = randomChar(PASSWORD_SYMBOLS);
+        for (int i = 4; i < chars.length; i++) {
+            chars[i] = randomChar(PASSWORD_ALL);
+        }
+        for (int i = chars.length - 1; i > 0; i--) {
+            int j = SECURE_RANDOM.nextInt(i + 1);
+            char swap = chars[i];
+            chars[i] = chars[j];
+            chars[j] = swap;
+        }
+        return new String(chars);
+    }
+
+    private char randomChar(String alphabet) {
+        return alphabet.charAt(SECURE_RANDOM.nextInt(alphabet.length()));
     }
 
     private UserView toView(User user) {

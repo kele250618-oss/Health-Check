@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import type { CurrentUser } from '@/api/types'
+// 测试侧预热：全量并行时首次 beforeEach 的 router.replace('/login') 会懒加载登录页；
+// 预热模块可避免冷启动编译挤占 30s hook 预算。此处不改业务路由的懒加载实现。
+import '@/views/LoginView.vue'
 
 const student: CurrentUser = { id: 4, login: 'student_a', displayName: '学生甲', role: 'STUDENT' }
 const teacher: CurrentUser = { id: 2, login: 'teacher1', displayName: '王老师', role: 'TEACHER' }
@@ -15,13 +18,17 @@ function setUser(user: CurrentUser | null) {
 }
 
 describe('路由守卫：登录态、角色边界与静态页', () => {
-  beforeEach(async () => {
-    setActivePinia(createPinia())
-    setUser(null)
-    if (router.currentRoute.value.name !== 'login') {
-      await router.replace('/login')
-    }
-  })
+  // 全量并行冷启动曾出现 beforeEach 30s 超时（单文件 7/7 通过）；预热后再保留 60s 安全预算。
+  beforeEach(
+    async () => {
+      setActivePinia(createPinia())
+      setUser(null)
+      if (router.currentRoute.value.name !== 'login') {
+        await router.replace('/login')
+      }
+    },
+    60_000,
+  )
 
   it('未登录访问受保护页面重定向到登录页并携带 redirect', async () => {
     await router.push('/teacher')
@@ -86,6 +93,34 @@ describe('路由守卫：登录态、角色边界与静态页', () => {
       expect(router.currentRoute.value.name).toBe('account')
       expect(router.currentRoute.value.path).toBe('/account')
     }
+  })
+
+  it('管理员重置后的强制首次改密账号只允许进入个人中心，其他页面先回改密页', async () => {
+    setActivePinia(createPinia())
+    setUser({ ...student, mustChangePassword: true })
+
+    await router.push('/student')
+    expect(router.currentRoute.value.name).toBe('account')
+
+    await router.push('/teacher')
+    expect(router.currentRoute.value.name).toBe('account')
+
+    await router.push('/login')
+    expect(router.currentRoute.value.name).toBe('account')
+
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('account')
+
+    await router.push('/account')
+    expect(router.currentRoute.value.name).toBe('account')
+
+    // 强制改密期间除个人中心外全部回改密页，公开说明页也不例外
+    await router.push('/register')
+    expect(router.currentRoute.value.name).toBe('account')
+    await router.push('/forgot-password')
+    expect(router.currentRoute.value.name).toBe('account')
+    await router.push('/student/history?tab=appeals')
+    expect(router.currentRoute.value.name).toBe('account')
   })
 
   it('未登录可访问账号开通说明与忘记密码公开页，路由名称、路径与标题正确', async () => {

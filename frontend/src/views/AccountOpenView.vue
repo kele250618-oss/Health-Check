@@ -16,7 +16,7 @@ import AppLogo from '@/components/AppLogo.vue'
         <p class="guide-eyebrow">账号指引</p>
         <h1 id="account-open-title">账号开通说明</h1>
         <p class="guide-lead">
-          本系统不开放公开自助注册。账号由学校管理员或院系教务按学籍或教师名单统一创建，或通过 CSV 批量导入。
+          本系统不开放公开自助注册，也不提供短信/邮箱验证码或自助找回。学生与教师账号须先由任课教师或院系教务核对名单，再由系统管理员在“账号管理”中统一创建，或通过 CSV 批量导入。
         </p>
 
         <section class="guide-section" aria-labelledby="account-open-roles">
@@ -24,11 +24,11 @@ import AppLogo from '@/components/AppLogo.vue'
           <ul class="role-list">
             <li class="role-item">
               <h3>学生</h3>
-              <p>由管理员或院系按班级名单开通。请向任课教师或院系教务核对姓名、学号、班级信息。</p>
+              <p>先由任课教师或院系教务核对姓名、学号、班级信息，再由系统管理员统一创建账号。</p>
             </li>
             <li class="role-item">
               <h3>教师</h3>
-              <p>由管理员开通账号并配置班级授权。</p>
+              <p>由系统管理员创建账号并配置班级授权。</p>
             </li>
             <li class="role-item">
               <h3>管理员</h3>
@@ -39,8 +39,8 @@ import AppLogo from '@/components/AppLogo.vue'
 
         <section class="guide-section" aria-labelledby="account-open-password">
           <h2 id="account-open-password">初始账号与密码</h2>
-          <p>初始账号与密码由管理员统一发放。请勿在群聊、邮件或公共文档中传播密码。</p>
-          <p>登录后可在“个人中心”修改显示名和密码。</p>
+          <p>初始账号与密码由系统管理员统一发放，请勿在群聊、邮件或公共文档中传播密码。管理员重置密码后发放的临时密码仅显示一次，首次登录须修改密码，修改成功后需使用新密码重新登录。</p>
+          <p>登录后可在“个人中心”修改显示名和密码。如忘记密码，请联系任课教师、院系教务或系统管理员，由系统管理员在“账号管理”中重置临时密码。</p>
         </section>
 
         <div class="guide-actions">

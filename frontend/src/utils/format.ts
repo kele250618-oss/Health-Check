@@ -231,6 +231,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   USER_PROFILE_UPDATE: '更新学生资料',
   USER_DISPLAY_NAME_UPDATE: '修改显示名',
   USER_PASSWORD_CHANGE: '修改登录密码',
+  USER_PASSWORD_RESET: '管理员重置密码',
   ANNOUNCEMENT_CREATE: '创建系统公告',
   ANNOUNCEMENT_UPDATE: '编辑系统公告',
   ANNOUNCEMENT_PUBLISH: '发布系统公告',

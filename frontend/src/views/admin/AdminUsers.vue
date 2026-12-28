@@ -5,10 +5,10 @@ import { Plus, RefreshRight, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
-import { createUser, importUsers, listUsers, previewUserImport, setUserEnabled, updateUserProfile } from '@/api/admin'
+import { createUser, importUsers, listUsers, previewUserImport, resetUserPassword, setUserEnabled, updateUserProfile } from '@/api/admin'
 import type { UserImportPreviewResponse } from '@/api/admin'
 import { ApiError } from '@/api/http'
-import type { UserView } from '@/api/types'
+import type { UserPasswordResetResponse, UserView } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS, fieldErrorMap, formatDateTime } from '@/utils/format'
 
@@ -272,6 +272,48 @@ async function submitProfile() {
   }
 }
 
+// ---------- 管理员重置他人密码（SEC-01c） ----------
+const resetVisible = ref(false)
+const resetResult = ref<UserPasswordResetResponse | null>(null)
+
+async function handleResetPassword(user: UserView) {
+  // 当前登录账号请走个人中心改密；停用账号不可重置（按钮已隐藏，此处为兜底）
+  if (user.id === auth.user?.id || !user.enabled) return
+  try {
+    await ElMessageBox.confirm(
+      `确认重置 ${user.displayName}（${user.login}）的登录密码？重置后原密码和该账号所有已登录会话立即失效；系统将生成仅显示一次的一次性临时密码，对方首次登录后必须修改密码。`,
+      '重置密码',
+      { confirmButtonText: '重置密码', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  try {
+    resetResult.value = await resetUserPassword(user.id)
+    resetVisible.value = true
+    ElMessage.success(`已重置账号 ${user.login} 的密码`)
+  } catch (error) {
+    ElMessage.error(error instanceof ApiError ? error.message : '重置密码失败，请稍后重试')
+  }
+}
+
+async function copyResetPassword() {
+  const password = resetResult.value?.temporaryPassword
+  if (!password) return
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
+    await navigator.clipboard.writeText(password)
+    ElMessage.success('临时密码已复制')
+  } catch {
+    ElMessage.warning('浏览器未允许自动复制，请手动选择临时密码复制')
+  }
+}
+
+/** 关闭弹窗（含 Esc/关闭按钮/点击遮罩）后立即清空一次性临时密码状态，避免残留。 */
+watch(resetVisible, (visible) => {
+  if (!visible) resetResult.value = null
+})
+
 async function toggleEnabled(user: UserView) {
   const next = !user.enabled
   if (!next) {
@@ -298,6 +340,9 @@ onMounted(() => loadUsers())
 
 onBeforeUnmount(() => {
   if (keywordTimer) clearTimeout(keywordTimer)
+  // 切换页面/组件卸载时清空一次性临时密码，不写入任何浏览器存储
+  resetResult.value = null
+  resetVisible.value = false
 })
 </script>
 
@@ -306,7 +351,7 @@ onBeforeUnmount(() => {
     <PageHeader
       eyebrow="管理端 · 账号管理"
       title="账号与角色"
-      description="创建学生、教师与管理员账号，按需停用或重新启用。登录凭据使用 BCrypt 哈希存储，停用账号无法登录。"
+      description="创建学生、教师与管理员账号，按需停用、重新启用或重置密码。管理员重置密码会生成一次性临时密码，目标账号首次登录须先改密；当前登录账号不能在此重置自己，请前往个人中心修改密码。"
     >
       <template #actions>
         <el-button plain :icon="RefreshRight" :loading="loading" @click="loadUsers()">刷新</el-button>
@@ -372,10 +417,18 @@ onBeforeUnmount(() => {
           <el-table-column label="创建时间" min-width="160">
             <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="190" fixed="right">
+          <el-table-column label="操作" width="260" fixed="right">
             <template #default="{ row }">
               <el-button v-if="row.role === 'STUDENT'" link type="primary" @click="openProfile(row)">
                 性别年级
+              </el-button>
+              <el-button
+                v-if="row.id !== auth.user?.id && row.enabled"
+                link
+                type="warning"
+                @click="handleResetPassword(row)"
+              >
+                重置密码
               </el-button>
               <el-button
                 v-if="row.id !== auth.user?.id"
@@ -385,7 +438,7 @@ onBeforeUnmount(() => {
               >
                 {{ row.enabled ? '停用账号' : '重新启用' }}
               </el-button>
-              <span v-else-if="row.role !== 'STUDENT'" class="muted">不可停用自己</span>
+              <span v-else-if="row.role !== 'STUDENT'" class="muted">不可重置/停用自己</span>
             </template>
           </el-table-column>
         </el-table>
@@ -480,6 +533,49 @@ onBeforeUnmount(() => {
       <template #footer>
         <el-button @click="profileVisible = false">取消</el-button>
         <el-button type="primary" :loading="profileSubmitting" @click="submitProfile">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="resetVisible"
+      title="临时密码（仅显示一次）"
+      width="min(520px, 94vw)"
+      :close-on-click-modal="false"
+      @closed="resetResult = null"
+    >
+      <div v-if="resetResult" class="reset-result">
+        <el-alert
+          type="warning"
+          :closable="false"
+          show-icon
+          title="请通过安全渠道告知本人"
+          description="关闭本窗口后无法再次查看；对方首次登录后须立即修改密码。不要发送到群聊或公共文档。"
+        />
+        <dl class="reset-result__meta">
+          <dt>账号</dt>
+          <dd class="mono">{{ resetResult.login }}</dd>
+          <dt>姓名</dt>
+          <dd>{{ resetResult.displayName }}</dd>
+          <dt>临时密码</dt>
+          <dd>
+            <el-input
+              :model-value="resetResult.temporaryPassword"
+              readonly
+              aria-label="临时密码"
+              class="reset-result__password"
+            >
+              <template #append>
+                <el-button @click="copyResetPassword">复制临时密码</el-button>
+              </template>
+            </el-input>
+          </dd>
+        </dl>
+        <p class="reset-result__hint">
+          目标账号的旧会话已失效；本人首次使用临时密码登录后，必须先修改密码才能继续使用系统。
+        </p>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="resetVisible = false">我已告知，关闭</el-button>
       </template>
     </el-dialog>
 
@@ -682,6 +778,43 @@ onBeforeUnmount(() => {
 .role-chip--admin {
   background: var(--color-text-primary);
   color: var(--color-bg-surface);
+}
+
+.reset-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reset-result__meta {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  align-items: center;
+}
+
+.reset-result__meta dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.reset-result__meta dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.reset-result__password {
+  width: 100%;
+}
+
+.reset-result__hint {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  line-height: 1.65;
 }
 
 .dialog-hint {

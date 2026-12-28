@@ -291,6 +291,12 @@ router.beforeEach(async (to) => {
   if (!auth.initialized) {
     await auth.bootstrap()
   }
+  // 管理员重置密码后的强制首次改密：除个人中心外的一律先回改密页；
+  // 未登录时公开说明页仍按下方 public 规则放行。
+  if (auth.mustChangePassword) {
+    if (to.name === 'account') return true
+    return { name: 'account' }
+  }
   if (to.path === '/') {
     return auth.isAuthenticated ? homePathForRole(auth.role) : { name: 'login' }
   }

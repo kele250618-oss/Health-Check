@@ -21,14 +21,41 @@
 | --- | --- | --- | --- |
 | GET | `/auth/csrf` | 公开 | 返回 `{token, headerName: "X-XSRF-TOKEN", parameterName: "_csrf"}` |
 | GET | `/auth/demo-accounts` | 公开 | 仅 `APP_DEMO_ENABLED=true` 时返回演示账号（含演示密码与角色说明），生产置 `false` 返回 `[]` |
-| POST | `/sessions` | 公开 + CSRF | `{login, password}`；成功 200 返回当前用户；失败 401 `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED` |
-| GET | `/me` | 已登录 | 返回 `{id, login, displayName, role}`，实时查询 MySQL |
-| PATCH | `/me/profile` | 已登录 + CSRF | `{displayName}`；`trim` 后须为 1～50 个字符，空/超长返回 422 `VALIDATION_ERROR`（`fieldErrors[].field=displayName`）；成功 200 返回更新后的 `{id, login, displayName, role}`；写审计 `USER_DISPLAY_NAME_UPDATE`；身份仅取当前会话，不接受 `userId` 参数 |
-| PUT | `/me/password` | 已登录 + CSRF | `{currentPassword, newPassword, confirmPassword}`；三字段必填，`newPassword` 8～72 位，`confirmPassword` 必须完全一致（不一致 422 `VALIDATION_ERROR`，`fieldErrors` 指向 `confirmPassword`）；当前密码不匹配 422 `INVALID_CURRENT_PASSWORD`「当前密码不正确」；新旧密码相同 422 `PASSWORD_UNCHANGED`「新密码不能与当前密码相同」；成功 204，仅以 BCrypt 哈希写入 `users.password_hash` 并写审计 `USER_PASSWORD_CHANGE`（审计与响应不含明文/哈希密码）。初始实现不改变会话机制；00:10 后并行增量由 `UserMapper.updatePasswordHash` 同步递增 `users.credential_version`，`AccountStatusFilter` 使该账号其他旧会话在下一次请求返回 401 `SESSION_REVOKED`（当前会话可走退出通道，不新增会话注册表）；前端成功后仍调用退出流程重新登录 |
-| DELETE | `/sessions/current` | 已登录 + CSRF | 204；清空安全上下文并写审计 `LOGOUT` |
+| POST | `/sessions` | 公开 + CSRF | `{login, password}`；成功 200 返回当前用户 `{id, login, displayName, role, mustChangePassword}`；失败 401 `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED`；`mustChangePassword=true` 表示该会话须先完成改密（见 §1.1 强制改密门禁，管理员重置后出现） |
+| GET | `/me` | 已登录 | 返回 `{id, login, displayName, role, mustChangePassword}`，实时查询 MySQL；强制改密期间仍可访问（白名单） |
+| PATCH | `/me/profile` | 已登录 + CSRF | `{displayName}`；`trim` 后须为 1～50 个字符，空/超长返回 422 `VALIDATION_ERROR`（`fieldErrors[].field=displayName`）；成功 200 返回更新后的 `{id, login, displayName, role, mustChangePassword}`；写审计 `USER_DISPLAY_NAME_UPDATE`；身份仅取当前会话，不接受 `userId` 参数；强制改密期间被门禁拦截（403 `PASSWORD_CHANGE_REQUIRED`） |
+| PUT | `/me/password` | 已登录 + CSRF | `{currentPassword, newPassword, confirmPassword}`；三字段必填，`newPassword` 8～72 位，`confirmPassword` 必须完全一致（不一致 422 `VALIDATION_ERROR`，`fieldErrors` 指向 `confirmPassword`）；当前密码不匹配 422 `INVALID_CURRENT_PASSWORD`「当前密码不正确」；新旧密码相同 422 `PASSWORD_UNCHANGED`「新密码不能与当前密码相同」；成功 204，仅以 BCrypt 哈希写入 `users.password_hash` 并写审计 `USER_PASSWORD_CHANGE`（审计与响应不含明文/哈希密码）。初始实现不改变会话机制；00:10 后并行增量由 `UserMapper.updatePasswordHash` 同步递增 `users.credential_version`，`AccountStatusFilter` 使该账号其他旧会话在下一次请求返回 401 `SESSION_REVOKED`（当前会话可走退出通道，不新增会话注册表）；前端成功后仍调用退出流程重新登录。**SEC-01c（V23）补充**：强制改密期间 `PUT /me/password` 是唯一放行的写操作；成功时 `updatePasswordHash` 同时置 `users.must_change_password = 0`、递增 `credential_version`，旧会话与当前改密会话后续请求按 401 `SESSION_REVOKED` 失效（`DELETE /sessions/current` 仍放行，前端改密成功后立即退出并重新登录）；密码强度/长度/当前密码/新旧不同等校验不变 |
+| DELETE | `/sessions/current` | 已登录 + CSRF | 204；清空安全上下文并写审计 `LOGOUT`；强制改密期间与 `credential_version` 已变更时仍放行，用于退出清理 |
 | GET | `/dashboard` | 已登录 | 按角色返回首页指标 `{role, metrics}` |
 
-> 个人中心接口属于 `/api/v1/**` 已认证范围，写请求沿用现有 CSRF 校验。未登录 401 `UNAUTHORIZED`；缺少/失效 CSRF 403 `CSRF_INVALID`；字段/业务校验错误 422（`VALIDATION_ERROR` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED`）统一使用 `{code, message, fieldErrors}` 结构。`PATCH /me/profile` 与 `PUT /me/password` 均不接收目标用户 id，管理员重置他人密码/找回密码/强制首次改密不在本轮范围。
+> 个人中心接口属于 `/api/v1/**` 已认证范围，写请求沿用现有 CSRF 校验。未登录 401 `UNAUTHORIZED`；缺少/失效 CSRF 403 `CSRF_INVALID`；字段/业务校验错误 422（`VALIDATION_ERROR` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED`）统一使用 `{code, message, fieldErrors}` 结构。`PATCH /me/profile` 与 `PUT /me/password` 均不接收目标用户 id。**2026-12-28 SEC-01c 起**：管理员重置他人密码（`POST /admin/users/{id}/reset-password`）与强制首次改密已实现；自助找回/短信邮箱找回/密码过期/MFA/登录限流锁定仍未实现。
+
+### 1.1 管理员重置密码与强制首次改密（SEC-01c，V23，2026-12-28 新增）
+
+> 实现基线：工作区 `V23__user_must_change_password.sql`（`users.must_change_password TINYINT(1) NOT NULL DEFAULT 0`，位于 `credential_version` 之后）、`AccountStatusFilter`、`UserAdminService.resetPassword`、`UserPasswordResetResponse`；前端 `AdminUsers.vue` / `AccountCenter.vue` / `LoginView.vue` / `router/index.ts` / `stores/auth.ts`。**2026-12-28 21:36 最终实测**：后端全量 24 类 215 项、`package` 成功；前端全量 48 文件 316 项、typecheck/build 通过；详见 `progress.md` §125、`test-record.md` §82。本节描述接口契约与行为，不替代实跑结果与证据。
+
+**流程**：忘记密码 → 校内线下核验身份（任课教师/院系教务/系统管理员）→ 管理员在“账号管理”重置并一次性发放临时密码 → 目标用户用临时密码登录 → 被强制改密 → 改密成功后退回登录页、用新密码重新登录；旧密码与旧会话立即失效；全过程留审计，不记录明文临时密码。
+
+**重置接口**：`POST /api/v1/admin/users/{id}/reset-password`
+
+| 项 | 约定 |
+| --- | --- |
+| 权限/请求 | 仅 `ADMIN`（`@PreAuthorize("hasRole('ADMIN')")` + 服务层 `requireAdmin`）；无请求体；需 CSRF；GET 同一路径为 405（不提供再次查询） |
+| 成功 200 | `{userId, login, displayName, temporaryPassword, mustChangePassword: true}`；`temporaryPassword` 仅本次响应返回，不落库/审计/日志/浏览器存储，不可再次查询 |
+| 临时密码 | 16 位 `SecureRandom` 强随机；至少包含大写、小写、数字、符号各 1 位；排除易混淆字符；不与登录名相同；仅存 BCrypt 哈希 |
+| 重置效果 | `credential_version = credential_version + 1`（目标所有旧会话下一次请求 401 `SESSION_REVOKED`）；`must_change_password = 1`（新登录会话须先改密）；旧密码立即失效；重复重置会生成新临时密码并使上一次临时密码/临时会话失效 |
+| 约束/错误 | 不能重置自己 422 `CANNOT_RESET_SELF`；停用账号 422 `USER_DISABLED`；不存在 404 `USER_NOT_FOUND`；并发状态变化 409 `USER_STATE_CHANGED`；非法 id 422 `INVALID_PARAMETER`；缺少 CSRF 403 `CSRF_INVALID`；未登录 401 `UNAUTHORIZED`；非管理员 403 `FORBIDDEN` |
+| 审计 | `USER_PASSWORD_RESET`，target=`USER`，记录管理员 id、目标用户 id 与“管理员重置账号 {login} 的密码，要求首次登录修改”；**不写临时密码、旧密码或哈希**；不发送站内通知 |
+| 重置后登录 | 临时密码登录成功 200，`mustChangePassword=true`；旧密码登录 401 `INVALID_CREDENTIALS` |
+
+**强制改密门禁（`AccountStatusFilter`）**：
+
+- 会话 `credential_version` 与服务端不一致（改密/管理员重置后）且不是 `DELETE /sessions/current` → 401 `SESSION_REVOKED` 并销毁会话；
+- `must_change_password = 1` 的会话仅放行 **4 个接口**：`GET /api/v1/me`、`GET /api/v1/auth/csrf`、`PUT /api/v1/me/password`、`DELETE /api/v1/sessions/current`；其余业务读/写、通知、统计、资料修改等一律 403 `PASSWORD_CHANGE_REQUIRED`（**不清空会话**，便于继续改密或退出）；
+- 改密成功（`PUT /me/password`，204）：`must_change_password=0`、`credential_version + 1`；当前会话后续请求按 `SESSION_REVOKED` 失效，`DELETE /sessions/current` 仍放行；前端退出并跳转登录页，新密码登录后恢复正常访问；
+- 前端：登录返回 `mustChangePassword=true` → `router.replace({name:'account'})`；路由守卫在强制改密时**除 `/account` 外全部重定向 `/account`**；`AccountCenter` 隐藏页签栏并锁定“账号安全/修改密码”，顶部提示“管理员已重置你的密码，请先修改密码后继续使用”；顶栏通知铃铛/未读轮询/SSE 在强制改密期间不启动；改密成功即退出重新登录；`AdminUsers` 仅对启用且非当前登录账号显示“重置密码”（本人行提示“不可重置/停用自己”），关闭弹窗或卸载时清空临时密码；
+- 公开认证页口径（2026-12-28 21:36 更新）：`/register` 仍不开放自助注册；`/forgot-password` 改为“未启用短信/邮箱自助找回 → 联系任课教师/院系教务/系统管理员登记核验 → 系统管理员在账号管理重置并发放临时密码 → 首次登录后须先修改密码”；`AccountCenter` FAQ/安全提示同步为新口径；两页仍无表单/输入框/发送按钮/接口调用，不新增验证码/自助找回；
+- 仍未实现：公开注册、短信/邮箱自助找回或验证码、密码过期策略、MFA、登录限流/锁定、管理员重置的站内通知、演示账号/HTTPS/Secure Cookie 等生产项。
 
 **错误响应格式**
 
@@ -46,11 +73,11 @@
 
 | 状态 | 典型 code | 场景 |
 | --- | --- | --- |
-| 401 | `UNAUTHORIZED` / `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED` / `SESSION_REVOKED` | 未登录、登录失败、账号被停用（含已登录会话被停用后下一次请求）、改密递增 `credential_version` 后旧会话下一次请求（`SESSION_REVOKED`，当前会话退出通道除外） |
-| 403 | `FORBIDDEN` / `CLASS_FORBIDDEN` / `CSRF_INVALID` / `PREVIEW_FORBIDDEN` / `REPORT_NOT_PUBLISHED` | 角色/班级/记录越权、CSRF 失效、访问未发布报告 |
-| 404 | `*_NOT_FOUND` | 资源不存在（未授权草稿规则对学生/教师也返回 404） |
-| 409 | `VERSION_CONFLICT` / `ACTIVE_TEST_EXISTS` / `ACTIVE_REVISION_EXISTS` / `BATCH_CLOSED` / `EXEMPTION_APPROVED` / `RULE_SET_READONLY` / `PREVIEW_DIGEST_MISMATCH` 等 | 版本/状态/摘要/幂等冲突 |
-| 422 | `VALIDATION_ERROR` / `MISSING_ITEMS` / `RULE_CONFIG_ERROR` / `RULE_VALIDATION_FAILED` / `PREVIEW_HAS_ERRORS` / `FORMAL_CONFIG_INVALID` / `REPORT_NOT_REVIEWED` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED` | 字段错误或业务校验失败 |
+| 401 | `UNAUTHORIZED` / `INVALID_CREDENTIALS` / `ACCOUNT_DISABLED` / `SESSION_REVOKED` | 未登录、登录失败、账号被停用（含已登录会话被停用后下一次请求）、改密或管理员重置递增 `credential_version` 后旧会话下一次请求（`SESSION_REVOKED`，当前会话退出通道 `DELETE /sessions/current` 除外） |
+| 403 | `FORBIDDEN` / `CLASS_FORBIDDEN` / `CSRF_INVALID` / `PREVIEW_FORBIDDEN` / `REPORT_NOT_PUBLISHED` / `PASSWORD_CHANGE_REQUIRED` | 角色/班级/记录越权、CSRF 失效、访问未发布报告；**`PASSWORD_CHANGE_REQUIRED`：管理员重置后强制首次改密期间，非白名单接口被门禁拦截（不清空会话）** |
+| 404 | `*_NOT_FOUND`（含 `USER_NOT_FOUND` 等） | 资源不存在（未授权草稿规则对学生/教师也返回 404） |
+| 409 | `VERSION_CONFLICT` / `ACTIVE_TEST_EXISTS` / `ACTIVE_REVISION_EXISTS` / `BATCH_CLOSED` / `EXEMPTION_APPROVED` / `RULE_SET_READONLY` / `PREVIEW_DIGEST_MISMATCH` / `USER_STATE_CHANGED` 等 | 版本/状态/摘要/幂等冲突；`USER_STATE_CHANGED` 为重置密码时目标账号状态已变化 |
+| 422 | `VALIDATION_ERROR` / `MISSING_ITEMS` / `RULE_CONFIG_ERROR` / `RULE_VALIDATION_FAILED` / `PREVIEW_HAS_ERRORS` / `FORMAL_CONFIG_INVALID` / `REPORT_NOT_REVIEWED` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED` / `CANNOT_RESET_SELF` / `USER_DISABLED` / `INVALID_PARAMETER` | 字段错误或业务校验失败；`CANNOT_RESET_SELF`/`USER_DISABLED` 仅用于管理员重置密码，`INVALID_PARAMETER` 含非法路径 id |
 | 500 | `INTERNAL_ERROR` | 未预期错误（不返回堆栈） |
 
 ---
@@ -64,6 +91,7 @@
 | GET | `/admin/users?role=&keyword=&page=&size=` | ADMIN | 服务端分页账号列表，返回 `{items,total,page,size,totalPages}`；每条含 `enabled`、`role`、`sex`、`grade`、`createdAt` |
 | POST | `/admin/users` | ADMIN | `{login, password, displayName, role}`；`login` 为 3~30 位字母数字点下划线连字符；密码 8~72 位；重复账号 422 |
 | PATCH | `/admin/users/{id}/enabled` | ADMIN | `{enabled: boolean}`；不能停用当前登录管理员（422 `CANNOT_DISABLE_SELF`）；停用后该账号已有会话下一次请求返回 401 |
+| POST | `/admin/users/{id}/reset-password` | ADMIN | **SEC-01c，V23**：无请求体、需 CSRF；管理员重置他人密码并返回一次性临时密码 `{userId, login, displayName, temporaryPassword, mustChangePassword: true}`；16 位强随机临时密码（大小写/数字/符号各至少 1 位、排除易混淆字符、不与登录名相同），仅存 BCrypt 哈希；递增 `credential_version` 使目标旧会话下一次请求 401 `SESSION_REVOKED`；置 `must_change_password=1`，新会话须先改密（§1.1）；不能重置自己 422 `CANNOT_RESET_SELF`、停用账号 422 `USER_DISABLED`、不存在 404 `USER_NOT_FOUND`、并发状态变化 409 `USER_STATE_CHANGED`、非法 id 422 `INVALID_PARAMETER`；写审计 `USER_PASSWORD_RESET`（不写临时密码/哈希，不发站内通知）；不提供再次查询（GET 405）；重复重置使上一次临时密码/临时会话失效 |
 | PUT | `/admin/users/{id}/profile` | ADMIN | `{sex: "MALE"\|"FEMALE"\|null, grade: "UG1".."UG4"\|null}`；维护学生性别/年级用于 GB_2014 `UGx_M/F` 分组评分；字段留空表示清空；不自动迁移已建档历史记录分组 |
 | GET | `/classes` | 已登录 | 按角色返回：管理员全部、教师已授权、学生所在班级；含学生/教师人数 |
 | GET | `/classes/{id}/members` | ADMIN / 授权教师 | 返回 `{classInfo, members}`；未授权教师 403 `CLASS_FORBIDDEN` |
@@ -76,6 +104,10 @@
 | DELETE | `/admin/classes/{id}/students/{userId}` | ADMIN | 移除班级归属（保留历史成绩） |
 | POST | `/admin/classes/{id}/teachers` | ADMIN | `{userId}` 授权教师；可授权多个班级 |
 | DELETE | `/admin/classes/{id}/teachers/{userId}` | ADMIN | 撤销授权，立即生效（后续请求 403） |
+
+> **管理员重置密码边界（2026-12-28，SEC-01c）**：管理员可重置除自己外的启用账号（管理员/教师/学生）；不能通过该接口修改自己的密码（走个人中心）。临时密码只在重置成功响应中返回一次，前端仅在结果弹窗显示并提供复制，关闭即清空、不写浏览器存储；服务端不落日志/审计、不支持再次查询。重置不等于“找回密码”：短信/邮箱自助找回、自助重置令牌、密码过期、MFA、登录限流/锁定、演示账号治理、HTTPS/Secure Cookie 仍未实现。被重置用户首次登录后被 `PASSWORD_CHANGE_REQUIRED` 门禁限制在 `/account` 改密；管理员重置后不发送站内通知，需管理员通过安全渠道转交临时密码。
+>
+> **公开认证页口径（2026-12-28 21:36 更新）**：`/forgot-password` 已改为“未启用短信/邮箱自助找回 → 联系任课教师/院系教务/系统管理员登记核验 → 系统管理员在‘账号管理’重置密码并发放临时密码 → 首次登录后须先修改密码”；`/register` 仍只说明账号由系统管理员统一创建/CSV 导入（并说明临时密码一次性与首次改密）；两页仍为纯指引页，无表单/输入框/发送按钮/接口调用，不新增验证码或自助找回。
 
 ## 3. 项目字典
 

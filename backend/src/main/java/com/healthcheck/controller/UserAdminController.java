@@ -6,6 +6,7 @@ import com.healthcheck.dto.PageResponse;
 import com.healthcheck.dto.UserImportRequest;
 import com.healthcheck.dto.UserImportResultResponse;
 import com.healthcheck.dto.UserImportPreviewResponse;
+import com.healthcheck.dto.UserPasswordResetResponse;
 import com.healthcheck.dto.UserProfileRequest;
 import com.healthcheck.dto.UserView;
 import com.healthcheck.service.UserAdminService;
@@ -38,6 +39,15 @@ public class UserAdminController {
     @PatchMapping("/{id}/enabled")
     public UserView setEnabled(@PathVariable Long id, @Valid @RequestBody EnabledRequest request) {
         return userAdminService.setEnabled(id, request.enabled());
+    }
+
+    /**
+     * 管理员重置他人密码：返回一次性临时密码（仅本次响应），目标账号标记为首次登录必须改密；
+     * 同时递增凭据版本使目标旧会话失效。不提供再次查询，禁止重置自己。
+     */
+    @PostMapping("/{id}/reset-password")
+    public UserPasswordResetResponse resetPassword(@PathVariable Long id) {
+        return userAdminService.resetPassword(id);
     }
 
     /** 设置学生性别与年级（国标规则按“年级 + 性别”分组评分）。 */

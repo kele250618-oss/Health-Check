@@ -1,0 +1,5036 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-28T13:00:26.785Z",
+    "openedBoxes": 142,
+    "dialogStates": 142,
+    "issueCount": 0,
+    "issues": [],
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "nonGetRequests": 4
+  },
+  "results": [
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/audit",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/audit",
+      "component": "AdminAudit",
+      "key": "detailVisible",
+      "boxes": [
+        {
+          "cls": "audit-drawer el-drawer rtl open",
+          "title": "审计详情审计详情",
+          "rect": {
+            "top": 0,
+            "bottom": 900,
+            "left": 880,
+            "right": 1440,
+            "width": 560,
+            "height": 900
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 560,
+            "cw": 560,
+            "sh": 813,
+            "ch": 813
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "AdminClasses",
+      "key": "classDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建班级",
+          "rect": {
+            "top": 135,
+            "bottom": 493,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 358
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 238,
+            "ch": 238
+          },
+          "footer": {
+            "top": 429,
+            "bottom": 477,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "AdminClasses",
+      "key": "memberDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "加入学生",
+          "rect": {
+            "top": 135,
+            "bottom": 380,
+            "left": 470,
+            "right": 970,
+            "width": 500,
+            "height": 245
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 468,
+            "cw": 468,
+            "sh": 125,
+            "ch": 125
+          },
+          "footer": {
+            "top": 316,
+            "bottom": 364,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "AdminClasses",
+      "key": "memberImportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批量导入班级学生",
+          "rect": {
+            "top": 135,
+            "bottom": 513,
+            "left": 360,
+            "right": 1080,
+            "width": 720,
+            "height": 378
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 688,
+            "cw": 688,
+            "sh": 258,
+            "ch": 258
+          },
+          "footer": {
+            "top": 449,
+            "bottom": 497,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "AdminUsers",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建账号",
+          "rect": {
+            "top": 135,
+            "bottom": 631,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 496
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 376,
+            "ch": 376
+          },
+          "footer": {
+            "top": 567,
+            "bottom": 615,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "AdminUsers",
+      "key": "importVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批量导入账号（CSV）",
+          "rect": {
+            "top": 135,
+            "bottom": 515,
+            "left": 360,
+            "right": 1080,
+            "width": 720,
+            "height": 380
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 688,
+            "cw": 688,
+            "sh": 260,
+            "ch": 260
+          },
+          "footer": {
+            "top": 451,
+            "bottom": 499,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "AdminUsers",
+      "key": "profileVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "设置学生性别与年级",
+          "rect": {
+            "top": 135,
+            "bottom": 500,
+            "left": 490,
+            "right": 950,
+            "width": 460,
+            "height": 365
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 428,
+            "cw": 428,
+            "sh": 245,
+            "ch": 245
+          },
+          "footer": {
+            "top": 436,
+            "bottom": 484,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "AdminItems",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建体测项目",
+          "rect": {
+            "top": 135,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 621
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 608,
+            "cw": 608,
+            "sh": 501,
+            "ch": 501
+          },
+          "footer": {
+            "top": 692,
+            "bottom": 740,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "AdminItems",
+      "key": "detailVisible",
+      "boxes": [
+        {
+          "cls": "item-drawer el-drawer rtl open",
+          "title": "项目字典 · 项目详情项目详情",
+          "rect": {
+            "top": 0,
+            "bottom": 900,
+            "left": 880,
+            "right": 1440,
+            "width": 560,
+            "height": 900
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 560,
+            "cw": 560,
+            "sh": 811,
+            "ch": 811
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "AdminItems",
+      "key": "constraintDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "项目字典口径与维护约束",
+          "rect": {
+            "top": 135,
+            "bottom": 582,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 447
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 327,
+            "ch": 327
+          },
+          "footer": {
+            "top": 518,
+            "bottom": 566,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/rules",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/rules",
+      "component": "AdminRules",
+      "key": "constraintDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "评分规则校验与版本约束",
+          "rect": {
+            "top": 135,
+            "bottom": 537,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 402
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 282,
+            "ch": 282
+          },
+          "footer": {
+            "top": 473,
+            "bottom": 521,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/overview",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/overview",
+      "component": "AdminOpsOverview",
+      "key": "exportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "国标上报样例导出",
+          "rect": {
+            "top": 135,
+            "bottom": 255,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 120
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          },
+          "footer": {
+            "top": 191,
+            "bottom": 239,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/analytics",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "component": "AdminExtModelConsole",
+      "key": "providerDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新增模型渠道",
+          "rect": {
+            "top": 135,
+            "bottom": 778,
+            "left": 410,
+            "right": 1030,
+            "width": 620,
+            "height": 643
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 588,
+            "cw": 588,
+            "sh": 523,
+            "ch": 523
+          },
+          "footer": {
+            "top": 714,
+            "bottom": 762,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "component": "AdminExtModelConsole",
+      "key": "placeholderDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "编辑占位图 ·",
+          "rect": {
+            "top": 135,
+            "bottom": 515,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 380
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 260,
+            "ch": 260
+          },
+          "footer": {
+            "top": 451,
+            "bottom": 499,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "component": "AdminGrowthCanteen",
+      "key": "dishDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建菜品",
+          "rect": {
+            "top": 135,
+            "bottom": 892,
+            "left": 380,
+            "right": 1060,
+            "width": 680,
+            "height": 757
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 648,
+            "cw": 648,
+            "sh": 701,
+            "ch": 637
+          },
+          "footer": {
+            "top": 828,
+            "bottom": 876,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "component": "AdminGrowthCanteen",
+      "key": "offerDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新增供应",
+          "rect": {
+            "top": 135,
+            "bottom": 624,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 489
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 369,
+            "ch": 369
+          },
+          "footer": {
+            "top": 560,
+            "bottom": 608,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "component": "AdminGrowthFoodLibrary",
+      "key": "foodDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "手动新增食物",
+          "rect": {
+            "top": 135,
+            "bottom": 684,
+            "left": 360,
+            "right": 1080,
+            "width": 720,
+            "height": 549
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 688,
+            "cw": 688,
+            "sh": 429,
+            "ch": 429
+          },
+          "footer": {
+            "top": 620,
+            "bottom": 668,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "component": "AdminGrowthFoodLibrary",
+      "key": "lookupDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "调用大模型检索食物营养草稿",
+          "rect": {
+            "top": 135,
+            "bottom": 366,
+            "left": 300,
+            "right": 1140,
+            "width": 840,
+            "height": 231
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 808,
+            "cw": 808,
+            "sh": 111,
+            "ch": 111
+          },
+          "footer": {
+            "top": 302,
+            "bottom": 350,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "component": "AdminGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建模板草稿",
+          "rect": {
+            "top": 135,
+            "bottom": 892,
+            "left": 360,
+            "right": 1080,
+            "width": 720,
+            "height": 757
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 688,
+            "cw": 688,
+            "sh": 911,
+            "ch": 637
+          },
+          "footer": {
+            "top": 828,
+            "bottom": 876,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/announcements",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/admin/announcements",
+      "component": "AdminAnnouncements",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建系统公告",
+          "rect": {
+            "top": 135,
+            "bottom": 603,
+            "left": 410,
+            "right": 1030,
+            "width": 620,
+            "height": 468
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 588,
+            "cw": 588,
+            "sh": 348,
+            "ch": 348
+          },
+          "footer": {
+            "top": 539,
+            "bottom": 587,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/account",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "admin",
+      "path": "/account",
+      "component": "AccountCenter",
+      "key": "notificationPreferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 135,
+            "bottom": 892,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 757
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 779,
+            "ch": 637
+          },
+          "footer": {
+            "top": 828,
+            "bottom": 876,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher",
+      "component": "TeacherHome",
+      "key": "createVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建体测批次",
+          "rect": {
+            "top": 135,
+            "bottom": 455,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 320
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 200,
+            "ch": 200
+          },
+          "footer": {
+            "top": 391,
+            "bottom": 439,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher",
+      "component": "TeacherHome",
+      "key": "rosterVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "· 学生名单",
+          "rect": {
+            "top": 135,
+            "bottom": 358,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 223
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 608,
+            "cw": 608,
+            "sh": 103,
+            "ch": 103
+          },
+          "footer": {
+            "top": 294,
+            "bottom": 342,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批准免测申请",
+          "rect": {
+            "top": 135,
+            "bottom": 352,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 217
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 97,
+            "ch": 97
+          },
+          "footer": {
+            "top": 288,
+            "bottom": 336,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "component": "TeacherBatch",
+      "key": "appealActionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "驳回成绩申诉",
+          "rect": {
+            "top": 135,
+            "bottom": 491,
+            "left": 450,
+            "right": 990,
+            "width": 540,
+            "height": 356
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 508,
+            "cw": 508,
+            "sh": 236,
+            "ch": 236
+          },
+          "footer": {
+            "top": 427,
+            "bottom": 475,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批准免测申请",
+          "rect": {
+            "top": 135,
+            "bottom": 352,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 217
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 97,
+            "ch": 97
+          },
+          "footer": {
+            "top": 288,
+            "bottom": 336,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "component": "TeacherBatch",
+      "key": "appealActionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "驳回成绩申诉",
+          "rect": {
+            "top": 135,
+            "bottom": 491,
+            "left": 450,
+            "right": 990,
+            "width": 540,
+            "height": 356
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 508,
+            "cw": 508,
+            "sh": 236,
+            "ch": 236
+          },
+          "footer": {
+            "top": 427,
+            "bottom": 475,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "component": "TeacherGrowthAdjustments",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通过调整申请",
+          "rect": {
+            "top": 135,
+            "bottom": 382,
+            "left": 480,
+            "right": 960,
+            "width": 480,
+            "height": 247
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 127,
+            "ch": 127
+          },
+          "footer": {
+            "top": 318,
+            "bottom": 366,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "component": "TeacherGrowthReviews",
+      "key": "detailDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "周报内容",
+          "rect": {
+            "top": 135,
+            "bottom": 255,
+            "left": 380,
+            "right": 1060,
+            "width": 680,
+            "height": 120
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 648,
+            "cw": 648,
+            "sh": 0,
+            "ch": 0
+          },
+          "footer": {
+            "top": 191,
+            "bottom": 239,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "component": "TeacherGrowthReviews",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通过周报解释",
+          "rect": {
+            "top": 135,
+            "bottom": 382,
+            "left": 480,
+            "right": 960,
+            "width": 480,
+            "height": 247
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 127,
+            "ch": 127
+          },
+          "footer": {
+            "top": 318,
+            "bottom": 366,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "component": "TeacherGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通过并启用模板",
+          "rect": {
+            "top": 135,
+            "bottom": 382,
+            "left": 480,
+            "right": 960,
+            "width": 480,
+            "height": 247
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 448,
+            "cw": 448,
+            "sh": 127,
+            "ch": 127
+          },
+          "footer": {
+            "top": 318,
+            "bottom": 366,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "确认复核通过",
+          "rect": {
+            "top": 135,
+            "bottom": 477,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 342
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 222,
+            "ch": 222
+          },
+          "footer": {
+            "top": 413,
+            "bottom": 461,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "component": "TeacherTest",
+      "key": "revisionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "创建更正修订",
+          "rect": {
+            "top": 135,
+            "bottom": 457,
+            "left": 450,
+            "right": 990,
+            "width": 540,
+            "height": 322
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 508,
+            "cw": 508,
+            "sh": 202,
+            "ch": 202
+          },
+          "footer": {
+            "top": 393,
+            "bottom": 441,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/account",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "teacher",
+      "path": "/account",
+      "component": "AccountCenter",
+      "key": "notificationPreferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 135,
+            "bottom": 892,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 757
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 779,
+            "ch": 637
+          },
+          "footer": {
+            "top": 828,
+            "bottom": 876,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student",
+      "component": "StudentHome",
+      "key": "exemptionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "提交免测申请",
+          "rect": {
+            "top": 135,
+            "bottom": 373,
+            "left": 460,
+            "right": 980,
+            "width": 520,
+            "height": 238
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 488,
+            "cw": 488,
+            "sh": 118,
+            "ch": 118
+          },
+          "footer": {
+            "top": 309,
+            "bottom": 357,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/history",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/history",
+      "component": "StudentHistory",
+      "key": "appealDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "申请成绩复核",
+          "rect": {
+            "top": 135,
+            "bottom": 457,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 322
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 202,
+            "ch": 202
+          },
+          "footer": {
+            "top": 393,
+            "bottom": 441,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/history",
+      "component": "StudentHistory",
+      "key": "detailDrawer",
+      "boxes": [
+        {
+          "cls": "history-drawer el-drawer rtl open",
+          "title": "成绩详情体测成绩",
+          "rect": {
+            "top": 0,
+            "bottom": 900,
+            "left": 880,
+            "right": 1440,
+            "width": 560,
+            "height": 900
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 560,
+            "cw": 560,
+            "sh": 813,
+            "ch": 813
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "logDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "完成反馈 ·",
+          "rect": {
+            "top": 135,
+            "bottom": 455,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 320
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 200,
+            "ch": 200
+          },
+          "footer": {
+            "top": 391,
+            "bottom": 439,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "rescheduleDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "改期",
+          "rect": {
+            "top": 135,
+            "bottom": 460,
+            "left": 500,
+            "right": 940,
+            "width": 440,
+            "height": 325
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 408,
+            "cw": 408,
+            "sh": 205,
+            "ch": 205
+          },
+          "footer": {
+            "top": 396,
+            "bottom": 444,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "adjustDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "调整本次课次",
+          "rect": {
+            "top": 135,
+            "bottom": 469,
+            "left": 470,
+            "right": 970,
+            "width": 500,
+            "height": 334
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 468,
+            "cw": 468,
+            "sh": 214,
+            "ch": 214
+          },
+          "footer": {
+            "top": 405,
+            "bottom": 453,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "pauseDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "暂停计划",
+          "rect": {
+            "top": 135,
+            "bottom": 435,
+            "left": 490,
+            "right": 950,
+            "width": 460,
+            "height": 300
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 428,
+            "cw": 428,
+            "sh": 180,
+            "ch": 180
+          },
+          "footer": {
+            "top": 371,
+            "bottom": 419,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/meals",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": [
+        "POST /api/v1/growth/me/meals/recommend"
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/student/growth/meals",
+      "component": "StudentGrowthMeals",
+      "key": "swapDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "锁定两道，替换一道",
+          "rect": {
+            "top": 135,
+            "bottom": 255,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 120
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 0,
+            "ch": 0
+          },
+          "footer": {
+            "top": 191,
+            "bottom": 239,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": [
+        "POST /api/v1/growth/me/meals/recommend"
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/notifications",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/notifications",
+      "component": "NotificationCenter",
+      "key": "preferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 135,
+            "bottom": 892,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 757
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 779,
+            "ch": 637
+          },
+          "footer": {
+            "top": 828,
+            "bottom": 876,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/account",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 144,
+            "bottom": 756,
+            "left": 400,
+            "right": 1040,
+            "width": 640,
+            "height": 611
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 640,
+            "cw": 640,
+            "sh": 558,
+            "ch": 558
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "1440x900",
+      "role": "student",
+      "path": "/account",
+      "component": "AccountCenter",
+      "key": "notificationPreferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 135,
+            "bottom": 892,
+            "left": 440,
+            "right": 1000,
+            "width": 560,
+            "height": 757
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 528,
+            "cw": 528,
+            "sh": 779,
+            "ch": 637
+          },
+          "footer": {
+            "top": 828,
+            "bottom": 876,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/audit",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/audit",
+      "component": "AdminAudit",
+      "key": "detailVisible",
+      "boxes": [
+        {
+          "cls": "audit-drawer el-drawer rtl open",
+          "title": "审计详情审计详情",
+          "rect": {
+            "top": 0,
+            "bottom": 844,
+            "left": 16,
+            "right": 390,
+            "width": 374,
+            "height": 844
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 374,
+            "cw": 374,
+            "sh": 757,
+            "ch": 757
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "AdminClasses",
+      "key": "classDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建班级",
+          "rect": {
+            "top": 127,
+            "bottom": 502,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 375
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 255,
+            "ch": 255
+          },
+          "footer": {
+            "top": 438,
+            "bottom": 486,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "AdminClasses",
+      "key": "memberDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "加入学生",
+          "rect": {
+            "top": 127,
+            "bottom": 371,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 245
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 125,
+            "ch": 125
+          },
+          "footer": {
+            "top": 307,
+            "bottom": 355,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/classes",
+      "component": "AdminClasses",
+      "key": "memberImportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批量导入班级学生",
+          "rect": {
+            "top": 127,
+            "bottom": 564,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 438
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 318,
+            "ch": 318
+          },
+          "footer": {
+            "top": 500,
+            "bottom": 548,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "AdminUsers",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建账号",
+          "rect": {
+            "top": 127,
+            "bottom": 642,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 516
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 396,
+            "ch": 396
+          },
+          "footer": {
+            "top": 578,
+            "bottom": 626,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "AdminUsers",
+      "key": "importVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批量导入账号（CSV）",
+          "rect": {
+            "top": 127,
+            "bottom": 566,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 439
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 319,
+            "ch": 319
+          },
+          "footer": {
+            "top": 502,
+            "bottom": 550,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/users",
+      "component": "AdminUsers",
+      "key": "profileVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "设置学生性别与年级",
+          "rect": {
+            "top": 127,
+            "bottom": 512,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 385
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 265,
+            "ch": 265
+          },
+          "footer": {
+            "top": 448,
+            "bottom": 496,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "AdminItems",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建体测项目",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 768,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "AdminItems",
+      "key": "detailVisible",
+      "boxes": [
+        {
+          "cls": "item-drawer el-drawer rtl open",
+          "title": "项目字典 · 项目详情项目详情",
+          "rect": {
+            "top": 0,
+            "bottom": 844,
+            "left": 16,
+            "right": 390,
+            "width": 374,
+            "height": 844
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 374,
+            "cw": 374,
+            "sh": 755,
+            "ch": 755
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/items",
+      "component": "AdminItems",
+      "key": "constraintDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "项目字典口径与维护约束",
+          "rect": {
+            "top": 127,
+            "bottom": 684,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 558
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 438,
+            "ch": 438
+          },
+          "footer": {
+            "top": 620,
+            "bottom": 668,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/rules",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/rules",
+      "component": "AdminRules",
+      "key": "constraintDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "评分规则校验与版本约束",
+          "rect": {
+            "top": 127,
+            "bottom": 595,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 469
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 349,
+            "ch": 349
+          },
+          "footer": {
+            "top": 531,
+            "bottom": 579,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/overview",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/overview",
+      "component": "AdminOpsOverview",
+      "key": "exportVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "国标上报样例导出",
+          "rect": {
+            "top": 127,
+            "bottom": 247,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 120
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 0,
+            "ch": 0
+          },
+          "footer": {
+            "top": 183,
+            "bottom": 231,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/analytics",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "component": "AdminExtModelConsole",
+      "key": "providerDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新增模型渠道",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 883,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "component": "AdminExtModelConsole",
+      "key": "placeholderDialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "编辑占位图 ·",
+          "rect": {
+            "top": 127,
+            "bottom": 525,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 398
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 278,
+            "ch": 278
+          },
+          "footer": {
+            "top": 461,
+            "bottom": 509,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "component": "AdminGrowthCanteen",
+      "key": "dishDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建菜品",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 1097,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "component": "AdminGrowthCanteen",
+      "key": "offerDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新增供应",
+          "rect": {
+            "top": 127,
+            "bottom": 731,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 604
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 484,
+            "ch": 484
+          },
+          "footer": {
+            "top": 667,
+            "bottom": 715,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "component": "AdminGrowthFoodLibrary",
+      "key": "foodDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "手动新增食物",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 889,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "component": "AdminGrowthFoodLibrary",
+      "key": "lookupDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "调用大模型检索食物营养草稿",
+          "rect": {
+            "top": 127,
+            "bottom": 398,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 272
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 152,
+            "ch": 152
+          },
+          "footer": {
+            "top": 334,
+            "bottom": 382,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "component": "AdminGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建模板草稿",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 1605,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/announcements",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/admin/announcements",
+      "component": "AdminAnnouncements",
+      "key": "dialogVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建系统公告",
+          "rect": {
+            "top": 127,
+            "bottom": 595,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 468
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 348,
+            "ch": 348
+          },
+          "footer": {
+            "top": 531,
+            "bottom": 579,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/account",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "admin",
+      "path": "/account",
+      "component": "AccountCenter",
+      "key": "notificationPreferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 876,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher",
+      "component": "TeacherHome",
+      "key": "createVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "新建体测批次",
+          "rect": {
+            "top": 127,
+            "bottom": 447,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 320
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 200,
+            "ch": 200
+          },
+          "footer": {
+            "top": 383,
+            "bottom": 431,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher",
+      "component": "TeacherHome",
+      "key": "rosterVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "· 学生名单",
+          "rect": {
+            "top": 127,
+            "bottom": 368,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 242
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 122,
+            "ch": 122
+          },
+          "footer": {
+            "top": 304,
+            "bottom": 352,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批准免测申请",
+          "rect": {
+            "top": 127,
+            "bottom": 344,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 217
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 97,
+            "ch": 97
+          },
+          "footer": {
+            "top": 280,
+            "bottom": 328,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "component": "TeacherBatch",
+      "key": "appealActionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "驳回成绩申诉",
+          "rect": {
+            "top": 127,
+            "bottom": 504,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 378
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 258,
+            "ch": 258
+          },
+          "footer": {
+            "top": 440,
+            "bottom": 488,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "component": "TeacherBatch",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "批准免测申请",
+          "rect": {
+            "top": 127,
+            "bottom": 344,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 217
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 97,
+            "ch": 97
+          },
+          "footer": {
+            "top": 280,
+            "bottom": 328,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "component": "TeacherBatch",
+      "key": "appealActionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "驳回成绩申诉",
+          "rect": {
+            "top": 127,
+            "bottom": 504,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 378
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 258,
+            "ch": 258
+          },
+          "footer": {
+            "top": 440,
+            "bottom": 488,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "component": "TeacherGrowthAdjustments",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通过调整申请",
+          "rect": {
+            "top": 127,
+            "bottom": 374,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 247
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 127,
+            "ch": 127
+          },
+          "footer": {
+            "top": 310,
+            "bottom": 358,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "component": "TeacherGrowthReviews",
+      "key": "detailDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "周报内容",
+          "rect": {
+            "top": 127,
+            "bottom": 247,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 120
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 0,
+            "ch": 0
+          },
+          "footer": {
+            "top": 183,
+            "bottom": 231,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "component": "TeacherGrowthReviews",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通过周报解释",
+          "rect": {
+            "top": 127,
+            "bottom": 374,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 247
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 127,
+            "ch": 127
+          },
+          "footer": {
+            "top": 310,
+            "bottom": 358,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "component": "TeacherGrowthTemplates",
+      "key": "dialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通过并启用模板",
+          "rect": {
+            "top": 127,
+            "bottom": 374,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 247
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 127,
+            "ch": 127
+          },
+          "footer": {
+            "top": 310,
+            "bottom": 358,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "component": "TeacherTest",
+      "key": "reviewDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "确认复核通过",
+          "rect": {
+            "top": 127,
+            "bottom": 469,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 342
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 222,
+            "ch": 222
+          },
+          "footer": {
+            "top": 405,
+            "bottom": 453,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "component": "TeacherTest",
+      "key": "revisionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "创建更正修订",
+          "rect": {
+            "top": 127,
+            "bottom": 468,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 342
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 222,
+            "ch": 222
+          },
+          "footer": {
+            "top": 404,
+            "bottom": 452,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/account",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "teacher",
+      "path": "/account",
+      "component": "AccountCenter",
+      "key": "notificationPreferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 876,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student",
+      "component": "StudentHome",
+      "key": "exemptionDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "提交免测申请",
+          "rect": {
+            "top": 127,
+            "bottom": 365,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 238
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 118,
+            "ch": 118
+          },
+          "footer": {
+            "top": 301,
+            "bottom": 349,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/history",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/history",
+      "component": "StudentHistory",
+      "key": "appealDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "申请成绩复核",
+          "rect": {
+            "top": 127,
+            "bottom": 470,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 343
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 223,
+            "ch": 223
+          },
+          "footer": {
+            "top": 406,
+            "bottom": 454,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/history",
+      "component": "StudentHistory",
+      "key": "detailDrawer",
+      "boxes": [
+        {
+          "cls": "history-drawer el-drawer rtl open",
+          "title": "成绩详情体测成绩",
+          "rect": {
+            "top": 0,
+            "bottom": 844,
+            "left": 16,
+            "right": 390,
+            "width": 374,
+            "height": 844
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 374,
+            "cw": 374,
+            "sh": 757,
+            "ch": 757
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "logDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "完成反馈 ·",
+          "rect": {
+            "top": 127,
+            "bottom": 517,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 390
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 270,
+            "ch": 270
+          },
+          "footer": {
+            "top": 453,
+            "bottom": 501,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "rescheduleDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "改期",
+          "rect": {
+            "top": 127,
+            "bottom": 451,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 325
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 205,
+            "ch": 205
+          },
+          "footer": {
+            "top": 387,
+            "bottom": 435,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "adjustDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "调整本次课次",
+          "rect": {
+            "top": 127,
+            "bottom": 495,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 369
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 249,
+            "ch": 249
+          },
+          "footer": {
+            "top": 431,
+            "bottom": 479,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/plan",
+      "component": "StudentGrowthPlan",
+      "key": "pauseDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "暂停计划",
+          "rect": {
+            "top": 127,
+            "bottom": 448,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 322
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 202,
+            "ch": 202
+          },
+          "footer": {
+            "top": 384,
+            "bottom": 432,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/meals",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": [
+        "POST /api/v1/growth/me/meals/recommend"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/student/growth/meals",
+      "component": "StudentGrowthMeals",
+      "key": "swapDialog",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "锁定两道，替换一道",
+          "rect": {
+            "top": 127,
+            "bottom": 247,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 120
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 0,
+            "ch": 0
+          },
+          "footer": {
+            "top": 183,
+            "bottom": 231,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": [
+        "POST /api/v1/growth/me/meals/recommend"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/notifications",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/notifications",
+      "component": "NotificationCenter",
+      "key": "preferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 876,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/account",
+      "component": "FeatureSearch",
+      "key": "visible",
+      "boxes": [
+        {
+          "cls": "el-dialog is-align-center feature-search-dialog",
+          "title": "",
+          "rect": {
+            "top": 121,
+            "bottom": 723,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 601
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 367,
+            "cw": 367,
+            "sh": 548,
+            "ch": 548
+          },
+          "footer": null,
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    },
+    {
+      "viewport": "390x844",
+      "role": "student",
+      "path": "/account",
+      "component": "AccountCenter",
+      "key": "notificationPreferencesVisible",
+      "boxes": [
+        {
+          "cls": "el-dialog",
+          "title": "通知偏好",
+          "rect": {
+            "top": 127,
+            "bottom": 836,
+            "left": 12,
+            "right": 378,
+            "width": 367,
+            "height": 709
+          },
+          "inViewport": true,
+          "body": {
+            "sw": 335,
+            "cw": 335,
+            "sh": 876,
+            "ch": 589
+          },
+          "footer": {
+            "top": 772,
+            "bottom": 820,
+            "inViewport": true
+          },
+          "headerVisible": true
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "nonGet": []
+    }
+  ]
+}

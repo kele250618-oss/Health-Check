@@ -1,0 +1,1825 @@
+{
+  "summary": {
+    "conditions": [
+      "light-1440",
+      "dark-1440",
+      "light-390"
+    ],
+    "totalClicks": 93,
+    "pageOverflow": 0,
+    "clipped": 19,
+    "tableOverflow": 9,
+    "white": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0
+  },
+  "results": [
+    {
+      "condition": "light-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "模型渠道",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": null
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "模型路由",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": null
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "灰度开关",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "占位图与日志",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": null
+          },
+          {
+            "inner": 0,
+            "shell": null
+          },
+          {
+            "inner": 0,
+            "shell": null
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "admin",
+      "route": "/admin/growth/canteen",
+      "tab": "每日供应",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "admin",
+      "route": "/admin/growth/canteen",
+      "tab": "菜品档案",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "学生名单与进度",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "逐条录入",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "CSV 导入",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "免测审核 1",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "成绩申诉",
+      "index": 4,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "全部",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "未读（0）",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "已归档",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "个人资料",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "账号安全",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "消息与偏好",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "我的数据",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "隐私与帮助",
+      "index": 4,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student",
+      "tab": "单项得分与薄弱项",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student",
+      "tab": "教师解读报告",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "成绩对比",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "可比趋势",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "全部记录",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "成绩确认与申诉",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "外出就餐",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "自由查询",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "食堂选餐（可选）",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "本周课次明细",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "复测对比",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-1440",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "历史周报",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "模型渠道",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": null
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "模型路由",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": null
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "灰度开关",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "占位图与日志",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": null
+          },
+          {
+            "inner": 0,
+            "shell": null
+          },
+          {
+            "inner": 0,
+            "shell": null
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "admin",
+      "route": "/admin/growth/canteen",
+      "tab": "每日供应",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "admin",
+      "route": "/admin/growth/canteen",
+      "tab": "菜品档案",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "学生名单与进度",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "逐条录入",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "CSV 导入",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "免测审核 1",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "成绩申诉",
+      "index": 4,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "全部",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "未读（0）",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "已归档",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "个人资料",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "账号安全",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "消息与偏好",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "我的数据",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/account",
+      "tab": "隐私与帮助",
+      "index": 4,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student",
+      "tab": "单项得分与薄弱项",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student",
+      "tab": "教师解读报告",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "成绩对比",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "可比趋势",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "全部记录",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "成绩确认与申诉",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 239
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 239
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "外出就餐",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "自由查询",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "食堂选餐（可选）",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "本周课次明细",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 0,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "复测对比",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "dark-1440",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "历史周报",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "模型渠道",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 616,
+            "shell": null
+          }
+        ],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "模型接入与切换控制台",
+            "sw": 130,
+            "cw": 53
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "模型路由",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 436,
+            "shell": null
+          }
+        ],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "模型接入与切换控制台",
+            "sw": 130,
+            "cw": 53
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "智谱 GLM（zhipu/glm-5.3-flash）· 健康",
+            "sw": 259,
+            "cw": 254
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "灰度开关",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "模型接入与切换控制台",
+            "sw": 130,
+            "cw": 53
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "admin",
+      "route": "/admin/ext/model-console",
+      "tab": "占位图与日志",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 340,
+            "shell": null
+          },
+          {
+            "inner": 202,
+            "shell": null
+          },
+          {
+            "inner": 192,
+            "shell": null
+          }
+        ],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "模型接入与切换控制台",
+            "sw": 130,
+            "cw": 53
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "admin",
+      "route": "/admin/growth/canteen",
+      "tab": "每日供应",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 688,
+            "shell": 0
+          }
+        ],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "食堂菜品与供应",
+            "sw": 91,
+            "cw": 53
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "admin",
+      "route": "/admin/growth/canteen",
+      "tab": "菜品档案",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 770,
+            "shell": 0
+          }
+        ],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "食堂菜品与供应",
+            "sw": 91,
+            "cw": 53
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "学生名单与进度",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 578,
+            "shell": 0
+          }
+        ],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "student_a · 学生分组 DEMO",
+            "sw": 142,
+            "cw": 132
+          },
+          {
+            "cls": "",
+            "text": "student_b · 学生分组 DEMO",
+            "sw": 143,
+            "cw": 132
+          },
+          {
+            "cls": "",
+            "text": "student_c · 学生分组 DEMO",
+            "sw": 141,
+            "cw": 132
+          },
+          {
+            "cls": "",
+            "text": "student_d · 学生分组 DEMO",
+            "sw": 143,
+            "cw": 132
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "逐条录入",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "CSV 导入",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "免测审核 1",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 536,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "teacher",
+      "route": "/teacher/batches/1",
+      "tab": "成绩申诉",
+      "index": 4,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 736,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "全部",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "未读（0）",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/notifications",
+      "tab": "已归档",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/account",
+      "tab": "个人资料",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/account",
+      "tab": "账号安全",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/account",
+      "tab": "消息与偏好",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/account",
+      "tab": "我的数据",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/account",
+      "tab": "隐私与帮助",
+      "index": 4,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student",
+      "tab": "单项得分与薄弱项",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student",
+      "tab": "教师解读报告",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "成绩对比",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "历史成绩与对比",
+            "sw": 91,
+            "cw": 79
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 256
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 256
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "可比趋势",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "历史成绩与对比",
+            "sw": 91,
+            "cw": 79
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 256
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 256
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "全部记录",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "历史成绩与对比",
+            "sw": 91,
+            "cw": 79
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 256
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 256
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/history",
+      "tab": "成绩确认与申诉",
+      "index": 3,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [
+          {
+            "cls": "",
+            "text": "历史成绩与对比",
+            "sw": 91,
+            "cw": 79
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+            "sw": 447,
+            "cw": 256
+          },
+          {
+            "cls": "el-select__selected-item el-select__placeholder",
+            "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+            "sw": 310,
+            "cw": 256
+          }
+        ],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "外出就餐",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "自由查询",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/growth/meals",
+      "tab": "食堂选餐（可选）",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "本周课次明细",
+      "index": 0,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [
+          {
+            "inner": 324,
+            "shell": 0
+          }
+        ],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "复测对比",
+      "index": 1,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "condition": "light-390",
+      "role": "student",
+      "route": "/student/growth/reviews",
+      "tab": "历史周报",
+      "index": 2,
+      "metrics": {
+        "overflowX": 0,
+        "tables": [],
+        "clipped": [],
+        "white": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    }
+  ]
+}

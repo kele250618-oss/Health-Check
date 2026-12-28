@@ -33,9 +33,11 @@ const demoError = ref('')
 const passwordFocused = ref(false)
 const capsLockOn = ref(false)
 const showCapsLock = computed(() => passwordFocused.value && capsLockOn.value)
-/** 演示区分隔线、加载/失败态与演示账号卡片统一显隐；生产环境无演示账号时整块隐藏，不展示空态提示。 */
+/** 开发环境保留加载/失败态；生产环境只在确实拿到演示账号时显示，避免初始化 loading 闪现。 */
 const showDemoSection = computed(
-  () => demoLoading.value || demoError.value.length > 0 || demoAccounts.value.length > 0,
+  () =>
+    demoAccounts.value.length > 0 ||
+    (import.meta.env.DEV && (demoLoading.value || demoError.value.length > 0)),
 )
 
 function handlePasswordKey(event: KeyboardEvent) {
@@ -114,7 +116,13 @@ async function submit() {
     return
   }
   try {
-    await auth.login(form.login.trim(), form.password)
+    const loggedIn = await auth.login(form.login.trim(), form.password)
+    if (loggedIn.mustChangePassword) {
+      // 管理员重置密码后的首次登录：明确提示并先改密，改密成功后再重新登录进入角色首页
+      ElMessage.warning('首次登录须修改临时密码，请先完成改密')
+      await router.replace({ name: 'account' })
+      return
+    }
     ElMessage.success('登录成功')
     if (switchedFromAccount.value) {
       // 切换账号入口不沿用旧账号的回跳目标，直接进入新账号角色首页
@@ -156,7 +164,7 @@ onMounted(loadDemoAccounts)
         <div class="login-card__head">
           <h2>账号登录</h2>
           <p>高校体质健康测试成绩记录、评分与解读</p>
-          <p class="login-card__guide">请使用管理员或院系分配的账号登录</p>
+          <p class="login-card__guide">请使用系统管理员分配的账号登录；首次登录须修改临时密码</p>
         </div>
 
         <div v-if="switchedFromAccount" class="login-notice" role="status">

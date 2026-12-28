@@ -12,6 +12,7 @@ import type {
   RuleSetDetail,
   RuleSetSummary,
   RuleValidationResponse,
+  UserPasswordResetResponse,
   UserView,
 } from './types'
 
@@ -98,6 +99,12 @@ export async function setUserEnabled(id: number, enabled: boolean): Promise<User
 
 export async function updateUserProfile(id: number, payload: UserProfilePayload): Promise<UserView> {
   const { data } = await http.put<UserView>(`/admin/users/${id}/profile`, payload)
+  return data
+}
+
+/** 管理员重置他人密码：仅成功响应返回一次性临时密码，目标账号首次登录须改密。 */
+export async function resetUserPassword(id: number): Promise<UserPasswordResetResponse> {
+  const { data } = await http.post<UserPasswordResetResponse>(`/admin/users/${id}/reset-password`)
   return data
 }
 

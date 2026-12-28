@@ -416,7 +416,7 @@ onMounted(async () => {
 
       <div v-else class="hc-card table-shell">
         <el-table :data="offers" stripe>
-          <el-table-column label="供应" min-width="150">
+          <el-table-column label="供应" min-width="134">
             <template #default="{ row }">
               <strong>{{ row.dishName }}</strong>
               <div class="muted mono">{{ row.dishCode }} · #{{ row.id }}</div>

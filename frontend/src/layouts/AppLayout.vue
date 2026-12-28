@@ -88,6 +88,7 @@ const themeModeOptions = [
 const themeToggleLabel = computed(() =>
   resolvedTheme.value === 'dark' ? '切换到浅色模式' : '切换到深色模式',
 )
+const mustChangePassword = computed(() => auth.user?.mustChangePassword === true)
 const unreadCount = ref(0)
 const notificationPanelVisible = ref(false)
 const notificationBellRef = ref<HTMLButtonElement | null>(null)
@@ -276,7 +277,7 @@ function toggleCollapsed() {
 
 /** 公告未读红点（EXAM-04）：进入应用与切换页面时刷新，公告弹层内操作后通过 unread-change 即时同步。 */
 async function refreshUnread() {
-  if (!auth.isAuthenticated) return
+  if (!auth.isAuthenticated || mustChangePassword.value) return
   try {
     const result = await getUnreadCount()
     unreadCount.value = result.unreadCount
@@ -295,7 +296,7 @@ function stopUnreadPolling() {
 
 function startUnreadPolling() {
   stopUnreadPolling()
-  if (!auth.isAuthenticated || typeof document === 'undefined' || document.visibilityState !== 'visible') return
+  if (!auth.isAuthenticated || mustChangePassword.value || typeof document === 'undefined' || document.visibilityState !== 'visible') return
   unreadTimer = window.setInterval(() => {
     if (auth.isAuthenticated && document.visibilityState === 'visible') {
       void refreshUnread()
@@ -313,7 +314,7 @@ function stopUnreadStream() {
 
 function startUnreadStream() {
   stopUnreadStream()
-  if (!auth.isAuthenticated || typeof EventSource === 'undefined') return
+  if (!auth.isAuthenticated || mustChangePassword.value || typeof EventSource === 'undefined') return
   const source = new EventSource('/api/v1/notifications/stream')
   unreadStream = source
   source.addEventListener('unread', (event) => {
@@ -335,7 +336,7 @@ function startUnreadStream() {
 function handleVisibilityChange() {
   if (typeof document === 'undefined') return
   if (document.visibilityState === 'visible') {
-    if (auth.isAuthenticated) {
+    if (auth.isAuthenticated && !mustChangePassword.value) {
       void refreshUnread()
       startUnreadPolling()
     } else {
@@ -1074,6 +1075,7 @@ function goAccountCenter() {
             </el-icon>
           </button>
           <button
+            v-if="!mustChangePassword"
             ref="notificationBellRef"
             class="topbar__bell"
             type="button"

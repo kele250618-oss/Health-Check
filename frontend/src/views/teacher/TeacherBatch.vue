@@ -1348,7 +1348,7 @@ onMounted(() => {
                   </template>
                 </el-table-column>
                 <el-table-column label="免测原因" min-width="230">
-                  <template #default="{ row }"><span class="reason-text">{{ row.reason }}</span></template>
+                  <template #default="{ row }"><span class="reason-text reason-text--wrap">{{ row.reason }}</span></template>
                 </el-table-column>
                 <el-table-column label="状态" min-width="110">
                   <template #default="{ row }">
@@ -2534,6 +2534,14 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 免测审核原因属于关键审核信息，完整换行展示，不做单行省略 */
+.table-shell :deep(.reason-text--wrap) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .review-meta span {

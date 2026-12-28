@@ -18,6 +18,17 @@ export interface CurrentUser {
   login: string
   displayName: string
   role: Role
+  /** 管理员重置密码后为 true，首次登录须先在个人中心修改密码。 */
+  mustChangePassword?: boolean
+}
+
+/** 管理员重置他人密码的一次性响应：临时密码仅在本次响应返回，不写入浏览器存储。 */
+export interface UserPasswordResetResponse {
+  userId: number
+  login: string
+  displayName: string
+  temporaryPassword: string
+  mustChangePassword: boolean
 }
 
 export interface CsrfResponse {

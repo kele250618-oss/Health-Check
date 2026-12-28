@@ -2451,3 +2451,120 @@ pm run build：成功（Vite 构建通过），退出码 0。
 
 **边界**
 - 移动端宽表仍沿用既有内部横向滑动 + 固定操作列模式，未重做移动端卡片；未测 Firefox/Safari 与真实移动设备；保留并行会话未提交改动；未提交/推送。
+
+
+### 120. UI 修复整合文档落地（2026-12-28 20:33，Asia/Shanghai）
+
+- 新增 `docs/UI修复整合说明_2026-12-28.md`：将 2026-12-28 全部 UI 修复（管理端菜单分组排序、侧栏布局与滚动条、图表悬停/tooltip、公开认证页与登录页、全站表格截断/宽表溢出、超高弹窗、标签折行与登录页说明截断）整合为单一文档，含问题对照、文件变更清单、最终实跑验证（typecheck 0 错 / 48 文件 305 项测试 / build 成功 / 106 状态浏览器巡检）、回归注意事项与边界。
+- 证据 `docs/evidence/ui-audit/ui-check-20261228/README.md` 顶部补充整合文档链接；未改业务代码。
+
+### 121. DOC-01 公开认证页与个人中心口径修正（2026-12-28 20:36～20:40，Asia/Shanghai；未提交）
+
+按 `03_下一步任务提示词.md` §0.1 修正三处与系统实际能力不一致的提示口径；只改文案与对应测试，不新增公开注册、自助找回、短信/邮箱验证码、管理员后台重置密码或任何后端/数据库/认证逻辑；保留工作区所有并行未提交改动，未提交/推送。
+
+**改动文件**
+- `frontend/src/views/AccountOpenView.vue`：导语改为“学生与教师账号须先由任课教师或院系教务核对名单，再由系统管理员在‘账号管理’中统一创建，或通过 CSV 批量导入”；学生/教师/管理员开通方式与初始账号发放统一改为“系统管理员”；保留标题、角色列表、链接与“不提供注册申请或提交入口”说明。
+- `frontend/src/views/ForgotPasswordView.vue`：导语明确“未启用短信或邮箱自助找回，也暂未开放后台自助重置密码入口”，按学校线下流程核验处理；5 步标题/说明改为登记、按学校流程核验等待、按学校通知登录；安全提示、链接与“不提交任何重置请求”说明保留。
+- `frontend/src/views/AccountCenter.vue`（仅两处）：FAQ 第 1 条答案改为“不提供自助找回，也暂未开放后台自助重置密码入口；请联系任课教师、院系教务或系统管理员，按学校流程处理”；安全提示最后一条同步为“请任课教师、院系教务或系统管理员按学校流程处理”。个人中心功能、表单、按钮、样式及其它文案未动。
+- `frontend/src/views/__tests__/PublicAuthPages.test.ts`：更新新文案断言，增加旧口径反向断言；保留无 form/input/button/textarea、无接口/存储、链接数量与 href 等断言。
+- `frontend/src/views/__tests__/AccountCenter.test.ts`：在安全页与 FAQ 测试补充新口径断言及旧口径反向断言。
+- `docs/AI交接_2026-12-28_UI修复与公开认证页.md`：仅修正 §1.5 中“管理员/院系按名单创建”与忘记密码/后台重置相关的错误口径句；其余历史记录保留。
+
+**验证（实跑）**
+- 定向：`PublicAuthPages.test.ts` 3 项 + `AccountCenter.test.ts` 25 项 = **2 文件 / 28 项通过**；回归：`LoginView.test.ts` 11 项 + `router.test.ts` 7 项 + `PublicAuthPages.test.ts` 3 项 = **3 文件 / 21 项通过**（20:39，`router.test.ts` 单跑通过）。
+- `npm run typecheck` 退出码 0；`npm run build` 退出码 0，Vite 11.83 s（20:39）。
+- 旧口径 grep：`管理员核实后重置密码|管理员或院系按班级名单开通|院系教务统一创建|请联系管理员或院系教务重置` 在 `frontend/src` 仅剩测试中的反向断言（无页面残留）。
+- 未运行真实浏览器/完整 E2E；仅组件单测 + typecheck/build。`LoginView.vue` 头部“请使用管理员或院系分配的账号登录”、AccountCenter 资料更正句等不在 §0.1 范围的既有表述未改动。
+
+**边界**
+- 不新增任何注册/找回/验证码/管理员重置密码/强制首次改密能力；未改 `LoginView.vue`、`router/index.ts`、`AccountCenter.vue` 其它内容、后端、数据库、迁移、样式；未提交/推送；TEST-01 随后按顺序单独完成（见 §122）。
+
+### 122. TEST-01 前端全量测试稳定性修复（2026-12-28 20:40～20:44，Asia/Shanghai；未提交）
+
+在 DOC-01 完成并验证后单独执行 TEST-01；只改测试侧文件（`setup.ts`、`router.test.ts`、`AdminExtModelConsoleFlags.test.ts`），未改 `vitest.config.ts`、业务源码、路由实现、API、后端、迁移、样式与公开认证页；不提交/推送，保留工作区并行未提交文档改动。
+
+**复现与根因**
+- 既有 20:35 检查：全量 48 文件/305 项两次 304/305；`router.test.ts` 首个 `beforeEach` 并行 30s 超时（单文件 7/7 通过）；`AdminExtModelConsoleFlags` 结束 5 条 rAF 未处理拒绝。
+- 本轮修复前实跑（热缓存、无并行测试）：全量 3 次均 48/305 通过（16.01/14.82/15.82s，退出码 0）；单跑 router 7/7（测试 2.44s）、AdminExt 9/9；未复现原超时，但实测到：全量并行 router 首次导航 8.36s vs 单跑 2.44s；jsdom 直接探测 rAF/cAF 为 `undefined`；AdminExt 使用 `ElMessage` 而无清理。
+- 根因：① setup 缺 rAF/cAF，jsdom 默认不提供，ElMessage 过渡/清理在测试销毁后调度 rAF；② router 单例首次 `replace('/login')` 懒加载 LoginView，并行冷启动/编译竞争下 30s hook 预算不足，测试无预热。
+
+**修复**
+- `frontend/src/test/setup.ts`：新增 rAF/cAF polyfill（setTimeout 16ms/clearTimeout，挂 window + globalThis），保留既有 ResizeObserver/matchMedia/scrollTo stub。
+- `frontend/src/views/__tests__/AdminExtModelConsoleFlags.test.ts`：新增 `afterEach`（`ElMessage.closeAll` → flush → 35ms → 清 body → restoreMocks）；新增 1 项 rAF/cAF 稳定性回归测试（9→10 项）。
+- `frontend/src/__tests__/router.test.ts`：测试侧预热 `import '@/views/LoginView.vue'`；`beforeEach` 单钩子 60s 安全预算（全局 hookTimeout 仍 30000）；7 项断言未改/未删；未改业务懒加载。
+- `frontend/vitest.config.ts` 未改。
+
+**验证（实跑）**
+- 定向：router 7/7（测试 1.57s，较修复前 2.44s）；AdminExt 10/10；`npm run typecheck` 退出码 0。
+- `npm test` 连续 3 次：**48 文件 / 306 项全部通过**，18.00s / 14.99s / 13.92s（wall 19.17/16.26/15.14s），退出码均 0；`FAIL|Hook timed out|requestAnimationFrame|Unhandled|unhandled|ReferenceError|Vue warn` 扫描均无命中；测试数因新增稳定性回归由 305 增至 306。
+- `npm run build`：退出码 0，Vite 10.74s。
+- 日志：本机 `.runtime/doc01-test01/`（忽略目录）。
+
+**边界**
+- 热缓存下未复现原 30s 超时，已如实记录；修复依据原构建检查失败事实、并行/单跑耗时差及 jsdom 缺 rAF 实测；未降低断言强度。
+- 未运行完整浏览器 E2E/真实模型/性能/后端测试；未改业务/后端/公开认证页；未提交/推送；当前工作区含并行未提交文档改动，非最终冻结。
+
+### 123. 提示词与结项状态文档同步（2026-12-28 20:48，仅文档）
+
+按用户“继续执行，修复提示词说明的文档”将两项已完成小修的结项状态同步到提示词/状态入口，避免后续接手重复执行；本轮**只改文档，未改代码、测试或运行态**，未提交/推送。
+
+- `docs/待开发与未完成功能/03_下一步任务提示词.md`：顶部状态改为 §0.1 DOC-01、§0.2 TEST-01 **均已完成**；§0.1/§0.2 标题注明完成时间（20:40/20:44）并加执行结果与“不要重复执行”；§8 已完成提示词清单补充两项。
+- `docs/全系统构建检查与需求分析_2026-12-28.md`：顶部新增 20:45 后续执行状态；§0 结论项 2/3/4/5 标注已修/剩余；§2 规模注明 305→306；§3.1 增加 20:44 状态说明；§5 标题标注“已执行完成、保留作历史提示词”；§6 增加 20:48 变更记录。
+- `docs/需求实现文档.md`：§0“当前核实口径”更新为 20:45，注明 DOC-01/TEST-01 已修复、勿重复执行。
+- `docs/AI交接_2026-12-28_UI修复与公开认证页.md`：§3 顶部补充 20:44 后续更新（48 文件/306 项 ×3、typecheck/build 通过；旧 305 项为历史口径）。
+- 保留 `docs/UI修复整合说明_2026-12-28.md`（并行未提交）、`docs/evidence/ui-audit/...`、`recheck-20261228/` 等并行内容未触碰；保留历史快照与旧数字时点，不重写历史。
+
+未改业务/测试/后端；未运行新验证（本轮为纯文档同步，引用 20:38～20:44 实跑结果）；未提交/推送；当前仍非最终冻结。
+
+### 124. 全站 UI 修复复核与补充修复（2026-12-28 20:35～21:05，Asia/Shanghai；未提交）
+
+按 `docs/UI修复整合说明_2026-12-28.md`、本文件 §112～§120 与当前代码复核全站 UI；以 `4ccc072` 及工作区并行 DOC-01/TEST-01 为基线，已满足项不重复改写，仅修复复核确认的缺口；不改后端、数据库、接口、路由、权限与业务规则，不新增依赖。
+
+**复核结论**
+- UI-01：管理端顶层顺序为系统治理台/统计分析与可视化/免测与批次总览，分组顺序为训练与营养→教学视角→基础与权限→系统运维；`/admin/users`、`/admin/audit`、`/admin/growth/templates` 自动展开索引分别为 2/3/0，`/admin/users` 展开 `sidebar-group-admin-access`；15 项、15 tooltip 与不变文案保持不变。
+- UI-02/03/04/06/07：侧栏布局与滚动条、图表 hoverBand/tooltip、公开认证页、全局弹窗高度约束、训练模板标签与登录页单屏均通过当前代码与既有专项证据复核。
+- 备注：并行 DOC-01 已将登录页与公开页口径更新为“系统管理员统一创建/暂未开放后台自助重置”，测试同步；本复核未回退。
+
+**本轮补充修复**
+- `frontend/src/views/admin/AdminGrowthCanteen.vue`：每日供应表「供应」列 min-width 150→134，供应表最小列宽合计 1060→1044（菜品表 1126 不变）；1440 实测表/容器均 1134，无内部横向滚动。
+- `frontend/src/views/admin/AdminExtModelConsole.vue`：AI 审计日志「事件」列 min-width 96→116，修复「纯规则回退」标签被裁；模型控制台 4 个页签均无业务文本截断。
+- `frontend/src/views/teacher/TeacherBatch.vue`：免测审核「免测原因」增加 `reason-text--wrap` 完整换行，不再单行省略；成绩申诉原因既有两行策略不变。
+
+**验证（实跑）**
+- 当前环境 PATH 无 `npm`，使用 bundled Node + pnpm 执行等价脚本：`typecheck` 退出码 0；`test` **48 文件 / 306 项全部通过**（含 TEST-01 的 306 口径）；`build` 退出码 0（Vite 11.02 s）。
+- 全路由：55 路由 ×（浅 1440/浅 390/深 1440）=165 视图；页面横向溢出 0、1440 业务表格内部溢出 0、深色白块 0、页面/控制台错误 0。390 宽表保留既有内部横向滚动（14 个视图有表格内部滚动）与组件/次要元信息省略。
+- 页签：9 个页签页、31 页签 × 3 条件 =93 次点击；页面溢出 0、白块 0、页面/控制台错误 0；1440 下仅学生历史页 `el-select` 已选值存在组件级省略。
+- 目标页：食堂供应/菜品、食物库、规则、总览、模型控制台、报告解读、训练指南均无页面溢出与业务文本截断；总览批次表/规则表宽 1086、食堂与食物库 1134、模型控制台 1102、报告解读 522。新建模板/新建菜品弹窗底边均 892≤900、footer 底边 876；训练模板标签宽 128px；登录页高度 900、卡片上下内边距 28px、账号说明完整换行。
+- 公开页：`/login`、`/register`、`/forgot-password` 在 1440 浅/深均无横向溢出、高度 900；390 浅无横向溢出。
+- 核心弹窗/抽屉：142 个展开状态（1440×900 / 390×844）全部在视口内、footer 可见、body 无横向溢出；页面/控制台错误 0。过程仅触发 `/api/v1/growth/me/meals/recommend` 读计算 POST，无表单提交/业务写入。
+- 证据：`docs/evidence/ui-audit/ui-check-20261228/recheck-20261228/`（`full-results.json`、`tabs-results.json`、`targeted-results.json`、`dialogs-results.json`、`public-results.json`、`rules-lines.json`、`screenshots/`、`commands/`、`README.md`）；同时补充 `docs/evidence/ui-audit/ui-check-20261228/README.md`、`docs/UI修复整合说明_2026-12-28.md`。
+
+**边界**
+- 未运行依赖空库 + seed 的完整浏览器 E2E、后端测试、真实模型/性能；未测 Firefox/Safari、真实移动设备/读屏。
+- 1440 的 Element Plus 下拉已选值省略、390 顶栏面包屑/带 `title` 的审计摘要与移动端宽表次要元信息省略属于既有组件/移动端呈现策略，未在本轮重写；AdminItems 1474px 宽表例外保留。
+- 本轮三处为展示样式/列宽微调，未新增单测；既有 48 文件/306 项通过。未提交、未推送；当前工作区仍含并行会话未提交改动，非最终冻结。
+
+### 125. SEC-01c 管理员重置密码 + 强制首次改密（2026-12-28 21:01～21:36，Asia/Shanghai；未提交；最终全量已实跑）
+
+按用户授权实现 SEC-01c：在不接短信/邮箱自助找回、不做公开注册的前提下，把“忘记密码”指引与管理员“账号管理”打通为“校内线下核验 → 管理员重置并一次性发放临时密码 → 首次登录强制改密 → 旧密码/旧会话失效 → 审计”闭环。**21:22～21:36 收尾轮补齐并完成最终验证；以下均为当前工作区未提交状态，基于 `HEAD=4ccc072`。**
+
+**范围与实现（当前工作区，未提交）**
+- 迁移：`V23__user_must_change_password.sql`（`users.must_change_password TINYINT(1) NOT NULL DEFAULT 0`，位于 `credential_version` 之后；不新增表，业务表仍 43 张；V1～V22 旧迁移未改）。
+- 后端：`UserAdminController` 新增 `POST /api/v1/admin/users/{id}/reset-password`（仅 ADMIN、需 CSRF、无请求体）；`UserAdminService.resetPassword` 生成 16 位 `SecureRandom` 临时密码（大小写/数字/符号各至少 1 位、排除易混淆字符、不与登录名相同），仅 BCrypt 存库；`UserMapper.resetPassword` 递增 `credential_version` 并置 `must_change_password=1`；写入 `USER_PASSWORD_RESET` 审计（不含临时密码/旧密码/哈希，不发站内通知，不提供再次查询，GET 该路径 405）；禁止重置自己 422 `CANNOT_RESET_SELF`、停用账号 422 `USER_DISABLED`、不存在 404 `USER_NOT_FOUND`、并发状态变化 409 `USER_STATE_CHANGED`、非法 id 422 `INVALID_PARAMETER`；`CurrentUserResponse`/登录/`GET /me` 增加 `mustChangePassword`；`AccountStatusFilter` 强制改密门禁仅放行 `GET /me`、`GET /auth/csrf`、`PUT /me/password`、`DELETE /sessions/current`，其余 403 `PASSWORD_CHANGE_REQUIRED`（不清会话）；改密成功 `updatePasswordHash` 置 `must_change_password=0`、`credential_version+1`，旧会话/当前改密会话后续请求 401 `SESSION_REVOKED`（退出通道仍放行）。本轮收尾**未改后端实现**（后端由并行实现，经审查与测试验证）。
+- 前端：`api/types.ts` 增加 `mustChangePassword`；`api/admin.ts` 增加 `resetUserPassword`；`stores/auth.ts` 增加 `mustChangePassword` getter；`AdminUsers.vue` 操作列新增“重置密码”（仅启用且非当前登录账号；本人行提示“不可重置/停用自己”；二次确认；成功弹窗一次性展示临时密码/复制/关闭或卸载清空、不写浏览器存储；403/404/409/422/网络错误提示）；`LoginView.vue`/`router/index.ts` 登录后及守卫强制跳 `/account`（**强制改密时除 `/account` 外全部重定向**）；`AppLayout.vue` 强制改密期间暂停通知铃铛/未读轮询/SSE；`AccountCenter.vue` 强制改密态（默认且锁定“账号安全”，顶部提示“管理员已重置你的密码，请先修改密码后继续使用”，改密成功后退出重新登录）；`format.ts` 增加 `USER_PASSWORD_RESET: '管理员重置密码'` 审计标签；`ForgotPasswordView.vue` 按 §4.1 更新导语与 5 步，`AccountOpenView.vue` 说明系统管理员创建/CSV 导入、一次性临时密码与首次改密，`AccountCenter.vue` FAQ/安全提示按 §4.2 更新；两公开页仍无表单/输入框/发送按钮/接口调用，不新增验证码/自助找回。
+- 测试：新增 `backend/src/test/java/com/healthcheck/PasswordResetIntegrationTest.java`（5 项）、`UserPasswordResetIntegrationTest.java`（6 项）；前端更新 `AdminUsers.test.ts`（6 项）、`LoginView.test.ts`（13 项）、`router.test.ts`（8 项）、`AccountCenter.test.ts`（27 项）、`PublicAuthPages.test.ts`（3 项）、`AppLayoutNotifications.test.ts`（3 项）、`format.test.ts`（6 项）。
+
+**最终验证与证据（实跑）**
+- 后端定向：`.\mvnw.cmd -B "-Dtest=PasswordResetIntegrationTest,UserPasswordResetIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` → **Tests run: 11, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**（21:28，日志 `.runtime/sec01c-final-targeted.log`）。覆盖：管理员重置成功/一次性临时密码/BCrypt/标记/凭据版本/审计无明文、禁止重置自己/停用/不存在/非法 id、非 ADMIN 403、未登录 401、缺 CSRF 403、旧会话 `SESSION_REVOKED`、强制改密白名单/403 `PASSWORD_CHANGE_REQUIRED`、改密成功恢复、重复重置使旧临时密码/旧临时会话失效、GET 再次查询 405。
+- 后端全量：`cd backend; .\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`（`.env` 指向独立 `health_check_test`，127.0.0.1:3307）→ **24 个测试类 / 215 项通过，0 失败/0 错误/0 跳过；BUILD SUCCESS**（21:30:47，55.684 s；日志 `.runtime/sec01c-final-backend-full.log`）；日志含 `Database: jdbc:mysql://127.0.0.1:3307/health_check_test` 与 `Successfully applied 23 migrations ... now at version v23`（V23 clean+migrate 通过）。
+- 后端打包：`.\mvnw.cmd -B -DskipTests package` → **BUILD SUCCESS**（21:30:59；日志 `.runtime/sec01c-final-package.log`）。
+- 前端定向：`AdminUsers.test.ts`、`LoginView.test.ts`、`router.test.ts`、`AccountCenter.test.ts`、`PublicAuthPages.test.ts`、`AppLayoutNotifications.test.ts`、`format.test.ts` → **7 文件 / 66 项通过，0 失败**（21:36，日志 `.runtime/sec01c-final-targeted-frontend.log`；含强制首次改密成功流）。
+- 前端全量：`npm test -- --run` → **48 文件 / 316 项通过，0 失败**（21:36，14.56 s；日志 `.runtime/sec01c-final-vitest.log`）。`48 文件/306 项` 为 20:44 TEST-01 时点口径，不是本轮结果。
+- 前端类型检查/构建：`npm run typecheck` 退出码 0（日志 `.runtime/sec01c-final-typecheck.log`）；`npm run build` 退出码 0、Vite 9.60 s（日志 `.runtime/sec01c-final-build.log`）。
+- 证据边界：本轮证据为真实测试/构建日志，已归档到 `docs/evidence/sec01c-20261228/`（README + `logs/` 7 份日志 + SHA-256；`.runtime/sec01c-final-*.log` 为原始落盘）；**未运行完整浏览器 E2E、真实模型/高德、性能基准**，未产出 SEC-01c 专用截图；不把既有 UI 巡检或 mock 证据当作浏览器验收。
+- 文档同步：`api.md` §1/§1.1/§2/错误表、`database.md` V23、`需求实现文档.md` 顶部/SEC-01 行/G20、`03` §0.3/§4/§7/§8、`01`/`02`/`05`、`AI交接_2026-12-28_UI修复与公开认证页.md`、`UI修复整合说明_2026-12-28.md`、`全系统构建检查与需求分析_2026-12-28.md`、`SEC-01c_..._需求分析与实现文档.md` §0/§7、`test-record.md` §82。
+
+**边界**
+- 仅工作区未提交实现，不属于 `4ccc072` 基线；未提交/未推送。
+- 未实现：公开注册、短信/邮箱自助找回与验证码、密码过期、MFA、登录限流/锁定、管理员重置的站内通知、演示账号/HTTPS/Secure Cookie；管理员重置不替代“找回密码”自助流程。
+- 未把本功能写成最终冻结/浏览器端到端验收；未改开题材料/开题报告/开题答辩PPT/隐私原文件。

@@ -167,7 +167,7 @@ const faqs = [
   {
     question: '忘记密码或修改密码后为什么要重新登录？',
     answer:
-      '本系统当前不提供自助找回密码，如忘记密码请联系管理员或院系教务重置。修改密码后，当前账号的其他已登录会话会失效，本页面也会退出，需要使用新密码重新登录。',
+      '本系统不提供自助找回密码；如忘记密码，请联系任课教师、院系教务或系统管理员登记，由系统管理员核验身份后重置密码并发放临时密码。首次登录后须先修改密码；修改密码后，当前账号的其他已登录会话会失效，本页面也会退出，需要使用新密码重新登录。',
   },
   {
     question: '显示名怎么改？',
@@ -234,8 +234,9 @@ const consentsLoaded = ref(false)
 const consentsError = ref('')
 const consents = ref<ConsentView[]>([])
 
+const mustChangePassword = computed(() => auth.user?.mustChangePassword === true)
 const tablistRef = ref<HTMLElement | null>(null)
-const activeTab = ref<AccountTabKey>(normalizeTab(route.query.tab))
+const activeTab = ref<AccountTabKey>(mustChangePassword.value ? 'security' : normalizeTab(route.query.tab))
 
 const roleLabel = computed(() => {
   const role = auth.user?.role
@@ -317,6 +318,7 @@ function panelId(key: AccountTabKey): string {
 }
 
 function selectTab(key: AccountTabKey) {
+  if (mustChangePassword.value && key !== 'security') return
   activeTab.value = key
   const current = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab
   if (current !== key) {
@@ -635,8 +637,21 @@ function handleThemeMode(next: ThemeMode) {
 watch(
   () => route.query.tab,
   (value) => {
+    if (mustChangePassword.value) {
+      activeTab.value = 'security'
+      return
+    }
     activeTab.value = normalizeTab(value)
   },
+)
+
+// 强制改密状态可能在会话恢复/切换账号后到达：一旦为真立即锁定“账号安全”，避免闪现其他页签。
+watch(
+  mustChangePassword,
+  (forced) => {
+    if (forced) activeTab.value = 'security'
+  },
+  { immediate: true },
 )
 
 watch(
@@ -707,7 +722,18 @@ watch(
         </el-button>
       </section>
 
+      <el-alert
+        v-if="mustChangePassword"
+        class="must-change-alert"
+        type="warning"
+        :closable="false"
+        show-icon
+        title="管理员已重置你的密码，请先修改密码后继续使用"
+        description="首次登录须修改密码。修改成功后需使用新密码重新登录；完成前其他业务页面暂不可用。"
+      />
+
       <nav
+        v-if="!mustChangePassword"
         ref="tablistRef"
         class="account-tabs"
         role="tablist"
@@ -938,7 +964,7 @@ watch(
                 <ul class="security-list">
                   <li>修改密码后，该账号的其他已登录会话将失效。</li>
                   <li>本页面不会保存密码，请使用浏览器密码管理器妥善保管。</li>
-                  <li>本系统不展示 IP、设备或最近登录时间；如忘记密码请联系管理员或院系教务。</li>
+                  <li>本系统不展示 IP、设备或最近登录时间；如忘记密码，请联系任课教师、院系教务或系统管理员，由系统管理员核验身份后重置密码。</li>
                 </ul>
                 <div class="account-form__actions account-form__actions--start">
                   <el-button
@@ -1400,6 +1426,11 @@ watch(
 
 .identity-logout {
   flex: none;
+}
+
+/* ---------- 强制首次改密提示 ---------- */
+.must-change-alert {
+  margin-bottom: var(--space-3);
 }
 
 /* ---------- 页签 ---------- */

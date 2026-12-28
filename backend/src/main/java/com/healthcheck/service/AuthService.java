@@ -112,7 +112,8 @@ public class AuthService {
     }
 
     private CurrentUserResponse toResponse(User user) {
-        return new CurrentUserResponse(user.getId(), user.getLogin(), user.getDisplayName(), user.getRole());
+        return new CurrentUserResponse(user.getId(), user.getLogin(), user.getDisplayName(), user.getRole(),
+                Boolean.TRUE.equals(user.getMustChangePassword()));
     }
 
     private AuditLog audit(Long actorId, String action, String targetType, Long targetId, String reason) {

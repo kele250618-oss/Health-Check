@@ -16,7 +16,7 @@ import AppLogo from '@/components/AppLogo.vue'
         <p class="guide-eyebrow">账号指引</p>
         <h1 id="forgot-password-title">忘记密码</h1>
         <p class="guide-lead">
-          当前系统未启用短信或邮箱自助找回，请通过管理员或院系教务核验身份后重置密码。
+          当前系统未启用短信或邮箱自助找回，也不开放公开自助注册。如忘记密码，请联系任课教师、院系教务或系统管理员登记，由系统管理员核验身份后重置密码并发放临时密码。
         </p>
 
         <section class="guide-section" aria-labelledby="forgot-password-steps-title">
@@ -27,16 +27,16 @@ import AppLogo from '@/components/AppLogo.vue'
               <span class="step-desc">准备姓名、学号/工号、班级等本人身份信息，便于后续核验。</span>
             </li>
             <li>
-              <span class="step-title">联系任课教师、院系教务或系统管理员核验身份</span>
-              <span class="step-desc">通过校内正式渠道联系，说明需要重置体测系统账号密码。</span>
+              <span class="step-title">联系任课教师、院系教务或系统管理员登记</span>
+              <span class="step-desc">通过校内正式渠道说明需要处理体测系统账号密码问题。</span>
             </li>
             <li>
-              <span class="step-title">管理员核实后重置密码</span>
-              <span class="step-desc">身份核验通过后，由管理员完成密码重置。</span>
+              <span class="step-title">由系统管理员重置密码并发放临时密码</span>
+              <span class="step-desc">身份核验通过后，系统管理员在“账号管理”中重置密码，并一次性告知临时密码。</span>
             </li>
             <li>
-              <span class="step-title">返回登录并使用新密码登录</span>
-              <span class="step-desc">登录后可在“个人中心”修改密码和显示名。</span>
+              <span class="step-title">使用临时密码登录并修改密码</span>
+              <span class="step-desc">首次登录后须先修改密码；修改成功后原密码和旧登录会话失效，请使用新密码重新登录，之后可在“个人中心”继续修改密码和显示名。</span>
             </li>
             <li class="step-item--safety">
               <span class="step-title">安全提示</span>

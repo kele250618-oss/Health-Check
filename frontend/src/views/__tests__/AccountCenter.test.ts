@@ -267,12 +267,53 @@ describe('AccountCenter 个人中心', () => {
     const first = mountPage({ ...student }, 'security').wrapper
     await flushPromises()
     expect(first.find('#account-tab-security').attributes('aria-selected')).toBe('true')
+    expect(first.text()).toContain('由系统管理员核验身份后重置密码')
+    expect(first.text()).toContain('首次登录后须先修改密码')
+    expect(first.text()).not.toContain('如忘记密码请联系管理员或院系教务')
     first.unmount()
     wrappers.splice(wrappers.indexOf(first), 1)
 
     const second = mountPage({ ...student }, 'not-a-tab').wrapper
     await flushPromises()
     expect(second.find('#account-tab-profile').attributes('aria-selected')).toBe('true')
+  })
+
+  it('强制首次改密账号默认进入账号安全页，隐藏其他页签并显示改密提示', async () => {
+    const { wrapper } = mountPage({ ...student, mustChangePassword: true }, 'profile')
+    await flushPromises()
+
+    expect(wrapper.find('.must-change-alert').exists()).toBe(true)
+    expect(wrapper.text()).toContain('管理员已重置你的密码，请先修改密码后继续使用')
+    expect(wrapper.text()).toContain('首次登录须修改密码')
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
+    expect(wrapper.find('#account-panel-security').isVisible()).toBe(true)
+    expect(wrapper.find('#account-panel-profile').isVisible()).toBe(false)
+    expect(mocks.getUnreadCount).not.toHaveBeenCalled()
+    expect(mocks.fetchDashboard).not.toHaveBeenCalled()
+  })
+
+  it('强制首次改密：用临时密码完成改密后退出并跳转登录页', async () => {
+    const { wrapper, auth } = mountPage({ ...student, mustChangePassword: true }, 'profile')
+    await flushPromises()
+
+    await fillPasswords(wrapper, {
+      current: 'Temp!1234567890ab',
+      next: 'NewPass!456',
+      confirm: 'NewPass!456',
+    })
+    await buttonByText(wrapper, '修改密码')!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.changeMyPassword).toHaveBeenCalledWith({
+      currentPassword: 'Temp!1234567890ab',
+      newPassword: 'NewPass!456',
+      confirmPassword: 'NewPass!456',
+    })
+    expect(successSpy).toHaveBeenCalledWith('密码已修改，请重新登录')
+    expect(mocks.logoutApi).toHaveBeenCalledTimes(1)
+    expect(auth.user).toBeNull()
+    expect(mocks.replace).toHaveBeenCalledWith({ name: 'login' })
   })
 
   it('点击页签同步查询参数，支持键盘左右切换与查询参数驱动', async () => {
@@ -712,6 +753,10 @@ describe('AccountCenter 个人中心', () => {
     expect(text).toContain('Spring Boot + Vue 3')
     expect(text).toContain('DEMO_2024 仅用于模拟演示')
     expect(text).toContain('请联系任课教师、院系教务或系统管理员')
+    expect(text).toContain('由系统管理员核验身份后重置密码')
+    expect(text).toContain('首次登录后须先修改密码')
+    expect(text).not.toContain('暂未开放后台自助重置密码入口')
+    expect(text).not.toContain('请联系管理员或院系教务重置')
     expect(wrapper.findAll('a[href^="http"]')).toHaveLength(0)
     const details = wrapper.findAll('details')
     expect(details).toHaveLength(6)

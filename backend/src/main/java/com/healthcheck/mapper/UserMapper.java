@@ -29,10 +29,15 @@ public interface UserMapper {
     @Update("UPDATE users SET display_name = #{displayName} WHERE id = #{id}")
     int updateDisplayName(@Param("id") Long id, @Param("displayName") String displayName);
 
-    /** 个人中心：当前用户自行修改登录密码（仅写 BCrypt 哈希）并递增凭据版本，使旧会话失效。 */
-    @Update("UPDATE users SET password_hash = #{passwordHash}, credential_version = credential_version + 1 " +
-            "WHERE id = #{id}")
+    /** 个人中心/强制首次改密：写入新 BCrypt 哈希、清除“必须改密”标记并递增凭据版本，使旧会话失效。 */
+    @Update("UPDATE users SET password_hash = #{passwordHash}, credential_version = credential_version + 1, " +
+            "must_change_password = 0 WHERE id = #{id}")
     int updatePasswordHash(@Param("id") Long id, @Param("passwordHash") String passwordHash);
+
+    /** 管理员重置密码：写入一次性临时密码哈希、标记必须改密并递增凭据版本，使目标旧会话失效；仅启用账号可更新。 */
+    @Update("UPDATE users SET password_hash = #{passwordHash}, credential_version = credential_version + 1, " +
+            "must_change_password = 1 WHERE id = #{id} AND enabled = 1")
+    int resetPassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 
     @Update("UPDATE users SET enabled = #{enabled} WHERE id = #{id}")
     int updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);

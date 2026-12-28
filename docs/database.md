@@ -2,6 +2,8 @@
 
 数据库：MySQL 8.0，字符集 `utf8mb4` / 排序规则 `utf8mb4_0900_ai_ci`，存储引擎 InnoDB；数值与分值使用 `DECIMAL`，Java 端统一使用 `BigDecimal`。表结构由 Flyway 管理：
 
+> **当前迁移现状（2026-12-28 21:36 补记；下方 V1～V14 清单与表说明保留历史时点，未重构全文）**：当前迁移至 **V23**（`HEAD=4ccc072` 已含 V1～V22；工作区未提交 `V23__user_must_change_password.sql`），业务表 **43 张** = V1～V14 的 39 张 + `announcements`（V16）+ `score_confirmations`/`score_appeals`（V18）+ `notification_preferences`（V21）。V15～V23 增量概要：**V15** `users.credential_version`；**V16** `announcements` 表 + `notifications.announcement_id/deleted_at`；**V17** 通知类型 CHECK 扩展（教师事件 `EXEMPTION_SUBMITTED`/`GROWTH_ADJUSTMENT_REQUESTED`/`GROWTH_RESUME_REQUESTED` 等）；**V18** `score_confirmations`/`score_appeals` 两表 + `SCORE_APPEAL_*` 通知类型；**V19** `notifications.archived_by_user`；**V20** `GROWTH_REVIEW_SUBMITTED` 通知类型；**V21** `notification_preferences`（按类型偏好/DND 总开关）；**V22** `notification_preferences` 增加 `dnd_start_time/dnd_end_time/channel_in_app/channel_email/channel_sms/channel_wechat`；**V23** `users.must_change_password`（管理员重置后置 1，改密成功清零）。**2026-12-28 21:36 最终验证**：后端全量在独立 `health_check_test` 上 clean+migrate 至 V23（日志 `Successfully applied 23 migrations ... now at version v23`），24 类 215 项通过；开发库 `health_check` 当前 V23/43 表。V15～V23 的逐表/逐列完整清单未在本文件重写，以 `backend/src/main/resources/db/migration/` 与实际库为准；相关接口/测试见 `docs/api.md` §1.1/§15/§16、`docs/progress.md` §85～§105、§125 与 `docs/test-record.md` 对应章节。下方“14 个迁移/39 张业务表”为 V1～V14 历史口径。
+
 - `V1__core_schema.sql`：全部核心表、索引、外键、CHECK 约束与唯一约束（含“当前发布版”生成列唯一索引）。
 - `V2__seed_demo.sql`：虚构账号、演示班级、DEMO 规则与区间、演示批次、报告建议白名单。
 - `V3__growth_schema.sql`：综合提升平台（growth 模块）13 张增量表、索引、CHECK 与生成列唯一索引（不改动 V1/V2 表）。
@@ -16,7 +18,7 @@
 - `V12__dish_nutrition_facts.sql`：`dishes` 补充每份营养成分字段（份量克重、能量、蛋白质、脂肪、碳水、钠，未维护保持 NULL）。
 - `V13__food_library.sql`：新增通用食物营养库 `food_library`（校内外通用，每 100 克营养、常见份量、过敏原、来源 `SEED/ADMIN/LLM` 与模型名）。
 - `V14__notifications.sql`：新增站内通知表 `notifications`（EXAM-04，2026-12-27）：`user_id` FK CASCADE、`type` CHECK（`REPORT_PUBLISHED/EXEMPTION_REVIEWED/MAKEUP_CREATED/SYSTEM`）、`title/content/link`、`read_at`、按用户时间与按用户未读两个索引；通知删除随用户级联。
-- 合计：**14 个迁移、39 张业务表**（不含 `flyway_schema_history`）：V1 14 张 + V3 13 张 + V6 8 张 + V8 2 张 + V13 1 张 + V14 1 张。
+- 合计（V1～V14 历史口径；当前 V1～V23 为 23 个迁移、43 张业务表，见顶部补记）：**14 个迁移、39 张业务表**（不含 `flyway_schema_history`）：V1 14 张 + V3 13 张 + V6 8 张 + V8 2 张 + V13 1 张 + V14 1 张。
 - 应用配置 `spring.flyway.clean-disabled=true`；测试环境才允许 Flyway clean，且只作用于 `TEST_DB_URL` 指向的独立测试库。
 
 ## 1. ER 图
@@ -183,7 +185,7 @@ erDiagram
 
 | 表 | 用途 | 关键约束/索引 |
 | --- | --- | --- |
-| `users` | 账号；角色与启用状态 | `login` 唯一；`CHECK role IN (...)`；密码只保存 BCrypt 哈希 |
+| `users` | 账号；角色与启用状态 | `login` 唯一；`CHECK role IN (...)`；密码只保存 BCrypt 哈希；`credential_version`（V15 旧会话失效）；`must_change_password`（V23 管理员重置后强制首次改密） |
 | `classes` | 班级与分组编码 | `(name, academic_year)` 唯一；`group_code` 决定批次评分匹配的规则分组 |
 | `members` | 班级成员与班内角色 | `(class_id, user_id)` 唯一；学生业务层限制单班级，教师可授权多班级 |
 | `items` | 项目字典（编码、名称、单位、分类） | `code` 唯一；被规则引用后业务层锁定单位且禁止停用 |

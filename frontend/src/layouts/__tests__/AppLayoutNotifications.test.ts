@@ -105,6 +105,47 @@ describe('AppLayout 通知未读刷新', () => {
     expect(mocks.getUnreadCount).toHaveBeenCalledTimes(4)
   })
 
+  it('强制首次改密时不拉未读、不建立 SSE，并隐藏通知铃铛', async () => {
+    class FakeEventSource {
+      static instances: FakeEventSource[] = []
+      constructor(public url: string) {
+        FakeEventSource.instances.push(this)
+      }
+      addEventListener() {}
+      close() {}
+    }
+    vi.stubGlobal('EventSource', FakeEventSource)
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const auth = useAuthStore()
+    auth.user = {
+      id: 4,
+      login: 'student_a',
+      displayName: '学生甲',
+      role: 'STUDENT',
+      mustChangePassword: true,
+    }
+    auth.initialized = true
+
+    const wrapper = shallowMount(AppLayout, {
+      global: {
+        plugins: [pinia],
+        stubs: {
+          RouterView: true,
+          RouterLink: true,
+          'el-icon': true,
+          'el-button': true,
+          'el-tooltip': true,
+        },
+      },
+    })
+    await flushPromises()
+    expect(mocks.getUnreadCount).not.toHaveBeenCalled()
+    expect(FakeEventSource.instances).toHaveLength(0)
+    expect(wrapper.find('button.topbar__bell').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('SSE 推送未读数；退出登录与卸载后关闭连接', async () => {
     class FakeEventSource {
       static instances: FakeEventSource[] = []

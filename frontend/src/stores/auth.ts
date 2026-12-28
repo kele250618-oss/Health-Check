@@ -20,6 +20,7 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => state.user !== null,
     role: (state): Role | null => state.user?.role ?? null,
     homePath: (state): string => homePathForRole(state.user?.role),
+    mustChangePassword: (state) => state.user?.mustChangePassword === true,
   },
   actions: {
     async bootstrap(force = false) {

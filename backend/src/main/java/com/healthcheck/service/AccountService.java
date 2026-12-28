@@ -19,7 +19,7 @@ import java.util.Objects;
 
 /**
  * 当前登录用户的个人中心能力：仅修改自己的显示名与登录密码。
- * 身份只取当前安全上下文中的用户，不接受请求体传入的 userId；不处理管理员重置他人密码。
+ * 身份只取当前安全上下文中的用户，不接受请求体传入的 userId；管理员重置他人密码由 UserAdminService 负责。
  */
 @Service
 @RequiredArgsConstructor
@@ -83,6 +83,7 @@ public class AccountService {
     }
 
     private CurrentUserResponse toResponse(User user) {
-        return new CurrentUserResponse(user.getId(), user.getLogin(), user.getDisplayName(), user.getRole());
+        return new CurrentUserResponse(user.getId(), user.getLogin(), user.getDisplayName(), user.getRole(),
+                Boolean.TRUE.equals(user.getMustChangePassword()));
     }
 }

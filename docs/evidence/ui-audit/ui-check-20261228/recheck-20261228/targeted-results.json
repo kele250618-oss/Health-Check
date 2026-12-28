@@ -1,0 +1,925 @@
+{
+  "generatedAt": "2026-12-28T12:50:45.510Z",
+  "menu": {
+    "groupTitles": [
+      "训练与营养",
+      "教学视角",
+      "基础与权限",
+      "系统运维"
+    ],
+    "topLabels": [
+      "系统治理台",
+      "统计分析与可视化",
+      "免测与批次总览"
+    ],
+    "menuItems": 3,
+    "activeLabels": [
+      "系统治理台"
+    ],
+    "expand:/admin/users": [
+      {
+        "index": 0,
+        "title": "训练与营养",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-training"
+      },
+      {
+        "index": 1,
+        "title": "教学视角",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-teaching"
+      },
+      {
+        "index": 2,
+        "title": "基础与权限",
+        "expanded": "true",
+        "controls": "sidebar-group-admin-access"
+      },
+      {
+        "index": 3,
+        "title": "系统运维",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-ops"
+      }
+    ],
+    "expand:/admin/audit": [
+      {
+        "index": 0,
+        "title": "训练与营养",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-training"
+      },
+      {
+        "index": 1,
+        "title": "教学视角",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-teaching"
+      },
+      {
+        "index": 2,
+        "title": "基础与权限",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-access"
+      },
+      {
+        "index": 3,
+        "title": "系统运维",
+        "expanded": "true",
+        "controls": "sidebar-group-admin-ops"
+      }
+    ],
+    "expand:/admin/growth/templates": [
+      {
+        "index": 0,
+        "title": "训练与营养",
+        "expanded": "true",
+        "controls": "sidebar-group-admin-training"
+      },
+      {
+        "index": 1,
+        "title": "教学视角",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-teaching"
+      },
+      {
+        "index": 2,
+        "title": "基础与权限",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-access"
+      },
+      {
+        "index": 3,
+        "title": "系统运维",
+        "expanded": "false",
+        "controls": "sidebar-group-admin-ops"
+      }
+    ]
+  },
+  "pages": {
+    "canteen-offers": {
+      "path": "/admin/growth/canteen",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 1134,
+          "innerOverflow": 0,
+          "containerOverflow": 0,
+          "cellClipped": [],
+          "ellipsisCells": 48
+        }
+      ],
+      "shells": [
+        {
+          "cls": "hc-card table-shell",
+          "scrollWidth": 1134,
+          "clientWidth": 1134
+        }
+      ],
+      "clipped": []
+    },
+    "canteen-dishes": {
+      "path": "/admin/growth/canteen",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 1134,
+          "innerOverflow": 0,
+          "containerOverflow": 0,
+          "cellClipped": [],
+          "ellipsisCells": 128
+        }
+      ],
+      "shells": [
+        {
+          "cls": "hc-card table-shell",
+          "scrollWidth": 1134,
+          "clientWidth": 1134
+        }
+      ],
+      "clipped": []
+    },
+    "foods": {
+      "path": "/admin/growth/foods",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 1134,
+          "innerOverflow": 0,
+          "containerOverflow": 0,
+          "cellClipped": [],
+          "ellipsisCells": 45
+        }
+      ],
+      "shells": [
+        {
+          "cls": "hc-card table-shell",
+          "scrollWidth": 1134,
+          "clientWidth": 1134
+        }
+      ],
+      "clipped": []
+    },
+    "rules": {
+      "path": "/admin/rules",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 1086,
+          "innerOverflow": 0,
+          "containerOverflow": 0,
+          "cellClipped": [],
+          "ellipsisCells": 18
+        }
+      ],
+      "shells": [
+        {
+          "cls": "table-shell",
+          "scrollWidth": 1086,
+          "clientWidth": 1086
+        }
+      ],
+      "clipped": []
+    },
+    "overview": {
+      "path": "/admin/overview",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 1086,
+          "innerOverflow": 0,
+          "containerOverflow": null,
+          "cellClipped": [],
+          "ellipsisCells": 18
+        },
+        {
+          "index": 1,
+          "width": 1086,
+          "innerOverflow": 0,
+          "containerOverflow": null,
+          "cellClipped": [],
+          "ellipsisCells": 6
+        },
+        {
+          "index": 2,
+          "width": 1086,
+          "innerOverflow": 0,
+          "containerOverflow": null,
+          "cellClipped": [],
+          "ellipsisCells": 20
+        }
+      ],
+      "shells": [],
+      "clipped": []
+    },
+    "model-console": {
+      "path": "/admin/ext/model-console",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 1102,
+          "innerOverflow": 0,
+          "containerOverflow": null,
+          "cellClipped": [],
+          "ellipsisCells": 12
+        }
+      ],
+      "shells": [],
+      "clipped": []
+    },
+    "student-report": {
+      "path": "/student/ext/report",
+      "overflowX": 0,
+      "tables": [
+        {
+          "index": 0,
+          "width": 522,
+          "innerOverflow": 0,
+          "containerOverflow": null,
+          "cellClipped": [],
+          "ellipsisCells": 6
+        },
+        {
+          "index": 1,
+          "width": 522,
+          "innerOverflow": 0,
+          "containerOverflow": null,
+          "cellClipped": [],
+          "ellipsisCells": 10
+        }
+      ],
+      "shells": [],
+      "clipped": []
+    },
+    "student-training": {
+      "path": "/student/ext/training",
+      "overflowX": 0,
+      "tables": [],
+      "shells": [],
+      "clipped": []
+    },
+    "rulesLines": {
+      "found": true,
+      "whiteSpace": "normal",
+      "children": [
+        {
+          "text": "任务实现文件 DEMO 示例规则",
+          "height": 18,
+          "top": 316
+        },
+        {
+          "text": "高校体质健康测试演示 · 第 1 组（DEMO）",
+          "height": 33,
+          "top": 336
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "template": {
+      "title": "新建模板草稿",
+      "dialog": {
+        "top": 135,
+        "bottom": 892,
+        "height": 757
+      },
+      "footer": {
+        "top": 828,
+        "bottom": 876,
+        "visible": true
+      },
+      "body": {
+        "clientHeight": 637,
+        "scrollHeight": 911,
+        "overflowY": "auto"
+      },
+      "labelWidth": 128,
+      "labelHeight": 32,
+      "labelWhiteSpace": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "dish": {
+      "title": "新建菜品",
+      "dialog": {
+        "top": 135,
+        "bottom": 892,
+        "height": 757
+      },
+      "footer": {
+        "top": 828,
+        "bottom": 876,
+        "visible": true
+      },
+      "body": {
+        "clientHeight": 637,
+        "scrollHeight": 701,
+        "overflowY": "auto"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    }
+  },
+  "login": {
+    "path": "/login",
+    "pageHeight": 900,
+    "innerHeight": 900,
+    "cardPaddingTop": "28px",
+    "cardPaddingBottom": "28px",
+    "noteWhiteSpace": "normal",
+    "noteOverflow": "visible",
+    "noteLineClamp": "none",
+    "noteScrollWidth": 159,
+    "noteClientWidth": 159
+  },
+  "tabs": {
+    "admin:/admin/ext/model-console": {
+      "count": 4,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "模型渠道",
+          "metrics": {
+            "path": "/admin/ext/model-console",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1102,
+                "innerOverflow": 0,
+                "containerOverflow": null,
+                "cellClipped": [],
+                "ellipsisCells": 12
+              }
+            ],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "模型路由",
+          "metrics": {
+            "path": "/admin/ext/model-console",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1102,
+                "innerOverflow": 0,
+                "containerOverflow": null,
+                "cellClipped": [],
+                "ellipsisCells": 4
+              }
+            ],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 2,
+          "label": "灰度开关",
+          "metrics": {
+            "path": "/admin/ext/model-console",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 3,
+          "label": "占位图与日志",
+          "metrics": {
+            "path": "/admin/ext/model-console",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1102,
+                "innerOverflow": 0,
+                "containerOverflow": null,
+                "cellClipped": [],
+                "ellipsisCells": 30
+              },
+              {
+                "index": 1,
+                "width": 526,
+                "innerOverflow": 0,
+                "containerOverflow": null,
+                "cellClipped": [],
+                "ellipsisCells": 4
+              },
+              {
+                "index": 2,
+                "width": 526,
+                "innerOverflow": 0,
+                "containerOverflow": null,
+                "cellClipped": [],
+                "ellipsisCells": 28
+              }
+            ],
+            "shells": [],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "admin:/admin/growth/canteen": {
+      "count": 2,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "每日供应",
+          "metrics": {
+            "path": "/admin/growth/canteen",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1134,
+                "innerOverflow": 0,
+                "containerOverflow": 0,
+                "cellClipped": [],
+                "ellipsisCells": 48
+              }
+            ],
+            "shells": [
+              {
+                "cls": "hc-card table-shell",
+                "scrollWidth": 1134,
+                "clientWidth": 1134
+              }
+            ],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "菜品档案",
+          "metrics": {
+            "path": "/admin/growth/canteen",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1134,
+                "innerOverflow": 0,
+                "containerOverflow": 0,
+                "cellClipped": [],
+                "ellipsisCells": 128
+              }
+            ],
+            "shells": [
+              {
+                "cls": "hc-card table-shell",
+                "scrollWidth": 1134,
+                "clientWidth": 1134
+              }
+            ],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "student:/student": {
+      "count": 2,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "单项得分与薄弱项",
+          "metrics": {
+            "path": "/student",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "教师解读报告",
+          "metrics": {
+            "path": "/student",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "student:/student/history": {
+      "count": 4,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "成绩对比",
+          "metrics": {
+            "path": "/student/history",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": [
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+                "sw": 447,
+                "cw": 239
+              },
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+                "sw": 310,
+                "cw": 239
+              }
+            ]
+          }
+        },
+        {
+          "i": 1,
+          "label": "可比趋势",
+          "metrics": {
+            "path": "/student/history",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": [
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+                "sw": 447,
+                "cw": 239
+              },
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+                "sw": 310,
+                "cw": 239
+              }
+            ]
+          }
+        },
+        {
+          "i": 2,
+          "label": "全部记录",
+          "metrics": {
+            "path": "/student/history",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": [
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+                "sw": 447,
+                "cw": 239
+              },
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+                "sw": 310,
+                "cw": 239
+              }
+            ]
+          }
+        },
+        {
+          "i": 3,
+          "label": "成绩确认与申诉",
+          "metrics": {
+            "path": "/student/history",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": [
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+                "sw": 447,
+                "cw": 239
+              },
+              {
+                "tag": "DIV",
+                "cls": "el-select__selected-item el-select__placeholder",
+                "text": "2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27",
+                "sw": 310,
+                "cw": 239
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "student:/student/growth/meals": {
+      "count": 3,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "外出就餐",
+          "metrics": {
+            "path": "/student/growth/meals",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "自由查询",
+          "metrics": {
+            "path": "/student/growth/meals",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 2,
+          "label": "食堂选餐（可选）",
+          "metrics": {
+            "path": "/student/growth/meals",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "student:/student/growth/reviews": {
+      "count": 3,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "本周课次明细",
+          "metrics": {
+            "path": "/student/growth/reviews",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1134,
+                "innerOverflow": 0,
+                "containerOverflow": 0,
+                "cellClipped": [],
+                "ellipsisCells": 10
+              }
+            ],
+            "shells": [
+              {
+                "cls": "hc-card table-shell",
+                "scrollWidth": 1134,
+                "clientWidth": 1134
+              }
+            ],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "复测对比",
+          "metrics": {
+            "path": "/student/growth/reviews",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 2,
+          "label": "历史周报",
+          "metrics": {
+            "path": "/student/growth/reviews",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "student:/notifications": {
+      "count": 3,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "全部",
+          "metrics": {
+            "path": "/notifications",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "未读（0）",
+          "metrics": {
+            "path": "/notifications",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 2,
+          "label": "已归档",
+          "metrics": {
+            "path": "/notifications",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "student:/account": {
+      "count": 5,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "个人资料",
+          "metrics": {
+            "path": "/account",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "账号安全",
+          "metrics": {
+            "path": "/account",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 2,
+          "label": "消息与偏好",
+          "metrics": {
+            "path": "/account",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 3,
+          "label": "我的数据",
+          "metrics": {
+            "path": "/account",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 4,
+          "label": "隐私与帮助",
+          "metrics": {
+            "path": "/account",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        }
+      ]
+    },
+    "teacher:/teacher/batches/1": {
+      "count": 5,
+      "clicked": [
+        {
+          "i": 0,
+          "label": "学生名单与进度",
+          "metrics": {
+            "path": "/teacher/batches/1",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1086,
+                "innerOverflow": 0,
+                "containerOverflow": 0,
+                "cellClipped": [],
+                "ellipsisCells": 24
+              }
+            ],
+            "shells": [
+              {
+                "cls": "table-shell",
+                "scrollWidth": 1086,
+                "clientWidth": 1086
+              }
+            ],
+            "clipped": []
+          }
+        },
+        {
+          "i": 1,
+          "label": "逐条录入",
+          "metrics": {
+            "path": "/teacher/batches/1",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 2,
+          "label": "CSV 导入",
+          "metrics": {
+            "path": "/teacher/batches/1",
+            "overflowX": 0,
+            "tables": [],
+            "shells": [],
+            "clipped": []
+          }
+        },
+        {
+          "i": 3,
+          "label": "免测审核 1",
+          "metrics": {
+            "path": "/teacher/batches/1",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1086,
+                "innerOverflow": 0,
+                "containerOverflow": 0,
+                "cellClipped": [],
+                "ellipsisCells": 5
+              }
+            ],
+            "shells": [
+              {
+                "cls": "table-shell",
+                "scrollWidth": 1086,
+                "clientWidth": 1086
+              }
+            ],
+            "clipped": []
+          }
+        },
+        {
+          "i": 4,
+          "label": "成绩申诉",
+          "metrics": {
+            "path": "/teacher/batches/1",
+            "overflowX": 0,
+            "tables": [
+              {
+                "index": 0,
+                "width": 1086,
+                "innerOverflow": 0,
+                "containerOverflow": 0,
+                "cellClipped": [],
+                "ellipsisCells": 6
+              }
+            ],
+            "shells": [
+              {
+                "cls": "table-shell",
+                "scrollWidth": 1086,
+                "clientWidth": 1086
+              }
+            ],
+            "clipped": []
+          }
+        }
+      ]
+    }
+  }
+}

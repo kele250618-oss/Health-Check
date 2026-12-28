@@ -575,7 +575,7 @@ onMounted(loadConsole)
             <el-table-column label="时间" min-width="118">
               <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
             </el-table-column>
-            <el-table-column label="事件" min-width="96">
+            <el-table-column label="事件" min-width="116">
               <template #default="{ row }">
                 <StatusTag
                   :status="row.eventType === 'CONFLICT_DETECTED' ? 'PENDING' : row.eventType === 'FALLBACK_RULE' ? 'FALLBACK' : 'PUBLISHED'"

@@ -92,6 +92,7 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
   afterEach(() => {
     document.body.innerHTML = ''
     vi.restoreAllMocks()
+    vi.unstubAllEnvs()
   })
 
   it('加载演示账号；未填写直接提交时显示表单校验错误且不调用登录接口', async () => {
@@ -147,6 +148,22 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     expect(mocks.resolve).toHaveBeenCalledWith('/admin/users')
     expect(mocks.replace).toHaveBeenCalledWith('/student')
     expect(mocks.replace).not.toHaveBeenCalledWith('/admin/users')
+    wrapper.unmount()
+  })
+
+  it('管理员重置后的临时密码首次登录提示改密并直接跳转个人中心', async () => {
+    const warningSpy = vi.spyOn(ElMessage, 'warning').mockImplementation(() => ({ close: () => {} }) as never)
+    mocks.loginApi.mockResolvedValue({ ...studentUser, mustChangePassword: true })
+    const wrapper = mountLogin()
+    await flushPromises()
+    await wrapper.find('.account').trigger('click')
+    await wrapper.find('.login-submit').trigger('click')
+    await flushPromises()
+    await flushPromises()
+    expect(useAuthStore().user?.mustChangePassword).toBe(true)
+    expect(warningSpy).toHaveBeenCalledWith('首次登录须修改临时密码，请先完成改密')
+    expect(mocks.replace).toHaveBeenCalledWith({ name: 'account' })
+    expect(mocks.replace).not.toHaveBeenCalledWith('/student')
     wrapper.unmount()
   })
 
@@ -238,6 +255,28 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     wrapper.unmount()
   })
 
+  it('生产环境读取演示账号时不闪现演示区，返回账号后才展示', async () => {
+    vi.stubEnv('DEV', false)
+    let resolveDemo: (accounts: typeof demoAccounts) => void = () => {}
+    mocks.fetchDemoAccounts.mockImplementation(
+      () =>
+        new Promise<typeof demoAccounts>((resolve) => {
+          resolveDemo = resolve
+        }),
+    )
+    const wrapper = mountLogin()
+    await nextTick()
+    expect(wrapper.find('.login-divider').exists()).toBe(false)
+    expect(wrapper.find('.demo-accounts').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('开发环境演示账号')
+
+    resolveDemo(demoAccounts)
+    await flushPromises()
+    expect(wrapper.text()).toContain('开发环境演示账号')
+    expect(wrapper.text()).toContain('学生甲')
+    wrapper.unmount()
+  })
+
   it('提供忘记密码与账号开通说明公开入口，并保留密码框属性与头部登录说明', async () => {
     const wrapper = mountLogin()
     await flushPromises()
@@ -248,7 +287,8 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     expect(open.exists()).toBe(true)
     expect(open.text()).toBe('查看账号开通说明')
     expect(wrapper.text()).toContain('没有账号？')
-    expect(wrapper.text()).toContain('请使用管理员或院系分配的账号登录')
+    expect(wrapper.text()).toContain('请使用系统管理员分配的账号登录')
+    expect(wrapper.text()).toContain('首次登录须修改临时密码')
     expect(wrapper.text()).not.toContain('立即注册')
     expect(wrapper.text()).not.toContain('记住我')
     expect(wrapper.find('form').exists()).toBe(true)
