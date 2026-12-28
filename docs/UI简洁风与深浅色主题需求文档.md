@@ -7,7 +7,7 @@
 | 日期 | 2026-12-28 |
 | 适用系统 | 《基于大模型的体质健康测试系统设计与实现》（FitInsight / Health Check） |
 | 技术栈 | Vue 3 + Vite + TypeScript + Element Plus |
-| 文档状态 | 待开发 |
+| 文档状态 | 已实现（2026-12-28 14:28，未提交；见 `progress.md` §108、`test-record.md` §78、`docs/evidence/ui-theme-20261228/`） |
 | 关联入口 | `frontend/src/styles/main.css`、`frontend/src/layouts/AppLayout.vue`、`frontend/src/main.ts`、`frontend/index.html` |
 
 ---

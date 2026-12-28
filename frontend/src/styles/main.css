@@ -64,15 +64,15 @@
   --color-demo-bg: #FBF0DE;
   --color-demo-border: #E6C79B;
 
-  /* ---- 侧栏：浅色模式为浅灰底 + 右分隔线，深色模式近黑 ---- */
-  --color-sidebar-bg: #F7F8F8;
-  --color-sidebar-hover: #ECEFEE;
-  --color-sidebar-active: #E4EAE8;
-  --color-sidebar-border: #E6E9E7;
+  /* ---- 侧栏：浅色模式为浅灰白底 + 右分隔线，深色模式近黑 ---- */
+  --color-sidebar-bg: #F8F9F9;
+  --color-sidebar-hover: #EFF1F1;
+  --color-sidebar-active: #E7EBEA;
+  --color-sidebar-border: #E6E9E8;
   --color-sidebar-accent: #0E5C4F;
-  --color-sidebar-text: #3E4643;
-  --color-sidebar-text-muted: #7A837F;
-  --color-sidebar-text-strong: #141716;
+  --color-sidebar-text: #303835;
+  --color-sidebar-text-muted: #7D8682;
+  --color-sidebar-text-strong: #141817;
 
   /* ---- 遮罩、焦点与滚动条 ---- */
   --color-overlay: rgba(12, 20, 18, 0.45);
@@ -84,14 +84,15 @@
   --chart-2: #4A8C7E;
   --chart-3: #93BCB1;
   --chart-4: #C3CBC8;
-  --chart-grid: #E5E7E6;
-  --chart-axis: #8A918E;
+  --chart-grid: #E8EDEB;
+  --chart-axis: #8C9794;
   --chart-surface: #FFFFFF;
 
-  /* ---- 圆角：容器最大 12px；按钮/输入框 8px；胶囊仅限状态标签与徽章 ---- */
-  --radius-sm: 6px;
+  /* ---- 圆角：菜单项 10px；卡片/弹窗/抽屉 12px；按钮/输入 8px；胶囊 999px ---- */
+  --radius-sm: 4px;
   --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
   --radius-pill: 999px;
 
   /* ---- 阴影：只有两档，浅色下极轻 ---- */
@@ -111,6 +112,18 @@
   --sidebar-w-collapsed: 64px;
   --topbar-h: 56px;
   --content-max: 1280px;
+  --menu-row-height: 40px;
+  --menu-child-height: 38px;
+  --menu-icon-size: 18px;
+  --menu-child-icon-size: 16px;
+  --menu-arrow-size: 14px;
+  --menu-child-indent: var(--space-5);
+  --menu-guide-offset: 6px;
+  --menu-guide-inset: 6px;
+  --menu-gap: 10px;
+  --menu-inline-padding: 10px;
+  --menu-top-indent: 12px;
+  --menu-item-gap: 2px;
 
   /* ---- Element Plus 变量同步：浅色 ---- */
   --el-color-primary: var(--color-primary);
@@ -231,13 +244,13 @@ html.dark {
   --color-info: #8DA8BC;
   --color-info-soft: rgba(141, 168, 188, 0.14);
   --color-info-border: rgba(141, 168, 188, 0.32);
-  --color-demo-fg: #E2B37A;
-  --color-demo-bg: rgba(217, 160, 91, 0.14);
-  --color-demo-border: rgba(217, 160, 91, 0.32);
+  --color-demo-fg: #E0B27A;
+  --color-demo-bg: rgba(217, 160, 91, 0.16);
+  --color-demo-border: rgba(217, 160, 91, 0.36);
 
   --color-sidebar-bg: #131615;
-  --color-sidebar-hover: #1E2221;
-  --color-sidebar-active: rgba(95, 183, 165, 0.14);
+  --color-sidebar-hover: #1D2220;
+  --color-sidebar-active: #232B28;
   --color-sidebar-border: #262B29;
   --color-sidebar-accent: #5FB7A5;
   --color-sidebar-text: #B7C0BD;
@@ -246,14 +259,14 @@ html.dark {
 
   --color-overlay: rgba(0, 0, 0, 0.6);
   --color-focus-ring: rgba(95, 183, 165, 0.3);
-  --color-scrollbar: #3A423F;
+  --color-scrollbar: #39413E;
 
   --chart-1: #5FB7A5;
-  --chart-2: #7FC7B7;
-  --chart-3: #A6D8CD;
-  --chart-4: #7F8986;
+  --chart-2: #4E8D80;
+  --chart-3: #7BA39A;
+  --chart-4: #56605C;
   --chart-grid: #2A302E;
-  --chart-axis: #7F8986;
+  --chart-axis: #8A9491;
   --chart-surface: #171A19;
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -503,14 +516,14 @@ button {
 }
 
 .el-card {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border-color: var(--color-border);
   background-color: var(--color-bg-surface);
   box-shadow: none;
 }
 
 .el-dialog {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-popover);
   padding: 16px;
@@ -528,7 +541,7 @@ button {
 }
 
 .el-message-box {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-popover);
 }
 
@@ -547,7 +560,7 @@ button {
   --el-table-border-color: var(--color-border-light);
   --el-table-row-hover-bg-color: var(--color-bg-hover);
   --el-table-current-row-bg-color: var(--color-primary-soft);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   font-size: var(--text-sm);
 }
 
@@ -682,7 +695,7 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
 .hc-card {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
 

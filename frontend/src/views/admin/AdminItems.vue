@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { Plus, RefreshRight, Search, Warning } from '@element-plus/icons-vue'
+import { DArrowLeft, DArrowRight, Plus, RefreshRight, Search, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -62,6 +62,74 @@ const keyword = ref('')
 const PAGE_SIZES = [10, 20, 50, 100]
 const page = ref(1)
 const size = ref(10)
+
+/** 表格横向滚动状态：用于溢出提示与交互门控，不改变任何列/数据。 */
+const tableShellRef = ref<HTMLElement | null>(null)
+const hasHorizontalOverflow = ref(false)
+const isTableAtEnd = ref(true)
+const TABLE_KEYBOARD_SCROLL_STEP = 120
+let tableResizeObserver: ResizeObserver | null = null
+
+function updateTableOverflow() {
+  const el = tableShellRef.value
+  hasHorizontalOverflow.value = !!el && el.scrollWidth > el.clientWidth + 1
+  updateTableScrollState()
+}
+
+function updateTableScrollState() {
+  const el = tableShellRef.value
+  isTableAtEnd.value = !el || el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+}
+
+function tableCanScrollHorizontally() {
+  const el = tableShellRef.value
+  return !!el && el.scrollWidth > el.clientWidth + 1
+}
+
+function handleTableWheel(event: WheelEvent) {
+  const el = tableShellRef.value
+  if (!el || !tableCanScrollHorizontally()) return
+  // 普通纵向滚轮不拦截；触控板原生横向滚动（deltaX）交给浏览器处理。
+  if (!event.shiftKey) return
+  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  if (!delta) return
+  event.preventDefault()
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1
+  el.scrollLeft += delta * unit
+  updateTableScrollState()
+}
+
+function handleTableKeydown(event: KeyboardEvent) {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  const el = tableShellRef.value
+  if (!el || !tableCanScrollHorizontally()) return
+  event.preventDefault()
+  el.scrollLeft += event.key === 'ArrowRight' ? TABLE_KEYBOARD_SCROLL_STEP : -TABLE_KEYBOARD_SCROLL_STEP
+  updateTableScrollState()
+}
+
+function attachTableOverflowObserver() {
+  tableResizeObserver?.disconnect()
+  tableResizeObserver = null
+  const el = tableShellRef.value
+  updateTableOverflow()
+  if (!el) return
+  if (typeof ResizeObserver !== 'undefined') {
+    tableResizeObserver = new ResizeObserver(updateTableOverflow)
+    tableResizeObserver.observe(el)
+    const table = el.querySelector('.el-table')
+    if (table) tableResizeObserver.observe(table)
+  }
+}
+
+watch(
+  tableShellRef,
+  async () => {
+    await nextTick()
+    attachTableOverflowObserver()
+  },
+  { flush: 'post' },
+)
 
 const filteredItems = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
@@ -245,11 +313,20 @@ async function submit() {
   }
 }
 
-onMounted(() => loadItems())
+onMounted(() => {
+  window.addEventListener('resize', updateTableOverflow)
+  loadItems()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateTableOverflow)
+  tableResizeObserver?.disconnect()
+  tableResizeObserver = null
+})
 </script>
 
 <template>
-  <div class="page-wrap page-stack">
+  <div class="page-wrap page-stack admin-items-page">
     <PageHeader
       eyebrow="管理端 · 项目字典"
       title="体测项目与计量单位"
@@ -354,7 +431,13 @@ onMounted(() => loadItems())
 
     <section class="hc-card hc-card--padded">
       <div class="toolbar">
-        <el-input v-model="keyword" placeholder="搜索项目名称、编码、分类、学段或标准来源" clearable :prefix-icon="Search" style="width: 340px" />
+        <el-input
+          v-model="keyword"
+          class="toolbar__search"
+          placeholder="搜索名称、编码、分类、学段或来源"
+          clearable
+          :prefix-icon="Search"
+        />
         <span class="toolbar__count">共 {{ filteredItems.length }} / {{ items.length }} 个项目</span>
       </div>
 
@@ -366,53 +449,121 @@ onMounted(() => loadItems())
         title="没有找到匹配结果"
         description="调整筛选条件后重试。"
       />
-      <div v-else class="table-shell">
-        <el-table :data="pagedItems" row-key="id" style="width: 100%">
-          <el-table-column label="项目编码" min-width="152">
-            <template #default="{ row }"><code class="item-code mono">{{ row.code }}</code></template>
-          </el-table-column>
-          <el-table-column label="项目名称" min-width="120">
-            <template #default="{ row }"><strong>{{ row.name }}</strong></template>
-          </el-table-column>
-          <el-table-column label="单位 / 精度" min-width="108">
-            <template #default="{ row }">
-              <div class="cell-stack">
+      <template v-else>
+        <p v-if="hasHorizontalOverflow" class="table-scroll-hint" role="status">
+          <el-icon aria-hidden="true"><DArrowLeft /></el-icon>
+          <span>按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段</span>
+          <el-icon aria-hidden="true"><DArrowRight /></el-icon>
+        </p>
+        <div
+          ref="tableShellRef"
+          class="table-shell"
+          :class="{ 'table-shell--at-end': isTableAtEnd }"
+          tabindex="0"
+          role="region"
+          aria-label="项目字典表格，可左右滚动查看完整字段"
+          @wheel="handleTableWheel"
+          @keydown="handleTableKeydown"
+          @scroll="updateTableScrollState"
+        >
+          <el-table :data="pagedItems" row-key="id">
+            <el-table-column label="项目编码" min-width="150">
+              <template #default="{ row }"><code class="item-code mono">{{ row.code }}</code></template>
+            </el-table-column>
+            <el-table-column label="项目名称" min-width="130">
+              <template #default="{ row }"><strong class="item-name">{{ row.name }}</strong></template>
+            </el-table-column>
+            <el-table-column label="单位 / 精度" min-width="112">
+              <template #default="{ row }">
+                <div class="cell-stack">
+                  <span class="unit-chip mono">{{ row.unit }}</span>
+                  <span class="meta-text">{{ precisionLabel(row) }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="成绩方向" min-width="96">
+              <template #default="{ row }"><span class="meta-text">{{ directionLabels[row.direction] || row.direction || '—' }}</span></template>
+            </el-table-column>
+            <el-table-column label="适用人群" min-width="140">
+              <template #default="{ row }">
+                <div class="cell-stack">
+                  <span class="meta-text">{{ sexLabels[row.sexScope] || row.sexScope || '—' }}</span>
+                  <span class="meta-text">{{ stageLabel(row.stageScope) }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="category" label="分类" min-width="90" />
+            <el-table-column label="标准来源" min-width="240">
+              <template #default="{ row }"><span class="meta-text">{{ row.standardSource || '—' }}</span></template>
+            </el-table-column>
+            <el-table-column label="说明" min-width="300">
+              <template #default="{ row }"><span class="desc-text">{{ row.description || '—' }}</span></template>
+            </el-table-column>
+            <el-table-column label="状态" width="96">
+              <template #default="{ row }">
+                <StatusTag :status="row.enabled ? 'ENABLED' : 'CLOSED'" :label="row.enabled ? '已启用' : '已停用'" />
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" fixed="right">
+              <template #default="{ row }">
+                <el-button link type="primary" :aria-label="`查看 ${row.name} 详情`" @click="openDetail(row)">详情</el-button>
+                <el-button link type="primary" :aria-label="`编辑 ${row.name}`" @click="openEdit(row)">编辑</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </template>
+      <ul
+        v-if="!loading && !loadError && filteredItems.length > 0"
+        class="item-card-list"
+        aria-label="项目列表（窄屏）"
+      >
+        <li v-for="row in pagedItems" :key="row.id" class="item-card">
+          <div class="item-card__head">
+            <div class="item-card__title">
+              <h3>{{ row.name }}</h3>
+              <code class="item-code mono">{{ row.code }}</code>
+            </div>
+            <StatusTag
+              :status="row.enabled ? 'ENABLED' : 'CLOSED'"
+              :label="row.enabled ? '已启用' : '已停用'"
+            />
+          </div>
+          <dl class="item-card__meta">
+            <div>
+              <dt>单位 / 精度</dt>
+              <dd>
                 <span class="unit-chip mono">{{ row.unit }}</span>
                 <span class="meta-text">{{ precisionLabel(row) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="成绩方向" min-width="92">
-            <template #default="{ row }"><span class="meta-text">{{ directionLabels[row.direction] || row.direction || '—' }}</span></template>
-          </el-table-column>
-          <el-table-column label="适用人群" min-width="126">
-            <template #default="{ row }">
-              <div class="cell-stack">
-                <span class="meta-text">{{ sexLabels[row.sexScope] || row.sexScope || '—' }}</span>
-                <span class="meta-text">{{ stageLabel(row.stageScope) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="category" label="分类" min-width="80" />
-          <el-table-column label="标准来源" min-width="130" show-overflow-tooltip>
-            <template #default="{ row }"><span class="meta-text">{{ row.standardSource || '—' }}</span></template>
-          </el-table-column>
-          <el-table-column label="说明" min-width="138" show-overflow-tooltip>
-            <template #default="{ row }"><span class="desc-text">{{ row.description || '—' }}</span></template>
-          </el-table-column>
-          <el-table-column label="状态" min-width="78">
-            <template #default="{ row }">
-              <StatusTag :status="row.enabled ? 'ENABLED' : 'CLOSED'" :label="row.enabled ? '已启用' : '已停用'" />
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="96" fixed="right">
-            <template #default="{ row }">
-              <el-button link type="primary" :aria-label="`查看 ${row.name} 详情`" @click="openDetail(row)">详情</el-button>
-              <el-button link type="primary" :aria-label="`编辑 ${row.name}`" @click="openEdit(row)">编辑</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
+              </dd>
+            </div>
+            <div>
+              <dt>成绩方向</dt>
+              <dd>{{ directionLabels[row.direction] || row.direction || '—' }}</dd>
+            </div>
+            <div>
+              <dt>适用人群</dt>
+              <dd>{{ sexLabels[row.sexScope] || row.sexScope || '—' }} · {{ stageLabel(row.stageScope) }}</dd>
+            </div>
+            <div>
+              <dt>分类</dt>
+              <dd>{{ row.category || '—' }}</dd>
+            </div>
+            <div class="item-card__meta-wide">
+              <dt>标准来源</dt>
+              <dd>{{ row.standardSource || '—' }}</dd>
+            </div>
+            <div v-if="row.description" class="item-card__meta-wide">
+              <dt>说明</dt>
+              <dd>{{ row.description }}</dd>
+            </div>
+          </dl>
+          <div class="item-card__actions">
+            <el-button plain :aria-label="`查看 ${row.name} 详情`" @click="openDetail(row)">详情</el-button>
+            <el-button type="primary" plain :aria-label="`编辑 ${row.name}`" @click="openEdit(row)">编辑</el-button>
+          </div>
+        </li>
+      </ul>
       <div v-if="!loading && !loadError && filteredItems.length > 0" class="pagination-bar">
         <el-pagination
           v-model:current-page="page"
@@ -497,6 +648,16 @@ onMounted(() => loadItems())
 </template>
 
 <style scoped>
+/* 10 列宽表在宽屏需要更宽的页面容器；仅项目字典页生效，1920 下表格可完整铺开不溢出。
+   其它页面仍沿用 main.css 的 --content-max: 1280px。 */
+.admin-items-page {
+  max-width: 1600px;
+}
+
+:global(.content:has(.admin-items-page)) {
+  max-width: none;
+}
+
 .constraint-badge {
   display: inline-flex;
   align-items: center;
@@ -656,9 +817,30 @@ onMounted(() => loadItems())
   margin-bottom: 16px;
 }
 
+.toolbar__search {
+  width: min(360px, 100%);
+}
+
 .toolbar__count {
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+/* 横向溢出提示：12px 低对比度纯文字 + 左右箭头，无底色/弹窗 */
+.table-scroll-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+.table-scroll-hint .el-icon {
+  flex: none;
+  font-size: var(--text-base);
 }
 
 .pagination-bar {
@@ -686,11 +868,12 @@ onMounted(() => loadItems())
 .unit-chip {
   display: inline-flex;
   padding: 2px 9px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   font-size: var(--text-xs);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .cell-stack {
@@ -703,19 +886,23 @@ onMounted(() => loadItems())
 .meta-text {
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .desc-text {
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dialog-hint {
   margin-bottom: 13px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: var(--text-xs);
@@ -726,7 +913,7 @@ onMounted(() => loadItems())
 .dialog-error {
   margin-bottom: 13px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -752,23 +939,243 @@ onMounted(() => loadItems())
   line-height: 1.5;
 }
 
-/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
-.table-shell :deep(.cell) {
-  white-space: nowrap;
+/* ---------- 桌面端表格：10 列完整展示 + .table-shell 容器横向滚动 ---------- */
+.table-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar) transparent;
 }
 
-.table-shell :deep(.cell-stack > *) {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.table-shell:focus {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
-.table-shell :deep(.cell > .meta-text) {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.table-shell::-webkit-scrollbar {
+  height: 10px;
+}
+
+.table-shell::-webkit-scrollbar-track {
+  background: var(--color-border-light);
+  border-radius: var(--radius-pill);
+}
+
+.table-shell::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar);
+  border: 2px solid var(--color-border-light);
+  border-radius: var(--radius-pill);
+}
+
+.table-shell::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* 不把表格限制为小于列宽总和的宽度：1474px = 10 列 min-width 之和，宽屏时随容器铺满 */
+.table-shell :deep(.el-table) {
+  width: 100%;
+  min-width: 1474px;
+  max-width: none;
+  overflow: visible;
+}
+
+/* 清除中间层滚动/裁剪，由外层 .table-shell 统一横向滚动；固定操作列相对外层滚动容器吸右 */
+.table-shell :deep(.el-table__inner-wrapper),
+.table-shell :deep(.el-table__header-wrapper),
+.table-shell :deep(.el-table__body-wrapper),
+.table-shell :deep(.el-table__body-wrapper .el-scrollbar),
+.table-shell :deep(.el-table__body-wrapper .el-scrollbar__wrap) {
+  overflow: visible !important;
+}
+
+.table-shell :deep(.el-scrollbar__bar) {
+  display: none !important;
+}
+
+/* 单元格：长文本自然换行完整展示，不用省略号；表头保持单行完整 */
+.table-shell :deep(.el-table .cell) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.65;
+}
+
+.table-shell :deep(.el-table__body td.el-table__cell) {
+  vertical-align: top;
+}
+
+.table-shell :deep(.el-table th.el-table__cell .cell) {
   white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+
+.table-shell :deep(.el-table__body .cell-stack > *) {
+  max-width: 100%;
+}
+
+.table-shell :deep(.item-name) {
+  font-weight: 600;
+}
+
+/* 项目编码 / 单位 chip / 状态 / 操作按钮保持单行，不换行、不挤压 */
+.table-shell :deep(.item-code),
+.table-shell :deep(.unit-chip),
+.table-shell :deep(.tag),
+.table-shell :deep(.el-table__body td.el-table-fixed-column--right .cell),
+.table-shell :deep(.el-table__header-wrapper th.el-table-fixed-column--right .cell) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+/* 固定操作列：surface 背景 + 1px 左分隔线 + 轻阴影；深色模式复用同一组变量 */
+.table-shell :deep(.el-table__header-wrapper th.el-table-fixed-column--right) {
+  background-color: var(--color-bg-muted) !important;
+  border-left: 1px solid var(--color-border-light);
+}
+
+.table-shell :deep(.el-table__body-wrapper td.el-table-fixed-column--right) {
+  background-color: var(--color-bg-surface) !important;
+  border-left: 1px solid var(--color-border-light);
+}
+
+.table-shell :deep(.el-table__body-wrapper tr.hover-row > td.el-table-fixed-column--right),
+.table-shell :deep(.el-table__body-wrapper tr:hover > td.el-table-fixed-column--right) {
+  background-color: var(--color-bg-hover) !important;
+}
+
+.table-shell :deep(.el-table__header-wrapper tr th.el-table-fixed-column--right.is-first-column::before),
+.table-shell :deep(.el-table__body-wrapper tr td.el-table-fixed-column--right.is-first-column::before) {
+  box-shadow: inset -8px 0 10px -8px var(--color-border-strong) !important;
+}
+
+/* 已滚到最右端（或宽屏无溢出）时弱化左侧阴影，仅保留 1px 分隔线 */
+.table-shell--at-end :deep(.el-table__header-wrapper tr th.el-table-fixed-column--right.is-first-column::before),
+.table-shell--at-end :deep(.el-table__body-wrapper tr td.el-table-fixed-column--right.is-first-column::before) {
+  box-shadow: none !important;
+}
+
+/* ---------- 窄屏项目卡片：避免 10 列表格在手机上被固定操作列遮挡 ---------- */
+.item-card-list {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-card {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+
+.item-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.item-card__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.item-card__title h3 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.item-card__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: var(--space-3) 0 0;
+}
+
+.item-card__meta > div {
+  min-width: 0;
+}
+
+.item-card__meta-wide {
+  grid-column: 1 / -1;
+}
+
+.item-card__meta dt {
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--color-text-tertiary);
+}
+
+.item-card__meta dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.item-card__meta dd .meta-text {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.item-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.item-card__actions :deep(.el-button) {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+}
+
+@media (max-width: 1180px) {
+  .table-shell,
+  .table-scroll-hint {
+    display: none;
+  }
+
+  .item-card-list {
+    display: flex;
+  }
+}
+
+@media (max-width: 380px) {
+  .item-card__meta {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

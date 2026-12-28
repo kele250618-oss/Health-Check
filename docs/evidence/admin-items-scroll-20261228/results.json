@@ -1,0 +1,5452 @@
+{
+  "errors": [],
+  "page_1920": {
+    "before": {
+      "viewport": {
+        "w": 1920,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 265,
+        "y": 80,
+        "right": 1865,
+        "w": 1600,
+        "h": 929
+      },
+      "card": {
+        "x": 265,
+        "y": 165,
+        "right": 1865,
+        "w": 1600,
+        "h": 844
+      },
+      "shell": {
+        "rect": {
+          "x": 290,
+          "y": 234,
+          "right": 1840,
+          "w": 1550,
+          "h": 706
+        },
+        "scrollW": 1550,
+        "clientW": 1550,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 706,
+        "clientH": 706,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 290,
+          "y": 234,
+          "right": 1840,
+          "w": 1550,
+          "h": 700
+        },
+        "w": 1550,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1550
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1550,
+        "clientW": 1550
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 1720,
+          "y": 273,
+          "right": 1840,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1720,
+          "y": 234,
+          "right": 1840,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1733,
+          "y": 284,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1779,
+          "y": 284,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 254,
+            "scrollW": 254,
+            "clientW": 254
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1052,
+            "y": 273,
+            "right": 1306,
+            "w": 254,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 318,
+            "scrollW": 318,
+            "clientW": 318
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1306,
+            "y": 273,
+            "right": 1624,
+            "w": 318,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 148,
+            "scrollW": 148,
+            "clientW": 148
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 124,
+            "clientW": 124
+          },
+          "tdRect": {
+            "x": 809,
+            "y": 273,
+            "right": 957,
+            "w": 148,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "afterScroll": {
+      "viewport": {
+        "w": 1920,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 265,
+        "y": 80,
+        "right": 1865,
+        "w": 1600,
+        "h": 929
+      },
+      "card": {
+        "x": 265,
+        "y": 165,
+        "right": 1865,
+        "w": 1600,
+        "h": 844
+      },
+      "shell": {
+        "rect": {
+          "x": 290,
+          "y": 234,
+          "right": 1840,
+          "w": 1550,
+          "h": 706
+        },
+        "scrollW": 1550,
+        "clientW": 1550,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 706,
+        "clientH": 706,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 290,
+          "y": 234,
+          "right": 1840,
+          "w": 1550,
+          "h": 700
+        },
+        "w": 1550,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1550
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1550,
+        "clientW": 1550
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 1720,
+          "y": 273,
+          "right": 1840,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1720,
+          "y": 234,
+          "right": 1840,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1733,
+          "y": 284,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1779,
+          "y": 284,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 254,
+            "scrollW": 254,
+            "clientW": 254
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1052,
+            "y": 273,
+            "right": 1306,
+            "w": 254,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 318,
+            "scrollW": 318,
+            "clientW": 318
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1306,
+            "y": 273,
+            "right": 1624,
+            "w": 318,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 148,
+            "scrollW": 148,
+            "clientW": 148
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 124,
+            "clientW": 124
+          },
+          "tdRect": {
+            "x": 809,
+            "y": 273,
+            "right": 957,
+            "w": 148,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "atRightEnd": {
+      "viewport": {
+        "w": 1920,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 265,
+        "y": 80,
+        "right": 1865,
+        "w": 1600,
+        "h": 929
+      },
+      "card": {
+        "x": 265,
+        "y": 165,
+        "right": 1865,
+        "w": 1600,
+        "h": 844
+      },
+      "shell": {
+        "rect": {
+          "x": 290,
+          "y": 234,
+          "right": 1840,
+          "w": 1550,
+          "h": 706
+        },
+        "scrollW": 1550,
+        "clientW": 1550,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 706,
+        "clientH": 706,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 290,
+          "y": 234,
+          "right": 1840,
+          "w": 1550,
+          "h": 700
+        },
+        "w": 1550,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1550
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1550,
+        "clientW": 1550
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 1720,
+          "y": 273,
+          "right": 1840,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1720,
+          "y": 234,
+          "right": 1840,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1733,
+          "y": 284,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1779,
+          "y": 284,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 254,
+            "scrollW": 254,
+            "clientW": 254
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1052,
+            "y": 273,
+            "right": 1306,
+            "w": 254,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 318,
+            "scrollW": 318,
+            "clientW": 318
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1306,
+            "y": 273,
+            "right": 1624,
+            "w": 318,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 148,
+            "scrollW": 148,
+            "clientW": 148
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 124,
+            "clientW": 124
+          },
+          "tdRect": {
+            "x": 809,
+            "y": 273,
+            "right": 957,
+            "w": 148,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    }
+  },
+  "page_1440": {
+    "before": {
+      "viewport": {
+        "w": 1440,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1401,
+        "w": 1153,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1401,
+        "w": 1153,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1376,
+          "w": 1103,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 1103,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1747,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1256,
+          "y": 300,
+          "right": 1376,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1256,
+          "y": 261,
+          "right": 1376,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1269,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1315,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1231,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1231,
+            "y": 300,
+            "right": 1531,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 761,
+            "y": 300,
+            "right": 901,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "afterScroll": {
+      "viewport": {
+        "w": 1440,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1401,
+        "w": 1153,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1401,
+        "w": 1153,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1376,
+          "w": 1103,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 1103,
+        "scrollLeft": 240,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 33,
+          "y": 261,
+          "right": 1507,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1256,
+          "y": 300,
+          "right": 1376,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1256,
+          "y": 261,
+          "right": 1376,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1269,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1315,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 751,
+            "y": 300,
+            "right": 991,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1291,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 521,
+            "y": 300,
+            "right": 661,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "atRightEnd": {
+      "viewport": {
+        "w": 1440,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1401,
+        "w": 1153,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1401,
+        "w": 1153,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1376,
+          "w": 1103,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 1103,
+        "scrollLeft": 371,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": -98,
+          "y": 261,
+          "right": 1376,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1256,
+          "y": 300,
+          "right": 1376,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1256,
+          "y": 261,
+          "right": 1376,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1269,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1315,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 620,
+            "y": 300,
+            "right": 860,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 860,
+            "y": 300,
+            "right": 1160,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 390,
+            "y": 300,
+            "right": 530,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    }
+  },
+  "page_1366": {
+    "before": {
+      "viewport": {
+        "w": 1366,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1327,
+        "w": 1079,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1327,
+        "w": 1079,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1302,
+          "w": 1029,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 1029,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1747,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1182,
+          "y": 300,
+          "right": 1302,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1182,
+          "y": 261,
+          "right": 1302,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1195,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1241,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1231,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1231,
+            "y": 300,
+            "right": 1531,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 761,
+            "y": 300,
+            "right": 901,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "afterScroll": {
+      "viewport": {
+        "w": 1366,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1327,
+        "w": 1079,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1327,
+        "w": 1079,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1302,
+          "w": 1029,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 1029,
+        "scrollLeft": 240,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 33,
+          "y": 261,
+          "right": 1507,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1182,
+          "y": 300,
+          "right": 1302,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1182,
+          "y": 261,
+          "right": 1302,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1195,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1241,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 751,
+            "y": 300,
+            "right": 991,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1291,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 521,
+            "y": 300,
+            "right": 661,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "atRightEnd": {
+      "viewport": {
+        "w": 1366,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1327,
+        "w": 1079,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1327,
+        "w": 1079,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1302,
+          "w": 1029,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 1029,
+        "scrollLeft": 445,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": -172,
+          "y": 261,
+          "right": 1302,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1182,
+          "y": 300,
+          "right": 1302,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1182,
+          "y": 261,
+          "right": 1302,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1195,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1241,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 546,
+            "y": 300,
+            "right": 786,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 786,
+            "y": 300,
+            "right": 1086,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 316,
+            "y": 300,
+            "right": 456,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    }
+  },
+  "page_1280": {
+    "before": {
+      "viewport": {
+        "w": 1280,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1241,
+        "w": 993,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1241,
+        "w": 993,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1216,
+          "w": 943,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 943,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1747,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1096,
+          "y": 300,
+          "right": 1216,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1096,
+          "y": 261,
+          "right": 1216,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1109,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1155,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1231,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1231,
+            "y": 300,
+            "right": 1531,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 761,
+            "y": 300,
+            "right": 901,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "afterScroll": {
+      "viewport": {
+        "w": 1280,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1241,
+        "w": 993,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1241,
+        "w": 993,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1216,
+          "w": 943,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 943,
+        "scrollLeft": 240,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 33,
+          "y": 261,
+          "right": 1507,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1096,
+          "y": 300,
+          "right": 1216,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1096,
+          "y": 261,
+          "right": 1216,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1109,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1155,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 751,
+            "y": 300,
+            "right": 991,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1291,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 521,
+            "y": 300,
+            "right": 661,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    },
+    "atRightEnd": {
+      "viewport": {
+        "w": 1280,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1241,
+        "w": 993,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1241,
+        "w": 993,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1216,
+          "w": 943,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 943,
+        "scrollLeft": 531,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": -258,
+          "y": 261,
+          "right": 1216,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 1096,
+          "y": 300,
+          "right": 1216,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 1096,
+          "y": 261,
+          "right": 1216,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1109,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1155,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 460,
+            "y": 300,
+            "right": 700,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 700,
+            "y": 300,
+            "right": 1000,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 230,
+            "y": 300,
+            "right": 370,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    }
+  },
+  "focusState": {
+    "outline": "solid 2px rgba(14, 92, 79, 0.22)",
+    "scrollLeft": 0
+  },
+  "arrowRight": 120,
+  "arrowLeft": 0,
+  "shiftWheel": {
+    "scrollLeft": 200,
+    "pageY": 0
+  },
+  "normalWheel": {
+    "scrollLeft": 0,
+    "pageY": 121
+  },
+  "horizontalWheel": {
+    "scrollLeft": 160
+  },
+  "resize1920": {
+    "viewport": {
+      "w": 1920,
+      "h": 950
+    },
+    "docOverflow": -15,
+    "page": {
+      "x": 265,
+      "y": 80,
+      "right": 1865,
+      "w": 1600,
+      "h": 929
+    },
+    "card": {
+      "x": 265,
+      "y": 165,
+      "right": 1865,
+      "w": 1600,
+      "h": 844
+    },
+    "shell": {
+      "rect": {
+        "x": 290,
+        "y": 234,
+        "right": 1840,
+        "w": 1550,
+        "h": 706
+      },
+      "scrollW": 1550,
+      "clientW": 1550,
+      "scrollLeft": 0,
+      "overflowX": "auto",
+      "overflowY": "hidden",
+      "touchAction": "pan-x pan-y",
+      "overscrollBehaviorX": "contain",
+      "paddingBottom": "6px",
+      "offsetH": 706,
+      "clientH": 706,
+      "atEnd": true,
+      "focusOutline": "solid 2px rgba(14, 92, 79, 0.22)",
+      "role": "region",
+      "tabindex": "0",
+      "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+    },
+    "table": {
+      "rect": {
+        "x": 290,
+        "y": 234,
+        "right": 1840,
+        "w": 1550,
+        "h": 700
+      },
+      "w": 1550,
+      "minWidth": "1474px",
+      "overflow": "visible",
+      "scrollW": 1550
+    },
+    "wrap": {
+      "overflowX": "visible",
+      "scrollW": 1550,
+      "clientW": 1550
+    },
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": null,
+    "fixedCell": {
+      "rect": {
+        "x": 1720,
+        "y": 273,
+        "right": 1840,
+        "w": 120,
+        "h": 65
+      },
+      "bg": "rgb(255, 255, 255)",
+      "borderLeft": "1px rgb(239, 241, 240)",
+      "position": "sticky"
+    },
+    "fixedHeader": {
+      "rect": {
+        "x": 1720,
+        "y": 234,
+        "right": 1840,
+        "w": 120,
+        "h": 39
+      },
+      "bg": "rgb(243, 244, 244)"
+    },
+    "fixedShadow": "none",
+    "fixedButtons": [
+      {
+        "t": "详情",
+        "x": 1733,
+        "y": 284,
+        "w": 34,
+        "h": 20,
+        "aria": "查看 身高 详情"
+      },
+      {
+        "t": "编辑",
+        "x": 1779,
+        "y": 284,
+        "w": 34,
+        "h": 20,
+        "aria": "编辑 身高"
+      }
+    ],
+    "cells": [
+      {
+        "col": 6,
+        "text": "《国家学生体质健康标准（2014年修订）》",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 254,
+          "scrollW": 254,
+          "clientW": 254
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 1052,
+          "y": 273,
+          "right": 1306,
+          "w": 254,
+          "h": 65
+        }
+      },
+      {
+        "col": 7,
+        "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 318,
+          "scrollW": 318,
+          "clientW": 318
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 1306,
+          "y": 273,
+          "right": 1624,
+          "w": 318,
+          "h": 65
+        }
+      },
+      {
+        "col": 4,
+        "text": "不限全学段",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 148,
+          "scrollW": 148,
+          "clientW": 148
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 124,
+          "clientW": 124
+        },
+        "tdRect": {
+          "x": 809,
+          "y": 273,
+          "right": 957,
+          "w": 148,
+          "h": 65
+        }
+      }
+    ],
+    "cardDisplay": "none",
+    "tableDisplay": "block",
+    "cardCount": 10,
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "TR",
+        "cls": ""
+      },
+      {
+        "tag": "TR",
+        "cls": "el-table__row"
+      }
+    ]
+  },
+  "resizeBack1280": {
+    "viewport": {
+      "w": 1280,
+      "h": 950
+    },
+    "docOverflow": -15,
+    "page": {
+      "x": 248,
+      "y": 80,
+      "right": 1241,
+      "w": 993,
+      "h": 967
+    },
+    "card": {
+      "x": 248,
+      "y": 165,
+      "right": 1241,
+      "w": 993,
+      "h": 881
+    },
+    "shell": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1216,
+        "w": 943,
+        "h": 716
+      },
+      "scrollW": 1474,
+      "clientW": 943,
+      "scrollLeft": 0,
+      "overflowX": "auto",
+      "overflowY": "hidden",
+      "touchAction": "pan-x pan-y",
+      "overscrollBehaviorX": "contain",
+      "paddingBottom": "6px",
+      "offsetH": 716,
+      "clientH": 706,
+      "atEnd": false,
+      "focusOutline": "solid 2px rgba(14, 92, 79, 0.22)",
+      "role": "region",
+      "tabindex": "0",
+      "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+    },
+    "table": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1747,
+        "w": 1474,
+        "h": 700
+      },
+      "w": 1474,
+      "minWidth": "1474px",
+      "overflow": "visible",
+      "scrollW": 1474
+    },
+    "wrap": {
+      "overflowX": "visible",
+      "scrollW": 1474,
+      "clientW": 1474
+    },
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+      "display": "flex",
+      "color": "rgb(138, 145, 142)",
+      "fontSize": "12px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "fixedCell": {
+      "rect": {
+        "x": 1096,
+        "y": 300,
+        "right": 1216,
+        "w": 120,
+        "h": 65
+      },
+      "bg": "rgb(255, 255, 255)",
+      "borderLeft": "1px rgb(239, 241, 240)",
+      "position": "sticky"
+    },
+    "fixedHeader": {
+      "rect": {
+        "x": 1096,
+        "y": 261,
+        "right": 1216,
+        "w": 120,
+        "h": 39
+      },
+      "bg": "rgb(243, 244, 244)"
+    },
+    "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+    "fixedButtons": [
+      {
+        "t": "详情",
+        "x": 1109,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "查看 身高 详情"
+      },
+      {
+        "t": "编辑",
+        "x": 1155,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "编辑 身高"
+      }
+    ],
+    "cells": [
+      {
+        "col": 6,
+        "text": "《国家学生体质健康标准（2014年修订）》",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 240,
+          "scrollW": 240,
+          "clientW": 240
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 991,
+          "y": 300,
+          "right": 1231,
+          "w": 240,
+          "h": 65
+        }
+      },
+      {
+        "col": 7,
+        "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 300,
+          "scrollW": 300,
+          "clientW": 300
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 1231,
+          "y": 300,
+          "right": 1531,
+          "w": 300,
+          "h": 65
+        }
+      },
+      {
+        "col": 4,
+        "text": "不限全学段",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 140,
+          "scrollW": 140,
+          "clientW": 140
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 116,
+          "clientW": 116
+        },
+        "tdRect": {
+          "x": 761,
+          "y": 300,
+          "right": 901,
+          "w": 140,
+          "h": 65
+        }
+      }
+    ],
+    "cardDisplay": "none",
+    "tableDisplay": "block",
+    "cardCount": 10,
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "TR",
+        "cls": ""
+      },
+      {
+        "tag": "TR",
+        "cls": "el-table__row"
+      }
+    ]
+  },
+  "dark1280": {
+    "viewport": {
+      "w": 1280,
+      "h": 950
+    },
+    "docOverflow": -15,
+    "page": {
+      "x": 248,
+      "y": 80,
+      "right": 1241,
+      "w": 993,
+      "h": 967
+    },
+    "card": {
+      "x": 248,
+      "y": 165,
+      "right": 1241,
+      "w": 993,
+      "h": 881
+    },
+    "shell": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1216,
+        "w": 943,
+        "h": 716
+      },
+      "scrollW": 1474,
+      "clientW": 943,
+      "scrollLeft": 0,
+      "overflowX": "auto",
+      "overflowY": "hidden",
+      "touchAction": "pan-x pan-y",
+      "overscrollBehaviorX": "contain",
+      "paddingBottom": "6px",
+      "offsetH": 716,
+      "clientH": 706,
+      "atEnd": false,
+      "focusOutline": null,
+      "role": "region",
+      "tabindex": "0",
+      "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+    },
+    "table": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1747,
+        "w": 1474,
+        "h": 700
+      },
+      "w": 1474,
+      "minWidth": "1474px",
+      "overflow": "visible",
+      "scrollW": 1474
+    },
+    "wrap": {
+      "overflowX": "visible",
+      "scrollW": 1474,
+      "clientW": 1474
+    },
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+      "display": "flex",
+      "color": "rgb(127, 137, 134)",
+      "fontSize": "12px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "fixedCell": {
+      "rect": {
+        "x": 1096,
+        "y": 300,
+        "right": 1216,
+        "w": 120,
+        "h": 65
+      },
+      "bg": "rgb(23, 26, 25)",
+      "borderLeft": "1px rgb(35, 40, 39)",
+      "position": "sticky"
+    },
+    "fixedHeader": {
+      "rect": {
+        "x": 1096,
+        "y": 261,
+        "right": 1216,
+        "w": 120,
+        "h": 39
+      },
+      "bg": "rgb(29, 33, 32)"
+    },
+    "fixedShadow": "rgb(58, 66, 63) -8px 0px 10px -8px inset",
+    "fixedButtons": [
+      {
+        "t": "详情",
+        "x": 1109,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "查看 身高 详情"
+      },
+      {
+        "t": "编辑",
+        "x": 1155,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "编辑 身高"
+      }
+    ],
+    "cells": [
+      {
+        "col": 6,
+        "text": "《国家学生体质健康标准（2014年修订）》",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 240,
+          "scrollW": 240,
+          "clientW": 240
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 991,
+          "y": 300,
+          "right": 1231,
+          "w": 240,
+          "h": 65
+        }
+      },
+      {
+        "col": 7,
+        "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 300,
+          "scrollW": 300,
+          "clientW": 300
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 1231,
+          "y": 300,
+          "right": 1531,
+          "w": 300,
+          "h": 65
+        }
+      },
+      {
+        "col": 4,
+        "text": "不限全学段",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 140,
+          "scrollW": 140,
+          "clientW": 140
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 116,
+          "clientW": 116
+        },
+        "tdRect": {
+          "x": 761,
+          "y": 300,
+          "right": 901,
+          "w": 140,
+          "h": 65
+        }
+      }
+    ],
+    "cardDisplay": "none",
+    "tableDisplay": "block",
+    "cardCount": 10,
+    "white": []
+  },
+  "dark1280AfterScroll": {
+    "viewport": {
+      "w": 1280,
+      "h": 950
+    },
+    "docOverflow": -15,
+    "page": {
+      "x": 248,
+      "y": 80,
+      "right": 1241,
+      "w": 993,
+      "h": 967
+    },
+    "card": {
+      "x": 248,
+      "y": 165,
+      "right": 1241,
+      "w": 993,
+      "h": 881
+    },
+    "shell": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1216,
+        "w": 943,
+        "h": 716
+      },
+      "scrollW": 1474,
+      "clientW": 943,
+      "scrollLeft": 260,
+      "overflowX": "auto",
+      "overflowY": "hidden",
+      "touchAction": "pan-x pan-y",
+      "overscrollBehaviorX": "contain",
+      "paddingBottom": "6px",
+      "offsetH": 716,
+      "clientH": 706,
+      "atEnd": false,
+      "focusOutline": null,
+      "role": "region",
+      "tabindex": "0",
+      "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+    },
+    "table": {
+      "rect": {
+        "x": 13,
+        "y": 261,
+        "right": 1487,
+        "w": 1474,
+        "h": 700
+      },
+      "w": 1474,
+      "minWidth": "1474px",
+      "overflow": "visible",
+      "scrollW": 1474
+    },
+    "wrap": {
+      "overflowX": "visible",
+      "scrollW": 1474,
+      "clientW": 1474
+    },
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+      "display": "flex",
+      "color": "rgb(127, 137, 134)",
+      "fontSize": "12px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "fixedCell": {
+      "rect": {
+        "x": 1096,
+        "y": 300,
+        "right": 1216,
+        "w": 120,
+        "h": 65
+      },
+      "bg": "rgb(23, 26, 25)",
+      "borderLeft": "1px rgb(35, 40, 39)",
+      "position": "sticky"
+    },
+    "fixedHeader": {
+      "rect": {
+        "x": 1096,
+        "y": 261,
+        "right": 1216,
+        "w": 120,
+        "h": 39
+      },
+      "bg": "rgb(29, 33, 32)"
+    },
+    "fixedShadow": "rgb(58, 66, 63) -8px 0px 10px -8px inset",
+    "fixedButtons": [
+      {
+        "t": "详情",
+        "x": 1109,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "查看 身高 详情"
+      },
+      {
+        "t": "编辑",
+        "x": 1155,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "编辑 身高"
+      }
+    ],
+    "cells": [
+      {
+        "col": 6,
+        "text": "《国家学生体质健康标准（2014年修订）》",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 240,
+          "scrollW": 240,
+          "clientW": 240
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 731,
+          "y": 300,
+          "right": 971,
+          "w": 240,
+          "h": 65
+        }
+      },
+      {
+        "col": 7,
+        "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 300,
+          "scrollW": 300,
+          "clientW": 300
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 971,
+          "y": 300,
+          "right": 1271,
+          "w": 300,
+          "h": 65
+        }
+      },
+      {
+        "col": 4,
+        "text": "不限全学段",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 140,
+          "scrollW": 140,
+          "clientW": 140
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 116,
+          "clientW": 116
+        },
+        "tdRect": {
+          "x": 501,
+          "y": 300,
+          "right": 641,
+          "w": 140,
+          "h": 65
+        }
+      }
+    ],
+    "cardDisplay": "none",
+    "tableDisplay": "block",
+    "cardCount": 10,
+    "white": []
+  },
+  "page_1181": {
+    "before": {
+      "viewport": {
+        "w": 1181,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1142,
+        "w": 894,
+        "h": 967
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1142,
+        "w": 894,
+        "h": 881
+      },
+      "shell": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1117,
+          "w": 844,
+          "h": 716
+        },
+        "scrollW": 1474,
+        "clientW": 844,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 716,
+        "clientH": 706,
+        "atEnd": false,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 273,
+          "y": 261,
+          "right": 1747,
+          "w": 1474,
+          "h": 700
+        },
+        "w": 1474,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 1474
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 1474,
+        "clientW": 1474
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": {
+        "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+        "display": "flex",
+        "color": "rgb(138, 145, 142)",
+        "fontSize": "12px",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "fixedCell": {
+        "rect": {
+          "x": 997,
+          "y": 300,
+          "right": 1117,
+          "w": 120,
+          "h": 65
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 997,
+          "y": 261,
+          "right": 1117,
+          "w": 120,
+          "h": 39
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 1010,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 1056,
+          "y": 311,
+          "w": 34,
+          "h": 20,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 240,
+            "scrollW": 240,
+            "clientW": 240
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 991,
+            "y": 300,
+            "right": 1231,
+            "w": 240,
+            "h": 65
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 300,
+            "scrollW": 300,
+            "clientW": 300
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 1231,
+            "y": 300,
+            "right": 1531,
+            "w": 300,
+            "h": 65
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 140,
+            "scrollW": 140,
+            "clientW": 140
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 116,
+            "clientW": 116
+          },
+          "tdRect": {
+            "x": 761,
+            "y": 300,
+            "right": 901,
+            "w": 140,
+            "h": 65
+          }
+        }
+      ],
+      "cardDisplay": "none",
+      "tableDisplay": "block",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "TR",
+          "cls": ""
+        },
+        {
+          "tag": "TR",
+          "cls": "el-table__row"
+        }
+      ]
+    }
+  },
+  "page_1180": {
+    "before": {
+      "viewport": {
+        "w": 1180,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 248,
+        "y": 80,
+        "right": 1141,
+        "w": 893,
+        "h": 3562
+      },
+      "card": {
+        "x": 248,
+        "y": 165,
+        "right": 1141,
+        "w": 893,
+        "h": 3477
+      },
+      "shell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "scrollW": 0,
+        "clientW": 0,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 0,
+        "clientH": 0,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "w": 0,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 0
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 0,
+        "clientW": 0
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        }
+      ],
+      "cardDisplay": "flex",
+      "tableDisplay": "none",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__collapse"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        }
+      ]
+    }
+  },
+  "resizeFrom1180": {
+    "viewport": {
+      "w": 1280,
+      "h": 950
+    },
+    "docOverflow": -15,
+    "page": {
+      "x": 248,
+      "y": 80,
+      "right": 1241,
+      "w": 993,
+      "h": 967
+    },
+    "card": {
+      "x": 248,
+      "y": 165,
+      "right": 1241,
+      "w": 993,
+      "h": 881
+    },
+    "shell": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1216,
+        "w": 943,
+        "h": 716
+      },
+      "scrollW": 1474,
+      "clientW": 943,
+      "scrollLeft": 0,
+      "overflowX": "auto",
+      "overflowY": "hidden",
+      "touchAction": "pan-x pan-y",
+      "overscrollBehaviorX": "contain",
+      "paddingBottom": "6px",
+      "offsetH": 716,
+      "clientH": 706,
+      "atEnd": false,
+      "focusOutline": null,
+      "role": "region",
+      "tabindex": "0",
+      "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+    },
+    "table": {
+      "rect": {
+        "x": 273,
+        "y": 261,
+        "right": 1747,
+        "w": 1474,
+        "h": 700
+      },
+      "w": 1474,
+      "minWidth": "1474px",
+      "overflow": "visible",
+      "scrollW": 1474
+    },
+    "wrap": {
+      "overflowX": "visible",
+      "scrollW": 1474,
+      "clientW": 1474
+    },
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段",
+      "display": "flex",
+      "color": "rgb(138, 145, 142)",
+      "fontSize": "12px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "fixedCell": {
+      "rect": {
+        "x": 1096,
+        "y": 300,
+        "right": 1216,
+        "w": 120,
+        "h": 65
+      },
+      "bg": "rgb(255, 255, 255)",
+      "borderLeft": "1px rgb(239, 241, 240)",
+      "position": "sticky"
+    },
+    "fixedHeader": {
+      "rect": {
+        "x": 1096,
+        "y": 261,
+        "right": 1216,
+        "w": 120,
+        "h": 39
+      },
+      "bg": "rgb(243, 244, 244)"
+    },
+    "fixedShadow": "rgb(210, 214, 212) -8px 0px 10px -8px inset",
+    "fixedButtons": [
+      {
+        "t": "详情",
+        "x": 1109,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "查看 身高 详情"
+      },
+      {
+        "t": "编辑",
+        "x": 1155,
+        "y": 311,
+        "w": 34,
+        "h": 20,
+        "aria": "编辑 身高"
+      }
+    ],
+    "cells": [
+      {
+        "col": 6,
+        "text": "《国家学生体质健康标准（2014年修订）》",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 240,
+          "scrollW": 240,
+          "clientW": 240
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 991,
+          "y": 300,
+          "right": 1231,
+          "w": 240,
+          "h": 65
+        }
+      },
+      {
+        "col": 7,
+        "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 300,
+          "scrollW": 300,
+          "clientW": 300
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 0,
+          "clientW": 0
+        },
+        "tdRect": {
+          "x": 1231,
+          "y": 300,
+          "right": 1531,
+          "w": 300,
+          "h": 65
+        }
+      },
+      {
+        "col": 4,
+        "text": "不限全学段",
+        "cell": {
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "textOverflow": "clip",
+          "overflowWrap": "anywhere",
+          "wordBreak": "break-word",
+          "lineHeight": "21.45px",
+          "width": 140,
+          "scrollW": 140,
+          "clientW": 140
+        },
+        "span": {
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollW": 116,
+          "clientW": 116
+        },
+        "tdRect": {
+          "x": 761,
+          "y": 300,
+          "right": 901,
+          "w": 140,
+          "h": 65
+        }
+      }
+    ],
+    "cardDisplay": "none",
+    "tableDisplay": "block",
+    "cardCount": 10,
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "TR",
+        "cls": ""
+      },
+      {
+        "tag": "TR",
+        "cls": "el-table__row"
+      }
+    ]
+  },
+  "page_1024": {
+    "before": {
+      "viewport": {
+        "w": 1024,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 24,
+        "y": 80,
+        "right": 985,
+        "w": 961,
+        "h": 3562
+      },
+      "card": {
+        "x": 24,
+        "y": 165,
+        "right": 985,
+        "w": 961,
+        "h": 3477
+      },
+      "shell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "scrollW": 0,
+        "clientW": 0,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 0,
+        "clientH": 0,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "w": 0,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 0
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 0,
+        "clientW": 0
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        }
+      ],
+      "cardDisplay": "flex",
+      "tableDisplay": "none",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__menu"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        }
+      ]
+    }
+  },
+  "page_768": {
+    "before": {
+      "viewport": {
+        "w": 768,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 16,
+        "y": 72,
+        "right": 737,
+        "w": 721,
+        "h": 3554
+      },
+      "card": {
+        "x": 16,
+        "y": 157,
+        "right": 737,
+        "w": 721,
+        "h": 3469
+      },
+      "shell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "scrollW": 0,
+        "clientW": 0,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 0,
+        "clientH": 0,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "w": 0,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 0
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 0,
+        "clientW": 0
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        }
+      ],
+      "cardDisplay": "flex",
+      "tableDisplay": "none",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__menu"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        }
+      ]
+    }
+  },
+  "page_390": {
+    "before": {
+      "viewport": {
+        "w": 390,
+        "h": 950
+      },
+      "docOverflow": -15,
+      "page": {
+        "x": 16,
+        "y": 72,
+        "right": 359,
+        "w": 343,
+        "h": 3930
+      },
+      "card": {
+        "x": 16,
+        "y": 229,
+        "right": 359,
+        "w": 343,
+        "h": 3773
+      },
+      "shell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "scrollW": 0,
+        "clientW": 0,
+        "scrollLeft": 0,
+        "overflowX": "auto",
+        "overflowY": "hidden",
+        "touchAction": "pan-x pan-y",
+        "overscrollBehaviorX": "contain",
+        "paddingBottom": "6px",
+        "offsetH": 0,
+        "clientH": 0,
+        "atEnd": true,
+        "focusOutline": null,
+        "role": "region",
+        "tabindex": "0",
+        "ariaLabel": "项目字典表格，可左右滚动查看完整字段"
+      },
+      "table": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "w": 0,
+        "minWidth": "1474px",
+        "overflow": "visible",
+        "scrollW": 0
+      },
+      "wrap": {
+        "overflowX": "visible",
+        "scrollW": 0,
+        "clientW": 0
+      },
+      "headers": [
+        "项目编码",
+        "项目名称",
+        "单位 / 精度",
+        "成绩方向",
+        "适用人群",
+        "分类",
+        "标准来源",
+        "说明",
+        "状态",
+        "操作"
+      ],
+      "hint": null,
+      "fixedCell": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(255, 255, 255)",
+        "borderLeft": "1px rgb(239, 241, 240)",
+        "position": "sticky"
+      },
+      "fixedHeader": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(243, 244, 244)"
+      },
+      "fixedShadow": "none",
+      "fixedButtons": [
+        {
+          "t": "详情",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "查看 身高 详情"
+        },
+        {
+          "t": "编辑",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "aria": "编辑 身高"
+        }
+      ],
+      "cells": [
+        {
+          "col": 6,
+          "text": "《国家学生体质健康标准（2014年修订）》",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 7,
+          "text": "按厘米（cm）录入，保留 1 位小数；与体重共同计算 BMI。",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        {
+          "col": 4,
+          "text": "不限全学段",
+          "cell": {
+            "whiteSpace": "normal",
+            "overflow": "visible",
+            "textOverflow": "clip",
+            "overflowWrap": "anywhere",
+            "wordBreak": "break-word",
+            "lineHeight": "21.45px",
+            "width": 0,
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "span": {
+            "whiteSpace": "normal",
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "scrollW": 0,
+            "clientW": 0
+          },
+          "tdRect": {
+            "x": 0,
+            "y": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0
+          }
+        }
+      ],
+      "cardDisplay": "flex",
+      "tableDisplay": "none",
+      "cardCount": 10,
+      "white": [
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__menu"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "feature-search__trigger topbar__search"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__theme"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "topbar__bell"
+        },
+        {
+          "tag": "SECTION",
+          "cls": "hc-card hc-card--padded"
+        },
+        {
+          "tag": "DIV",
+          "cls": "el-input__wrapper"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        },
+        {
+          "tag": "LI",
+          "cls": "item-card"
+        }
+      ]
+    }
+  },
+  "mobileDetail": {
+    "w": 374,
+    "overflow": 0
+  },
+  "mobileEdit": {
+    "w": 367,
+    "overflow": 0
+  },
+  "search": {
+    "count": "共 4 / 13 个项目",
+    "rows": 4,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ]
+  },
+  "emptyState": {
+    "panel": "没有找到匹配结果调整筛选条件后重试。",
+    "table": false,
+    "hint": false,
+    "overflow": 0
+  },
+  "fixedClickBefore": {
+    "scrollLeft": 320
+  },
+  "detail": {
+    "w": 560,
+    "text": true
+  },
+  "createDialog": {
+    "w": 640,
+    "title": "新建体测项目"
+  },
+  "constraintDialog": {
+    "w": 560,
+    "title": "项目字典口径与维护约束"
+  },
+  "pagination": {
+    "rows": 3,
+    "page": "2",
+    "firstCode": "run800"
+  }
+}

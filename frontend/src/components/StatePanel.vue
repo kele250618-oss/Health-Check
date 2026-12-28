@@ -54,7 +54,7 @@ defineEmits<{ (e: 'retry'): void }>()
   gap: var(--space-3);
   text-align: center;
   padding: 40px 24px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   color: var(--color-text-secondary);

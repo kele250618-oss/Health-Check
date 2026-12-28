@@ -2137,3 +2137,109 @@ pm run build：成功（Vite 构建通过），退出码 0。
 - 此前 5173 + Playwright API 路由转发时，转发层把 SSE 的 `Accept` 改成 `application/json`，出现 500 导致 28/1；本轮改走真实 Vite 代理后页面质量断言通过，该失败归因为测试夹具问题而非产品断言。证据：[docs/evidence/exam03-v22-20261228](evidence/exam03-v22-20261228/README.md)（README、environment.json、summary.json、lifecycle.log、8 张截图、隔离前端脚本）。18084/5178 已由 lead 停止并于 13:59 只读确认释放；18080/5173/3307 未改；两个隔离库保留，未写入 `health_check`/`health_check_test`。
 
 **边界与下一步**：本轮不改业务源码/迁移/现有测试/配置，不提交/推送；新增脚本与证据目录均未跟踪。两项证据补充了证据缺口矩阵 #8/#9 在当前 V22 快照上的 live 覆盖，但不能替代最终冻结构建上的复跑：并行基线记录显示 V22 后端全量为 22 类/204 项、前端 45 文件/265 项（后者仍处 13:50 快照，源码仍在变化）；这些数字与 V21 的 21/196、44/253 及历史 23/198 的合并口径以最终冻结收口为准。
+
+### 108. 简洁留白风 UI 重构、侧边栏分组折叠与深浅色主题（2026-12-28 14:12～14:28，Asia/Shanghai；未提交）
+
+按 `docs/UI简洁风与深浅色主题需求文档.md`（UI-THEME-01）完成前端主题机制与侧边栏简洁风重构；只改前端展示/主题，不改路由、接口、业务逻辑、权限与表单校验；保留并行 V22 等未提交改动，未提交/推送。
+
+**改动文件**
+- `frontend/src/styles/main.css`：`:root`/`html.dark` 两套令牌与 Element Plus 变量；侧栏专用色、图表变量、圆角分级（sm 4 / md 8 / lg 10 / xl 12 / pill 999）、菜单尺寸令牌；新增 `--radius-xl` 并把 33 个文件中原 `--radius-lg` 的 133 处卡片/弹窗/抽屉引用迁移到 `--radius-xl`。
+- `frontend/src/layouts/AppLayout.vue`：菜单数据改为 `MenuSection[]`（`items`/`groups`/`dividerAfter`），按规范整理管理端 15 项、学生端 12 项、教师端 6 项；顶层入口+1px 分割线+可折叠分组+子项引导线；分组折叠/圆点/角色持久化/桌面折叠 tooltip/移动端；主题按钮移到通知铃铛左侧；`AppLogo` 按 `resolvedTheme` 动态传 `light`；按最长/精确匹配选择唯一激活项。
+- `frontend/src/composables/useTheme.ts`（新增，前序已有实现；本轮核对并用于登录/侧栏/图表）：`system|light|dark`、`resolvedTheme`、`setMode`、`toggleTheme`、全局共享、`hc.theme` 持久化、`matchMedia` 监听与卸载清理、`meta[name=theme-color]` 同步。
+- `frontend/index.html`：首帧前内联脚本设置 `html.dark`/`data-theme`/`color-scheme`/`theme-color`；`frontend/src/main.ts`：按 `element-plus/dist/index.css` → `element-plus/theme-chalk/dark/css-vars.css` → `./styles/main.css` 引入。
+- `frontend/src/views/LoginView.vue`：登录故事区 `AppLogo` 动态主题；`frontend/src/components/AppLogo.vue`、`EChart.vue`、`utils/chart.ts`、`VenueImage.vue`：主题化 Logo、图表变量读取与主题重建、图片占位深色底。
+- 其他页面/组件：硬编码颜色替换为变量（扫描清零）；测试 `AppLayoutSidebarGroups.test.ts` 扩为 9 项，`useTheme.test.ts` 5 项、`EChart.test.ts` 8 项等回归。
+- 文档/证据：[README.md](../README.md)、本文件、[test-record.md](../test-record.md) §78、[需求文档](../UI简洁风与深浅色主题需求文档.md)、[证据目录](evidence/ui-theme-20261228/README.md)（14 张截图 + results.json + 日志 + 脚本）。
+
+**菜单分组（与原菜单项 to/label/icon/match/badge 一一对应）**
+- 管理端：顶层 系统治理台、统计分析与可视化、免测与批次总览；分组 基础与权限（4）、系统运维（3）、训练与营养（3，标题由旧「训练与营养治理」按规范更正）、教学视角（2）。
+- 学生端：顶层 我的体质档案、历史成绩与对比、体测报告分层解读；分组 综合提升（5）、健康指导（3）；顶层 授权设置（原「我的体测」不再作为分组，3 项改为顶层直出）。
+- 教师端：顶层 学生成绩登记（从原「教学与成长」分组移出）；分组 教学与成长（3）、训练治理（2）。
+- `MenuSection[]` 由 `dividerAfter` 控制顶层与分组区、学生端底部授权设置前的 1px 分割线；角色胶囊与菜单区之间另有 1px 分割线。侧栏底部的 15 项管理员徽章「业务」仍保留。
+
+**本轮修复的真实缺陷**
+1. 顶层根入口（`/admin`、`/student`、`/teacher`）与具体子项同时匹配，出现双激活胶囊；改为按精确/最长 match 选唯一激活项。
+2. 首次进入顶层入口时把未访问分组的默认 `false` 写入 localStorage，导致之后直接进入该分组子路由被误判为“手动收起”而不展开；改为默认展开不落盘，仅用户切换或路由变化触发展开时持久化。
+3. 侧栏与登录页 `AppLogo` 固定 `light`；改为按 `resolvedTheme` 动态切换（浅色深字、深色浅字）。
+4. 主题按钮原在铃铛右侧；移至通知铃铛左侧。
+5. `--radius-lg` 旧值为 12px 与规范冲突；拆分 `--radius-lg:10px`（菜单项）与 `--radius-xl:12px`（卡片/弹窗/抽屉），迁移 133 处旧引用保持既有圆角视觉。
+
+**验证（实跑）**
+- `npm run typecheck` 退出码 0；`npm test -- --run` **46 文件 273 项全部通过，0 失败，13.20 s**；`npm run build` 退出码 0，Vite 9.24 s（最终复跑；日志见 `docs/evidence/ui-theme-20261228/`）。
+- 定向：LoginView 8 项 + AppLayoutSidebarGroups 9 项共 17 项通过；SidebarGroups/AccountMenu/Notifications/useTheme/EChart 5 文件 33 项通过。
+- 无头 Edge 浏览器验收（真实 5173/18080，admin/teacher1/student_a；14 张截图 + `results.json`）：浅色/深色侧栏令牌、激活胶囊/圆角/字重、菜单 40/38px、图标 18/16px、引导线 1px、徽章 999px 胶囊、分割线 2/3 条、主题按钮 32×32 在铃铛左侧；管理端 4 组+顶层 3、学生端 2 组+顶层 4、教师端 2 组+顶层 1，首屏按路由展开、点击收起/展开、激活分组圆点、持久化、多组展开、桌面 64px 折叠 15 项 + tooltip、360/390 移动端抽屉与 0 溢出；浅→深即时切换、刷新首帧即深色、system 模式 `matchMedia` 实时切换；深色登录/通知/表格/弹窗/分析页图表/图片占位均无白块、无 JS 异常；图表切换重建 canvas。详见 [ui-theme-20261228/README.md](evidence/ui-theme-20261228/README.md)。
+- 硬编码颜色扫描：`frontend/src` 除 `useTheme.ts` 同步 theme-color 的 2 个常量外，无 `#hex/rgb()/rgba()`；`main.css` 为唯一令牌来源。
+
+**边界**
+- 未运行完整浏览器 E2E/性能/真实模型；主题仅前端，不涉及后端/迁移/接口/路由/权限/业务逻辑；当前工作区仍含并行 V22/通知/UI 改动且未提交，非最终冻结。未提交/推送。
+
+### 109. 项目字典（/admin/items）UI 复查与修复（2026-12-28 14:56～15:07，Asia/Shanghai；未提交）
+
+按用户“检查项目字典ui界面并且修复”要求，以真实 5173/18080 + 无头 Edge 复查管理端项目字典；只改前端 UI 与共享页头标题结构，不改接口、业务逻辑、路由、权限、表单校验、筛选字段与分页行为；保留并行 V22/主题改动，未提交/推送。
+
+**发现与修复**
+1. 搜索框固定 `width:340px`，placeholder「搜索项目名称、编码、分类、学段或标准来源」20 字约 280px，而输入内容区仅 258px（390）/294px（1440），所有视口均截断：placeholder 改为「搜索名称、编码、分类、学段或来源」（约 224px），输入宽改 `min(360px, 100%)`；筛选字段不变。
+2. 1440 下表格内层 `scrollWidth 1120 > clientWidth 1118`，出现 2px 横向滚动、固定操作列压住「状态」2px：`说明` 列 `min-width` 138→136，10 列合计 1118；实测内层 1118/1118，无滚动/重叠。
+3. 1366/1280/1024 下 10 列超出容器，固定「操作」列遮挡右侧列（1366 盖住「状态」、1280 盖住「说明/状态」）：≥1440 保持 10 列；1181–1439 收起「标准来源 / 说明」两列（8 列合计 852）并在工具栏提示「标准来源与说明见详情」；≤1180 改卡片列表。实测 1366 `1044/1044`、1280 `958/958`，无横向滚动、无遮挡；被收起内容在详情抽屉完整显示。
+4. ≤900 原 10 列表格在 390 下把 1120px 挤入 324px，固定「操作」列盖住「项目名称」右半，768 同类遮挡：≤1180 渲染卡片列表（编码、名称、状态、单位/精度、成绩方向、适用人群、分类、标准来源、说明、详情/编辑），表格隐藏；390/768/900/1024/1180 实测 0 页面溢出、0 文档越界；卡片操作按钮 62×36px。
+5. `PageHeader` 把 `title-right` 插槽放在 `<h1>` 内，项目字典 h1 可访问文本为「体测项目与计量单位口径与约束」，评分规则页同理：新增 `.page-head__title-row`，h1 只含标题文本、`title-right` 为同行兄弟；视觉位置不变（h1 216px、badge x=476/244）、h1 现为「体测项目与计量单位」/「评分规则与版本治理」。
+6. `.unit-chip` 迁移后仍为 12px，与“状态标签/徽章 999px 胶囊”规范不一致：改 `--radius-pill`。
+
+**改动文件**
+- `frontend/src/views/admin/AdminItems.vue`：搜索框、列宽/自适应列、工具栏提示、窄屏卡片列表、单位徽章胶囊；`showExtendedColumns` 随 `resize` 同步，卸载时移除监听。
+- `frontend/src/components/PageHeader.vue`：h1 与 title-right 结构拆分。
+- `frontend/src/views/__tests__/AdminItems.test.ts`（+1 项，4 项）、`frontend/src/components/__tests__/PageHeader.test.ts`（+1 项，3 项）。
+- 证据：[admin-items-ui-20261228](evidence/admin-items-ui-20261228/README.md)（14 张截图、`fixed-results.json`、`fixed-run.log`、脚本与日志）。
+
+**验证（实跑）**
+- `npm run typecheck` 退出码 0；`npm test -- --run` **46 文件 275 项全部通过，0 失败，17.07 s**；`npm run build` 退出码 0，Vite 8.97 s；定向 AdminItems+PageHeader 7 项通过。
+- 浏览器：1440 10 列 `1118/1118`、1366 8 列 `1044/1044`、1280 8 列 `958/958`、1180/1024/900/768/390 卡片且 0 溢出；placeholder 224<294/258；390 搜索 run 得 4 张卡片；卡片详情抽屉 374px、编辑弹窗 367px，内部无横向溢出；1440/390 暗色 0 白块；0 JS/console 错误。
+- 共享页头回归：`/admin/rules` 1440/390 h1 仅标题、badge 兄弟同行、0 溢出。
+
+**边界**
+- 未运行完整浏览器 E2E/性能/真实模型；中间宽度隐藏的「标准来源 / 说明」仍完整显示于详情抽屉与窄屏卡片；分页/搜索语义/接口未改；当前工作区仍含并行未提交改动，非最终冻结；未提交/推送。
+
+### 110. 个人中心（/account）P0 简洁风重构（2026-12-28 14:59～15:15，Asia/Shanghai；未提交）
+
+按 `docs/个人中心功能需求文档.md` 的 P0 执行版重做个人中心：顶部身份卡 + 5 个页签（个人资料、账号安全、消息与偏好、我的数据、隐私与帮助）。仅改前端页面、样式与测试；未改路由、后端接口、权限、数据库或业务规则。
+
+**页面与交互**
+- `AccountCenter.vue`：身份卡展示显示名首字文字头像、显示名、角色（`ROLE_LABELS`）、等宽登录名与“账号状态：正常”，右侧保留退出登录次按钮；未登录仍走 `StatePanel` 空态与“前往登录”。
+- 5 页签使用 `role=tablist/tab/tabpanel`、`aria-selected`、`aria-controls`，支持左右方向键/Home/End；`?tab=profile|security|notifications|data|privacy` 与当前页签双向同步，刷新保持，非法值回退 `profile`；≤768px 页签横向滚动。
+- 个人资料：登录名、角色、角色说明只读；说明身份与体测分组由管理员维护；仅“显示名”可编辑，1～50 字符、必填、未变化时保存按钮禁用并提示，成功更新 `auth.user` 与身份卡；保留 `fieldErrors.displayName` 字段错误。
+- 账号安全：当前密码/新密码/确认新密码，支持显示隐藏、`autocomplete` 与原有错误码处理；新增 3 条密码规则实时清单与弱/中/强标签，未全部满足时提交给出校验错误（不调用接口）；改密成功后沿用提示、`auth.logout()` 与回登录页；补充当前会话与安全说明；退出登录复用顶栏确认文案与逻辑。
+- 消息与偏好：懒加载 `getUnreadCount` + `listNotifications(5)`、最近 5 条通知、类型标签/相对时间/未读圆点，点击通知调用 `markNotificationRead` 后刷新未读数并按内部 `link` 跳转，提供查看全部通知、空态与局部重试；通知偏好复用现有 `NotificationPreferencesDialog`；外观三选一复用 `useTheme` 的 `mode` / `setMode`，与顶栏状态共享；附侧边栏自动保存只读说明。
+- 我的数据：按角色从 `fetchDashboard()` 展示学生 3 项、教师 4 项、管理员 4 项真实 metrics，接口未返回字段不渲染；角色化快捷入口（学生 7、教师 6、管理员 6）使用线性图标、名称与说明并调用 `router.push`；概览失败保留快捷入口并可重试。
+- 隐私与帮助：仅学生调用 `listConsents()` 展示授权项名称与状态摘要并可跳转 `/student/growth/consents`，失败保留入口并说明；教师/管理员不展示该卡片、不调用授权接口；其余为数据使用与隐私说明、6 条默认收起的 FAQ、关于系统/版本/技术栈/DEMO_2024 声明与联系指引，无外链、假电话或未实现按钮。
+- 每个异步区块（通知、概览、授权）独立维护加载/成功/空/失败（可重试）状态；首屏只加载当前页签所需数据，切换后按需缓存。
+
+**测试与验证（实跑）**
+- 重写 `frontend/src/views/__tests__/AccountCenter.test.ts` 为 **25 项**，覆盖身份卡与 5 页签、`?tab` 回退与查询同步、键盘切换、显示名保存/校验/字段错误、密码校验与强度门禁、改密成功退出、退出确认、通知摘要/已读跳转/失败重试/偏好弹窗、主题持久化、三角色 dashboard 指标与快捷入口、学生授权与教师管理员边界、FAQ/关于/边界声明、未登录空态与首屏懒加载。
+- 前端 `npm run typecheck` 退出码 0；`npm test -- --run` **46 文件 / 292 项全部通过，0 失败**；`npm run build` 退出码 0，Vite 10.50 s。
+- 无头 Edge（真实 5173/18080，`student_a`/`teacher1`/`admin`）：三账号均可进入 `/account`，h1 为“个人中心”、5 个页签名称一致；1280/768/375 三个视口下页面与 body 横向溢出均为 0，375 下页签在自身容器内可横向滚动（`scrollWidth 372 / clientWidth 343`）；逐一验证 5 个页签均可选中且 `aria-selected` 正确；深色模式即时生效（`html.dark` 与页面底色 `rgb(16, 18, 17)`），切回跟随系统后恢复浅色；三账号页面异常数与 console error 均为 0。
+
+**边界**
+- 本轮只改 `frontend/src/views/AccountCenter.vue`、其单测与本记录；未改后端、迁移、接口、路由、权限、侧边栏或通知/授权页面逻辑；未新增依赖。浏览器检查仅覆盖登录后阅读与页签/主题切换，未执行显示名保存、改密、通知已读等写操作（由组件单测覆盖），未运行完整浏览器 E2E、性能或真实模型；当前工作区仍含并行会话的未提交改动，未提交/推送。
+
+### 111. 项目字典（/admin/items）表格横向滚动与完整字段展示（2026-12-28 15:25～15:40，Asia/Shanghai；未提交）
+
+按 `docs/项目字典表格横向滚动需求文档.md`（UI-TABLE-SCROLL-01）重构项目字典桌面表格：桌面端始终 10 列、长文本完整换行不省略、`.table-shell` 原生横向滚动 + 固定操作列；仅改 `AdminItems.vue` 与其单测，不改后端/API/`Item` 类型/分页/搜索/新建/编辑/详情/口径弹窗逻辑，不改其它页面，不新增依赖；保留并行 AccountCenter/V22 改动，未提交/推送。本任务取代 15:07 §109 的「按宽度隐藏列/单行省略」临时方案；≤1180 卡片方案与 `PageHeader` 修复保留。
+
+**实现**
+- 删除 `showExtendedColumns`、`syncViewportColumns`、列切换 `resize` 监听、`toolbar__hint` 及 `@media (min-width:1181px) and (max-width:1439px)`；桌面端无条件渲染全部 10 列。
+- 列宽：150 / 130 / 112 / 96 / 140 / 90 / 240 / 300 / 96 / 120（操作 `fixed="right"`），合计 **1474px**；`.table-shell .el-table` 设 `min-width:1474px; max-width:none; width:100%`，宽屏铺满、窄屏由外层滚动。
+- 长文本：标准来源/说明去掉 `show-overflow-tooltip`；`.cell` 允许 `white-space:normal; overflow-wrap:anywhere; word-break:break-word; line-height:1.65; overflow:visible; text-overflow:clip`；数据单元格 `vertical-align:top`；表头单行；编码/单位/状态/操作 nowrap；项目名称 600。
+- `.table-shell`：横向滚动容器（`overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; touch-action:pan-x pan-y; padding-bottom:6px`）；10px 可见滚动条（轨道 `--color-border-light`、滑块 `--color-scrollbar`、hover `--color-text-tertiary`；`scrollbar-width:thin; scrollbar-color:... transparent`）。
+- 交互：拖动原生滚动条；Shift+滚轮仅溢出时转横向并 preventDefault；普通纵向滚轮不拦截；`deltaX` 原生横向；方向键 120px；`ResizeObserver` + `resize` 回退检测溢出；溢出提示（12px、tertiary、无底色、左右箭头）；`role=region`/`tabindex=0`/`aria-label`/focus-ring。
+- 固定操作列：保留 `fixed="right"`，清除中间层 overflow 后相对 `.table-shell` sticky 吸右；表头 `--color-bg-muted`、数据 `--color-bg-surface`、hover `--color-bg-hover`、1px 左分隔线 + 轻阴影；滚到最右端或无溢出时阴影弱化为无；深色无白底。
+- 1920 无溢出：仅本页 `max-width:1600px`，并在本页存在时放开 `.content` 最大宽（`:has(.admin-items-page)`）；1920 表格 1550 ≥1474 → 无横向滚动/无提示；实测 `/admin/users`、`/admin/rules` 1920 仍为 1280。
+- ≤1180 卡片列表与提示隐藏逻辑保留；分页条与 StatePanel 在滚动容器之外。
+
+**验证（实跑）**
+- `npm run typecheck` 退出码 0；`npm test -- --run` **46 文件 294 项全部通过，0 失败，13.26 s**（含并行 AccountCenter 测试；本任务 AdminItems 6 项通过）；`npm run build` 退出码 0，Vite 10.46 s；日志见证据目录。
+- 浏览器（真实 5173/18080；无头 Edge 关闭 `--hide-scrollbars` 以验证真实滚动条；截图 26 张 + `results.json`）：1280/1366/1440/1920/1181 均 10 列；1920 容器 1550/1550、无提示/无阴影；1440/1366/1280/1181 容器 1103/1029/943/844 vs 表格 1474，横向滚动 + 提示，固定列始终贴右；长文本/表头/编码/按钮计算样式与尺寸实测完整；拖动滚动条 531px；Shift+滚轮 200（页面不动）、普通滚轮页面 121（表格不动）、横向滚轮 160、方向键 120/0、焦点轮廓 focus-ring；1280⇄1920 与 1180→1280 动态检测；固定列滚动后仍可点开详情；空态/搜索 4/13/分页第 2 页/新建 640/详情 560/口径 560 无回归；浅/深色滚动条滑块 `#C9D2CF`/`#39413E`、深色 0 白块、0 JS 异常。
+- 详见 [admin-items-scroll-20261228](evidence/admin-items-scroll-20261228/README.md)。
+
+**边界**
+- 未运行完整浏览器 E2E/性能/真实模型；为满足“总最小宽≥1440 + 1920 无溢出”，本页在 1920 加宽至 1600，1440 仍因可用内容宽约 1103～1118 <1474 而横向滚动；此宽表策略仅作用于项目字典页。
+- 未改后端/数据库/接口/路由/权限/业务校验；未新增依赖；当前工作区含并行未提交改动，非最终冻结；未提交/推送。

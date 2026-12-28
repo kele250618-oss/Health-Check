@@ -585,7 +585,7 @@ async function loadGrowthEntry() {
   flex-direction: column;
   gap: 16px;
   padding: 22px 24px 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   color: var(--color-bg-surface);
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
@@ -831,7 +831,7 @@ async function loadGrowthEntry() {
   align-items: center;
   gap: 28px;
   padding: 30px 34px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
 }
@@ -928,7 +928,7 @@ async function loadGrowthEntry() {
   grid-template-columns: 1.25fr 1fr;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -953,7 +953,7 @@ async function loadGrowthEntry() {
 
 .batch-card__reason {
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border-left: 2px solid var(--color-primary);
 }
@@ -997,7 +997,7 @@ async function loadGrowthEntry() {
   flex-direction: column;
   padding: 10px 12px;
   margin-bottom: 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -1014,7 +1014,7 @@ async function loadGrowthEntry() {
 .dialog-error {
   margin-bottom: 12px;
   padding: 9px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);

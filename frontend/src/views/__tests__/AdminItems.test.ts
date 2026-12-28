@@ -3,6 +3,8 @@ import ElementPlus from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminItems from '@/views/admin/AdminItems.vue'
 
+const originalInnerWidth = window.innerWidth
+
 const mocks = vi.hoisted(() => ({
   listItems: vi.fn(),
   createItem: vi.fn(),
@@ -44,10 +46,21 @@ async function mountItems() {
 describe('AdminItems 口径与约束', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // 桌面常见宽度：验证不再按屏幕宽度隐藏列，表格保留全部 10 列并交给横向滚动容器
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 1280,
+    })
     mocks.listItems.mockResolvedValue([item])
   })
 
   afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: originalInnerWidth,
+    })
     document.body.innerHTML = ''
   })
 
@@ -63,6 +76,11 @@ describe('AdminItems 口径与约束', () => {
     expect(wrapper.find('.page-head__actions').text()).toContain('新建项目')
     expect(side.element.firstElementChild).toBe(help.element)
     expect(wrapper.find('.page-head__text p').exists()).toBe(false)
+    expect(wrapper.find('.page-head h1').text()).toBe('体测项目与计量单位')
+    expect(wrapper.find('.page-head__title-row .constraint-badge').text()).toContain('口径与约束')
+    expect(wrapper.find('.toolbar__search input').attributes('placeholder')).toBe(
+      '搜索名称、编码、分类、学段或来源',
+    )
 
     await help.trigger('mouseenter')
     await flushPromises()
@@ -94,7 +112,74 @@ describe('AdminItems 口径与约束', () => {
     wrapper.unmount()
   })
 
-  it('从表格打开右侧详情抽屉，完整展示被省略的长文本', async () => {
+  it('1280 宽度下桌面表格始终渲染全部 10 列、长文本直接完整输出，操作列详情/编辑完整存在', async () => {
+    const longSource = '《国家学生体质健康标准（2014年修订）》公开附表：大学组耐力、力量、柔韧与速度项目计量口径与精度说明'
+    const longDescription = '本说明用于验证长文本在表格单元格中直接完整展示，不再使用省略号或 tooltip 作为唯一查看途径。'
+    mocks.listItems.mockResolvedValue([{ ...item, standardSource: longSource, description: longDescription }])
+    const wrapper = await mountItems()
+
+    const shell = wrapper.find('.table-shell')
+    expect(shell.exists()).toBe(true)
+    expect(shell.attributes('role')).toBe('region')
+    expect(shell.attributes('tabindex')).toBe('0')
+    expect(shell.attributes('aria-label')).toBe('项目字典表格，可左右滚动查看完整字段')
+
+    const headers = wrapper.findAll('.el-table__header th .cell').map((cell) => cell.text().trim())
+    expect(headers).toEqual([
+      '项目编码',
+      '项目名称',
+      '单位 / 精度',
+      '成绩方向',
+      '适用人群',
+      '分类',
+      '标准来源',
+      '说明',
+      '状态',
+      '操作',
+    ])
+
+    const bodyText = wrapper.find('.el-table__body').text()
+    expect(bodyText).toContain(longSource)
+    expect(bodyText).toContain(longDescription)
+
+    const tableButtons = wrapper.findAll('.el-table__body button')
+    const detailButton = tableButtons.find((button) => button.text().trim() === '详情')
+    const editButton = tableButtons.find((button) => button.text().trim() === '编辑')
+    expect(detailButton?.attributes('aria-label')).toBe('查看 50 米跑 详情')
+    expect(editButton?.attributes('aria-label')).toBe('编辑 50 米跑')
+
+    wrapper.unmount()
+  })
+
+  it('表格溢出时显示提示，Shift+滚轮与方向键横向滚动，普通滚轮不拦截', async () => {
+    const wrapper = await mountItems()
+    const shell = wrapper.find('.table-shell')
+    const el = shell.element as HTMLElement
+    Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 1474 })
+    Object.defineProperty(el, 'clientWidth', { configurable: true, value: 1000 })
+    window.dispatchEvent(new Event('resize'))
+    await flushPromises()
+
+    const hint = wrapper.find('.table-scroll-hint')
+    expect(hint.exists()).toBe(true)
+    expect(hint.text()).toContain('按住 Shift 滚动滚轮或拖动底部滚动条查看完整字段')
+
+    el.scrollLeft = 0
+    await shell.trigger('wheel', { deltaY: 80, shiftKey: true })
+    expect(el.scrollLeft).toBe(80)
+
+    await shell.trigger('wheel', { deltaY: 80, shiftKey: false })
+    expect(el.scrollLeft).toBe(80)
+
+    await shell.trigger('keydown', { key: 'ArrowRight' })
+    expect(el.scrollLeft).toBe(200)
+    await shell.trigger('keydown', { key: 'ArrowLeft' })
+    expect(el.scrollLeft).toBe(80)
+
+    wrapper.unmount()
+  })
+
+  it('从表格打开右侧详情抽屉，完整展示长文本', async () => {
     const longSource = '《国家学生体质健康标准（2014年修订）》公开附表：大学组耐力、力量、柔韧与速度项目计量口径与精度说明'
     const longDescription = '本说明用于验证长文本不会被表格列宽截断；应完整显示在右侧抽屉中，并可在抽屉内容区纵向滚动查看。'
     mocks.listItems.mockResolvedValue([{ ...item, standardSource: longSource, description: longDescription }])
@@ -111,6 +196,27 @@ describe('AdminItems 口径与约束', () => {
     expect(drawer!.textContent).toContain(longSource)
     expect(drawer!.textContent).toContain(longDescription)
     expect(document.body.textContent).toContain('项目字典 · 项目详情')
+    wrapper.unmount()
+  })
+
+  it('窄屏卡片列表复用同一批分页数据，并保留详情/编辑操作', async () => {
+    mocks.listItems.mockResolvedValue([
+      { ...item, description: '用于验证窄屏卡片完整展示说明文字。' },
+    ])
+    const wrapper = await mountItems()
+    const cards = wrapper.findAll('.item-card')
+
+    expect(cards).toHaveLength(1)
+    expect(cards[0].text()).toContain('50 米跑')
+    expect(cards[0].text()).toContain('run50')
+    expect(cards[0].text()).toContain('速度')
+    expect(cards[0].text()).toContain('《国家学生体质健康标准（2014年修订）》')
+    expect(cards[0].text()).toContain('用于验证窄屏卡片完整展示说明文字。')
+    expect(cards[0].findAll('button').map((button) => button.text().trim())).toEqual(['详情', '编辑'])
+
+    await cards[0].findAll('button')[1].trigger('click')
+    await flushPromises()
+    expect(document.body.textContent).toContain('编辑项目 · run50')
     wrapper.unmount()
   })
 })

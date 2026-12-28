@@ -9,6 +9,7 @@ import StatePanel from '@/components/StatePanel.vue'
 import { fetchDemoAccounts } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import type { DemoAccount } from '@/api/types'
+import { useTheme } from '@/composables/useTheme'
 import { resolvePostLoginTarget } from '@/router/postLoginTarget'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS } from '@/utils/format'
@@ -16,6 +17,7 @@ import { ROLE_LABELS } from '@/utils/format'
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
+const { resolvedTheme } = useTheme()
 const switchedFromAccount = computed(() => route.query.switched === '1')
 
 const formRef = ref<FormInstance>()
@@ -118,7 +120,7 @@ onMounted(loadDemoAccounts)
   <div class="login">
     <section class="login__story">
       <header class="story__top">
-        <AppLogo light />
+        <AppLogo :light="resolvedTheme === 'dark'" />
         <DemoBadge small text="演示规则 · 模拟数据" />
       </header>
       <div class="story__main">
@@ -289,7 +291,7 @@ onMounted(loadDemoAccounts)
   padding: 32px;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
 

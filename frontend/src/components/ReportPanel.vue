@@ -196,7 +196,7 @@ const fallbackLabel = computed(() => {
 
 .report__quote {
   padding: var(--space-4) 18px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   border-left: 2px solid var(--color-primary);
@@ -253,7 +253,7 @@ const fallbackLabel = computed(() => {
 
 .report__block {
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
 }

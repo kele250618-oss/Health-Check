@@ -570,7 +570,7 @@ onMounted(() => loadClasses())
   width: 22px;
   height: 2px;
   background: var(--color-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .class-layout {
@@ -609,7 +609,7 @@ onMounted(() => loadClasses())
   flex-direction: column;
   gap: 3px;
   padding: 11px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid transparent;
   background: transparent;
   text-align: left;
@@ -648,7 +648,7 @@ onMounted(() => loadClasses())
   color: var(--color-primary-hover);
   background: var(--color-primary-soft);
   padding: 1px 7px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   white-space: nowrap;
 }
 
@@ -718,7 +718,7 @@ onMounted(() => loadClasses())
   flex-direction: column;
   gap: 2px;
   padding: 10px 13px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -787,7 +787,7 @@ onMounted(() => loadClasses())
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -796,7 +796,7 @@ onMounted(() => loadClasses())
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   display: inline-flex;
@@ -847,7 +847,7 @@ onMounted(() => loadClasses())
 .dialog-hint {
   margin-bottom: 13px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: var(--text-xs);
@@ -858,7 +858,7 @@ onMounted(() => loadClasses())
 .dialog-error {
   margin-bottom: 13px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);

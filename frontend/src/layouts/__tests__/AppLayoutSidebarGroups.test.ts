@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, nextTick, reactive } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '@/api/types'
+import AppLogo from '@/components/AppLogo.vue'
 import { useTheme } from '@/composables/useTheme'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -90,6 +91,10 @@ function activeLabels(wrapper: VueWrapper) {
   return wrapper.findAll('.menu-item--active').map((item) => item.text().trim())
 }
 
+function topLevelLabels(wrapper: VueWrapper) {
+  return wrapper.findAll('.menu-item--top').map((item) => item.text().trim())
+}
+
 async function expandAllGroups(wrapper: VueWrapper) {
   for (const header of groupHeaders(wrapper)) {
     if (header.attributes('aria-expanded') === 'false') {
@@ -129,20 +134,21 @@ describe('AppLayout 侧边栏分组折叠', () => {
     await flushPromises()
 
     const headers = groupHeaders(wrapper)
-    expect(headers).toHaveLength(5)
+    expect(headers).toHaveLength(4)
     expect(headers.map((header) => header.text().trim())).toEqual([
-      '总览与统计',
       '基础与权限',
       '系统运维',
-      '训练与营养治理',
+      '训练与营养',
       '教学视角',
     ])
-    expect(expandedStates(wrapper)).toEqual(['false', 'true', 'false', 'false', 'false'])
-    expect(headers[1].attributes('aria-controls')).toBe('sidebar-group-admin-access')
+    expect(expandedStates(wrapper)).toEqual(['true', 'false', 'false', 'false'])
+    expect(headers[0].attributes('aria-controls')).toBe('sidebar-group-admin-access')
     expect(groupItems(wrapper, 'admin-access')).toHaveLength(4)
-    expect(groupItems(wrapper, 'admin-overview')).toHaveLength(0)
     expect(groupItems(wrapper, 'admin-ops')).toHaveLength(0)
+    expect(topLevelLabels(wrapper)).toEqual(['系统治理台', '统计分析与可视化', '免测与批次总览'])
+    expect(wrapper.findAll('.sidebar__divider').length).toBe(2)
     expect(activeLabels(wrapper)).toEqual(['账号管理'])
+    expect(window.localStorage.getItem('hc.sidebar.groups.ADMIN')).toBeNull()
 
     await expandAllGroups(wrapper)
     const labels = wrapper.findAll('.menu-item__label').map((label) => label.text().trim())
@@ -156,28 +162,32 @@ describe('AppLayout 侧边栏分组折叠', () => {
     await flushPromises()
     const headers = groupHeaders(wrapper)
 
-    await headers[1].trigger('click')
-    expect(expandedStates(wrapper)).toEqual(['false', 'false', 'false', 'false', 'false'])
+    await headers[0].trigger('click')
+    expect(expandedStates(wrapper)).toEqual(['false', 'false', 'false', 'false'])
     expect(groupItems(wrapper, 'admin-access')).toHaveLength(0)
     expect(wrapper.find('.menu-group__header--active').text()).toContain('基础与权限')
+    expect(wrapper.find('.menu-group__active').exists()).toBe(true)
     const collapsedState = JSON.parse(
       window.localStorage.getItem('hc.sidebar.groups.ADMIN') ?? '{}',
     ) as Record<string, boolean>
     expect(collapsedState['admin-access']).toBe(false)
 
-    await headers[0].trigger('click')
     await headers[1].trigger('click')
-    expect(expandedStates(wrapper)).toEqual(['true', 'true', 'false', 'false', 'false'])
+    await headers[0].trigger('click')
+    expect(expandedStates(wrapper)).toEqual(['true', 'true', 'false', 'false'])
+    expect(wrapper.find('.menu-group__active').exists()).toBe(false)
     expect(groupItems(wrapper, 'admin-access')).toHaveLength(4)
+    expect(groupItems(wrapper, 'admin-ops')).toHaveLength(3)
     const expandedState = JSON.parse(
       window.localStorage.getItem('hc.sidebar.groups.ADMIN') ?? '{}',
     ) as Record<string, boolean>
-    expect(expandedState['admin-overview']).toBe(true)
     expect(expandedState['admin-access']).toBe(true)
+    expect(expandedState['admin-ops']).toBe(true)
 
-    await headers[2].trigger('keydown', { key: 'Enter' })
+    const refreshedHeaders = groupHeaders(wrapper)
+    await refreshedHeaders[2].trigger('keydown', { key: 'Enter' })
     expect(expandedStates(wrapper)[2]).toBe('true')
-    await headers[3].trigger('keydown', { key: ' ' })
+    await refreshedHeaders[3].trigger('keydown', { key: ' ' })
     expect(expandedStates(wrapper)[3]).toBe('true')
   })
 
@@ -188,12 +198,12 @@ describe('AppLayout 侧边栏分组折叠', () => {
     expect(groupItems(wrapper, 'admin-access')).toHaveLength(4)
     expect(wrapper.find('#sidebar-group-admin-access').text()).toContain('账号管理')
 
-    await headers[1].trigger('click')
-    expect(expandedStates(wrapper)[1]).toBe('false')
+    await headers[0].trigger('click')
+    expect(expandedStates(wrapper)[0]).toBe('false')
     expect(groupItems(wrapper, 'admin-access')).toHaveLength(0)
 
-    await headers[1].trigger('click')
-    expect(expandedStates(wrapper)[1]).toBe('true')
+    await headers[0].trigger('click')
+    expect(expandedStates(wrapper)[0]).toBe('true')
     expect(groupItems(wrapper, 'admin-access')).toHaveLength(4)
     expect(wrapper.find('#sidebar-group-admin-access').text()).toContain('账号管理')
   })
@@ -204,17 +214,17 @@ describe('AppLayout 侧边栏分组折叠', () => {
 
     setRoute('/admin/audit', '审计日志', '管理端')
     await nextTick()
-    expect(expandedStates(wrapper)[2]).toBe('true')
+    expect(expandedStates(wrapper)[1]).toBe('true')
     expect(activeLabels(wrapper)).toEqual(['审计日志'])
 
-    const auditHeader = groupHeaders(wrapper)[2]
+    const auditHeader = groupHeaders(wrapper)[1]
     await auditHeader.trigger('click')
-    expect(expandedStates(wrapper)[2]).toBe('false')
+    expect(expandedStates(wrapper)[1]).toBe('false')
     expect(wrapper.find('.menu-group__header--active').text()).toContain('系统运维')
 
     setRoute('/admin/growth/templates', '训练模板录入', '管理端')
     await nextTick()
-    expect(expandedStates(wrapper)[3]).toBe('true')
+    expect(expandedStates(wrapper)[2]).toBe('true')
     expect(activeLabels(wrapper)).toEqual(['训练模板录入'])
   })
 
@@ -233,17 +243,22 @@ describe('AppLayout 侧边栏分组折叠', () => {
     expect(wrapper.findAll('.menu-item__badge').map((badge) => badge.text())).toEqual(['业务'])
   })
 
-  it('学生端与教师端分组正常，菜单项不重不漏', async () => {
-    setRoute('/student', '我的体质档案', '学生端')
+  it('学生端与教师端分组正常，顶层入口与分组不重不漏', async () => {
+    setRoute('/student/growth', '综合提升工作台', '学生端')
     const studentWrapper = mountLayout('STUDENT')
     await flushPromises()
     expect(groupHeaders(studentWrapper).map((header) => header.text().trim())).toEqual([
-      '我的体测',
       '综合提升',
       '健康指导',
     ])
-    expect(expandedStates(studentWrapper)).toEqual(['true', 'false', 'false'])
-    expect(activeLabels(studentWrapper)).toEqual(['我的体质档案'])
+    expect(expandedStates(studentWrapper)).toEqual(['true', 'false'])
+    expect(topLevelLabels(studentWrapper)).toEqual([
+      '我的体质档案',
+      '历史成绩与对比',
+      '体测报告分层解读',
+      '授权设置',
+    ])
+    expect(activeLabels(studentWrapper)).toEqual(['综合提升工作台'])
     await expandAllGroups(studentWrapper)
     const studentLabels = studentWrapper
       .findAll('.menu-item__label')
@@ -251,6 +266,7 @@ describe('AppLayout 侧边栏分组折叠', () => {
     expect(studentLabels).toHaveLength(12)
     expect(new Set(studentLabels).size).toBe(12)
     expect(studentLabels).toContain('授权设置')
+    expect(studentWrapper.findAll('.sidebar__divider').length).toBe(3)
     studentWrapper.unmount()
     wrappers.splice(wrappers.indexOf(studentWrapper), 1)
 
@@ -261,8 +277,15 @@ describe('AppLayout 侧边栏分组折叠', () => {
       '教学与成长',
       '训练治理',
     ])
-    expect(expandedStates(teacherWrapper)).toEqual(['true', 'false'])
+    expect(expandedStates(teacherWrapper)).toEqual(['false', 'false'])
+    expect(topLevelLabels(teacherWrapper)).toEqual(['学生成绩登记'])
     expect(activeLabels(teacherWrapper)).toEqual(['学生成绩登记'])
+
+    setRoute('/teacher/growth/adjustments', '计划调整审核', '教师端')
+    await nextTick()
+    expect(expandedStates(teacherWrapper)).toEqual(['true', 'false'])
+    expect(activeLabels(teacherWrapper)).toEqual(['计划调整审核'])
+
     await expandAllGroups(teacherWrapper)
     const teacherLabels = teacherWrapper
       .findAll('.menu-item__label')
@@ -271,32 +294,48 @@ describe('AppLayout 侧边栏分组折叠', () => {
     expect(new Set(teacherLabels).size).toBe(6)
   })
 
-  it('顶栏主题按钮在浅色/深色间即时切换并持久化选择', async () => {
+  it('顶栏主题按钮在通知铃铛左侧，可在浅色/深色间即时切换并持久化选择', async () => {
     const wrapper = mountLayout('ADMIN')
     await flushPromises()
     const button = wrapper.find('.topbar__theme')
     expect(button.exists()).toBe(true)
     expect(button.attributes('aria-label')).toBe('切换到深色模式')
     expect(button.attributes('title')).toBe('切换到深色模式')
+    expect(
+      wrapper.findAll('.topbar__theme, .topbar__bell').map((item) => item.classes()[0]),
+    ).toEqual(['topbar__theme', 'topbar__bell'])
+    expect(wrapper.findComponent(AppLogo).props('light')).toBe(false)
 
     await button.trigger('click')
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(window.localStorage.getItem('hc.theme')).toBe('dark')
     expect(button.attributes('aria-label')).toBe('切换到浅色模式')
+    expect(wrapper.findComponent(AppLogo).props('light')).toBe(true)
 
     await button.trigger('click')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
     expect(window.localStorage.getItem('hc.theme')).toBe('light')
     expect(button.attributes('aria-label')).toBe('切换到深色模式')
+    expect(wrapper.findComponent(AppLogo).props('light')).toBe(false)
   })
 
   it('按角色读取已持久化的分组展开状态', async () => {
+    setRoute('/admin', '系统治理台', '管理端')
     window.localStorage.setItem(
       'hc.sidebar.groups.ADMIN',
-      JSON.stringify({ 'admin-overview': true, 'admin-access': true }),
+      JSON.stringify({ 'admin-ops': true, 'admin-training': true }),
     )
     const wrapper = mountLayout('ADMIN')
     await flushPromises()
-    expect(expandedStates(wrapper)).toEqual(['true', 'true', 'false', 'false', 'false'])
+    expect(expandedStates(wrapper)).toEqual(['false', 'true', 'true', 'false'])
+  })
+
+  it('直接进入分组子路由时首屏自动展开所在分组，且不把默认状态写死', async () => {
+    setRoute('/teacher/growth/adjustments', '计划调整审核', '教师端')
+    const wrapper = mountLayout('TEACHER')
+    await flushPromises()
+    expect(expandedStates(wrapper)).toEqual(['true', 'false'])
+    expect(activeLabels(wrapper)).toEqual(['计划调整审核'])
+    expect(window.localStorage.getItem('hc.sidebar.groups.TEACHER')).toBeNull()
   })
 })

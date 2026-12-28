@@ -474,7 +474,7 @@ onMounted(loadAll)
   color: var(--color-danger);
   background: var(--color-danger-soft);
   padding: 2px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .batch-row h3 {
@@ -586,7 +586,7 @@ onMounted(loadAll)
   flex: none;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   display: inline-flex;
@@ -618,7 +618,7 @@ onMounted(loadAll)
   display: flex;
   gap: 8px;
   padding: 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-warning-soft);
   color: var(--color-warning);
   font-size: var(--text-xs);
@@ -639,7 +639,7 @@ onMounted(loadAll)
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -667,14 +667,14 @@ onMounted(loadAll)
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
   background: var(--color-bg-muted);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .class-list__icon {
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   display: inline-flex;
@@ -702,7 +702,7 @@ onMounted(loadAll)
 .dialog-error {
   margin-bottom: 14px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -713,7 +713,7 @@ onMounted(loadAll)
 .rule-preview {
   margin-top: 4px;
   padding: 12px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   border: 1px solid var(--color-primary-border);
   color: var(--color-primary-hover);

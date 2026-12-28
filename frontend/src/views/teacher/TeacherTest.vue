@@ -932,7 +932,7 @@ onBeforeUnmount(() => {
   width: 22px;
   height: 2px;
   background: var(--color-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .hero {
@@ -976,7 +976,7 @@ onBeforeUnmount(() => {
   font-size: var(--text-2xs);
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary);
   color: var(--color-bg-surface);
 }
@@ -1055,7 +1055,7 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 7px;
   padding: 9px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   opacity: 0.75;
@@ -1127,7 +1127,7 @@ onBeforeUnmount(() => {
   color: var(--color-danger);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: 6px 9px;
   line-height: 1.5;
 }
@@ -1138,7 +1138,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   padding: 10px 13px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-warning-soft);
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
@@ -1199,7 +1199,7 @@ onBeforeUnmount(() => {
 .side-note {
   padding: 11px 13px;
   margin-bottom: 13px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: var(--text-xs);
@@ -1231,7 +1231,7 @@ onBeforeUnmount(() => {
 .side-error {
   padding: 9px 11px;
   margin-bottom: 11px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -1246,7 +1246,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 12px 14px;
   margin-bottom: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -1288,7 +1288,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 6px;
   padding: 13px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
 }
@@ -1322,7 +1322,7 @@ onBeforeUnmount(() => {
   color: var(--color-primary-hover);
   background: var(--color-primary-soft);
   padding: 2px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   white-space: nowrap;
 }
 
@@ -1342,7 +1342,7 @@ onBeforeUnmount(() => {
 .form-error {
   margin-top: 14px;
   padding: 11px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -1367,7 +1367,7 @@ onBeforeUnmount(() => {
   color: var(--color-warning);
   background: var(--color-warning-soft);
   padding: 5px 11px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .meta-list {
@@ -1425,7 +1425,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 11px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
 }
@@ -1462,7 +1462,7 @@ onBeforeUnmount(() => {
   font-size: var(--text-2xs);
   font-weight: 600;
   padding: 1px 6px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary);
   color: var(--color-bg-surface);
 }
@@ -1483,7 +1483,7 @@ onBeforeUnmount(() => {
 .dialog-summary {
   padding: 12px 14px;
   margin-bottom: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -1512,7 +1512,7 @@ onBeforeUnmount(() => {
 .dialog-error {
   margin-bottom: 13px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);

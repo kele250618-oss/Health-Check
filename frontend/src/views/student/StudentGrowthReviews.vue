@@ -464,7 +464,7 @@ onMounted(load)
 .explication {
   border: 1px solid var(--color-primary-border);
   background: var(--color-bg-muted);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;

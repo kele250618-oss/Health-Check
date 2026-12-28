@@ -303,7 +303,7 @@ onMounted(loadLatest)
 .panel {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: var(--space-4);
   box-shadow: var(--shadow-card);
   display: flex;

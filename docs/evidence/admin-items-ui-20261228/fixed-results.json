@@ -1,0 +1,1074 @@
+{
+  "errors": [],
+  "page_1440": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": null,
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 476,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "block",
+    "cardDisplay": "none",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 0,
+      "scrollW": 0
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 0,
+        "h": 0
+      },
+      {
+        "t": "编辑",
+        "w": 0,
+        "h": 0
+      }
+    ],
+    "tableShell": {
+      "w": 1118,
+      "scrollW": 1118,
+      "clientW": 1118
+    },
+    "innerScroll": {
+      "scrollW": 1118,
+      "clientW": 1118,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 273,
+      "y": 964,
+      "w": 1118,
+      "h": 32,
+      "scrollW": 1118,
+      "clientW": 1118
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "TR",
+        "cls": ""
+      },
+      {
+        "tag": "TR",
+        "cls": "el-table__row"
+      }
+    ]
+  },
+  "desktopDark": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "标准来源",
+      "说明",
+      "状态",
+      "操作"
+    ],
+    "hint": null,
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 476,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "block",
+    "cardDisplay": "none",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 0,
+      "scrollW": 0
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 0,
+        "h": 0
+      },
+      {
+        "t": "编辑",
+        "w": 0,
+        "h": 0
+      }
+    ],
+    "tableShell": {
+      "w": 1118,
+      "scrollW": 1118,
+      "clientW": 1118
+    },
+    "innerScroll": {
+      "scrollW": 1118,
+      "clientW": 1118,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 273,
+      "y": 964,
+      "w": 1118,
+      "h": 32,
+      "scrollW": 1118,
+      "clientW": 1118
+    },
+    "white": []
+  },
+  "page_1366": {
+    "viewport": {
+      "w": 1366,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "block"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 476,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "block",
+    "cardDisplay": "none",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 0,
+      "scrollW": 0
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 0,
+        "h": 0
+      },
+      {
+        "t": "编辑",
+        "w": 0,
+        "h": 0
+      }
+    ],
+    "tableShell": {
+      "w": 1044,
+      "scrollW": 1044,
+      "clientW": 1044
+    },
+    "innerScroll": {
+      "scrollW": 1044,
+      "clientW": 1044,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 273,
+      "y": 964,
+      "w": 1044,
+      "h": 32,
+      "scrollW": 1044,
+      "clientW": 1044
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "TR",
+        "cls": ""
+      },
+      {
+        "tag": "TR",
+        "cls": "el-table__row"
+      }
+    ]
+  },
+  "page_1280": {
+    "viewport": {
+      "w": 1280,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "block"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 476,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "block",
+    "cardDisplay": "none",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 0,
+      "scrollW": 0
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 0,
+        "h": 0
+      },
+      {
+        "t": "编辑",
+        "w": 0,
+        "h": 0
+      }
+    ],
+    "tableShell": {
+      "w": 958,
+      "scrollW": 958,
+      "clientW": 958
+    },
+    "innerScroll": {
+      "scrollW": 958,
+      "clientW": 958,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 273,
+      "y": 964,
+      "w": 958,
+      "h": 32,
+      "scrollW": 958,
+      "clientW": 958
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "TR",
+        "cls": ""
+      },
+      {
+        "tag": "TR",
+        "cls": "el-table__row"
+      }
+    ]
+  },
+  "page_1180": {
+    "viewport": {
+      "w": 1180,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "none"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 476,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "none",
+    "cardDisplay": "flex",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 858,
+      "scrollW": 856
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 62,
+        "h": 36
+      },
+      {
+        "t": "编辑",
+        "w": 62,
+        "h": 36
+      }
+    ],
+    "tableShell": {
+      "w": 0,
+      "scrollW": 0,
+      "clientW": 0
+    },
+    "innerScroll": {
+      "scrollW": 0,
+      "clientW": 0,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 273,
+      "y": 3589,
+      "w": 858,
+      "h": 32,
+      "scrollW": 858,
+      "clientW": 858
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__collapse"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      }
+    ]
+  },
+  "page_1024": {
+    "viewport": {
+      "w": 1024,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "none"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 252,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "none",
+    "cardDisplay": "flex",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 926,
+      "scrollW": 924
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 62,
+        "h": 36
+      },
+      {
+        "t": "编辑",
+        "w": 62,
+        "h": 36
+      }
+    ],
+    "tableShell": {
+      "w": 0,
+      "scrollW": 0,
+      "clientW": 0
+    },
+    "innerScroll": {
+      "scrollW": 0,
+      "clientW": 0,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 49,
+      "y": 3589,
+      "w": 926,
+      "h": 32,
+      "scrollW": 926,
+      "clientW": 926
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__menu"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      }
+    ]
+  },
+  "page_900": {
+    "viewport": {
+      "w": 900,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "none"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 252,
+      "y": 113,
+      "w": 102
+    },
+    "tableDisplay": "none",
+    "cardDisplay": "flex",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 802,
+      "scrollW": 800
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 62,
+        "h": 36
+      },
+      {
+        "t": "编辑",
+        "w": 62,
+        "h": 36
+      }
+    ],
+    "tableShell": {
+      "w": 0,
+      "scrollW": 0,
+      "clientW": 0
+    },
+    "innerScroll": {
+      "scrollW": 0,
+      "clientW": 0,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 49,
+      "y": 3589,
+      "w": 802,
+      "h": 32,
+      "scrollW": 802,
+      "clientW": 802
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__menu"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      }
+    ]
+  },
+  "page_768": {
+    "viewport": {
+      "w": 768,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "none"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 244,
+      "y": 105,
+      "w": 102
+    },
+    "tableDisplay": "none",
+    "cardDisplay": "flex",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 702,
+      "scrollW": 700
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 62,
+        "h": 36
+      },
+      {
+        "t": "编辑",
+        "w": 62,
+        "h": 36
+      }
+    ],
+    "tableShell": {
+      "w": 0,
+      "scrollW": 0,
+      "clientW": 0
+    },
+    "innerScroll": {
+      "scrollW": 0,
+      "clientW": 0,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 360
+    },
+    "input": {
+      "w": 294,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 294
+    },
+    "pagination": {
+      "x": 33,
+      "y": 3577,
+      "w": 702,
+      "h": 32,
+      "scrollW": 702,
+      "clientW": 702
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__menu"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      }
+    ]
+  },
+  "page_390": {
+    "viewport": {
+      "w": 390,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "none"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 244,
+      "y": 105,
+      "w": 102
+    },
+    "tableDisplay": "none",
+    "cardDisplay": "flex",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 324,
+      "scrollW": 322
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 62,
+        "h": 36
+      },
+      {
+        "t": "编辑",
+        "w": 62,
+        "h": 36
+      }
+    ],
+    "tableShell": {
+      "w": 0,
+      "scrollW": 0,
+      "clientW": 0
+    },
+    "innerScroll": {
+      "scrollW": 0,
+      "clientW": 0,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 324
+    },
+    "input": {
+      "w": 258,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 258
+    },
+    "pagination": {
+      "x": 33,
+      "y": 3913,
+      "w": 324,
+      "h": 72,
+      "scrollW": 324,
+      "clientW": 324
+    },
+    "white": [
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__menu"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "feature-search__trigger topbar__search"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__theme"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "topbar__bell"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "hc-card hc-card--padded"
+      },
+      {
+        "tag": "DIV",
+        "cls": "el-input__wrapper"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      },
+      {
+        "tag": "LI",
+        "cls": "item-card"
+      }
+    ]
+  },
+  "mobileSearch": {
+    "count": "共 4 / 13 个项目",
+    "cards": [
+      "50 米跑",
+      "1000 米跑",
+      "800 米跑",
+      "50 米×8 往返跑"
+    ]
+  },
+  "mobileDetail": {
+    "rect": {
+      "x": 16,
+      "y": 0,
+      "w": 374,
+      "h": 900
+    },
+    "body": {
+      "clientW": 334,
+      "scrollW": 334,
+      "clientH": 461,
+      "scrollH": 461
+    },
+    "overflow": 0
+  },
+  "mobileEdit": {
+    "rect": {
+      "x": 12,
+      "y": 135,
+      "w": 367,
+      "h": 750
+    },
+    "body": {
+      "clientW": 335,
+      "scrollW": 335,
+      "clientH": 630,
+      "scrollH": 851
+    },
+    "overflow": 0
+  },
+  "mobileDark": {
+    "viewport": {
+      "w": 390,
+      "h": 900
+    },
+    "docOverflow": 0,
+    "headers": [
+      "项目编码",
+      "项目名称",
+      "单位 / 精度",
+      "成绩方向",
+      "适用人群",
+      "分类",
+      "状态",
+      "操作"
+    ],
+    "hint": {
+      "text": "标准来源与说明见详情",
+      "display": "none"
+    },
+    "h1Text": "体测项目与计量单位",
+    "h1W": 216,
+    "badgeSibling": true,
+    "badgeInH1": false,
+    "badgeRect": {
+      "x": 244,
+      "y": 105,
+      "w": 102
+    },
+    "tableDisplay": "none",
+    "cardDisplay": "flex",
+    "cardCount": 10,
+    "cardRect": {
+      "w": 324,
+      "scrollW": 322
+    },
+    "cardButtons": [
+      {
+        "t": "详情",
+        "w": 62,
+        "h": 36
+      },
+      {
+        "t": "编辑",
+        "w": 62,
+        "h": 36
+      }
+    ],
+    "tableShell": {
+      "w": 0,
+      "scrollW": 0,
+      "clientW": 0
+    },
+    "innerScroll": {
+      "scrollW": 0,
+      "clientW": 0,
+      "scrollLeft": 0
+    },
+    "toolbarInput": {
+      "w": 324
+    },
+    "input": {
+      "w": 258,
+      "placeholder": "搜索名称、编码、分类、学段或来源",
+      "placeholderWidth": 224,
+      "inputClientW": 258
+    },
+    "pagination": {
+      "x": 33,
+      "y": 3913,
+      "w": 324,
+      "h": 72,
+      "scrollW": 324,
+      "clientW": 324
+    },
+    "white": []
+  }
+}

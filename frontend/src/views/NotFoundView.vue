@@ -46,7 +46,7 @@ function goHome() {
   text-align: center;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-popover);
   overflow: hidden;
 }
@@ -71,7 +71,7 @@ function goHome() {
   width: 44px;
   height: 44px;
   margin: var(--space-5) auto var(--space-3);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;

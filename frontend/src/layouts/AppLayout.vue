@@ -60,9 +60,14 @@ interface MenuGroup {
   items: MenuItem[]
 }
 
-type MenuEntry =
-  | { kind: 'item'; item: MenuItem }
-  | { kind: 'group'; group: MenuGroup }
+interface MenuSection {
+  /** 无标题分组：直接平铺的顶层入口（可空） */
+  items: MenuItem[]
+  /** 可折叠分组（可多个，可空） */
+  groups: MenuGroup[]
+  /** 该段之后是否渲染分割线 */
+  dividerAfter?: boolean
+}
 
 type SessionTerminationReason = 'switch' | 'logout'
 
@@ -419,59 +424,79 @@ function setUnreadCount(value: number) {
 
 const role = computed(() => auth.role)
 
-const menus = computed<Array<MenuItem | MenuGroup>>(() => {
+const menus = computed<MenuSection[]>(() => {
   if (role.value === 'STUDENT') {
     return [
       {
-        key: 'student-assessment',
-        title: '我的体测',
         items: [
           { to: '/student', label: '我的体质档案', icon: Odometer, match: '/student' },
           { to: '/student/history', label: '历史成绩与对比', icon: TrendCharts, match: '/student/history' },
           { to: '/student/ext/report', label: '体测报告分层解读', icon: Document, match: '/student/ext/report' },
         ],
+        groups: [],
+        dividerAfter: true,
       },
       {
-        key: 'student-growth',
-        title: '综合提升',
-        items: [
-          { to: '/student/growth', label: '综合提升工作台', icon: Compass, match: '/student/growth' },
-          { to: '/student/growth/plan', label: '训练计划与打卡', icon: Calendar, match: '/student/growth/plan' },
-          { to: '/student/growth/profile', label: '体质画像与模拟', icon: DataAnalysis, match: '/student/growth/profile' },
-          { to: '/student/growth/meals', label: '饮食营养参考', icon: KnifeFork, match: '/student/growth/meals' },
-          { to: '/student/growth/reviews', label: '每周复盘周报', icon: Memo, match: '/student/growth/reviews' },
+        items: [],
+        groups: [
+          {
+            key: 'student-growth',
+            title: '综合提升',
+            items: [
+              { to: '/student/growth', label: '综合提升工作台', icon: Compass, match: '/student/growth' },
+              { to: '/student/growth/plan', label: '训练计划与打卡', icon: Calendar, match: '/student/growth/plan' },
+              { to: '/student/growth/profile', label: '体质画像与模拟', icon: DataAnalysis, match: '/student/growth/profile' },
+              { to: '/student/growth/meals', label: '饮食营养参考', icon: KnifeFork, match: '/student/growth/meals' },
+              { to: '/student/growth/reviews', label: '每周复盘周报', icon: Memo, match: '/student/growth/reviews' },
+            ],
+          },
+          {
+            key: 'student-health',
+            title: '健康指导',
+            items: [
+              { to: '/student/ext/training', label: '健康筛查与训练指南', icon: FirstAidKit, match: '/student/ext/training' },
+              { to: '/student/ext/nutrition', label: '营养参考搭配', icon: Apple, match: '/student/ext/nutrition' },
+              { to: '/student/ext/venues', label: '附近运动场所', icon: Location, match: '/student/ext/venues' },
+            ],
+          },
         ],
+        dividerAfter: true,
       },
       {
-        key: 'student-health',
-        title: '健康指导',
         items: [
-          { to: '/student/ext/training', label: '健康筛查与训练指南', icon: FirstAidKit, match: '/student/ext/training' },
-          { to: '/student/ext/nutrition', label: '营养参考搭配', icon: Apple, match: '/student/ext/nutrition' },
-          { to: '/student/ext/venues', label: '附近运动场所', icon: Location, match: '/student/ext/venues' },
+          { to: '/student/growth/consents', label: '授权设置', icon: Setting, match: '/student/growth/consents' },
         ],
+        groups: [],
       },
-      { to: '/student/growth/consents', label: '授权设置', icon: Setting, match: '/student/growth/consents' },
     ]
   }
   if (role.value === 'TEACHER') {
     return [
       {
-        key: 'teacher-teaching',
-        title: '教学与成长',
-        items: [
-          { to: '/teacher', label: '学生成绩登记', icon: Histogram, match: '/teacher' },
-          { to: '/teacher/growth/adjustments', label: '计划调整审核', icon: EditPen, match: '/teacher/growth/adjustments' },
-          { to: '/teacher/growth/reviews', label: '周报解释复核', icon: Memo, match: '/teacher/growth/reviews' },
-          { to: '/teacher/growth/class', label: '班级成长汇总', icon: DataAnalysis, match: '/teacher/growth/class' },
-        ],
+        items: [{ to: '/teacher', label: '学生成绩登记', icon: Histogram, match: '/teacher' }],
+        groups: [],
+        dividerAfter: true,
       },
       {
-        key: 'teacher-training',
-        title: '训练治理',
-        items: [
-          { to: '/teacher/growth/templates', label: '训练模板治理', icon: Setting, match: '/teacher/growth/templates' },
-          { to: '/teacher/ext/prescriptions', label: '训练处方复核', icon: FirstAidKit, match: '/teacher/ext/prescriptions' },
+        items: [],
+        groups: [
+          {
+            key: 'teacher-teaching',
+            title: '教学与成长',
+            items: [
+              { to: '/teacher/growth/adjustments', label: '计划调整审核', icon: EditPen, match: '/teacher/growth/adjustments' },
+              { to: '/teacher/growth/reviews', label: '周报解释复核', icon: Memo, match: '/teacher/growth/reviews' },
+              { to: '/teacher/growth/class', label: '班级成长汇总', icon: DataAnalysis, match: '/teacher/growth/class' },
+            ],
+          },
+          {
+            key: 'teacher-training',
+            title: '训练治理',
+            items: [
+              { to: '/teacher/growth/templates', label: '训练模板治理', icon: Setting, match: '/teacher/growth/templates' },
+              { to: '/teacher/ext/prescriptions', label: '训练处方复核', icon: FirstAidKit, match: '/teacher/ext/prescriptions' },
+            ],
+          },
         ],
       },
     ]
@@ -479,48 +504,53 @@ const menus = computed<Array<MenuItem | MenuGroup>>(() => {
   if (role.value === 'ADMIN') {
     return [
       {
-        key: 'admin-overview',
-        title: '总览与统计',
         items: [
           { to: '/admin', label: '系统治理台', icon: Odometer, match: '/admin' },
           { to: '/admin/analytics', label: '统计分析与可视化', icon: DataAnalysis, match: '/admin/analytics' },
           { to: '/admin/overview', label: '免测与批次总览', icon: Tickets, match: '/admin/overview' },
         ],
+        groups: [],
+        dividerAfter: true,
       },
       {
-        key: 'admin-access',
-        title: '基础与权限',
-        items: [
-          { to: '/admin/users', label: '账号管理', icon: User, match: '/admin/users' },
-          { to: '/admin/classes', label: '班级与授权', icon: Collection, match: '/admin/classes' },
-          { to: '/admin/items', label: '项目字典', icon: Notebook, match: '/admin/items' },
-          { to: '/admin/rules', label: '评分规则版本', icon: Setting, match: '/admin/rules' },
-        ],
-      },
-      {
-        key: 'admin-ops',
-        title: '系统运维',
-        items: [
-          { to: '/admin/audit', label: '审计日志', icon: Document, match: '/admin/audit' },
-          { to: '/admin/announcements', label: '系统公告', icon: Bell, match: '/admin/announcements' },
-          { to: '/admin/ext/model-console', label: '模型接入与切换控制台', icon: Connection, match: '/admin/ext/model-console' },
-        ],
-      },
-      {
-        key: 'admin-training',
-        title: '训练与营养治理',
-        items: [
-          { to: '/admin/growth/templates', label: '训练模板录入', icon: Memo, match: '/admin/growth/templates' },
-          { to: '/admin/growth/canteen', label: '食堂菜品与供应', icon: Bowl, match: '/admin/growth/canteen' },
-          { to: '/admin/growth/foods', label: '食物营养库', icon: Food, match: '/admin/growth/foods' },
-        ],
-      },
-      {
-        key: 'admin-teaching',
-        title: '教学视角',
-        items: [
-          { to: '/teacher', label: '体测教学视角', icon: Histogram, match: '/teacher', badge: '业务' },
-          { to: '/teacher/growth/class', label: '班级成长汇总（治理视角）', icon: DataAnalysis, match: '/teacher/growth/class' },
+        items: [],
+        groups: [
+          {
+            key: 'admin-access',
+            title: '基础与权限',
+            items: [
+              { to: '/admin/users', label: '账号管理', icon: User, match: '/admin/users' },
+              { to: '/admin/classes', label: '班级与授权', icon: Collection, match: '/admin/classes' },
+              { to: '/admin/items', label: '项目字典', icon: Notebook, match: '/admin/items' },
+              { to: '/admin/rules', label: '评分规则版本', icon: Setting, match: '/admin/rules' },
+            ],
+          },
+          {
+            key: 'admin-ops',
+            title: '系统运维',
+            items: [
+              { to: '/admin/audit', label: '审计日志', icon: Document, match: '/admin/audit' },
+              { to: '/admin/announcements', label: '系统公告', icon: Bell, match: '/admin/announcements' },
+              { to: '/admin/ext/model-console', label: '模型接入与切换控制台', icon: Connection, match: '/admin/ext/model-console' },
+            ],
+          },
+          {
+            key: 'admin-training',
+            title: '训练与营养',
+            items: [
+              { to: '/admin/growth/templates', label: '训练模板录入', icon: Memo, match: '/admin/growth/templates' },
+              { to: '/admin/growth/canteen', label: '食堂菜品与供应', icon: Bowl, match: '/admin/growth/canteen' },
+              { to: '/admin/growth/foods', label: '食物营养库', icon: Food, match: '/admin/growth/foods' },
+            ],
+          },
+          {
+            key: 'admin-teaching',
+            title: '教学视角',
+            items: [
+              { to: '/teacher', label: '体测教学视角', icon: Histogram, match: '/teacher', badge: '业务' },
+              { to: '/teacher/growth/class', label: '班级成长汇总（治理视角）', icon: DataAnalysis, match: '/teacher/growth/class' },
+            ],
+          },
         ],
       },
     ]
@@ -533,7 +563,7 @@ const userInitial = computed(() => (auth.user?.displayName || '访').slice(0, 1)
 const currentTitle = computed(() => route.meta.title || '工作台')
 const currentEyebrow = computed(() => route.meta.eyebrow || roleLabel.value)
 
-function isActive(item: MenuItem): boolean {
+function matchesMenuItem(item: MenuItem): boolean {
   // 精确匹配优先：先比较完整路径，避免「我的体质档案 /student」在子页面被误点亮
   if (route.path === item.match) return true
   if (item.match === '/admin' || item.match === '/student' || item.match === '/teacher') {
@@ -555,21 +585,40 @@ function isActive(item: MenuItem): boolean {
   return route.path.startsWith(item.match + '/')
 }
 
-function isMenuGroup(entry: MenuItem | MenuGroup): entry is MenuGroup {
-  return 'items' in entry
-}
-
-const menuEntries = computed<MenuEntry[]>(() =>
-  menus.value.map((entry) => (
-    isMenuGroup(entry)
-      ? { kind: 'group', group: entry }
-      : { kind: 'item', item: entry }
-  )),
+const menuSections = computed<MenuSection[]>(() =>
+  menus.value.filter((section) => section.items.length > 0 || section.groups.length > 0),
 )
-const menuGroups = computed<MenuGroup[]>(() => menus.value.filter(isMenuGroup))
+const menuGroups = computed<MenuGroup[]>(() =>
+  menuSections.value.flatMap((section) => section.groups),
+)
 const flatMenuItems = computed<MenuItem[]>(() =>
-  menus.value.flatMap((entry) => (isMenuGroup(entry) ? entry.items : [entry])),
+  menuSections.value.flatMap((section) => [
+    ...section.items,
+    ...section.groups.flatMap((group) => group.items),
+  ]),
 )
+
+/**
+ * 唯一激活项：顶层根入口（/admin、/student、/teacher）也会匹配其子路由，
+ * 但只允许路径最具体的菜单项高亮，避免顶层入口与子项同时出现两个激活胶囊。
+ */
+const activeMenuItem = computed<MenuItem | null>(() => {
+  let best: MenuItem | null = null
+  let bestScore = -1
+  for (const item of flatMenuItems.value) {
+    if (!matchesMenuItem(item)) continue
+    const score = (route.path === item.match ? 1_000_000 : 0) + item.match.length
+    if (score > bestScore) {
+      best = item
+      bestScore = score
+    }
+  }
+  return best
+})
+
+function isActive(item: MenuItem): boolean {
+  return activeMenuItem.value === item
+}
 
 function groupStorageKey(roleValue: string): string {
   return `${SIDEBAR_GROUP_STORAGE_PREFIX}${roleValue}`
@@ -646,7 +695,9 @@ function initializeGroupExpansion() {
       : group.key === activeKey
   }
   expandedGroups.value = next
-  persistGroupExpansion()
+  // 不把“默认展开/默认收起”写入 localStorage：只有用户点击分组或路由变化触发
+  // 的展开才持久化，避免首次进入顶层入口时把未访问分组写死为 false，
+  // 导致之后直接刷新到该分组页面时被误判为“用户手动收起”。
 }
 
 /** 路由切换时展开目标分组；手动收起当前分组不会立即被强行展开。 */
@@ -678,12 +729,6 @@ function groupHeaderId(key: string): string {
 
 function groupPanelId(key: string): string {
   return `sidebar-group-${key}`
-}
-
-function menuEntryKey(entry: MenuEntry): string {
-  return entry.kind === 'group'
-    ? `group:${entry.group.key}`
-    : `item:${entry.item.to}:${entry.item.label}`
 }
 
 watch(
@@ -781,7 +826,7 @@ function goAccountCenter() {
       :aria-hidden="isMobile && !mobileOpen ? 'true' : undefined"
     >
       <div class="sidebar__brand">
-        <AppLogo light />
+        <AppLogo :light="resolvedTheme === 'dark'" />
         <button
           ref="sidebarCloseRef"
           class="sidebar__close"
@@ -799,6 +844,8 @@ function goAccountCenter() {
         <span class="sidebar__role-code">{{ auth.user?.login }}</span>
       </div>
 
+      <div class="sidebar__divider sidebar__divider--role" role="separator"></div>
+
       <nav class="sidebar__nav" aria-label="主菜单">
         <div class="sidebar__section-title">功能菜单</div>
 
@@ -815,7 +862,7 @@ function goAccountCenter() {
           >
             <RouterLink
               :to="item.to"
-              class="menu-item"
+              class="menu-item menu-item--top"
               :class="{ 'menu-item--active': isActive(item) }"
               :title="item.label"
             >
@@ -827,61 +874,63 @@ function goAccountCenter() {
         </template>
 
         <template v-else>
-          <template v-for="entry in menuEntries" :key="menuEntryKey(entry)">
+          <template v-for="(section, sectionIndex) in menuSections" :key="`section:${sectionIndex}`">
             <el-tooltip
-              v-if="entry.kind === 'item'"
-              :content="entry.item.label"
+              v-for="item in section.items"
+              :key="`top:${item.to}:${item.label}`"
+              :content="item.label"
               placement="right"
               :disabled="!desktopCollapsed"
               :show-after="120"
               :hide-after="0"
             >
               <RouterLink
-                :to="entry.item.to"
-                class="menu-item"
-                :class="{ 'menu-item--active': isActive(entry.item) }"
-                :title="entry.item.label"
+                :to="item.to"
+                class="menu-item menu-item--top"
+                :class="{ 'menu-item--active': isActive(item) }"
+                :title="item.label"
               >
-                <el-icon class="menu-item__icon"><component :is="entry.item.icon" /></el-icon>
-                <span class="menu-item__label">{{ entry.item.label }}</span>
-                <em v-if="entry.item.badge" class="menu-item__badge">{{ entry.item.badge }}</em>
+                <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
+                <span class="menu-item__label">{{ item.label }}</span>
+                <em v-if="item.badge" class="menu-item__badge">{{ item.badge }}</em>
               </RouterLink>
             </el-tooltip>
 
-            <div v-else class="menu-group">
+            <div v-for="group in section.groups" :key="`group:${group.key}`" class="menu-group">
               <button
-                :id="groupHeaderId(entry.group.key)"
+                :id="groupHeaderId(group.key)"
                 class="menu-group__header"
                 :class="{
                   'menu-group__header--active':
-                    !isGroupExpanded(entry.group.key) && groupIsActive(entry.group),
+                    !isGroupExpanded(group.key) && groupIsActive(group),
                 }"
                 type="button"
-                :aria-expanded="isGroupExpanded(entry.group.key)"
-                :aria-controls="groupPanelId(entry.group.key)"
-                @click="toggleGroup(entry.group.key)"
-                @keydown="handleGroupKeydown($event, entry.group.key)"
+                :aria-expanded="isGroupExpanded(group.key)"
+                :aria-controls="groupPanelId(group.key)"
+                @click="toggleGroup(group.key)"
+                @keydown="handleGroupKeydown($event, group.key)"
               >
-                <span class="menu-group__title">{{ entry.group.title }}</span>
+                <span class="menu-group__title">{{ group.title }}</span>
                 <span
-                  v-if="!isGroupExpanded(entry.group.key) && groupIsActive(entry.group)"
+                  v-if="!isGroupExpanded(group.key) && groupIsActive(group)"
                   class="menu-group__active"
                   aria-hidden="true"
                 ></span>
                 <el-icon class="menu-group__arrow" aria-hidden="true">
-                  <component :is="isGroupExpanded(entry.group.key) ? ArrowDown : ArrowRight" />
+                  <component :is="isGroupExpanded(group.key) ? ArrowDown : ArrowRight" />
                 </el-icon>
               </button>
               <div
-                :id="groupPanelId(entry.group.key)"
+                :id="groupPanelId(group.key)"
                 class="menu-group__items"
+                :class="{ 'menu-group__items--open': isGroupExpanded(group.key) }"
                 role="group"
-                :aria-labelledby="groupHeaderId(entry.group.key)"
+                :aria-labelledby="groupHeaderId(group.key)"
               >
-                <template v-if="isGroupExpanded(entry.group.key)">
+                <template v-if="isGroupExpanded(group.key)">
                   <el-tooltip
-                    v-for="item in entry.group.items"
-                    :key="item.to + item.label"
+                    v-for="item in group.items"
+                    :key="`child:${item.to}:${item.label}`"
                     :content="item.label"
                     placement="right"
                     :disabled="!desktopCollapsed"
@@ -902,6 +951,13 @@ function goAccountCenter() {
                 </template>
               </div>
             </div>
+
+            <div
+              v-if="section.dividerAfter"
+              :key="`divider:${sectionIndex}`"
+              class="sidebar__divider"
+              role="separator"
+            ></div>
           </template>
         </template>
       </nav>
@@ -952,6 +1008,17 @@ function goAccountCenter() {
         <div class="topbar__right">
           <FeatureSearch />
           <button
+            class="topbar__theme"
+            type="button"
+            :aria-label="themeToggleLabel"
+            :title="themeToggleLabel"
+            @click="toggleTheme"
+          >
+            <el-icon aria-hidden="true">
+              <component :is="resolvedTheme === 'dark' ? Sunny : Moon" />
+            </el-icon>
+          </button>
+          <button
             ref="notificationBellRef"
             class="topbar__bell"
             type="button"
@@ -963,17 +1030,6 @@ function goAccountCenter() {
           >
             <el-icon><Bell /></el-icon>
             <span v-if="unreadCount > 0" class="topbar__bell-dot" aria-hidden="true"></span>
-          </button>
-          <button
-            class="topbar__theme"
-            type="button"
-            :aria-label="themeToggleLabel"
-            :title="themeToggleLabel"
-            @click="toggleTheme"
-          >
-            <el-icon aria-hidden="true">
-              <component :is="resolvedTheme === 'dark' ? Sunny : Moon" />
-            </el-icon>
           </button>
           <span class="topbar__role">{{ roleLabel }}</span>
           <div
@@ -1176,9 +1232,9 @@ function goAccountCenter() {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 6px 16px;
+  margin: 0 6px var(--space-2);
   padding: 8px 10px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-sidebar-hover);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -1217,6 +1273,17 @@ function goAccountCenter() {
   color: var(--color-sidebar-text-muted);
 }
 
+.sidebar__divider {
+  flex: none;
+  height: 1px;
+  margin: var(--space-2) var(--space-2);
+  background: var(--color-sidebar-border);
+}
+
+.sidebar__divider--role {
+  margin: 0 var(--space-2) var(--space-2);
+}
+
 .sidebar__nav {
   display: flex;
   flex-direction: column;
@@ -1243,34 +1310,35 @@ function goAccountCenter() {
   flex-direction: column;
 }
 
-.menu-group + .menu-group,
-.menu-group + .menu-item,
-.menu-item + .menu-group {
+.menu-group + .menu-group {
   margin-top: var(--space-2);
 }
 
-/* 分组标题：低对比度二级标题，hover 仅提亮文字，不铺整行底色 */
+/* 分组标题：整行 40px 可点击行，浅底胶囊 hover，展开时显示箭头 */
 .menu-group__header {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  height: 36px;
-  padding: 0 10px;
+  height: var(--menu-row-height);
+  padding: 0 var(--menu-inline-padding);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--color-sidebar-text-muted);
   font: inherit;
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .menu-group__header:hover {
-  color: var(--color-sidebar-text);
+  background: var(--color-sidebar-hover);
+  color: var(--color-sidebar-text-strong);
 }
 
 .menu-group__header:focus-visible {
@@ -1279,7 +1347,8 @@ function goAccountCenter() {
 }
 
 .menu-group__header--active .menu-group__title {
-  color: var(--color-sidebar-text);
+  color: var(--color-sidebar-text-strong);
+  font-weight: 600;
 }
 
 .menu-group__title {
@@ -1292,39 +1361,55 @@ function goAccountCenter() {
 
 .menu-group__active {
   flex: none;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
   background: var(--color-sidebar-accent);
 }
 
 .menu-group__arrow {
   flex: none;
-  font-size: var(--text-sm);
+  width: var(--menu-arrow-size);
+  height: var(--menu-arrow-size);
+  font-size: var(--menu-arrow-size);
   color: currentColor;
 }
 
 .menu-group__items {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 2px;
+  gap: var(--menu-item-gap);
+  margin-top: var(--menu-item-gap);
 }
 
-/* 分组成员相对顶层菜单项再向右缩进，保留 .menu-item 的激活态与 badge 结构 */
+/* 子项左侧 1px 竖向引导线；仅展开时显示（距侧栏左约 20px） */
+.menu-group__items--open::before {
+  content: '';
+  position: absolute;
+  left: var(--menu-guide-offset);
+  top: var(--menu-guide-inset);
+  bottom: var(--menu-guide-inset);
+  width: 1px;
+  background: var(--color-sidebar-border);
+}
+
+/* 分组成员相对顶层菜单项向右缩进，整行保留胶囊激活态与 badge 结构 */
 .menu-item.menu-item--child {
-  padding-left: 24px;
+  height: var(--menu-child-height);
+  padding-left: var(--menu-child-indent);
+  font-size: var(--text-sm);
 }
 
 .menu-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--menu-gap);
   width: 100%;
-  height: 36px;
-  padding: 0 10px 0 12px;
-  border-radius: var(--radius-md);
+  height: var(--menu-row-height);
+  padding: 0 var(--menu-inline-padding) 0 var(--menu-top-indent);
+  border-radius: var(--radius-lg);
   color: var(--color-sidebar-text);
   font-size: var(--text-base);
   font-weight: 500;
@@ -1340,30 +1425,26 @@ function goAccountCenter() {
   color: var(--color-sidebar-text-strong);
 }
 
-/* 激活态：浅一档灰底 + 极细低对比度指示条（全站统一，不用渐变） */
+/* 激活态：整行圆角胶囊底色 + 加粗文字，不使用左侧色条 */
 .menu-item--active,
 .menu-item--active:hover {
   background: var(--color-sidebar-active);
   color: var(--color-sidebar-text-strong);
-}
-
-.menu-item--active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-border);
+  font-weight: 600;
 }
 
 .menu-item__icon {
   flex: none;
-  width: 16px;
-  height: 16px;
-  font-size: var(--text-md);
+  width: var(--menu-icon-size);
+  height: var(--menu-icon-size);
+  font-size: var(--menu-icon-size);
   color: inherit;
+}
+
+.menu-item--child .menu-item__icon {
+  width: var(--menu-child-icon-size);
+  height: var(--menu-child-icon-size);
+  font-size: var(--menu-child-icon-size);
 }
 
 .menu-item__label {
@@ -1379,16 +1460,19 @@ function goAccountCenter() {
     width 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
+.menu-item__badge,
 .menu-item em {
   flex: none;
   margin-left: auto;
   font-style: normal;
   font-size: var(--text-2xs);
   font-weight: 500;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-sidebar-border);
-  color: var(--color-sidebar-text-muted);
+  line-height: 1.5;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 /* 侧栏底部说明：低对比度纯文本，模拟数据徽章保持清晰 */
@@ -1568,6 +1652,13 @@ function goAccountCenter() {
 .topbar__bell:hover,
 .topbar__theme:hover {
   color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.topbar__bell:focus-visible,
+.topbar__theme:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
   border-color: var(--color-primary);
 }
 
@@ -1854,6 +1945,10 @@ function goAccountCenter() {
   margin-left: 0;
 }
 
+.shell--collapsed .sidebar__divider {
+  display: none;
+}
+
 .shell--collapsed .sidebar__section-title {
   max-height: 0;
   padding-top: 0;
@@ -1870,6 +1965,7 @@ function goAccountCenter() {
 
 .shell--collapsed .menu-item {
   width: 40px;
+  height: var(--menu-row-height);
   justify-content: center;
   gap: 0;
   padding-left: 0;

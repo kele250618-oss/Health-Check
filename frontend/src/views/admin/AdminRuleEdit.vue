@@ -774,7 +774,7 @@ onMounted(loadPage)
   width: 22px;
   height: 2px;
   background: var(--color-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .status-banner {
@@ -784,7 +784,7 @@ onMounted(loadPage)
   gap: 12px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
 }
@@ -822,7 +822,7 @@ onMounted(loadPage)
 
 .action-error {
   padding: 12px 15px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -869,7 +869,7 @@ onMounted(loadPage)
   display: flex;
   align-items: center;
   padding: 6px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: var(--text-xs);
@@ -892,7 +892,7 @@ onMounted(loadPage)
 .demo-note {
   margin-top: 16px;
   padding: 12px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-warning-soft);
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
@@ -911,7 +911,7 @@ onMounted(loadPage)
 .formal-box {
   margin-top: 16px;
   padding: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -977,7 +977,7 @@ onMounted(loadPage)
   flex-wrap: wrap;
   padding: 10px 12px;
   margin-bottom: 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -999,7 +999,7 @@ onMounted(loadPage)
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   font-size: var(--text-2xs);
   font-weight: 600;
   border: 1px solid transparent;
@@ -1032,7 +1032,7 @@ onMounted(loadPage)
 .empty-rules {
   padding: 26px 18px;
   text-align: center;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   font-size: var(--text-sm);
@@ -1041,7 +1041,7 @@ onMounted(loadPage)
 
 .rules-scroll {
   overflow-x: auto;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
 }
 
@@ -1076,7 +1076,7 @@ onMounted(loadPage)
 .unit-pill {
   display: inline-flex;
   padding: 2px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   font-size: var(--text-2xs);
@@ -1143,7 +1143,7 @@ onMounted(loadPage)
   gap: 5px;
   flex: none;
   padding: 5px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   font-size: var(--text-xs);
   font-weight: 600;
 }
@@ -1162,7 +1162,7 @@ onMounted(loadPage)
 
 .validation-placeholder {
   padding: 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: var(--text-sm);
@@ -1182,7 +1182,7 @@ onMounted(loadPage)
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
 }

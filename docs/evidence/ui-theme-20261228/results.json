@@ -1,0 +1,683 @@
+{
+  "loginLight": {
+    "htmlClass": "",
+    "pageBg": "rgb(246, 247, 247)",
+    "themeColor": "#F7F7F7"
+  },
+  "adminLight": {
+    "bg": "rgb(248, 249, 249)",
+    "borderRight": "1px rgb(230, 233, 232)",
+    "activeBg": "rgb(231, 235, 234)",
+    "activeWeight": "600",
+    "activeRadius": "10px",
+    "activeBefore": "none",
+    "groupHeader": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(125, 134, 130)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "topItem": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(48, 56, 53)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "12px",
+      "before": "none"
+    },
+    "childItem": {
+      "bg": "rgb(231, 235, 234)",
+      "color": "rgb(20, 24, 23)",
+      "radius": "10px",
+      "height": "38px",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "paddingLeft": "24px",
+      "before": "none"
+    },
+    "topIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(48, 56, 53)",
+      "radius": "0px",
+      "height": "18px",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "childIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(20, 24, 23)",
+      "radius": "0px",
+      "height": "16px",
+      "fontSize": "16px",
+      "fontWeight": "600",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "guide": {
+      "content": "\"\"",
+      "width": "1px",
+      "left": "6px",
+      "bg": "rgb(230, 233, 232)"
+    },
+    "badge": {
+      "bg": "rgb(233, 241, 239)",
+      "color": "rgb(14, 92, 79)",
+      "radius": "999px",
+      "height": "20.5px",
+      "fontSize": "11px",
+      "fontWeight": "500",
+      "paddingLeft": "6px",
+      "before": "none"
+    },
+    "role": {
+      "bg": "rgb(239, 241, 241)",
+      "color": "rgb(48, 56, 53)",
+      "radius": "999px",
+      "height": "34px",
+      "fontSize": "12px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "dividerCount": 2,
+    "groupTitles": [
+      "基础与权限",
+      "系统运维",
+      "训练与营养",
+      "教学视角"
+    ],
+    "expanded": [
+      "true",
+      "false",
+      "false",
+      "true"
+    ],
+    "topLabels": [
+      "系统治理台",
+      "统计分析与可视化",
+      "免测与批次总览"
+    ],
+    "activeLabels": [
+      "账号管理"
+    ],
+    "logoClass": "brand",
+    "themeBeforeBell": true,
+    "themeSize": {
+      "w": "32px",
+      "h": "32px",
+      "radius": "8px"
+    },
+    "rightButtons": [
+      "feature-search",
+      "topbar__theme",
+      "topbar__bell"
+    ],
+    "htmlClass": "",
+    "themeColor": "#F7F7F7",
+    "pageBg": "rgb(246, 247, 247)",
+    "cardBg": "rgb(255, 255, 255)",
+    "shellOverflow": 0
+  },
+  "adminLightWhiteBlocks": [
+    {
+      "tag": "BUTTON",
+      "cls": "topbar__collapse",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "feature-search__trigger topbar__search",
+      "w": 149,
+      "h": 32
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "topbar__theme",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "topbar__bell",
+      "w": 32,
+      "h": 32
+    },
+    {
+      "tag": "SECTION",
+      "cls": "hc-card hc-card--padded",
+      "w": 1168,
+      "h": 732
+    },
+    {
+      "tag": "DIV",
+      "cls": "el-input__wrapper",
+      "w": 240,
+      "h": 32
+    },
+    {
+      "tag": "DIV",
+      "cls": "el-select__wrapper el-tooltip__trigger el-tooltip__trigger",
+      "w": 150,
+      "h": 32
+    },
+    {
+      "tag": "TR",
+      "cls": "",
+      "w": 1118,
+      "h": 42
+    },
+    {
+      "tag": "TR",
+      "cls": "el-table__row",
+      "w": 1118,
+      "h": 46
+    },
+    {
+      "tag": "TD",
+      "cls": "el-table_1_column_7 el-table-fixed-column--right is-first-column el-table__cell",
+      "w": 190,
+      "h": 46
+    },
+    {
+      "tag": "TR",
+      "cls": "el-table__row",
+      "w": 1118,
+      "h": 46
+    },
+    {
+      "tag": "TD",
+      "cls": "el-table_1_column_7 el-table-fixed-column--right is-first-column el-table__cell",
+      "w": 190,
+      "h": 46
+    },
+    {
+      "tag": "TR",
+      "cls": "el-table__row",
+      "w": 1118,
+      "h": 46
+    },
+    {
+      "tag": "TD",
+      "cls": "el-table_1_column_7 el-table-fixed-column--right is-first-column el-table__cell",
+      "w": 190,
+      "h": 46
+    },
+    {
+      "tag": "TR",
+      "cls": "el-table__row",
+      "w": 1118,
+      "h": 46
+    }
+  ],
+  "groupDot": {
+    "activeHeader": "基础与权限",
+    "dot": true,
+    "expanded": [
+      "false",
+      "false",
+      "false",
+      "true"
+    ],
+    "stored": {
+      "admin-access": false,
+      "admin-ops": false,
+      "admin-training": false,
+      "admin-teaching": true
+    }
+  },
+  "groupDotAfterExpand": {
+    "dot": false,
+    "expanded": [
+      "true",
+      "false",
+      "false",
+      "true"
+    ]
+  },
+  "collapsed": {
+    "shellCollapsed": true,
+    "groupCount": 0,
+    "headerCount": 0,
+    "itemCount": 15,
+    "labelsHidden": true,
+    "dividersDisplay": [
+      "none"
+    ],
+    "sidebarWidth": "64px"
+  },
+  "collapsedTooltip": "系统治理台",
+  "adminDark": {
+    "bg": "rgb(19, 22, 21)",
+    "borderRight": "1px rgb(38, 43, 41)",
+    "activeBg": "rgb(35, 43, 40)",
+    "activeWeight": "600",
+    "activeRadius": "10px",
+    "activeBefore": "none",
+    "groupHeader": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(125, 134, 131)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "topItem": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(183, 192, 189)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "12px",
+      "before": "none"
+    },
+    "childItem": {
+      "bg": "rgb(35, 43, 40)",
+      "color": "rgb(242, 245, 244)",
+      "radius": "10px",
+      "height": "38px",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "paddingLeft": "24px",
+      "before": "none"
+    },
+    "topIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(183, 192, 189)",
+      "radius": "0px",
+      "height": "18px",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "childIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(242, 245, 244)",
+      "radius": "0px",
+      "height": "16px",
+      "fontSize": "16px",
+      "fontWeight": "600",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "guide": {
+      "content": "\"\"",
+      "width": "1px",
+      "left": "6px",
+      "bg": "rgb(38, 43, 41)"
+    },
+    "badge": {
+      "bg": "rgba(95, 183, 165, 0.14)",
+      "color": "rgb(95, 183, 165)",
+      "radius": "999px",
+      "height": "20.5px",
+      "fontSize": "11px",
+      "fontWeight": "500",
+      "paddingLeft": "6px",
+      "before": "none"
+    },
+    "role": {
+      "bg": "rgb(29, 34, 32)",
+      "color": "rgb(183, 192, 189)",
+      "radius": "999px",
+      "height": "34px",
+      "fontSize": "12px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "dividerCount": 2,
+    "groupTitles": [
+      "基础与权限",
+      "系统运维",
+      "训练与营养",
+      "教学视角"
+    ],
+    "expanded": [
+      "true",
+      "false",
+      "false",
+      "true"
+    ],
+    "topLabels": [
+      "系统治理台",
+      "统计分析与可视化",
+      "免测与批次总览"
+    ],
+    "activeLabels": [
+      "账号管理"
+    ],
+    "logoClass": "brand brand--light",
+    "themeBeforeBell": true,
+    "themeSize": {
+      "w": "32px",
+      "h": "32px",
+      "radius": "8px"
+    },
+    "rightButtons": [
+      "feature-search",
+      "topbar__theme",
+      "topbar__bell"
+    ],
+    "htmlClass": "dark",
+    "themeColor": "#101211",
+    "pageBg": "rgb(16, 18, 17)",
+    "cardBg": "rgb(23, 26, 25)",
+    "shellOverflow": 0,
+    "whiteBlocks": [],
+    "before": {
+      "htmlClass": "dark",
+      "stored": "dark"
+    }
+  },
+  "reloadDark": {
+    "htmlClass": "dark",
+    "theme": "dark",
+    "colorScheme": "dark",
+    "themeColor": "#101211",
+    "bodyBg": "rgb(16, 18, 17)",
+    "stored": "dark"
+  },
+  "notificationDark": {
+    "bg": "rgb(23, 26, 25)",
+    "color": "rgb(232, 236, 234)",
+    "radius": "12px",
+    "white": []
+  },
+  "adminUsersDark": {
+    "rowBg": "rgb(23, 26, 25)",
+    "thBg": "rgb(29, 33, 32)",
+    "cardBg": "rgb(23, 26, 25)",
+    "overflow": 0
+  },
+  "adminUsersWhiteBlocks": [],
+  "dialogDark": {
+    "bg": "rgb(23, 26, 25)",
+    "radius": "12px",
+    "color": "rgb(232, 236, 234)"
+  },
+  "adminAnalyticsDark": {
+    "echarts": 1,
+    "cardBg": "rgb(23, 26, 25)",
+    "chartSurface": "#171A19",
+    "chartGrid": "#2A302E",
+    "chartAxis": "#8A9491",
+    "whiteBlocks": 0
+  },
+  "adminAnalyticsWhiteBlocks": [],
+  "systemMode": {
+    "afterDark": {
+      "htmlClass": "dark",
+      "stored": "system",
+      "themeColor": "#101211"
+    },
+    "afterLight": {
+      "htmlClass": "",
+      "stored": "system",
+      "themeColor": "#F7F7F7"
+    }
+  },
+  "student": {
+    "bg": "rgb(19, 22, 21)",
+    "borderRight": "1px rgb(38, 43, 41)",
+    "activeBg": "rgb(35, 43, 40)",
+    "activeWeight": "600",
+    "activeRadius": "10px",
+    "activeBefore": "none",
+    "groupHeader": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(125, 134, 131)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "topItem": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(183, 192, 189)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "12px",
+      "before": "none"
+    },
+    "childItem": {
+      "bg": "rgb(35, 43, 40)",
+      "color": "rgb(242, 245, 244)",
+      "radius": "10px",
+      "height": "38px",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "paddingLeft": "24px",
+      "before": "none"
+    },
+    "topIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(183, 192, 189)",
+      "radius": "0px",
+      "height": "18px",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "childIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(242, 245, 244)",
+      "radius": "0px",
+      "height": "16px",
+      "fontSize": "16px",
+      "fontWeight": "600",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "guide": {
+      "content": "\"\"",
+      "width": "1px",
+      "left": "6px",
+      "bg": "rgb(38, 43, 41)"
+    },
+    "badge": null,
+    "role": {
+      "bg": "rgb(29, 34, 32)",
+      "color": "rgb(183, 192, 189)",
+      "radius": "999px",
+      "height": "34px",
+      "fontSize": "12px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "dividerCount": 3,
+    "groupTitles": [
+      "综合提升",
+      "健康指导"
+    ],
+    "expanded": [
+      "true",
+      "false"
+    ],
+    "topLabels": [
+      "我的体质档案",
+      "历史成绩与对比",
+      "体测报告分层解读",
+      "授权设置"
+    ],
+    "activeLabels": [
+      "综合提升工作台"
+    ],
+    "logoClass": "brand brand--light",
+    "themeBeforeBell": true,
+    "themeSize": {
+      "w": "32px",
+      "h": "32px",
+      "radius": "8px"
+    },
+    "rightButtons": [
+      "feature-search",
+      "topbar__theme",
+      "topbar__bell"
+    ],
+    "htmlClass": "dark",
+    "themeColor": "#101211",
+    "pageBg": "rgb(16, 18, 17)",
+    "cardBg": "rgb(23, 26, 25)",
+    "shellOverflow": 0
+  },
+  "studentWhiteBlocks": [],
+  "studentVenuesDark": {
+    "overflow": 0,
+    "whiteBlocks": [],
+    "placeholderStyles": []
+  },
+  "teacher": {
+    "bg": "rgb(248, 249, 249)",
+    "borderRight": "1px rgb(230, 233, 232)",
+    "activeBg": "rgb(231, 235, 234)",
+    "activeWeight": "600",
+    "activeRadius": "10px",
+    "activeBefore": "none",
+    "groupHeader": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(125, 134, 130)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "topItem": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(48, 56, 53)",
+      "radius": "10px",
+      "height": "40px",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "paddingLeft": "12px",
+      "before": "none"
+    },
+    "childItem": {
+      "bg": "rgb(231, 235, 234)",
+      "color": "rgb(20, 24, 23)",
+      "radius": "10px",
+      "height": "38px",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "paddingLeft": "24px",
+      "before": "none"
+    },
+    "topIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(48, 56, 53)",
+      "radius": "0px",
+      "height": "18px",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "childIcon": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(20, 24, 23)",
+      "radius": "0px",
+      "height": "16px",
+      "fontSize": "16px",
+      "fontWeight": "600",
+      "paddingLeft": "0px",
+      "before": "none"
+    },
+    "guide": {
+      "content": "\"\"",
+      "width": "1px",
+      "left": "6px",
+      "bg": "rgb(230, 233, 232)"
+    },
+    "badge": null,
+    "role": {
+      "bg": "rgb(239, 241, 241)",
+      "color": "rgb(48, 56, 53)",
+      "radius": "999px",
+      "height": "34px",
+      "fontSize": "12px",
+      "fontWeight": "500",
+      "paddingLeft": "10px",
+      "before": "none"
+    },
+    "dividerCount": 2,
+    "groupTitles": [
+      "教学与成长",
+      "训练治理"
+    ],
+    "expanded": [
+      "true",
+      "false"
+    ],
+    "topLabels": [
+      "学生成绩登记"
+    ],
+    "activeLabels": [
+      "计划调整审核"
+    ],
+    "logoClass": "brand",
+    "themeBeforeBell": true,
+    "themeSize": {
+      "w": "32px",
+      "h": "32px",
+      "radius": "8px"
+    },
+    "rightButtons": [
+      "feature-search",
+      "topbar__theme",
+      "topbar__bell"
+    ],
+    "htmlClass": "",
+    "themeColor": "#F7F7F7",
+    "pageBg": "rgb(246, 247, 247)",
+    "cardBg": "rgb(255, 255, 255)",
+    "shellOverflow": 0
+  },
+  "mobileBefore": {
+    "overflow": 0,
+    "themeVisible": true,
+    "menuVisible": true,
+    "sidebarTransform": "matrix(1, 0, 0, 1, -235.2, 0)"
+  },
+  "mobileOpen": {
+    "sidebarOpen": true,
+    "expanded": [
+      "false",
+      "false",
+      "false",
+      "false"
+    ],
+    "groupTitles": [
+      "基础与权限",
+      "系统运维",
+      "训练与营养",
+      "教学视角"
+    ],
+    "overflow": 0
+  },
+  "mobileDark": {
+    "htmlClass": "dark",
+    "overflow": 0,
+    "pageBg": "rgb(16, 18, 17)"
+  },
+  "pageErrors": []
+}

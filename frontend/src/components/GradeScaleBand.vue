@@ -229,7 +229,7 @@ function isCurrent(range: GradeRange): boolean {
 
 .grade-band__unconfigured {
   padding: 12px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }

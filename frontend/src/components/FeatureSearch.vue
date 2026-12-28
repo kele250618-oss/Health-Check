@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   max-height: calc(100vh - 32px);
   padding: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-popover);
   overflow: hidden;

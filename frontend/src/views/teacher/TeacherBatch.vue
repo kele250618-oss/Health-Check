@@ -1606,7 +1606,7 @@ onMounted(() => {
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   padding: 2px 9px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .batch-hero__desc {
@@ -1623,7 +1623,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-warning-soft);
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
@@ -1644,7 +1644,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   overflow: hidden;
@@ -1728,7 +1728,7 @@ onMounted(() => {
   height: 18px;
   margin-left: 5px;
   padding: 0 5px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger);
   color: var(--color-bg-surface);
   font-size: var(--text-2xs);
@@ -1774,7 +1774,7 @@ onMounted(() => {
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   display: inline-flex;
@@ -1841,7 +1841,7 @@ onMounted(() => {
   gap: 12px;
   padding: 12px 14px;
   margin-bottom: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -1874,7 +1874,7 @@ onMounted(() => {
   display: flex;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-warning-soft);
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
@@ -1903,7 +1903,7 @@ onMounted(() => {
   flex-wrap: wrap;
   padding: 12px 14px;
   margin-bottom: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border-strong);
 }
@@ -1929,7 +1929,7 @@ onMounted(() => {
   gap: 12px;
   padding: 14px 16px;
   margin-bottom: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-info-soft);
   border: 1px solid var(--color-info-border);
   color: var(--color-info);
@@ -1960,7 +1960,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
 }
@@ -1998,7 +1998,7 @@ onMounted(() => {
   color: var(--color-primary-hover);
   background: var(--color-primary-soft);
   padding: 2px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .entry-item__hint {
@@ -2020,7 +2020,7 @@ onMounted(() => {
   gap: 6px 10px;
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-info-soft);
   border: 1px solid var(--color-info-border);
   color: var(--color-info);
@@ -2041,7 +2041,7 @@ onMounted(() => {
 .form-error {
   margin-top: 14px;
   padding: 11px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -2057,7 +2057,7 @@ onMounted(() => {
   flex-wrap: wrap;
   margin-top: 14px;
   padding: 12px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   border: 1px solid var(--color-primary-border);
 }
@@ -2129,7 +2129,7 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   padding: 9px 11px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -2168,7 +2168,7 @@ onMounted(() => {
   align-items: center;
   gap: 14px;
   padding: 20px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg-muted);
   cursor: pointer;
@@ -2190,7 +2190,7 @@ onMounted(() => {
   flex: none;
   width: 48px;
   height: 48px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   display: inline-flex;
@@ -2226,7 +2226,7 @@ onMounted(() => {
   gap: 8px;
   margin-top: 10px;
   padding: 8px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
@@ -2235,7 +2235,7 @@ onMounted(() => {
 .preview-summary {
   margin-top: 16px;
   padding: 14px 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
 }
@@ -2317,7 +2317,7 @@ onMounted(() => {
   display: flex;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-danger-border);
   background: var(--color-bg-surface);
   margin-bottom: 8px;
@@ -2327,7 +2327,7 @@ onMounted(() => {
   flex: none;
   align-self: flex-start;
   padding: 3px 9px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger);
   color: var(--color-bg-surface);
   font-family: var(--font-mono);
@@ -2391,7 +2391,7 @@ onMounted(() => {
   gap: 12px;
   margin-top: 16px;
   padding: 14px 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-success-soft);
   border: 1px solid var(--color-success-border);
   color: var(--color-success);
@@ -2545,7 +2545,7 @@ onMounted(() => {
 .review-target {
   padding: 12px 14px;
   margin-bottom: 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -2576,7 +2576,7 @@ onMounted(() => {
 .dialog-error {
   margin-bottom: 14px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);

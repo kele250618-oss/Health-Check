@@ -655,7 +655,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
   line-height: 1.6;
   padding: 1px 6px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   white-space: nowrap;
@@ -664,7 +664,7 @@ onBeforeUnmount(() => {
 .role-chip {
   display: inline-flex;
   padding: 2px 9px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   font-size: var(--text-xs);
   font-weight: 600;
 }
@@ -687,7 +687,7 @@ onBeforeUnmount(() => {
 .dialog-hint {
   margin-bottom: 14px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: var(--text-xs);
@@ -707,7 +707,7 @@ onBeforeUnmount(() => {
 .dialog-error {
   margin-bottom: 13px;
   padding: 10px 12px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);

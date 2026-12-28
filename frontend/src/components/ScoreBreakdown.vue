@@ -210,7 +210,7 @@ function componentText(item: ScoreItemView): string {
 }
 
 .score-table {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   overflow: hidden;
@@ -476,7 +476,7 @@ function componentText(item: ScoreItemView): string {
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-danger-soft);
   border: 1px solid var(--color-danger-border);
   color: var(--color-danger);
@@ -530,7 +530,7 @@ function componentText(item: ScoreItemView): string {
 
 .summary__formula {
   padding: var(--space-4) 18px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
@@ -616,7 +616,7 @@ function componentText(item: ScoreItemView): string {
   flex-direction: column;
   justify-content: center;
   padding: var(--space-4) 18px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   color: var(--color-bg-surface);
   background: var(--color-primary);
   border: 1px solid var(--color-primary);

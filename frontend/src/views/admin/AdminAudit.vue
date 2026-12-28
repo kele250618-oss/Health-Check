@@ -260,7 +260,7 @@ function fieldValue(key: string, value: string): string {
   box-sizing: border-box;
   max-width: 100%;
   padding: 2px 9px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
   font-size: var(--text-xs);

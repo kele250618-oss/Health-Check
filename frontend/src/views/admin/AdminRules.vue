@@ -233,7 +233,7 @@ onMounted(loadRules)
   align-items: baseline;
   gap: 8px;
   padding: 9px 15px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-card);

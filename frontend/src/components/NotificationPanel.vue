@@ -397,7 +397,7 @@ async function goLink() {
   max-height: 72vh;
   padding: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-popover);
 }

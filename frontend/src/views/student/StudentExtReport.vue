@@ -596,7 +596,7 @@ onMounted(() => {
 .summary-strip__item {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: 10px 16px;
   display: flex;
   flex-direction: column;
@@ -633,7 +633,7 @@ onMounted(() => {
 .panel {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: 14px 18px;
   box-shadow: var(--shadow-card);
   display: flex;

@@ -276,7 +276,7 @@ onMounted(load)
 }
 .today-block {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: var(--space-4);
   background: var(--color-bg-muted);
   display: flex;

@@ -974,3 +974,71 @@ UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-ha
 - FR-08 未覆盖：停用教师、管理员创建/未指定负责教师批次、应测 0 的“—”、批次/教师/学期空态；浏览器业务接口只读，唯一非 GET 为登录 `POST /api/v1/sessions`。观察项：初始/全部学期时选择框显示 placeholder“请选择”而非“全部学期”。
 - EXAM-03 已知 GAP：学生页不展示已更正申诉（02:57 裁决 A，不计通过）；V21 目标 jar 在尝试中被并行构建替换导致 `/me` 挂起，失败目录 [docs/evidence/exam03-v21-20261228](evidence/exam03-v21-20261228/README.md) 非通过；本轮基于 V22 稳定快照，不是最终冻结。
 - 两项均不改业务源码/迁移/共享数据库，不提交/推送；证据缺口矩阵 #8/#9 在当前 V22 快照获得 live 覆盖；最终冻结须在源码静默后统一复跑并合并数字（并行基线记录 V22 后端 22/204、前端 45/265，后者为 13:50 快照）。
+
+### 78. 简洁留白风 UI 重构、侧边栏分组折叠与深浅色主题（2026-12-28 14:12～14:28，Asia/Shanghai；未提交）
+
+只改前端展示与主题机制；未改路由、接口、业务逻辑、权限与表单校验。完整说明见 `progress.md` §108、`docs/UI简洁风与深浅色主题需求文档.md` 与 [证据目录](evidence/ui-theme-20261228/README.md)。工作区 V22 等并行改动保留。
+
+| 检查 | 实际结果 | 证据 |
+|---|---|---|
+| `cd frontend; npm run typecheck` | 退出码 0 | `docs/evidence/ui-theme-20261228/typecheck.log` |
+| `cd frontend; npm test -- --run` | **46 文件 273 项全部通过，0 失败**，13.20 s（最终复跑） | `vitest-full.log` |
+| `cd frontend; npm run build` | 退出码 0，Vite 9.24 s（最终复跑） | `build.log` |
+| 定向：LoginView + AppLayoutSidebarGroups | 17 项通过（8 + 9） | 运行输出 |
+| 定向：SidebarGroups/AccountMenu/Notifications/useTheme/EChart | 5 文件 33 项通过 | 运行输出 |
+| 无头 Edge 主题/侧栏验收 | 14 张截图；浅/深侧栏色、菜单 40/38px、图标 18/16px、引导线、徽章胶囊、按钮 32×32 在铃铛左侧、分组折叠/圆点/持久化/桌面折叠 tooltip/移动端、即时主题切换、刷新首帧深色、system 监听、深色登录/通知/表格/弹窗/图表/图片占位无白块、0 JS 异常 | `results.json`、`run2.log`、14 张 PNG |
+| 图表主题切换 | 深→浅→深 canvas 重绘（80×80 采样非白像素 6400→358→6400），无异常 | `login-chart.log`、`analytics-{dark,light}.png` |
+| 硬编码颜色扫描 | `frontend/src` 除 `useTheme.ts` 的 2 个 theme-color 常量外为 0；`main.css` 为唯一令牌来源 | 扫描命令输出 |
+
+覆盖要点：
+- 菜单：`MenuSection[]` 结构；管理端 15 项（顶层 3 + 分组 4/3/3/2）、学生端 12 项（顶层 3 + 分组 5/3 + 顶层授权设置）、教师端 6 项（顶层 1 + 分组 3/2）；原菜单项 `to/label/icon/match/badge` 保留。
+- 交互：首屏仅展开当前路由组（顶层入口时全部收起）；路由切换自动展开目标组；激活分组收起时显示主色圆点；用户切换/路由触发才写 `hc.sidebar.groups.<ROLE>`；多组可同时展开；桌面折叠 15 项图标+tooltip；移动端抽屉分组生效。
+- 主题：`useTheme` 三模式 + 系统监听；`index.html` 首帧脚本；Element Plus 变量双套；`AppLogo` 动态 `light`；顶栏主题按钮在铃铛左侧；图表读取 `--chart-*` 并在 `resolvedTheme` 变化时重建；`VenueImage` 占位用 `--color-bg-muted`。
+- 修复：顶层根入口与子项双激活；首次默认展开被写死为 localStorage `false`；登录/侧栏 AppLogo 固定 `light`；主题按钮位置；`--radius-lg` 改为 10px 并新增 `--radius-xl` 12px（133 处旧引用迁移）。
+
+边界：未运行完整浏览器 E2E/性能/真实模型；未改后端、数据库、接口、路由、权限或业务校验；未新增依赖；未提交/推送；工作区并行 V22 等改动保留；当前非最终冻结。
+
+### 79. 项目字典（/admin/items）UI 复查与修复（2026-12-28 14:56～15:07，Asia/Shanghai；未提交）
+
+只改 `/admin/items` 前端 UI 与共享 `PageHeader` 标题结构；未改接口、业务逻辑、路由、权限、表单校验、筛选字段与分页语义。完整说明见 `progress.md` §109、[证据目录](evidence/admin-items-ui-20261228/README.md)。工作区 V22/主题等并行改动保留。
+
+| 检查 | 实际结果 | 证据 |
+|---|---|---|
+| `cd frontend; npm run typecheck` | 退出码 0 | `docs/evidence/admin-items-ui-20261228/typecheck.log` |
+| `cd frontend; npm test -- --run` | **46 文件 275 项全部通过，0 失败**，17.07 s | `vitest-full.log` |
+| `cd frontend; npm run build` | 退出码 0，Vite 8.97 s | `build.log` |
+| 定向：AdminItems + PageHeader | 2 文件 7 项通过（AdminItems 4 + PageHeader 3） | 运行输出 |
+| 搜索 placeholder 适配 | 文本约 224px；输入内容区 1440 为 294px、390 为 258px，均完整显示；搜索 run 在 390 返回 4 张卡片 | `fixed-results.json` |
+| 1440 表格 | 10 列；内层 1118/1118，无横向滚动；固定操作列不再压住「状态」 | `fixed-light-1440.png` |
+| 1366 / 1280 表格 | 8 列（收起标准来源/说明，工具栏提示见详情）；内层 1044/1044、958/958，无横向滚动/遮挡 | `fixed-light-1366.png`、`fixed-light-1280.png` |
+| 1180 / 1024 / 900 / 768 / 390 | 卡片列表（10 张），表格隐藏；页面 0 横向溢出；卡片 858/926/802/702/324px；操作按钮 62×36px | `fixed-light-1180.png` 等 |
+| 390 卡片交互 | 详情抽屉 374px、body 334/334；编辑弹窗 367px、body 335/335、纵向滚动 630/851；均可关闭 | `fixed-mobile-drawer.png`、`fixed-mobile-edit.png` |
+| 暗色 1440 / 390 | 页面 0 溢出；表格/卡片 0 白块；0 JS/console 错误 | `fixed-dark-1440.png`、`fixed-mobile-dark.png` |
+| PageHeader 共享回归 | `/admin/rules` 1440/390 h1 仅「评分规则与版本治理」，badge 为同行兄弟，0 溢出 | `rules-1440.png`、`rules-390.png` |
+
+修复摘要：搜索 placeholder 截断；1440 2px 表格横向滚动/固定列 2px 重叠；1366/1280 固定操作列遮挡右侧列；≤900 表格挤在手机宽度且操作列盖住项目名称；`PageHeader` h1 混入「口径与约束/校验与约束」按钮文案；单位徽章非胶囊。
+
+边界：未运行完整浏览器 E2E/性能/真实模型；中间宽度隐藏的「标准来源 / 说明」仍完整显示于详情抽屉与窄屏卡片；未改后端/数据库/接口/路由/权限/业务校验；未提交/推送；当前非最终冻结。
+
+### 80. 项目字典（/admin/items）表格横向滚动与完整字段展示（2026-12-28 15:25～15:40，Asia/Shanghai；未提交）
+
+按 `docs/项目字典表格横向滚动需求文档.md` 重构桌面表格；仅改 `AdminItems.vue` 与其单测、文档/证据。取代 §79 的隐藏列/单行省略方案；≤1180 卡片保留。完整说明见 `progress.md` §111、[证据目录](evidence/admin-items-scroll-20261228/README.md)。工作区并行 AccountCenter/V22 改动保留。
+
+| 检查 | 实际结果 | 证据 |
+|---|---|---|
+| `cd frontend; npm run typecheck` | 退出码 0 | `docs/evidence/admin-items-scroll-20261228/typecheck.log` |
+| `cd frontend; npm test -- --run` | **46 文件 294 项全部通过，0 失败**，13.26 s（含并行 AccountCenter 测试；AdminItems 6 项通过） | `vitest-full.log` |
+| `cd frontend; npm run build` | 退出码 0，Vite 10.46 s | `build.log` |
+| 定向：`AdminItems.test.ts` | 6 项通过（1280 下 10 列头、长文本直接渲染、操作按钮、region/tabindex/aria-label、溢出提示/Shift+滚轮/方向键、原有弹窗/抽屉/卡片/编辑） | 运行输出 |
+| 列展示与宽 | 1920/1440/1366/1280/1181 均 10 列；列宽 150/130/112/96/140/90/240/300/96/120，合计 1474；1920 表格 1550 铺满；其余容器 1103/1029/943/844 → 横向滚动 | `results.json`、`scroll-{1440,1366,1280,1181,1920}.png` |
+| 长文本/表头/按钮 | 长文本 `white-space:normal`、`text-overflow:clip`、`overflow-wrap:anywhere`、行高 21.45、无横向溢出；表头 10 个 cell `scrollW=clientW`、nowrap；编码含 `shuttle_run_50x8` 在 150 列内不溢出；按钮 34×20 在 120 列内单行 | `check-details.log`、`scroll-1280-page2.png` |
+| 固定操作列 | 滚动 240/300/末端时固定表头/单元格 right 始终等于容器右边；浅色 `rgb(255,255,255)`、深色 `rgb(23,26,25)`、1px 左分隔线；滚到末端/无溢出阴影 `none`；滚动后点击详情成功 | `scroll-1280-scrolled.png`、`scroll-1280-end.png`、`scroll-1280-dark-scrolled.png` |
+| 滚动条与拖动 | 关闭 `--hide-scrollbars` 后 1280/1366/1440/1181 横向滚动条占 10px（offsetH 716/clientH 706）；浅色滑块 `#C9D2CF`、深色 `#39413E`；鼠标拖动滚动条 `scrollLeft 0→531`（到最右端），深色同样成功 | `scrollbar-drag-{before,after}.png`、`scrollbar-dark-{before,after}.png`、日志 |
+| 滚轮/键盘/触摸板 | Shift+wheel(0,200) → scrollLeft 200、pageY 0；普通 wheel(0,220) → scrollLeft 0、pageY 121；wheel(160,0) → scrollLeft 160；ArrowRight 120 / ArrowLeft 0；focus 轮廓 `2px rgba(14,92,79,0.22)` | `results.json` |
+| 溢出提示与动态检测 | 1280/1366/1440/1181 显示提示（12px、tertiary、透明底、左右箭头）；1920 无溢出不渲染；1280⇄1920、1180→1280 动态切换正确；≤1180 卡片不显示 | `scroll-resize-1920.png`、`scroll-from-1180-to-1280.png` |
+| 1920 与页面隔离 | 1920 页面 1600、表格 1550/1550、无提示/无滚动条/无阴影；`/admin/users`、`/admin/rules` 1920 仍 1280、0 溢出 | `scroll-1920.png`、`check-details.log` |
+| 窄屏/回归 | 1180/1024/768/375 均卡片、0 页面横向溢出、无提示；390 详情 374/编辑 367；`run` 搜索 4/13、分页第 2 页 3 行、新建 640、详情 560、口径 560；空态无表格/提示；0 JS/console 异常 | `scroll-{1180,1024,768,390}.png`、`results.json` |
+
+实现要点：删除列隐藏/列切换监听；1474px 列宽总和；`.table-shell` 原生横向滚动 + 10px 滚动条；移除中间层 overflow 使 `fixed="right"` 固定列相对外层吸右；长文本完整换行；Shift+滚轮/方向键/拖动；ResizeObserver + resize 溢出提示；仅本页 1920 加宽到 1600 以消除溢出；深色全变量。
+
+边界：未运行完整浏览器 E2E/性能/真实模型；1440 仍横向滚动（可用内容约 1103～1118 < 1474）；1920 仅项目字典页加宽到 1600；未改后端/数据库/接口/路由/权限/业务校验；未提交/推送；当前工作区含并行 AccountCenter/V22 改动，非最终冻结。

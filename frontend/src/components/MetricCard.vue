@@ -52,7 +52,7 @@ const wrapperProps = computed(() => (props.to ? { to: props.to } : {}))
   min-height: 112px;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
   color: var(--color-text-primary);
   transition: border-color 0.16s ease, background-color 0.16s ease;
