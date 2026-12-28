@@ -1,0 +1,420 @@
+{
+  "edge": "159.0.4402.78",
+  "records": [
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "cold /register",
+      "path": "/register",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401"
+      ]
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "cold /forgot-password",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401"
+      ]
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "student",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "teacher",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "admin",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "unknown",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401"
+      ]
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "FAQ and links",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest",
+      "width": 375,
+      "colorScheme": "light",
+      "step": "return",
+      "path": "/login",
+      "calls": [
+        "GET /api/v1/auth/demo-accounts 200"
+      ]
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "cold /register",
+      "path": "/register",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401"
+      ]
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "cold /forgot-password",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401"
+      ]
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "student",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "teacher",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "admin",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "unknown",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401"
+      ]
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "FAQ and links",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "guest-dark",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "return",
+      "path": "/login",
+      "calls": [
+        "GET /api/v1/auth/demo-accounts 200"
+      ]
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "login-page",
+      "path": "/login",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401",
+        "GET /api/v1/auth/demo-accounts 200"
+      ]
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "login",
+      "path": "/student",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "POST /api/v1/sessions 200",
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/notifications/stream 200",
+        "GET /api/v1/me/tests 200",
+        "GET /api/v1/me/batches 200",
+        "GET /api/v1/growth/status 200",
+        "GET /api/v1/notifications/unread-count 200",
+        "GET /api/v1/me/tests/2 200"
+      ]
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "cold /register",
+      "path": "/register",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "cold /forgot-password",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "student",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "teacher",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "admin",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "unknown",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "FAQ and links",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "signed",
+      "width": 1366,
+      "colorScheme": "light",
+      "step": "return",
+      "path": "/student",
+      "calls": [
+        "GET /api/v1/notifications/stream 200",
+        "GET /api/v1/me/tests 200",
+        "GET /api/v1/me/batches 200",
+        "GET /api/v1/growth/status 200",
+        "GET /api/v1/notifications/unread-count 200",
+        "GET /api/v1/me/tests/2 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "login-page",
+      "path": "/login",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 401",
+        "GET /api/v1/auth/demo-accounts 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "login",
+      "path": "/account",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "POST /api/v1/sessions 200",
+        "GET /api/v1/auth/csrf 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "blocked /forgot-password?role=admin",
+      "path": "/account",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "blocked /register",
+      "path": "/account",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "change",
+      "path": "/login",
+      "calls": [
+        "PUT /api/v1/me/password 204",
+        "DELETE /api/v1/sessions/current 204",
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/auth/demo-accounts 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "relogin",
+      "path": "/student",
+      "calls": [
+        "POST /api/v1/sessions 200",
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/notifications/stream 200",
+        "GET /api/v1/me/tests 200",
+        "GET /api/v1/me/batches 200",
+        "GET /api/v1/growth/status 200",
+        "GET /api/v1/notifications/unread-count 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "cold /register",
+      "path": "/register",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "cold /forgot-password",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "student",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "teacher",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "admin",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "unknown",
+      "path": "/forgot-password",
+      "calls": [
+        "GET /api/v1/auth/csrf 200",
+        "GET /api/v1/me 200"
+      ]
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "FAQ and links",
+      "path": "/forgot-password",
+      "calls": []
+    },
+    {
+      "name": "forced",
+      "width": 390,
+      "colorScheme": "dark",
+      "step": "return",
+      "path": "/student",
+      "calls": [
+        "GET /api/v1/notifications/stream 200",
+        "GET /api/v1/me/tests 200",
+        "GET /api/v1/me/batches 200",
+        "GET /api/v1/growth/status 200",
+        "GET /api/v1/notifications/unread-count 200"
+      ]
+    }
+  ],
+  "errors": []
+}

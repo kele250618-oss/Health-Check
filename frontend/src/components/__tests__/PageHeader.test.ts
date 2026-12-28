@@ -22,7 +22,8 @@ describe('PageHeader 页面说明', () => {
     const side = wrapper.find('.page-head__side')
     const help = side.find('.page-help')
 
-    expect(wrapper.find('.page-head__text p').exists()).toBe(false)
+    expect(wrapper.find('.page-head__text p:not(.print-description)').exists()).toBe(false)
+    expect(wrapper.get('.print-description').text()).toBeTruthy()
     expect(help.exists()).toBe(true)
     expect(help.text()).toContain('页面说明')
     expect(help.find('.el-icon').exists()).toBe(true)

@@ -227,7 +227,7 @@ describe('管理员全局统计分析页', () => {
     expect(metricValue('待补测')).toBe('0人')
     expect(metricValue('及格率')).toBe('83.3%')
     expect(metricValue('优秀率')).toBe('33.3%')
-    const titles = wrapper.findAll('.chart-card h3').map((item) => item.text())
+    const titles = wrapper.findAll('.chart-card h2').map((item) => item.text())
     expect(titles).toEqual(
       expect.arrayContaining(['等级构成', '总分数段', '单项得分≥60 比例', '各分组及格率', '规则版本覆盖']),
     )
@@ -438,7 +438,7 @@ describe('管理员全局统计分析页', () => {
     )
 
     expect(wrapper.text()).toContain('该规则版本未配置等级')
-    const titles = wrapper.findAll('.chart-card h3').map((item) => item.text())
+    const titles = wrapper.findAll('.chart-card h2').map((item) => item.text())
     expect(titles).toContain('等级构成')
     expect(titles).toContain('各分组有效样本')
     expect(wrapper.findAll('.metric')).toHaveLength(5)

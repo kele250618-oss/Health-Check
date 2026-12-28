@@ -1,0 +1,112 @@
+- link "跳至主内容":
+  - /url: "#main"
+- complementary:
+  - strong: FitInsight
+  - text: 体质健康测试系统 学生端工作区 student_a
+  - separator
+  - navigation "主菜单":
+    - text: 功能菜单
+    - link "我的体质档案":
+      - /url: /student
+    - link "历史成绩与对比":
+      - /url: /student/history
+    - link "体测报告分层解读":
+      - /url: /student/ext/report
+    - separator
+    - button "综合提升"
+    - group "综合提升"
+    - button "健康指导"
+    - group "健康指导"
+    - separator
+    - link "授权设置":
+      - /url: /student/growth/consents
+  - text: 演示环境
+  - paragraph:
+    - strong: DEMO_2024
+    - text: 仅供模拟演示。评分规则以批次绑定的版本为准。
+  - text: FitInsight v1.0.0 Spring Boot · Vue 3
+- banner:
+  - button "折叠菜单" [expanded]
+  - text: 学生端 /
+  - strong: 历史成绩与对比
+  - button "搜索功能（Ctrl+K 或 Cmd+K）": 搜索功能 Ctrl K
+  - button "切换到深色模式"
+  - button "打开公告，2 条未读"
+  - text: 学生端
+  - button "账户菜单：学生甲":
+    - text: 学
+    - strong: 学生甲
+    - text: student_a
+- main:
+  - text: 学生端 · 历史记录
+  - heading "历史成绩与可比趋势" [level=1]
+  - button "查看页面说明：仅展示你本人当前已发布的各批次成绩。只有分组、项目定义与评分规则版本相同的记录才绘制趋势，其余记录并列展示并注明原因。":
+    - img
+    - text: 页面说明
+  - button "打印本页"
+  - button "返回我的档案":
+    - img
+    - text: 返回我的档案
+  - button "刷新":
+    - img
+    - text: 刷新
+  - text: 两次成绩对比
+  - heading "选择基准与对比记录" [level=2]
+  - paragraph: 已发布记录共 2 条。系统自动校验分组、规则版本与项目定义，再决定是否可比。
+  - text: 基准成绩（较早）
+  - combobox "基准成绩（较早）"
+  - text: 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-28
+  - img
+  - button "交换对比顺序"
+  - text: 对比成绩（较新）
+  - combobox "对比成绩（较新）"
+  - text: 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-28
+  - img
+  - tablist:
+    - tab "成绩对比" [selected]
+    - tab "可比趋势"
+    - tab "全部记录"
+    - tab "成绩确认与申诉"
+  - tabpanel "成绩对比":
+    - text: 可直接比较
+    - paragraph: 两次测试的项目定义、分组与评分规则版本一致，可进行趋势对比。
+    - text: 基准成绩
+    - strong: "80.0"
+    - text: 分 总分变化
+    - strong: "+6.0"
+    - text: 对比成绩
+    - strong: "86.0"
+    - text: 分
+    - heading "逐项对比" [level=3]
+    - paragraph: 原始值、命中区间后的得分与加权贡献分并列展示；变化列为对比成绩减基准成绩。
+    - table:
+      - rowgroup:
+        - row "项目 原始值（基准 → 对比） 得分（基准） 得分（对比） 得分变化 贡献分（基准） 贡献分（对比）":
+          - columnheader "项目"
+          - columnheader "原始值（基准 → 对比）"
+          - columnheader "得分（基准）"
+          - columnheader "得分（对比）"
+          - columnheader "得分变化"
+          - columnheader "贡献分（基准）"
+          - columnheader "贡献分（对比）"
+      - rowgroup:
+        - row "50 米跑 8.2s→8.0s 80.0 80.0 0.0 32.0 32.0":
+          - cell "50 米跑":
+            - strong: 50 米跑
+            - group: 项目编码
+          - cell "8.2s→8.0s"
+          - cell "80.0"
+          - cell "80.0"
+          - cell "0.0"
+          - cell "32.0"
+          - cell "32.0"
+        - row "立定跳远 190.0cm→205.0cm 80.0 90.0 +10.0 48.0 54.0":
+          - cell "立定跳远":
+            - strong: 立定跳远
+            - group: 项目编码
+          - cell "190.0cm→205.0cm"
+          - cell "80.0"
+          - cell "90.0"
+          - cell "+10.0"
+          - cell "48.0"
+          - cell "54.0"

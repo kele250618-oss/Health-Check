@@ -1098,3 +1098,51 @@ UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-ha
 **覆盖断言（实跑）**：管理员重置返回一次性临时密码且仅存 BCrypt；目标旧密码失效、旧会话 401 `SESSION_REVOKED`、`credential_version` 递增；`must_change_password=1`；临时密码登录后 `mustChangePassword=true`；强制改密期间白名单外接口 403 `PASSWORD_CHANGE_REQUIRED`、资料修改被拦截且不落库；改密长度/一致性校验失败保持强制态；改密成功 204、标记清零、凭据版本递增、旧会话失效、退出后新密码可登录并恢复业务访问；禁止重置自己 422 `CANNOT_RESET_SELF`、停用 422 `USER_DISABLED`、不存在 404 `USER_NOT_FOUND`、非法 id 422 `INVALID_PARAMETER`、非 ADMIN 403、未登录 401、缺 CSRF 403 `CSRF_INVALID`；重复重置使旧临时密码/旧临时会话失效且审计仅两次、无明文；GET 重置路径 405；审计无临时密码/旧密码/哈希、无站内通知。前端覆盖重置入口显隐/本人原因/取消/确认/复制/关闭清空/403-404-409-422-网络错误、强制登录跳转、守卫除 `/account` 外全部重定向、强制态默认/锁定/不拉业务接口、公开页新文案与无表单/接口、通知/SSE 暂停、审计标签。
 
 **边界**：仅工作区未提交实现（不属于 `4ccc072` 基线）；未实现公开注册、短信/邮箱自助找回、密码过期、MFA、登录限流/锁定、管理员重置站内通知、演示账号/HTTPS/Secure Cookie；未运行完整浏览器 E2E/真实模型/性能；未改开题材料/开题报告/开题答辩PPT/隐私原文件；未提交/推送。
+
+### 2026-12-29 FR-06 R02/A17 专项复验
+
+- 增加跳至正文、路由切换聚焦、搜索及管理员导出预览关闭回焦，修正统计标题层级、装饰图标、学生首页窄屏溢出。学生首页与历史页增加打印入口，打印时隐藏操作区并保留说明。ECharts 启用 ARIA、纹理与动态减少动画，调整文字及图表颜色。未增加运行时依赖。
+- [修复前](evidence/a17-fix-before/results.json) 121 PASS、26 GAP、1 ERROR，管理员流程中断。[修复后](evidence/a17-fix-after/results.json) 175 PASS、0 GAP、0 ERROR、47 INFO、18 MANUAL、5 UNVERIFIED。前后分别保留 55/67 个 PNG（含导出图）和 5/6 个 PDF。脚本适配忘记密码链接、两版规则数据及按名称选择 GB，学生打印改为检测可见按钮。前后版本及覆盖数不同，不能将通过数之差计为修复数。
+- 本机 Edge 159 无头，工作树 731d3b8 + 本轮修改，隔离库 health_check_a17_12281811，虚构演示数据，GB 非抑制图表使用接口夹具。执行 node tests/e2e/a17_recheck.mjs after，随后使用本地演示口令环境变量 A17_DEMO_PASSWORD 执行 node tests/e2e/a17_focus.mjs。[补测](evidence/a17-fix-after/focus.json) 跳转正文、关闭导出预览回焦通过，浅色四个图表色对白底对比度 7.89、3.93、4.04、4.38。原脚本 INFO 中固定色值、无跳转链接等历史文字失效，以补测、ARIA-SKIP 及 env.json 的 gitHead 为准。
+- frontend 串行执行 node node_modules/vue-tsc/bin/vue-tsc.js --noEmit（9.43 秒）、node node_modules/vitest/vitest.mjs run（48 文件 318 项通过，0 失败，29.99 秒）、node node_modules/vite/bin/vite.js build（11.26 秒），均成功。首轮 9 项失败及 5 条异常，更新标题选择器、打印说明断言及 AriaComponent 模拟后全量通过。
+- 仍需人工检查读屏及表格朗读、键盘焦点可见性、真实 200% 缩放、灰度辨识、打印分页与纸张效果。未验证 Firefox、Safari、真机及 axe 扫描。未运行性能基准，RES-01/02 暂缓。
+
+### 2026-12-29 SEC-01c 公开认证指引已实现
+
+忘记密码页使用 role 查询链接切换通用、学生、教师和管理员指引，未知或重复参数回退通用。保留五步与安全提示，补充办理前准备、重置后变化和四条 FAQ。账号开通页说明名单核对、管理员创建或 CSV 导入、密码发放及停用处理。院系教务仅协助线下登记核验，普通用户尚未开放。未启用公开注册、短信或邮箱自助找回，未改登录、强制改密、权限、后端或迁移。
+
+frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/__tests__/PublicAuthPages.test.ts src/views/__tests__/LoginView.test.ts src/__tests__/router.test.ts` 通过 3 文件 28 项（7 + 13 + 8，17.04 秒），`npm run typecheck` 与 `npm run build` 通过，`npm test -- --run src/views/__tests__/AccountCenter.test.ts` 通过 27 项（6.24 秒）。
+
+本机无头 Edge 访问独立 Vite 构建预览（未接后端），375px、390px 均无页面横向滚动，键盘切换三个角色、展开 FAQ 及两页互链通过。首次零请求断言发现全局守卫启动请求，分阶段复测每个视口冷启动各观察到一次 /api/v1/auth/csrf，角色切换、FAQ 和互链新增 fetch/XHR 为 0。保留全局会话恢复和强制改密守卫。页面组件无接口或存储写入，未验证真机及后端联调。
+
+### 2026-12-29 SEC-01c 公开指引浏览器端到端验收
+
+- 本机无头 Edge 159.0.4402.78，Vite 5178 → Spring Boot 18171 → 独立 MySQL 3307 / health_check_a17_12281811（V23）。串行使用虚构账号，未拦截接口。node tests/e2e/public_guides.mjs 退出 0，4 组场景、40 条分阶段记录、0 个页面脚本异常。另测登录页两个入口退出 0。保留 [请求记录](evidence/public-guides-1229/results.json)、[入口记录](evidence/public-guides-1229/links.json) 和 17 张 PNG。
+- 未登录 375px 浅色、390px 深色，已登录学生 1366px 浅色，强制改密学生 390px 深色。验证两页直达、键盘切换学生/教师/管理员、未知角色回退、FAQ 展开、互链和返回登录。无横向溢出，已登录返回学生首页。角色参数仅影响文字，未以教师或管理员身份登录。
+- 专用虚构学生直接设置 must_change_password=1，未重跑管理员重置操作。访问 /forgot-password?role=admin 及 /register 均转 /account，未渲染公开页。真实改密 PUT 204、退出 DELETE 204、新密码登录成功，复查标志 0、credential_version 1。该夹具已使用，复跑前需在隔离库准备新的同名强制改密夹具。口令仅用于运行时，不写入证据。
+- 真实后端下，每次公开页整页加载观察到 GET /auth/csrf 200 和 GET /me（未登录 401、已登录 200，均省略 /api/v1）。从登录页点击两个入口、同页角色切换、FAQ 和两页互跳均无新增 API 请求。登录、退出后的令牌刷新和登录页演示账号请求单独计入对应阶段。
+- 未发现需修改的产品缺陷。未启用公开注册、自助找回或新增角色。移动端为浏览器模拟，未验证真机或跨浏览器。
+
+### 2026-12-29 SEC-01c 学生、教师、管理员真实重置与强制改密 E2E
+
+- 本机 Edge 159.0.4402.78、Vite 5178、Spring Boot 18171、独立 MySQL 3307 / health_check_a17_12281811（V23）。串行运行 node tests/e2e/sec01c_roles.mjs 两次，退出码均为 0。[首轮](evidence/sec01c-roles/sec1229_33655c/results.json) 70 条记录，[增加第二会话后的完整复跑](evidence/sec01c-roles/sec1229_b12b32/results.json) 80 条记录（含审计元数据，不是单测数），每轮 11 张截图。每轮新增三种角色及一个停用虚构账号，保留在隔离库供审计复核。
+- 从真实管理员“账号管理”确认重置三个启用账号（含另一名管理员），POST 200。关闭临时密码弹窗后检查输入值与浏览器存储无临时密码残留。三角色均经临时密码登录，角色首页、/register、/forgot-password 被引导至 /account，业务请求返回 403 PASSWORD_CHANGE_REQUIRED。本人改密 PUT 204 并回到登录页，新密码登录恢复对应首页与两条公开页访问。未发现需修复的产品缺陷。
+- 补测在本人改密前，用临时密码另开独立浏览器会话。重置前旧会话、改密前第二会话分别于重置后和改密后请求 /me，三角色合计 6 次 401 SESSION_REVOKED。原密码及改密后的临时密码登录均为 401 INVALID_CREDENTIALS。数据库强制标志/凭据版本依次为 0/0 → 1/1 → 0/2。
+- 浏览器 UI 验证学生及教师访问账号管理跳转 /forbidden，管理员本人和停用账号行隐藏重置操作。浏览器上下文携带真实会话直接校验接口，学生/教师越权 403 FORBIDDEN，缺少 CSRF 令牌 403 CSRF_INVALID，管理员本人 422 CANNOT_RESET_SELF，停用账号 422 USER_DISABLED。
+- 复跑 audit_logs 按目标核对 USER_PASSWORD_RESET 和 USER_PASSWORD_CHANGE，分别由操作者和本人执行，学生 134/137、教师 141/144、管理员 148/151。每个目标各一对，未出现自重置或停用账号的成功重置记录。六条记录未发现本轮原始、临时或新密码明文。截图避开临时密码弹窗，密码输入框遮罩，未保存会话、响应正文或密码。未运行性能基准。
+
+### 2026-12-29 01:07 · FR-06 R02/A17 与 SEC-01c 全量回归冻结
+
+基于 `731d3b8` 加当前未提交工作区。Flyway V23，43 张业务表（不含迁移历史表），GB_2014 v1 共 8 分组、1004 条规则。后端 24 类 215 项通过，前端 48 文件 322 项通过，类型检查和构建成功。此前各节的数字保留为历史记录。
+
+| 顺序 | 实测命令 | 退出码 | 结果 |
+|---|---|---|---|
+| 1 | `./mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 0 | [24 类 215 项](evidence/freeze-20261229-0107/backend.txt)，失败、错误、跳过均 0，48.328 秒 |
+| 2 | `npm run typecheck` | 0 | 11.55 秒 |
+| 3 | `npm test -- --run` | 0 | [48 文件 322 项](evidence/freeze-20261229-0107/test.txt)，0 失败，无未处理拒绝，Vitest 34.61 秒 |
+| 4 | `npm run build` | 0 | [2443 个模块](evidence/freeze-20261229-0107/build.txt)，含类型检查共 22.66 秒，Vite 11.95 秒 |
+
+- [前端命令退出码及耗时](evidence/freeze-20261229-0107/stages.txt)。Java 17，测试前核对本机 3307 的 health_check_test 无活动连接，测试日志确认 Flyway 仅指向该库。迁移失败数 0。后端集成测试使用合成数据及本地模型模拟，未调用真实模型或性能基准。
+- 先将 5 个证据目录备份到本机 `.runtime/freeze-1229-0104`，再运行测试。回归后核对 [248 个文件的 SHA-256](evidence/freeze-20261229-0107/manifest.sha256)（含 161 个 PNG、11 个 PDF）以及独立演示库 health_check_a17_12281811 的 [12 条审计索引](evidence/freeze-20261229-0107/audits.tsv)，均未变化。索引仅含 ID、操作、目标及时间。
+- 沿用此前 [A17 自动化](evidence/a17-fix-after/results.json) 175 PASS、18 MANUAL、5 UNVERIFIED 和 [SEC-01c 全角色闭环](evidence/sec01c-roles/sec1229_b12b32/results.json) 证据。本次未重新运行浏览器或性能基准。未发现需修复的回归问题。
+- A17 仍需人工复核读屏、焦点、真实 200% 缩放、灰度及纸质打印，另待跨浏览器和真机验证。RES-01 人工核算、RES-02 双评暂缓。EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算、EXAM-01 封存纠错及免测代审边界待确认。

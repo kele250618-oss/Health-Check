@@ -1,0 +1,100 @@
+- link "跳至主内容":
+  - /url: "#main"
+- complementary:
+  - strong: FitInsight
+  - text: 体质健康测试系统 学生端工作区 student_a
+  - separator
+  - navigation "主菜单":
+    - text: 功能菜单
+    - link "我的体质档案":
+      - /url: /student
+    - link "历史成绩与对比":
+      - /url: /student/history
+    - link "体测报告分层解读":
+      - /url: /student/ext/report
+    - separator
+    - button "综合提升"
+    - group "综合提升"
+    - button "健康指导"
+    - group "健康指导"
+    - separator
+    - link "授权设置":
+      - /url: /student/growth/consents
+  - text: 演示环境
+  - paragraph:
+    - strong: DEMO_2024
+    - text: 仅供模拟演示。评分规则以批次绑定的版本为准。
+  - text: FitInsight v1.0.0 Spring Boot · Vue 3
+- banner:
+  - button "折叠菜单" [expanded]
+  - text: 学生端 /
+  - strong: 历史成绩与对比
+  - button "搜索功能（Ctrl+K 或 Cmd+K）": 搜索功能 Ctrl K
+  - button "切换到深色模式"
+  - button "打开公告，2 条未读"
+  - text: 学生端
+  - button "账户菜单：学生甲":
+    - text: 学
+    - strong: 学生甲
+    - text: student_a
+- main:
+  - text: 学生端 · 历史记录
+  - heading "历史成绩与可比趋势" [level=1]
+  - button "查看页面说明：仅展示你本人当前已发布的各批次成绩。只有分组、项目定义与评分规则版本相同的记录才绘制趋势，其余记录并列展示并注明原因。":
+    - img
+    - text: 页面说明
+  - button "打印本页"
+  - button "返回我的档案":
+    - img
+    - text: 返回我的档案
+  - button "刷新":
+    - img
+    - text: 刷新
+  - text: 两次成绩对比
+  - heading "选择基准与对比记录" [level=2]
+  - paragraph: 已发布记录共 2 条。系统自动校验分组、规则版本与项目定义，再决定是否可比。
+  - text: 基准成绩（较早）
+  - combobox "基准成绩（较早）"
+  - text: 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-28
+  - img
+  - button "交换对比顺序"
+  - text: 对比成绩（较新）
+  - combobox "对比成绩（较新）"
+  - text: 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-28
+  - img
+  - tablist:
+    - tab "成绩对比"
+    - tab "可比趋势" [selected]
+    - tab "全部记录"
+    - tab "成绩确认与申诉"
+  - tabpanel "可比趋势":
+    - heading "可比批次趋势" [level=3]
+    - paragraph: 以当前基准成绩的项目定义与规则版本为准，仅纳入同版本可比记录。
+    - figure:
+      - img "可比批次体测总分趋势折线图"
+      - paragraph: 可比批次总分趋势：共 2 条同规则版本记录，按发布日期由早到晚连接（折线不平滑）；2026-12-28 2025-2026 学年春季学期模拟体测（历史对照） 80.0 分；2026-12-28 2026 年秋季学期模拟体测 86.0 分。
+      - button "收起数据表 ：可比批次体测总分趋势折线图" [expanded]
+      - region "可比批次体测总分趋势折线图数据表":
+        - table "可比批次总分趋势数据表（n=2 条同版本记录，规则版本 DEMO_2024 v1；不可比记录不纳入）":
+          - caption: 可比批次总分趋势数据表（n=2 条同版本记录，规则版本 DEMO_2024 v1；不可比记录不纳入）
+          - rowgroup:
+            - row "批次 发布日期 总分 等级 类型":
+              - columnheader "批次"
+              - columnheader "发布日期"
+              - columnheader "总分"
+              - columnheader "等级"
+              - columnheader "类型"
+          - rowgroup:
+            - row "2025-2026 学年春季学期模拟体测（历史对照） 2026-12-28 80.0 — 常规":
+              - cell "2025-2026 学年春季学期模拟体测（历史对照）"
+              - cell "2026-12-28"
+              - cell "80.0"
+              - cell "—"
+              - cell "常规"
+            - row "2026 年秋季学期模拟体测 2026-12-28 86.0 — 常规":
+              - cell "2026 年秋季学期模拟体测"
+              - cell "2026-12-28"
+              - cell "86.0"
+              - cell "—"
+              - cell "常规"
+    - text: 可比记录 2 条 评分规则 DEMO_2024 v1

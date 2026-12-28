@@ -1,0 +1,67 @@
+- link "跳至主内容":
+  - /url: "#main"
+- complementary:
+  - strong: FitInsight
+  - text: 体质健康测试系统 教师端工作区 teacher2
+  - separator
+  - navigation "主菜单":
+    - text: 功能菜单
+    - link "学生成绩登记":
+      - /url: /teacher
+    - separator
+    - button "教学与成长"
+    - group "教学与成长"
+    - button "训练治理"
+    - group "训练治理"
+  - text: 演示环境
+  - paragraph:
+    - strong: DEMO_2024
+    - text: 仅供模拟演示。评分规则以批次绑定的版本为准。
+  - text: FitInsight v1.0.0 Spring Boot · Vue 3
+- banner:
+  - button "折叠菜单" [expanded]
+  - text: 教师端 · 班级分析 /
+  - strong: 班级/批次分析
+  - button "搜索功能（Ctrl+K 或 Cmd+K）": 搜索功能 Ctrl K
+  - button "切换到深色模式"
+  - button "打开公告"
+  - text: 教师端
+  - button "账户菜单：李老师（未授权演示）":
+    - text: 李
+    - strong: 李老师（未授权演示）
+    - text: teacher2
+- main:
+  - text: 教师端 · 班级/批次分析
+  - heading "班级/批次分析" [level=1]
+  - button "查看页面说明：查看授权班级在当前已发布版本下的完成情况、等级构成、总分数段与单项达成率。":
+    - img
+    - text: 页面说明
+  - button "返回批次工作台":
+    - img
+    - text: 返回批次工作台
+  - button "返回教学工作台"
+  - button "打印本页":
+    - img
+    - text: 打印本页
+  - button "导出 CSV" [disabled]:
+    - img
+    - text: 导出 CSV
+  - button "刷新":
+    - img
+    - text: 刷新
+  - region "批次选择与数据范围":
+    - text: 切换教师授权批次
+    - combobox "切换教师授权批次"
+    - text: "批次 #1"
+    - img
+    - paragraph: 仅列出您已获授权的批次；切换后按所选批次重新汇总，未授权批次由后端返回 403。
+    - text: 数据范围
+    - strong: 当前已发布版本（不混入草稿、归档与已替代修订）
+    - text: 规则版本
+    - strong: —
+    - text: 生成时间
+    - strong: —
+  - status:
+    - strong: 班级分析数据加载失败
+    - paragraph: 您未被授权访问该班级，请联系管理员授权
+    - button "重新加载"

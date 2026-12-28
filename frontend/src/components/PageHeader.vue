@@ -19,6 +19,7 @@ withDefaults(
         <h1><span>{{ title }}</span></h1>
         <slot name="title-right" />
       </div>
+      <p v-if="description" class="print-description">{{ description }}</p>
     </div>
     <div v-if="description || $slots.actions" class="page-head__side">
       <PageHelpTip v-if="description" :content="description" />
@@ -30,6 +31,7 @@ withDefaults(
 </template>
 
 <style scoped>
+@media screen { .print-description { display: none; } }
 .page-head {
   display: flex;
   align-items: flex-end;

@@ -72,6 +72,10 @@ interface MenuSection {
 type SessionTerminationReason = 'switch' | 'logout'
 
 const route = useRoute()
+const mainContent = ref<HTMLElement | null>(null)
+watch(() => route.path, () => {
+  mainContent.value?.focus({ preventScroll: true })
+}, { flush: 'post' })
 const router = useRouter()
 const auth = useAuthStore()
 const {
@@ -862,6 +866,7 @@ function goAccountCenter() {
     class="shell"
     :class="{ 'shell--collapsed': desktopCollapsed, 'shell--ready': shellReady }"
   >
+    <a class="skip-main no-print" href="#main" @click.prevent="mainContent?.focus()">跳至主内容</a>
     <Transition name="backdrop">
       <div v-if="mobileOpen" class="shell__backdrop" @click="closeMobile(true)"></div>
     </Transition>
@@ -882,7 +887,7 @@ function goAccountCenter() {
           aria-label="收起菜单"
           @click="closeMobile(true)"
         >
-          <el-icon><Fold /></el-icon>
+          <el-icon aria-hidden="true"><Fold /></el-icon>
         </button>
       </div>
 
@@ -914,7 +919,7 @@ function goAccountCenter() {
               :class="{ 'menu-item--active': isActive(item) }"
               :title="desktopCollapsed ? undefined : item.label"
             >
-              <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
+              <el-icon aria-hidden="true" class="menu-item__icon"><component :is="item.icon" /></el-icon>
               <span class="menu-item__label">{{ item.label }}</span>
               <em v-if="item.badge" class="menu-item__badge">{{ item.badge }}</em>
             </RouterLink>
@@ -938,7 +943,7 @@ function goAccountCenter() {
                 :class="{ 'menu-item--active': isActive(item) }"
                 :title="desktopCollapsed ? undefined : item.label"
               >
-                <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
+                <el-icon aria-hidden="true" class="menu-item__icon"><component :is="item.icon" /></el-icon>
                 <span class="menu-item__label">{{ item.label }}</span>
                 <em v-if="item.badge" class="menu-item__badge">{{ item.badge }}</em>
               </RouterLink>
@@ -996,7 +1001,7 @@ function goAccountCenter() {
                         :class="{ 'menu-item--active': isActive(item) }"
                         :title="desktopCollapsed ? undefined : item.label"
                       >
-                        <el-icon class="menu-item__icon"><component :is="item.icon" /></el-icon>
+                        <el-icon aria-hidden="true" class="menu-item__icon"><component :is="item.icon" /></el-icon>
                         <span class="menu-item__label">{{ item.label }}</span>
                         <em v-if="item.badge" class="menu-item__badge">{{ item.badge }}</em>
                       </RouterLink>
@@ -1041,7 +1046,7 @@ function goAccountCenter() {
             :aria-expanded="mobileOpen"
             @click="openMobile"
           >
-            <el-icon><Expand /></el-icon>
+            <el-icon aria-hidden="true"><Expand /></el-icon>
           </button>
           <button
             class="topbar__collapse"
@@ -1052,7 +1057,7 @@ function goAccountCenter() {
             :title="collapsed ? '展开菜单' : '折叠菜单'"
             @click="toggleCollapsed"
           >
-            <el-icon><component :is="collapsed ? Expand : Fold" /></el-icon>
+            <el-icon aria-hidden="true"><component :is="collapsed ? Expand : Fold" /></el-icon>
           </button>
           <div class="topbar__crumb">
             <span>{{ currentEyebrow }}</span>
@@ -1085,7 +1090,7 @@ function goAccountCenter() {
             :title="unreadCount > 0 ? `${unreadCount} 条未读通知` : '通知中心'"
             @click="openNotifications"
           >
-            <el-icon><Bell /></el-icon>
+            <el-icon aria-hidden="true"><Bell /></el-icon>
             <span v-if="unreadCount > 0" class="topbar__bell-dot" aria-hidden="true"></span>
           </button>
           <span class="topbar__role">{{ roleLabel }}</span>
@@ -1197,7 +1202,7 @@ function goAccountCenter() {
         </div>
       </header>
 
-      <main class="content">
+      <main id="main" ref="mainContent" class="content" tabindex="-1">
         <RouterView v-slot="{ Component }">
           <Transition name="fade-up" mode="out-in">
             <component :is="Component" :key="route.fullPath" />

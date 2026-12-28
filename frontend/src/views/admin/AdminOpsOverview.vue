@@ -137,7 +137,9 @@ function batchCompletionText(row: BatchSummary): string {
   return percentText(batchMetric(row, 'testedCount'), batchMetric(row, 'expectedCount'))
 }
 
-async function exportBatch(batch: BatchSummary) {
+let exportTrigger: HTMLElement | null = null
+async function exportBatch(batch: BatchSummary, event: MouseEvent) {
+  exportTrigger = event.currentTarget as HTMLElement
   exportingBatchId.value = batch.id
   try {
     const payload = await exportNationalCsv(batch.id)
@@ -451,7 +453,7 @@ onMounted(() => {
                   size="small"
                   :icon="Download"
                   :loading="exportingBatchId === row.id"
-                  @click="exportBatch(row)"
+                  @click="exportBatch(row, $event)"
                 >
                   导出 CSV
                 </el-button>
@@ -463,7 +465,7 @@ onMounted(() => {
     </template>
 
     <!-- 上报导出结果弹窗 -->
-    <el-dialog v-model="exportVisible" title="国标上报样例导出" width="min(560px, 94vw)">
+    <el-dialog v-model="exportVisible" @closed="exportTrigger?.focus()" title="国标上报样例导出" width="min(560px, 94vw)">
       <template v-if="exportResult">
         <el-alert
           type="info"

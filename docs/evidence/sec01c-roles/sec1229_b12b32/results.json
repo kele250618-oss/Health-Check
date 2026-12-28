@@ -1,0 +1,590 @@
+{
+  "db": "health_check_a17_12281811",
+  "prefix": "sec1229_b12b32",
+  "edge": "159.0.4402.78",
+  "records": [
+    {
+      "phase": "operator",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "operator",
+      "name": "actor",
+      "actual": [
+        1,
+        "ADMIN"
+      ]
+    },
+    {
+      "phase": "CANNOT_RESET_SELF",
+      "name": "reset hidden",
+      "actual": 0
+    },
+    {
+      "phase": "CANNOT_RESET_SELF",
+      "name": "/admin/users/1/reset-password",
+      "actual": [
+        422,
+        "CANNOT_RESET_SELF"
+      ]
+    },
+    {
+      "phase": "USER_DISABLED",
+      "name": "reset hidden",
+      "actual": 0
+    },
+    {
+      "phase": "USER_DISABLED",
+      "name": "/admin/users/19/reset-password",
+      "actual": [
+        422,
+        "USER_DISABLED"
+      ]
+    },
+    {
+      "phase": "CSRF",
+      "name": "/admin/users/18/reset-password",
+      "actual": [
+        403,
+        "CSRF_INVALID"
+      ]
+    },
+    {
+      "phase": "student old session",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "student old session",
+      "name": "identity",
+      "actual": [
+        16,
+        "STUDENT"
+      ]
+    },
+    {
+      "phase": "student old session",
+      "name": "/admin/users/18/reset-password",
+      "actual": [
+        403,
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "phase": "student reset",
+      "name": "before",
+      "actual": "0\t0"
+    },
+    {
+      "phase": "student reset",
+      "name": "reset HTTP",
+      "actual": 200
+    },
+    {
+      "phase": "student reset",
+      "name": "reset flag/version",
+      "actual": "1\t1"
+    },
+    {
+      "phase": "student invalidation",
+      "name": "/me",
+      "actual": [
+        401,
+        "SESSION_REVOKED"
+      ]
+    },
+    {
+      "phase": "student invalidation",
+      "name": "/sessions",
+      "actual": [
+        401,
+        "INVALID_CREDENTIALS"
+      ]
+    },
+    {
+      "phase": "student mandatory",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "student mandatory",
+      "name": "must change",
+      "actual": true
+    },
+    {
+      "phase": "student mandatory",
+      "name": "/notifications",
+      "actual": [
+        403,
+        "PASSWORD_CHANGE_REQUIRED"
+      ]
+    },
+    {
+      "phase": "student mandatory",
+      "name": "guard /student",
+      "actual": "/account"
+    },
+    {
+      "phase": "student mandatory",
+      "name": "guard /register",
+      "actual": "/account"
+    },
+    {
+      "phase": "student mandatory",
+      "name": "guard /forgot-password",
+      "actual": "/account"
+    },
+    {
+      "phase": "student mandatory",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "student mandatory",
+      "name": "second login forced",
+      "actual": true
+    },
+    {
+      "phase": "student change",
+      "name": "change HTTP",
+      "actual": 204
+    },
+    {
+      "phase": "student change",
+      "name": "changed flag/version",
+      "actual": "0\t2"
+    },
+    {
+      "phase": "student change",
+      "name": "/me",
+      "actual": [
+        401,
+        "SESSION_REVOKED"
+      ]
+    },
+    {
+      "phase": "student relogin",
+      "name": "/sessions",
+      "actual": [
+        401,
+        "INVALID_CREDENTIALS"
+      ]
+    },
+    {
+      "phase": "student relogin",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "student relogin",
+      "name": "relogin",
+      "actual": [
+        16,
+        "STUDENT",
+        false
+      ]
+    },
+    {
+      "phase": "student audit",
+      "name": "actor/action/type/target",
+      "actual": [
+        [
+          "1",
+          "USER_PASSWORD_RESET",
+          "USER",
+          "16"
+        ],
+        [
+          "16",
+          "USER_PASSWORD_CHANGE",
+          "USER",
+          "16"
+        ]
+      ]
+    },
+    {
+      "phase": "student audit",
+      "ids": [
+        "134",
+        "137"
+      ],
+      "timestamps": [
+        "2026-12-29 01:02:39.040",
+        "2026-12-29 01:02:41.775"
+      ],
+      "passwordFound": false
+    },
+    {
+      "phase": "teacher old session",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "teacher old session",
+      "name": "identity",
+      "actual": [
+        17,
+        "TEACHER"
+      ]
+    },
+    {
+      "phase": "teacher old session",
+      "name": "/admin/users/18/reset-password",
+      "actual": [
+        403,
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "phase": "teacher reset",
+      "name": "before",
+      "actual": "0\t0"
+    },
+    {
+      "phase": "teacher reset",
+      "name": "reset HTTP",
+      "actual": 200
+    },
+    {
+      "phase": "teacher reset",
+      "name": "reset flag/version",
+      "actual": "1\t1"
+    },
+    {
+      "phase": "teacher invalidation",
+      "name": "/me",
+      "actual": [
+        401,
+        "SESSION_REVOKED"
+      ]
+    },
+    {
+      "phase": "teacher invalidation",
+      "name": "/sessions",
+      "actual": [
+        401,
+        "INVALID_CREDENTIALS"
+      ]
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "must change",
+      "actual": true
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "/notifications",
+      "actual": [
+        403,
+        "PASSWORD_CHANGE_REQUIRED"
+      ]
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "guard /teacher",
+      "actual": "/account"
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "guard /register",
+      "actual": "/account"
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "guard /forgot-password",
+      "actual": "/account"
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "teacher mandatory",
+      "name": "second login forced",
+      "actual": true
+    },
+    {
+      "phase": "teacher change",
+      "name": "change HTTP",
+      "actual": 204
+    },
+    {
+      "phase": "teacher change",
+      "name": "changed flag/version",
+      "actual": "0\t2"
+    },
+    {
+      "phase": "teacher change",
+      "name": "/me",
+      "actual": [
+        401,
+        "SESSION_REVOKED"
+      ]
+    },
+    {
+      "phase": "teacher relogin",
+      "name": "/sessions",
+      "actual": [
+        401,
+        "INVALID_CREDENTIALS"
+      ]
+    },
+    {
+      "phase": "teacher relogin",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "teacher relogin",
+      "name": "relogin",
+      "actual": [
+        17,
+        "TEACHER",
+        false
+      ]
+    },
+    {
+      "phase": "teacher audit",
+      "name": "actor/action/type/target",
+      "actual": [
+        [
+          "1",
+          "USER_PASSWORD_RESET",
+          "USER",
+          "17"
+        ],
+        [
+          "17",
+          "USER_PASSWORD_CHANGE",
+          "USER",
+          "17"
+        ]
+      ]
+    },
+    {
+      "phase": "teacher audit",
+      "ids": [
+        "141",
+        "144"
+      ],
+      "timestamps": [
+        "2026-12-29 01:02:44.146",
+        "2026-12-29 01:02:46.714"
+      ],
+      "passwordFound": false
+    },
+    {
+      "phase": "admin old session",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "admin old session",
+      "name": "identity",
+      "actual": [
+        18,
+        "ADMIN"
+      ]
+    },
+    {
+      "phase": "admin reset",
+      "name": "before",
+      "actual": "0\t0"
+    },
+    {
+      "phase": "admin reset",
+      "name": "reset HTTP",
+      "actual": 200
+    },
+    {
+      "phase": "admin reset",
+      "name": "reset flag/version",
+      "actual": "1\t1"
+    },
+    {
+      "phase": "admin invalidation",
+      "name": "/me",
+      "actual": [
+        401,
+        "SESSION_REVOKED"
+      ]
+    },
+    {
+      "phase": "admin invalidation",
+      "name": "/sessions",
+      "actual": [
+        401,
+        "INVALID_CREDENTIALS"
+      ]
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "must change",
+      "actual": true
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "/notifications",
+      "actual": [
+        403,
+        "PASSWORD_CHANGE_REQUIRED"
+      ]
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "guard /admin",
+      "actual": "/account"
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "guard /register",
+      "actual": "/account"
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "guard /forgot-password",
+      "actual": "/account"
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "admin mandatory",
+      "name": "second login forced",
+      "actual": true
+    },
+    {
+      "phase": "admin change",
+      "name": "change HTTP",
+      "actual": 204
+    },
+    {
+      "phase": "admin change",
+      "name": "changed flag/version",
+      "actual": "0\t2"
+    },
+    {
+      "phase": "admin change",
+      "name": "/me",
+      "actual": [
+        401,
+        "SESSION_REVOKED"
+      ]
+    },
+    {
+      "phase": "admin relogin",
+      "name": "/sessions",
+      "actual": [
+        401,
+        "INVALID_CREDENTIALS"
+      ]
+    },
+    {
+      "phase": "admin relogin",
+      "name": "/me",
+      "actual": [
+        200,
+        null
+      ]
+    },
+    {
+      "phase": "admin relogin",
+      "name": "relogin",
+      "actual": [
+        18,
+        "ADMIN",
+        false
+      ]
+    },
+    {
+      "phase": "admin audit",
+      "name": "actor/action/type/target",
+      "actual": [
+        [
+          "1",
+          "USER_PASSWORD_RESET",
+          "USER",
+          "18"
+        ],
+        [
+          "18",
+          "USER_PASSWORD_CHANGE",
+          "USER",
+          "18"
+        ]
+      ]
+    },
+    {
+      "phase": "admin audit",
+      "ids": [
+        "148",
+        "151"
+      ],
+      "timestamps": [
+        "2026-12-29 01:02:48.898",
+        "2026-12-29 01:02:51.453"
+      ],
+      "passwordFound": false
+    },
+    {
+      "phase": "admin audit",
+      "name": "disabled reset audit count",
+      "actual": "0"
+    },
+    {
+      "phase": "admin audit",
+      "name": "operator self reset audit count",
+      "actual": "0"
+    }
+  ]
+}

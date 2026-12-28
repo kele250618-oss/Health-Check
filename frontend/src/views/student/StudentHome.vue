@@ -1,4 +1,5 @@
 <script setup lang="ts">
+function printPage() { window.print() }
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
@@ -303,16 +304,17 @@ async function loadGrowthEntry() {
 </script>
 
 <template>
-  <div class="page-wrap page-stack home-stack">
+  <div class="student-print page-wrap page-stack home-stack">
     <PageHeader
       eyebrow="学生端 · 个人体质档案"
       :title="`你好，${auth.user?.displayName || '同学'}`"
       description="只展示本人已发布的成绩，总分可下钻到原始值、规则区间、权重与贡献分。"
     >
       <template #actions>
+        <el-button plain class="no-print" @click="printPage">打印本页</el-button>
         <el-button v-if="latestTest" plain :icon="RefreshRight" :loading="detailLoading" @click="loadDetailOnly">刷新成绩</el-button>
         <el-button type="primary" @click="router.push('/student/history')">
-          历史与对比<el-icon class="el-icon--right"><ArrowRight /></el-icon>
+          历史与对比<el-icon aria-hidden="true" class="el-icon--right"><ArrowRight /></el-icon>
         </el-button>
       </template>
     </PageHeader>
@@ -325,7 +327,7 @@ async function loadGrowthEntry() {
       </div>
       <div class="growth-entry__actions">
         <el-button type="primary" @click="router.push('/student/growth')">
-          进入综合提升工作台<el-icon class="el-icon--right"><ArrowRight /></el-icon>
+          进入综合提升工作台<el-icon aria-hidden="true" class="el-icon--right"><ArrowRight /></el-icon>
         </el-button>
       </div>
     </section>
@@ -395,9 +397,9 @@ async function loadGrowthEntry() {
               />
               <StatePanel v-else type="empty" compact title="暂无评分明细" />
               <div class="chart-card__foot">
-                <span><el-icon><Document /></el-icon> 得分 × 权重 = 贡献分；缺测不补 0</span>
+                <span><el-icon aria-hidden="true"><Document /></el-icon> 得分 × 权重 = 贡献分；缺测不补 0</span>
                 <span>
-                  <el-icon><Calendar /></el-icon>
+                  <el-icon aria-hidden="true"><Calendar /></el-icon>
                   已评分 {{ scoredItemCount }}/{{ detail?.results.length || 0 }} 项 · {{ latestTest.ruleSetCode }} v{{ latestTest.ruleSetVersion }} · 发布 {{ formatDate(latestTest.publishedAt) }}
                 </span>
               </div>
@@ -571,6 +573,11 @@ async function loadGrowthEntry() {
 /* 本页信息块较多，收紧纵向节奏 */
 .home-stack.page-stack {
   gap: 12px;
+}
+
+.hero-grid > *, .hero-card__top > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hero-grid {
@@ -1023,7 +1030,7 @@ async function loadGrowthEntry() {
 
 @media (max-width: 1020px) {
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1040,7 +1047,7 @@ async function loadGrowthEntry() {
     width: 180px;
   }
   .batch-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .welcome-empty__art .empty-art__panel {

@@ -1,0 +1,127 @@
+- link "跳至主内容":
+  - /url: "#main"
+- complementary:
+  - strong: FitInsight
+  - text: 体质健康测试系统 管理员端工作区 admin
+  - separator
+  - navigation "主菜单":
+    - text: 功能菜单
+    - link "系统治理台":
+      - /url: /admin
+    - link "统计分析与可视化":
+      - /url: /admin/analytics
+    - link "免测与批次总览":
+      - /url: /admin/overview
+    - separator
+    - button "训练与营养"
+    - group "训练与营养"
+    - button "教学视角"
+    - group "教学视角"
+    - button "基础与权限"
+    - group "基础与权限"
+    - button "系统运维"
+    - group "系统运维"
+  - text: 演示环境
+  - paragraph:
+    - strong: DEMO_2024
+    - text: 仅供模拟演示。评分规则以批次绑定的版本为准。
+  - text: FitInsight v1.0.0 Spring Boot · Vue 3
+- banner:
+  - button "折叠菜单" [expanded]
+  - text: 管理端 · 统计分析 /
+  - strong: 统计分析与可视化
+  - button "搜索功能（Ctrl+K 或 Cmd+K）": 搜索功能 Ctrl K
+  - button "切换到深色模式"
+  - button "打开公告"
+  - text: 管理员端
+  - button "账户菜单：系统管理员":
+    - text: 系
+    - strong: 系统管理员
+    - text: admin
+- main:
+  - text: 管理端 · 统计分析与可视化
+  - heading "全校体测数据治理与群体分析" [level=1]
+  - button "查看页面说明：按规则版本、学期、班级与聚合维度查看完成情况、等级构成、分数段和单项达成率；仅展示聚合结果，不返回学生姓名、学号或个人明细，不展示个人排名。":
+    - img
+    - text: 页面说明
+  - button "返回治理台":
+    - img
+    - text: 返回治理台
+  - button "打印本页":
+    - img
+    - text: 打印本页
+  - button "导出 CSV" [disabled]:
+    - img
+    - text: 导出 CSV
+  - button "刷新":
+    - img
+    - text: 刷新
+  - region "统计筛选条件":
+    - text: 规则版本
+    - combobox "筛选规则版本"
+    - text: 国家学生体质健康标准（2014年修订）大学组 · GB_2014 v1
+    - img
+    - paragraph: 不同规则版本不合并计算等级与趋势；DEMO 规则标记为模拟数据。
+    - text: 学期
+    - combobox "筛选学期"
+    - text: 全部学期
+    - img
+    - text: 班级
+    - combobox "筛选班级"
+    - text: 全部班级
+    - img
+    - text: 聚合维度
+    - combobox "选择聚合维度"
+    - text: 按班级
+    - img
+    - paragraph: 每个班级取所选规则版本下最新批次；专业/学年/年级为跨班聚合。
+    - text: 当前范围
+    - strong: GB_2014 v1 · 国家学生体质健康标准（2014年修订）大学组；全部学期；全部班级；按班级
+    - text: 图表 PNG 可逐图导出，文件名自动带规则版本、筛选范围与生成时间；小样本抑制时不导出图表 PNG。
+  - status:
+    - strong: 暂无有效的已发布成绩
+    - paragraph: 当前暂无有效的已发布成绩，无法生成统计。 本页不展示 KPI、分数段、单项率和分组指标；规则版本覆盖、模型质量与数据质量等治理信息仍可查看。待教师完成评分、复核并发布后，这里会自动更新。
+  - region "口径与数据质量":
+    - text: 规则版本
+    - strong: GB_2014 v1 · 国家学生体质健康标准（2014年修订）大学组
+    - text: 聚合维度
+    - strong: 按班级
+    - text: 规则满分
+    - strong: 120 分
+    - text: 平均总分
+    - strong: —
+    - text: 生成时间
+    - strong: 2026-12-29 00:44
+    - paragraph: 数据质量：在册学生 0 人，未设置性别 0 人，未设置年级 0 人；未设置项单列计数，不参与对应分组分析，不强行推断。
+    - paragraph: 统计数字由服务端确定性聚合，不调用模型生成；本页不返回学生姓名、学号或个人明细，也不提供个人排名。 小样本时汇总指标与图表整块隐藏，不以 0% 代替“无数据”。
+  - region "治理与质量":
+    - article:
+      - heading "规则版本覆盖" [level=2]
+      - paragraph: 各规则版本使用的批次数、班级数与当前有效样本数；不同规则版本不合并计算等级与趋势。
+      - figure:
+        - img "规则版本覆盖条形图"
+        - paragraph: 规则版本覆盖：GB_2014 v1（已启用）批次 0 个、班级 0 个、有效样本 0 人；DEMO_2024 v1（已启用，模拟数据）批次 2 个、班级 1 个、有效样本 3 人。不同规则版本不合并计算趋势或等级。
+        - button "查看数据表 ：规则版本覆盖条形图"
+    - article:
+      - heading "模型与报告质量（聚合）" [level=2]
+      - paragraph: 只展示状态计数，不包含提示词、模型输入输出、学生事实或健康隐私。
+      - text: 报告完成
+      - strong: "0"
+      - text: 报告模板回退
+      - strong: "3"
+      - text: 报告待处理
+      - strong: "0"
+      - text: 报告已替代
+      - strong: "0"
+      - text: 模型调用
+      - strong: "0"
+      - text: 规则回退
+      - strong: "0"
+      - text: 事实冲突
+      - strong: "0"
+      - paragraph: 模型不支持生成、修改统计数字或等级；统计结果始终由服务端规则与聚合逻辑计算。
+  - region "口径说明":
+    - button "口径说明 以下口径由服务端随分析结果返回，页面不改写统计数字；点击展开全部口径。":
+      - heading "口径说明" [level=2]
+      - paragraph: 以下口径由服务端随分析结果返回，页面不改写统计数字；点击展开全部口径。
+      - img

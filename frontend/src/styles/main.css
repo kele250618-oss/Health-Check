@@ -31,7 +31,7 @@
   --color-border-light: #EFF1F0;
   --color-text-primary: #1A1D1C;
   --color-text-secondary: #5C6360;
-  --color-text-tertiary: #8A918E;
+  --color-text-tertiary: #596662;
   --color-text-placeholder: #A9AFAC;
 
   /* 兼容既有页面中少量旧别名 */
@@ -45,7 +45,7 @@
   --color-primary-soft: #E9F1EF;
   --color-success: #2E7D5B;
   --color-success-soft: #E9F3EE;
-  --color-warning: #B26A1B;
+  --color-warning: #90500E;
   --color-warning-soft: #FBF1E3;
   --color-danger: #B23C34;
   --color-danger-soft: #FAECEA;
@@ -82,10 +82,10 @@
   /* ---- 数据可视化（仅图表使用，不用于界面装饰） ---- */
   --chart-1: #0E5C4F;
   --chart-2: #4A8C7E;
-  --chart-3: #93BCB1;
-  --chart-4: #C3CBC8;
+  --chart-3: #578878;
+  --chart-4: #697D76;
   --chart-grid: #E8EDEB;
-  --chart-axis: #8C9794;
+  --chart-axis: #586D66;
   --chart-surface: #FFFFFF;
   --chart-hover-band: rgba(20, 32, 30, 0.06);
 
@@ -223,7 +223,7 @@ html.dark {
   --color-border-light: #232827;
   --color-text-primary: #E8ECEA;
   --color-text-secondary: #A7B0AD;
-  --color-text-tertiary: #7F8986;
+  --color-text-tertiary: #ABB9B4;
   --color-text-placeholder: #5F6966;
   --color-text: var(--color-text-primary);
   --color-surface: var(--color-bg-surface);
@@ -265,7 +265,7 @@ html.dark {
   --chart-1: #5FB7A5;
   --chart-2: #4E8D80;
   --chart-3: #7BA39A;
-  --chart-4: #56605C;
+  --chart-4: #82968E;
   --chart-grid: #2A302E;
   --chart-axis: #8A9491;
   --chart-surface: #171A19;
@@ -925,7 +925,25 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
 }
 
 /* ---------- Print：统计图表与数据表可打印，隐藏导航与操作区 ---------- */
+.skip-main {
+  position: fixed;
+  top: 8px;
+  left: 12px;
+  z-index: 3000;
+  padding: 10px 16px;
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  transform: translateY(-150%);
+}
+.skip-main:focus {
+  transform: translateY(0);
+  outline: 2px solid currentColor;
+}
+
 @media print {
+  .page-help, .page-head__actions, .student-print button, .student-print .hero-card__actions {
+    display: none !important;
+  }
   /* 打印始终使用浅色文档令牌，避免深色主题把报告打印成深底浅字 */
   :root,
   html.dark {

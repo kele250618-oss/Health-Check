@@ -717,7 +717,7 @@ function exportCsv() {
             tone="primary"
             :hint="sample ? `班级 ${sample.totalStudents} 人 − 免测 ${sample.exempt} 人` : ''"
           >
-            <template #icon><el-icon><UserFilled /></el-icon></template>
+            <template #icon><el-icon aria-hidden="true"><UserFilled /></el-icon></template>
           </MetricCard>
           <MetricCard
             label="已测"
@@ -726,7 +726,7 @@ function exportCsv() {
             tone="info"
             :hint="completionHint"
           >
-            <template #icon><el-icon><CircleCheck /></el-icon></template>
+            <template #icon><el-icon aria-hidden="true"><CircleCheck /></el-icon></template>
           </MetricCard>
           <MetricCard
             label="免测"
@@ -739,7 +739,7 @@ function exportCsv() {
                 : ''
             "
           >
-            <template #icon><el-icon><DocumentChecked /></el-icon></template>
+            <template #icon><el-icon aria-hidden="true"><DocumentChecked /></el-icon></template>
           </MetricCard>
           <MetricCard
             label="待补测"
@@ -748,7 +748,7 @@ function exportCsv() {
             :tone="(sample?.pendingMakeup ?? 0) > 0 ? 'accent' : 'neutral'"
             :hint="sample ? (sample.pendingMakeup > 0 ? `应测 ${sample.expected} − 已测 ${sample.tested}` : '已全部完成') : ''"
           >
-            <template #icon><el-icon><Warning /></el-icon></template>
+            <template #icon><el-icon aria-hidden="true"><Warning /></el-icon></template>
           </MetricCard>
           <MetricCard
             v-if="showRateKpis"
@@ -757,7 +757,7 @@ function exportCsv() {
             tone="primary"
             :hint="passHint"
           >
-            <template #icon><el-icon><Histogram /></el-icon></template>
+            <template #icon><el-icon aria-hidden="true"><Histogram /></el-icon></template>
           </MetricCard>
           <MetricCard
             v-if="showRateKpis"
@@ -766,7 +766,7 @@ function exportCsv() {
             tone="purple"
             :hint="excellentHint"
           >
-            <template #icon><el-icon><DataAnalysis /></el-icon></template>
+            <template #icon><el-icon aria-hidden="true"><DataAnalysis /></el-icon></template>
           </MetricCard>
         </section>
 
@@ -820,7 +820,7 @@ function exportCsv() {
             <article class="hc-card chart-card">
               <div class="section-head">
                 <div>
-                  <h3>等级构成</h3>
+                  <h2>等级构成</h2>
                   <p>各等级人数与占比；占比分母为有效已发布样本 n={{ validSample }}，阈值来自规则版本。</p>
                 </div>
               </div>
@@ -855,7 +855,7 @@ function exportCsv() {
             <article class="hc-card chart-card">
               <div class="section-head">
                 <div>
-                  <h3>总分数段</h3>
+                  <h2>总分数段</h2>
                   <p>按规则版本满分 {{ maxTotalText }} 分分段；柱高为人数，占比分母为 n={{ validSample }}。</p>
                 </div>
               </div>
@@ -881,7 +881,7 @@ function exportCsv() {
             <article class="hc-card chart-card chart-card--wide">
               <div class="section-head">
                 <div>
-                  <h3>单项得分≥60 比例</h3>
+                  <h2>单项得分≥60 比例</h2>
                   <p>横向条形按达成率由低到高排列，优先关注靠前项目；分母为该项已有有效得分的学生数（n），缺测不进入分母、不补 0。</p>
                 </div>
               </div>
@@ -908,7 +908,7 @@ function exportCsv() {
           <section v-if="notes.length" class="hc-card notes-card" aria-label="口径说明">
             <div class="section-head">
               <div>
-                <h3>口径说明</h3>
+                <h2>口径说明</h2>
                 <p>以下口径由服务端随分析结果返回，页面不改写统计数字。</p>
               </div>
             </div>

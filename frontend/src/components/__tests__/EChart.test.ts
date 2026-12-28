@@ -56,8 +56,29 @@ describe('EChart 无障碍短/长描述与数据表回退', () => {
     expect(wrapper.find('.echart__toggle').exists()).toBe(false)
     expect(wrapper.find('table').exists()).toBe(false)
     expect(mocks.init).toHaveBeenCalledTimes(1)
-    expect(mocks.setOption).toHaveBeenCalledWith(baseOption, true)
+    expect(mocks.setOption).toHaveBeenCalledWith(expect.objectContaining({
+      ...baseOption,
+      aria: { enabled: true, label: { description: '各评分项目得分条形图' }, decal: { show: true } },
+    }), true)
     wrapper.unmount()
+  })
+
+  it('响应减少动画偏好变化，卸载后停止监听', () => {
+    const media = Object.assign(new EventTarget(), { matches: true })
+    vi.stubGlobal('matchMedia', () => media)
+    try {
+      const wrapper = mountChart({ ariaLabel: '趋势图' })
+      expect(mocks.setOption.mock.calls.at(-1)?.[0].animation).toBe(false)
+      media.matches = false
+      media.dispatchEvent(new Event('change'))
+      expect(mocks.setOption.mock.calls.at(-1)?.[0].animation).toBeUndefined()
+      wrapper.unmount()
+      mocks.setOption.mockClear()
+      media.dispatchEvent(new Event('change'))
+      expect(mocks.setOption).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('长描述以 aria-describedby 关联图表容器，并作为可见文本呈现', () => {

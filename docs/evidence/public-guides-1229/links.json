@@ -1,0 +1,12 @@
+[
+  {
+    "from": "/login",
+    "path": "/forgot-password",
+    "calls": []
+  },
+  {
+    "from": "/login",
+    "path": "/register",
+    "calls": []
+  }
+]

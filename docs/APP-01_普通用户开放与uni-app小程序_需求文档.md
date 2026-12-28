@@ -1,9 +1,9 @@
 # APP-01 普通用户开放与 uni-app 小程序接入需求文档（含学生端训练打卡）
 
-> 版本：v1.0（规划需求文档）  
-> 日期：2026-12-28  
-> 状态：**后续规划，仅需求登记，暂不实现；本轮只产出/归档需求文档，不修改代码、数据库迁移或现有接口**  
-> 登记位置：已写入 [需求实现文档](需求实现文档.md) 顶部 APP-01 条目、§2.4 与 §2.7（N3/普通市民仍属当前范围外，后续启动另立实现任务）  
+> 版本：v1.1（规划需求文档 + 一期 Codex 执行说明）  
+> 日期：2026-12-29  
+> 状态：**一期执行说明已写入本文档 §12，供 Codex 直接阅读执行；普通用户开放（二期）仍暂不实现。本文档本身只做需求与执行说明，不代表一期已实现**  
+> 登记位置：已写入 [需求实现文档](需求实现文档.md) 顶部 APP-01 条目、§2.4 与 §2.7（N3/普通市民仍属当前范围外；一期由 Codex 按本文 §12 执行，二期另立任务）  
 > 关联现状：[需求实现文档](需求实现文档.md) · [SEC-01c 忘记密码与管理员重置密码闭环](SEC-01c_忘记密码与管理员重置密码闭环_需求分析与实现文档.md)  
 > 基线说明：当前系统明确将“原生 App/小程序/PWA（N3）”与“普通市民注册”列为范围外；本需求批准后作为**新增立项需求 APP-01**推进，不改变现有校内 PC 端主链路。
 
@@ -244,6 +244,59 @@ GET  /api/v1/app/general/...             // 普通用户个人功能（按开放
 - 不做医疗诊断、减重目标、补剂建议；
 - 不修改现有 PC Session+CSRF 机制、不修改旧迁移、不破坏 SEC-01c 强制改密与既有训练打卡接口。
 
-## 11. 变更记录
+## 11. Codex 执行说明（一期：校内学生小程序打卡 MVP）
 
+> 给 Codex：**只执行一期**。二期普通用户注册/登录/公开内容/`app_users` 业务、教师端/管理端小程序均不在本轮；不要自行扩大范围。执行前先按以下顺序阅读项目规则与现状，再改代码。
+
+### 11.1 阅读顺序与工作区保护
+
+1. 读取：`AGENTS.md` → `docs/guides/AI开发提示词.md` → `01_任务指导书.md` → `02_任务实现文件.md`。
+2. 读取：本文档 §1.1 一期范围、§2、§3.1、§3.2、§4、§5、§6、§7、§8.1、§10，以及 [需求实现文档](需求实现文档.md) 顶部 APP-01 条目、SEC-01c 条目、§0 当前口径。
+3. 只读核对现有代码：
+   - 后端：`SecurityConfig`、`AccountStatusFilter`、`AuthService`、`AccountService`、`UserMapper`、`User`、`SecurityUser`、`GrowthStudentController`、`GrowthLogService`、`GrowthPlanService`、`GrowthAccessService`、`LogDtos`、`PlanDtos`、`backend/src/main/resources/db/migration/` 最新迁移；
+   - 前端：`frontend/src/api/growth.ts`、`frontend/src/views/student/StudentGrowthPlan.vue`、`StudentGrowthConsents.vue`、`StudentGrowthReviews.vue`，核对现有打卡字段与提示口径。
+4. **工作区保护**：执行前运行 `git status --short`。当前工作区存在 SEC-01c、公开认证页、UI 修复等未提交改动，必须全部保留；禁止 `git reset / checkout / stash / clean / commit / push`，不得覆盖或回退已有代码与文档。
+
+### 11.2 后端实现清单
+
+1. **新增 Flyway 迁移**：以当前实际最高迁移版本 +1 命名（当前快照最高为 V23），禁止修改旧迁移。一期新增 `app_refresh_tokens` 表（`id、principal_type、principal_id、token_hash、client_type、device_id、expires_at、revoked_at、created_at、last_used_at`），Token 只存哈希；一期 `principal_type` 仅使用 `CAMPUS_STUDENT`，复用 `users` 表，不建 `app_users`，不修改 `users.role` 枚举与旧数据。
+2. **新增独立无状态安全链**：`/api/v1/app/**` 使用 Bearer Token，不依赖 Cookie/CSRF；现有 PC `/api/v1/**` 继续 Session + CSRF，禁止全局关闭 CSRF 或放宽现有权限。显式放行 `POST /api/v1/app/auth/student/login`、`POST /api/v1/app/auth/refresh`；其余 app 接口需 Token。
+3. **学生登录**：`POST /api/v1/app/auth/student/login`，请求包含 `login、password、clientType、deviceId`。仅允许 `users.role='STUDENT' AND enabled=1`；账号不存在/密码错误统一提示“账号或密码错误”；教师/管理员账号拒绝进入学生端；返回 Access Token、Refresh Token、过期时间及 `user{id, login, displayName, role, principalType:'CAMPUS_STUDENT', mustChangePassword}`。
+4. **Token 生命周期**：Access Token 短期有效（建议 15～30 分钟）；Refresh Token 存数据库哈希，支持轮换、撤销、过期，轮换后旧 Refresh Token 失效；每次请求校验用户存在、`enabled=1`、`role=STUDENT`，并核对 `users.credential_version` 与签发时一致；管理员重置密码、用户改密、账号停用后旧 Token 下一次请求立即 401；不把密码/Token 明文写入日志。
+5. **退出与改密**：`POST /api/v1/app/auth/logout` 撤销当前设备 Refresh Token；`PUT /api/v1/app/me/password` 校验原密码 + 新密码（沿用 8～72 位规则），成功清除 `must_change_password`、递增 `credential_version`、撤销该学生全部 Refresh Token；`GET /api/v1/app/me` 返回 `mustChangePassword`。当 `must_change_password=1` 时仅允许 `GET /api/v1/app/me`、`PUT /api/v1/app/me/password`、`POST /api/v1/app/auth/refresh`、`POST /api/v1/app/auth/logout`，其余学生端接口返回 `403 PASSWORD_CHANGE_REQUIRED`。
+6. **学生训练适配接口**（只调用现有服务，不复制业务规则）：
+   - `GET /api/v1/app/student/growth/status`
+   - `GET /api/v1/app/student/growth/consents`
+   - `POST /api/v1/app/student/growth/consents/{purpose}/grant`
+   - `POST /api/v1/app/student/growth/consents/{purpose}/withdraw`
+   - `GET /api/v1/app/student/growth/plans/current`
+   - `GET /api/v1/app/student/growth/plans/calendar?from=&to=`
+   - `POST /api/v1/app/student/growth/sessions/{sessionId}/log`
+   - 必须复用 `GrowthAccessService` / `GrowthPlanService` / `GrowthLogService` 等现有服务，保持 `GROWTH_ENABLED` 开关、`TRAINING` 授权、仅本人课次、计划/课次状态、`DONE/PARTIAL/SKIPPED/ABORTED`、时长 1～600、RPE 0～10、discomfort、幂等、`expectedVersion` 版本冲突、身体不适与计划暂停决策与 PC 端完全一致；
+   - 当前学生身份必须由服务端解析 Token 后重新查询 `users` 得到，禁止信任前端 userId；访问他人课次返回 403；不返回教师/管理端敏感字段。
+7. **限流与错误口径**：登录/刷新接口做基础防刷/失败限流；错误沿用项目统一结构和 422 字段校验风格（401、403 `PASSWORD_CHANGE_REQUIRED`/`FORBIDDEN`、404、409、422 等）。
+
+### 11.3 uni-app 小程序端实现清单
+
+1. 新建独立目录 `mobile/`，不改 `frontend/` 的 Element Plus 页面；技术栈 Vue 3 + TypeScript + Vite + uni-app + Pinia + uni-ui 或 uview-plus（二选一，依赖最少）。
+2. 统一 `src/utils/request.ts`：环境变量配置 API 根地址；自动带 `Authorization: Bearer <accessToken>`；401 时合并并发刷新 Token 并重放请求，刷新失败清登录态跳登录；统一处理 `PASSWORD_CHANGE_REQUIRED` 跳强制改密页、`CONSENT_REQUIRED` 跳授权页、`GROWTH_ENABLED=false` 展示未启用、422 字段错误、409 冲突；Token 仅用 `uni.setStorageSync` 保存，禁止保存密码或打印敏感信息。
+3. 页面至少包含：登录页（仅学生账号密码，无注册入口）、强制改密页、首页、训练授权页、当前计划/日历页、打卡页（结果选择/时长/RPE/身体不适/原因编码/提交与后端决策反馈）、打卡记录页、我的（改密/退出/关于与隐私说明占位）。
+4. 打卡表单字段和校验与后端一致；展示后端返回的决策文案与安全提示，不做医疗诊断、减重或补剂建议；处理重复提交幂等提示、409 版本冲突刷新、弱网重试提示；页面不直接暴露内部枚举英文给用户。
+5. 适配 375px/390px 与安全区，包含 loading/空态/错误重试；微信小程序配置 `manifest.json` 与开发说明，AppID 用环境变量或占位符，不写任何密钥/AppSecret。**不实现普通用户注册/登录/公开内容、教师端、管理端。**
+
+### 11.4 测试、验证与文档同步
+
+1. 后端新增集成测试（独立 `health_check_test` 测试库，禁止指向开发库，清理临时账号，不动演示账号）：学生登录成功、教师/管理员/停用账号拒绝；Token 过期/刷新轮换/退出/改密/管理员重置/停用后失效；强制改密门禁与改密后恢复；越权（学生 A 打卡学生 B 课次 403、学生 Token 访问 admin/teacher 接口 403）；小程序打卡与 PC 端数据一致（字段校验、授权、计划暂停/冻结、课次取消、幂等、版本冲突、discomfort 决策）；PC 端 Session+CSRF 与 SEC-01c 不回归。
+2. 后端运行：新增定向测试；`.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`；`.\mvnw.cmd -B -DskipTests package`，记录真实类数/用例数/退出码。
+3. 前端：`frontend/` 运行 typecheck、相关登录/路由/AccountCenter/AdminUsers 测试与 build；`mobile/` 配置 typecheck 与 H5/mp-weixin 构建并实际运行，缺依赖或真机限制需如实说明，不虚构通过。
+4. 文档同步：更新本文档状态为“一期已实现（写明实际验证结果）”、`docs/api.md`（`/api/v1/app/**` 与 Token 说明）、`docs/database.md`（新迁移与 `app_refresh_tokens`）、`docs/需求实现文档.md`（APP-01 一期状态；普通用户仍未实现）；新增 `mobile/README.md`（环境变量、运行与构建方式，不写密钥）。
+5. 严格禁止：普通用户注册/登录/公开内容/`app_users` 业务；微信/短信/邮箱验证码登录；教师/管理端小程序；可穿戴/拍照/社区/排行/支付/医疗诊断；修改旧迁移、开题材料/报告/PPT/隐私原版；无关依赖或页面；`git commit/push`。
+
+### 11.5 Codex 完成后回复格式
+
+中文回复：1）读取与对齐清单；2）新增/修改文件清单；3）后端与前端/mobile 实测命令、退出码、用例数；4）APP-01 一期完成项与未完成项（明确普通用户开放未做）；5）未执行 commit/push 的确认。
+
+## 12. 变更记录
+
+- 2026-12-29：新增 §11 Codex 一期执行说明（仅校内学生小程序打卡 MVP，普通用户开放仍不做），更新文档状态为 v1.1；同步更新 `需求实现文档.md` APP-01 条目；仅文档，未改代码。
 - 2026-12-28：创建 APP-01 需求文档，整理普通用户开放、uni-app 小程序接入、校内学生小程序训练打卡范围、接口/数据/页面/验收标准与分阶段实施顺序；仅文档，未改代码。

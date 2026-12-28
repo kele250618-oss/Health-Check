@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
-import { GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
+import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
 import { ArrowDown, ArrowRight, Download } from '@element-plus/icons-vue'
@@ -12,7 +12,7 @@ import { chartPalette, chartTheme, type ChartDataTable } from '@/utils/chart'
 // FR-06 R10：ECharts 按需注册（柱状/折线 + 网格/悬浮提示/图例/参考线 + Canvas 渲染器），
 // 替代全量 `import * as echarts from 'echarts'`，削减 analytics/student 图表 chunk 体积；
 // 新增图表类型/组件时需在此同步注册，否则运行时静默缺组件。
-echarts.use([BarChart, LineChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, CanvasRenderer])
+echarts.use([AriaComponent, BarChart, LineChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, CanvasRenderer])
 
 /**
  * 图表统一封装：
@@ -61,13 +61,19 @@ let chart: echarts.EChartsType | null = null
 let observer: ResizeObserver | null = null
 let resizeFrame: number | null = null
 
+const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+
 function render() {
   if (!el.value) return
   if (!chart) {
     // 以主题对象初始化，tooltip/图例/坐标轴默认色随深浅主题同步
     chart = echarts.init(el.value, chartTheme())
   }
-  chart.setOption(props.option, true)
+  chart.setOption({
+    ...props.option,
+    aria: { enabled: true, label: { description: props.ariaLabel }, decal: { show: true } },
+    ...(motion?.matches ? { animation: false } : {}),
+  }, true)
 }
 
 /** 主题切换后重建实例，让 ECharts 主题默认值（tooltip 背景、图例等）同步刷新。 */
@@ -153,6 +159,7 @@ function handleAfterPrint() {
 }
 
 onMounted(() => {
+  motion?.addEventListener?.('change', render)
   render()
   if (typeof ResizeObserver !== 'undefined' && el.value) {
     observer = new ResizeObserver(() => scheduleResize())
@@ -164,7 +171,7 @@ onMounted(() => {
 })
 
 watch(
-  () => props.option,
+  () => [props.option, props.ariaLabel],
   () => render(),
   { deep: true },
 )
@@ -174,6 +181,7 @@ watch(resolvedTheme, () => {
 })
 
 onBeforeUnmount(() => {
+  motion?.removeEventListener?.('change', render)
   observer?.disconnect()
   if (resizeFrame !== null) {
     cancelAnimationFrame(resizeFrame)

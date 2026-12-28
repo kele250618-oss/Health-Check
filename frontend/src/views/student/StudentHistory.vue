@@ -1,4 +1,5 @@
 <script setup lang="ts">
+function printPage() { window.print() }
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -490,13 +491,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="page-wrap page-stack">
+  <div class="student-print page-wrap page-stack">
     <PageHeader
       eyebrow="学生端 · 历史记录"
       title="历史成绩与可比趋势"
       description="仅展示你本人当前已发布的各批次成绩。只有分组、项目定义与评分规则版本相同的记录才绘制趋势，其余记录并列展示并注明原因。"
     >
       <template #actions>
+        <el-button plain class="no-print" @click="printPage">打印本页</el-button>
         <el-button plain :icon="ArrowLeft" @click="router.push('/student')">返回我的档案</el-button>
         <el-button plain :icon="RefreshRight" :loading="loading" @click="loadTests">刷新</el-button>
       </template>
@@ -524,7 +526,7 @@ onMounted(async () => {
         </div>
 
         <div v-if="tests.length < 2" class="compare-picker__single">
-          <el-icon><DataAnalysis /></el-icon>
+          <el-icon aria-hidden="true"><DataAnalysis /></el-icon>
           <div>
             <strong>至少需要两条已发布成绩才能对比</strong>
             <span>当前只有一条记录，可先在下方查看该次成绩的单向拆解与报告。</span>
@@ -546,7 +548,7 @@ onMounted(async () => {
           </div>
 
           <button type="button" class="swap-btn" aria-label="交换对比顺序" title="交换基准与对比顺序" @click="swapSelection">
-            <el-icon><Sort /></el-icon>
+            <el-icon aria-hidden="true"><Sort /></el-icon>
           </button>
 
           <div class="picker-field">
@@ -706,7 +708,7 @@ onMounted(async () => {
               </template>
             </template>
             <div v-else class="trend-blocked">
-              <el-icon><DataAnalysis /></el-icon>
+              <el-icon aria-hidden="true"><DataAnalysis /></el-icon>
               <p>不可比记录并列展示，不绘制趋势线。你可以将基准切换为与某次成绩同规则版本、同项目定义的记录来查看趋势。</p>
             </div>
           </div>
@@ -755,7 +757,7 @@ onMounted(async () => {
             </div>
             <div class="history-card__action">
               <el-button type="primary" plain @click="openDetail(test)">
-                查看拆解与报告<el-icon class="el-icon--right"><ArrowRight /></el-icon>
+                查看拆解与报告<el-icon aria-hidden="true" class="el-icon--right"><ArrowRight /></el-icon>
               </el-button>
             </div>
           </article>

@@ -75,7 +75,8 @@ describe('AdminItems 口径与约束', () => {
     expect(help.attributes('aria-label')).toContain('维护体测项目的计量单位、精度、成绩方向与适用人群')
     expect(wrapper.find('.page-head__actions').text()).toContain('新建项目')
     expect(side.element.firstElementChild).toBe(help.element)
-    expect(wrapper.find('.page-head__text p').exists()).toBe(false)
+    expect(wrapper.find('.page-head__text p:not(.print-description)').exists()).toBe(false)
+    expect(wrapper.get('.print-description').text()).toBeTruthy()
     expect(wrapper.find('.page-head h1').text()).toBe('体测项目与计量单位')
     expect(wrapper.find('.page-head__title-row .constraint-badge').text()).toContain('口径与约束')
     expect(wrapper.find('.toolbar__search input').attributes('placeholder')).toBe(

@@ -1,5 +1,20 @@
 <script setup lang="ts">
 import AppLogo from '@/components/AppLogo.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const paths = {
+  general: { label: '通用', identity: '姓名、学号/工号、班级或部门', contact: '联系任课教师、院系教务或系统管理员登记' },
+  student: { label: '学生', identity: '姓名、学号、班级', contact: '联系任课教师或院系教务登记' },
+  teacher: { label: '教师', identity: '姓名、工号、所在院系或部门', contact: '联系所在院系教务或教学负责人登记核验' },
+  admin: { label: '管理员', identity: '姓名、工号、所属部门及管理员身份证明', contact: '联系其他系统管理员或学校信息化主管部门线下核验' },
+}
+const route = useRoute()
+const role = computed(() => {
+  const value = route.query.role
+  return value === 'student' || value === 'teacher' || value === 'admin' ? value : 'general'
+})
+const guide = computed(() => paths[role.value])
 </script>
 
 <template>
@@ -15,19 +30,35 @@ import AppLogo from '@/components/AppLogo.vue'
       <article class="guide-card">
         <p class="guide-eyebrow">账号指引</p>
         <h1 id="forgot-password-title">忘记密码</h1>
-        <p class="guide-lead">
-          当前系统未启用短信或邮箱自助找回，也不开放公开自助注册。如忘记密码，请联系任课教师、院系教务或系统管理员登记，由系统管理员核验身份后重置密码并发放临时密码。
+        <nav class="guide-roles" aria-label="按身份查看密码重置指引">
+          <RouterLink v-for="(item, key) in paths" :key="key" class="guide-link"
+            :to="key === 'general' ? '/forgot-password' : '/forgot-password?role=' + key"
+            :aria-current="role === key ? 'page' : undefined">{{ item.label }}</RouterLink>
+        </nav>
+        <p class="guide-lead" aria-live="polite">
+          当前系统未启用短信或邮箱自助找回，也不开放公开自助注册。如忘记密码，请{{ guide.contact }}，由系统管理员核验身份后重置密码并发放临时密码。
         </p>
+
+        <section class="guide-section">
+          <h2>办理前准备</h2>
+          <p>请备好{{ guide.identity }}及可证明本人身份的材料，通过校内正式渠道办理。</p>
+          <p v-if="role === 'admin'">管理员不能重置当前登录账号，请由另一名管理员在“账号管理”中重置密码。</p>
+          <p v-else-if="role === 'student' || role === 'teacher'">院系联络人只协助登记和核验，密码由系统管理员重置。</p>
+        </section>
+        <section class="guide-section">
+          <h2>重置后变化</h2>
+          <p>原密码立即失效，所有已登录会话失效。临时密码仅展示一次，关闭弹窗后无法再次查看。首次登录必须先修改密码。</p>
+        </section>
 
         <section class="guide-section" aria-labelledby="forgot-password-steps-title">
           <h2 id="forgot-password-steps-title">重置密码步骤</h2>
           <ol class="guide-steps">
             <li>
               <span class="step-title">确认账号类型与本人身份信息</span>
-              <span class="step-desc">准备姓名、学号/工号、班级等本人身份信息，便于后续核验。</span>
+              <span class="step-desc">核对{{ guide.identity }}，确保与校内登记信息一致。</span>
             </li>
             <li>
-              <span class="step-title">联系任课教师、院系教务或系统管理员登记</span>
+              <span class="step-title">{{ guide.contact }}</span>
               <span class="step-desc">通过校内正式渠道说明需要处理体测系统账号密码问题。</span>
             </li>
             <li>
@@ -43,6 +74,14 @@ import AppLogo from '@/components/AppLogo.vue'
               <span class="step-desc">任何工作人员不会索要你的原密码，不要把密码发给他人或发在群聊中。</span>
             </li>
           </ol>
+        </section>
+
+        <section class="guide-section">
+          <h2>常见问题</h2>
+          <details><summary>可以通过短信或邮箱自助找回吗？</summary><p>暂未启用。请按上方指引办理线下核验。</p></details>
+          <details><summary>临时密码可以一直使用吗？</summary><p>不可以。临时密码仅用于首次登录，登录后必须先修改密码。</p></details>
+          <details><summary>忘记登录名或账号被停用怎么办？</summary><p>本页面不查询账号。请联系上方登记人核实，停用账号须由系统管理员重新启用后再办理。</p></details>
+          <details><summary>系统管理员在哪里重置密码？</summary><p>管理员在电脑端登录后，进入“账号管理”，为其他启用中的账号选择“重置密码”。临时密码仅展示一次，关闭后无法再次查看。操作写入审计记录，不记录密码明文。</p></details>
         </section>
 
         <div class="guide-actions">
@@ -258,5 +297,33 @@ import AppLogo from '@/components/AppLogo.vue'
   .guide-card h1 {
     font-size: var(--text-xl);
   }
+}
+.guide-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.guide-roles a {
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.guide-roles [aria-current] {
+  background: var(--color-primary-soft);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.guide-section p {
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+  margin: 6px 0;
+}
+summary {
+  cursor: pointer;
+  padding-block: 12px;
+  border-top: 1px solid var(--color-border);
+}
+summary:focus-visible {
+  outline: 2px solid var(--color-primary);
 }
 </style>

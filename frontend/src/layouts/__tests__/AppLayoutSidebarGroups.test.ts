@@ -139,6 +139,15 @@ describe('AppLayout 侧边栏分组折叠', () => {
     delete (document as unknown as { visibilityState?: DocumentVisibilityState }).visibilityState
   })
 
+  it('键盘跳转链接将焦点移至正文', async () => {
+    const wrapper = mountLayout('ADMIN')
+    const main = wrapper.get('main#main')
+    expect(main.attributes('tabindex')).toBe('-1')
+    const focus = vi.spyOn(main.element as HTMLElement, 'focus')
+    await wrapper.get('a.skip-main[href="#main"]').trigger('click')
+    expect(focus).toHaveBeenCalled()
+  })
+
   it('管理端 15 个菜单项按业务域分组，首屏只展开当前路由所在分组', async () => {
     const wrapper = mountLayout('ADMIN')
     await flushPromises()

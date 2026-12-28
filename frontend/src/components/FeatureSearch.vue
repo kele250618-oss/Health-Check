@@ -10,6 +10,11 @@ const router = useRouter()
 const route = useRoute()
 
 const visible = ref(false)
+const trigger = ref<HTMLButtonElement | null>(null)
+let openedPath = ''
+function restoreFocus() {
+  if (!visible.value && route.fullPath === openedPath) trigger.value?.focus()
+}
 const query = ref('')
 const activeIndex = ref(0)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -44,6 +49,7 @@ function openSearch() {
     return
   }
   resetSearch()
+  openedPath = route.fullPath
   visible.value = true
   focusInput()
 }
@@ -161,6 +167,7 @@ onBeforeUnmount(() => {
   <div class="feature-search">
     <button
       type="button"
+      ref="trigger"
       class="feature-search__trigger topbar__search"
       aria-haspopup="dialog"
       :aria-expanded="visible"
@@ -185,6 +192,7 @@ onBeforeUnmount(() => {
       append-to-body
       align-center
       @opened="focusInput"
+      @closed="restoreFocus"
     >
       <template #header>
         <div class="feature-search__header">
