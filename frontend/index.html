@@ -4,13 +4,47 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="FitInsight：高校体质健康测试成绩记录、评分与解读。" />
-    <meta name="theme-color" content="#0E5C4F" />
+    <meta name="theme-color" content="#F7F7F7" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>FitInsight · 体质健康测试系统</title>
-    <!-- 防 FOUC 临界样式：dev 下样式由 JS 延迟注入，刷新瞬间先给 body 应用与
-         main.css(--color-bg-page #F4F6F5)一致的背景，避免“白屏→整页弹出”的闪烁 -->
+    <!-- 首屏防闪烁：应用脚本加载前先按本地偏好 / 系统偏好切换 html.dark，
+         让样式和 Element Plus 深色变量在首帧就生效。 -->
+    <script>
+      ;(function () {
+        var root = document.documentElement
+        var mode = 'system'
+        try {
+          var stored = window.localStorage.getItem('hc.theme')
+          if (stored === 'light' || stored === 'dark' || stored === 'system') mode = stored
+        } catch (error) {
+          mode = 'system'
+        }
+        var resolved = mode
+        if (mode === 'system') {
+          resolved =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+        }
+        root.classList.toggle('dark', resolved === 'dark')
+        root.dataset.theme = resolved
+        root.style.colorScheme = resolved
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#101211' : '#F7F7F7')
+      })()
+    </script>
+    <!-- 防 FOUC 临界样式：dev 下样式由 JS 延迟注入，刷新瞬间先应用与 main.css
+         一致的底色，避免“白屏→整页弹出”的闪烁。 -->
     <style>
-      body { background: #F4F6F5; }
+      html,
+      body {
+        background: #F6F7F7;
+      }
+      html.dark,
+      html.dark body {
+        background: #101211;
+      }
     </style>
   </head>
   <body>

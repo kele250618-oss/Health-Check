@@ -373,6 +373,12 @@ function isCurrent(range: GradeRange): boolean {
   color: var(--color-text-primary);
 }
 
+/* 深色主题下浅色图表色块需要深色文字承载，避免浅字叠浅底 */
+:global(html.dark) .grade-band__seg--tone-0 .grade-band__seg-label,
+:global(html.dark) .grade-band__seg--tone-1 .grade-band__seg-label {
+  color: var(--color-bg-page);
+}
+
 .grade-band__seg--tone-3 .grade-band__seg-label {
   color: var(--color-bg-surface);
 }

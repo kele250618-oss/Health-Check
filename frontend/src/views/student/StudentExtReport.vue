@@ -1019,7 +1019,7 @@ onMounted(() => {
 
   .ext-page {
     gap: 10px;
-    color: #000;
+    color: var(--color-text-primary);
   }
 
   .print-letterhead {
@@ -1028,7 +1028,7 @@ onMounted(() => {
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 8px;
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid var(--color-text-primary);
     margin-bottom: 4px;
   }
 
@@ -1040,16 +1040,16 @@ onMounted(() => {
 
   .print-letterhead strong {
     font-size: 16px;
-    color: #000;
+    color: var(--color-text-primary);
   }
 
   .print-letterhead span {
     font-size: 10px;
-    color: #333;
+    color: var(--color-text-secondary);
   }
 
   .print-letterhead__mark {
-    border: 1px solid #000;
+    border: 1px solid var(--color-text-primary);
     padding: 2px 6px;
     font-weight: 700;
     white-space: nowrap;
@@ -1063,7 +1063,7 @@ onMounted(() => {
   .summary-strip__item,
   .panel {
     box-shadow: none;
-    border: 1px solid #999;
+    border: 1px solid var(--color-border);
     border-radius: 0;
     padding: 10px 12px;
     break-inside: avoid;
@@ -1090,7 +1090,7 @@ onMounted(() => {
   .advice__cols ul,
   .disclaimer,
   .provenance-grid dd {
-    color: #222;
+    color: var(--color-text-secondary);
   }
 
   .ai-meta,
@@ -1105,28 +1105,28 @@ onMounted(() => {
   }
 
   .provenance-block {
-    background: #fff;
-    border: 1px solid #666;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-strong);
   }
 
   .ai-explicit-mark {
-    color: #000;
-    border: 1.5px solid #000;
-    background: #fff;
+    color: var(--color-text-primary);
+    border: 1.5px solid var(--color-text-primary);
+    background: var(--color-bg-surface);
   }
 
   .ai-chip {
-    color: #000;
-    background: #fff;
-    border: 1px solid #000;
+    color: var(--color-text-primary);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-text-primary);
   }
 
   .notice,
   .conflict-box,
   .advice__boundary {
-    border: 1px solid #999;
-    background: #fff;
-    color: #222;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
   }
 
   .advice__cols {
@@ -1136,22 +1136,22 @@ onMounted(() => {
 
   :deep(.el-table) {
     font-size: 11px;
-    color: #000;
-    --el-table-border-color: #999;
-    --el-table-header-bg-color: #f0f0f0;
+    color: var(--color-text-primary);
+    --el-table-border-color: var(--color-border);
+    --el-table-header-bg-color: var(--color-bg-muted);
     --el-table-row-hover-bg-color: transparent;
   }
 
   :deep(.el-table th.el-table__cell) {
-    background: #f0f0f0 !important;
-    color: #000 !important;
+    background: var(--color-bg-muted) !important;
+    color: var(--color-text-primary) !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   :deep(.el-table td.el-table__cell),
   :deep(.el-table .cell) {
-    color: #000;
+    color: var(--color-text-primary);
   }
 
   :deep(.el-table__inner-wrapper::before) {

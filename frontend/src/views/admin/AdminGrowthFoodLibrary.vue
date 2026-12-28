@@ -820,9 +820,9 @@ onMounted(async () => {
   line-height: 1.6;
 }
 .lookup-alert--warn {
-  border: 1px solid var(--color-warning-border, #f3d19e);
-  background: var(--color-warning-soft, #fdf6ec);
-  color: var(--color-warning, #b88230);
+  border: 1px solid var(--color-warning-border);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
 }
 .draft-meta {
   display: flex;
@@ -851,7 +851,7 @@ onMounted(async () => {
 }
 .draft-card--saved {
   opacity: 0.72;
-  background: var(--color-bg-subtle, #f7f8fa);
+  background: var(--color-bg-subtle);
 }
 .draft-card__head {
   display: flex;

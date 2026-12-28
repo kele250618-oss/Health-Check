@@ -167,6 +167,12 @@ const badgeText = computed(() => {
 /* 占位图/失败回退图完整展示，不裁切、不拉伸；真实照片仍为 cover 铺满 */
 .venue-image__img--placeholder {
   object-fit: contain;
+  background: var(--color-bg-muted);
+}
+
+/* 浅色占位图在深色界面压暗，避免整块白底造成刺眼观感 */
+:global(html.dark) .venue-image__img--placeholder {
+  filter: brightness(0.4) saturate(0.75);
 }
 
 .venue-image__loading {

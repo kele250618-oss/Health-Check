@@ -93,11 +93,11 @@ withDefaults(
 }
 
 .brand--light .brand__bg {
-  fill: var(--color-sidebar-active);
+  fill: var(--color-sidebar-accent);
 }
 
 .brand--light .brand__base {
-  stroke: var(--color-sidebar-accent);
+  stroke: var(--color-bg-surface);
 }
 
 .brand--light .brand__text span {

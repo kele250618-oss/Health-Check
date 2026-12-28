@@ -13,7 +13,9 @@ export interface ChartDataTable {
   rows: ChartTableRow[]
 }
 
-/** 图表配色统一从 :root 语义令牌读取，保证颜色只在 styles/main.css 中维护。 */
+import { themeState } from '@/composables/useTheme'
+
+/** 图表配色统一从主题语义令牌读取，保证颜色只在 styles/main.css 中维护。 */
 export function cssVar(name: string): string {
   if (typeof document === 'undefined') return ''
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -28,9 +30,12 @@ export function chartPalette(): {
   grid: string
   axis: string
   surface: string
+  border: string
   textPrimary: string
   textSecondary: string
 } {
+  // 读取响应式主题状态，切换主题时使用 chartPalette 的 option computed 会重新计算
+  void themeState.resolvedTheme.value
   return {
     primary: cssVar('--chart-1'),
     secondary: cssVar('--chart-2'),
@@ -39,7 +44,42 @@ export function chartPalette(): {
     grid: cssVar('--chart-grid'),
     axis: cssVar('--chart-axis'),
     surface: cssVar('--chart-surface'),
+    border: cssVar('--color-border'),
     textPrimary: cssVar('--color-text-primary'),
     textSecondary: cssVar('--color-text-secondary'),
+  }
+}
+
+/** ECharts 主题对象：统一 tooltip、图例、坐标轴与导出背景，避免深色下残留白底。 */
+export function chartTheme(): Record<string, unknown> {
+  const palette = chartPalette()
+  return {
+    color: [palette.primary, palette.secondary, palette.tertiary, palette.neutral],
+    backgroundColor: palette.surface,
+    textStyle: { color: palette.textPrimary },
+    legend: {
+      textStyle: { color: palette.textSecondary },
+    },
+    tooltip: {
+      backgroundColor: palette.surface,
+      borderColor: palette.border,
+      borderWidth: 1,
+      textStyle: { color: palette.textPrimary },
+      axisPointer: {
+        lineStyle: { color: palette.axis },
+        crossStyle: { color: palette.axis },
+        shadowStyle: { color: palette.grid },
+      },
+    },
+    categoryAxis: {
+      axisLine: { lineStyle: { color: palette.grid } },
+      axisLabel: { color: palette.textSecondary },
+      splitLine: { lineStyle: { color: palette.grid } },
+    },
+    valueAxis: {
+      axisLine: { lineStyle: { color: palette.grid } },
+      axisLabel: { color: palette.textSecondary },
+      splitLine: { lineStyle: { color: palette.grid } },
+    },
   }
 }

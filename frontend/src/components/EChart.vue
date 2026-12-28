@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
 import { ArrowDown, ArrowRight, Download } from '@element-plus/icons-vue'
-import { chartPalette, type ChartDataTable } from '@/utils/chart'
+import { useTheme } from '@/composables/useTheme'
+import { chartPalette, chartTheme, type ChartDataTable } from '@/utils/chart'
 
 // FR-06 R10：ECharts 按需注册（柱状/折线 + 网格/悬浮提示/图例/参考线 + Canvas 渲染器），
 // 替代全量 `import * as echarts from 'echarts'`，削减 analytics/student 图表 chunk 体积；
@@ -54,6 +55,7 @@ const tableColumns = computed(() => props.dataTable?.columns || [])
 const tableRows = computed(() => props.dataTable?.rows || [])
 const tableCaption = computed(() => props.dataTable?.caption || `${props.ariaLabel}数据表`)
 
+const { resolvedTheme } = useTheme()
 const el = ref<HTMLDivElement | null>(null)
 let chart: echarts.EChartsType | null = null
 let observer: ResizeObserver | null = null
@@ -62,9 +64,18 @@ let resizeFrame: number | null = null
 function render() {
   if (!el.value) return
   if (!chart) {
-    chart = echarts.init(el.value)
+    // 以主题对象初始化，tooltip/图例/坐标轴默认色随深浅主题同步
+    chart = echarts.init(el.value, chartTheme())
   }
   chart.setOption(props.option, true)
+}
+
+/** 主题切换后重建实例，让 ECharts 主题默认值（tooltip 背景、图例等）同步刷新。 */
+async function reinitializeForTheme() {
+  await nextTick()
+  chart?.dispose()
+  chart = null
+  render()
 }
 
 /** 侧栏宽度过渡/窗口缩放会连续触发 ResizeObserver；合并到同一帧，只 resize 一次。 */
@@ -157,6 +168,10 @@ watch(
   () => render(),
   { deep: true },
 )
+
+watch(resolvedTheme, () => {
+  void reinitializeForTheme()
+})
 
 onBeforeUnmount(() => {
   observer?.disconnect()

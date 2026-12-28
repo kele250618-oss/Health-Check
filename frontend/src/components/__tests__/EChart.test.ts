@@ -1,9 +1,10 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus from 'element-plus'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { EChartsOption } from 'echarts'
 import EChart from '@/components/EChart.vue'
+import { useTheme } from '@/composables/useTheme'
 import type { ChartDataTable } from '@/utils/chart'
 
 const mocks = vi.hoisted(() => ({
@@ -167,6 +168,22 @@ describe('EChart 无障碍短/长描述与数据表回退', () => {
     expect(vm.getDataURL()).toBe('data:image/png;base64,AAAA')
     expect(mocks.getDataURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'png', pixelRatio: 2 }))
     wrapper.unmount()
+  })
+
+  it('主题切换时重建 ECharts 实例并重新应用当前 option', async () => {
+    const { setMode } = useTheme()
+    setMode('light')
+    const wrapper = mountChart()
+    await flushPromises()
+    expect(mocks.init).toHaveBeenCalledTimes(1)
+
+    setMode('dark')
+    await flushPromises()
+    expect(mocks.dispose).toHaveBeenCalledTimes(1)
+    expect(mocks.init).toHaveBeenCalledTimes(2)
+
+    wrapper.unmount()
+    setMode('light')
   })
 
   it('打印前自动展开数据表、打印后恢复原状态', async () => {
