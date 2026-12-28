@@ -1,0 +1,50 @@
+{
+  "browser": "edge",
+  "label": "teacher-batch",
+  "url": "http://127.0.0.1:5173/teacher/batches/1",
+  "capturedAt": "2026-12-28T05:43:56.624Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "meta": {
+    "pathname": "/teacher/batches/1",
+    "url": "http://127.0.0.1:5173/teacher/batches/1",
+    "title": "批次工作台 · FitInsight",
+    "h1": "2026 年秋季学期模拟体测",
+    "mainText": "教师端 · 批次工作台 2026 年秋季学期模拟体测 页面说明 返回工作台 刷新 分析看板 关闭批次 进行中 模拟数据 DEMO_2024 v1 · 演示规则（程序联调模拟数据） 应测人数按“班级学生数 − 已批准免测人数”计算；已测人数仅统计已有当前发布版成绩的学生； 待补测包含尚未录入与仍在处理中的学生。更新于 13:43。 应测 4 班级 4 人 − 免测 0 人 已测 2 已有当前发布版成绩 免测 0 免测审核通过 待补测 2 应测 − 已测 未开始 2 草稿 0 已评分待复核 0 已复核待发布 0 免测待审核 1 历史归档 0 学生名单与进度 逐条录入 CSV 导入 免测审核 1 成绩申诉 全部状态 共 4 / 4 人 下载 CSV 模板 逐条录入 学生 当前进度 修订 / 类型 总分 报告 操作 学 学生甲 student_a · 学生分组 DEMO 已发布 第 1 版 86.0 模板回退 查看成绩 学 学生乙 student_b · 学生分组 DEMO 已发布 第 1 版 84.0 模板回退 查看成绩 学 学生丙 student_c · 学生分组 DEMO 未开始 免测待",
+    "statePanels": [],
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2
+  },
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [
+      "aside.sidebar"
+    ],
+    "interactiveCount": 27,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [
+      "div.el-table__header-wrapper: 学生 当前进度 修订 / 类型 总分 报告 操作",
+      "small.: student_a · 学生分组 DEMO",
+      "small.: student_b · 学生分组 DEMO",
+      "small.: student_c · 学生分组 DEMO",
+      "small.: student_d · 学生分组 DEMO"
+    ],
+    "tables": [
+      {
+        "sw": 654,
+        "cw": 654,
+        "overflowX": "hidden"
+      }
+    ],
+    "scrollHeight": 1135,
+    "bodyScrollWidth": 720
+  },
+  "overlays": [],
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/edge-teacher-batch-720.png"
+}

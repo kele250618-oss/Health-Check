@@ -1,0 +1,16 @@
+﻿ENVIRONMENT SNAPSHOT 2026-12-28 13:44:32.784 +08:00
+workspace=C:\Users\ASUS\Desktop\Health Check
+os=Microsoft Windows 11 家庭版 中文版 10.0.26300
+head=d5b23876dee5a133eebbbe464ba5a79a2f37ccca
+branch=main
+JAVA_HOME=D:\文件\Java\jdk-17.0.17
+java_on_PATH=java version "25.0.2" 2026-01-20 LTS
+java_JDK17=java version "17.0.17" 2025-10-21 LTS
+maven_wrapper=distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip
+node_DSH=v24.21.0
+mysql=D:\MySQL\MySQL Server 8.0\bin\mysql.exe  Ver 8.0.45 for Win64 on x86_64 (MySQL Community Server - GPL)
+TEST_DB_URL=jdbc:mysql://127.0.0.1:3307/health_check_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+TEST_DB_USER=health_app
+secrets_in_backend_log:
+  not_found TEST_DB_PASSWORD
+  not_found DB_PASSWORD

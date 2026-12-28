@@ -1,0 +1,227 @@
+[
+  {
+    "sel": ".analytics-toolbar__hint",
+    "text": "不同规则版本不合并计算等级与趋势；DEMO 规则标记为模拟数据。",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".analytics-toolbar__hint",
+    "text": "每个班级取所选规则版本下最新批次；专业/学年/年级为跨班聚合。",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".chart-meta",
+    "text": "有效样本 n = 11 规则版本 GB_2014 v1 · 国家学生",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".chart-meta",
+    "text": "有效样本 n = 11 规则版本 GB_2014 v1 · 国家学生",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".chart-meta",
+    "text": "有效样本 n = 11 规则版本 GB_2014 v1 · 国家学生",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".chart-meta",
+    "text": "聚合维度 按班级 分组数 2 不展示个人排名",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".echart__description",
+    "text": "等级构成（有效样本 n=11）：优秀 3 人（27.3%）、良好 3",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".echart__description",
+    "text": "总分数段分布（有效样本 n=11，满分 120 分）：0–59.9 ",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".echart__description",
+    "text": "单项得分≥60 比例（按达成率由低到高排列；分母为该项已有有效得分的",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".echart__description",
+    "text": "分组对比（按班级）：2024级 社会体育指导与管理 1 班有效样本 ",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".echart__description",
+    "text": "规则版本覆盖：DEMO_2024 v1（已启用，模拟数据）批次 2 ",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".context-card__compliance",
+    "text": "统计数字由服务端确定性聚合，不调用模型生成；本页不返回学生姓名、学号",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".metric__hint",
+    "text": "当前已发布版本中总分非空且未批准免测的学生记录",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".metric__hint",
+    "text": "13 条在册记录 − 免测 1 条",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".metric__hint",
+    "text": "完成率 91.7%",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".metric__hint",
+    "text": "已批准；另有 0 条待审核",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".metric__hint",
+    "text": "应测 − 已测",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".metric__hint",
+    "text": "达到「及格」及以上 10 / 11 人（阈值 ≥ 60 分）",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".topbar__crumb",
+    "text": "管理端 · 统计分析 / 统计分析与可视化",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".topbar__user-text small",
+    "text": "admin",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".context-card__fact span",
+    "text": "规则版本",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".context-card__fact span",
+    "text": "聚合维度",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".context-card__fact span",
+    "text": "规则满分",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".context-card__fact span",
+    "text": "平均总分",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  },
+  {
+    "sel": ".context-card__fact span",
+    "text": "生成时间",
+    "color": "rgb(140, 151, 148)",
+    "bg": "rgb(255, 255, 255)",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "ratio": 3.01
+  }
+]

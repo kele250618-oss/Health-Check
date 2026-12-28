@@ -1,0 +1,14 @@
+{
+  "backendDemoAccounts": {
+    "url": "http://127.0.0.1:18080/api/v1/auth/demo-accounts",
+    "status": 200
+  },
+  "frontendLogin": {
+    "url": "http://127.0.0.1:5173/login",
+    "status": 200
+  },
+  "frontendMainModule": {
+    "url": "http://127.0.0.1:5173/src/main.ts",
+    "status": 200
+  }
+}

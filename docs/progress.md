@@ -2098,3 +2098,42 @@ pm run build：成功（Vite 构建通过），退出码 0。
 - **过程发现（非当前代码缺陷）**：03:00 首轮 D2 曾出现 SSE `/notifications/stream` 403、`/analytics/admin/teacher-workload` 404 与管理员分析选择器超时；核对为 18080 仍运行 02:49 旧 jar（源码已新增 SSE/FR-08），03:04 重启后上述 403/404 均消失。
 - **测试脚本适配（未改业务源码/迁移/旧证据）**：附近运动场所按新 UI 先展开「高级设置」再校验中心点/坐标系，来源芯片改为「实时数据/缓存数据（降级）」、地图入口改「在地图应用中查看」；SSE 长连接在导航/关闭时的 `net::ERR_ABORTED` 不计为请求失败；周报无计划 409 仍仅在对应 `expectedApi` 命中时豁免。
 - **边界**：本轮为当前未提交工作区（V21 等）快照，不是最终冻结；D1/D2 覆盖认证/账户/通知/导入导出与角色页面回归，EXAM-03 写操作主链路由 `ScoreAppealIntegrationTest` 13/13 与 UI 证据覆盖，不将本结果写成 EXAM-03 浏览器 E2E；本轮未运行性能基准、真实外部模型/高德、物理打印/PDF、真实读屏/跨浏览器、RES-01/RES-02 人工证据与决策门控项。汇总见 `docs/evidence/full-chain-20261227/team/current-build-d-results.md`。
+
+### 106. 通知硬化：时间窗口 DND 与按渠道偏好（2026-12-28 13:22～13:45，Asia/Shanghai）
+
+用户“分工执行”并选择“通知后续硬化”后，按分工启动 3 个子代理：后端硬化（实现 + 测试）、前端硬化（对话框 + 测试）、渠道/实时边界文档。完成 V22 时间窗口 DND、四个渠道偏好字段与相关接口/UI；保留 SSE 未读流与 60s 轮询，不实现 WebSocket，不实际发送外部渠道。
+
+**改动文件**
+- 迁移：`V22__notification_preferences_dnd_and_channels.sql`，为 `notification_preferences` 增加 `dnd_start_time`、`dnd_end_time`、`channel_in_app`、`channel_email`、`channel_sms`、`channel_wechat`；V1～V21 未改。
+- 后端：`NotificationPreference`、`NotificationPreferenceMapper`、`NotificationPreferencesRequest/View`、`NotificationPreferenceService` 支持时间窗 DND、`dndActive`、渠道开关与校验；`NotificationService` 可选通知按 `IN_APP` + 类型 + DND 判定，强制类型绕过偏好；`NotificationImportExportIntegrationTest` 扩展 n14 并新增 n16/n17；新增 `NotificationDndWindowTest`。
+- 前端：`api/notification.ts` 增加时间/渠道字段与类型；`NotificationPreferencesDialog.vue` 增加免打扰时段（HH:mm 时间选择、全天/跨午夜提示、单边拦截）、4 个渠道开关（外部标注未接入、仅保存偏好）与状态提示；测试扩展到 7 项。
+- 文档与证据：新增 [通知渠道适配与实时推送边界](通知渠道适配与实时推送边界_2026-12-28.md)；`docs/决策确认单_2026-12-28_通知渠道与实时推送.md` 实施结果更新；`docs/api.md` §15.1 已同步；`tests/e2e/notification_hardening_flow.mjs`、`docs/evidence/ui-audit/notification-hardening-20261228/`（4 张截图 + README）；本节、`docs/test-record.md` §76。
+
+**行为口径**
+- DND 时间由服务端 `Clock`（`Asia/Shanghai`）判断：DND 关闭不生效；开启且起止均为空=全天；起止均有值=时间窗，支持跨午夜，开始含、结束不含；开始=结束=全天；单边或非法时间 422 `VALIDATION_ERROR`。GET/PUT 返回计算后的 `dndActive`。
+- 可选通知（6 类）仅当 `channels.IN_APP=true`、类型开关为 true、当前不在 DND 窗口时生成；强制通知（6 类）始终站内投递。关闭/DND 的抑制不补发，已有通知不删除。
+- `channels` 默认为 `IN_APP=true`、`EMAIL=false`、`SMS=false`、`WECHAT=false`；`EMAIL`/`SMS`/`WECHAT` 可保存偏好并返回 `unavailableChannels`，当前没有发送实现、依赖或 outbox。
+- SSE/WebSocket 边界不变：SSE 仅推 `unreadCount`，WebSocket 未实现；渠道适配器方案只归档，不接入校方凭据。
+
+**验证（实跑）**
+- 后端定向：`NotificationImportExportIntegrationTest` **17/17 通过**（V22）；`NotificationDndWindowTest` **6/6 通过**。
+- 后端全量：**22 测试类 / 204 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 79.241 s，Maven 1:25（13:33～13:34）。
+- 前端定向：`NotificationPreferencesDialog.test.ts` 7/7、`NotificationCenter.test.ts` 14/14 通过（子代理）；typecheck 退出码 0；构建退出码 0（2435 modules，15.19 s）。
+- 前端全量（`--maxWorkers=2`）：**45 文件 / 265 项通过**，0 失败，60.33 s（13:43；并行 AppLayout 侧边栏分组改动修复后复跑；本包相关文件均通过）。
+- 浏览器：`notify_hardening_student` 在 390/1440 设置 `22:00–08:00` 跨午夜 DND + 邮件渠道偏好，保存/刷新后持久化；CSP/接口返回未接入提示；页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401。验收后清理临时账号/偏好/通知/同意/成员/审计。
+
+**边界**：时间窗使用服务端统一时区，不提供用户级时区；DND 仅抑制可选站内通知、不排队补发；渠道偏好为全局渠道维度（非类型×渠道矩阵），外部渠道无真实发送；未实现 WebSocket、外部适配器、outbox、联系方式/同意/退订；SSE 生产代理/心跳/连接上限仍属后续。UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-hardening-20261228/README.md)。
+
+### 107. 分工执行：补齐 FR-08 live E2E 与 EXAM-03 V22 快照生命周期复核（2026-12-28 13:49～14:08，Asia/Shanghai；未提交）
+
+按用户“分工执行”并选择“证据与回归收口”，本轮只补两个未分配的 live 浏览器缺口；A17、全量回归/性能、脏工作区与最终冻结文档由并行任务处理，本会话没有重复执行、也没有改动它们的结论。执行期间 V22 通知硬化与前端收尾仍在修改源码，以下均为可复核的时点快照，不是最终冻结。
+
+**FR-08 live 浏览器 E2E**
+- 新增 `tests/e2e/admin_teacher_workload_flow.mjs`：不注册 `page.route`，真实访问 18080/5173；浏览器响应与同会话直连 18080 深比较，证明非 mock。13:53:28～13:53:37 的高权限实跑结果：**56 项检查，50 通过、0 失败、6 未覆盖，退出码 0**；覆盖两个真实学期、2 个批次、2 名教师、汇总/教师表/批次列与 1440/390 无横向溢出。浏览器 `/api/v1` 唯一非 GET 为两次登录 `POST /sessions`，无业务写入。证据：[docs/evidence/fr08-live-20261228](evidence/fr08-live-20261228/README.md)（脚本、`result.json`、`run.log`、`README.md`、4 张截图）。6 项未覆盖均因真实演示数据不具备：停用教师、管理员创建/未指定负责教师批次、应测 0 的“—”、批次/教师/学期空态。观察项：初始/恢复全部学期时学期选择框显示 placeholder“请选择”而非“全部学期”（Element Plus 空值处理）；请求与数据一致，已记入 `result.json`，本轮未改代码。
+
+**EXAM-03 生命周期（V22 隔离快照）**
+- 原计划使用 03:03:40 的 V21 jar，但该 jar 在并行构建中被替换，运行中的 JVM 出现 logback `NoClassDefFoundError`、`/api/v1/me` 挂起；V21 尝试与失败日志保留在 [docs/evidence/exam03-v21-20261228](evidence/exam03-v21-20261228/README.md)，不得当作通过。
+- 改用稳定 V22 快照副本（33,839,661 B，SHA-256 `3B5E7E31E3FF2BF7EF717D0CD6B8B579E3B3D83A23B1645575B4E99AB4331A79`）与新隔离库 `health_check_exam03_v22_20261228`：后端 18084、隔离 Vite 5178 真实代理（未设置 `EXAM03_BACKEND`，原 `lifecycle.mjs` 未改）。13:53:24～13:53:40 实跑：**29/29 通过、0 失败、1 个已裁决 GAP、pageErrors=0、退出码 0**；报告均为 `FALLBACK / EXTERNAL_DISABLED`。已知 GAP：学生“成绩确认与申诉”页不展示已更正的申诉状态（2026-12-28 02:57 已裁决 A：保持接口只读当前发布版；学生通过通知与“全部记录”的新成绩看到结果），不计为通过。
+- 此前 5173 + Playwright API 路由转发时，转发层把 SSE 的 `Accept` 改成 `application/json`，出现 500 导致 28/1；本轮改走真实 Vite 代理后页面质量断言通过，该失败归因为测试夹具问题而非产品断言。证据：[docs/evidence/exam03-v22-20261228](evidence/exam03-v22-20261228/README.md)（README、environment.json、summary.json、lifecycle.log、8 张截图、隔离前端脚本）。18084/5178 已由 lead 停止并于 13:59 只读确认释放；18080/5173/3307 未改；两个隔离库保留，未写入 `health_check`/`health_check_test`。
+
+**边界与下一步**：本轮不改业务源码/迁移/现有测试/配置，不提交/推送；新增脚本与证据目录均未跟踪。两项证据补充了证据缺口矩阵 #8/#9 在当前 V22 快照上的 live 覆盖，但不能替代最终冻结构建上的复跑：并行基线记录显示 V22 后端全量为 22 类/204 项、前端 45 文件/265 项（后者仍处 13:50 快照，源码仍在变化）；这些数字与 V21 的 21/196、44/253 及历史 23/198 的合并口径以最终冻结收口为准。

@@ -24,6 +24,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +51,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class NotificationImportExportIntegrationTest {
 
     private static final String CSRF_HEADER = "X-XSRF-TOKEN";
+    private static final DateTimeFormatter DND_TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
 
     @Autowired
     private MockMvc mockMvc;
@@ -161,6 +166,12 @@ class NotificationImportExportIntegrationTest {
     private int countByType(long userId, String type) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = ?", Integer.class, userId, type);
+        return count == null ? 0 : count;
+    }
+
+    private int countByTitle(long userId, String title) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = ?", Integer.class, userId, title);
         return count == null ? 0 : count;
     }
 
@@ -811,15 +822,28 @@ class NotificationImportExportIntegrationTest {
     @Order(14)
     @DisplayName("n14 通知偏好/免打扰：可选类型可关闭；DND 暂停可选；系统通知始终保留")
     void n14_notificationPreferencesAndDnd() throws Exception {
+        // 从“无偏好行”状态开始，验证未保存过偏好的用户默认值。
+        jdbcTemplate.update("DELETE FROM notification_preferences WHERE user_id = ?", studentAId);
         assertThat(mockMvc.perform(get("/api/v1/notifications/preferences")).andReturn()
                 .getResponse().getStatus()).isEqualTo(401);
         MvcResult defaults = doGet(studentA, "/api/v1/notifications/preferences");
         assertThat(defaults.getResponse().getStatus()).isEqualTo(200);
         JsonNode defaultPref = body(defaults);
         assertThat(defaultPref.path("dndEnabled").asBoolean()).isFalse();
+        assertThat(defaultPref.path("dndStartTime").isNull()).isTrue();
+        assertThat(defaultPref.path("dndEndTime").isNull()).isTrue();
+        assertThat(defaultPref.path("dndActive").asBoolean()).isFalse();
         assertThat(defaultPref.path("optionalTypes").path("REPORT_PUBLISHED").asBoolean()).isTrue();
         assertThat(defaultPref.path("optionalTypes").has("SYSTEM")).isFalse();
         assertThat(defaultPref.path("mandatoryTypes").toString()).contains("SYSTEM");
+        assertThat(defaultPref.path("channels").size()).isEqualTo(4);
+        assertThat(defaultPref.path("channels").path("IN_APP").asBoolean()).isTrue();
+        assertThat(defaultPref.path("channels").path("EMAIL").asBoolean()).isFalse();
+        assertThat(defaultPref.path("channels").path("SMS").asBoolean()).isFalse();
+        assertThat(defaultPref.path("channels").path("WECHAT").asBoolean()).isFalse();
+        assertThat(defaultPref.path("availableChannels").toString()).isEqualTo("[\"IN_APP\"]");
+        assertThat(defaultPref.path("unavailableChannels").toString())
+                .isEqualTo("[\"EMAIL\",\"SMS\",\"WECHAT\"]");
 
         MvcResult selected = doPut(studentA, "/api/v1/notifications/preferences",
                 map("dndEnabled", false, "optionalTypes", map("REPORT_PUBLISHED", false)));
@@ -839,6 +863,10 @@ class NotificationImportExportIntegrationTest {
                 map("dndEnabled", true, "optionalTypes", map("REPORT_PUBLISHED", true)));
         assertThat(dnd.getResponse().getStatus()).isEqualTo(200);
         assertThat(body(dnd).path("dndEnabled").asBoolean()).isTrue();
+        // 未提供时间且 DND 开启：按全天免打扰处理，dndActive 立即可见。
+        assertThat(body(dnd).path("dndStartTime").isNull()).isTrue();
+        assertThat(body(dnd).path("dndEndTime").isNull()).isTrue();
+        assertThat(body(dnd).path("dndActive").asBoolean()).isTrue();
         notificationService.notify(studentAId, NotificationService.TYPE_REPORT_PUBLISHED,
                 "偏好-DND成绩", "免打扰期间不生成", null);
         notificationService.notify(studentAId, NotificationService.TYPE_MAKEUP_CREATED,
@@ -863,6 +891,7 @@ class NotificationImportExportIntegrationTest {
                         "SCORE_APPEAL_CORRECTED", true)));
         assertThat(restored.getResponse().getStatus()).isEqualTo(200);
         assertThat(body(restored).path("dndEnabled").asBoolean()).isFalse();
+        assertThat(body(restored).path("dndActive").asBoolean()).isFalse();
     }
 
     @Test
@@ -879,5 +908,217 @@ class NotificationImportExportIntegrationTest {
         assertThat(result.getResponse().getContentAsString()).contains("event:unread");
         assertThat(result.getResponse().getContentAsString()).contains("unreadCount");
         result.getRequest().getAsyncContext().complete();
+    }
+
+    @Test
+    @Order(16)
+    @DisplayName("n16 渠道与 DND 时间窗：默认值、API/DB 持久化、渠道与时间窗决定可选通知投递，强制通知始终投递")
+    void n16_channelsAndDndWindowPreferences() throws Exception {
+        jdbcTemplate.update("DELETE FROM notification_preferences WHERE user_id = ?", studentBId);
+
+        // 1) 无偏好行：时间 null、DND 未生效、仅站内渠道默认开启。
+        MvcResult defaults = doGet(studentB, "/api/v1/notifications/preferences");
+        assertThat(defaults.getResponse().getStatus()).isEqualTo(200);
+        JsonNode defaultPref = body(defaults);
+        assertThat(defaultPref.path("dndEnabled").asBoolean()).isFalse();
+        assertThat(defaultPref.path("dndStartTime").isNull()).isTrue();
+        assertThat(defaultPref.path("dndEndTime").isNull()).isTrue();
+        assertThat(defaultPref.path("dndActive").asBoolean()).isFalse();
+        JsonNode defaultChannels = defaultPref.path("channels");
+        assertThat(defaultChannels.size()).isEqualTo(4);
+        assertThat(defaultChannels.path("IN_APP").asBoolean()).isTrue();
+        assertThat(defaultChannels.path("EMAIL").asBoolean()).isFalse();
+        assertThat(defaultChannels.path("SMS").asBoolean()).isFalse();
+        assertThat(defaultChannels.path("WECHAT").asBoolean()).isFalse();
+        assertThat(defaultChannels.has("IN_APP")).isTrue();
+        assertThat(defaultChannels.has("EMAIL")).isTrue();
+        assertThat(defaultChannels.has("SMS")).isTrue();
+        assertThat(defaultChannels.has("WECHAT")).isTrue();
+
+        // 2) 更新时间窗与全部渠道：PUT 返回完整视图，GET 回读一致，DB 列真实持久化。
+        MvcResult updated = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "dndStartTime", "22:00", "dndEndTime", "06:00",
+                        "channels", map("IN_APP", true, "EMAIL", true, "SMS", true, "WECHAT", true)));
+        assertThat(updated.getResponse().getStatus()).isEqualTo(200);
+        JsonNode updatedBody = body(updated);
+        assertThat(updatedBody.path("dndEnabled").asBoolean()).isTrue();
+        assertThat(updatedBody.path("dndStartTime").asText()).isEqualTo("22:00");
+        assertThat(updatedBody.path("dndEndTime").asText()).isEqualTo("06:00");
+        assertThat(updatedBody.path("channels").path("IN_APP").asBoolean()).isTrue();
+        assertThat(updatedBody.path("channels").path("EMAIL").asBoolean()).isTrue();
+        assertThat(updatedBody.path("channels").path("SMS").asBoolean()).isTrue();
+        assertThat(updatedBody.path("channels").path("WECHAT").asBoolean()).isTrue();
+        MvcResult readBack = doGet(studentB, "/api/v1/notifications/preferences");
+        assertThat(readBack.getResponse().getStatus()).isEqualTo(200);
+        JsonNode readBackBody = body(readBack);
+        assertThat(readBackBody.path("dndStartTime").asText()).isEqualTo("22:00");
+        assertThat(readBackBody.path("dndEndTime").asText()).isEqualTo("06:00");
+        assertThat(readBackBody.path("channels").path("EMAIL").asBoolean()).isTrue();
+        Map<String, Object> row = jdbcTemplate.queryForMap(
+                "SELECT TIME_FORMAT(dnd_start_time, '%H:%i') AS dnd_start, "
+                        + "TIME_FORMAT(dnd_end_time, '%H:%i') AS dnd_end, "
+                        + "channel_in_app + 0 AS channel_in_app, channel_email + 0 AS channel_email, "
+                        + "channel_sms + 0 AS channel_sms, channel_wechat + 0 AS channel_wechat "
+                        + "FROM notification_preferences WHERE user_id = ?", studentBId);
+        assertThat(row.get("dnd_start")).isEqualTo("22:00");
+        assertThat(row.get("dnd_end")).isEqualTo("06:00");
+        assertThat(((Number) row.get("channel_in_app")).intValue()).isEqualTo(1);
+        assertThat(((Number) row.get("channel_email")).intValue()).isEqualTo(1);
+        assertThat(((Number) row.get("channel_sms")).intValue()).isEqualTo(1);
+        assertThat(((Number) row.get("channel_wechat")).intValue()).isEqualTo(1);
+
+        // 3) 当前时间位于时间窗内（相对当前时刻取窗，避免固定时刻导致波动）：可选通知被 DND 抑制。
+        LocalTime now = LocalTime.now(SHANGHAI);
+        MvcResult active = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true,
+                        "dndStartTime", now.minusMinutes(30).format(DND_TIME),
+                        "dndEndTime", now.plusMinutes(30).format(DND_TIME),
+                        "channels", map("IN_APP", true)));
+        assertThat(active.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(active).path("dndActive").asBoolean()).isTrue();
+        notificationService.notify(studentBId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "渠道-DND内可选", "时间窗内可选通知不生成站内通知", null);
+        notificationService.notify(studentBId, NotificationService.TYPE_SYSTEM,
+                "渠道-DND内强制", "强制通知不受 DND 与渠道偏好影响", null);
+        assertThat(countByTitle(studentBId, "渠道-DND内可选")).isZero();
+        assertThat(countByTitle(studentBId, "渠道-DND内强制")).isEqualTo(1);
+
+        // 4) 时间窗之外：可选通知恢复投递；外部渠道即使为 true 也不会替代站内投递。
+        LocalTime later = LocalTime.now(SHANGHAI);
+        MvcResult inactive = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true,
+                        "dndStartTime", later.plusMinutes(30).format(DND_TIME),
+                        "dndEndTime", later.plusMinutes(60).format(DND_TIME),
+                        "channels", map("IN_APP", true)));
+        assertThat(inactive.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(inactive).path("dndActive").asBoolean()).isFalse();
+        notificationService.notify(studentBId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "渠道-DND外可选", "时间窗外可选通知正常生成站内通知", null);
+        notificationService.notify(studentBId, NotificationService.TYPE_SCORE_APPEAL_SUBMITTED,
+                "渠道-DND外强制", "强制通知始终站内投递", null);
+        assertThat(countByTitle(studentBId, "渠道-DND外可选")).isEqualTo(1);
+        assertThat(countByTitle(studentBId, "渠道-DND外强制")).isEqualTo(1);
+
+        // 5) 关闭站内渠道但开启外部渠道：可选通知仍被抑制；强制通知不受影响。
+        //    当前不存在邮件/短信/微信发送实现，这里只能验证外部渠道开关不会产生站内投递。
+        MvcResult inAppOff = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", false, "dndStartTime", null, "dndEndTime", null,
+                        "channels", map("IN_APP", false)));
+        assertThat(inAppOff.getResponse().getStatus()).isEqualTo(200);
+        JsonNode inAppOffBody = body(inAppOff);
+        assertThat(inAppOffBody.path("dndActive").asBoolean()).isFalse();
+        assertThat(inAppOffBody.path("channels").path("IN_APP").asBoolean()).isFalse();
+        assertThat(inAppOffBody.path("channels").path("EMAIL").asBoolean()).isTrue();
+        assertThat(inAppOffBody.path("channels").path("SMS").asBoolean()).isTrue();
+        assertThat(inAppOffBody.path("channels").path("WECHAT").asBoolean()).isTrue();
+        notificationService.notify(studentBId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "渠道-站内关闭可选", "关闭站内渠道后可选通知不生成", null);
+        notificationService.notify(studentBId, NotificationService.TYPE_SYSTEM,
+                "渠道-站内关闭强制", "关闭站内渠道不影响强制通知", null);
+        assertThat(countByTitle(studentBId, "渠道-站内关闭可选")).isZero();
+        assertThat(countByTitle(studentBId, "渠道-站内关闭强制")).isEqualTo(1);
+
+        // 恢复默认渠道，避免影响后续用例。
+        MvcResult restored = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", false, "dndStartTime", null, "dndEndTime", null,
+                        "channels", map("IN_APP", true, "EMAIL", false, "SMS", false, "WECHAT", false)));
+        assertThat(restored.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(restored).path("channels").path("IN_APP").asBoolean()).isTrue();
+        assertThat(body(restored).path("channels").path("EMAIL").asBoolean()).isFalse();
+    }
+
+    @Test
+    @Order(17)
+    @DisplayName("n17 偏好校验与等时窗口：单时间字段/非法时间/未知与空值渠道 422 且不落库；等时 DND 视为全天")
+    void n17_dndValidationAndPreserveSemantics() throws Exception {
+        jdbcTemplate.update("DELETE FROM notification_preferences WHERE user_id = ?", studentBId);
+        String noRowSql = "SELECT COUNT(*) FROM notification_preferences WHERE user_id = ?";
+
+        // 只提供一个时间字段：422，并指出缺失的字段；不接受半套时间窗。
+        MvcResult oneTime = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "dndStartTime", "22:00"));
+        assertThat(oneTime.getResponse().getStatus()).isEqualTo(422);
+        JsonNode oneTimeBody = body(oneTime);
+        assertThat(oneTimeBody.path("code").asText()).isEqualTo("VALIDATION_ERROR");
+        assertThat(oneTimeBody.path("fieldErrors").toString()).contains("dndEndTime");
+
+        MvcResult onlyEnd = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "dndEndTime", "06:00"));
+        assertThat(onlyEnd.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(onlyEnd).path("fieldErrors").toString()).contains("dndStartTime");
+
+        // 时间格式不合法。
+        MvcResult invalidFormat = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "dndStartTime", "24:00", "dndEndTime", "06:00"));
+        assertThat(invalidFormat.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(invalidFormat).path("fieldErrors").toString()).contains("dndStartTime");
+
+        // 未知渠道键、渠道 null 值、类型 null 值均 422。
+        MvcResult unknownChannel = doPut(studentB, "/api/v1/notifications/preferences",
+                map("channels", map("PIGEON", true)));
+        assertThat(unknownChannel.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(unknownChannel).path("fieldErrors").toString()).contains("PIGEON");
+
+        MvcResult nullChannelValue = doPut(studentB, "/api/v1/notifications/preferences",
+                map("channels", map("EMAIL", null)));
+        assertThat(nullChannelValue.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(nullChannelValue).path("fieldErrors").toString()).contains("channels.EMAIL");
+
+        MvcResult nullOptionalValue = doPut(studentB, "/api/v1/notifications/preferences",
+                map("optionalTypes", map("REPORT_PUBLISHED", null)));
+        assertThat(nullOptionalValue.getResponse().getStatus()).isEqualTo(422);
+        assertThat(body(nullOptionalValue).path("fieldErrors").toString())
+                .contains("optionalTypes.REPORT_PUBLISHED");
+
+        // 所有校验失败均不得写入偏好行。
+        assertThat(jdbcTemplate.queryForObject(noRowSql, Integer.class, studentBId)).isZero();
+
+        // 开始与结束相等：视为全天 DND，可选通知被抑制。
+        MvcResult equal = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "dndStartTime", "08:00", "dndEndTime", "08:00",
+                        "channels", map("IN_APP", true, "EMAIL", true, "SMS", true, "WECHAT", true)));
+        assertThat(equal.getResponse().getStatus()).isEqualTo(200);
+        assertThat(body(equal).path("dndStartTime").asText()).isEqualTo("08:00");
+        assertThat(body(equal).path("dndEndTime").asText()).isEqualTo("08:00");
+        assertThat(body(equal).path("dndActive").asBoolean()).isTrue();
+        notificationService.notify(studentBId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "时间窗-等时可选", "开始等于结束按全天处理", null);
+        assertThat(countByTitle(studentBId, "时间窗-等时可选")).isZero();
+
+        // 两个时间均为 null 且 DND 开启：全天 DND（同时 channels 为 null 时保留原值）。
+        MvcResult allDay = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", true, "dndStartTime", null, "dndEndTime", null));
+        assertThat(allDay.getResponse().getStatus()).isEqualTo(200);
+        JsonNode allDayBody = body(allDay);
+        assertThat(allDayBody.path("dndStartTime").isNull()).isTrue();
+        assertThat(allDayBody.path("dndEndTime").isNull()).isTrue();
+        assertThat(allDayBody.path("dndActive").asBoolean()).isTrue();
+        assertThat(allDayBody.path("channels").path("EMAIL").asBoolean()).isTrue();
+        notificationService.notify(studentBId, NotificationService.TYPE_REPORT_PUBLISHED,
+                "时间窗-全天可选", "全天免打扰期间可选通知不生成", null);
+        notificationService.notify(studentBId, NotificationService.TYPE_SCORE_APPEAL_SUBMITTED,
+                "时间窗-全天强制", "全天免打扰不影响强制通知", null);
+        assertThat(countByTitle(studentBId, "时间窗-全天可选")).isZero();
+        assertThat(countByTitle(studentBId, "时间窗-全天强制")).isEqualTo(1);
+
+        // dndEnabled 为 null 保留当前 true；类型/渠道 map 为 null 均保留当前值。
+        MvcResult preserved = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", null, "optionalTypes", map("REPORT_PUBLISHED", true)));
+        assertThat(preserved.getResponse().getStatus()).isEqualTo(200);
+        JsonNode preservedBody = body(preserved);
+        assertThat(preservedBody.path("dndEnabled").asBoolean()).isTrue();
+        assertThat(preservedBody.path("dndActive").asBoolean()).isTrue();
+        assertThat(preservedBody.path("channels").path("EMAIL").asBoolean()).isTrue();
+
+        // 关闭 DND，时间保持清空，dndActive 立即变为 false。
+        MvcResult disabled = doPut(studentB, "/api/v1/notifications/preferences",
+                map("dndEnabled", false));
+        assertThat(disabled.getResponse().getStatus()).isEqualTo(200);
+        JsonNode disabledBody = body(disabled);
+        assertThat(disabledBody.path("dndEnabled").asBoolean()).isFalse();
+        assertThat(disabledBody.path("dndStartTime").isNull()).isTrue();
+        assertThat(disabledBody.path("dndEndTime").isNull()).isTrue();
+        assertThat(disabledBody.path("dndActive").asBoolean()).isFalse();
+        assertThat(disabledBody.path("channels").path("EMAIL").asBoolean()).isTrue();
     }
 }

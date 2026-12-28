@@ -1,0 +1,10 @@
+﻿start=2026-12-28T13:29:03.4031104+08:00
+command=.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test
+test_db_url=jdbc:mysql://127.0.0.1:3307/health_check_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+=== BACKEND FULL TEST START ===
+
+=== BACKEND FULL TEST END ===
+end=2026-12-28T13:30:53.7837348+08:00
+exit_code=0
+duration_seconds=110.37
+

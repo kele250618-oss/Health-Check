@@ -1,0 +1,10 @@
+﻿start=2026-12-28T13:51:36.2262266+08:00
+command=.\mvnw.cmd -B "-Dtest=AnalyticsPerformanceBenchmark" "-DargLine=-Djdk.attach.allowAttachSelf=true" "-Dperf.report=../docs/evidence/baseline-current-20261228/analytics-perf-5000.json" test
+test_db_url=jdbc:mysql://127.0.0.1:3307/health_check_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+=== PERFORMANCE BENCHMARK START ===
+
+=== PERFORMANCE BENCHMARK END ===
+end=2026-12-28T13:53:45.7510789+08:00
+exit_code=0
+duration_seconds=129.52
+

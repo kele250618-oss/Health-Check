@@ -1,0 +1,151 @@
+- complementary:
+  - strong: FitInsight
+  - text: 体质健康测试系统 学生端工作区 student_a
+  - navigation "主菜单":
+    - text: 功能菜单
+    - button "我的体测" [expanded]
+    - group "我的体测":
+      - link "我的体质档案":
+        - /url: /student
+        - img
+        - text: 我的体质档案
+      - link "历史成绩与对比":
+        - /url: /student/history
+        - img
+        - text: 历史成绩与对比
+      - link "体测报告分层解读":
+        - /url: /student/ext/report
+        - img
+        - text: 体测报告分层解读
+    - button "综合提升"
+    - group "综合提升"
+    - button "健康指导"
+    - group "健康指导"
+    - link "授权设置":
+      - /url: /student/growth/consents
+      - img
+      - text: 授权设置
+  - text: 演示环境
+  - paragraph:
+    - strong: DEMO_2024
+    - text: 仅供模拟演示。评分规则以批次绑定的版本为准。
+  - text: FitInsight v1.0.0 Spring Boot · Vue 3
+- banner:
+  - button "折叠菜单" [expanded]:
+    - img
+  - text: 学生端 /
+  - strong: 我的体质档案
+  - button "搜索功能（Ctrl+K 或 Cmd+K）": 搜索功能 Ctrl K
+  - button "打开公告":
+    - img
+  - text: 学生端
+  - button "账户菜单：学生甲":
+    - text: 学
+    - strong: 学生甲
+    - text: student_a
+- main:
+  - text: 学生端 · 个人体质档案
+  - heading "你好，学生甲" [level=1]
+  - button "查看页面说明：只展示本人已发布的成绩，总分可下钻到原始值、规则区间、权重与贡献分。":
+    - img
+    - text: 页面说明
+  - button "刷新成绩":
+    - img
+    - text: 刷新成绩
+  - button "历史与对比":
+    - text: 历史与对比
+    - img
+  - text: 综合提升 · 今天做什么 → 为什么 → 完成后反馈
+  - heading "把一次体测成绩，变成每周可执行的训练与饮食安排" [level=2]
+  - paragraph: 尚未生成训练计划，可从“体质画像与情景模拟”开始，或直接创建每周计划。
+  - button "进入综合提升工作台":
+    - text: 进入综合提升工作台
+    - img
+  - article:
+    - text: 最近一次已发布成绩 · 修订 1
+    - heading "2026 年秋季学期模拟体测" [level=2]
+    - paragraph: 2026-2027 学年第一学期 · 2024级 社会体育指导与管理 1 班
+    - text: 模拟数据 体测总分 86.0分 发布日期
+    - strong: 2026-12-27 02:03
+    - text: 评分规则
+    - strong: 演示规则（程序联调模拟数据） v1
+    - text: 评分项目
+    - strong: 2 项
+    - text: 解释报告
+    - strong: 模板报告
+    - text: 依据规则 DEMO_2024 冻结计算，总分与明细已随发布锁定。
+    - button "查看单项拆解"
+    - button "阅读解读报告"
+  - article:
+    - heading "单项得分一览" [level=3]
+    - paragraph: 横轴为命中区间后的得分（0–100 分）。
+    - figure:
+      - img "各评分项目得分条形图"
+      - paragraph: 单项得分（共 2 项，已评分 2 项）：50 米跑原始值 8.0 s，得分 80.0 分，规则区间 [8, 9) s，权重 0.4，贡献分 32.0000；立定跳远原始值 205.0 cm，得分 90.0 分，规则区间 [200, +∞) cm，权重 0.6，贡献分 54.0000。得分满分 100 分；缺测项不绘制、不补 0。
+      - button "查看数据表 ：各评分项目得分条形图"
+    - img
+    - text: 得分 × 权重 = 贡献分；缺测不补 0
+    - img
+    - text: 已评分 2/2 项 · DEMO_2024 v1 · 发布 2026-12-27
+  - text: 成绩下钻
+  - heading "单项得分与解读报告" [level=2]
+  - paragraph: 逐项拆解含原始值、规则区间、权重与贡献分；报告只依据已冻结的评分事实生成。
+  - tablist:
+    - tab "单项得分与薄弱项" [selected]
+    - tab "教师解读报告"
+  - tabpanel "单项得分与薄弱项":
+    - region "总分等级定位":
+      - text: 总分等级定位
+      - heading "等级带与当前分数位置" [level=3]
+      - text: 规则 演示规则（程序联调模拟数据） v1 模拟数据
+      - note:
+        - strong: 该规则版本未配置等级
+        - paragraph: 当前为 DEMO 模拟规则，仅用于流程验证，未配置等级区间；仅展示总分，不显示等级带、及格率与优秀率。
+    - article:
+      - text: "01"
+      - strong: 50 米跑
+      - group: 项目编码
+      - text: 8.0 s 速度 小数 1 位 越低越好 不限性别 · 全学段
+      - paragraph: 标准来源：《国家学生体质健康标准（2014年修订）》 说明：按秒（s）录入，保留 1 位小数；第二位小数非零时进一位（如 10.11 记为 10.2）。
+      - text: "[8, 9) s 80.0分 × 0.40 32.0000"
+    - article:
+      - text: "02"
+      - strong: 立定跳远
+      - group: 项目编码
+      - text: 205.0 cm 爆发力 整数 越高越好 不限性别 · 初中、高中、大学
+      - paragraph: 标准来源：《国家学生体质健康标准（2014年修订）》 说明：按厘米（cm）整数录入；测试 3 次取最好成绩，适用于初中、高中和大学。
+      - text: "[200, +∞) cm 90.0分 × 0.60 54.0000"
+    - text: 加权计算过程
+    - paragraph:
+      - text: "32.0000"
+      - emphasis: +
+      - text: "54.0000"
+      - emphasis: =
+      - text: "86.0000"
+    - paragraph: 每项贡献分 = 命中区间得分 × 该推荐权重；求和时保留完整精度，仅在汇总后舍入。
+    - text: 最终总分 86.0分 汇总后 HALF_UP 四舍五入保留 1 位小数
+  - text: 测试安排
+  - heading "我的体测批次与免测申请" [level=2]
+  - paragraph: 免测申请由本人提交、任课教师审核，通过后该批次按免测处理。
+  - article:
+    - text: 进行中 模拟数据
+    - heading "2025-2026 学年春季学期模拟体测（历史对照）" [level=3]
+    - paragraph: 2025-2026 学年第二学期 · 2024级 社会体育指导与管理 1 班
+    - text: 已发布
+    - strong: "80.0"
+    - text: 评分规则
+    - strong: 演示规则（程序联调模拟数据）
+    - text: 免测状态
+    - strong: 未申请
+    - button "查看本次成绩"
+  - article:
+    - text: 进行中 模拟数据
+    - heading "2026 年秋季学期模拟体测" [level=3]
+    - paragraph: 2026-2027 学年第一学期 · 2024级 社会体育指导与管理 1 班
+    - text: 已发布
+    - strong: "86.0"
+    - text: 评分规则
+    - strong: 演示规则（程序联调模拟数据）
+    - text: 免测状态
+    - strong: 未申请
+    - button "查看本次成绩"

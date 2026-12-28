@@ -946,3 +946,31 @@ UI 证据见 [notification-preferences-20261228](evidence/ui-audit/notification-
 - 03:00 首轮 D2 曾出现 SSE `/notifications/stream` 403、`/analytics/admin/teacher-workload` 404、分析页选择器超时；核对为 18080 仍运行 02:49 旧 jar、源码已新增 SSE/FR-08；03:04 重启后 403/404 消失，非当前代码缺陷。
 - 测试脚本已适配当前 UI 与 SSE：附近场所检查需先展开「高级设置」后再校验中心点/坐标系，来源文案改为「实时数据/缓存数据（降级）」，地图入口改「在地图应用中查看」；SSE 长连接在导航/关闭时的 `net::ERR_ABORTED` 不计为请求失败；周报 409 只在对应 `expectedApi` 命中时豁免。未改业务源码/迁移/旧证据。
 - 边界：当前未提交 V21 工作区快照，非最终冻结；EXAM-03 写操作主链路由 `ScoreAppealIntegrationTest` 13/13 与其 UI 证据覆盖，本记录不写成 EXAM-03 浏览器 E2E；未执行性能基准、真实模型/高德、真实打印/读屏、RES 人工证据与决策门控项。汇总见 `evidence/full-chain-20261227/team/current-build-d-results.md`。
+
+### 76. 通知硬化：时间窗口 DND 与按渠道偏好（2026-12-28 13:22～13:45，Asia/Shanghai）
+
+| 命令/场景 | 实际结果 |
+| --- | --- |
+| `NotificationImportExportIntegrationTest`（V22） | **17/17 通过**（偏好时间窗/渠道/校验、DND 窗口集成边界），0 失败/错误/跳过 |
+| `NotificationDndWindowTest` | **6/6 通过**（全天、跨午夜、开始含/结束不含、开始=结束、关闭、单边不抑制） |
+| 后端全量 | **22 测试类 204 项通过**，0 失败/错误/跳过，退出码 0；测试类耗时合计 79.241 s，Maven 1:25（13:33～13:34） |
+| 前端定向 | `NotificationPreferencesDialog.test.ts` **7/7**、`NotificationCenter.test.ts` **14/14** 通过；typecheck 退出码 0 |
+| 前端全量 `vitest run --maxWorkers=2` | **45 文件 265 项通过**，0 失败，60.33 s（13:43；并行 AppLayout 侧边栏修复后复跑） |
+| 前端 build | 退出码 0，Vite 6.4.6，2435 modules，15.19 s |
+| 浏览器 | 390×844 / 1440×900：设置 `22:00–08:00` 跨午夜 DND 与邮件渠道偏好，保存/刷新后持久化；外部渠道始终显示未接入/仅保存偏好；页面横向溢出 0、真实 JS 异常 0，控制台仅登录 bootstrap 401 |
+
+UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-hardening-20261228/README.md)（4 张截图）。临时账号 `notify_hardening_student` 及其偏好/通知/同意/成员/审计已清理；开发库迁移至 V22。
+
+覆盖与边界：后端覆盖默认值、时间窗/全天/开始=结束/跨午夜/单边 422、in-app 关闭抑制、DND 抑制、强制类型绕过、外部渠道只保存；前端覆盖时间选择、单边拦截、跨午夜提示、渠道未接入标注与完整保存载荷。未实现 WebSocket、外部渠道发送/outbox/联系方式/同意退订、用户级时区、延迟补发、类型×渠道矩阵；SSE 仍只推未读数量并保留 60s 轮询。
+
+### 77. V22 快照 live E2E 补充：FR-08 与 EXAM-03（2026-12-28 13:49～14:08，Asia/Shanghai）
+
+| 命令/场景 | 实际结果 | 证据 |
+| --- | --- | --- |
+| FR-08 live 浏览器 | `tests/e2e/admin_teacher_workload_flow.mjs`；HC_FRONTEND=5173、HC_BACKEND=18080；无 `page.route` | **56 项：50 通过 / 0 失败 / 6 未覆盖**；退出码 0；浏览器响应与同会话直连 18080 深比较一致；2 学期/2 批次/2 教师，1440/390 无横向溢出 | [docs/evidence/fr08-live-20261228](evidence/fr08-live-20261228/README.md) |
+| EXAM-03 生命周期 | 隔离后端 18084（V22 快照副本 + `health_check_exam03_v22_20261228`）；隔离 Vite 5178 真实代理；原 `docs/evidence/exam03-verify/lifecycle.mjs`，未设 `EXAM03_BACKEND` | **29/29 通过、0 失败、1 个已裁决 GAP、pageErrors=0**；退出码 0；报告全部 `FALLBACK / EXTERNAL_DISABLED` | [docs/evidence/exam03-v22-20261228](evidence/exam03-v22-20261228/README.md) |
+
+说明：
+- FR-08 未覆盖：停用教师、管理员创建/未指定负责教师批次、应测 0 的“—”、批次/教师/学期空态；浏览器业务接口只读，唯一非 GET 为登录 `POST /api/v1/sessions`。观察项：初始/全部学期时选择框显示 placeholder“请选择”而非“全部学期”。
+- EXAM-03 已知 GAP：学生页不展示已更正申诉（02:57 裁决 A，不计通过）；V21 目标 jar 在尝试中被并行构建替换导致 `/me` 挂起，失败目录 [docs/evidence/exam03-v21-20261228](evidence/exam03-v21-20261228/README.md) 非通过；本轮基于 V22 稳定快照，不是最终冻结。
+- 两项均不改业务源码/迁移/共享数据库，不提交/推送；证据缺口矩阵 #8/#9 在当前 V22 快照获得 live 覆盖；最终冻结须在源码静默后统一复跑并合并数字（并行基线记录 V22 后端 22/204、前端 45/265，后者为 13:50 快照）。

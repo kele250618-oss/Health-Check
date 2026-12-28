@@ -446,6 +446,20 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
 }
+@media (max-width: 480px) {
+  .tpl-form__row > .el-form-item {
+    width: 100%;
+    min-width: 0;
+  }
+  .tpl-form__row :deep(.el-form-item__content) {
+    min-width: 0;
+    gap: var(--space-1);
+  }
+  .tpl-form__row :deep(.el-select),
+  .tpl-form__row :deep(.el-textarea) {
+    max-width: 100%;
+  }
+}
 
 @media (max-width: 520px) {
   .tpl-form :deep(.el-form-item) {

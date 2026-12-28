@@ -1,0 +1,23 @@
+﻿PRE-BENCHMARK CHECK 2026-12-28 13:51:24.136 +08:00
+HEAD=d5b23876dee5a133eebbbe464ba5a79a2f37ccca
+git_status_lines=258
+--- java test processes ---
+NONE
+--- node test/build processes ---
+NONE
+--- DB occupancy ---
+test_conns=0
+dev_conns=6
+flyway_latest=22
+--- latest backend source/module modifications ---
+2026-12-28 13:30:03.618 backend\src\test\java\com\healthcheck\NotificationImportExportIntegrationTest.java
+2026-12-28 13:29:31.134 backend\src\test\java\com\healthcheck\service\NotificationDndWindowTest.java
+2026-12-28 13:29:02.118 backend\src\main\java\com\healthcheck\service\NotificationPreferenceService.java
+2026-12-28 13:28:46.391 backend\src\main\java\com\healthcheck\mapper\NotificationPreferenceMapper.java
+2026-12-28 13:28:43.686 backend\src\main\java\com\healthcheck\domain\NotificationPreference.java
+--- latest frontend source modifications ---
+2026-12-28 13:51:20.871 frontend\src\components\AppLogo.vue
+2026-12-28 13:51:16.792 frontend\src\components\EChart.vue
+2026-12-28 13:51:07.921 frontend\src\utils\chart.ts
+2026-12-28 13:50:57.158 frontend\src\styles\main.css
+2026-12-28 13:49:48.533 frontend\src\App.vue

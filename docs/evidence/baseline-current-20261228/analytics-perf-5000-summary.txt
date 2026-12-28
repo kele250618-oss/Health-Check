@@ -1,0 +1,15 @@
+﻿ANALYTICS PERFORMANCE BENCHMARK SUMMARY
+source=analytics-perf-5000.json (generatedAt=2026-12-28T13:52:51.7376238)
+command=.\mvnw.cmd -B "-Dtest=AnalyticsPerformanceBenchmark" "-DargLine=-Djdk.attach.allowAttachSelf=true" "-Dperf.report=../docs/evidence/baseline-current-20261228/analytics-perf-5000.json" test
+database=health_check_test mysql=8.0.45 java=17.0.17 springProfile=test
+fixture: students=5000, classes=81, batches=162, currentPublishedTests=10000, results=20000, reports=10000, aiAudit=10000, pendingExemptions=400, seedMillis=61928
+method: warmup=3, measuredIterations=30, queryIterations=10, targetP95Ms=1000.0
+result: worstP95Ms=489.513, targetP95Ms=1000.0, met=True
+scenarios:
+admin-overview:GB:CLASS | p50Ms=323.272 | p95Ms=384.246 | maxMs=401.987 | payloadBytes=44901
+admin-overview:GB:GRADE | p50Ms=313.377 | p95Ms=401.962 | maxMs=532.856 | payloadBytes=10240
+admin-overview:GB:MAJOR | p50Ms=291.0 | p95Ms=489.513 | maxMs=579.618 | payloadBytes=10336
+admin-overview:DEMO:CLASS | p50Ms=206.165 | p95Ms=293.36 | maxMs=301.851 | payloadBytes=32885
+admin-overview:GB:CLASS:class81 | p50Ms=126.848 | p95Ms=160.252 | maxMs=163.676 | payloadBytes=8984
+teacher-batch:GB:large-class(1000) | p50Ms=66.39 | p95Ms=104.478 | maxMs=112.524 | payloadBytes=3313
+teacher-batch:DEMO:regular-class(50) | p50Ms=8.34 | p95Ms=10.796 | maxMs=13.169 | payloadBytes=1976

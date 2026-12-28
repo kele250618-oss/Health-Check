@@ -1,0 +1,12 @@
+﻿FRONTEND BASELINE SUMMARY
+commands=frontend-commands.meta.txt
+vue-tsc: exit=0, log_bytes=0
+vitest: exit=0
+Test Files  45 passed (45)
+Tests  265 passed (265)
+Duration  14.00s (transform 25.18s, setup 12.39s, collect 179.32s, tests 59.98s, environment 80.96s, prepare 12.21s)
+vite-build: exit=0
+✓ 2437 modules transformed.
+✓ built in 9.06s
+build_outDir=frontend/.tmp-build/baseline-current-20261228
+dist_mtime_checked=2026-12-28 13:45:09

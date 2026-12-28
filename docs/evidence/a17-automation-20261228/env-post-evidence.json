@@ -1,0 +1,37 @@
+﻿{
+    "capturedAt":  "2026-12-28T13:48:43.2547230+08:00",
+    "note":  "After the final A17 automation runs (13:43-13:45). The service changed again; this snapshot is NOT the run environment.",
+    "listener18080":  {
+                          "pid":  46532,
+                          "started":  "2026-12-28T13:46:46.7327720+08:00",
+                          "commandLine":  "\"D:\\文件\\Java\\jdk-17.0.17\\bin\\java.exe\" -jar \"C:\\Users\\ASUS\\Desktop\\Health Check\\backend\\target\\health-check-backend-1.0.0.jar\" "
+                      },
+    "backendJar":  {
+                       "path":  "backend\\target\\health-check-backend-1.0.0.jar",
+                       "bytes":  33839661,
+                       "mtime":  "2026-12-28T13:46:38.5587095+08:00",
+                       "sha256":  "2B427EECE260FBBEFCB95B0142CABE8A6843C7DE078C9BF014E325D97175E60D"
+                   },
+    "headlessEdgeProcesses":  [
+                                  {
+                                      "ProcessId":  720,
+                                      "started":  "2026-12-28T13:47:34.3272710+08:00",
+                                      "cmdPrefix":  "\"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttlin"
+                                  },
+                                  {
+                                      "ProcessId":  16592,
+                                      "started":  "2026-12-28T13:47:41.8660650+08:00",
+                                      "cmdPrefix":  "\"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttlin"
+                                  }
+                              ],
+    "listener5173":  {
+                         "pid":  7292,
+                         "note":  "Vite dev server PID 7292 started 13:02:27"
+                     },
+    "notes":  [
+                  "The final run results in results-edge-full.json / results-chrome-minimal.json were produced against 18080 PID 24816 (runtime notify-hardening jar), not this post-evidence PID.",
+                  "13:46:38: main target jar rebuilt as 33,839,661-byte fat jar; 13:46:46: 18080 restarted on it as PID 46532.",
+                  "13:47:34+ headless Edge sessions from another concurrent activity were present; A17 did not join or kill them.",
+                  "Re-run the scripts after the environment is quiet to bind evidence to this later build if required."
+              ]
+}

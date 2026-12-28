@@ -780,7 +780,7 @@ onMounted(loadAll)
           {{ logSession.date }} {{ logSession.startTime }} · 参考强度 {{ logSession.intensityLow }}–{{ logSession.intensityHigh }} / 10。
           请按真实完成情况填写；若出现身体不适，请直接勾选“训练中出现不适”。
         </p>
-        <el-form label-width="120px" label-position="left">
+        <el-form class="session-form" label-width="156px" label-position="left">
           <el-form-item label="完成情况">
             <el-radio-group v-model="logForm.outcome">
               <el-radio-button value="DONE">已完成</el-radio-button>
@@ -793,7 +793,7 @@ onMounted(loadAll)
             <el-form-item label="实际训练时长（分钟）">
               <el-input-number v-model="logForm.actualMinutes" :min="1" :max="600" />
             </el-form-item>
-            <el-form-item label="主观疲劳 RPE（0–10）">
+            <el-form-item label="主观疲劳（0–10 分）">
               <el-input-number v-model="logForm.rpe" :min="0" :max="10" />
               <span class="muted form-inline-hint">0 为毫不费力，10 为极限</span>
             </el-form-item>
@@ -881,7 +881,7 @@ onMounted(loadAll)
     <!-- 调整 -->
     <el-dialog v-model="adjustDialog" title="调整本次课次" width="min(500px, 94vw)" :close-on-click-modal="false">
       <p class="dialog-tip">{{ adjustSession?.date }} {{ adjustSession?.startTime }} · {{ adjustSession?.name }}</p>
-      <el-form label-width="110px" label-position="left">
+      <el-form class="session-form" label-width="110px" label-position="left">
         <el-form-item label="调整方式">
           <el-radio-group v-model="adjustForm.type">
             <el-radio-button value="LIGHTER" :disabled="!adjustSession?.alternatives.length">换较轻替代</el-radio-button>
@@ -890,9 +890,10 @@ onMounted(loadAll)
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="adjustForm.type === 'LIGHTER'" label="替代模板">
-          <el-select v-model="adjustForm.templateCode" style="width: 100%">
+          <el-select v-model="adjustForm.templateCode" fit-input-width style="width: 100%">
             <el-option
               v-for="a in adjustSession?.alternatives || []"
+              class="session-form__alternative"
               :key="a.code"
               :label="`${a.name}（${a.durationMinutes} 分钟，强度 ${a.intensityLow}–${a.intensityHigh}）`"
               :value="a.code"
@@ -1315,9 +1316,36 @@ onMounted(loadAll)
   line-height: 1.65;
   margin-bottom: var(--space-3);
 }
+.session-form__alternative {
+  height: auto;
+  padding-block: var(--space-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
 .form-inline-hint {
   margin-left: 10px;
   font-size: var(--text-2xs);
+}
+@media (max-width: 520px) {
+  .session-form :deep(.el-form-item) {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: var(--space-3);
+  }
+  .session-form :deep(.el-form-item__label) {
+    width: auto !important;
+    height: auto;
+    line-height: 1.5;
+    margin-bottom: var(--space-1);
+  }
+  .session-form :deep(.el-radio-button__inner) {
+    padding-inline: var(--space-2);
+  }
+  .session-form .form-inline-hint {
+    margin-left: var(--space-2);
+    line-height: 1.5;
+  }
 }
 .log-result {
   border-radius: var(--radius-md);

@@ -1,0 +1,1055 @@
+{
+  "runId": "20261228053311-chrome-minimal",
+  "browser": "chrome",
+  "mode": "minimal",
+  "base": "http://127.0.0.1:5173",
+  "startedAt": "2026-12-28T05:33:11.001Z",
+  "node": "v24.21.0",
+  "passwordSource": "README demo password",
+  "browserVersion": "159.0.8154.113",
+  "executablePath": "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+  "teacherBatch": {
+    "path": "/teacher/batches/2",
+    "batches": [
+      {
+        "id": 2,
+        "name": "2025-2026 学年春季学期模拟体测（历史对照）",
+        "status": "OPEN",
+        "className": "2024级 社会体育指导与管理 1 班"
+      },
+      {
+        "id": 1,
+        "name": "2026 年秋季学期模拟体测",
+        "status": "OPEN",
+        "className": "2024级 社会体育指导与管理 1 班"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-28T05:34:25.325Z",
+  "summary": {
+    "PASS": 68,
+    "FAIL": 6,
+    "INFO": 10,
+    "GAP": 1,
+    "UNVERIFIED": 5,
+    "UNAVAILABLE": 5
+  },
+  "results": [
+    {
+      "id": "BROWSER-chrome",
+      "area": "env",
+      "title": "浏览器启动：chrome",
+      "status": "PASS",
+      "detail": "版本 159.0.8154.113；headless=true",
+      "evidence": [],
+      "at": "2026-12-28T05:33:11.328Z"
+    },
+    {
+      "id": "K-TRAP-chrome-login",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：login",
+      "status": "PASS",
+      "detail": "共 10 个可聚焦位置，第 11 次 Tab 回到首个焦点；无焦点停在不可见元素",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login&tab.json"
+      ],
+      "at": "2026-12-28T05:33:14.403Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-login",
+      "area": "keyboard",
+      "title": "键盘焦点可见：login",
+      "status": "PASS",
+      "detail": "10 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 ? 步（）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-login-focus.png"
+      ],
+      "at": "2026-12-28T05:33:14.404Z"
+    },
+    {
+      "id": "K-MAIN-chrome-login",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：login",
+      "status": "FAIL",
+      "detail": "Tab 循环中未发现 main 内焦点",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login&tab.json"
+      ],
+      "at": "2026-12-28T05:33:14.404Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-login",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：login",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login&tab.json"
+      ],
+      "at": "2026-12-28T05:33:14.404Z"
+    },
+    {
+      "id": "K-LOGIN-chrome-student",
+      "area": "keyboard",
+      "title": "登录页全程键盘登录（student）",
+      "status": "PASS",
+      "detail": "Tab→账号→Tab→密码→Shift+Tab→Tab→Tab→登录按钮→Enter；登录后路径 /student，标题“你好，学生甲”；步骤数 5",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login-student.json"
+      ],
+      "at": "2026-12-28T05:33:18.480Z"
+    },
+    {
+      "id": "PAGE-chrome-student-home",
+      "area": "page",
+      "title": "页面加载：student-home",
+      "status": "PASS",
+      "detail": "路径 /student；标题“你好，学生甲”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:33:20.057Z"
+    },
+    {
+      "id": "K-TRAP-chrome-student-home",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：student-home",
+      "status": "PASS",
+      "detail": "共 24 个可聚焦位置，第 25 次 Tab 回到首个焦点；无焦点停在不可见元素",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-home&tab.json"
+      ],
+      "at": "2026-12-28T05:33:20.751Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-student-home",
+      "area": "keyboard",
+      "title": "键盘焦点可见：student-home",
+      "status": "PASS",
+      "detail": "24 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 12 步（查看页面说明：只展示本人已发布的成绩，总分可下钻到原始值）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-home&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-student-home-focus.png"
+      ],
+      "at": "2026-12-28T05:33:20.751Z"
+    },
+    {
+      "id": "K-MAIN-chrome-student-home",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：student-home",
+      "status": "PASS",
+      "detail": "第 12 次 Tab 进入 main（查看页面说明：只展示本人已发布的成绩，总分可下钻到原始值、规则区间、权重）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-home&tab.json"
+      ],
+      "at": "2026-12-28T05:33:20.752Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-student-home",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：student-home",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-home&tab.json"
+      ],
+      "at": "2026-12-28T05:33:20.752Z"
+    },
+    {
+      "id": "K-OVERLAY-chrome-student-home-exemption",
+      "area": "keyboard",
+      "title": "学生首页免测申请对话框可用键盘打开并用 Esc 关闭：未发现触发入口（不判失败）",
+      "status": "INFO",
+      "detail": "按 Tab 未找到该只读触发入口；当前数据/页面可能没有该按钮。页面：http://127.0.0.1:5173/student",
+      "evidence": [],
+      "at": "2026-12-28T05:33:22.289Z"
+    },
+    {
+      "id": "K-OVERLAY-NOTE-chrome-student-home",
+      "area": "keyboard",
+      "title": "学生首页弹窗说明",
+      "status": "INFO",
+      "detail": "仅存在免测申请（提交型）对话框；按要求只打开并用 Esc 关闭，未提交。学生首页的只读抽屉/弹窗由学生历史页抽屉覆盖。",
+      "evidence": [],
+      "at": "2026-12-28T05:33:22.289Z"
+    },
+    {
+      "id": "PAGE-chrome-student-history",
+      "area": "page",
+      "title": "页面加载：student-history",
+      "status": "PASS",
+      "detail": "路径 /student/history；标题“历史成绩与可比趋势”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:33:23.566Z"
+    },
+    {
+      "id": "K-TRAP-chrome-student-history",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：student-history",
+      "status": "FAIL",
+      "detail": "在 140 次 Tab 内未回到起点或存在不可见焦点；cycleAt=22，invisible=2",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-history&tab.json"
+      ],
+      "at": "2026-12-28T05:33:24.220Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-student-history",
+      "area": "keyboard",
+      "title": "键盘焦点可见：student-history",
+      "status": "PASS",
+      "detail": "21 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 12 步（查看页面说明：仅展示你本人当前已发布的各批次成绩。只有分）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-history&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-student-history-focus.png"
+      ],
+      "at": "2026-12-28T05:33:24.220Z"
+    },
+    {
+      "id": "K-MAIN-chrome-student-history",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：student-history",
+      "status": "PASS",
+      "detail": "第 12 次 Tab 进入 main（查看页面说明：仅展示你本人当前已发布的各批次成绩。只有分组、项目定义与评）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-history&tab.json"
+      ],
+      "at": "2026-12-28T05:33:24.220Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-student-history",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：student-history",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&student-history&tab.json"
+      ],
+      "at": "2026-12-28T05:33:24.220Z"
+    },
+    {
+      "id": "K-OVERLAY-chrome-student-history-detail-drawer",
+      "area": "keyboard",
+      "title": "学生历史成绩详情抽屉可用键盘打开并用 Esc 关闭：未发现触发入口（不判失败）",
+      "status": "INFO",
+      "detail": "按 Tab 未找到该只读触发入口；当前数据/页面可能没有该按钮。页面：http://127.0.0.1:5173/student/history",
+      "evidence": [],
+      "at": "2026-12-28T05:33:26.111Z"
+    },
+    {
+      "id": "K-LOGIN-chrome-teacher",
+      "area": "keyboard",
+      "title": "登录页全程键盘登录（teacher）",
+      "status": "PASS",
+      "detail": "Tab→账号→Tab→密码→Shift+Tab→Tab→Tab→登录按钮→Enter；登录后路径 /teacher，标题“王老师，今天从哪一批开始登记？”；步骤数 5",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login-teacher.json"
+      ],
+      "at": "2026-12-28T05:33:29.981Z"
+    },
+    {
+      "id": "PAGE-chrome-teacher-batch",
+      "area": "page",
+      "title": "页面加载：teacher-batch",
+      "status": "PASS",
+      "detail": "路径 /teacher/batches/2；标题“2025-2026 学年春季学期模拟体测（历史对照）”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:33:32.018Z"
+    },
+    {
+      "id": "K-TRAP-chrome-teacher-batch",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：teacher-batch",
+      "status": "FAIL",
+      "detail": "在 140 次 Tab 内未回到起点或存在不可见焦点；cycleAt=32，invisible=1",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&teacher-batch&tab.json"
+      ],
+      "at": "2026-12-28T05:33:33.169Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-teacher-batch",
+      "area": "keyboard",
+      "title": "键盘焦点可见：teacher-batch",
+      "status": "PASS",
+      "detail": "31 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 11 步（查看页面说明：2025-2026 学年第二学期 · 20）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&teacher-batch&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-teacher-batch-focus.png"
+      ],
+      "at": "2026-12-28T05:33:33.169Z"
+    },
+    {
+      "id": "K-MAIN-chrome-teacher-batch",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：teacher-batch",
+      "status": "PASS",
+      "detail": "第 11 次 Tab 进入 main（查看页面说明：2025-2026 学年第二学期 · 2024级 社会体育）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&teacher-batch&tab.json"
+      ],
+      "at": "2026-12-28T05:33:33.169Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-teacher-batch",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：teacher-batch",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&teacher-batch&tab.json"
+      ],
+      "at": "2026-12-28T05:33:33.169Z"
+    },
+    {
+      "id": "K-OVERLAY-NOTE-chrome-teacher-batch",
+      "area": "keyboard",
+      "title": "教师批次页弹窗说明",
+      "status": "INFO",
+      "detail": "页面只含免测审核/成绩申诉处理等写操作流程对话框（批准/驳回/受理更正）；按只读约束未打开任何审核对话框，故不在该页执行弹窗开启/Esc 验证。侧栏/筛选/表格键盘可达性由 Tab 扫描覆盖。",
+      "evidence": [],
+      "at": "2026-12-28T05:33:33.169Z"
+    },
+    {
+      "id": "K-LOGIN-chrome-admin",
+      "area": "keyboard",
+      "title": "登录页全程键盘登录（admin）",
+      "status": "PASS",
+      "detail": "Tab→账号→Tab→密码→Shift+Tab→Tab→Tab→登录按钮→Enter；登录后路径 /admin，标题“系统治理台”；步骤数 5",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&login-admin.json"
+      ],
+      "at": "2026-12-28T05:33:37.650Z"
+    },
+    {
+      "id": "PAGE-chrome-admin-overview",
+      "area": "page",
+      "title": "页面加载：admin-overview",
+      "status": "PASS",
+      "detail": "路径 /admin/overview；标题“免测与批次总览”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:33:39.313Z"
+    },
+    {
+      "id": "K-TRAP-chrome-admin-overview",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：admin-overview",
+      "status": "FAIL",
+      "detail": "在 140 次 Tab 内未回到起点或存在不可见焦点；cycleAt=21，invisible=3",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-overview&tab.json"
+      ],
+      "at": "2026-12-28T05:33:39.812Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-admin-overview",
+      "area": "keyboard",
+      "title": "键盘焦点可见：admin-overview",
+      "status": "PASS",
+      "detail": "20 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 13 步（查看页面说明：全校免测、批次与体测组织进度/教师工作量的）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-overview&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-admin-overview-focus.png"
+      ],
+      "at": "2026-12-28T05:33:39.813Z"
+    },
+    {
+      "id": "K-MAIN-chrome-admin-overview",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：admin-overview",
+      "status": "PASS",
+      "detail": "第 13 次 Tab 进入 main（查看页面说明：全校免测、批次与体测组织进度/教师工作量的只读总览；支持按）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-overview&tab.json"
+      ],
+      "at": "2026-12-28T05:33:39.813Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-admin-overview",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：admin-overview",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-overview&tab.json"
+      ],
+      "at": "2026-12-28T05:33:39.813Z"
+    },
+    {
+      "id": "K-OVERLAY-chrome-admin-overview-export",
+      "area": "keyboard",
+      "title": "国标上报样例导出弹窗（GET 预览，下载需另点）可用键盘打开并用 Esc 关闭",
+      "status": "PASS",
+      "detail": "第 17 次 Tab 聚焦“导出 CSV”，Enter 打开；标题“国标上报样例导出”；role=dialog；弹窗内 Tab 10 步，逃出 0 次；Esc 关闭=true；焦点返回触发元素=false",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome-admin-overview-overlay-export.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-admin-overview-overlay-export.png"
+      ],
+      "at": "2026-12-28T05:33:41.820Z"
+    },
+    {
+      "id": "K-OVERLAY-FOCUS-chrome-admin-overview-export",
+      "area": "keyboard",
+      "title": "弹窗/抽屉 Esc 关闭后焦点返回触发元素：国标上报样例导出弹窗（GET 预览，下载需另点）",
+      "status": "GAP",
+      "detail": "关闭后焦点为 body “FitInsight 体质健康测试系统 管理员端工作区 admin 功能”，未回到 “导出 CSV”",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome-admin-overview-overlay-export.json"
+      ],
+      "at": "2026-12-28T05:33:41.821Z"
+    },
+    {
+      "id": "PAGE-chrome-admin-analytics",
+      "area": "page",
+      "title": "页面加载：admin-analytics",
+      "status": "PASS",
+      "detail": "路径 /admin/analytics；标题“全校体测数据治理与群体分析”；状态/提示：有效样本不足，已隐藏汇总指标与图表 有效已发布样本不足 5 人，已隐藏汇总指标与图表。 为避免在小组中反推个人，本页不展示 KPI、分数段、单项率和分组指标；规则版本覆盖、模型质量与数据质量等治理信息仍可查看。",
+      "evidence": [],
+      "at": "2026-12-28T05:33:43.396Z"
+    },
+    {
+      "id": "K-TRAP-chrome-admin-analytics",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：admin-analytics",
+      "status": "FAIL",
+      "detail": "在 140 次 Tab 内未回到起点或存在不可见焦点；cycleAt=24，invisible=4",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-analytics&tab.json"
+      ],
+      "at": "2026-12-28T05:33:43.791Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-admin-analytics",
+      "area": "keyboard",
+      "title": "键盘焦点可见：admin-analytics",
+      "status": "PASS",
+      "detail": "23 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 13 步（查看页面说明：按规则版本、学期、班级与聚合维度查看完成情）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-analytics&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-admin-analytics-focus.png"
+      ],
+      "at": "2026-12-28T05:33:43.791Z"
+    },
+    {
+      "id": "K-MAIN-chrome-admin-analytics",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：admin-analytics",
+      "status": "PASS",
+      "detail": "第 13 次 Tab 进入 main（查看页面说明：按规则版本、学期、班级与聚合维度查看完成情况、等级构成、分）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-analytics&tab.json"
+      ],
+      "at": "2026-12-28T05:33:43.791Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-admin-analytics",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：admin-analytics",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-analytics&tab.json"
+      ],
+      "at": "2026-12-28T05:33:43.791Z"
+    },
+    {
+      "id": "K-OVERLAY-NOTE-chrome-admin-analytics",
+      "area": "keyboard",
+      "title": "页面无弹窗/抽屉：admin-analytics",
+      "status": "INFO",
+      "detail": "该页面为只读筛选/图表/表格，无弹窗或抽屉；打印为浏览器打印流程，见 PDF 项。",
+      "evidence": [],
+      "at": "2026-12-28T05:33:43.791Z"
+    },
+    {
+      "id": "PAGE-chrome-admin-rules",
+      "area": "page",
+      "title": "页面加载：admin-rules",
+      "status": "PASS",
+      "detail": "路径 /admin/rules；标题“评分规则与版本治理 校验与约束”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:33:44.971Z"
+    },
+    {
+      "id": "K-TRAP-chrome-admin-rules",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：admin-rules",
+      "status": "PASS",
+      "detail": "共 23 个可聚焦位置，第 24 次 Tab 回到首个焦点；无焦点停在不可见元素",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-rules&tab.json"
+      ],
+      "at": "2026-12-28T05:33:45.693Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-admin-rules",
+      "area": "keyboard",
+      "title": "键盘焦点可见：admin-rules",
+      "status": "PASS",
+      "detail": "23 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 13 步（查看评分规则校验与版本约束）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-rules&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-admin-rules-focus.png"
+      ],
+      "at": "2026-12-28T05:33:45.694Z"
+    },
+    {
+      "id": "K-MAIN-chrome-admin-rules",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：admin-rules",
+      "status": "PASS",
+      "detail": "第 13 次 Tab 进入 main（查看评分规则校验与版本约束）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-rules&tab.json"
+      ],
+      "at": "2026-12-28T05:33:45.694Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-admin-rules",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：admin-rules",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-rules&tab.json"
+      ],
+      "at": "2026-12-28T05:33:45.694Z"
+    },
+    {
+      "id": "K-OVERLAY-chrome-admin-rules-constraints",
+      "area": "keyboard",
+      "title": "评分规则校验与版本约束弹窗可用键盘打开并用 Esc 关闭：未发现触发入口（不判失败）",
+      "status": "INFO",
+      "detail": "按 Tab 未找到该只读触发入口；当前数据/页面可能没有该按钮。页面：http://127.0.0.1:5173/admin/rules",
+      "evidence": [],
+      "at": "2026-12-28T05:33:47.125Z"
+    },
+    {
+      "id": "PAGE-chrome-admin-announcements",
+      "area": "page",
+      "title": "页面加载：admin-announcements",
+      "status": "PASS",
+      "detail": "路径 /admin/announcements；标题“系统公告”；状态/提示：暂无系统公告 新建一条公告草稿，完成编辑后再发布给启用账号。",
+      "evidence": [],
+      "at": "2026-12-28T05:33:48.290Z"
+    },
+    {
+      "id": "K-TRAP-chrome-admin-announcements",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：admin-announcements",
+      "status": "PASS",
+      "detail": "共 15 个可聚焦位置，第 16 次 Tab 回到首个焦点；无焦点停在不可见元素",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-announcements&tab.json"
+      ],
+      "at": "2026-12-28T05:33:48.739Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-admin-announcements",
+      "area": "keyboard",
+      "title": "键盘焦点可见：admin-announcements",
+      "status": "PASS",
+      "detail": "15 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 13 步（查看页面说明：面向全校启用账号发布系统通知；草稿可编辑/）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-announcements&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-admin-announcements-focus.png"
+      ],
+      "at": "2026-12-28T05:33:48.739Z"
+    },
+    {
+      "id": "K-MAIN-chrome-admin-announcements",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：admin-announcements",
+      "status": "PASS",
+      "detail": "第 13 次 Tab 进入 main（查看页面说明：面向全校启用账号发布系统通知；草稿可编辑/删除，发布后可同）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-announcements&tab.json"
+      ],
+      "at": "2026-12-28T05:33:48.739Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-admin-announcements",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：admin-announcements",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&admin-announcements&tab.json"
+      ],
+      "at": "2026-12-28T05:33:48.739Z"
+    },
+    {
+      "id": "K-OVERLAY-chrome-admin-announcements-create",
+      "area": "keyboard",
+      "title": "新建系统公告弹窗（不保存）可用键盘打开并用 Esc 关闭",
+      "status": "PASS",
+      "detail": "第 13 次 Tab 聚焦“新建公告”，Enter 打开；标题“新建系统公告”；role=dialog；弹窗内 Tab 10 步，逃出 0 次；Esc 关闭=true；焦点返回触发元素=true",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome-admin-announcements-overlay-create.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-admin-announcements-overlay-create.png"
+      ],
+      "at": "2026-12-28T05:33:50.513Z"
+    },
+    {
+      "id": "PAGE-chrome-notification-center",
+      "area": "page",
+      "title": "页面加载：notification-center",
+      "status": "PASS",
+      "detail": "路径 /notifications；标题“通知中心”；状态/提示：暂无通知 成绩发布、免测审核结果与补测安排会在这里提醒你。",
+      "evidence": [],
+      "at": "2026-12-28T05:33:51.880Z"
+    },
+    {
+      "id": "K-TRAP-chrome-notification-center",
+      "area": "keyboard",
+      "title": "Tab 顺序完整循环、无键盘陷阱：notification-center",
+      "status": "FAIL",
+      "detail": "在 140 次 Tab 内未回到起点或存在不可见焦点；cycleAt=15，invisible=1",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&notification-center&tab.json"
+      ],
+      "at": "2026-12-28T05:33:52.417Z"
+    },
+    {
+      "id": "K-FOCUS-chrome-notification-center",
+      "area": "keyboard",
+      "title": "键盘焦点可见：notification-center",
+      "status": "PASS",
+      "detail": "14 个键盘焦点均匹配 :focus-visible，且检测到 outline/焦点环/内阴影；首个 main 内焦点为第 10 步（查看页面说明：成绩发布、免测审核、补测安排等事件的站内提）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&notification-center&tab.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-notification-center-focus.png"
+      ],
+      "at": "2026-12-28T05:33:52.417Z"
+    },
+    {
+      "id": "K-MAIN-chrome-notification-center",
+      "area": "keyboard",
+      "title": "可从页面起点经键盘到达主内容：notification-center",
+      "status": "PASS",
+      "detail": "第 10 次 Tab 进入 main（查看页面说明：成绩发布、免测审核、补测安排等事件的站内提醒；仅本人可见，）",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&notification-center&tab.json"
+      ],
+      "at": "2026-12-28T05:33:52.418Z"
+    },
+    {
+      "id": "K-SHIFT-chrome-notification-center",
+      "area": "keyboard",
+      "title": "Shift+Tab 反向回退：notification-center",
+      "status": "PASS",
+      "detail": "从第 1 个焦点前进 4 步，再 Shift+Tab 4 步，焦点按相反顺序回到起点；未停留",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome&notification-center&tab.json"
+      ],
+      "at": "2026-12-28T05:33:52.418Z"
+    },
+    {
+      "id": "K-OVERLAY-chrome-notification-center-preferences",
+      "area": "keyboard",
+      "title": "通知偏好弹窗（不保存）可用键盘打开并用 Esc 关闭",
+      "status": "PASS",
+      "detail": "第 10 次 Tab 聚焦“通知偏好”，Enter 打开；标题“通知偏好”；role=dialog；弹窗内 Tab 10 步，逃出 0 次；Esc 关闭=true；焦点返回触发元素=true",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/keyboard/chrome-notification-center-overlay-preferences.json",
+        "docs/evidence/a17-automation-20261228/screenshots/chrome-notification-center-overlay-preferences.png"
+      ],
+      "at": "2026-12-28T05:33:54.196Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-student-home",
+      "area": "page",
+      "title": "页面加载：zoom-student-home",
+      "status": "PASS",
+      "detail": "路径 /student；标题“你好，学生甲”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:33:56.404Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-student-home-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：student-home",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 15 个，横向裁切 0 个、零尺寸 0 个；页面高度 2802px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-student-home-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-student-home-720.png"
+      ],
+      "at": "2026-12-28T05:33:58.157Z"
+    },
+    {
+      "id": "Z-OVERLAY-chrome-student-home-exemption-720",
+      "area": "zoom",
+      "title": "200% 下弹窗/抽屉可用：免测申请对话框（打开后 Esc，不提交）（无触发入口，不判失败）",
+      "status": "INFO",
+      "detail": "按 Tab 未找到该只读触发入口",
+      "evidence": [],
+      "at": "2026-12-28T05:33:59.744Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-student-history",
+      "area": "page",
+      "title": "页面加载：zoom-student-history",
+      "status": "PASS",
+      "detail": "路径 /student/history；标题“历史成绩与可比趋势”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:34:02.220Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-student-history-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：student-history",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 12 个，横向裁切 0 个、零尺寸 0 个；页面高度 932px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-student-history-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-student-history-720.png"
+      ],
+      "at": "2026-12-28T05:34:02.548Z"
+    },
+    {
+      "id": "Z-OVERLAY-chrome-student-history-detail-drawer-720",
+      "area": "zoom",
+      "title": "200% 下弹窗/抽屉可用：成绩详情抽屉（无触发入口，不判失败）",
+      "status": "INFO",
+      "detail": "按 Tab 未找到该只读触发入口",
+      "evidence": [],
+      "at": "2026-12-28T05:34:04.142Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-teacher-batch",
+      "area": "page",
+      "title": "页面加载：zoom-teacher-batch",
+      "status": "PASS",
+      "detail": "路径 /teacher/batches/2；标题“2025-2026 学年春季学期模拟体测（历史对照）”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:34:06.397Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-teacher-batch-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：teacher-batch",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 27 个，横向裁切 0 个、零尺寸 0 个；页面高度 1116px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-teacher-batch-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-teacher-batch-720.png"
+      ],
+      "at": "2026-12-28T05:34:08.583Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-admin-overview",
+      "area": "page",
+      "title": "页面加载：zoom-admin-overview",
+      "status": "PASS",
+      "detail": "路径 /admin/overview；标题“免测与批次总览”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:34:10.980Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-admin-overview-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：admin-overview",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 8 个，横向裁切 0 个、零尺寸 0 个；页面高度 1511px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-overview-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-overview-720.png"
+      ],
+      "at": "2026-12-28T05:34:11.283Z"
+    },
+    {
+      "id": "Z-OVERLAY-chrome-admin-overview-export-720",
+      "area": "zoom",
+      "title": "200% 下弹窗/抽屉无横向溢出且控件可操作：国标上报样例导出弹窗（GET 预览，下载需另点）",
+      "status": "PASS",
+      "detail": "弹窗宽 720、left=0、right=720、视口 720；fitsViewport=true；内部横向溢出=false；body 横向溢出=false；按钮横向裁切 0 个（—）；关闭按钮可见=true",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-overview-overlay-export-720.png"
+      ],
+      "at": "2026-12-28T05:34:12.357Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-admin-analytics",
+      "area": "page",
+      "title": "页面加载：zoom-admin-analytics",
+      "status": "PASS",
+      "detail": "路径 /admin/analytics；标题“全校体测数据治理与群体分析”；状态/提示：有效样本不足，已隐藏汇总指标与图表 有效已发布样本不足 5 人，已隐藏汇总指标与图表。 为避免在小组中反推个人，本页不展示 KPI、分数段、单项率和分组指标；规则版本覆盖、模型质量与数据质量等治理信息仍可查看。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:14.794Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-admin-analytics-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：admin-analytics",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 10 个，横向裁切 0 个、零尺寸 0 个；页面高度 1937px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-analytics-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-analytics-720.png"
+      ],
+      "at": "2026-12-28T05:34:16.113Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-admin-rules",
+      "area": "page",
+      "title": "页面加载：zoom-admin-rules",
+      "status": "PASS",
+      "detail": "路径 /admin/rules；标题“评分规则与版本治理 校验与约束”；无可见状态面板",
+      "evidence": [],
+      "at": "2026-12-28T05:34:17.590Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-admin-rules-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：admin-rules",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 14 个，横向裁切 0 个、零尺寸 0 个；页面高度 550px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-rules-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-rules-720.png"
+      ],
+      "at": "2026-12-28T05:34:17.693Z"
+    },
+    {
+      "id": "Z-OVERLAY-chrome-admin-rules-constraints-720",
+      "area": "zoom",
+      "title": "200% 下弹窗/抽屉可用：评分规则校验与版本约束弹窗（无触发入口，不判失败）",
+      "status": "INFO",
+      "detail": "按 Tab 未找到该只读触发入口",
+      "evidence": [],
+      "at": "2026-12-28T05:34:18.377Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-admin-announcements",
+      "area": "page",
+      "title": "页面加载：zoom-admin-announcements",
+      "status": "PASS",
+      "detail": "路径 /admin/announcements；标题“系统公告”；状态/提示：暂无系统公告 新建一条公告草稿，完成编辑后再发布给启用账号。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:19.718Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-admin-announcements-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：admin-announcements",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 6 个，横向裁切 0 个、零尺寸 0 个；页面高度 450px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-announcements-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-announcements-720.png"
+      ],
+      "at": "2026-12-28T05:34:19.793Z"
+    },
+    {
+      "id": "Z-OVERLAY-chrome-admin-announcements-create-720",
+      "area": "zoom",
+      "title": "200% 下弹窗/抽屉无横向溢出且控件可操作：新建系统公告弹窗（不保存）",
+      "status": "PASS",
+      "detail": "弹窗宽 720、left=0、right=720、视口 720；fitsViewport=true；内部横向溢出=false；body 横向溢出=false；按钮横向裁切 0 个（—）；关闭按钮可见=true",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-admin-announcements-overlay-create-720.png"
+      ],
+      "at": "2026-12-28T05:34:20.754Z"
+    },
+    {
+      "id": "PAGE-chrome-zoom-notification-center",
+      "area": "page",
+      "title": "页面加载：zoom-notification-center",
+      "status": "PASS",
+      "detail": "路径 /notifications；标题“通知中心”；状态/提示：暂无通知 成绩发布、免测审核结果与补测安排会在这里提醒你。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:23.338Z"
+    },
+    {
+      "id": "Z-OVERFLOW-chrome-notification-center-720",
+      "area": "zoom",
+      "title": "200% 等效：无横向溢出/裁切/不可操作控件：notification-center",
+      "status": "PASS",
+      "detail": "方法=720×450 CSS 视口、DPR=2（1440×900 的 200% 等效），实际 innerWidth=720、DPR=2；scrollWidth=720/innerWidth=720；横向溢出=false；溢出元素 0 个；交互控件 9 个，横向裁切 0 个、零尺寸 0 个；页面高度 450px",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-notification-center-720.json",
+        "docs/evidence/a17-automation-20261228/zoom/chrome-notification-center-720.png"
+      ],
+      "at": "2026-12-28T05:34:23.400Z"
+    },
+    {
+      "id": "Z-OVERLAY-chrome-notification-center-preferences-720",
+      "area": "zoom",
+      "title": "200% 下弹窗/抽屉无横向溢出且控件可操作：通知偏好弹窗（不保存）",
+      "status": "PASS",
+      "detail": "弹窗宽 720、left=0、right=720、视口 720；fitsViewport=true；内部横向溢出=false；body 横向溢出=false；按钮横向裁切 0 个（—）；关闭按钮可见=true",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/zoom/chrome-notification-center-overlay-preferences-720.png"
+      ],
+      "at": "2026-12-28T05:34:24.371Z"
+    },
+    {
+      "id": "PDF-SKIP-chrome",
+      "area": "print",
+      "title": "PDF 导出",
+      "status": "INFO",
+      "detail": "Chrome 最小跨浏览器检查不重复 PDF；PDF 由 Edge full 运行覆盖。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.061Z"
+    },
+    {
+      "id": "READONLY-NO-WRITE",
+      "area": "readonly",
+      "title": "只读网络审计：无非预期写请求",
+      "status": "PASS",
+      "detail": "共记录非 GET API 请求 3 个，全部为登录 POST /api/v1/sessions（认证必需）。未触发公告发布/删除/撤回/恢复、免测审核、偏好保存、成绩申诉等写接口。",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/diagnostics-chrome-minimal.json"
+      ],
+      "at": "2026-12-28T05:34:25.325Z"
+    },
+    {
+      "id": "DIAG-PAGEERROR",
+      "area": "diagnostics",
+      "title": "页面无未捕获 JS 异常",
+      "status": "PASS",
+      "detail": "pageerror 事件 0 个",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/diagnostics-chrome-minimal.json"
+      ],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "DIAG-CONSOLE",
+      "area": "diagnostics",
+      "title": "无未预期控制台错误",
+      "status": "PASS",
+      "detail": "过滤了登录前 401、预期 403 与 SSE/导航 ERR_ABORTED",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/diagnostics-chrome-minimal.json"
+      ],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "DIAG-REQFAIL",
+      "area": "diagnostics",
+      "title": "无未预期网络请求失败",
+      "status": "PASS",
+      "detail": "过滤了 SSE/导航 ERR_ABORTED",
+      "evidence": [
+        "docs/evidence/a17-automation-20261228/diagnostics-chrome-minimal.json"
+      ],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "SR-REAL",
+      "area": "manual",
+      "title": "真实屏幕阅读器（NVDA/JAWS/Narrator）",
+      "status": "UNVERIFIED",
+      "detail": "本轮仅以真实键盘操作 + 可访问名称/焦点检测验证，未启动任何真实读屏工具；真实读屏逐行读表/焦点播报未验证。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "PRINT-PHYSICAL",
+      "area": "manual",
+      "title": "物理打印",
+      "status": "UNVERIFIED",
+      "detail": "本机仅检测到虚拟打印机（如 Microsoft Print to PDF、WPS PDF、OneNote）；未连接物理打印机、未做黑白/纸质打印验证。PDF 由 Chromium page.pdf() 生成，不等同物理打印。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "ZOOM-REAL-CTRL",
+      "area": "manual",
+      "title": "真实 Ctrl+加号/系统文本缩放",
+      "status": "UNVERIFIED",
+      "detail": "使用 720×450 CSS 视口 + DPR=2 作为 200% 浏览器页面缩放的布局等效；未实际按 Ctrl+加号或修改系统文本缩放。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "GRAYSCALE-FLAG-ROLLBACK",
+      "area": "manual",
+      "title": "灰度/功能开关与回退",
+      "status": "UNVERIFIED",
+      "detail": "按只读约束未执行灰度发布、功能开关写入或回退；未调用真实外部模型/高德；/student/growth/meals 等可能写或外呼的页面未纳入。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "REAL-MODEL-AMAP",
+      "area": "manual",
+      "title": "真实模型/高德",
+      "status": "UNVERIFIED",
+      "detail": "未调用真实外部模型或高德；仅验证只读页面与本地接口。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "EXCLUDED-GROWTH-MEALS",
+      "area": "scope",
+      "title": "growth/meals 等可能写或外呼页面",
+      "status": "UNAVAILABLE",
+      "detail": "按要求不纳入：可能触发写操作或外部调用；本轮未访问。",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "BROWSER-firefox",
+      "area": "cross-browser",
+      "title": "跨浏览器：Firefox",
+      "status": "UNAVAILABLE",
+      "detail": "本机未安装：C:/Program Files/Mozilla Firefox/firefox.exe；未运行",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "BROWSER-safari",
+      "area": "cross-browser",
+      "title": "跨浏览器：Safari",
+      "status": "UNAVAILABLE",
+      "detail": "Windows 环境不可用；未运行",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "BROWSER-brave",
+      "area": "cross-browser",
+      "title": "跨浏览器：Brave",
+      "status": "UNAVAILABLE",
+      "detail": "本机未安装：C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe；未运行",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    },
+    {
+      "id": "BROWSER-opera",
+      "area": "cross-browser",
+      "title": "跨浏览器：Opera",
+      "status": "UNAVAILABLE",
+      "detail": "本机未安装：C:/Program Files/Opera/launcher.exe；未运行",
+      "evidence": [],
+      "at": "2026-12-28T05:34:25.326Z"
+    }
+  ],
+  "diagnostics": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "requestFailures": [],
+    "mutations": [
+      {
+        "label": "chrome:student",
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "at": "2026-12-28T05:33:16.647Z"
+      },
+      {
+        "label": "chrome:teacher",
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "at": "2026-12-28T05:33:28.766Z"
+      },
+      {
+        "label": "chrome:admin",
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "at": "2026-12-28T05:33:36.346Z"
+      }
+    ]
+  }
+}

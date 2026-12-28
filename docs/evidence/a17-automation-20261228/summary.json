@@ -1,0 +1,61 @@
+{
+  "runId": "20261228054312-edge-full",
+  "generatedAt": "2026-12-28T05:46:39.113Z",
+  "head": "d5b2387",
+  "environment": "env.json / env-at-start.json",
+  "runs": [
+    {
+      "browser": "Edge",
+      "executablePath": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+      "browserVersion": "159.0.4402.78",
+      "mode": "full",
+      "startedAt": "2026-12-28T05:43:12.830Z",
+      "finishedAt": "2026-12-28T05:44:27.851Z",
+      "summary": {
+        "PASS": 88,
+        "INFO": 12,
+        "GAP": 3,
+        "UNVERIFIED": 5,
+        "UNAVAILABLE": 5
+      },
+      "resultsFile": "results-edge-full.json"
+    },
+    {
+      "browser": "Chrome",
+      "executablePath": "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "browserVersion": "159.0.8154.113",
+      "mode": "minimal",
+      "startedAt": "2026-12-28T05:44:55.635Z",
+      "finishedAt": "2026-12-28T05:45:54.074Z",
+      "summary": {
+        "PASS": 78,
+        "INFO": 8,
+        "GAP": 1,
+        "UNVERIFIED": 5,
+        "UNAVAILABLE": 5
+      },
+      "resultsFile": "results-chrome-minimal.json"
+    }
+  ],
+  "combinedSummary": {
+    "PASS": 166,
+    "FAIL": 0,
+    "GAP": 4,
+    "INFO": 20,
+    "UNVERIFIED": 10,
+    "UNAVAILABLE": 10
+  },
+  "pdfFiles": [
+    "%PDF- 魔数有效；文件 304751 字节；页数 4；A4、printBackground=true、页边距 10mm/10mm/9mm/9mm",
+    "%PDF- 魔数有效；文件 114131 字节；页数 1；A4、printBackground=true、页边距 10mm/10mm/9mm/9mm",
+    "%PDF- 魔数有效；文件 147904 字节；页数 1；A4、printBackground=true、页边距 10mm/10mm/9mm/9mm",
+    "%PDF- 魔数有效；文件 156494 字节；页数 2；A4、printBackground=true、页边距 10mm/10mm/9mm/9mm",
+    "%PDF- 魔数有效；文件 198152 字节；页数 2；A4、printBackground=true、页边距 10mm/10mm/9mm/9mm"
+  ],
+  "gaps": [
+    "弹窗/抽屉 Esc 关闭后焦点返回触发元素：国标上报样例导出弹窗（GET 预览，下载需另点）",
+    "学生端打印媒体仍显示操作按钮（仅记录，不改代码）：student-home",
+    "学生端打印媒体仍显示操作按钮（仅记录，不改代码）：student-history"
+  ],
+  "readOnly": "共记录非 GET API 请求 3 个，全部为登录 POST /api/v1/sessions（认证必需）。未触发公告发布/删除/撤回/恢复、免测审核、偏好保存、成绩申诉等写接口。"
+}

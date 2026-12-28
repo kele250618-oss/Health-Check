@@ -794,6 +794,8 @@ onMounted(loadConsole)
 
 .cell-main {
   display: flex;
+  overflow-wrap: anywhere;
+  white-space: normal;
   flex-direction: column;
   gap: 2px;
   line-height: 1.45;
@@ -913,15 +915,14 @@ onMounted(loadConsole)
   }
 }
 
-/* 表格单元格：超出列宽时单行省略，不折行、不改列宽与行高 */
+/* 表格单元格默认单行省略；模型控制台 .cell-main 内的多行文本例外，允许断行并完整展示 */
 :deep(.el-table .cell) {
   white-space: nowrap;
 }
 
 :deep(.el-table .cell-main > *) {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 </style>

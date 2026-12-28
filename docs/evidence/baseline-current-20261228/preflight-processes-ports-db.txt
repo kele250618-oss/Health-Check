@@ -1,0 +1,10 @@
+﻿PREFLIGHT 2026-12-28 13:24:41.287 +08:00
+--- node processes matching test/build filters ---
+--- java processes matching test filters ---
+--- listening ports ---
+TCP    127.0.0.1:3307         0.0.0.0:0              LISTENING       25452
+TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       7292
+TCP    127.0.0.1:18080        0.0.0.0:0              LISTENING       29076
+--- test DB occupancy (port 3307) ---
+test_conns=3
+flyway_latest=21

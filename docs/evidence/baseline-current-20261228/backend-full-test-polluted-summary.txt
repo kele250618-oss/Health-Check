@@ -1,0 +1,27 @@
+﻿FIRST BACKEND FULL RUN (POLLUTED BY CONCURRENT V22 SESSION; NOT FINAL BASELINE)
+log=backend-full-test-polluted.log
+generated=2026-12-28T13:54:53.9003141+08:00
+com.healthcheck.AccountIntegrationTest | tests=8 | failures=0 | errors=0 | skipped=0 | time_s=18.28
+com.healthcheck.AnalyticsIntegrationTest | tests=13 | failures=0 | errors=0 | skipped=0 | time_s=5.497
+com.healthcheck.ApiIntegrationTest | tests=16 | failures=0 | errors=0 | skipped=0 | time_s=8.710
+com.healthcheck.ClassMemberImportIntegrationTest | tests=2 | failures=0 | errors=0 | skipped=0 | time_s=1.116
+com.healthcheck.ext.ExtCoreUnitTest | tests=9 | failures=0 | errors=0 | skipped=0 | time_s=1.176
+com.healthcheck.ext.ExtV2IntegrationTest | tests=10 | failures=0 | errors=0 | skipped=0 | time_s=11.87
+com.healthcheck.growth.FoodLibraryServiceTest | tests=7 | failures=0 | errors=0 | skipped=0 | time_s=0.482
+com.healthcheck.growth.GrowthDecisionTest | tests=6 | failures=0 | errors=0 | skipped=0 | time_s=0.008
+com.healthcheck.growth.GrowthDisabledTest | tests=1 | failures=0 | errors=0 | skipped=0 | time_s=0.334
+com.healthcheck.growth.GrowthIntegrationTest | tests=19 | failures=0 | errors=0 | skipped=0 | time_s=10.79
+com.healthcheck.growth.GrowthPlannerTest | tests=4 | failures=0 | errors=0 | skipped=0 | time_s=0.018
+com.healthcheck.growth.MealRecommenderTest | tests=7 | failures=0 | errors=0 | skipped=0 | time_s=0.016
+com.healthcheck.growth.NutritionEstimatorTest | tests=9 | failures=0 | errors=0 | skipped=0 | time_s=0.040
+com.healthcheck.growth.WeeklyReviewTest | tests=12 | failures=0 | errors=0 | skipped=0 | time_s=0.037
+com.healthcheck.NotificationImportExportIntegrationTest | tests=15 | failures=0 | errors=0 | skipped=0 | time_s=6.528
+com.healthcheck.report.ConfigurableModelClientTest | tests=10 | failures=0 | errors=0 | skipped=0 | time_s=0.482
+com.healthcheck.report.ReportGeneratorTest | tests=10 | failures=0 | errors=0 | skipped=0 | time_s=0.062
+com.healthcheck.ScoreAppealIntegrationTest | tests=13 | failures=0 | errors=0 | skipped=0 | time_s=6.827
+com.healthcheck.service.NationalStandardIntegrationTest | tests=9 | failures=0 | errors=0 | skipped=0 | time_s=4.112
+com.healthcheck.service.ScoringEngineTest | tests=9 | failures=0 | errors=0 | skipped=0 | time_s=0.056
+com.healthcheck.TeacherWorkloadIntegrationTest | tests=7 | failures=0 | errors=0 | skipped=0 | time_s=6.584
+class_count=21
+sum_of_class_tests=196
+Benchmark_present=False

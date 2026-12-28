@@ -1,0 +1,40 @@
+{
+  "browser": "edge",
+  "label": "admin-analytics",
+  "url": "http://127.0.0.1:5173/admin/analytics",
+  "capturedAt": "2026-12-28T05:44:27.348Z",
+  "meta": {
+    "pathname": "/admin/analytics",
+    "url": "http://127.0.0.1:5173/admin/analytics",
+    "title": "统计分析与可视化 · FitInsight",
+    "h1": "全校体测数据治理与群体分析",
+    "mainText": "管理端 · 统计分析与可视化 全校体测数据治理与群体分析 页面说明 返回治理台 打印本页 导出 CSV 刷新 规则版本 演示规则（程序联调模拟数据） · DEMO_2024 v1（模拟数据） 不同规则版本不合并计算等级与趋势；DEMO 规则标记为模拟数据。 学期 全部学期 班级 全部班级 聚合维度 按班级 每个班级取所选规则版本下最新批次；专业/学年/年级为跨班聚合。 当前范围 DEMO_2024 v1 · 演示规则（程序联调模拟数据）；全部学期；全部班级；按班级 图表 PNG 可逐图导出，文件名自动带规则版本、筛选范围与生成时间；小样本抑制时不导出图表 PNG。 有效样本不足，已隐藏汇总指标与图表 有效已发布样本不足 5 人，已隐藏汇总指标与图表。 为避免在小组中反推个人，本页不展示 KPI、分数段、单项率和分组指标；规则版本覆盖、模型质量与数据质量等治理信息仍可查看。 规则版本 DEMO_2024 v1 · 演示规则（程序联调模拟数据） 模拟数据 聚合维度 按班级 规则满分 100 分 平均总分 — 生成时间 2026-12-28 13:44 数据质量：在册学生 4 人，未设置性别",
+    "statePanels": [
+      "有效样本不足，已隐藏汇总指标与图表 有效已发布样本不足 5 人，已隐藏汇总指标与图表。 为避免在小组中反推个人，本页不展示 KPI、分数段、单项率和分组指标；规则版本覆盖、模型质量与数据质量等治理信息仍可查看。"
+    ],
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "devicePixelRatio": 1
+  },
+  "method": "Playwright page.pdf({format:A4, printBackground:true, preferCSSPageSize:false, margin:10/10/9/9mm})",
+  "pdf": {
+    "file": "docs/evidence/a17-automation-20261228/print/edge-admin-analytics.pdf",
+    "bytes": 198152,
+    "magic": "%PDF-",
+    "pageCount": 2
+  },
+  "printMedia": {
+    "sidebarDisplay": "none",
+    "topbarDisplay": "none",
+    "visibleNoPrint": 0,
+    "visibleButtons": 1,
+    "visiblePrintButtons": 1,
+    "chartCanvases": 1,
+    "tables": 1,
+    "mainTextLength": 911,
+    "pageScrollWidth": 794,
+    "pageInnerWidth": 794,
+    "bodyTextSample": "管理端 · 统计分析与可视化 全校体测数据治理与群体分析 页面说明 有效样本不足，已隐藏汇总指标与图表 有效已发布样本不足 5 人，已隐藏汇总指标与图表。 为避免在小组中反推个人，本页不展示 KPI、分数段、单项率和分组指标；规则版本覆盖、模型质量与数据质量等治理信息仍可查看。 规则版本 DEMO_2024 v1 · 演示规则（程序联调模拟数据） 模拟数据 聚合维度 按班级 规则满分 100 分 平均总分 — 生成时间 2026-12-28 13:44 数据质量：在册学生 4"
+  },
+  "screenshot": "docs/evidence/a17-automation-20261228/print/edge-admin-analytics-print.png"
+}

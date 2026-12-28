@@ -1,0 +1,66 @@
+{
+  "browser": "edge",
+  "label": "notification-center",
+  "url": "http://127.0.0.1:5173/notifications",
+  "capturedAt": "2026-12-28T05:44:11.813Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "meta": {
+    "pathname": "/notifications",
+    "url": "http://127.0.0.1:5173/notifications",
+    "title": "通知中心 · FitInsight",
+    "h1": "通知中心",
+    "mainText": "站内消息 通知中心 页面说明 通知偏好 全部已读 全部 未读（0） 已归档 通知类型 请选择 暂无通知 成绩发布、免测审核结果与补测安排会在这里提醒你。",
+    "statePanels": [
+      "暂无通知 成绩发布、免测审核结果与补测安排会在这里提醒你。"
+    ],
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2
+  },
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [
+      "aside.sidebar"
+    ],
+    "interactiveCount": 10,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [],
+    "tables": [],
+    "scrollHeight": 450,
+    "bodyScrollWidth": 720
+  },
+  "overlays": [
+    {
+      "key": "preferences",
+      "available": true,
+      "opened": true,
+      "prepared": null,
+      "overlay": {
+        "title": "通知偏好",
+        "width": 560,
+        "height": 435,
+        "left": 80,
+        "right": 640,
+        "innerWidth": 720,
+        "fitsViewport": true,
+        "scrollWidth": 560,
+        "clientWidth": 560,
+        "internalHorizontalOverflow": false,
+        "bodyScrollWidth": 528,
+        "bodyClientWidth": 528,
+        "bodyHorizontalOverflow": false,
+        "clippedButtons": [],
+        "closeButtonVisible": true
+      },
+      "closedByEscape": true,
+      "screenshot": "docs/evidence/a17-automation-20261228/zoom/edge-notification-center-overlay-preferences-720.png"
+    }
+  ],
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/edge-notification-center-720.png"
+}

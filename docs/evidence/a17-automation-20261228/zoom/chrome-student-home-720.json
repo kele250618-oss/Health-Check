@@ -1,0 +1,45 @@
+{
+  "browser": "chrome",
+  "label": "student-home",
+  "url": "http://127.0.0.1:5173/student",
+  "capturedAt": "2026-12-28T05:45:32.118Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "meta": {
+    "pathname": "/student",
+    "url": "http://127.0.0.1:5173/student",
+    "title": "我的体质档案 · FitInsight",
+    "h1": "你好，学生甲",
+    "mainText": "学生端 · 个人体质档案 你好，学生甲 页面说明 刷新成绩 历史与对比 综合提升 · 今天做什么 → 为什么 → 完成后反馈 把一次体测成绩，变成每周可执行的训练与饮食安排 尚未生成训练计划，可从“体质画像与情景模拟”开始，或直接创建每周计划。 进入综合提升工作台 最近一次已发布成绩 · 修订 1 2026 年秋季学期模拟体测 2026-2027 学年第一学期 · 2024级 社会体育指导与管理 1 班 模拟数据 体测总分 86.0分 发布日期 2026-12-27 02:03 评分规则 演示规则（程序联调模拟数据） v1 评分项目 2 项 解释报告 模板报告 依据规则 DEMO_2024 冻结计算，总分与明细已随发布锁定。 查看单项拆解 阅读解读报告 单项得分一览 横轴为命中区间后的得分（0–100 分）。 单项得分（共 2 项，已评分 2 项）：50 米跑原始值 8.0 s，得分 80.0 分，规则区间 [8, 9) s，权重 0.4，贡献分 32.0000；立定跳远原始值 205.0 cm，得分 90.0 分，规则区间 [200, +∞) cm，权重 0.6，贡献分 54.000",
+    "statePanels": [],
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2
+  },
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [
+      "aside.sidebar"
+    ],
+    "interactiveCount": 15,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [
+      "span.echart__sr-only: ：各评分项目得分条形图"
+    ],
+    "tables": [],
+    "scrollHeight": 2802,
+    "bodyScrollWidth": 720
+  },
+  "overlays": [
+    {
+      "key": "exemption",
+      "available": false
+    }
+  ],
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/chrome-student-home-720.png"
+}

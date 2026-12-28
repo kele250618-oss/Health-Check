@@ -1,0 +1,66 @@
+{
+  "browser": "chrome",
+  "label": "admin-announcements",
+  "url": "http://127.0.0.1:5173/admin/announcements",
+  "capturedAt": "2026-12-28T05:45:50.876Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "meta": {
+    "pathname": "/admin/announcements",
+    "url": "http://127.0.0.1:5173/admin/announcements",
+    "title": "系统公告 · FitInsight",
+    "h1": "系统公告",
+    "mainText": "管理端 · 通知 系统公告 页面说明 新建公告 暂无系统公告 新建一条公告草稿，完成编辑后再发布给启用账号。",
+    "statePanels": [
+      "暂无系统公告 新建一条公告草稿，完成编辑后再发布给启用账号。"
+    ],
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2
+  },
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [
+      "aside.sidebar"
+    ],
+    "interactiveCount": 6,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [],
+    "tables": [],
+    "scrollHeight": 450,
+    "bodyScrollWidth": 720
+  },
+  "overlays": [
+    {
+      "key": "create",
+      "available": true,
+      "opened": true,
+      "prepared": null,
+      "overlay": {
+        "title": "新建系统公告",
+        "width": 620,
+        "height": 435,
+        "left": 50,
+        "right": 670,
+        "innerWidth": 720,
+        "fitsViewport": true,
+        "scrollWidth": 620,
+        "clientWidth": 620,
+        "internalHorizontalOverflow": false,
+        "bodyScrollWidth": 588,
+        "bodyClientWidth": 588,
+        "bodyHorizontalOverflow": false,
+        "clippedButtons": [],
+        "closeButtonVisible": true
+      },
+      "closedByEscape": true,
+      "screenshot": "docs/evidence/a17-automation-20261228/zoom/chrome-admin-announcements-overlay-create-720.png"
+    }
+  ],
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/chrome-admin-announcements-720.png"
+}

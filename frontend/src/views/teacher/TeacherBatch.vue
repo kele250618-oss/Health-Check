@@ -2552,6 +2552,7 @@ onMounted(() => {
 
 .review-target div {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
 }

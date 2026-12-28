@@ -1,0 +1,27 @@
+﻿FINAL STATE 2026-12-28 13:55:13.099 +08:00
+HEAD=d5b23876dee5a133eebbbe464ba5a79a2f37ccca
+status_lines=263
+--- java test processes ---
+NONE
+--- node test/build processes ---
+NONE
+--- DB ---
+test_conns=0
+dev_conns=6
+test_flyway_latest=22
+test_students=5000
+--- latest backend/frontend source modifications ---
+2026-12-28 13:54:38.723 frontend\src\components\AppLogo.vue
+2026-12-28 13:54:30.357 frontend\src\styles\main.css
+2026-12-28 13:53:41.308 frontend\src\composables\__tests__\useTheme.test.ts
+2026-12-28 13:52:37.566 frontend\src\views\student\StudentExtReport.vue
+2026-12-28 13:52:28.154 frontend\src\views\admin\AdminGrowthFoodLibrary.vue
+2026-12-28 13:52:26.245 frontend\src\components\VenueImage.vue
+2026-12-28 13:52:16.921 frontend\src\layouts\AppLayout.vue
+2026-12-28 13:51:16.792 frontend\src\components\EChart.vue
+2026-12-28 13:51:07.921 frontend\src\utils\chart.ts
+2026-12-28 13:49:48.533 frontend\src\App.vue
+--- frontend dist index mtime ---
+2026-12-28 13:45:09
+--- temp build index exists ---
+True

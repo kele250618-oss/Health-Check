@@ -1,0 +1,52 @@
+﻿start_snapshot=2026-12-28 13:24:34 +08:00 (after creating this evidence dir)
+start_status_lines=217
+end_snapshot=2026-12-28 13:55:13.099 +08:00
+end_status_lines=263
+--- new or changed status lines (present at end, not at start) ---
+ M backend/src/main/java/com/healthcheck/domain/NotificationPreference.java
+ M backend/src/main/java/com/healthcheck/dto/NotificationPreferencesRequest.java
+ M backend/src/main/java/com/healthcheck/dto/NotificationPreferencesView.java
+ M backend/src/main/java/com/healthcheck/mapper/NotificationPreferenceMapper.java
+ M backend/src/main/java/com/healthcheck/service/NotificationPreferenceService.java
+ M backend/src/test/java/com/healthcheck/NotificationImportExportIntegrationTest.java
+ M docs/api.md
+ M docs/progress.md
+ M docs/test-record.md
+ M "docs/\345\206\263\347\255\226\347\241\256\350\256\244\345\215\225_2026-12-28_\351\200\232\347\237\245\346\270\240\351\201\223\344\270\216\345\256\236\346\227\266\346\216\250\351\200\201.md"
+ M frontend/index.html
+ M frontend/src/App.vue
+ M frontend/src/api/notification.ts
+ M frontend/src/components/AppLogo.vue
+ M frontend/src/components/EChart.vue
+ M frontend/src/components/NotificationPreferencesDialog.vue
+ M frontend/src/components/VenueImage.vue
+ M frontend/src/components/__tests__/NotificationPreferencesDialog.test.ts
+ M frontend/src/layouts/AppLayout.vue
+ M frontend/src/main.ts
+ M frontend/src/utils/chart.ts
+ M frontend/src/views/admin/AdminGrowthFoodLibrary.vue
+ M frontend/src/views/student/StudentExtReport.vue
+?? backend/src/main/resources/db/migration/V22__notification_preferences_dnd_and_channels.sql
+?? backend/src/test/java/com/healthcheck/service/NotificationDndWindowTest.java
+?? "docs/UI\347\256\200\346\264\201\351\243\216\344\270\216\346\267\261\346\265\205\350\211\262\344\270\273\351\242\230\351\234\200\346\261\202\346\226\207\346\241\243.md"
+?? docs/evidence/a17-automation-20261228/
+?? docs/evidence/a17-current-20261228/
+?? docs/evidence/current-baseline-20261228/
+?? docs/evidence/exam03-v21-20261228/
+?? docs/evidence/exam03-v22-20261228/
+?? docs/evidence/final-check-20261228/
+?? docs/evidence/final-freeze-20261228/
+?? docs/evidence/finalize-readiness-20261228/
+?? docs/evidence/fr08-live-20261228/
+?? docs/evidence/full-chain-20261227/team/v21-audit-20261228/
+?? docs/evidence/handover-audit-20261228/
+?? docs/evidence/noncode-readiness-20261228/
+?? docs/evidence/ui-audit/notification-hardening-20261228/
+?? "docs/\350\257\201\346\215\256\344\270\216\345\206\263\347\255\226\345\214\205\346\211\247\350\241\214\346\212\245\345\221\212_2026-12-28.md"
+?? "docs/\351\200\232\347\237\245\346\270\240\351\201\223\351\200\202\351\205\215\344\270\216\345\256\236\346\227\266\346\216\250\351\200\201\350\276\271\347\225\214_2026-12-28.md"
+?? frontend/src/composables/__tests__/
+?? frontend/src/composables/useTheme.ts
+?? frontend/src/layouts/__tests__/AppLayoutSidebarGroups.test.ts
+?? tests/e2e/admin_teacher_workload_flow.mjs
+?? tests/e2e/notification_hardening_flow.mjs
+--- lines present at start but gone/changed at end ---

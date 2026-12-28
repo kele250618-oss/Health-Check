@@ -889,8 +889,8 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | --- | --- | --- | --- |
 | GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM` / `EXEMPTION_SUBMITTED` / `GROWTH_ADJUSTMENT_REQUESTED` / `GROWTH_RESUME_REQUESTED` / `SCORE_APPEAL_SUBMITTED` / `SCORE_APPEAL_ACCEPTED` / `SCORE_APPEAL_REJECTED` / `SCORE_APPEAL_CORRECTED` / `GROWTH_REVIEW_SUBMITTED`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`；`archivedOnly` 可选布尔，`true` 时仅返回本人归档（`archived_by_user=1`）的记录，忽略 `unreadOnly` 并支持 `type` 筛选。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
 | GET | `/notifications/unread-count` | 已登录 | 未读数 `{unreadCount}`；顶栏铃铛在进入应用、路由切换、页面可见时每 60s 及 `visibilitychange` 回到可见时刷新（隐藏暂停）；SSE 连接正常时以 SSE 事件即时更新 |
-| GET | `/notifications/preferences` | 已登录 | 本人通知偏好 `{dndEnabled, optionalTypes:{...}, mandatoryTypes:[...]}`；未保存过按全部可选类型开启、DND 关闭返回 |
-| PUT | `/notifications/preferences` | 已登录 | 更新本人通知偏好（需 CSRF）：`dndEnabled` 与 `optionalTypes`（可选类型键）；缺省字段保留当前值，未知类型或 null 值 422 `VALIDATION_ERROR`；DND 开启时暂停全部可选通知，强制类型不受影响 |
+| GET | `/notifications/preferences` | 已登录 | 本人通知偏好：`{dndEnabled, dndStartTime, dndEndTime, dndActive, optionalTypes:{...}, mandatoryTypes:[...], channels:{IN_APP,EMAIL,SMS,WECHAT}, availableChannels:["IN_APP"], unavailableChannels:["EMAIL","SMS","WECHAT"]}`；时间为 `HH:mm` 或 null；未保存过按可选类型全开、DND 关、IN_APP on、外部渠道 off 返回 |
+| PUT | `/notifications/preferences` | 已登录 | 更新本人通知偏好（需 CSRF）：`dndEnabled`、`dndStartTime`、`dndEndTime`、`optionalTypes`、`channels`。`dndEnabled`/map 为 null 保留当前值；时间字段 null 表示清空该时间；两个时间均空且 DND 开启=全天，两个都有值=按窗口（支持跨午夜、开始含/结束不含、开始=结束为全天），只填一个或非法时间 422；未知类型/渠道或 null map 值 422 `VALIDATION_ERROR` |
 | GET | `/notifications/stream` | 已登录 | SSE 未读流（`text/event-stream`）：连接后先推送初始 `unread` 事件，事件数据为 `{"unreadCount":N}`；30 分钟超时由浏览器 EventSource 自动重连；60s 轮询保留为降级，不发送通知正文/标题 |
 | POST | `/notifications/{id}/read` | 已登录 | 标记单条已读，返回更新后的 `NotificationView`；仅本人未读可标记（他人/不存在统一 404，幂等重复标记成功） |
 | POST | `/notifications/{id}/unread` | 已登录 | 标记单条未读，返回更新后的 `NotificationView`：已读→未读（`read_at` 置空）；仅本人，已未读时幂等返回当前状态；他人/不存在统一 404 `NOTIFICATION_NOT_FOUND`；不写审计、不发通知 |
@@ -904,7 +904,7 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 > 通知列表、筛选、未读计数、标记已读/未读与全部已读均只作用于 `deleted_at IS NULL` 的记录；公告撤回产生的投递副本也使用同一软删除字段（`archived_by_user=0`），用户本人删除为 `archived_by_user=1`，仅后者可在「已归档」中由本人恢复。`archivedOnly=true` 只返回用户本人归档，不包含公告撤回产生的副本。
 >
-> 通知偏好与免打扰（V21）：可选类型为 `REPORT_PUBLISHED`、`EXEMPTION_REVIEWED`、`MAKEUP_CREATED`、`SCORE_APPEAL_ACCEPTED`、`SCORE_APPEAL_REJECTED`、`SCORE_APPEAL_CORRECTED`；强制类型为 `SYSTEM`、`EXEMPTION_SUBMITTED`、`GROWTH_ADJUSTMENT_REQUESTED`、`GROWTH_RESUME_REQUESTED`、`GROWTH_REVIEW_SUBMITTED`、`SCORE_APPEAL_SUBMITTED`。DND 或类型关闭期间调用 `notify` 不生成对应站内通知，重新开启后不补发；已有通知不因关闭偏好被删除。SSE 只推送未读数量，不包含通知标题/正文；REST 列表仍逐次校验本人权限。
+> 通知偏好与免打扰（V21/V22）：可选类型为 `REPORT_PUBLISHED`、`EXEMPTION_REVIEWED`、`MAKEUP_CREATED`、`SCORE_APPEAL_ACCEPTED`、`SCORE_APPEAL_REJECTED`、`SCORE_APPEAL_CORRECTED`；强制类型为 `SYSTEM`、`EXEMPTION_SUBMITTED`、`GROWTH_ADJUSTMENT_REQUESTED`、`GROWTH_RESUME_REQUESTED`、`GROWTH_REVIEW_SUBMITTED`、`SCORE_APPEAL_SUBMITTED`。可选站内通知须同时满足 `channels.IN_APP=true`、对应类型开启、当前不在 DND 时间窗；强制类型绕过偏好始终站内投递。DND 时间按服务端 `Asia/Shanghai` 判定（开始含、结束不含；开始=结束全天）；单边/非法时间 422。`channels` 为全局渠道偏好（非类型×渠道矩阵）；`EMAIL`/`SMS`/`WECHAT` 仅保存偏好，当前没有发送实现。DND/类型/IN_APP 关闭期间 `notify` 不生成对应站内通知，重新开启不补发；已有通知不删除。SSE 只推送未读数量，不包含通知标题/正文；REST 列表仍逐次校验本人权限。
 
 ### 15.2 账号 CSV 批量导入（EXAM-07，ADMIN）
 

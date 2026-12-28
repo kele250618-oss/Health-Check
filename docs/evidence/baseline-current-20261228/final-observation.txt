@@ -1,0 +1,25 @@
+﻿FINAL OBSERVATION 2026-12-28 13:45:46.364 +08:00
+HEAD=d5b23876dee5a133eebbbe464ba5a79a2f37ccca
+git_status_lines=249
+--- java test processes ---
+NONE
+--- node test/build processes ---
+NONE
+--- latest backend/frontend source modifications ---
+2026-12-28 13:42:11 frontend\src\views\admin\AdminExtModelConsole.vue
+2026-12-28 13:40:45 frontend\src\layouts\AppLayout.vue
+2026-12-28 13:38:57 frontend\src\layouts\__tests__\AppLayoutSidebarGroups.test.ts
+2026-12-28 13:34:12 frontend\src\components\NotificationPreferencesDialog.vue
+2026-12-28 13:32:36 frontend\src\components\__tests__\NotificationPreferencesDialog.test.ts
+2026-12-28 13:30:03 backend\src\test\java\com\healthcheck\NotificationImportExportIntegrationTest.java
+2026-12-28 13:29:31 backend\src\test\java\com\healthcheck\service\NotificationDndWindowTest.java
+2026-12-28 13:29:23 frontend\src\api\notification.ts
+--- DB ---
+test_conns=0
+dev_conns=6
+flyway_latest=22
+--- fixed dev-backend/front-dev ports (persistent, not one-off tests) ---
+TCP    0.0.0.0:18080          0.0.0.0:0              LISTENING       24816
+TCP    127.0.0.1:3307         0.0.0.0:0              LISTENING       25452
+TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       7292
+TCP    [::]:18080             [::]:0                 LISTENING       24816

@@ -1,0 +1,184 @@
+﻿{
+    "capturedAt":  "2026-12-28T13:27:21.4385348+08:00",
+    "timezone":  "Asia/Shanghai",
+    "workspaceRoot":  "C:\\Users\\ASUS\\Desktop\\Health Check",
+    "task":  "A17 automation acceptance 2026-12-28",
+    "head":  "d5b2387 (provided by lead; initial read-only git rev-parse at session start)",
+    "node":  {
+                 "version":  "v24.21.0",
+                 "path":  "C:\\Users\\ASUS\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe"
+             },
+    "playwrightCore":  {
+                           "version":  "1.66.1",
+                           "path":  "C:\\Users\\ASUS\\Desktop\\Health Check\\tests\\e2e\\node_modules\\playwright-core"
+                       },
+    "probes":  {
+                   "frontend":  "http://127.0.0.1:5173/login",
+                   "backend":  "http://127.0.0.1:18080/api/v1/auth/demo-accounts"
+               },
+    "listeners":  [
+                      {
+                          "port":  5173,
+                          "address":  "127.0.0.1",
+                          "pid":  7292,
+                          "name":  "node.exe",
+                          "started":  "2026-12-28T13:02:27.5215730+08:00",
+                          "commandLine":  "node   \"C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" "
+                      },
+                      {
+                          "port":  18080,
+                          "address":  "127.0.0.1",
+                          "pid":  29076,
+                          "name":  "java.exe",
+                          "started":  "2026-12-28T13:02:32.1170220+08:00",
+                          "commandLine":  "D:\\文件\\Java\\jdk-25.0.2\\bin\\java.exe -jar target/health-check-backend-1.0.0.jar --spring.flyway.enabled=false --server.address=127.0.0.1 --server.port=18080"
+                      },
+                      {
+                          "port":  3307,
+                          "address":  "127.0.0.1",
+                          "pid":  25452,
+                          "name":  "mysqld.exe",
+                          "started":  "2026-12-28T13:02:26.7047980+08:00",
+                          "commandLine":  "\"D:\\MySQL\\MySQL Server 8.0\\bin\\mysqld.exe\" \"--datadir=C:\\Users\\ASUS\\Desktop\\Health Check\\.runtime\\mysql\\data\" \"--basedir=D:\\MySQL\\MySQL Server 8.0\" --port=3307 --bind-address=127.0.0.1 --mysqlx=0 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci"
+                      }
+                  ],
+    "browsers":  {
+                     "edge":  {
+                                  "installed":  true,
+                                  "path":  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+                                  "version":  "159.0.4402.78",
+                                  "product":  "Microsoft Edge"
+                              },
+                     "chrome":  {
+                                    "installed":  true,
+                                    "path":  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+                                    "version":  "159.0.8154.113",
+                                    "product":  "Google Chrome"
+                                },
+                     "firefox":  {
+                                     "installed":  false,
+                                     "path":  "C:\\Program Files\\Mozilla Firefox\\firefox.exe"
+                                 },
+                     "firefox32":  {
+                                       "installed":  false,
+                                       "path":  "C:\\Program Files (x86)\\Mozilla Firefox\\firefox.exe"
+                                   },
+                     "brave":  {
+                                   "installed":  false,
+                                   "path":  "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+                               },
+                     "opera":  {
+                                   "installed":  false,
+                                   "path":  "C:\\Program Files\\Opera\\launcher.exe"
+                               },
+                     "operaGx":  {
+                                     "installed":  false,
+                                     "path":  "C:\\Program Files\\Opera GX\\launcher.exe"
+                                 }
+                 },
+    "screenReaders":  {
+                          "JAWS":  false,
+                          "Narrator":  true
+                      },
+    "printers":  [
+                     {
+                         "Name":  "导出为WPS PDF",
+                         "DriverName":  "Kingsoft Virtual Printer Driver",
+                         "PortName":  "Kingsoft Virtual Printer Port",
+                         "Shared":  false,
+                         "Published":  false,
+                         "PrinterStatus":  0
+                     },
+                     {
+                         "Name":  "OneNote (Desktop)",
+                         "DriverName":  "Send to Microsoft OneNote 16 Driver",
+                         "PortName":  "nul:",
+                         "Shared":  false,
+                         "Published":  false,
+                         "PrinterStatus":  0
+                     },
+                     {
+                         "Name":  "Microsoft Print to PDF",
+                         "DriverName":  "Microsoft Print To PDF",
+                         "PortName":  "PORTPROMPT:",
+                         "Shared":  false,
+                         "Published":  false,
+                         "PrinterStatus":  0
+                     }
+                 ],
+    "gitWorkspaceNote":  "Working tree has uncommitted files from other sessions; this run did not modify business code, migrations, tests or DB.",
+    "targetFiles":  [
+                        {
+                            "path":  "frontend\\src\\views\\LoginView.vue",
+                            "size":  13276,
+                            "mtime":  "2026-12-28T01:16:41.9763303+08:00",
+                            "sha256":  "2E9608B5503D7C33DAA2A1747586BE800369636F04EBF9E9CB57CC83ECCFCB5A"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\student\\StudentHome.vue",
+                            "size":  36999,
+                            "mtime":  "2026-12-27T23:47:46.8244298+08:00",
+                            "sha256":  "07ED0A14E1E2DCC05BCD960230639C9A52FFB959CBCADDAFC646878EB2578DAA"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\student\\StudentHistory.vue",
+                            "size":  55717,
+                            "mtime":  "2026-12-28T02:58:36.9093745+08:00",
+                            "sha256":  "B8EDBBB3AF8CDBF8075371269A5A5DF702CD5FC2B1F117E20440D9ABCB99235D"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\teacher\\TeacherBatch.vue",
+                            "size":  90508,
+                            "mtime":  "2026-12-28T13:10:23.5881225+08:00",
+                            "sha256":  "134F4E34958EA682993BCE21101E3FA6C68DF1A09592CE1C6F91F3D95667C0E8"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\admin\\AdminOpsOverview.vue",
+                            "size":  23838,
+                            "mtime":  "2026-12-28T02:59:59.3361323+08:00",
+                            "sha256":  "C8C90244D83B9A6298945D07106984194CB7D5B44B49C97D9132BA9961D687C4"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\admin\\AdminAnalytics.vue",
+                            "size":  61915,
+                            "mtime":  "2026-12-26T23:45:39.4092000+08:00",
+                            "sha256":  "432258F29AEECDEFB6007764AA8522254A065839E7947C54B1F985E9D3C7CEEC"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\admin\\AdminRules.vue",
+                            "size":  11254,
+                            "mtime":  "2026-12-27T23:49:55.7165929+08:00",
+                            "sha256":  "E333BE32A2F0855729C579D9201934E8B9F5E8A630396DCB150B375CB1B75E2B"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\admin\\AdminAnnouncements.vue",
+                            "size":  13244,
+                            "mtime":  "2026-12-28T02:42:50.5125912+08:00",
+                            "sha256":  "68773F66565EB81C825A1426E3D8C282CDB23514B9098B6428F500D284F61CAB"
+                        },
+                        {
+                            "path":  "frontend\\src\\views\\NotificationCenter.vue",
+                            "size":  18173,
+                            "mtime":  "2026-12-28T03:00:10.8142509+08:00",
+                            "sha256":  "3E4290AAE6251CEB48D7E1FAB60453B959110F4417291884B6E2FA00A2F0EE7E"
+                        },
+                        {
+                            "path":  "frontend\\src\\layouts\\AppLayout.vue",
+                            "size":  42450,
+                            "mtime":  "2026-12-28T03:00:24.3766983+08:00",
+                            "sha256":  "21A044738C19D0C94F782DD8975AE7CD4ED69BC9350A86E77241156829086FDD"
+                        },
+                        {
+                            "path":  "frontend\\src\\styles\\main.css",
+                            "size":  15774,
+                            "mtime":  "2026-12-28T13:01:23.3734170+08:00",
+                            "sha256":  "15FCCC178324F63A284F10DD677DD3D8155336BEE371C3C6B686A4F53ABB0C21"
+                        },
+                        {
+                            "path":  "backend\\target\\health-check-backend-1.0.0.jar",
+                            "size":  33835288,
+                            "mtime":  "2026-12-28T03:03:40.2595942+08:00",
+                            "sha256":  "DFEC5BF5202C62B235FB4A298BD1C9DC19B7493303DDA3068862EF8FB70F047A"
+                        }
+                    ]
+}

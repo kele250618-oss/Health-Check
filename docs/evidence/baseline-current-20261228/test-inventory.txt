@@ -1,0 +1,31 @@
+﻿TEST INVENTORY / COUNT COMPARISON
+generated=2026-12-28T13:45:01.2828370+08:00
+HEAD=d5b23876dee5a133eebbbe464ba5a79a2f37ccca
+HEAD_surefire_default_classes=21
+  backend/src/test/java/com/healthcheck/AccountIntegrationTest.java
+  backend/src/test/java/com/healthcheck/AnalyticsIntegrationTest.java
+  backend/src/test/java/com/healthcheck/ApiIntegrationTest.java
+  backend/src/test/java/com/healthcheck/ClassMemberImportIntegrationTest.java
+  backend/src/test/java/com/healthcheck/NotificationImportExportIntegrationTest.java
+  backend/src/test/java/com/healthcheck/ScoreAppealIntegrationTest.java
+  backend/src/test/java/com/healthcheck/TeacherWorkloadIntegrationTest.java
+  backend/src/test/java/com/healthcheck/ext/ExtCoreUnitTest.java
+  backend/src/test/java/com/healthcheck/ext/ExtV2IntegrationTest.java
+  backend/src/test/java/com/healthcheck/growth/FoodLibraryServiceTest.java
+  backend/src/test/java/com/healthcheck/growth/GrowthDecisionTest.java
+  backend/src/test/java/com/healthcheck/growth/GrowthDisabledTest.java
+  backend/src/test/java/com/healthcheck/growth/GrowthIntegrationTest.java
+  backend/src/test/java/com/healthcheck/growth/GrowthPlannerTest.java
+  backend/src/test/java/com/healthcheck/growth/MealRecommenderTest.java
+  backend/src/test/java/com/healthcheck/growth/NutritionEstimatorTest.java
+  backend/src/test/java/com/healthcheck/growth/WeeklyReviewTest.java
+  backend/src/test/java/com/healthcheck/report/ConfigurableModelClientTest.java
+  backend/src/test/java/com/healthcheck/report/ReportGeneratorTest.java
+  backend/src/test/java/com/healthcheck/service/NationalStandardIntegrationTest.java
+  backend/src/test/java/com/healthcheck/service/ScoringEngineTest.java
+HEAD_classes_with_at_Test=22
+HEAD_benchmark_present=True
+current_untracked_NotificationDndWindowTest_at_Test=6
+HEAD_frontend_test_spec_files=44
+current_frontend_test_spec_files=45
+note=Vitest item counts are not verified because Vitest was not run by this baseline.

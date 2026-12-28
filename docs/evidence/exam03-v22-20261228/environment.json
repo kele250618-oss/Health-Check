@@ -1,0 +1,231 @@
+{
+  "evidenceId": "exam03-v22-20261228",
+  "pathBase": "repository root",
+  "finalizedAt": "2026-12-28T14:06:00+08:00",
+  "status": "pass",
+  "result": {
+    "checks": 29,
+    "passed": 29,
+    "failed": 0,
+    "gaps": 1,
+    "pageErrors": 0,
+    "exitCode": 0,
+    "startedAt": "2026-12-28T05:53:24.327Z",
+    "finishedAt": "2026-12-28T05:53:40.983Z",
+    "localWindow": "2026-12-28 13:53:24.327-13:53:40.983 +08:00",
+    "summaryFile": "summary.json",
+    "lifecycleLog": "lifecycle.log"
+  },
+  "git": {
+    "head": "d5b23876dee5a133eebbbe464ba5a79a2f37ccca",
+    "branch": "main",
+    "statusEntries": 265,
+    "statusSnapshotAt": "2026-12-28T14:03:44+08:00",
+    "note": "Working tree dirty due to parallel UI/V22/docs changes; evidence directories untracked; no git add/commit/push/reset/checkout/stash/clean performed."
+  },
+  "execution": {
+    "browserRunBy": "lead session",
+    "harnessAndFinalizationBy": "exam03-live-e2e subagent",
+    "subagentBrowserBlocker": "DSH Windows sandbox rejected browser launch with spawn EPERM; headless Edge prelaunch also failed at Mojo IPC. Final browser run was therefore executed by lead.",
+    "browser": "headless Microsoft Edge (lifecycle.mjs default executablePath)",
+    "backendMode": "same-origin via isolated Vite proxy; EXAM03_BACKEND not set"
+  },
+  "backend": {
+    "jar": {
+      "path": ".runtime/exam03-v21-20261228-backend.jar",
+      "sizeBytes": 33839661,
+      "mtime": "2026-12-28T13:37:19.153+08:00",
+      "sha256": "3B5E7E31E3FF2BF7EF717D0CD6B8B579E3B3D83A23B1645575B4E99AB4331A79",
+      "version": "V22 snapshot (historical filename kept by lead)",
+      "sourcePath": ".runtime/notify-hardening-build-20261228/backend/target/health-check-backend-1.0.0.jar",
+      "sourcePathExistsAtFinalize": false
+    },
+    "java": "17.0.17",
+    "javaExecutable": "D:\\文件\\Java\\jdk-17.0.17\\bin\\java.exe",
+    "pid": 25764,
+    "address": "127.0.0.1",
+    "port": 18084,
+    "springProfile": "default (SPRING_PROFILES_ACTIVE not set)",
+    "startupAt": "2026-12-28T13:52:45.443+08:00",
+    "tomcatReadyAt": "2026-12-28T13:52:53.782+08:00",
+    "env": {
+      "DB_URL": "jdbc:mysql://127.0.0.1:3307/health_check_exam03_v22_20261228",
+      "DB_USER": "health_app",
+      "DB_PASSWORD": "inherited from .env; not recorded",
+      "APP_DEMO_ENABLED": true,
+      "APP_COOKIE_SECURE": false,
+      "MODEL_EXTERNAL_ENABLED": false,
+      "MODEL_FALLBACK_1_ENABLED": false,
+      "GROWTH_ENABLED": true,
+      "EXT_V2_ENABLED": true,
+      "EXT_BOOTSTRAP_FROM_ENV": false,
+      "EXT_CRYPTO_KEY": "inherited from .env; not recorded"
+    }
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3307,
+    "name": "health_check_exam03_v22_20261228",
+    "flywayVersion": "V22",
+    "tableCountAtFinalize": 44,
+    "initialState": "fresh empty schema; Flyway V22; seed_demo_flow.py created student_a's two published results and demo users; confirmations=0 and appeals=0 before lifecycle",
+    "finalState": {
+      "scoreConfirmations": 1,
+      "scoreAppeals": {
+        "CORRECTED": 1,
+        "REJECTED": 1
+      },
+      "studentACurrentPublished": 2,
+      "currentRevisionTestId": 4,
+      "tests": [
+        "id=1 batch=2 rev=1 status=PUBLISHED current=1 total=80.0",
+        "id=2 batch=1 rev=1 status=ARCHIVED current=0 total=86.0",
+        "id=4 batch=1 rev=2 status=PUBLISHED current=1 total=86.0"
+      ],
+      "notifications": {
+        "SCORE_APPEAL_SUBMITTED": 2,
+        "SCORE_APPEAL_REJECTED": 1,
+        "SCORE_APPEAL_ACCEPTED": 1,
+        "SCORE_APPEAL_CORRECTED": 1
+      },
+      "reports": "4 rows (test_id 1-4), all model_name=template-v1, status=FALLBACK, fallback_reason=EXTERNAL_DISABLED"
+    },
+    "retained": true
+  },
+  "frontend": {
+    "server": "isolated Vite dev server",
+    "url": "http://127.0.0.1:5178",
+    "pid": 27120,
+    "serveScript": {
+      "path": "docs/evidence/exam03-v22-20261228/scripts/serve_exam03_dev.mjs",
+      "mtime": "2026-12-28T13:53:10.587+08:00",
+      "sha256": "886FD1EDC7C752A3223C558C30661AFD6DA2A4C1C1A2B9795491434E0B0F10E7"
+    },
+    "proxyTarget": "http://127.0.0.1:18084",
+    "originNormalizedTo": "http://127.0.0.1:5173",
+    "launchEnv": {
+      "EXAM03_DEV_PORT": "5178",
+      "EXAM03_PROXY_TARGET": "http://127.0.0.1:18084"
+    },
+    "lifecycleEnv": {
+      "EXAM03_FRONTEND": "http://127.0.0.1:5178",
+      "EXAM03_BACKEND": "unset"
+    },
+    "sourceFiles": [
+      {
+        "path": "frontend/src/views/student/StudentHistory.vue",
+        "mtime": "2026-12-28T02:58:36.909+08:00",
+        "sha256": "B8EDBBB3AF8CDBF8075371269A5A5DF702CD5FC2B1F117E20440D9ABCB99235D"
+      },
+      {
+        "path": "frontend/src/views/teacher/TeacherBatch.vue",
+        "mtime": "2026-12-28T13:10:23.588+08:00",
+        "sha256": "134F4E34958EA682993BCE21101E3FA6C68DF1A09592CE1C6F91F3D95667C0E8"
+      },
+      {
+        "path": "frontend/src/layouts/AppLayout.vue",
+        "mtime": "2026-12-28T13:52:16.921+08:00",
+        "sha256": "5E6239333E728AC9DB001E5264061750249D7E9EFD6158633CBA515D4D3EC0B1"
+      },
+      {
+        "path": "frontend/src/views/NotificationCenter.vue",
+        "mtime": "2026-12-28T03:00:10.814+08:00",
+        "sha256": "3E4290AAE6251CEB48D7E1FAB60453B959110F4417291884B6E2FA00A2F0EE7E"
+      },
+      {
+        "path": "frontend/src/components/NotificationPreferencesDialog.vue",
+        "mtime": "2026-12-28T13:34:12.401+08:00",
+        "sha256": "0980C2944E5E26A5FB5AB59DC241442E20F6652FA3E4A68CF4EF601EACCC800E",
+        "note": "V22 notification preference UI changed in parallel; not part of EXAM-03 assertions"
+      }
+    ],
+    "postRunHmr": [
+      "13:54:19 /src/styles/main.css",
+      "13:54:30 /src/styles/main.css",
+      "13:54:38 /src/components/AppLogo.vue",
+      "13:55:27 /src/components/GradeScaleBand.vue",
+      "13:57:35 /src/styles/main.css"
+    ],
+    "note": "Vite log shows HMR updates after the run; evidence corresponds to the run window, not a final frozen frontend. Original 5173/18080/3307 untouched."
+  },
+  "lifecycleScript": {
+    "path": "docs/evidence/exam03-verify/lifecycle.mjs",
+    "sha256": "7324B81ABDB73764C4B42128C193893B20A7823F7EADA401D8C036E5BE762BB7",
+    "trackedAndUnmodified": true
+  },
+  "knownGap": {
+    "name": "学生成绩确认页未展示已更正状态",
+    "countedAsPass": false,
+    "decision": "A",
+    "decidedAt": "2026-12-28 02:57 +08:00",
+    "detail": "AC-14/FR-12 asked the student page to show CORRECTED; /me/score-publicity only returns current published rows, so the archived score's CORRECTED appeal does not appear. User chose to keep the current-published-only API contract; the duplicate/invalid student UI branch and copy were removed at 02:58. Teacher CORRECTED display, notifications and audit remain. This run still records the gap but does not count it as a failure.",
+    "references": [
+      "docs/evidence/exam03-verify/README.md",
+      "docs/progress.md#99"
+    ]
+  },
+  "baselineDeviation": {
+    "plannedJar": {
+      "path": "backend/target/health-check-backend-1.0.0.jar",
+      "sizeBytes": 33835288,
+      "mtime": "2026-12-28 03:03:40 +08:00",
+      "sha256": "DFEC5BF5202C62B235FB4A298BD1C9DC19B7493303DDA3068862EF8FB70F047A",
+      "state": "no longer available; replaced during the attempt by a parallel Maven build while a JVM was running"
+    },
+    "observedFailure": "NoClassDefFoundError: ch/qos/logback/classic/spi/ThrowableProxy in the still-running V21 process; /api/v1/me and login hung. See ../exam03-v21-20261228/.",
+    "finalRunBaseline": "stable V22 snapshot copy; V22 Flyway migration applied on a fresh DB",
+    "oldAttemptDirectory": "docs/evidence/exam03-v21-20261228/README.md",
+    "oldAttemptStatus": "not passed (do not cite as current evidence)"
+  },
+  "evidenceFiles": {
+    "summary.json": "48B05C358B08CBAC0AB55DE2B0846A5A525229EE0C10B35908CBEC9DFB1F74E0",
+    "lifecycle.log": "4CDE671A3103741FF48A9CD89B92973E6B6BDB9375362EFB2E5192364C856E72",
+    "lifecycle.exit": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354",
+    "seed.log": "4F08A77F8D2F43CC4AEA31D39D8260F25D10832098B9808300B6337B390589CA",
+    "backend-stdout.log": "7E95F6DB66E8FDF9D2CD4790C16EF059C95741C62C312707F65CAC5186FCA973",
+    "backend-stderr.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "vite-dev-5178.log": "2A5F5317A3394032ADE648491670C5F72DD990952768777DCACA962DA1655A04",
+    "vite-dev-5178.err.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "scripts/serve_exam03_dev.mjs": "886FD1EDC7C752A3223C558C30661AFD6DA2A4C1C1A2B9795491434E0B0F10E7",
+    "01-student-appeals-initial.png": "A20CEF3F35D4F09DC07562C93C4B104641935AAC560331BF6C36341AD3063B25",
+    "02-student-appeals-pending.png": "3B3ECF30C86AD9CAE7D5D36F6B20224F9BFEE7561B65D61AFF9ECC2EFF9AEA8C",
+    "03-teacher-rejected.png": "70B64C46817F03C2EE2149987E40845AC3B6A0B7A0E3FAE670029A6FE5F0714E",
+    "04-teacher-revision-draft.png": "A51EBB8ADE9138A290EC0B5E3C9BAE1E582AE0DEF11072CA06B7D9AA9018F2B3",
+    "05-teacher-revision-published.png": "6D8CFB15BAEFA4AC978DD2AC6B2778C0A1458715DEF6FA439D7A6876E2418D18",
+    "06-teacher-corrected-list.png": "2964A686B3962E3498754BDD2AC979A46FFAB9DA7CBF85B65446299329E38C2F",
+    "07-student-post-correction.png": "B178F59D6AFB42ACC67ABC019C3D012F1107734B2E373192478ABAC7FB14915F",
+    "08-student-notifications.png": "CA3209AD4576F7FEB1265DDA0029A75511D310018D271E04699A793633D933F2"
+  },
+  "cleanup": {
+    "stoppedByLead": [
+      {
+        "pid": 25764,
+        "port": 18084,
+        "role": "isolated backend"
+      },
+      {
+        "pid": 27120,
+        "port": 5178,
+        "role": "isolated Vite dev"
+      }
+    ],
+    "subagentStopAttemptAt": "2026-12-28T13:58:41.731+08:00",
+    "subagentStopAttemptResult": "Stop-Process could not see the cross-session PIDs; lead stopped them",
+    "portsReleasedVerifiedAt": "2026-12-28T13:59:29.250+08:00",
+    "releasedPorts": [
+      18084,
+      5178
+    ],
+    "retainedServices": [
+      "18080 (PID 46532)",
+      "5173 (PID 7292)",
+      "3307 (PID 25452)"
+    ],
+    "retainedDatabases": [
+      "health_check_exam03_v21_20261228",
+      "health_check_exam03_v22_20261228"
+    ],
+    "developmentAndTestDatabasesUntouched": true,
+    "gitWriteOperations": "none"
+  }
+}

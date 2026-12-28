@@ -1,0 +1,72 @@
+{
+  "browser": "edge",
+  "label": "student-history",
+  "url": "http://127.0.0.1:5173/student/history",
+  "capturedAt": "2026-12-28T05:43:54.803Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "meta": {
+    "pathname": "/student/history",
+    "url": "http://127.0.0.1:5173/student/history",
+    "title": "历史成绩与对比 · FitInsight",
+    "h1": "历史成绩与可比趋势",
+    "mainText": "学生端 · 历史记录 历史成绩与可比趋势 页面说明 返回我的档案 刷新 两次成绩对比 选择基准与对比记录 已发布记录共 2 条。系统自动校验分组、规则版本与项目定义，再决定是否可比。 基准成绩（较早） 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27 对比成绩（较新） 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27 成绩对比 可比趋势 全部记录 成绩确认与申诉 可直接比较 两次测试的项目定义、分组与评分规则版本一致，可进行趋势对比。 基准成绩 80.0 分 总分变化 +6.0 对比成绩 86.0 分 逐项对比 原始值、命中区间后的得分与加权贡献分并列展示；变化列为对比成绩减基准成绩。 项目 原始值（基准 → 对比） 得分（基准） 得分（对比） 得分变化 贡献分（基准） 贡献分（对比） 50 米跑 项目编码 8.2s→8.0s 80.0 80.0 0.0 32.0 32.0 立定跳远 项目编码 190.0cm→205.0cm 80.0 90.0 +10.0 48.0 54.0",
+    "statePanels": [],
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2
+  },
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [
+      "aside.sidebar"
+    ],
+    "interactiveCount": 14,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [
+      "div.el-select__selected-item.el-select__placeholder: 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27",
+      "div.el-select__selected-item.el-select__placeholder: 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27"
+    ],
+    "tables": [],
+    "scrollHeight": 932,
+    "bodyScrollWidth": 720
+  },
+  "overlays": [
+    {
+      "key": "detail-drawer",
+      "available": true,
+      "opened": true,
+      "prepared": {
+        "ok": true,
+        "activeName": "全部记录",
+        "steps": 11,
+        "arrowSteps": 2
+      },
+      "overlay": {
+        "title": "成绩详情 2026 年秋季学期模拟体测 2026-2027 学年第一学期 · 发布于 2026-12-27 02:03 模拟数据",
+        "width": 560,
+        "height": 450,
+        "left": 160,
+        "right": 720,
+        "innerWidth": 720,
+        "fitsViewport": true,
+        "scrollWidth": 560,
+        "clientWidth": 560,
+        "internalHorizontalOverflow": false,
+        "bodyScrollWidth": 560,
+        "bodyClientWidth": 560,
+        "bodyHorizontalOverflow": false,
+        "clippedButtons": [],
+        "closeButtonVisible": true
+      },
+      "closedByEscape": true,
+      "screenshot": "docs/evidence/a17-automation-20261228/zoom/edge-student-history-overlay-detail-drawer-720.png"
+    }
+  ],
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/edge-student-history-720.png"
+}

@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-12-28T05:37:20.763Z",
+  "frontend": "http://127.0.0.1:5173",
+  "backend": "http://127.0.0.1:18084",
+  "runId": "20261228053720",
+  "checks": [],
+  "gaps": [],
+  "failures": [
+    {
+      "name": "执行异常",
+      "ok": false,
+      "detail": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5173/login\", waiting until \"networkidle\"\u001b[22m\n\n    at login (C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\exam03-verify\\lifecycle.mjs:116:14)\n    at C:\\Users\\ASUS\\Desktop\\Health Check\\docs\\evidence\\exam03-verify\\lifecycle.mjs:176:9"
+    }
+  ],
+  "ids": {},
+  "pageErrors": [],
+  "finishedAt": "2026-12-28T05:37:51.661Z",
+  "ok": false
+}

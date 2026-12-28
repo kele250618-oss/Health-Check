@@ -1,0 +1,23 @@
+{
+  "browser": "edge",
+  "label": "login",
+  "capturedAt": "2026-12-28T05:43:46.147Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [],
+    "interactiveCount": 9,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [],
+    "tables": [],
+    "scrollHeight": 857,
+    "bodyScrollWidth": 720
+  },
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/edge-login-720.png"
+}

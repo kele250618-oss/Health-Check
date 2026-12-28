@@ -41,15 +41,35 @@ export interface MarkAllReadResult {
   marked: number
 }
 
+/** 通知渠道；EMAIL/SMS/WECHAT 当前没有发送服务，开关仅作为用户偏好保存。 */
+export interface NotificationChannels {
+  IN_APP: boolean
+  EMAIL: boolean
+  SMS: boolean
+  WECHAT: boolean
+}
+
 export interface NotificationPreferences {
   dndEnabled: boolean
+  /** 每日免打扰开始时间（HH:mm）；与结束时间同时为空表示全天免打扰。 */
+  dndStartTime: string | null
+  /** 每日免打扰结束时间（HH:mm）；早于开始时间时按跨午夜时段处理。 */
+  dndEndTime: string | null
+  /** 服务端根据当前时间计算的免打扰生效状态，只读。 */
+  dndActive: boolean
   optionalTypes: Record<string, boolean>
   mandatoryTypes: string[]
+  channels: NotificationChannels
+  availableChannels: string[]
+  unavailableChannels: string[]
 }
 
 export interface NotificationPreferencesPayload {
-  dndEnabled: boolean
-  optionalTypes: Record<string, boolean>
+  dndEnabled?: boolean | null
+  dndStartTime?: string | null
+  dndEndTime?: string | null
+  optionalTypes?: Record<string, boolean> | null
+  channels?: NotificationChannels | null
 }
 
 export async function listNotifications(limit = 50): Promise<NotificationPage> {

@@ -1,0 +1,19 @@
+﻿{
+    "capturedAt":  "2026-12-28T13:46:11.2831111+08:00",
+    "counts":  {
+                   "db":  "health_check",
+                   "users":  "12",
+                   "classes":  "1",
+                   "members":  "5",
+                   "batches":  "2",
+                   "tests":  "4",
+                   "results":  "8",
+                   "reports":  "4",
+                   "exemptions":  "1",
+                   "score_appeals":  "0",
+                   "notifications":  "5",
+                   "notification_preferences":  "0",
+                   "audit_logs":  "1459",
+                   "table_count":  "44"
+               }
+}

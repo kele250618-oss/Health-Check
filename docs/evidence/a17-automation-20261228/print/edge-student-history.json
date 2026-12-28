@@ -1,0 +1,38 @@
+{
+  "browser": "edge",
+  "label": "student-history",
+  "url": "http://127.0.0.1:5173/student/history",
+  "capturedAt": "2026-12-28T05:44:17.984Z",
+  "meta": {
+    "pathname": "/student/history",
+    "url": "http://127.0.0.1:5173/student/history",
+    "title": "历史成绩与对比 · FitInsight",
+    "h1": "历史成绩与可比趋势",
+    "mainText": "学生端 · 历史记录 历史成绩与可比趋势 页面说明 返回我的档案 刷新 两次成绩对比 选择基准与对比记录 已发布记录共 2 条。系统自动校验分组、规则版本与项目定义，再决定是否可比。 基准成绩（较早） 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27 对比成绩（较新） 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27 成绩对比 可比趋势 全部记录 成绩确认与申诉 可直接比较 两次测试的项目定义、分组与评分规则版本一致，可进行趋势对比。 基准成绩 80.0 分 总分变化 +6.0 对比成绩 86.0 分 逐项对比 原始值、命中区间后的得分与加权贡献分并列展示；变化列为对比成绩减基准成绩。 项目 原始值（基准 → 对比） 得分（基准） 得分（对比） 得分变化 贡献分（基准） 贡献分（对比） 50 米跑 项目编码 8.2s→8.0s 80.0 80.0 0.0 32.0 32.0 立定跳远 项目编码 190.0cm→205.0cm 80.0 90.0 +10.0 48.0 54.0",
+    "statePanels": [],
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "devicePixelRatio": 1
+  },
+  "method": "Playwright page.pdf({format:A4, printBackground:true, preferCSSPageSize:false, margin:10/10/9/9mm})",
+  "pdf": {
+    "file": "docs/evidence/a17-automation-20261228/print/edge-student-history.pdf",
+    "bytes": 114131,
+    "magic": "%PDF-",
+    "pageCount": 1
+  },
+  "printMedia": {
+    "sidebarDisplay": "none",
+    "topbarDisplay": "none",
+    "visibleNoPrint": 0,
+    "visibleButtons": 4,
+    "visiblePrintButtons": 0,
+    "chartCanvases": 0,
+    "tables": 1,
+    "mainTextLength": 490,
+    "pageScrollWidth": 794,
+    "pageInnerWidth": 794,
+    "bodyTextSample": "学生端 · 历史记录 历史成绩与可比趋势 页面说明 返回我的档案 刷新 两次成绩对比 选择基准与对比记录 已发布记录共 2 条。系统自动校验分组、规则版本与项目定义，再决定是否可比。 基准成绩（较早） 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27 对比成绩（较新） 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27 成绩对比 可比趋势 全部记录 成绩确认与申诉 可直接比较 两次测试的项目定义、分组与评分"
+  },
+  "screenshot": "docs/evidence/a17-automation-20261228/print/edge-student-history-print.png"
+}

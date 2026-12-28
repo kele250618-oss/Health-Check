@@ -1,0 +1,95 @@
+{
+  "browser": "chrome",
+  "label": "admin-overview",
+  "url": "http://127.0.0.1:5173/admin/overview",
+  "capturedAt": "2026-12-28T05:45:41.238Z",
+  "method": "Chromium context viewport 720x450, deviceScaleFactor 2; equivalent to 1440x900 browser page zoom 200% for CSS layout",
+  "meta": {
+    "pathname": "/admin/overview",
+    "url": "http://127.0.0.1:5173/admin/overview",
+    "title": "免测与批次总览 · FitInsight",
+    "h1": "免测与批次总览",
+    "mainText": "运营总览（只读） 免测与批次总览 页面说明 FR-08 · 体测组织 体测组织进度与教师工作量 按学期查看教师负责批次、授权班级与全校体测完成进度；仅聚合计数，不含学生个人明细。 学期筛选 请选择 教师账号数 2 体测批次 2 覆盖班级 1 应测 8 已测（已发布） 4 待补测 4 完成率 50.0% 教师工作量 按负责批次创建人归属 教师 授权班级 负责批次 覆盖班级 应测 已测（已发布） 待补测 免测通过 完成率 王老师 teacher1 1 个 2024级 社会体育指导与管理 1 班 2 1 8 4 4 0 50.0% 李老师（未授权演示） teacher2 0 个 — 0 0 0 0 0 0 — 人数按批次累计，完成率为已测（当前已发布）人数/应测人数。 教师工作量按批次创建人归属；管理员创建的批次不计入教师工作量，仅计入全校汇总。 本页仅展示聚合计数，不展示学生个人明细，不作为教师绩效考核依据。 免测申请 全校免测总览 共 1 条申请；仅展示与导出，审核请在对应批次工作台完成。 全部 待审核 已通过 未通过 批次 学生 申请原因 状态 审核意见 申请时间 2026 年秋季学期",
+    "statePanels": [],
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2
+  },
+  "measurement": {
+    "innerWidth": 720,
+    "innerHeight": 450,
+    "devicePixelRatio": 2,
+    "scrollWidth": 720,
+    "overflow": false,
+    "offenders": [],
+    "fixedOffscreen": [
+      "aside.sidebar"
+    ],
+    "interactiveCount": 14,
+    "clippedInteractive": [],
+    "zeroSizeInteractive": [],
+    "clippedTextCandidates": [],
+    "tables": [
+      {
+        "sw": 1060,
+        "cw": 654,
+        "overflowX": "auto"
+      },
+      {
+        "sw": 1060,
+        "cw": 1060,
+        "overflowX": "hidden"
+      },
+      {
+        "sw": 860,
+        "cw": 654,
+        "overflowX": "auto"
+      },
+      {
+        "sw": 860,
+        "cw": 860,
+        "overflowX": "hidden"
+      },
+      {
+        "sw": 1180,
+        "cw": 654,
+        "overflowX": "auto"
+      },
+      {
+        "sw": 1180,
+        "cw": 1180,
+        "overflowX": "hidden"
+      }
+    ],
+    "scrollHeight": 1511,
+    "bodyScrollWidth": 720
+  },
+  "overlays": [
+    {
+      "key": "export",
+      "available": true,
+      "opened": true,
+      "prepared": null,
+      "overlay": {
+        "title": "国标上报样例导出",
+        "width": 560,
+        "height": 338,
+        "left": 80,
+        "right": 640,
+        "innerWidth": 720,
+        "fitsViewport": true,
+        "scrollWidth": 560,
+        "clientWidth": 560,
+        "internalHorizontalOverflow": false,
+        "bodyScrollWidth": 528,
+        "bodyClientWidth": 528,
+        "bodyHorizontalOverflow": false,
+        "clippedButtons": [],
+        "closeButtonVisible": true
+      },
+      "closedByEscape": true,
+      "screenshot": "docs/evidence/a17-automation-20261228/zoom/chrome-admin-overview-overlay-export-720.png"
+    }
+  ],
+  "screenshot": "docs/evidence/a17-automation-20261228/zoom/chrome-admin-overview-720.png"
+}
