@@ -20,7 +20,7 @@ import {
 } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { Item, RuleSetDetail, RuleValidationResponse } from '@/api/types'
-import { formatDateTime, trimNumber } from '@/utils/format'
+import { formatDateTime, formatWeightPercent, trimNumber } from '@/utils/format'
 
 interface RuleRowForm {
   _key: number
@@ -116,6 +116,7 @@ const weightSummaries = computed(() => {
       total,
       valid: Math.abs(total - 1) < 0.00005,
       text: total.toFixed(4),
+      percentText: formatWeightPercent(total),
     }
   })
 })
@@ -580,8 +581,9 @@ onMounted(loadPage)
               class="weight-chip"
               :class="summary.valid ? 'weight-chip--ok' : 'weight-chip--bad'"
             >
-              分组 {{ summary.groupCode }} · {{ summary.itemCount }} 项 · 合计 <b class="mono">{{ summary.text }}</b>
-              <i v-if="summary.valid" class="weight-chip__icon"><el-icon><CircleCheck /></el-icon></i><i v-else>≠ 1.0000</i>
+              分组 {{ summary.groupCode }} · {{ summary.itemCount }} 项 · 合计占比 <b class="mono">{{ summary.percentText }}</b>
+              <small class="mono">（{{ summary.text }}）</small>
+              <i v-if="summary.valid" class="weight-chip__icon"><el-icon><CircleCheck /></el-icon></i><i v-else>≠ 100%</i>
             </span>
           </template>
           <span v-else class="muted">尚未填写有效分组与项目</span>
@@ -601,7 +603,7 @@ onMounted(loadPage)
                 <th>区间下限（含）</th>
                 <th>区间上限（不含）</th>
                 <th>得分</th>
-                <th>权重</th>
+                <th>权重（0–1）</th>
                 <th v-if="editable">操作</th>
               </tr>
             </thead>
@@ -666,16 +668,19 @@ onMounted(loadPage)
                   />
                 </td>
                 <td>
-                  <el-input-number
-                    v-model="row.weight"
-                    :disabled="readonly"
-                    :controls="false"
-                    :precision="4"
-                    :min="0.0001"
-                    :max="1"
-                    :step="0.05"
-                    class="cell-num"
-                  />
+                  <div class="weight-input-cell">
+                    <el-input-number
+                      v-model="row.weight"
+                      :disabled="readonly"
+                      :controls="false"
+                      :precision="4"
+                      :min="0.0001"
+                      :max="1"
+                      :step="0.05"
+                      class="cell-num"
+                    />
+                    <span class="weight-input-cell__percent mono">= {{ formatWeightPercent(row.weight) }}</span>
+                  </div>
                 </td>
                 <td v-if="editable">
                   <el-button link type="danger" :disabled="readonly" @click="removeRow(rulePageBase + index)">删除</el-button>
@@ -696,7 +701,7 @@ onMounted(loadPage)
           />
         </div>
         <p class="table-note">
-          示例：50 米跑 8.0 秒命中 <code>[8.0, 9.0)</code> 得 80 分，205 厘米命中 <code>[200, +∞)</code> 得 90 分；总分 80×0.40 + 90×0.60 = 86.0。
+          示例：50 米跑 8.0 秒命中 <code>[8.0, 9.0)</code> 得 80 分，205 厘米命中 <code>[200, +∞)</code> 得 90 分；总分 80×0.40 + 90×0.60 = 86.0（即 80×40% + 90×60% = 86.0）。
         </p>
       </section>
 
@@ -1091,6 +1096,18 @@ onMounted(loadPage)
   text-align: right;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+.weight-input-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.weight-input-cell__percent {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-2xs);
+  text-align: right;
 }
 
 .upper-cell {

@@ -19,7 +19,7 @@ import type { GrowthStatus, PlanView } from '@/api/growth'
 import { ApiError } from '@/api/http'
 import type { MyTestSummary, ScoreItemView, StudentBatchView, StudentTestDetailResponse } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
-import { fixed, formatDate, formatDateTime, formatRaw, formatScore, intervalLabel, trimNumber } from '@/utils/format'
+import { fixed, formatDate, formatDateTime, formatRaw, formatScore, formatWeightPercent, intervalLabel, trimNumber } from '@/utils/format'
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
 
 const auth = useAuthStore()
@@ -61,7 +61,7 @@ const chartOption = computed<EChartsOption>(() => {
           `原始值：${formatRaw(item.value)} ${item.unit}`,
           `得分：${hasScore(item) ? `${formatScore(item.points)} 分` : '未测（不计入总分，不补 0）'}`,
         ]
-        if (item.weight !== null && item.weight !== undefined) lines.push(`权重：${trimNumber(item.weight, 4)}`)
+        if (item.weight !== null && item.weight !== undefined) lines.push(`权重占比：${formatWeightPercent(item.weight)}`)
         if (item.contribution !== null && item.contribution !== undefined) {
           lines.push(`贡献分：${fixed(item.contribution, 4)}`)
         }
@@ -126,7 +126,7 @@ const itemTable = computed<ChartDataTable | null>(() => {
       { key: 'raw', label: '原始值（单位）', align: 'right' },
       { key: 'interval', label: '规则区间' },
       { key: 'points', label: '得分', align: 'right' },
-      { key: 'weight', label: '权重', align: 'right' },
+      { key: 'weight', label: '权重占比', align: 'right' },
       { key: 'contribution', label: '贡献分', align: 'right' },
     ],
     rows: results.map((item) => ({
@@ -135,7 +135,7 @@ const itemTable = computed<ChartDataTable | null>(() => {
       interval:
         item.lower === null && item.upper === null ? '—' : intervalLabel(item.lower, item.upper, item.unit),
       points: hasScore(item) ? formatScore(item.points) : '未测',
-      weight: item.weight === null || item.weight === undefined ? '—' : trimNumber(item.weight, 4),
+      weight: item.weight === null || item.weight === undefined ? '—' : formatWeightPercent(item.weight),
       contribution:
         item.contribution === null || item.contribution === undefined ? '—' : fixed(item.contribution, 4),
     })),
@@ -151,7 +151,7 @@ const itemChartDescription = computed(() => {
     }
     const interval =
       item.lower === null && item.upper === null ? '' : `，规则区间 ${intervalLabel(item.lower, item.upper, item.unit)}`
-    const weight = item.weight === null || item.weight === undefined ? '' : `，权重 ${trimNumber(item.weight, 4)}`
+    const weight = item.weight === null || item.weight === undefined ? '' : `，权重占比 ${formatWeightPercent(item.weight)}`
     const contribution =
       item.contribution === null || item.contribution === undefined ? '' : `，贡献分 ${fixed(item.contribution, 4)}`
     return `${item.itemName}原始值 ${formatRaw(item.value)} ${item.unit}，得分 ${formatScore(item.points)} 分${interval}${weight}${contribution}`

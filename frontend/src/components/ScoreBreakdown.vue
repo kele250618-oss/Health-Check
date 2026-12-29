@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { WarningFilled } from '@element-plus/icons-vue'
 import type { BreakdownView, ScoreItemView } from '@/api/types'
-import { fixed, intervalLabel, toNumber, trimNumber } from '@/utils/format'
+import { fixed, formatWeightPercent, intervalLabel, toNumber, trimNumber } from '@/utils/format'
 import { itemDirectionLabel, itemPrecisionLabel, itemSexLabel, itemStageLabel } from '@/utils/itemMeta'
 import StatePanel from './StatePanel.vue'
 
@@ -77,7 +77,7 @@ function componentText(item: ScoreItemView): string {
           <span>项目与原始值</span>
           <span>命中规则区间</span>
           <span class="right">得分</span>
-          <span class="right">权重</span>
+          <span class="right">权重占比</span>
           <span class="right">加权贡献分</span>
         </div>
 
@@ -130,8 +130,11 @@ function componentText(item: ScoreItemView): string {
             <small v-if="item.points !== null">分</small>
           </div>
 
-          <div class="score-row__cell right mono" data-label="权重">
-            <span v-if="item.weight !== null">× {{ weightText(item.weight) }}</span>
+          <div class="score-row__cell right mono" data-label="权重占比">
+            <span v-if="item.weight !== null" class="weight-cell">
+              <b>{{ formatWeightPercent(item.weight) }}</b>
+              <small>× {{ weightText(item.weight) }}</small>
+            </span>
             <span v-else class="muted">—</span>
           </div>
 
@@ -166,7 +169,7 @@ function componentText(item: ScoreItemView): string {
               </template>
               <em> = </em><b>{{ fixed(breakdown.rawTotal, 4) }}</b>
             </p>
-            <p class="summary__note">每项贡献分 = 命中区间得分 × 该推荐权重；求和时保留完整精度，仅在汇总后舍入。</p>
+            <p class="summary__note">每项贡献分 = 命中区间得分 × 权重占比（如 40% 即 0.40）；求和时保留完整精度，仅在汇总后舍入。</p>
           </template>
           <p v-else class="summary__note">录入全部必测项目并计算评分后，将显示逐项加权求和过程。</p>
 
@@ -428,6 +431,22 @@ function componentText(item: ScoreItemView): string {
   margin-left: 2px;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
+}
+
+.weight-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.weight-cell b {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.weight-cell small {
+  margin-left: 0;
 }
 
 .score-row__contribution {

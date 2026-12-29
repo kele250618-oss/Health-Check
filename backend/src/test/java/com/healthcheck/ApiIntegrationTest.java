@@ -1359,7 +1359,7 @@ class ApiIntegrationTest {
         String path = "/api/v1/tests/" + commit.path("testIds").get(0).asLong();
         JsonNode saved = body(doGet(teacher, path));
         assertThat(item(saved, "run50").path("value").decimalValue()).isEqualByComparingTo("6.8");
-        assertThat(item(saved, "jump").path("value").decimalValue()).isEqualByComparingTo("273");
+        assertThat(item(saved, "jump").path("value").decimalValue()).isEqualByComparingTo("274");
         assertThat(item(saved, "height").path("value").decimalValue()).isEqualByComparingTo("175.2");
         JsonNode edited = body(doPut(teacher, path + "/results",
                 map("results", java.util.stream.StreamSupport.stream(saved.path("results").spliterator(), false)

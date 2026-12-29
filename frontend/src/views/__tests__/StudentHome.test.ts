@@ -223,7 +223,7 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(runTooltip).toContain('50 米跑')
     expect(runTooltip).toContain('原始值：8.0 s')
     expect(runTooltip).toContain('得分：80.0 分')
-    expect(runTooltip).toContain('权重：0.4')
+    expect(runTooltip).toContain('权重占比：40%')
     expect(runTooltip).toContain('贡献分：32.0000')
     expect(runTooltip).toContain('规则区间：[8, 9) s')
 
@@ -251,7 +251,7 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(runRow.raw).toBe('8.0 s')
     expect(runRow.interval).toBe('[8, 9) s')
     expect(runRow.points).toBe('80.0')
-    expect(runRow.weight).toBe('0.4')
+    expect(runRow.weight).toBe('40%')
     expect(runRow.contribution).toBe('32.0000')
     const missingRow = table.rows.find((row) => row.itemName === '肺活量')!
     expect(missingRow.raw).toBe('未测')
@@ -263,6 +263,7 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(description).toContain('肺活量未测，不计入总分，不按 0 分绘制')
     expect(description).toContain('缺测项不绘制、不补 0')
     expect(description).toContain('规则区间 [8, 9) s')
+    expect(description).toContain('权重占比 40%')
 
     // 图表标注 n / 规则版本 / 发布日期
     const text = flat(wrapper)

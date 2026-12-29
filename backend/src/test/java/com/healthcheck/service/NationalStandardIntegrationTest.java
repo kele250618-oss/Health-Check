@@ -101,6 +101,8 @@ class NationalStandardIntegrationTest {
                 .allMatch(i -> Boolean.TRUE.equals(i.getAllowNonPositive()));
         assertThat(items.stream().filter(i -> "run50".equals(i.getCode())).findFirst().orElseThrow().getAllowNonPositive())
                 .isFalse();
+        assertThat(items.stream().filter(i -> Set.of("jump", "shuttle_run_50x8").contains(i.getCode())))
+                .allMatch(i -> "DECIMAL".equals(i.getValueType()) && Integer.valueOf(1).equals(i.getDecimalPlaces()));
 
         var validation = ruleValidationService.validate(gb, gbRules, items);
         assertThat(validation.issues()).as("国标规则校验问题").isEmpty();
@@ -238,7 +240,7 @@ class NationalStandardIntegrationTest {
             });
             for (var item : result.items()) {
                 switch (item.itemCode()) {
-                    case "jump" -> assertThat(item.value()).isEqualByComparingTo("273");
+                    case "jump" -> assertThat(item.value()).isEqualByComparingTo("273.9");
                     case "vital_capacity" -> assertThat(item.value()).isEqualByComparingTo("5040");
                     case "sit_reach" -> assertThat(item.value()).isEqualByComparingTo("-1.3");
                 }

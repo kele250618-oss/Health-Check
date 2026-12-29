@@ -17,7 +17,8 @@ final class MeasurementPrecision {
                 throw new IllegalArgumentException("缺少可录入的国标项目精度配置");
             }
             RoundingMode mode = "INTEGER".equals(item.getValueType()) ? RoundingMode.DOWN
-                    : "run50".equals(item.getCode()) ? RoundingMode.CEILING : RoundingMode.HALF_UP;
+                    : ("run50".equals(item.getCode()) || "shuttle_run_50x8".equals(item.getCode()))
+                            ? RoundingMode.CEILING : RoundingMode.HALF_UP;
             value = raw.setScale(item.getDecimalPlaces(), mode);
         }
         if (!allowNonPositive && value.signum() <= 0) throw new IllegalArgumentException("原始值必须大于零");

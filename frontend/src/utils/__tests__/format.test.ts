@@ -11,6 +11,7 @@ import {
   formatRelativeTime,
   formatScore,
   formatSigned,
+  formatWeightPercent,
   intervalLabel,
   trimNumber,
 } from '@/utils/format'
@@ -32,6 +33,10 @@ describe('格式化与区间工具', () => {
     expect(formatRaw(8)).toBe('8.0')
     expect(formatRaw(205)).toBe('205.0')
     expect(trimNumber(0.4, 4)).toBe('0.4')
+    expect(formatWeightPercent(0.4)).toBe('40%')
+    expect(formatWeightPercent(0.1667)).toBe('16.67%')
+    expect(formatWeightPercent(0.15)).toBe('15%')
+    expect(formatWeightPercent(null)).toBe('—')
     expect(formatDateTime('2026-12-24T18:30:05')).toBe('2026-12-24 18:30')
     expect(formatDateTime(null)).toBe('—')
   })

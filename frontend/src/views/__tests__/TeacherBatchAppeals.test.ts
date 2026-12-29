@@ -73,8 +73,8 @@ const runItem: RequiredItem = {
 }
 
 const jumpItem: RequiredItem = {
-  decimalPlaces: 0,
-  valueType: 'INTEGER',
+  decimalPlaces: 1,
+  valueType: 'DECIMAL',
   code: 'jump',
   name: '立定跳远',
   unit: 'cm',
@@ -504,12 +504,12 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     expect(run50Input.attributes('placeholder')).toContain('最多两位小数')
     expect(entryItem(wrapper, 'run50').text()).toContain('演示规则（两位小数）')
 
-    // 同一 itemCode 多条区间规则：只取首条权重 0.40，0.45 不得展示
-    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重 0.40')
-    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重 0.60')
-    expect(wrapper.text()).not.toContain('权重 0.45')
+    // 同一 itemCode 多条区间规则：只取首条权重占比 40%，0.45 不得展示
+    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 40%')
+    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重占比 60%')
+    expect(wrapper.text()).not.toContain('权重占比 45%')
     expect(wrapper.text()).toContain('项目来源于当前批次绑定的规则集')
-    expect(wrapper.text()).toContain('权重按当前规则集与学生分组')
+    expect(wrapper.text()).toContain('权重占比按当前规则集与学生分组')
     expect(wrapper.text()).toContain('严禁 0 分替代缺项')
 
     // CSV 导入右侧精度说明同样显式展示当前模式
@@ -549,13 +549,14 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     expect(run50Item.find('input').attributes('placeholder')).toContain('正式国标（进位/取整）')
     expect(run50Item.find('input').attributes('placeholder')).toContain('第二位非零进位')
     expect(run50Item.find('input').attributes('placeholder')).toContain('保留 1 位小数')
-    expect(jumpItem.find('input').attributes('placeholder')).toContain('舍去小数部分取整')
+    expect(jumpItem.find('input').attributes('placeholder')).toContain('四舍五入')
+    expect(jumpItem.find('input').attributes('placeholder')).toContain('保留 1 位小数')
 
     // 仅匹配当前学生分组 UG1_M：run50 去重取首条 0.30；UG1_F 的 0.9/0.1 不得串用
-    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重 0.30')
-    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重 0.70')
-    expect(wrapper.text()).not.toContain('权重 0.90')
-    expect(wrapper.text()).not.toContain('权重 0.35')
+    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 30%')
+    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重占比 70%')
+    expect(wrapper.text()).not.toContain('权重占比 90%')
+    expect(wrapper.text()).not.toContain('权重占比 35%')
 
     // 非法输入：saveEntry 的字段错误提示同样随规则模式动态生成
     const run50Input = run50Item.find('input')
@@ -575,13 +576,13 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     wrapper.unmount()
   })
 
-  it('规则集加载失败或分组无匹配时权重降级为“权重 —”，且不阻塞录入', async () => {
+  it('规则集加载失败或分组无匹配时权重降级为“权重占比 —”，且不阻塞录入', async () => {
     mocks.getRuleSet.mockRejectedValueOnce(new Error('rule set unavailable'))
     const wrapper = mountPage()
     await settle()
 
-    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重 —')
-    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重 —')
+    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 —')
+    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重占比 —')
     expect(wrapper.text()).toContain('规则明细加载失败')
     expect(wrapper.findAll('.entry-item')).toHaveLength(2)
     expect(wrapper.find('[data-testid="entry-precision-mode"]').exists()).toBe(true)
@@ -596,7 +597,7 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     })
     const wrapper2 = mountPage()
     await settle()
-    expect(wrapper2.find('[data-testid="item-weight-run50"]').text()).toBe('权重 —')
+    expect(wrapper2.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 —')
     expect(wrapper2.text()).not.toContain('规则明细加载失败')
     expect(wrapper2.findAll('.entry-item')).toHaveLength(2)
     wrapper2.unmount()
@@ -681,7 +682,7 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     const wrapper = mountPage()
     await settle()
     expect(mocks.getRuleSet).toHaveBeenCalledTimes(1)
-    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重 0.40')
+    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 40%')
 
     const entrySelect = wrapper
       .findAllComponents({ name: 'ElSelect' })
@@ -695,8 +696,8 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     entrySelect!.vm.$emit('change', 5)
     await settle()
 
-    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重 0.30')
-    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重 0.70')
+    expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 30%')
+    expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重占比 70%')
     expect(mocks.getRuleSet).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })

@@ -62,6 +62,7 @@ import {
   formatRaw,
   formatScore,
   formatSigned,
+  formatWeightPercent,
   trimNumber,
 } from '@/utils/format'
 
@@ -272,12 +273,9 @@ const weightByItemCode = computed(() => {
   return weights
 })
 
-// 规则集权重保留至少两位小数（0.4 → 0.40，0.1667 → 0.1667）
+// 规则集权重以“权重占比”百分比展示（0.4 → 40%，0.1667 → 16.67%）
 function formatWeight(weight: number | null | undefined): string {
-  if (weight === null || weight === undefined || !Number.isFinite(Number(weight))) return '—'
-  const [intPart, decimals = ''] = Number(weight).toFixed(4).split('.')
-  const trimmed = decimals.replace(/0+$/, '')
-  return `${intPart}.${trimmed.length >= 2 ? trimmed : trimmed.padEnd(2, '0')}`
+  return formatWeightPercent(weight)
 }
 
 function clearEntryValues() {
@@ -1241,10 +1239,10 @@ onMounted(() => {
                     <p>规则 {{ batch.ruleSetCode }} v{{ batch.ruleSetVersion }} · 学生分组 {{ entryGroupCode || '—' }}</p>
                     <p>项目来源于当前批次绑定的规则集，从考核数据字典 items 选配。未纳入规则集的项目不出现在录入表单。</p>
                     <p>
-                      权重按当前规则集与学生分组（{{ entryGroupCode || '—' }}）的规则配置读取：同一项目在不同规则集或分组下权重可能不同，权重随规则集/分组配置，不在项目字典中维护。
+                      权重占比按当前规则集与学生分组（{{ entryGroupCode || '—' }}）的规则配置读取：同一项目在不同规则集或分组下权重占比可能不同，权重随规则集/分组配置，不在项目字典中维护。
                     </p>
-                    <p v-if="ruleSetLoading" class="item-spec__note">正在读取当前规则集的权重…</p>
-                    <p v-else-if="ruleSetFailed" class="item-spec__note">规则明细加载失败，权重暂显示“—”，不影响录入与评分。</p>
+                    <p v-if="ruleSetLoading" class="item-spec__note">正在读取当前规则集的权重占比…</p>
+                    <p v-else-if="ruleSetFailed" class="item-spec__note">规则明细加载失败，权重占比暂显示“—”，不影响录入与评分。</p>
                     <p v-if="entryStudentRow && !baseItems.length">该生分组无匹配项目，请核对性别、年级及规则集。</p>
                   </div>
                 </div>
@@ -1261,7 +1259,7 @@ onMounted(() => {
                         :class="{ 'item-spec__weight--missing': weightByItemCode.get(item.code) === undefined }"
                         :data-testid="`item-weight-${item.code}`"
                       >
-                        权重 {{ formatWeight(weightByItemCode.get(item.code)) }}
+                        权重占比 {{ formatWeight(weightByItemCode.get(item.code)) }}
                       </span>
                     </div>
                   </li>

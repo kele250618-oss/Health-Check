@@ -11,12 +11,14 @@ export function precisionModeLabel(rules: string): string {
   return rules === 'GB_2014' ? '正式国标（进位/取整）' : '演示规则（两位小数）'
 }
 
+const CEILING_TIME_CODES = new Set(['run50', 'shuttle_run_50x8'])
+
 export function precisionHint(item: Meta, rules: string) {
   const range = item.allowNonPositive ? '可为零或负数' : '结果须大于零'
   const modeLabel = precisionModeLabel(rules)
   if (rules !== 'GB_2014') return modeLabel + '：' + range + '，最多两位小数'
   if (item.valueType === 'INTEGER') return modeLabel + '：' + range + '，最多两位小数，舍去小数部分取整'
-  const mode = item.code === 'run50' ? '第二位非零进位' : '四舍五入'
+  const mode = CEILING_TIME_CODES.has(item.code) ? '第二位非零进位' : '四舍五入'
   return modeLabel + '：' + range + '，最多两位小数，' + mode + '，保留 ' + item.decimalPlaces + ' 位小数'
 }
 
@@ -25,6 +27,6 @@ export function validMeasurement(raw: string, item: Meta, rules: string) {
   const value = Number(raw)
   if (!Number.isFinite(value)) return false
   if (item.allowNonPositive) return true
-  if (rules !== 'GB_2014' || item.code === 'run50') return value > 0
+  if (rules !== 'GB_2014' || CEILING_TIME_CODES.has(item.code)) return value > 0
   return item.valueType === 'INTEGER' ? value >= 1 : value >= 0.5 / 10 ** item.decimalPlaces
 }

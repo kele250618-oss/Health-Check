@@ -71,6 +71,15 @@ export function trimNumber(value: unknown, maxDigits = 2): string {
   return n.toFixed(maxDigits).replace(/\.?0+$/, '')
 }
 
+/** 规则权重小数转百分比占比展示（0.4 → 40%，0.1667 → 16.67%）；空值或非法值返回 —。 */
+export function formatWeightPercent(value: unknown, maxFractionDigits = 2): string {
+  const n = toNumber(value)
+  if (n === null) return '—'
+  const factor = 10 ** maxFractionDigits
+  const percent = Math.round(n * 100 * factor) / factor
+  return `${trimNumber(percent, maxFractionDigits)}%`
+}
+
 export function formatScore(value: unknown): string {
   return fixed(value, 1)
 }

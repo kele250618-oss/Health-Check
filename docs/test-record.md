@@ -1211,3 +1211,16 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 关键断言覆盖：公开注册角色白名单排除 `ADMIN`；学生必填 `sex/grade`；邮箱/手机至少一项且重复 422；注册关闭 403 `REGISTRATION_DISABLED`；验证码错误 422 `CODE_INVALID` 且 `attempts` 落库递增；验证码过期/已用/超过最大尝试拒绝；重置成功旧密码失效、旧会话 401 `SESSION_REVOKED`、`must_change_password` 清零；请求不存在/停用账号统一防枚举文案；邮箱/短信未配置 503 `CHANNEL_UNAVAILABLE`、发送失败 502 `CODE_SEND_FAILED`；邮件/短信网关 mock 与日志模式单测通过；新角色 `DashboardService` 空指标；`GENERAL_USER`/`ACADEMIC_AFFAIRS` 访问报告/成员接口 403，`/classes` 返回空列表。
 - 真实浏览器冒烟（2026-12-29 21:01，启动前后端后 Playwright + 本机 Edge 无头，`http://127.0.0.1:5173`）：注册临时学生账号（凭据仅留在本地开发库，不写入仓库）→ 成功跳 `/login?registered=1&login=...` 且账号预填、显示注册成功提示 → 新账号登录进入 `/student`；`/forgot-password` 提交邮箱进入验证码步骤（演示模式提示验证码写入后端日志）→ 从后端日志取得 6 位验证码 → 同页输入验证码与新密码提交成功跳 `/login?reset=1` 并提示密码重置成功 → 新密码登录进入 `/student`。页面无硬性控制台错误（未登录会话探测 401 除外）；临时验收脚本已删除。
 - 未执行/边界：未做真实 SMTP/短信网关联调、未做完整全站浏览器 E2E 与性能复测（性能基准仅作为既有自动化用例在 125.8 s 内通过）；无图形验证码/登录限流/账号审核/MFA/密码过期；未提交、未推送。
+
+### 2026-12-29 21:15 权重占比展示（前端）
+
+- 定向测试：`npx vitest run src/components/__tests__/ScoreBreakdown.test.ts src/views/__tests__/StudentHome.test.ts src/views/__tests__/TeacherBatchAppeals.test.ts src/utils/__tests__/format.test.ts` → 4 文件 / 22 项通过（`formatWeightPercent(0.4)=="40%"`、`0.1667=="16.67%"`；成绩拆解含 `权重占比`/`40%`/`60%` 且保留 `× 0.40`；教师批次 `权重占比 40%`/`60%`/`30%`/`70%`/`—`）。
+- 全量：`npm test -- --run` → 51 文件 / 361 项通过；`npm run typecheck` 退出 0；`npm run build` 成功（Vite 16.52 s）。无后端/数据库改动。
+
+### 2026-12-29 21:50 项目字典精度修正与全站页面巡检
+
+- 后端定向：`mvn -q "-Dtest=MeasurementPrecisionTest,NationalStandardIntegrationTest" test` → 通过（退出码 0）；覆盖 `jump` 273.9 保留、273.99→274.0，`shuttle_run_50x8` 10.11→10.2 / 10.10→10.1 进位，整数项目 19.9→19 截断，以及 V25 迁移后 `jump`/`shuttle_run_50x8` 元数据为 `DECIMAL/1`；`V25` 在 `health_check_test` 与本地开发库均已应用。
+- 前端定向：`npx vitest run src/views/__tests__/measurement.test.ts src/views/__tests__/TeacherBatchAppeals.test.ts` → 2 文件 / 15 项通过；`npm run typecheck`、`npm test -- --run`（51 文件 / 361 项）通过。
+- 页面巡检：Playwright + 本机 Edge 对公开页（5）、管理员（27 路由）、教师（11）、学生（14）、普通用户（3）、院系教务（3）做 1440×900/390×844 双视口只读巡检，共 121 次页面访问；无横向溢出、无 console/pageerror、无异常 API 响应、无 `undefined/NaN/[object Object]` 异常文本。41 个业务页面 138 次安全交互（页签、刷新/筛选、查看、分页）零异常。
+- 重点交互：侧栏 256→64px 折叠并恢复 256px；分组折叠 aria-expanded false→true→false；全局搜索“项目”命中并跳转 `/admin/items`，“场所”跳转 `/student/ext/venues`；主题切换 `dark` 类生效；公告弹层打开/关闭正常；账户菜单展开并跳转 `/account`；学生首页“查看单项拆解” scrollY=690、区块 top≈88px、激活“单项得分与薄弱项”，“阅读解读报告”激活“教师解读报告”；教师批次“逐条录入”显示权重占比与精度模式、CSV 页签切换正常；规则编辑页显示 `= 20%` 权重换算。
+- 边界/说明：巡检临时普通用户、院系教务账号及其 4 条登录审计记录已删除；并行会话共用 `health_check_test` 运行后端全量测试时存在数据库争用，本记录不将并行会话的后端全量结果计入本次结论；运行中 18080 仍为 20:59 构建的旧 jar，新精度代码需下次重建重启后端后生效。
