@@ -1733,6 +1733,12 @@ function goAccountCenter() {
   transition: margin-left 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
+/*
+ * 小析面板为右侧浮层抽屉（position: fixed），不参与主内容布局：
+ * 打开/关闭面板不再改变 .main 的宽度或 padding，避免挤压 5 列事实卡片与表格。
+ * 抽屉宽度/层级/单滚动容器样式统一在 XiaoXiAssistant.vue 内维护。
+ */
+
 /* ---------- 顶栏：与页面底色融合 + 1px 底边，无毛玻璃 ---------- */
 .topbar {
   position: sticky;

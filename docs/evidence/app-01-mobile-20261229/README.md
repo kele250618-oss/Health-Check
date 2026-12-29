@@ -36,7 +36,13 @@
 ## 3. 数据清理
 
 - 删除本次验证产生的：`session_logs` id=1（session 1、student_a、DONE/20 分钟/RPE 5）；`audit_logs` 3 条（`APP_STUDENT_LOGIN`、`GROWTH_LOG_SUBMIT`、`APP_STUDENT_LOGOUT`）；`app_refresh_tokens` 4 条（含 CLI 探测设备 `lead-check`/`lead-mobile-check`/`lead-mobile-check2` 与 H5 随机设备）。
-- 核对：`session_logs` 0 条、`app_refresh_tokens` 0 条、对应 3 条审计 0 条；`growth_plans`（id=1 ACTIVE，version 1）与 `plan_sessions`（2 条 SCHEDULED）`updated_at` 未变化；`notifications` 无新增。开发库恢复测试前状态。
+- 另清理收尾探测产生的 3 条 `APP_STUDENT_LOGIN` 审计（id 2404/2412/2417，22:13～22:14，student_a，CLI/接口探测）；核对：`session_logs` 0 条、`app_refresh_tokens` 0 条、`audit_logs` 中 `APP_%` 0 条。
+- `growth_plans`（id=1 ACTIVE，version 1）与 `plan_sessions`（2 条 SCHEDULED）`updated_at` 未变化；`notifications` 无新增。开发库恢复测试前状态。
+
+## 5. 独立复核（隔离库/端口）
+
+- 2026-12-29 23:2x，lead 在隔离库 `health_check_app01` 与临时后端 `18085`（同一构建的 JAR）上重新执行同一 H5 流程（390×844，Edge headless，脚本 `_work/app01_smoke_e2e.cjs`，结果 `_work/app01-e2e-smoke/results.json`）：登录页/登录/首页/计划/打卡提交/记录/退出 7 步全部 `ok:true`，`POST /api/v1/app/student/growth/sessions/1/log` 200 且 `session_logs` 落库（DONE、20 分钟、RPE 5），无失败请求、无 pageerror；验证后已停止 18085/5180 并删除 `health_check_app01`，未写入开发库。
+- 独立复核与上表证据相互印证；未对 18080 演示库重复写入。
 
 ## 4. 未覆盖 / 边界
 

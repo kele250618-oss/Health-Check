@@ -17,14 +17,19 @@ import {
   type NotificationItem,
 } from '@/api/notification'
 import { formatDateTime } from '@/utils/format'
+import { readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 /**
  * 通知中心（EXAM-04 站内部分）：三角色共用。
  * 分页、类型与未读筛选都由服务端完成；标记未读后重新加载当前页，保持列表与筛选一致。
  */
 const router = useRouter()
+const routeQuery = useRouteQuery()
 const PAGE_SIZES = [10, 20, 50]
 const typeOptions = Object.entries(NOTIFICATION_TYPE_LABELS).map(([value, label]) => ({ value, label }))
+const TAB_VALUES = ['all', 'unread', 'archived'] as const
+type NotificationTab = (typeof TAB_VALUES)[number]
+const TYPE_VALUES: readonly string[] = typeOptions.map((option) => option.value)
 
 const loading = ref(true)
 const error = ref('')
@@ -33,8 +38,8 @@ const unreadCount = ref(0)
 const total = ref(0)
 const page = ref(1)
 const size = ref(10)
-const activeTab = ref('all')
-const typeFilter = ref('')
+const activeTab = ref<NotificationTab>(readStringQuery(routeQuery.query.value, 'tab', TAB_VALUES, 'all'))
+const typeFilter = ref(readStringQuery(routeQuery.query.value, 'type', TYPE_VALUES, ''))
 const markingAll = ref(false)
 const pendingUnreadIds = ref<number[]>([])
 const pendingDeleteIds = ref<number[]>([])
@@ -651,34 +656,4 @@ onMounted(() => {
 
 @media (max-width: 640px) {
   .filter-card__row {
-    align-items: stretch;
-  }
-
-  .filter-tabs {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-
-  .filter-field {
-    width: 100%;
-  }
-
-  .filter-field__select {
-    flex: 1;
-    width: auto;
-  }
-
-  .list-card__head {
-    align-items: flex-start;
-  }
-
-  .notice {
-    padding: 10px 4px;
-  }
-
-  .notice-actions {
-    flex-direction: column;
-    align-items: flex-end;
-  }
-}
-</style>
+    align-items

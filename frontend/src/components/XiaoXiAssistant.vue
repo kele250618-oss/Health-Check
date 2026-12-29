@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, Close, Promotion, Refresh } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
+import { useAssistantCompanion } from '@/composables/useAssistantCompanion'
+import { useAssistantSkin } from '@/composables/useAssistantSkin'
+import type { CompanionTopic } from '@/utils/assistantCompanion'
+import { ApiError } from '@/api/http'
 import {
   ASSISTANT_CHAT_DISCLAIMER,
   ASSISTANT_DEFAULT_ADCODE,
@@ -19,9 +23,10 @@ import {
 } from '@/api/assistant'
 import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
 import {
+  ASSISTANT_AUTO_COLLAPSE_MS,
   ASSISTANT_DRAG_THRESHOLD,
   ASSISTANT_EDGE_SNAP,
-  ASSISTANT_FAB_MARGIN,
+  ASSISTANT_GREETING_DND_STORAGE_KEY,
   ASSISTANT_GREETING_DURATION,
   assistantSourceLabel,
   buildAssistantAdvice,
@@ -35,6 +40,7 @@ import {
   loadAssistantPosition,
   muteAssistantGreetingToday,
   preloadAssistantMascots,
+  resolveAssistantMascotState,
   saveAssistantPosition,
   snapAssistantPosition,
   type AssistantMascotState,
@@ -48,6 +54,7 @@ import {
 
 const route = useRoute()
 const router = useRouter()
+const { skin: assistantSkin, toggleSkin: toggleAssistantSkin } = useAssistantSkin()
 
 interface ChatMessage {
   id: number
@@ -62,6 +69,7 @@ interface ChatMessage {
 const CHAT_HISTORY_MESSAGES = 16
 
 const visible = ref(false)
+const edgeTab = ref(false)
 const weather = ref<AssistantWeatherView | null>(null)
 const weatherLoading = ref(false)
 const weatherError = ref('')
@@ -79,40 +87,86 @@ const chatError = ref('')
 const chatPendingText = ref('')
 const chatRetryText = ref('')
 const chatMessagesRef = ref<HTMLElement | null>(null)
+const chatStreamRef = ref<HTMLElement | null>(null)
+const chatInputRef = ref<HTMLTextAreaElement | null>(null)
+const chatDockRef = ref<HTMLElement | null>(null)
+/** 对话输入框：默认单行（rows=1），随输入字数/换行自动增高，超过上限后在框内滚动。 */
+const CHAT_INPUT_MIN_HEIGHT = 34
+const CHAT_INPUT_MAX_HEIGHT = 132
+/** 「对话问答」容器（底部停靠区）：默认紧凑高度；有对话时自动弹开；可整体上下缩放。 */
+const CHAT_DOCK_MIN_HEIGHT = 132
+/** 默认空闲紧凑高度（与截图一致：标题 + 快捷问题 + 输入框 + 提示）。 */
+const CHAT_DOCK_DEFAULT_HEIGHT = 232
+/** 出现对话（提问/回复/思考中）时自动弹开到的高度。 */
+const CHAT_DOCK_EXPANDED_HEIGHT = 360
+const CHAT_DOCK_MAX_HEIGHT = 560
+const CHAT_DOCK_RESIZE_STEP = 16
+/** 收缩到该高度以下进入紧凑态：隐藏快捷推荐问题与提示语，只保留对话输入框。 */
+const CHAT_DOCK_COMPACT_THRESHOLD = 210
+/** 常规视口给功能卡片保留的最小高度，短屏按比例留出空间。 */
+const CHAT_BODY_MIN_HEIGHT = 120
+const CHAT_DOCK_STORAGE_KEY = 'xiaoxi.chat.dockHeight.v1'
+function readChatDockHeight(): number {
+  try {
+    const raw = window.localStorage.getItem(CHAT_DOCK_STORAGE_KEY)
+    const value = raw === null ? NaN : Number(raw)
+    if (Number.isFinite(value)) {
+      return Math.min(CHAT_DOCK_MAX_HEIGHT, Math.max(CHAT_DOCK_MIN_HEIGHT, Math.round(value)))
+    }
+  } catch {
+    /* localStorage 不可用时使用默认高度 */
+  }
+  return CHAT_DOCK_DEFAULT_HEIGHT
+}
+const chatDockHeight = ref(readChatDockHeight())
+const chatDockMaxHeight = ref(CHAT_DOCK_MAX_HEIGHT)
+const chatDockResizing = ref(false)
+let chatDockResizeState: { pointerId: number; startY: number; startHeight: number; maxHeight: number } | null = null
+/** 是否已有对话内容（提问/思考中/回复）；无对话时容器保持紧凑，不显示消息滚动区。 */
+const hasConversation = computed(() => chatMessages.value.length > 0 || chatLoading.value)
+// 视口变化只限制当前显示高度，旋转回竖屏后恢复拖动设置。
+const chatDockBaseHeight = computed(() => Math.min(chatDockHeight.value, chatDockMaxHeight.value))
+const chatDockCompact = computed(() =>
+  chatDockBaseHeight.value < CHAT_DOCK_COMPACT_THRESHOLD
+  || (hasConversation.value && chatDockMaxHeight.value < CHAT_DOCK_EXPANDED_HEIGHT),
+)
 let chatMessageSeq = 0
 let chatRequestSeq = 0
+/** 最近一条助手回复可重新生成；只允许最新答案，避免中间消息历史错位。 */
+const lastAssistantMessageId = computed(() => {
+  const last = chatMessages.value[chatMessages.value.length - 1]
+  return last?.role === 'assistant' ? last.id : null
+})
+const copiedMessageId = ref<number | null>(null)
+const copyFeedback = ref<'copied' | 'failed' | null>(null)
+let copyFeedbackTimer: number | undefined
 const fabHovered = ref(false)
 const reactionState = ref<AssistantMascotState | null>(null)
 const reactionText = ref('')
 const pokeTick = ref(0)
 const greetingNow = ref(new Date())
 const activeQuestion = ref<{ key: Exclude<QuickQuestion['key'], 'report'>; label: string } | null>(null)
+const greetingVisible = ref(false)
+const greetingPaused = ref(false)
 const initialViewport: AssistantViewport = {
   width: window.innerWidth || 1024,
   height: window.innerHeight || 768,
 }
 const viewport = ref<AssistantViewport>(initialViewport)
-const fabSize = ref<AssistantSize>({ width: 104, height: 56 })
+const fabSize = ref<AssistantSize>({ width: 56, height: 56 })
 const position = ref<AssistantPosition>(
   clampAssistantPosition(
     loadAssistantPosition() ?? {
-      x: initialViewport.width - 104 - 24,
-      y: initialViewport.height - 56 - 24,
+      x: initialViewport.width - 56,
+      y: (initialViewport.height - 56) / 2,
     },
     fabSize.value,
     initialViewport,
+    0,
   ),
 )
 const fabRef = ref<HTMLButtonElement | null>(null)
-const greetingVisible = ref(false)
-const greetingPaused = ref(false)
 const dragging = ref(false)
-let reactionTimer: number | undefined
-let pokeIndex = 0
-let greetingTimer: number | undefined
-let greetingStartedAt = 0
-let greetingRemaining = ASSISTANT_GREETING_DURATION
-let suppressNextClick = false
 let suppressClickTimer: number | undefined
 let dragState: {
   pointerId: number
@@ -122,8 +176,33 @@ let dragState: {
   originY: number
   moved: boolean
 } | null = null
-let loadingAll = false
+let reactionTimer: number | undefined
+let pokeIndex = 0
+let greetingTimer: number | undefined
+let greetingStartedAt = 0
+let greetingRemaining = ASSISTANT_GREETING_DURATION
+let autoCollapseTimer: number | undefined
+let loadingAll: Promise<void> | null = null
 let lastLoadedAt = 0
+let hoverTimer: number | undefined
+let holdTimer: number | undefined
+let held = false
+const muted = ref(isAssistantGreetingMutedToday())
+const companionActions = [
+  { topic: 'pet', label: '摸摸头', icon: Pointer },
+  { topic: 'schedule', label: '日程', icon: Calendar },
+  { topic: 'weather', label: '天气', icon: Sunny },
+  { topic: 'progress', label: '达标', icon: Trophy },
+] as const
+const companion = useAssistantCompanion({
+  summary: () => summaryError.value ? null : summary.value,
+  weather: () => weatherError.value ? null : weather.value,
+  refresh: () => refreshAll(),
+  lastRefresh: () => lastLoadedAt,
+  busy: () => visible.value || greetingVisible.value || !!dragState || !!loadingAll || autoCollapsePaused.value,
+  show: () => showCompanion(),
+})
+const companionNote = companion.note
 const pokeReactions: Array<{ state: AssistantMascotState; text: string }> = [
   { state: 'happy', text: '收到！小析给你比个心，今天也一起加油。' },
   { state: 'remind', text: '我在认真记着你的待办，训练结束后别忘了打卡。' },
@@ -181,87 +260,93 @@ const moodPreviewState = computed<AssistantMascotState | null>(() => {
   if (selectedMood.value === '一般') return 'idle'
   return null
 })
-const isRestWeather = computed(() => {
-  const current = weather.value
-  if (!current) return false
-  if (/雨|雪|雷|降温|寒潮|寒冷/.test(`${current.weather} ${current.advice}`)) return true
-  if (current.temperature === null || current.temperature === '') return false
-  const temperature = Number(current.temperature)
-  return Number.isFinite(temperature) && temperature <= 10
-})
-/** 动态头像状态：互动反馈 > 心情预览 > 雨天/降温休息 > 状态完成开心 > 待办/周报提醒 > 悬停开心 > 待机。 */
-const mascotState = computed<AssistantMascotState>(() => {
-  if (reactionState.value) return reactionState.value
-  if (moodPreviewState.value) return moodPreviewState.value
-  if (isRestWeather.value) return 'rest'
-  if (moodHint.value) {
-    return moodHint.value.moodTag === '疲惫' || moodHint.value.moodTag === '焦虑' ? 'rest' : 'happy'
-  }
-  if (summary.value?.weekProgress?.completionRate === 100) return 'happy'
-  if (
-    summary.value
-    && (summary.value.todaySessions.length > 0
-      || summary.value.unreadNotifications > 0
-      || summary.value.weeklyReview !== null)
-  ) {
-    return 'remind'
-  }
-  if (fabHovered.value && !visible.value) return 'happy'
-  return 'idle'
-})
+/** 动态头像状态：统一由 resolveAssistantMascotState 映射，空值回退 idle。 */
+const mascotState = computed<AssistantMascotState>(() => resolveAssistantMascotState({
+  reactionState: dragging.value ? 'remind' : companionNote.value?.state ?? reactionState.value,
+  moodPreviewState: moodPreviewState.value,
+  weather: weather.value,
+  summary: summary.value,
+  moodHint: moodHint.value,
+  fabHovered: fabHovered.value,
+  panelVisible: visible.value,
+}))
 const proactiveGreeting = computed(() =>
   buildAssistantProactiveGreeting({ weather: weather.value, summary: summary.value }),
 )
-const fabStyle = computed<Record<string, string>>(() => ({
-  left: `${position.value.x}px`,
+const fabDocked = computed(
+  () => position.value.x + fabSize.value.width >= viewport.value.width - 1,
+)
+const fabStyle = computed(() => ({
+  ...(edgeTab.value ? { right: '0px' } : { left: `${position.value.x}px` }),
   top: `${position.value.y}px`,
 }))
-const panelStyle = computed<Record<string, string>>((): Record<string, string> => {
-  const width = Math.max(0, Math.min(390, viewport.value.width - 24))
-  const left = Math.min(
-    Math.max(position.value.x + fabSize.value.width - width, 12),
-    Math.max(12, viewport.value.width - width - 12),
-  )
-  const gap = 10
-  const belowTop = position.value.y + fabSize.value.height + gap
-  const belowSpace = viewport.value.height - belowTop - 12
-  const aboveSpace = position.value.y - gap - 12
-  if (belowSpace >= aboveSpace) {
-    return {
-      left: `${left}px`,
-      top: `${Math.max(12, belowTop)}px`,
-      width: `${width}px`,
-      maxHeight: `${Math.max(120, belowSpace)}px`,
-    }
-  }
-  return {
-    left: `${left}px`,
-    bottom: `${Math.max(12, viewport.value.height - position.value.y + gap)}px`,
-    width: `${width}px`,
-    maxHeight: `${Math.max(120, aboveSpace)}px`,
-  }
-})
 const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
-  const width = Math.min(260, Math.max(160, viewport.value.width - 24))
+  const width = Math.min(292, Math.max(160, viewport.value.width - 24))
   const left = Math.min(
     Math.max(position.value.x + fabSize.value.width - width, 12),
     Math.max(12, viewport.value.width - width - 12),
   )
-  if (position.value.y > 140) {
+  const above = position.value.y
+  const below = viewport.value.height - above - fabSize.value.height
+  if (above >= below) {
     return {
       left: `${left}px`,
       bottom: `${viewport.value.height - position.value.y + 10}px`,
+      maxHeight: `${Math.max(0, above - 18)}px`,
       width: `${width}px`,
     }
   }
   return {
     left: `${left}px`,
     top: `${position.value.y + fabSize.value.height + 10}px`,
+    maxHeight: `${Math.max(0, below - 18)}px`,
     width: `${width}px`,
   }
 })
+/** 输入框有未发送草稿或问答请求进行中时暂停空闲倒计时，避免打断用户。 */
+const autoCollapsePaused = computed(() => chatLoading.value || chatDraft.value.trim().length > 0)
 const percent = computed(() => completionPercent(summary.value))
 const temperatureText = computed(() => (weather.value?.temperature ? `${weather.value.temperature}°` : '—'))
+
+function clearAutoCollapseTimer(): void {
+  if (autoCollapseTimer !== undefined) {
+    window.clearTimeout(autoCollapseTimer)
+    autoCollapseTimer = undefined
+  }
+}
+
+function scheduleAutoCollapse(): void {
+  clearAutoCollapseTimer()
+  if (edgeTab.value || dragState || (visible.value && autoCollapsePaused.value)) {
+    return
+  }
+  autoCollapseTimer = window.setTimeout(() => {
+    autoCollapseTimer = undefined
+    if (dragState || (visible.value && autoCollapsePaused.value)) {
+      return
+    }
+    dismissGreeting()
+    fabHovered.value = false
+    position.value = clampAssistantPosition(
+      { x: viewport.value.width - fabSize.value.width, y: position.value.y },
+      fabSize.value, viewport.value, 0,
+    )
+    saveAssistantPosition(position.value)
+    edgeTab.value = true
+    visible.value = false
+  }, ASSISTANT_AUTO_COLLAPSE_MS)
+}
+
+/**
+ * 仅作为“小析已展开”的状态标记（测试/样式钩子）。
+ * 面板为右侧浮层抽屉，不参与主内容布局；该 class 不再用于给 .main 让出宽度。
+ */
+function syncDockedBodyClass(open: boolean): void {
+  if (typeof document === 'undefined') {
+    return
+  }
+  document.body.classList.toggle('assistant-docked-open', open)
+}
 const weekText = computed(() => summary.value?.weekProgress?.completionRateText || '暂无到期任务')
 const trainingLoadText = computed(() => {
   const training = summary.value?.training3d
@@ -305,18 +390,15 @@ async function loadSummary(): Promise<void> {
 
 async function refreshAll(force = false): Promise<void> {
   if (loadingAll) {
-    return
+    return loadingAll
   }
   if (!force && lastLoadedAt > 0 && Date.now() - lastLoadedAt < 30_000) {
     return
   }
-  loadingAll = true
-  try {
-    await Promise.all([loadWeather(), loadSummary()])
+  loadingAll = Promise.all([loadWeather(), loadSummary()]).then(() => {
     lastLoadedAt = Date.now()
-  } finally {
-    loadingAll = false
-  }
+  }).finally(() => { loadingAll = null })
+  return loadingAll
 }
 
 function showReaction(state: AssistantMascotState, text: string, duration = 2400): void {
@@ -434,6 +516,105 @@ function askQuick(question: QuickQuestion): void {
   activeQuestion.value = { key: question.key, label: question.label }
 }
 
+/** 快捷卡片里的本地摘要可一键送入真实 AI 对话深入解答，避免与顶部摘要重复堆叠。 */
+function askQuickWithAi(): void {
+  const question = activeQuestion.value
+  if (!question || chatLoading.value) {
+    return
+  }
+  const label = question.label
+  activeQuestion.value = null
+  void sendChatMessage(label)
+}
+
+function resetChatCopyFeedback(): void {
+  if (copyFeedbackTimer !== undefined) {
+    window.clearTimeout(copyFeedbackTimer)
+    copyFeedbackTimer = undefined
+  }
+  copiedMessageId.value = null
+  copyFeedback.value = null
+}
+
+function legacyCopyText(text: string): boolean {
+  try {
+    const helper = document.createElement('textarea')
+    helper.value = text
+    helper.setAttribute('readonly', '')
+    helper.style.position = 'fixed'
+    helper.style.top = '-9999px'
+    helper.style.opacity = '0'
+    document.body.appendChild(helper)
+    helper.select()
+    const done = typeof document.execCommand === 'function' && document.execCommand('copy')
+    document.body.removeChild(helper)
+    return done
+  } catch {
+    return false
+  }
+}
+
+async function copyChatMessage(message: ChatMessage): Promise<void> {
+  let copied = false
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(message.content)
+      copied = true
+    }
+  } catch {
+    copied = false
+  }
+  if (!copied) {
+    copied = legacyCopyText(message.content)
+  }
+  resetChatCopyFeedback()
+  copiedMessageId.value = message.id
+  copyFeedback.value = copied ? 'copied' : 'failed'
+  copyFeedbackTimer = window.setTimeout(() => {
+    copiedMessageId.value = null
+    copyFeedback.value = null
+    copyFeedbackTimer = undefined
+  }, 1600)
+}
+
+function chatCopyLabel(messageId: number): string {
+  if (copiedMessageId.value !== messageId) {
+    return '复制'
+  }
+  return copyFeedback.value === 'copied' ? '已复制' : '复制失败'
+}
+
+/** 重新请求最近一条回复：先移除该轮问答再走正常发送流程，历史上下文保持一致。 */
+function regenerateLastReply(): void {
+  if (chatLoading.value) {
+    return
+  }
+  const messages = chatMessages.value
+  const last = messages[messages.length - 1]
+  if (!last || last.role !== 'assistant') {
+    return
+  }
+  let userIndex = messages.length - 2
+  while (userIndex >= 0 && messages[userIndex].role !== 'user') {
+    userIndex -= 1
+  }
+  if (userIndex < 0) {
+    return
+  }
+  const question = messages[userIndex].content
+  chatMessages.value = messages.slice(0, userIndex)
+  void sendChatMessage(question)
+}
+
+function onChatInputEnter(event: KeyboardEvent): void {
+  // 中文输入法选词阶段按 Enter 只确认候选词，不发送消息。
+  if (event.isComposing || event.keyCode === 229) {
+    return
+  }
+  event.preventDefault()
+  handleSendChat()
+}
+
 function chatHistoryPayload(): AssistantChatTurn[] {
   return chatMessages.value.slice(-CHAT_HISTORY_MESSAGES).map((message) => ({
     role: message.role,
@@ -442,10 +623,29 @@ function chatHistoryPayload(): AssistantChatTurn[] {
 }
 
 function scrollChatToBottom(): void {
-  const element = chatMessagesRef.value
+  // 对话消息位于底部「对话问答」容器内的独立滚动区，滚动它把最新消息带入视口。
+  const element = chatStreamRef.value ?? chatMessagesRef.value
   if (element) {
     element.scrollTop = element.scrollHeight
   }
+}
+
+/** 输入框默认一行，随 draft 内容（换行/自动折行）自动增高；到达上限后改为框内滚动。 */
+function autoResizeChatInput(): void {
+  const el = chatInputRef.value
+  if (!el) {
+    return
+  }
+  el.style.height = 'auto'
+  const measured = el.scrollHeight > 0 ? el.scrollHeight : CHAT_INPUT_MIN_HEIGHT
+  const desired = Math.min(CHAT_INPUT_MAX_HEIGHT, Math.max(CHAT_INPUT_MIN_HEIGHT, measured))
+  el.style.height = `${desired}px`
+  // 短屏、出错或多行草稿叠加时，让长文本在输入框内滚动，给发送按钮和提示留出空间。
+  const dock = chatDockRef.value
+  const overflow = dock && desired > CHAT_INPUT_MIN_HEIGHT ? Math.max(0, dock.scrollHeight - dock.clientHeight) : 0
+  const available = Math.max(CHAT_INPUT_MIN_HEIGHT, desired - overflow)
+  el.style.height = `${available}px`
+  el.style.overflowY = measured > available ? 'auto' : 'hidden'
 }
 
 async function sendChatMessage(rawText: string): Promise<void> {
@@ -453,6 +653,7 @@ async function sendChatMessage(rawText: string): Promise<void> {
   if (!text || chatLoading.value) {
     return
   }
+  resetChatCopyFeedback()
   const seq = ++chatRequestSeq
   const history = chatHistoryPayload()
   chatLoading.value = true
@@ -488,7 +689,9 @@ async function sendChatMessage(rawText: string): Promise<void> {
     if (seq !== chatRequestSeq) {
       return
     }
-    chatError.value = errorMessage(error, '问答暂时不可用，请稍后重试')
+    chatError.value = error instanceof ApiError && error.status === 404
+      ? '问答服务暂时不可用，请稍后重试'
+      : errorMessage(error, '问答暂时不可用，请稍后重试')
     chatRetryText.value = text
   } finally {
     if (seq === chatRequestSeq) {
@@ -503,6 +706,138 @@ function handleSendChat(): void {
   void sendChatMessage(chatDraft.value)
 }
 
+function clampChatDockHeight(height: number, max = CHAT_DOCK_MAX_HEIGHT): number {
+  return Math.min(Math.max(CHAT_DOCK_MIN_HEIGHT, max), Math.max(CHAT_DOCK_MIN_HEIGHT, Math.round(height)))
+}
+
+function persistChatDockHeight(): void {
+  try {
+    window.localStorage.setItem(CHAT_DOCK_STORAGE_KEY, String(chatDockHeight.value))
+  } catch {
+    /* 忽略存储异常 */
+  }
+}
+
+/** 根据抽屉实际可用高度计算对话问答容器的最大高度。 */
+function measureChatDockMaxHeight(): number {
+  const dock = chatDockRef.value
+  const panel = dock?.closest('.xiaoxi-panel') as HTMLElement | null
+  if (panel && panel.clientHeight > 0) {
+    const head = panel.querySelector<HTMLElement>('.xiaoxi-panel__head')
+    const foot = panel.querySelector<HTMLElement>('.xiaoxi-panel__foot')
+    const chrome = (head?.offsetHeight ?? 0) + (foot?.offsetHeight ?? 0)
+    const bodyMin = Math.min(CHAT_BODY_MIN_HEIGHT, Math.floor(panel.clientHeight / 4))
+    const available = panel.clientHeight - chrome - bodyMin
+    return Math.max(
+      CHAT_DOCK_MIN_HEIGHT,
+      Math.min(CHAT_DOCK_MAX_HEIGHT, Math.floor(available)),
+    )
+  }
+  return CHAT_DOCK_MAX_HEIGHT
+}
+
+function syncChatDockHeightBounds(): void {
+  chatDockMaxHeight.value = measureChatDockMaxHeight()
+}
+
+/**
+ * 无对话时容器无需为消息记录预留大段高度：
+ * 若 localStorage 里还留着旧版拖到很高的高度（如 560px），打开面板时收回默认紧凑高度，
+ * 避免标题/快捷问题/输入框贴顶、下方出现整块空白。
+ */
+function normalizeIdleChatDockHeight(): void {
+  if (!hasConversation.value && chatDockHeight.value > CHAT_DOCK_DEFAULT_HEIGHT) {
+    chatDockHeight.value = CHAT_DOCK_DEFAULT_HEIGHT
+  }
+}
+
+function setChatDockHeight(height: number, max = chatDockMaxHeight.value): void {
+  chatDockHeight.value = clampChatDockHeight(height, max)
+}
+
+function cleanupChatDockResize(): void {
+  window.removeEventListener('pointermove', onChatDockResizeMove)
+  window.removeEventListener('pointerup', onChatDockResizeEnd)
+  window.removeEventListener('pointercancel', onChatDockResizeEnd)
+  document.body.classList.remove('xiaoxi-chat-resizing')
+  chatDockResizeState = null
+  chatDockResizing.value = false
+}
+
+function onChatDockResizeStart(event: PointerEvent): void {
+  if (event.button > 0) {
+    return
+  }
+  event.preventDefault()
+  const maxHeight = measureChatDockMaxHeight()
+  chatDockMaxHeight.value = maxHeight
+  const measured = chatDockRef.value?.getBoundingClientRect().height || chatDockHeight.value
+  chatDockResizeState = {
+    pointerId: event.pointerId ?? 0,
+    startY: event.clientY,
+    startHeight: measured,
+    maxHeight,
+  }
+  chatDockResizing.value = true
+  document.body.classList.add('xiaoxi-chat-resizing')
+  window.addEventListener('pointermove', onChatDockResizeMove)
+  window.addEventListener('pointerup', onChatDockResizeEnd)
+  window.addEventListener('pointercancel', onChatDockResizeEnd)
+}
+
+function onChatDockResizeMove(event: PointerEvent): void {
+  const state = chatDockResizeState
+  if (!state || (event.pointerId ?? 0) !== state.pointerId) {
+    return
+  }
+  if (event.cancelable) {
+    event.preventDefault()
+  }
+  // 向上拖动（clientY 变小）对话问答容器增高，向下拖动收缩
+  setChatDockHeight(state.startHeight + (state.startY - event.clientY), state.maxHeight)
+}
+
+function onChatDockResizeEnd(): void {
+  const hadState = chatDockResizeState !== null
+  cleanupChatDockResize()
+  if (hadState) {
+    persistChatDockHeight()
+  }
+}
+
+function onChatDockResizeKeydown(event: KeyboardEvent): void {
+  const max = measureChatDockMaxHeight()
+  chatDockMaxHeight.value = max
+  switch (event.key) {
+    case 'ArrowUp':
+      event.preventDefault()
+      setChatDockHeight(chatDockBaseHeight.value + CHAT_DOCK_RESIZE_STEP, max)
+      persistChatDockHeight()
+      break
+    case 'ArrowDown':
+      event.preventDefault()
+      setChatDockHeight(chatDockBaseHeight.value - CHAT_DOCK_RESIZE_STEP, max)
+      persistChatDockHeight()
+      break
+    case 'Home':
+      event.preventDefault()
+      setChatDockHeight(CHAT_DOCK_MIN_HEIGHT, max)
+      persistChatDockHeight()
+      break
+    case 'End':
+      event.preventDefault()
+      setChatDockHeight(max, max)
+      persistChatDockHeight()
+      break
+  }
+}
+
+function onChatDockResizeDoubleClick(): void {
+  // 双击恢复默认高度，便于用户快速回到初始布局
+  setChatDockHeight(CHAT_DOCK_DEFAULT_HEIGHT, measureChatDockMaxHeight())
+  persistChatDockHeight()
+}
+
 function askChatQuestion(question: string): void {
   void sendChatMessage(question)
 }
@@ -515,45 +850,18 @@ function retryChat(): void {
 
 function clearChat(): void {
   chatRequestSeq += 1
+  resetChatCopyFeedback()
   chatMessages.value = []
   chatDraft.value = ''
   chatError.value = ''
   chatPendingText.value = ''
   chatRetryText.value = ''
   chatLoading.value = false
-}
-
-function measureFabSize(): void {
-  const element = fabRef.value
-  if (!element) {
-    return
-  }
-  const rect = element.getBoundingClientRect()
-  if (rect.width > 0 && rect.height > 0) {
-    fabSize.value = { width: Math.round(rect.width), height: Math.round(rect.height) }
-  }
-}
-
-function restorePosition(): void {
-  const width = window.innerWidth || 1024
-  const height = window.innerHeight || 768
-  viewport.value = { width, height }
-  measureFabSize()
-  const saved = loadAssistantPosition()
-  const fallback = {
-    x: width - fabSize.value.width - 24,
-    y: height - fabSize.value.height - 24,
-  }
-  position.value = clampAssistantPosition(saved ?? fallback, fabSize.value, viewport.value)
-}
-
-function handleWindowResize(): void {
-  viewport.value = {
-    width: window.innerWidth || 1024,
-    height: window.innerHeight || 768,
-  }
-  measureFabSize()
-  position.value = clampAssistantPosition(position.value, fabSize.value, viewport.value)
+  void nextTick(() => {
+    if (!hasConversation.value) {
+      setChatDockHeight(CHAT_DOCK_DEFAULT_HEIGHT, measureChatDockMaxHeight())
+    }
+  })
 }
 
 function clearGreetingTimer(): void {
@@ -569,10 +877,7 @@ function startGreetingCountdown(duration: number): void {
   greetingStartedAt = Date.now()
   greetingRemaining = Math.max(0, duration)
   greetingTimer = window.setTimeout(() => {
-    greetingTimer = undefined
-    greetingVisible.value = false
-    greetingPaused.value = false
-    greetingRemaining = ASSISTANT_GREETING_DURATION
+    dismissGreeting()
   }, greetingRemaining)
 }
 
@@ -602,6 +907,7 @@ function resumeGreetingCountdown(): void {
 }
 
 function dismissGreeting(): void {
+  companion.clear()
   greetingVisible.value = false
   greetingPaused.value = false
   clearGreetingTimer()
@@ -609,8 +915,63 @@ function dismissGreeting(): void {
 }
 
 function dismissGreetingToday(): void {
+  if (muted.value) {
+    try {
+      window.localStorage.removeItem(ASSISTANT_GREETING_DND_STORAGE_KEY)
+    } catch { /* 受限存储中仅更新本页状态 */ }
+    muted.value = false
+    return
+  }
   muteAssistantGreetingToday()
+  muted.value = true
   dismissGreeting()
+}
+
+function showCompanion(): void {
+  if (visible.value || dragging.value) return
+  muted.value = isAssistantGreetingMutedToday()
+  const paused = greetingPaused.value
+  greetingVisible.value = true
+  startGreetingCountdown(12_000)
+  if (paused) pauseGreetingCountdown()
+  scheduleAutoCollapse()
+}
+
+function interact(topic: CompanionTopic): void {
+  if (topic === 'pet') {
+    const reaction = pokeReactions[pokeIndex++ % pokeReactions.length]
+    pokeTick.value++
+    companion.say({ topic, title: '小析', ...reaction })
+    return
+  }
+  void companion.ask(topic)
+}
+
+function cancelCompanionTimers(): void {
+  window.clearTimeout(hoverTimer)
+  window.clearTimeout(holdTimer)
+}
+
+function onFabEnter(): void {
+  fabHovered.value = true
+  scheduleAutoCollapse()
+  window.clearTimeout(hoverTimer)
+  if (greetingVisible.value || isAssistantGreetingMutedToday()) return
+  hoverTimer = window.setTimeout(() => {
+    if (!visible.value && !dragState && !greetingVisible.value) showCompanion()
+  }, 550)
+}
+
+function onFabLeave(): void {
+  fabHovered.value = false
+  window.clearTimeout(hoverTimer)
+}
+
+function openCompanionMenu(): void {
+  if (dragging.value) return
+  cancelCompanionTimers()
+  if (dragState) held = true
+  showCompanion()
 }
 
 function maybeShowGreeting(): void {
@@ -628,15 +989,72 @@ function openFromGreeting(): void {
   }
 }
 
+function measureFabSize(): void {
+  const element = fabRef.value
+  if (!element || edgeTab.value) {
+    return
+  }
+  const rect = element.getBoundingClientRect()
+  if (rect.width > 0 && rect.height > 0) {
+    fabSize.value = { width: Math.round(rect.width), height: Math.round(rect.height) }
+  }
+}
+
+function restorePosition(): void {
+  const width = window.innerWidth || 1024
+  const height = window.innerHeight || 768
+  viewport.value = { width, height }
+  measureFabSize()
+  const saved = loadAssistantPosition()
+  const fallback = {
+    x: width - fabSize.value.width,
+    y: (height - fabSize.value.height) / 2,
+  }
+  position.value = clampAssistantPosition(saved ?? fallback, fabSize.value, viewport.value, 0)
+}
+
+function handleWindowResize(): void {
+  const keepRight = edgeTab.value || fabDocked.value
+  viewport.value = {
+    width: window.innerWidth || 1024,
+    height: window.innerHeight || 768,
+  }
+  measureFabSize()
+  const next = keepRight ? { x: viewport.value.width - fabSize.value.width, y: position.value.y } : position.value
+  position.value = clampAssistantPosition(next, fabSize.value, viewport.value, 0)
+  if (visible.value) {
+    syncChatDockHeightBounds()
+    void nextTick(autoResizeChatInput)
+  }
+}
+
 function cleanupDragListeners(): void {
   window.removeEventListener('pointermove', onFabPointerMove)
   window.removeEventListener('pointerup', onFabPointerUp)
   window.removeEventListener('pointercancel', onFabPointerUp)
 }
 
+function clearDragClickGuard(): void {
+  if (suppressClickTimer !== undefined) {
+    window.clearTimeout(suppressClickTimer)
+    suppressClickTimer = undefined
+  }
+}
+
 function onFabPointerDown(event: PointerEvent): void {
   if (event.button > 0 || dragState) {
     return
+  }
+  // 触屏拖动结束可能不产生 click，新一次轻点应立即生效。
+  clearDragClickGuard()
+  clearAutoCollapseTimer()
+  cancelCompanionTimers()
+  held = false
+  if (event.pointerType === 'touch') {
+    holdTimer = window.setTimeout(openCompanionMenu, 520)
+  }
+  if (edgeTab.value && event.isTrusted) {
+    fabRef.value?.setPointerCapture?.(event.pointerId)
   }
   dragState = {
     pointerId: event.pointerId ?? 0,
@@ -663,62 +1081,67 @@ function onFabPointerMove(event: PointerEvent): void {
       return
     }
     state.moved = true
+    cancelCompanionTimers()
     dragging.value = true
-    suppressNextClick = true
     dismissGreeting()
   }
   if (event.cancelable) {
     event.preventDefault()
   }
+  // 箭头始终沿右侧滑动，位置按展开后的悬浮球宽度保存。
+  const x = edgeTab.value ? viewport.value.width - fabSize.value.width : state.originX + dx
   position.value = clampAssistantPosition(
-    { x: state.originX + dx, y: state.originY + dy },
+    { x, y: state.originY + dy },
     fabSize.value,
     viewport.value,
+    0,
   )
 }
 
-function onFabPointerUp(): void {
+function onFabPointerUp(event: PointerEvent): void {
   const state = dragState
-  if (!state) {
+  if (!state || (event.pointerId ?? 0) !== state.pointerId) {
     return
   }
+  cancelCompanionTimers()
   const moved = state.moved
   cleanupDragListeners()
   dragState = null
   dragging.value = false
-  if (!moved) {
-    return
+  scheduleAutoCollapse()
+  if (moved) {
+    position.value = snapAssistantPosition(
+      position.value, fabSize.value, viewport.value, 0, edgeTab.value ? 0 : ASSISTANT_EDGE_SNAP,
+    )
+    saveAssistantPosition(position.value)
   }
-  position.value = snapAssistantPosition(
-    position.value,
-    fabSize.value,
-    viewport.value,
-    ASSISTANT_FAB_MARGIN,
-    ASSISTANT_EDGE_SNAP,
-  )
-  saveAssistantPosition(position.value)
-  if (suppressClickTimer !== undefined) {
-    window.clearTimeout(suppressClickTimer)
+  if ((moved || held) && event.type === 'pointerup') {
+    suppressClickTimer = window.setTimeout(clearDragClickGuard, 400)
   }
-  suppressClickTimer = window.setTimeout(() => {
-    suppressNextClick = false
-    suppressClickTimer = undefined
-  }, 400)
 }
 
 function onFabClick(): void {
-  if (suppressNextClick) {
-    suppressNextClick = false
-    if (suppressClickTimer !== undefined) {
-      window.clearTimeout(suppressClickTimer)
-      suppressClickTimer = undefined
-    }
+  if (suppressClickTimer !== undefined) {
+    clearDragClickGuard()
     return
   }
   togglePanel()
 }
 
+function onFabTouchEnd(event: TouchEvent): void {
+  // 快速滑动后的下一次轻触可能不产生 click。只接管箭头上的轻触，并避免重复触发。
+  if (!edgeTab.value || held || !event.cancelable || event.touches.length || dragState || suppressClickTimer !== undefined) {
+    return
+  }
+  event.preventDefault()
+  togglePanel()
+}
+
 function handleKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && greetingVisible.value) {
+    dismissGreeting()
+    return
+  }
   if (event.key === 'Escape' && visible.value) {
     event.preventDefault()
     closePanel()
@@ -726,37 +1149,91 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 watch(visible, (open) => {
+  syncDockedBodyClass(open)
   if (open) {
+    cancelCompanionTimers()
+    edgeTab.value = false
     dismissGreeting()
     greetingNow.value = new Date()
     activeQuestion.value = null
     void refreshAll()
+    void nextTick(() => {
+      syncChatDockHeightBounds()
+      normalizeIdleChatDockHeight()
+      autoResizeChatInput()
+    })
+  }
+  scheduleAutoCollapse()
+})
+
+watch([chatDraft, chatError, chatDockCompact], autoResizeChatInput, { flush: 'post' })
+
+// 有对话时自动弹开对话容器；清空会话后回到默认紧凑高度。
+watch(hasConversation, (active, wasActive) => {
+  if (!visible.value || active === wasActive) {
+    return
+  }
+  syncChatDockHeightBounds()
+  if (active) {
+    chatDockHeight.value = Math.max(chatDockHeight.value, CHAT_DOCK_EXPANDED_HEIGHT)
+  } else {
+    chatDockHeight.value = CHAT_DOCK_DEFAULT_HEIGHT
+  }
+  void nextTick(() => {
+    scrollChatToBottom()
+    autoResizeChatInput()
+  })
+})
+
+watch(autoCollapsePaused, (paused) => {
+  if (!visible.value) {
+    return
+  }
+  if (paused) {
+    clearAutoCollapseTimer()
+  } else {
+    scheduleAutoCollapse()
   }
 })
 
 watch(() => route.fullPath, () => {
+  dismissGreeting()
   if (visible.value) {
     visible.value = false
   }
 })
 
+watch(assistantSkin, (skin, oldSkin) => {
+  if (skin === 'cartoon' && oldSkin !== 'cartoon') {
+    preloadAssistantMascots()
+  }
+})
+
 onMounted(() => {
-  preloadAssistantMascots()
+  if (assistantSkin.value === 'cartoon') {
+    preloadAssistantMascots()
+  }
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleWindowResize)
   restorePosition()
   void refreshAll()
   maybeShowGreeting()
+  scheduleAutoCollapse()
 })
 
 onBeforeUnmount(() => {
+  cancelCompanionTimers()
+  resetChatCopyFeedback()
   chatRequestSeq += 1
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', handleWindowResize)
   cleanupDragListeners()
+  cleanupChatDockResize()
   clearGreetingTimer()
+  clearAutoCollapseTimer()
+  clearDragClickGuard()
+  syncDockedBodyClass(false)
   if (reactionTimer) window.clearTimeout(reactionTimer)
-  if (suppressClickTimer !== undefined) window.clearTimeout(suppressClickTimer)
 })
 </script>
 
@@ -767,9 +1244,17 @@ onBeforeUnmount(() => {
         v-if="visible"
         id="xiaoxi-panel"
         class="xiaoxi-panel"
-        :style="panelStyle"
+        :class="`xiaoxi-skin--${assistantSkin}`"
+        :data-xiaoxi-skin="assistantSkin"
         role="dialog"
         aria-label="小析助手"
+        @pointerdown="scheduleAutoCollapse"
+        @pointermove="scheduleAutoCollapse"
+        @keydown="scheduleAutoCollapse"
+        @wheel.passive="scheduleAutoCollapse"
+        @touchstart.passive="scheduleAutoCollapse"
+        @input="scheduleAutoCollapse"
+        @focusin="scheduleAutoCollapse"
       >
         <header class="xiaoxi-panel__head">
           <div class="xiaoxi-brand">
@@ -780,7 +1265,7 @@ onBeforeUnmount(() => {
               title="戳一戳小析"
               @click="pokeMascot"
             >
-              <XiaoXiMascot :key="pokeTick" :state="mascotState" />
+              <XiaoXiMascot :key="pokeTick" :state="mascotState" :skin="assistantSkin" />
             </button>
             <div class="xiaoxi-brand__text">
               <strong>小析</strong>
@@ -788,6 +1273,15 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div class="xiaoxi-panel__actions">
+            <button
+              type="button"
+              class="xiaoxi-icon-btn xiaoxi-skin-toggle"
+              :aria-label="assistantSkin === 'default' ? '切换界面风格为卡通（当前默认）' : '切换界面风格为默认（当前卡通）'"
+              :title="assistantSkin === 'default' ? '切换界面风格为卡通（当前默认）' : '切换界面风格为默认（当前卡通）'"
+              @click="toggleAssistantSkin"
+            >
+              <el-icon aria-hidden="true"><Brush /></el-icon>
+            </button>
             <button
               type="button"
               class="xiaoxi-icon-btn"
@@ -813,7 +1307,7 @@ onBeforeUnmount(() => {
           <Transition name="xiaoxi-bubble">
             <div v-if="reactionText" class="xiaoxi-poke-bubble" role="status" aria-live="polite">
               <span class="xiaoxi-poke-bubble__avatar" aria-hidden="true">
-                <XiaoXiMascot :state="mascotState" />
+                <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
               </span>
               <span class="xiaoxi-poke-bubble__text">{{ reactionText }}</span>
             </div>
@@ -830,6 +1324,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="xiaoxi-quick__item"
                 :class="{ 'xiaoxi-quick__item--active': activeQuestion?.key === question.key }"
+                :title="question.label"
                 @click="askQuick(question)"
               >
                 {{ question.label }}
@@ -840,15 +1335,27 @@ onBeforeUnmount(() => {
                 <p class="xiaoxi-reply__question">{{ activeQuestion?.label }}</p>
                 <p class="xiaoxi-reply__answer">{{ quickReply.answer }}</p>
                 <p class="xiaoxi-reply__disclaimer" role="note">{{ ASSISTANT_CHAT_DISCLAIMER }}</p>
-                <button
-                  v-if="quickReply.action"
-                  type="button"
-                  class="xiaoxi-reply__action"
-                  @click="go(quickReply.action.path)"
-                >
-                  {{ quickReply.action.label }}
-                  <el-icon aria-hidden="true"><ArrowRight /></el-icon>
-                </button>
+                <div class="xiaoxi-reply__actions">
+                  <button
+                    v-if="quickReply.action"
+                    type="button"
+                    class="xiaoxi-reply__action"
+                    @click="go(quickReply.action.path)"
+                  >
+                    {{ quickReply.action.label }}
+                    <el-icon aria-hidden="true"><ArrowRight /></el-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="xiaoxi-reply__ai-btn"
+                    :disabled="chatLoading"
+                    title="把这个问题发送到下方 AI 对话，结合你的数据给出更详细建议"
+                    @click="askQuickWithAi"
+                  >
+                    AI 深入回答
+                    <el-icon aria-hidden="true"><Promotion /></el-icon>
+                  </button>
+                </div>
               </div>
             </Transition>
           </section>
@@ -1011,110 +1518,6 @@ onBeforeUnmount(() => {
             <p v-else class="xiaoxi-empty">暂无概览数据，点击刷新重试。</p>
           </section>
 
-          <section class="xiaoxi-section xiaoxi-chat" aria-label="对话问答">
-            <div class="xiaoxi-section__head">
-              <h3>对话问答</h3>
-              <span class="xiaoxi-chip">最近 8 轮</span>
-            </div>
-            <p class="xiaoxi-chat__intro">
-              可以问训练安排、成绩短板、饮食搭配、天气建议或系统操作；只结合你本人的脱敏摘要回答，不发送姓名、学号或证件号。
-            </p>
-            <div class="xiaoxi-chat__quick" role="group" aria-label="快捷推荐问题">
-              <button
-                v-for="question in chatQuickQuestions"
-                :key="question"
-                type="button"
-                class="xiaoxi-chat__quick-item"
-                :disabled="chatLoading"
-                @click="askChatQuestion(question)"
-              >
-                {{ question }}
-              </button>
-            </div>
-            <div
-              v-if="chatMessages.length > 0 || chatLoading"
-              ref="chatMessagesRef"
-              class="xiaoxi-chat__messages"
-              role="log"
-              aria-live="polite"
-              aria-label="对话记录"
-            >
-              <template v-for="message in chatMessages" :key="message.id">
-                <div
-                  class="xiaoxi-chat__message"
-                  :class="message.role === 'user' ? 'xiaoxi-chat__message--user' : 'xiaoxi-chat__message--assistant'"
-                >
-                  <span v-if="message.role === 'assistant'" class="xiaoxi-chat__avatar" aria-hidden="true">
-                    <XiaoXiMascot :state="mascotState" />
-                  </span>
-                  <div
-                    class="xiaoxi-chat__bubble"
-                    :class="{ 'xiaoxi-chat__bubble--safety': message.source === 'SAFETY' }"
-                  >
-                    <div v-if="message.role === 'assistant'" class="xiaoxi-chat__ai-label" role="note">
-                      {{ message.disclaimer || ASSISTANT_CHAT_DISCLAIMER }}
-                    </div>
-                    <p class="xiaoxi-chat__text">{{ message.content }}</p>
-                    <footer v-if="message.role === 'assistant'" class="xiaoxi-chat__meta">
-                      {{ assistantSourceLabel(message.source || 'RULE', Boolean(message.aiGenerated)) }}
-                    </footer>
-                  </div>
-                </div>
-              </template>
-              <template v-if="chatLoading && chatPendingText">
-                <div class="xiaoxi-chat__message xiaoxi-chat__message--user">
-                  <div class="xiaoxi-chat__bubble">
-                    <p class="xiaoxi-chat__text">{{ chatPendingText }}</p>
-                  </div>
-                </div>
-                <div class="xiaoxi-chat__loading" role="status">
-                  <span class="xiaoxi-chat__avatar" aria-hidden="true">
-                    <XiaoXiMascot :state="mascotState" />
-                  </span>
-                  <span>小析正在思考…</span>
-                </div>
-              </template>
-            </div>
-            <div v-if="chatError" class="xiaoxi-error" role="alert">
-              <span>{{ chatError }}</span>
-              <button type="button" class="xiaoxi-link-btn" :disabled="chatLoading" @click="retryChat">重试</button>
-            </div>
-            <form class="xiaoxi-chat__form" @submit.prevent="handleSendChat">
-              <textarea
-                v-model="chatDraft"
-                class="xiaoxi-chat__input"
-                rows="2"
-                maxlength="500"
-                placeholder="例如：我今天练什么？"
-                aria-label="向小析提问"
-                :disabled="chatLoading"
-              />
-              <div class="xiaoxi-chat__foot">
-                <span class="xiaoxi-muted">{{ chatDraft.length }}/500</span>
-                <div class="xiaoxi-chat__actions">
-                  <button
-                    type="button"
-                    class="xiaoxi-link-btn"
-                    :disabled="chatMessages.length === 0 && !chatLoading && !chatError"
-                    @click="clearChat"
-                  >
-                    清空会话
-                  </button>
-                  <button
-                    type="submit"
-                    class="xiaoxi-chat__send"
-                    :disabled="chatLoading || !chatDraft.trim()"
-                    aria-label="发送问题"
-                  >
-                    <el-icon aria-hidden="true"><Promotion /></el-icon>
-                    <span>{{ chatLoading ? '思考中…' : '发送' }}</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-            <p class="xiaoxi-chat__hint">回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。</p>
-          </section>
-
           <section class="xiaoxi-section" aria-label="状态参考提示">
             <div class="xiaoxi-section__head">
               <h3>状态参考</h3>
@@ -1189,7 +1592,161 @@ onBeforeUnmount(() => {
               </button>
             </div>
           </section>
+
+          <!-- 单滚动容器：仅放问候/天气/概览/状态/快捷入口等信息卡片；对话消息在底部「对话问答」容器内独立滚动。 -->
         </div>
+
+        <section
+          ref="chatDockRef"
+          class="xiaoxi-chat xiaoxi-chat--docked"
+          :class="{ 'xiaoxi-chat--compact': chatDockCompact }"
+          :style="{ minHeight: `${chatDockBaseHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
+          aria-label="对话问答"
+        >
+          <div
+            class="xiaoxi-chat__resize"
+            :class="{ 'xiaoxi-chat__resize--active': chatDockResizing }"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="拖动调整对话问答区高度"
+            :aria-valuemin="CHAT_DOCK_MIN_HEIGHT"
+            :aria-valuemax="chatDockMaxHeight"
+            :aria-valuenow="chatDockBaseHeight"
+            tabindex="0"
+            title="上下拖动调整对话问答区高度，双击恢复默认"
+            @pointerdown="onChatDockResizeStart"
+            @dblclick="onChatDockResizeDoubleClick"
+            @keydown="onChatDockResizeKeydown"
+          >
+            <span class="xiaoxi-chat__resize-grip" aria-hidden="true"></span>
+          </div>
+          <div class="xiaoxi-chat__head">
+            <div class="xiaoxi-chat__heading">
+              <h3>对话问答</h3>
+              <span class="xiaoxi-chip">最近 8 轮</span>
+            </div>
+            <button
+              type="button"
+              class="xiaoxi-link-btn"
+              :disabled="chatMessages.length === 0 && !chatLoading && !chatError"
+              @click="clearChat"
+            >
+              清空会话
+            </button>
+          </div>
+          <section v-if="hasConversation" ref="chatStreamRef" class="xiaoxi-chat__stream" aria-label="对话问答记录">
+            <div
+              ref="chatMessagesRef"
+              class="xiaoxi-chat__messages"
+              role="log"
+              aria-live="polite"
+              aria-label="对话记录"
+            >
+              <template v-for="message in chatMessages" :key="message.id">
+                <div
+                  class="xiaoxi-chat__message"
+                  :class="message.role === 'user' ? 'xiaoxi-chat__message--user' : 'xiaoxi-chat__message--assistant'"
+                >
+                  <span v-if="message.role === 'assistant'" class="xiaoxi-chat__avatar" aria-hidden="true">
+                    <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+                  </span>
+                  <div
+                    class="xiaoxi-chat__bubble"
+                    :class="{ 'xiaoxi-chat__bubble--safety': message.source === 'SAFETY' }"
+                  >
+                    <div v-if="message.role === 'assistant'" class="xiaoxi-chat__ai-label" role="note">
+                      {{ message.disclaimer || ASSISTANT_CHAT_DISCLAIMER }}
+                    </div>
+                    <p class="xiaoxi-chat__text">{{ message.content }}</p>
+                    <footer v-if="message.role === 'assistant'" class="xiaoxi-chat__meta">
+                      <span class="xiaoxi-chat__source">
+                        {{ assistantSourceLabel(message.source || 'RULE', Boolean(message.aiGenerated)) }}
+                      </span>
+                      <span v-if="message.source !== 'SAFETY'" class="xiaoxi-chat__meta-actions">
+                        <button
+                          type="button"
+                          class="xiaoxi-chat__msg-action"
+                          :aria-label="copiedMessageId === message.id && copyFeedback === 'copied' ? '已复制回复' : '复制回复'"
+                          @click="copyChatMessage(message)"
+                        >
+                          {{ chatCopyLabel(message.id) }}
+                        </button>
+                        <button
+                          v-if="message.id === lastAssistantMessageId && !chatLoading"
+                          type="button"
+                          class="xiaoxi-chat__msg-action"
+                          title="使用同一问题重新生成一次回答"
+                          @click="regenerateLastReply"
+                        >
+                          重新回答
+                        </button>
+                      </span>
+                    </footer>
+                  </div>
+                </div>
+              </template>
+              <template v-if="chatLoading && chatPendingText">
+                <div class="xiaoxi-chat__message xiaoxi-chat__message--user">
+                  <div class="xiaoxi-chat__bubble">
+                    <p class="xiaoxi-chat__text">{{ chatPendingText }}</p>
+                  </div>
+                </div>
+                <div class="xiaoxi-chat__loading" role="status">
+                  <span class="xiaoxi-chat__avatar" aria-hidden="true">
+                    <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+                  </span>
+                  <span>小析正在思考…</span>
+                </div>
+              </template>
+            </div>
+          </section>
+          <div class="xiaoxi-chat__quick" role="group" aria-label="快捷推荐问题">
+            <button
+              v-for="question in chatQuickQuestions"
+              :key="question"
+              type="button"
+              class="xiaoxi-chat__quick-item"
+              :title="question"
+              :disabled="chatLoading"
+              @click="askChatQuestion(question)"
+            >
+              {{ question }}
+            </button>
+          </div>
+          <div v-if="chatError" class="xiaoxi-error xiaoxi-chat__error" role="alert">
+            <span>{{ chatError }}</span>
+            <button type="button" class="xiaoxi-link-btn" :disabled="chatLoading" @click="retryChat">重试</button>
+          </div>
+          <form class="xiaoxi-chat__form" @submit.prevent="handleSendChat">
+            <textarea
+              ref="chatInputRef"
+              v-model="chatDraft"
+              class="xiaoxi-chat__input"
+              rows="1"
+              maxlength="500"
+              placeholder="例如：我今天练什么？"
+              aria-label="向小析提问"
+              enterkeyhint="send"
+              :disabled="chatLoading"
+              @keydown.enter.exact="onChatInputEnter"
+            />
+            <div class="xiaoxi-chat__foot">
+              <span class="xiaoxi-muted">{{ chatDraft.length }}/500</span>
+              <div class="xiaoxi-chat__actions">
+                <button
+                  type="submit"
+                  class="xiaoxi-chat__send"
+                  :disabled="chatLoading || !chatDraft.trim()"
+                  aria-label="发送问题"
+                >
+                  <el-icon aria-hidden="true"><Promotion /></el-icon>
+                  <span>{{ chatLoading ? '思考中…' : '发送' }}</span>
+                </button>
+              </div>
+            </div>
+          </form>
+          <p class="xiaoxi-chat__hint">回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。Enter 发送，Shift+Enter 换行。</p>
+        </section>
 
         <footer class="xiaoxi-panel__foot">
           小析提供状态相关性参考，不构成医疗或心理诊断。
@@ -1201,16 +1758,20 @@ onBeforeUnmount(() => {
       <aside
         v-if="greetingVisible && !visible"
         class="xiaoxi-greeting"
+        :class="`xiaoxi-skin--${assistantSkin}`"
+        :data-xiaoxi-skin="assistantSkin"
         :style="greetingBubbleStyle"
         aria-label="小析问候"
+        title="点击打开小析问答"
+        @click="openFromGreeting"
         @mouseenter="pauseGreetingCountdown"
         @mouseleave="resumeGreetingCountdown"
       >
         <span class="xiaoxi-greeting__avatar" aria-hidden="true">
-          <XiaoXiMascot :state="mascotState" />
+          <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
         </span>
         <div class="xiaoxi-greeting__body">
-          <button type="button" class="xiaoxi-greeting__text" @click="openFromGreeting">
+          <button type="button" class="xiaoxi-greeting__text" @click.stop="openFromGreeting">
             {{ proactiveGreeting.text }}
           </button>
           <div class="xiaoxi-greeting__actions">
@@ -1232,24 +1793,36 @@ onBeforeUnmount(() => {
     </Transition>
 
     <button
+      v-show="!visible"
       ref="fabRef"
       type="button"
       class="xiaoxi-fab"
-      :class="{ 'xiaoxi-fab--open': visible, 'xiaoxi-fab--dragging': dragging }"
+      :class="[
+        {
+          'xiaoxi-fab--open': visible,
+          'xiaoxi-fab--docked': fabDocked,
+          'xiaoxi-fab--edge': edgeTab,
+          'xiaoxi-fab--dragging': dragging,
+        },
+        `xiaoxi-skin--${assistantSkin}`,
+      ]"
+      :data-xiaoxi-skin="assistantSkin"
       :style="fabStyle"
       :aria-expanded="visible"
       aria-controls="xiaoxi-panel"
-      :aria-label="visible ? '收起小析助手（可拖动）' : '打开小析助手（可拖动）'"
-      :title="visible ? '点击收起，拖动移动' : '点击打开，拖动移动'"
+      aria-label="打开小析助手"
+      :title="edgeTab ? '小析 · 点击打开，上下拖动调整位置' : '小析 · 点击打开，拖动移动'"
       @click="onFabClick"
       @pointerdown="onFabPointerDown"
-      @mouseenter="fabHovered = true"
+      @touchend="onFabTouchEnd"
+      @mouseenter="fabHovered = true; scheduleAutoCollapse()"
       @mouseleave="fabHovered = false"
-      @focus="fabHovered = true"
+      @focus="fabHovered = true; scheduleAutoCollapse()"
       @blur="fabHovered = false"
     >
-      <span class="xiaoxi-fab__mascot" aria-hidden="true">
-        <XiaoXiMascot :state="mascotState" />
+      <el-icon v-if="edgeTab" class="xiaoxi-fab__arrow" aria-hidden="true"><ArrowLeft /></el-icon>
+      <span v-else class="xiaoxi-fab__mascot" aria-hidden="true">
+        <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
       </span>
       <span class="xiaoxi-fab__label">小析</span>
     </button>
@@ -1270,27 +1843,54 @@ onBeforeUnmount(() => {
   pointer-events: auto;
 }
 
+/* 收起态：默认贴右侧边缘的半透明吉祥物小气泡，可拖到任意位置 */
 .xiaoxi-fab {
   position: fixed;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 56px;
   height: 56px;
-  padding: 4px 16px 4px 4px;
+  padding: 4px;
+  box-sizing: border-box;
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   box-shadow: var(--shadow-popover);
+  opacity: 0.55;
   cursor: grab;
-  user-select: none;
   touch-action: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
   font: inherit;
   transition:
+    opacity var(--motion-fast),
     background-color var(--motion-fast),
     border-color var(--motion-fast),
     transform var(--motion-fast);
+}
+
+.xiaoxi-fab--docked {
+  border-right: 0;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.xiaoxi-fab--edge {
+  width: 30px;
+  border-radius: 15px 0 0 15px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  opacity: 0.7;
+  cursor: ns-resize;
+}
+
+.xiaoxi-fab--edge::after {
+  display: none;
+}
+
+.xiaoxi-fab__arrow {
+  font-size: 18px;
 }
 
 .xiaoxi-fab--dragging {
@@ -1298,19 +1898,11 @@ onBeforeUnmount(() => {
   transition: none;
 }
 
-.xiaoxi-fab:hover {
+.xiaoxi-fab:hover,
+.xiaoxi-fab:focus-visible {
+  opacity: 1;
   border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  transform: translateY(-1px);
-}
-
-.xiaoxi-fab:active {
-  transform: translateY(1px);
-}
-
-.xiaoxi-fab--dragging:hover,
-.xiaoxi-fab--dragging:active {
-  transform: none;
+  background: var(--color-bg-surface);
 }
 
 .xiaoxi-fab:focus-visible {
@@ -1318,37 +1910,88 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
+.xiaoxi-fab:not(.xiaoxi-fab--edge):active {
+  transform: scale(0.96);
+}
+
+/* 悬浮球悬停/聚焦时在正上方显示名字浮签：绝对定位、不占用静态宽度，默认仍是 56px 圆形气泡。 */
+.xiaoxi-fab::after {
+  content: '小析';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-primary);
+  color: var(--color-bg-surface);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.xiaoxi-fab:hover::after,
+.xiaoxi-fab:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .xiaoxi-fab__mascot {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
 }
 
+/* 折叠态不显示文字，仅保留给读屏与测试的文本 */
 .xiaoxi-fab__label {
-  color: var(--color-primary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
+/*
+ * 展开态：右侧浮层抽屉（overlay）。固定定位、脱离主内容文档流，打开/关闭不改变主内容宽度；
+ * 高度锁定为视口剩余高度（顶栏以下），内部采用“header + 单滚动区 + 固定输入区 + footer”的纵向 flex 结构。
+ */
 .xiaoxi-panel {
+  --header-offset: var(--topbar-h, 0px);
   position: fixed;
+  top: var(--header-offset);
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  width: 390px;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
+  width: min(400px, 92vw);
+  height: calc(100vh - var(--header-offset));
+  height: calc(100dvh - var(--header-offset));
+  max-width: 92vw;
+  max-height: calc(100vh - var(--header-offset));
+  max-height: calc(100dvh - var(--header-offset));
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-right: 0;
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
   background: var(--color-bg-surface);
-  box-shadow: var(--shadow-popover);
+  box-shadow:
+    -18px 0 42px -24px rgba(0, 0, 0, 0.35),
+    var(--shadow-popover);
   overflow: hidden;
 }
 
@@ -1358,11 +2001,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: flex-start;
   gap: 9px;
+  width: min(260px, calc(100vw - 24px));
   padding: 10px 11px 8px;
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-popover);
+  cursor: pointer;
 }
 
 .xiaoxi-greeting__avatar {
@@ -1652,15 +2297,43 @@ onBeforeUnmount(() => {
   animation: xiaoxi-spin 1s linear infinite;
 }
 
+/* 上方信息区滚动容器：问候/天气/概览/状态/快捷入口；对话消息在底部「对话问答」容器内独立滚动。 */
 .xiaoxi-panel__body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   background: var(--color-bg-page);
+}
+
+.xiaoxi-panel__body > * {
+  flex: none;
+  min-width: 0;
+}
+
+/* 对话消息流：位于底部对话问答容器内，独立滚动；容器高度可拖动调整。
+ * 采用主流聊天界面的“消息贴近输入区”布局：
+ * - 有消息时消息组贴近底部快捷问题/输入区（margin-top:auto），避免消息较少、容器拉高时
+ *   在最后一条消息和输入区之间夹出一大段空白；消息变多超出后自动回到顶部正常滚动；
+ * - 用 auto 外边距而非 justify-content:flex-end，内容溢出时不会被裁切。 */
+.xiaoxi-chat__stream {
+  flex: 1 1 88px;
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  min-height: 88px;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  margin: 0 0 8px;
+  padding: 8px 2px 2px 0;
+  border-top: 1px dashed var(--color-border-light);
 }
 
 .xiaoxi-welcome {
@@ -1687,14 +2360,19 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
 }
 
 .xiaoxi-quick__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: 30px;
-  padding: 5px 12px;
+  padding: 5px 8px;
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
@@ -1702,7 +2380,9 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: var(--text-xs);
   line-height: 1.4;
-  text-align: left;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     background-color var(--motion-fast),
@@ -1794,6 +2474,51 @@ onBeforeUnmount(() => {
 
 .xiaoxi-reply__action .el-icon {
   font-size: var(--text-xs);
+}
+
+.xiaoxi-reply__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.xiaoxi-reply__ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.xiaoxi-reply__ai-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.xiaoxi-reply__ai-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.xiaoxi-reply__ai-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.xiaoxi-reply__ai-btn .el-icon {
+  font-size: var(--text-2xs);
 }
 
 .xiaoxi-reply-enter-active,
@@ -2289,25 +3014,112 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 
-.xiaoxi-chat__intro {
-  margin: 0 0 8px;
-  color: var(--color-text-tertiary);
-  font-size: var(--text-xs);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+/*
+ * 底部「对话问答」容器：整块停靠在抽屉底部（位于上方信息滚动区之外、页脚之上），
+ * 拖动值作为基础高度，输入换行和错误提示可自然撑高，超过可用高度时在本区滚动。
+ * 内部结构：顶部拖拽条 → 标题 → 消息滚动区（flex:1）→ 快捷问题 → 输入框（随字数自动增高）→ 提示。
+ */
+.xiaoxi-chat--docked {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 14px 12px 8px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  box-shadow: 0 -6px 16px -12px rgba(0, 0, 0, 0.18);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.xiaoxi-chat__quick {
+:global(body.xiaoxi-chat-resizing) {
+  cursor: row-resize !important;
+  user-select: none;
+}
+
+/* 紧凑态（用户把对话容器缩到阈值以下）：隐藏快捷推荐问题与提示语，只保留标题 + 输入框。 */
+.xiaoxi-chat--compact {
+  padding-top: 12px;
+}
+
+.xiaoxi-chat--compact .xiaoxi-chat__head {
+  margin-bottom: 6px;
+}
+
+.xiaoxi-chat--compact .xiaoxi-chat__quick,
+.xiaoxi-chat--compact .xiaoxi-chat__hint {
+  display: none;
+}
+
+.xiaoxi-chat__head {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin-bottom: 8px;
 }
 
-.xiaoxi-chat__quick-item {
-  max-width: 100%;
+.xiaoxi-chat__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  padding: 4px 9px;
+}
+
+.xiaoxi-chat__heading h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.xiaoxi-chat__empty {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  margin: auto 0;
+}
+
+.xiaoxi-chat__empty p {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  border-top-left-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * 快捷推荐问题：固定 2×2 等宽网格（与上方快捷提问对齐），
+ * 4 个示例问题稳定两行、无孤立项、无横向滚动条；极窄宽度才省略并保留 title 提示。
+ */
+.xiaoxi-chat__quick {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  overflow: visible;
+}
+
+.xiaoxi-chat__quick-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 8px;
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
@@ -2315,7 +3127,7 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: var(--text-2xs);
   line-height: 1.5;
-  text-align: left;
+  text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -2339,16 +3151,23 @@ onBeforeUnmount(() => {
   opacity: 0.68;
 }
 
+/* 消息列表不再自行滚动：由外层 .xiaoxi-panel__body 统一滚动，避免嵌套滚动条与内容被裁切。 */
 .xiaoxi-chat__messages {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 260px;
   min-width: 0;
+  /* 少量消息时贴近底部快捷问题与输入区，多轮超出后再从顶部正常滚动 */
+  margin: auto 0 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.xiaoxi-chat__error {
+  flex: none;
   margin: 0 0 8px;
-  padding: 2px 2px 2px 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
 }
 
 .xiaoxi-chat__message {
@@ -2429,10 +3248,52 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-chat__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin-top: 6px;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
   line-height: 1.5;
+}
+
+.xiaoxi-chat__source {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.xiaoxi-chat__meta-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+.xiaoxi-chat__msg-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.xiaoxi-chat__msg-action:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.xiaoxi-chat__msg-action:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .xiaoxi-chat__loading {
@@ -2446,19 +3307,59 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-chat__form {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 0;
 }
 
+/* 对话问答容器顶部拖拽条：绝对定位压在容器上边框，不占用内部高度。 */
+.xiaoxi-chat__resize {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.xiaoxi-chat__resize-grip {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  transition:
+    width var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.xiaoxi-chat__resize:hover .xiaoxi-chat__resize-grip,
+.xiaoxi-chat__resize--active .xiaoxi-chat__resize-grip {
+  width: 48px;
+  background: var(--color-primary);
+}
+
+.xiaoxi-chat__resize:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -4px;
+}
+
+/* 输入框：默认单行，高度由 JS 按内容 scrollHeight 自动增长（34~132px），超过上限后框内滚动。 */
 .xiaoxi-chat__input {
   width: 100%;
-  min-height: 56px;
-  max-height: 130px;
+  height: 34px;
+  min-height: 34px;
+  max-height: 132px;
   box-sizing: border-box;
-  resize: vertical;
-  padding: 8px 10px;
+  resize: none;
+  overflow-y: hidden;
+  padding: 6px 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
@@ -2539,7 +3440,8 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-chat__hint {
-  margin: 8px 0 0;
+  flex: none;
+  margin: 6px 0 0;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
   line-height: 1.55;
@@ -2591,17 +3493,13 @@ onBeforeUnmount(() => {
 .xiaoxi-link__text strong {
   font-size: var(--text-xs);
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .xiaoxi-link__text small {
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .xiaoxi-link .el-icon {
@@ -2620,18 +3518,67 @@ onBeforeUnmount(() => {
   background: var(--color-bg-surface);
 }
 
+@media (max-height: 660px), (max-width: 360px) {
+  .xiaoxi-panel__head {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+
+  .xiaoxi-brand__mascot {
+    width: 40px;
+    height: 40px;
+  }
+
+  .xiaoxi-panel__foot {
+    padding: 4px 8px;
+  }
+}
+
+@media (max-height: 520px) {
+  .xiaoxi-panel {
+    overflow-y: auto;
+  }
+
+  .xiaoxi-panel__body {
+    min-height: 64px;
+    padding: 8px 12px;
+  }
+
+  .xiaoxi-chat__stream {
+    flex-basis: 52px;
+    height: 52px;
+    min-height: 52px;
+  }
+
+  .xiaoxi-chat__form {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xiaoxi-chat__input {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .xiaoxi-chat__foot {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}
+
 .xiaoxi-panel-enter-active,
 .xiaoxi-panel-leave-active {
   transition:
     opacity 160ms ease,
     transform 160ms ease;
-  transform-origin: right bottom;
+  transform-origin: right center;
 }
 
 .xiaoxi-panel-enter-from,
 .xiaoxi-panel-leave-to {
   opacity: 0;
-  transform: translateY(8px) scale(0.98);
+  transform: translateX(18px);
 }
 
 @keyframes xiaoxi-spin {
@@ -2640,10 +3587,33 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (max-width: 640px) {
-  .xiaoxi-fab {
-    padding-right: 12px;
-  }
+/*
+ * 默认档：去卡通化的克制几何标识形态。仅覆写头像容器、气泡与快捷问题的圆角/描边气质，
+ * 不改宽高、padding、gap、字号、布局与停靠/拖拽逻辑；卡通档完全保持原有样式。
+ */
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-brand__mascot,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-poke-bubble__avatar,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__avatar,
+.xiaoxi-greeting.xiaoxi-skin--default .xiaoxi-greeting__avatar,
+.xiaoxi-fab.xiaoxi-skin--default .xiaoxi-fab__mascot {
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__bubble,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__message--user .xiaoxi-chat__bubble {
+  border-radius: var(--radius-md);
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-quick__item,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__quick-item {
+  border-radius: 8px;
+}
+
+.xiaoxi-greeting.xiaoxi-skin--default {
+  border-radius: var(--radius-md);
 }
 
 @media (prefers-reduced-motion: reduce) {

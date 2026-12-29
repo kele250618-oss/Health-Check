@@ -1,55 +1,119 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ASSISTANT_MASCOT_ASSETS, type AssistantMascotState } from '@/utils/assistant'
+import {
+  ASSISTANT_MASCOT_ASSETS,
+  normalizeAssistantMascotState,
+  normalizeAssistantSkin,
+  type AssistantMascotState,
+  type AssistantSkin,
+} from '@/utils/assistant'
 
 const props = withDefaults(
   defineProps<{
-    state?: AssistantMascotState
+    state?: AssistantMascotState | null
     alt?: string
+    skin?: AssistantSkin
   }>(),
   {
     state: 'idle',
     alt: '',
+    skin: 'default',
   },
 )
 
 const failed = ref(false)
-const src = computed(() => ASSISTANT_MASCOT_ASSETS[props.state] ?? ASSISTANT_MASCOT_ASSETS.idle)
+const useIdleFallback = ref(false)
+const resolvedState = computed<AssistantMascotState>(() => normalizeAssistantMascotState(props.state))
+const resolvedSkin = computed<AssistantSkin>(() => normalizeAssistantSkin(props.skin))
+const src = computed(() => {
+  const state = useIdleFallback.value ? 'idle' : resolvedState.value
+  return ASSISTANT_MASCOT_ASSETS[state] ?? ASSISTANT_MASCOT_ASSETS.idle
+})
 
-// 某个状态的图片加载失败后显示文字徽章；切换状态时重新尝试加载新图
+// 状态或皮肤切换时重新尝试加载该状态图片；非 idle 状态加载失败先回退默认 idle 图，idle 也失败才显示文字徽章
 watch(
-  () => props.state,
+  [() => resolvedState.value, () => resolvedSkin.value],
   () => {
     failed.value = false
+    useIdleFallback.value = false
   },
 )
+
+function handleImageError() {
+  if (resolvedState.value !== 'idle' && !useIdleFallback.value) {
+    useIdleFallback.value = true
+    return
+  }
+  failed.value = true
+}
 </script>
 
 <template>
   <span
     class="xiaoxi-mascot"
-    :class="`xiaoxi-mascot--${state}`"
-    :data-state="state"
+    :class="[`xiaoxi-mascot--${resolvedState}`, `xiaoxi-mascot--${resolvedSkin}`]"
+    :data-state="resolvedState"
+    :data-skin="resolvedSkin"
     draggable="false"
     @dragstart.prevent
   >
-    <span
-      v-if="failed"
-      class="xiaoxi-mascot__fallback"
+    <svg
+      v-if="resolvedSkin === 'default'"
+      class="xiaoxi-mascot__glyph"
+      viewBox="0 0 32 32"
       role="img"
       :aria-label="alt || '小析'"
-      draggable="false"
-    >小析</span>
-    <img
-      v-else
-      class="xiaoxi-mascot__img"
-      :src="src"
-      :alt="alt"
-      draggable="false"
-      decoding="async"
-      @dragstart.prevent
-      @error="failed = true"
-    />
+      focusable="false"
+      aria-hidden="false"
+    >
+      <rect
+        x="1"
+        y="1"
+        width="30"
+        height="30"
+        rx="9"
+        fill="var(--color-primary-soft)"
+        stroke="var(--color-primary-border)"
+        stroke-width="1"
+      />
+      <path
+        d="M7 16.5h5l2.2-5.4 3.4 11 2.2-5.6H25"
+        fill="none"
+        stroke="var(--color-primary)"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle
+        class="xiaoxi-mascot__status"
+        :class="`xiaoxi-mascot__status--${resolvedState}`"
+        cx="25.2"
+        cy="7"
+        r="2.4"
+        fill="var(--color-primary)"
+        stroke="var(--color-bg-surface)"
+        stroke-width="1"
+      />
+    </svg>
+    <template v-else>
+      <span
+        v-if="failed"
+        class="xiaoxi-mascot__fallback"
+        role="img"
+        :aria-label="alt || '小析'"
+        draggable="false"
+      >小析</span>
+      <img
+        v-else
+        class="xiaoxi-mascot__img"
+        :src="src"
+        :alt="alt"
+        draggable="false"
+        decoding="async"
+        @dragstart.prevent
+        @error="handleImageError"
+      />
+    </template>
   </span>
 </template>
 
@@ -76,6 +140,34 @@ watch(
   pointer-events: none;
 }
 
+.xiaoxi-mascot__glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.xiaoxi-mascot__status--idle {
+  fill: var(--color-primary);
+}
+
+.xiaoxi-mascot__status--happy {
+  fill: var(--color-success);
+}
+
+.xiaoxi-mascot__status--remind {
+  fill: var(--color-warning);
+}
+
+.xiaoxi-mascot__status--rest {
+  fill: var(--color-info);
+}
+
+/* 深色主题下仅保留 1px 极轻柔轮廓对比，不加外发光/霓虹 */
+:global(html.dark .xiaoxi-mascot__img) {
+  filter: drop-shadow(0 0 1px rgba(233, 241, 239, 0.34));
+}
+
 .xiaoxi-mascot__fallback {
   display: flex;
   align-items: center;
@@ -95,11 +187,11 @@ watch(
 }
 
 /* 克制微动效：待机轻柔浮动 3s（0 → -3px）；happy 切换时只弹跳一次；remind/rest 静止 */
-.xiaoxi-mascot--idle {
+.xiaoxi-mascot--cartoon.xiaoxi-mascot--idle {
   animation: mascot-bob 3s ease-in-out infinite;
 }
 
-.xiaoxi-mascot--happy {
+.xiaoxi-mascot--cartoon.xiaoxi-mascot--happy {
   animation: mascot-hop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
@@ -132,8 +224,8 @@ watch(
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xiaoxi-mascot--idle,
-  .xiaoxi-mascot--happy {
+  .xiaoxi-mascot--cartoon.xiaoxi-mascot--idle,
+  .xiaoxi-mascot--cartoon.xiaoxi-mascot--happy {
     animation: none;
   }
 }

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
 import { homePathForRole } from '@/router/roleAccess'
 import { useAuthStore } from '@/stores/auth'
 import type { Role } from '@/api/types'
@@ -302,10 +302,39 @@ const routes: RouteRecordRaw[] = [
   },
 ]
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * 浏览器后退/前进优先恢复之前滚动位置；带 hash 的锚点仅在目标元素存在时滚动，避免无效选择器报错；
+ * 其余普通跳转仍回到顶部。
+ */
+export function resolveScrollBehavior(
+  to: Pick<RouteLocationNormalized, 'hash'>,
+  _from?: unknown,
+  savedPosition?: { left?: number; top?: number } | null,
+): { left?: number; top?: number; el?: string; behavior?: 'auto' | 'smooth' } | false {
+  if (savedPosition) return savedPosition
+  if (to.hash && typeof document !== 'undefined') {
+    try {
+      const target = document.querySelector(to.hash)
+      if (target) {
+        return { el: to.hash, top: 80, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }
+      }
+    } catch {
+      // 非法的 hash 选择器按普通导航处理
+    }
+  }
+  return { top: 0 }
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to, from, savedPosition) => resolveScrollBehavior(to, from, savedPosition),
 })
 
 router.beforeEach(async (to) => {

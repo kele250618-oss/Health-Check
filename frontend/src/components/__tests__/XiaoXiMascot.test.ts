@@ -1,52 +1,69 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
-import { ASSISTANT_MASCOT_ASSETS, preloadAssistantMascots } from '@/utils/assistant'
+import {
+  ASSISTANT_MASCOT_ASSET_VERSION,
+  ASSISTANT_MASCOT_ASSETS,
+  preloadAssistantMascots,
+} from '@/utils/assistant'
 
-describe('XiaoXiMascot 小析 Q 版四态 PNG 吉祥物', () => {
-  it('默认待机状态使用 idle 透明 PNG，并禁止拖拽图片', () => {
-    const wrapper = mount(XiaoXiMascot)
+const asset = (state: 'idle' | 'happy' | 'remind' | 'rest') =>
+  `/static/assistant/xiaoxi-${state}.png?v=${ASSISTANT_MASCOT_ASSET_VERSION}`
+
+describe('XiaoXiMascot 小析双形态吉祥物', () => {
+  it('卡通档默认待机状态使用 idle 透明 PNG，并禁止拖拽图片', () => {
+    const wrapper = mount(XiaoXiMascot, { props: { skin: 'cartoon' } })
     const root = wrapper.find('.xiaoxi-mascot')
     expect(root.exists()).toBe(true)
     expect(root.attributes('data-state')).toBe('idle')
+    expect(root.attributes('data-skin')).toBe('cartoon')
     expect(root.classes()).toContain('xiaoxi-mascot--idle')
+    expect(root.classes()).toContain('xiaoxi-mascot--cartoon')
     expect(root.attributes('draggable')).toBe('false')
 
     const img = root.find('img.xiaoxi-mascot__img')
     expect(img.exists()).toBe(true)
-    expect(img.attributes('src')).toBe('/static/assistant/xiaoxi-idle.png')
+    expect(img.attributes('src')).toBe(asset('idle'))
     expect(img.attributes('draggable')).toBe('false')
     expect(img.attributes('alt')).toBe('')
   })
 
   it('开心状态切换为 happy PNG', () => {
-    const wrapper = mount(XiaoXiMascot, { props: { state: 'happy' } })
+    const wrapper = mount(XiaoXiMascot, { props: { state: 'happy', skin: 'cartoon' } })
     const root = wrapper.find('.xiaoxi-mascot')
     expect(root.attributes('data-state')).toBe('happy')
     expect(root.classes()).toContain('xiaoxi-mascot--happy')
-    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe('/static/assistant/xiaoxi-happy.png')
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('happy'))
   })
 
   it('提醒状态切换为 remind PNG', () => {
-    const wrapper = mount(XiaoXiMascot, { props: { state: 'remind' } })
+    const wrapper = mount(XiaoXiMascot, { props: { state: 'remind', skin: 'cartoon' } })
     const root = wrapper.find('.xiaoxi-mascot')
     expect(root.attributes('data-state')).toBe('remind')
     expect(root.classes()).toContain('xiaoxi-mascot--remind')
-    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe('/static/assistant/xiaoxi-remind.png')
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('remind'))
   })
 
   it('休息状态切换为 rest PNG，并支持自定义替代文本', () => {
-    const wrapper = mount(XiaoXiMascot, { props: { state: 'rest', alt: '小析撑伞休息' } })
+    const wrapper = mount(XiaoXiMascot, { props: { state: 'rest', alt: '小析喝水休息', skin: 'cartoon' } })
     const root = wrapper.find('.xiaoxi-mascot')
     expect(root.attributes('data-state')).toBe('rest')
     expect(root.classes()).toContain('xiaoxi-mascot--rest')
     const img = wrapper.find('img.xiaoxi-mascot__img')
-    expect(img.attributes('src')).toBe('/static/assistant/xiaoxi-rest.png')
-    expect(img.attributes('alt')).toBe('小析撑伞休息')
+    expect(img.attributes('src')).toBe(asset('rest'))
+    expect(img.attributes('alt')).toBe('小析喝水休息')
+  })
+
+  it('传入空状态时回退为 idle 透明 PNG', () => {
+    const wrapper = mount(XiaoXiMascot, { props: { state: null, skin: 'cartoon' } })
+    const root = wrapper.find('.xiaoxi-mascot')
+    expect(root.attributes('data-state')).toBe('idle')
+    expect(root.classes()).toContain('xiaoxi-mascot--idle')
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('idle'))
   })
 
   it('图片加载失败时回退为文字徽章“小析”，切换状态后重新加载图片', async () => {
-    const wrapper = mount(XiaoXiMascot)
+    const wrapper = mount(XiaoXiMascot, { props: { skin: 'cartoon' } })
     await wrapper.find('img.xiaoxi-mascot__img').trigger('error')
     expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(false)
     const fallback = wrapper.find('.xiaoxi-mascot__fallback')
@@ -58,7 +75,18 @@ describe('XiaoXiMascot 小析 Q 版四态 PNG 吉祥物', () => {
 
     await wrapper.setProps({ state: 'happy' })
     expect(wrapper.find('.xiaoxi-mascot__fallback').exists()).toBe(false)
-    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe('/static/assistant/xiaoxi-happy.png')
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('happy'))
+  })
+
+  it('非 idle 状态图加载失败时先回退默认 idle 图，idle 也失败再显示文字徽章', async () => {
+    const wrapper = mount(XiaoXiMascot, { props: { state: 'happy', skin: 'cartoon' } })
+    await wrapper.find('img.xiaoxi-mascot__img').trigger('error')
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('idle'))
+    expect(wrapper.find('.xiaoxi-mascot__fallback').exists()).toBe(false)
+
+    await wrapper.find('img.xiaoxi-mascot__img').trigger('error')
+    expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__fallback').text()).toBe('小析')
   })
 
   it('预加载四张状态 PNG 且不重复创建图片对象', () => {
@@ -71,14 +99,45 @@ describe('XiaoXiMascot 小析 Q 版四态 PNG 吉祥物', () => {
     }
     vi.stubGlobal('Image', FakeImage)
     expect(Object.values(ASSISTANT_MASCOT_ASSETS)).toEqual([
-      '/static/assistant/xiaoxi-idle.png',
-      '/static/assistant/xiaoxi-happy.png',
-      '/static/assistant/xiaoxi-remind.png',
-      '/static/assistant/xiaoxi-rest.png',
+      asset('idle'),
+      asset('happy'),
+      asset('remind'),
+      asset('rest'),
     ])
     preloadAssistantMascots()
     preloadAssistantMascots()
     expect(sources).toEqual(Object.values(ASSISTANT_MASCOT_ASSETS))
     vi.unstubAllGlobals()
+  })
+
+  it('默认档渲染内联 SVG 标识，不渲染 img 且使用默认皮肤标记', () => {
+    const wrapper = mount(XiaoXiMascot)
+    const root = wrapper.find('.xiaoxi-mascot')
+    expect(root.attributes('data-skin')).toBe('default')
+    expect(root.classes()).toContain('xiaoxi-mascot--default')
+    expect(root.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+    const svg = root.find('svg.xiaoxi-mascot__glyph')
+    expect(svg.exists()).toBe(true)
+    expect(svg.attributes('viewBox')).toBe('0 0 32 32')
+    expect(svg.attributes('role')).toBe('img')
+    expect(svg.attributes('aria-label')).toBe('小析')
+    expect(root.find('.xiaoxi-mascot__status--idle').exists()).toBe(true)
+  })
+
+  it('默认档状态点随状态切换，并可在默认/卡通两形态间互换', async () => {
+    const wrapper = mount(XiaoXiMascot, { props: { state: 'remind' } })
+    const root = wrapper.find('.xiaoxi-mascot')
+    expect(root.find('.xiaoxi-mascot__status--remind').exists()).toBe(true)
+    expect(root.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+
+    await wrapper.setProps({ skin: 'cartoon' })
+    expect(wrapper.find('.xiaoxi-mascot').attributes('data-skin')).toBe('cartoon')
+    expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(true)
+    expect(wrapper.find('svg.xiaoxi-mascot__glyph').exists()).toBe(false)
+
+    await wrapper.setProps({ skin: 'default', state: 'rest' })
+    expect(wrapper.find('.xiaoxi-mascot').attributes('data-skin')).toBe('default')
+    expect(wrapper.find('.xiaoxi-mascot__status--rest').exists()).toBe(true)
+    expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(false)
   })
 })

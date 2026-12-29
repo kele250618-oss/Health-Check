@@ -26,7 +26,7 @@ export interface FeatureSearchEntry {
  */
 export const FEATURE_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   '/student': ['体测档案', '体测成绩', '首页', '档案'],
-  '/student/history': ['历史成绩', '历史', '成绩对比', '对比', '趋势'],
+  '/student/history': ['历史成绩', '历史', '成绩对比', '对比', '趋势', '成绩确认', '成绩公示', '申诉', '成绩申诉', '撤回申诉', '复核成绩'],
   '/student/growth': ['综合提升', '成长', '体质提升', '提升工作台'],
   '/student/growth/consents': ['授权设置', '授权', '个人授权', '隐私授权'],
   '/student/growth/profile': ['体质画像', '画像', '情景模拟', '目标模拟'],
@@ -42,7 +42,7 @@ export const FEATURE_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>>
   '/teacher/growth/reviews': ['周报解释', '周报解释复核', '周报复核', '周报'],
   '/teacher/growth/class': ['班级成长', '班级汇总', '成长汇总', '班级分析', '小样本'],
   '/teacher/growth/templates': ['训练模板', '模板审核', '模板治理'],
-  '/teacher/ext/prescriptions': ['训练处方', '处方复核', '处方'],
+  '/teacher/ext/prescriptions': ['训练处方', '处方复核', '处方', '待复核处方', '处方时间轴', '审批时间轴'],
   '/admin': ['管理员', '治理台', '后台', '首页'],
   '/admin/analytics': ['统计分析', '数据分析', '可视化', '统计', '导出'],
   '/admin/users': ['账号管理', '用户管理', '账号', '用户', '批量导入', '账号导入'],
@@ -55,10 +55,12 @@ export const FEATURE_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>>
   '/admin/growth/templates': ['训练模板录入', '训练模板', '模板录入'],
   '/admin/growth/canteen': ['食堂', '食堂菜品', '菜品', '供应', '食堂菜品与供应', '配餐'],
   '/admin/growth/foods': ['食物营养库', '食物库', '营养库', '食物', '营养', '过敏原'],
-  '/admin/ext/model-console': ['模型控制台', '模型接入', '模型切换', '模型渠道', '灰度开关', '灰度', '模型治理'],
+  '/admin/ext/model-console': ['模型控制台', '模型接入', '模型切换', '模型渠道', '灰度开关', '灰度', '模型治理', '成长模型路由', '主备切换'],
   '/admin/overview': ['免测与批次总览', '免测总览', '批次总览', '免测', '批次', '总览', '导出', '国标导出', '样例导出', '进度', '体测进度', '教师工作量', '工作量统计', '教师统计'],
+  '/general': ['普通用户', '普通用户首页', '公开注册用户'],
+  '/academic-affairs': ['院系教务', '院系教务首页', '教务'],
   '/notifications': ['通知', '消息', '公告', '站内消息'],
-  '/account': ['改密', '修改密码', '个人资料', '显示名', '账号', '密码', '个人中心'],
+  '/account': ['改密', '修改密码', '个人资料', '显示名', '修改显示名', '账号', '密码', '个人中心', '临时密码', '安全设置'],
 }
 
 const TITLE_EXACT_SCORE = 500

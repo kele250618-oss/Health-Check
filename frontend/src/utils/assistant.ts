@@ -1,13 +1,58 @@
-import type { AssistantDailySummaryView, AssistantWeatherView } from '@/api/assistant'
+import type {
+  AssistantDailySummaryView,
+  AssistantMoodHintView,
+  AssistantWeatherView,
+} from '@/api/assistant'
 
 export type AssistantMascotState = 'idle' | 'happy' | 'remind' | 'rest'
 
+export type AssistantSkin = 'default' | 'cartoon'
+
+/** 小析界面风格偏好：默认档（专业几何标识）/ 卡通档（Q 版四态 PNG）。 */
+export const ASSISTANT_SKIN_STORAGE_KEY = 'xiaoxi.ui.skin.v1'
+export const DEFAULT_ASSISTANT_SKIN: AssistantSkin = 'default'
+
+/** 非法、空值或损坏的存储值统一回退默认档。 */
+export function normalizeAssistantSkin(value?: string | null): AssistantSkin {
+  return value === 'default' || value === 'cartoon' ? value : DEFAULT_ASSISTANT_SKIN
+}
+
+/** 读取小析界面风格；无 window、无存储或存储不可用时回退默认档。 */
+export function loadAssistantSkin(): AssistantSkin {
+  try {
+    if (typeof window === 'undefined') return DEFAULT_ASSISTANT_SKIN
+    return normalizeAssistantSkin(window.localStorage.getItem(ASSISTANT_SKIN_STORAGE_KEY))
+  } catch {
+    return DEFAULT_ASSISTANT_SKIN
+  }
+}
+
+/** 保存小析界面风格；写入失败静默处理，不阻塞当前界面切换。 */
+export function saveAssistantSkin(skin: AssistantSkin): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(ASSISTANT_SKIN_STORAGE_KEY, normalizeAssistantSkin(skin))
+    }
+  } catch {
+    // localStorage 不可用或写入受限时只影响下次访问的偏好
+  }
+}
+
+/** 小析四态透明 PNG 版本号：用于覆盖 public 下同名素材后的浏览器缓存刷新。 */
+export const ASSISTANT_MASCOT_ASSET_VERSION = '20261230'
+
+function mascotAssetUrl(filename: string): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+  const prefix = base === '.' ? '' : base
+  return `${prefix}/static/assistant/${filename}?v=${ASSISTANT_MASCOT_ASSET_VERSION}`
+}
+
 /** 小析四态透明 PNG 资源路径（Web 端 public 目录）。 */
 export const ASSISTANT_MASCOT_ASSETS: Record<AssistantMascotState, string> = {
-  idle: '/static/assistant/xiaoxi-idle.png',
-  happy: '/static/assistant/xiaoxi-happy.png',
-  remind: '/static/assistant/xiaoxi-remind.png',
-  rest: '/static/assistant/xiaoxi-rest.png',
+  idle: mascotAssetUrl('xiaoxi-idle.png'),
+  happy: mascotAssetUrl('xiaoxi-happy.png'),
+  remind: mascotAssetUrl('xiaoxi-remind.png'),
+  rest: mascotAssetUrl('xiaoxi-rest.png'),
 }
 
 export const ASSISTANT_MASCOT_STATES: AssistantMascotState[] = ['idle', 'happy', 'remind', 'rest']
@@ -31,12 +76,81 @@ export function preloadAssistantMascots(): void {
   }
 }
 
+export interface AssistantMascotContext {
+  reactionState?: AssistantMascotState | null
+  moodPreviewState?: AssistantMascotState | null
+  weather?: AssistantWeatherView | null
+  summary?: AssistantDailySummaryView | null
+  moodHint?: AssistantMoodHintView | null
+  fabHovered?: boolean
+  panelVisible?: boolean
+}
+
+/** 校验动态状态值；空值、缺失或非法值统一回退到 idle。 */
+export function normalizeAssistantMascotState(state?: string | null): AssistantMascotState {
+  if (state === 'idle' || state === 'happy' || state === 'remind' || state === 'rest') {
+    return state
+  }
+  return 'idle'
+}
+
+function isAssistantRestWeather(weather?: AssistantWeatherView | null): boolean {
+  if (!weather) return false
+  if (/雨|雪|雷|降温|寒潮|寒冷/.test(`${weather.weather} ${weather.advice}`)) return true
+  if (weather.temperature === null || weather.temperature === '') return false
+  const temperature = Number(weather.temperature)
+  return Number.isFinite(temperature) && temperature <= 10
+}
+
+function isAssistantSunnyWeather(weather?: AssistantWeatherView | null): boolean {
+  if (!weather || weather.degraded) return false
+  return !isAssistantRestWeather(weather) && /晴/.test(weather.weather)
+}
+
+/**
+ * 小析四态状态映射（空上下文回退 idle）：
+ * 1. 互动反馈 / 心情预览优先；
+ * 2. 身体不适、雨天降温、疲惫焦虑 → rest；
+ * 3. 周完成率 100%、状态参考生成成功、晴好问候 → happy；
+ * 4. 今日待办课次、置顶周报、未读/审批通知 → remind；
+ * 5. 默认待机与普通对话 → idle。
+ */
+export function resolveAssistantMascotState(context?: AssistantMascotContext | null): AssistantMascotState {
+  if (!context) return 'idle'
+  if (context.reactionState) return normalizeAssistantMascotState(context.reactionState)
+  if (context.moodPreviewState) return normalizeAssistantMascotState(context.moodPreviewState)
+  const weather = context.weather ?? null
+  const summary = context.summary ?? null
+  const moodHint = context.moodHint ?? null
+  if ((summary?.training3d?.discomfortCount ?? 0) > 0) return 'rest'
+  if (isAssistantRestWeather(weather)) return 'rest'
+  if (moodHint) {
+    return moodHint.moodTag === '疲惫' || moodHint.moodTag === '焦虑' ? 'rest' : 'happy'
+  }
+  if (summary?.weekProgress?.completionRate === 100) return 'happy'
+  if (
+    summary
+    && (summary.todaySessions.length > 0
+      || summary.unreadNotifications > 0
+      || summary.weeklyReview !== null)
+  ) {
+    return 'remind'
+  }
+  if (isAssistantSunnyWeather(weather)) return 'happy'
+  if (context.fabHovered && !context.panelVisible) return 'happy'
+  return 'idle'
+}
+
 export const ASSISTANT_POSITION_STORAGE_KEY = 'xiaoxi.fab.position.v1'
 export const ASSISTANT_GREETING_DND_STORAGE_KEY = 'xiaoxi.greeting.dndDate.v1'
 export const ASSISTANT_FAB_MARGIN = 12
 export const ASSISTANT_EDGE_SNAP = 28
 export const ASSISTANT_DRAG_THRESHOLD = 5
 export const ASSISTANT_GREETING_DURATION = 5000
+/** 面板或悬浮球空闲后收为右侧箭头的等待时长（毫秒）。 */
+export const ASSISTANT_AUTO_COLLAPSE_MS = 30_000
+/** 视口宽度达到该值时，面板右侧停靠并由主内容区平滑让出空间；以下则贴右缘浮层。 */
+export const ASSISTANT_DOCK_BREAKPOINT = 1280
 
 export interface AssistantPosition {
   x: number

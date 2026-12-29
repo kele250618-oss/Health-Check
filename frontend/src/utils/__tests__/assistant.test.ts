@@ -1,9 +1,20 @@
-import { describe, expect, it } from 'vitest'
-import type { AssistantDailySummaryView, AssistantWeatherView } from '@/api/assistant'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type {
+  AssistantDailySummaryView,
+  AssistantMoodHintView,
+  AssistantWeatherView,
+} from '@/api/assistant'
 import {
+  ASSISTANT_SKIN_STORAGE_KEY,
+  DEFAULT_ASSISTANT_SKIN,
   assistantTimeGreeting,
   buildAssistantGreeting,
   buildAssistantQuickReply,
+  loadAssistantSkin,
+  normalizeAssistantMascotState,
+  normalizeAssistantSkin,
+  resolveAssistantMascotState,
+  saveAssistantSkin,
 } from '@/utils/assistant'
 
 function makeWeather(overrides: Partial<AssistantWeatherView> = {}): AssistantWeatherView {
@@ -219,5 +230,160 @@ describe('buildAssistantQuickReply', () => {
     expect(reply.answer).toContain('休息一下')
     expect(reply.answer).toContain('校医')
     expect(reply.action).toBeNull()
+  })
+})
+
+function makeMoodHint(overrides: Partial<AssistantMoodHintView> = {}): AssistantMoodHintView {
+  return {
+    hint: '状态参考提示',
+    source: 'RULE',
+    aiGenerated: false,
+    modelName: 'local-fallback-v1',
+    fallbackReason: null,
+    disclaimer: 'AI生成 · 状态相关性参考，不构成医疗或心理诊断',
+    safetyGuidance: null,
+    moodTag: '一般',
+    consents: { training: true, nutrition: true },
+    usedDimensions: ['training3d', 'diet3d'],
+    generatedAt: '2026-12-29T21:02:00',
+    ...overrides,
+  }
+}
+
+describe('小析四态状态映射', () => {
+  it('空值、缺失或非法状态回退到 idle', () => {
+    expect(normalizeAssistantMascotState(undefined)).toBe('idle')
+    expect(normalizeAssistantMascotState(null)).toBe('idle')
+    expect(normalizeAssistantMascotState('')).toBe('idle')
+    expect(normalizeAssistantMascotState('unknown')).toBe('idle')
+    expect(normalizeAssistantMascotState('happy')).toBe('happy')
+    expect(resolveAssistantMascotState()).toBe('idle')
+    expect(resolveAssistantMascotState(null)).toBe('idle')
+  })
+
+  it('默认待机与普通对话为 idle，晴好问候与完成/开心为 happy', () => {
+    const calmSummary = makeSummary({ todaySessions: [], unreadNotifications: 0, weeklyReview: null })
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '多云' }),
+      summary: calmSummary,
+    })).toBe('idle')
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '晴', temperature: '22' }),
+      summary: calmSummary,
+    })).toBe('happy')
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '多云' }),
+      summary: makeSummary({
+        weekProgress: { ...makeSummary().weekProgress!, completionRate: 100, completionRateText: '100%' },
+      }),
+    })).toBe('happy')
+    expect(resolveAssistantMascotState({
+      moodHint: makeMoodHint({ moodTag: '轻松' }),
+    })).toBe('happy')
+    expect(resolveAssistantMascotState({ moodPreviewState: 'happy' })).toBe('happy')
+  })
+
+  it('待办、置顶周报与未读/审批通知为 remind', () => {
+    expect(resolveAssistantMascotState({ summary: makeSummary() })).toBe('remind')
+    expect(resolveAssistantMascotState({
+      summary: makeSummary({
+        todaySessions: [],
+        unreadNotifications: 0,
+        weeklyReview: {
+          reviewId: 8,
+          weekStart: '2026-12-21',
+          statusLabel: '已复核',
+          summary: '上周训练完成稳定，饮食蛋白质摄入略有不足。',
+          tip: '本周可适当增加优质蛋白。',
+          modelSource: 'MODEL',
+          reviewedAt: '2026-12-28T10:00:00',
+        },
+      }),
+    })).toBe('remind')
+    expect(resolveAssistantMascotState({
+      summary: makeSummary({
+        todaySessions: [],
+        weeklyReview: null,
+        unreadNotifications: 1,
+      }),
+    })).toBe('remind')
+  })
+
+  it('下雨降温、疲惫、身体不适提示为 rest，且互动反馈优先', () => {
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '多云', temperature: '18' }),
+      summary: makeSummary({
+        training3d: { ...makeSummary().training3d, discomfortCount: 1 },
+      }),
+    })).toBe('rest')
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '小雨', temperature: '8' }),
+    })).toBe('rest')
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '晴', temperature: '22' }),
+      moodHint: makeMoodHint({ moodTag: '疲惫' }),
+    })).toBe('rest')
+    expect(resolveAssistantMascotState({
+      reactionState: 'rest',
+      moodPreviewState: 'happy',
+      weather: makeWeather({ weather: '晴', temperature: '22' }),
+    })).toBe('rest')
+  })
+
+  it('悬浮球悬停时开心，面板打开后回到数据映射', () => {
+    const calmSummary = makeSummary({ todaySessions: [], unreadNotifications: 0, weeklyReview: null })
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '多云' }),
+      summary: calmSummary,
+      fabHovered: true,
+      panelVisible: false,
+    })).toBe('happy')
+    expect(resolveAssistantMascotState({
+      weather: makeWeather({ weather: '多云' }),
+      summary: calmSummary,
+      fabHovered: true,
+      panelVisible: true,
+    })).toBe('idle')
+  })
+})
+
+describe('小析界面风格偏好', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('界面风格常量与归一化：只接受 default/cartoon，其余回退默认', () => {
+    expect(ASSISTANT_SKIN_STORAGE_KEY).toBe('xiaoxi.ui.skin.v1')
+    expect(DEFAULT_ASSISTANT_SKIN).toBe('default')
+    expect(normalizeAssistantSkin('default')).toBe('default')
+    expect(normalizeAssistantSkin('cartoon')).toBe('cartoon')
+    expect(normalizeAssistantSkin('skins')).toBe('default')
+    expect(normalizeAssistantSkin('')).toBe('default')
+    expect(normalizeAssistantSkin(null)).toBe('default')
+    expect(normalizeAssistantSkin(undefined)).toBe('default')
+  })
+
+  it('读写皮肤偏好并持久化到指定存储键', () => {
+    expect(loadAssistantSkin()).toBe('default')
+    saveAssistantSkin('cartoon')
+    expect(window.localStorage.getItem('xiaoxi.ui.skin.v1')).toBe('cartoon')
+    expect(loadAssistantSkin()).toBe('cartoon')
+    saveAssistantSkin('default')
+    expect(window.localStorage.getItem('xiaoxi.ui.skin.v1')).toBe('default')
+    expect(loadAssistantSkin()).toBe('default')
+    window.localStorage.setItem('xiaoxi.ui.skin.v1', 'unknown')
+    expect(loadAssistantSkin()).toBe('default')
+  })
+
+  it('localStorage 读取/写入异常时静默回退默认且不阻塞切换', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage blocked')
+    })
+    expect(loadAssistantSkin()).toBe('default')
+    expect(() => saveAssistantSkin('cartoon')).not.toThrow()
   })
 })

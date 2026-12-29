@@ -3096,3 +3096,190 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 **未验证/边界**
 - 未修改 Flyway 迁移、后端源码/测试与后端测试基线；未重启运行中的后端，未做真实模型对话链路验收；未做 Tauri 桌面端真机运行截图（仅类型检查、Vite 构建与产物核对）。
+
+### 2026-12-29 晚间 APP-01 一期后端：校内学生小程序无状态安全链与训练适配（V26）
+
+按 `docs/APP-01_普通用户开放与uni-app小程序_需求文档.md` §11 推进一期（校内学生小程序打卡 MVP）；与并行会话的 V24/V25、桌面小助手、处方联动等改动共同保留。**本会话未执行 git commit/push**；工作区改动随后被并行会话一并提交为 `a4a758f`（含本次 APP-01 后端、V26、`mobile/`、证据与文档）。二期普通用户开放/独立 `app_users`、微信/短信/邮箱验证码登录、教师/管理端小程序未实现。
+
+**后端（新增 `com.healthcheck.app` 包 + V26）**
+- 迁移 `V26__app_refresh_tokens.sql`（新增时最高为 V25，按 +1 命名；不动 V1～V25）：`app_refresh_tokens`（`id/principal_type/principal_id/token_hash/client_type/device_id/credential_version/expires_at/revoked_at/created_at/last_used_at`；`token_hash` 唯一、`(principal_type, principal_id, revoked_at)` 与 `expires_at` 索引、`principal_id → users.id` 级联；只存 Refresh Token 的 SHA-256 哈希；`credential_version` 为签发/轮换时的快照）。一期 `principal_type` 仅 `CAMPUS_STUDENT`，复用 `users` 表，不改 `users.role` 枚举、不建 `app_users`。
+- 独立无状态安全链：`SecurityConfig` 新增 `@Order(1) appSecurityFilterChain`，`securityMatcher("/api/v1/app/**")`，`STATELESS`、关闭 CSRF、独立 CORS（本机 `localhost/127.0.0.1` 任意端口 + `APP_AUTH_ALLOWED_ORIGINS`），仅 `POST /app/auth/student/login|refresh|logout` 放行，其余需 Bearer；PC 链（`@Order(2)`）保持 Session+CSRF 不变。
+- `AppTokenService`：Access Token 为 HMAC-SHA256 签名（sub/login/role/cv/iat/exp/jti），不落库；Refresh Token 随机不透明、DB 只存哈希，轮换时旧 token 立即撤销（`revokeIfActive` 并发安全）；密钥读 `APP_AUTH_TOKEN_SECRET`，留空时进程内随机生成并 WARN（不打印密钥）。
+- `AppTokenAuthenticationFilter`：每次请求重查 `users`，校验存在/启用/角色 STUDENT/`credential_version` 一致；`must_change_password=1` 仅放行 `GET /app/me`、`PUT /app/me/password`，其余 403 `PASSWORD_CHANGE_REQUIRED`；`/app/auth/**` 由 Refresh Token 自身鉴权，不在此过滤。
+- `AppBearerOnWebFilter`（仅 PC 链）：携带 `Authorization: Bearer` 访问非 `/api/v1/app/**` 返回 403 `FORBIDDEN`，防止小程序 Token 被误用于教师/管理端 Web 接口；PC Session 访问 `/app/**` 仍 401（双链隔离）。
+- 认证接口：`AppAuthService`/`AppAuthController`/`AppMeController` 实现学生登录、刷新轮换、退出、`/app/me`、改密；登录仅允许 STUDENT，账号不存在/密码错误统一“账号或密码错误”；`AppLoginGuard` 单实例内存限流（登录失败 5 次/300 秒/账号+来源地址；刷新 60 次/分钟/来源地址）→ 429 `TOO_MANY_ATTEMPTS`；改密校验原密码、新密码 8～72 位、新旧不同，成功清 `must_change_password`、递增 `credential_version`、撤销全部 Refresh Token 并写 `USER_PASSWORD_CHANGE` 审计（无明文）。
+- 训练适配 `AppGrowthController`：`GET /student/growth/status`、`GET /student/growth/consents`、`POST /student/growth/consents/{purpose}/grant|withdraw`、`GET /student/growth/plans/current`（204 无计划）、`GET /student/growth/plans/calendar`、`POST /student/growth/sessions/{id}/log`，全部复用既有 `GrowthAccessService`/`GrowthPlanService`/`GrowthLogService`；新增只读 `GET /student/growth/logs?limit=`（`GrowthLogService.history` + `SessionLogMapper.findByStudent`，复用同一决策文案）；不复制规则、不返回教师/管理端字段、不信任前端 userId。
+- 最小修复：`SessionLogMapper.update` 补 `@Param("log")` 并改为 `#{log.xxx}`（原多参数未标注导致更新打卡记录时 MyBatis `Parameter 'outcome' not found` 500；PC 端更新路径同受益）；`UserAdminService.setEnabled` 停用时撤销该账号全部小程序 Refresh Token 并递增 `credential_version`（重新启用后旧 Token 也不可复用）；`HealthCheckApplication` `@MapperScan` 增加 `com.healthcheck.app.mapper`；`ApiException.tooManyRequests`。
+- 配置：`AppProperties.AppAuth` + `application.yml` 的 `app.app-auth.*`（`APP_AUTH_TOKEN_SECRET`、TTL、限流、allowed-origins）；`.env.example` 追加 APP-01 段（不含真实密钥）。
+
+**测试与验证（独立 `health_check_test`）**
+- 新增 `AppIntegrationTest`（10 项）：登录/角色边界/错误统一/限流；授权门禁与小程序授予 TRAINING 后 PC 共享；计划/日历/打卡/记录与 PC 数据一致；幂等/版本冲突/422/越权 403/404；不适暂停与 `PLAN_PAUSED`；Refresh 轮换、旧 Token 重放、Access 过期刷新、退出、篡改签名；管理员重置→旧 Token 失效→强制改密门禁→改密→新密码恢复与 DB 字段；停用后 401 且重新启用仍需重登；PC Session+CSRF 不回归与双链隔离（App Bearer 访问 `/api/v1/me`、`/admin/users`、`/growth/teacher/templates` 均 403）。
+- 新增 `AppGrowthDisabledTest`（1 项）：`GROWTH_ENABLED=false` 时登录/`/me` 可用、status 返回 `enabled=false`、其余训练接口 403 `GROWTH_DISABLED`。
+- 定向：`.\mvnw.cmd -B "-Dtest=AppIntegrationTest,AppGrowthDisabledTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` → 22:18 与 23:2x 复核 **11/11 通过**。
+- 全量：`.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`（23:27～23:29）→ **32 个测试类 / 249 项通过**，0 失败/错误/跳过，`BUILD SUCCESS`，总耗时 2:18；Flyway 在 `health_check_test` clean+migrate 至 V27（含 V26），`AppIntegrationTest` 10/10、`AppGrowthDisabledTest` 1/1。（此前 21:48 全量 31 类 242 项亦通过；随后并行会话新增 V27 与测试，故最终为 32/249。日志 `_work/backend-full-final.log`。）
+- 打包：`.\mvnw.cmd -B -DskipTests package` 在 23:29 直接执行失败——运行中的 18080 演示后端占用 `target/health-check-backend-1.0.0.jar` 无法重命名（环境锁，非构建错误）；以相同源码/pom 在隔离副本执行 `package` → **退出码 0，BUILD SUCCESS**，生成可执行 jar（34,987,487 字节）；21:52 曾在主 target 成功打包（当前 18080 运行该 jar，早于 22:18 的 `AppBearerOnWebFilter` 最终改动，故最终代码以隔离副本打包验证）。**待 18080 重启后重新在主 target 打包以更新运行态。**
+- 移动端与真实后端冒烟：见本节 `2026-12-29 22:15～22:17 APP-01 一期移动端（mobile/）H5 真实后端端到端验收` 与 `test-record.md` 同节；lead 另在隔离库 `health_check_app01`/临时后端 `18085` 独立复核同一 H5 流程（7 步全 ok、打卡落库 DONE/20/RPE 5、无失败请求；验证后删除临时库/停服务，未写开发库）。
+
+**文档同步**：`docs/api.md` 新增 §18（`/api/v1/app/**` 契约、错误码、强制改密/停用/跨链语义）；`docs/database.md` 顶部补 V23/V26 与 `app_refresh_tokens`；`docs/APP-01...md` 状态与 22:17 补记；`docs/需求实现文档.md` 顶部 APP-01/V26 条目与 §2.4/§2.7；`mobile/README.md`（环境变量、运行/构建、页面、request 轮换、验证与未验证项）；`docs/evidence/app-01-mobile-20261229/`（脚本、results、9 截图、清理与独立复核说明）。
+
+**边界/未完成**：普通用户开放二期/`app_users`/公开内容、微信/短信/邮箱验证码登录、教师/管理端小程序均未实现；未接真实微信开发者工具/真机/HTTPS 合法域名；限流为单实例内存计数；Access Token 为 HMAC 自定义签名（未引入 JWT 依赖）；`APP_AUTH_TOKEN_SECRET` 生产必须配置；强制改密/未授权/冲突/弱网分支未逐项在真实浏览器触发（由集成测试与 mock 契约自检覆盖）。
+
+---
+
+### 2026-12-29 23:38 小析「任意位置拖拽/位置记忆 + 主动问候气泡 + 一键心情」交互增强（与并行会话合并，未提交）
+
+按用户“小析悬浮助手交互体验”要求，在并行会话已完成的边栏收起态、30 秒自动收起、对话问答与四态透明 PNG 头像基础上，补齐并回归“任意位置拖拽 + 位置记忆 + 主动问候 + 一键心情”：
+
+**本轮改动文件**
+- `frontend/src/utils/assistant.ts`：新增位置边界钳制 `clampAssistantPosition`、边缘吸附 `snapAssistantPosition`（阈值 28px）、`localStorage` 读写（`xiaoxi.fab.position.v1`）、当日免打扰（`xiaoxi.greeting.dndDate.v1`）与主动问候文案 `buildAssistantProactiveGreeting`（时段/待打卡/天气/不适/日常关怀）。
+- `frontend/src/components/XiaoXiAssistant.vue`：收起态默认为贴右侧半透明小气泡，支持鼠标/触摸拖动到任意位置；位移 `< 5px` 视为点击、`>= 5px` 视为拖拽且松手不误弹面板；松手边缘吸附 + 视口钳制，位置持久化并在刷新/重启与 `resize` 时恢复/重新钳制；主动问候气泡 5 秒自动收起、悬停暂停、点击展开、关闭/今日免打扰；选择心情标签即自动生成状态参考（沿用后端 `/ext/assistant/mood-hint`，请求失败回退本地温和模板并保留“AI生成 · 状态相关性参考，不构成医疗或心理诊断”）；与并行对话问答、自动收起、四态 PNG 头像合并。
+- `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`：调整/新增拖拽与点击阈值、位置记忆、视口缩放钳制、问候气泡 5 秒倒计时与悬停暂停、关闭/今日免打扰、一键心情与本地回退等用例（当前组件测试 25 项）。
+- `frontend/src/utils/__tests__/assistantPosition.test.ts`：新增位置钳制/边缘吸附/位置读写/主动问候文案/今日免打扰 6 项。
+- `docs/progress.md`：本记录。
+
+**验证（实跑，2026-12-29 23:35～23:39）**
+- `npm run typecheck` 等价脚本（内置 Node + pnpm）：退出码 **0**。
+- `npm test` 等价脚本：退出码 **0**，**60 文件 / 444 项全部通过**。
+- `npm run build`：退出码 **0**，**2462 modules**，13.82 s。
+- 无头 Edge（真实登录 `student_a`，390×844）**16/16 通过**：无横向溢出；胶囊与问候气泡均在视口内且互不遮挡；拖拽后位置更新、写入 `localStorage`、松手不误弹面板、问候气泡让位；点击可展开面板且面板在视口内、含 AI 非诊断声明；刷新后恢复拖拽位置；无未预期控制台错误（`.runtime/xiaoxi-drag/check.mjs`、`result.json`、`390-initial.png`、`390-after-drag.png`、`390-panel.png`、`390-reload.png`）。
+- 说明：当前环境 PATH 无 `npm`，以上使用仓库内置 Node + pnpm 执行同一 `package.json` 脚本；未修改后端/迁移，后端基线与 `/ext/assistant/chat` 以并行会话 249 项全量记录为准；18080 运行 JAR 早于 chat 接口，真实浏览器实时对话未触发；本机无 Rust 工具链，未做 Tauri 真机验证；未调用真实模型/高德；本条目对应的拖拽/问候/一键心情收口改动仍在工作区未提交、未推送（并行会话已于 23:21 生成基线提交 `a4a758f`）。
+
+### 2026-12-29 23:42 小析四态 PNG 接入验收补强（未提交）
+
+- **素材终检**：四张 PNG 均为 512×512 RGBA，主体等比居中且上下各留 31px（6.05%）安全边距，上下总高 450px；四角与四边 alpha=0，无主体内部透明孔洞；`idle/happy/remind/rest` 分别为 183052 / 186216 / 176577 / 181428 字节，`desktop/public/assistant/` 与 `frontend/public/static/assistant/` 字节一致。深/浅底合成预览确认白外套、白鞋、眼白、发带心率折线与平板高光完整，淡绿光晕/星光/雨滴残留已清理，无明显白边。
+- **`frontend/src/components/XiaoXiMascot.vue`**：图片 `object-fit: contain`、禁止拖拽/选中；`@error` 回退文字徽章「小析」，切换状态后自动重试；状态空值归一化为 `idle`；待机 3s 上下浮动（0 → -3px），`happy` 切换仅弹跳一次（0.65s），`remind`/`rest` 静止；`prefers-reduced-motion` 下禁用动画；深色模式仅保留 1px 极轻轮廓。
+- **`frontend/src/utils/assistant.ts` / `XiaoXiAssistant.vue`**：新增共享四态资源映射与 `preloadAssistantMascots()`（挂载时预加载 4 张 PNG、不重复创建 `Image`）；快捷胶囊文案对齐「今天适合户外跑吗？」；快捷回复与对话回复均展示「AI生成 · 仅供参考，不构成医疗或心理诊断」。
+- **验证**：定向 3 文件 / 48 项通过；全量 `npm test -- --run` **60 文件 / 444 项全部通过（exit 0）**；`npm run typecheck` exit 0；`npm run build` exit 0；无头 Edge 实测 `student_a` 1440×900 与 390×844 共 16/16 项通过（页面横向溢出为 0、面板在视口内、4 张 PNG 预加载命中、快捷胶囊文案与首条问候正确、对话免责声明正确；控制台仅登录前初始 `/me` 的预期 401）。
+
+### 2026-12-29 23:42 小析 Q 版四态透明 PNG 精修裁剪与全端头像替换（精修版，未提交）
+
+按用户要求对 Q 版 2×2 四态源图做高精度透明底裁剪，并无缝替换 Web 端与桌面端「小析」悬浮球、气泡及对话头像（与并行会话的拖拽/问候/对话改动合并保留）。
+
+**精修裁剪（Python 3.13 + Pillow）**
+- 脚本 `.runtime/crop_xiaoxi_sprites.py` 重写：2×2 等分；从四边 4 连通 BFS 泛洪仅移除与外部连通的近白背景（`WHITE_MIN=242`、中性色容差 `NEUTRAL_SPREAD_MAX=14`），不采用全局阈值，保留白衣、眼白、鞋与发带心率徽章；1px 边缘像素按白底混合反算 alpha 与前景色去白边，向内 `GaussianBlur(0.6)` 羽化（`alpha<0.02` 归零、核心前景强制 255），透明像素 RGB 填浅底 `(246,247,247)` 防缩放渗边；按 `alpha>8` 的 bbox 裁剪后，以预乘 alpha + LANCZOS 缩放到 450px 内容区并居中放入 512×512 透明画布（四周约 6% 安全边距），`optimize=True, compress_level=9` 导出，并复制到 `desktop/public/assistant/`。
+- 输出：`frontend/public/static/assistant/xiaoxi-{idle,happy,remind,rest}.png`，同步 `desktop/public/assistant/`；4 张前后端副本 SHA-256 完全一致，均为 512×512 RGBA，四角 alpha=0。
+
+| 状态 | 裁剪 bbox | 内容缩放 | 边距 L/R/T/B | 透明/不透明占比 | 不透明近白像素 | 文件字节 | SHA-256 前 12 位 |
+|---|---|---|---|---|---|---|---|
+| idle | (149,75,381,473) | 232×398 → 262×450 | 125/125/31/31 | 0.707 / 0.267 | 6092 | 183052 | `3fef5e3c8b91` |
+| happy | (116,76,370,472) | 254×396 → 289×450 | 111/112/31/31 | 0.702 / 0.271 | 6619 | 186216 | `4a2b01867389` |
+| remind | (149,65,374,461) | 225×396 → 256×450 | 128/128/31/31 | 0.712 / 0.263 | 3283 | 176577 | `07c137da56ca` |
+| rest | (108,35,412,461) | 304×426 → 321×450 | 95/96/31/31 | 0.700 / 0.274 | 3747 | 181428 | `ca7a556fe7f4` |
+
+- 半透明边缘复核（`.runtime/verify_xiaoxi_png.py`）：idle/happy/remind/rest 的 semi 像素分别为 6872/6885/6517/6947，其中 `min>=242` 的偏白半透明边缘仅 195/144/177/92；脚本报告的 4 连通内部透明像素 792/809/832/881 为发丝、手臂、腿脚间窄背景空隙与抗锯齿噪点，非衣物/眼白抠穿；已目视 `.runtime/xiaoxi-cutout-dark-preview.png`、`.runtime/xiaoxi-cutout-light-preview.png` 与 4× 放大深松绿底边缘图 `.runtime/xiaoxi-edge-zoom-dark.png`，白衣、眼白、发带心率徽章、平板高光与鞋完整，深底无明显白毛边。
+
+**Web 端**
+- `frontend/src/utils/assistant.ts`：新增 `normalizeAssistantMascotState`、`resolveAssistantMascotState`（支持 `null/undefined/非法值` 回退 `idle`；优先级：戳一戳反馈 > 心情标签预览 > 不适/雨雪雷降温/≤10℃ → rest、状态参考疲惫/焦虑 → rest 其它 → happy > 周完成率 100% → happy > 今日课次/未读通知/置顶周报 → remind > 晴好或悬停 → happy > idle）、`ASSISTANT_MASCOT_ASSETS` 与幂等 `preloadAssistantMascots`。
+- `frontend/src/components/XiaoXiMascot.vue`：`state` 支持 `null` 并归一化；保留 `object-fit: contain`、`draggable="false"`、`@dragstart.prevent`、`user-select: none`；图片失败 `@error` 回退文字徽章「小析」；深色轮廓规则修正为 `:global(html.dark .xiaoxi-mascot__img)`（避免 scoped CSS 误编译到 `html.dark`），实测仅对图片应用 `drop-shadow(rgba(233, 241, 239, 0.34) 0 0 1px)`。
+- `frontend/src/components/XiaoXiAssistant.vue`：悬浮球、问候气泡、面板标题、戳一戳气泡、对话助手消息与思考中头像统一由 `XiaoXiMascot` + `mascotState` 驱动；组件挂载调用 `preloadAssistantMascots()`；保留拖拽/边界钳制/位置记忆/5px 点击阈值。并行会话同时加入位置记忆、主动问候、自动收起与对话问答等，已合并保留。
+- 测试：`frontend/src/utils/__tests__/assistant.test.ts` 16 项、`frontend/src/components/__tests__/XiaoXiMascot.test.ts` 7 项（含 null→idle、失败回退、预加载幂等）、`frontend/src/components/__tests__/XiaoXiAssistant.test.ts` 25 项（并入并行用例）；定向 5 文件 55+ 项通过，全量 60 文件 / 444 项通过。
+
+**桌面端**
+- `desktop/src/utils/mascot.ts` 重写：`MASCOT_ASSETS`（`/assistant/xiaoxi-*.png`）、`preloadMascotAssets`、`normalizeMascotState`、`resolveMascotState`、`mascotAsset`；`desktop/src/App.vue` 改用状态映射并在挂载预加载；`desktop/src/components/FloatingBall.vue` 与 `desktop/src/styles/global.css` 保留 PNG 头像/`object-fit` 并在深色偏好下加 1px 轻柔 `drop-shadow`；`desktop/src/components/LoginPanel.vue` 继续使用 PNG + state。
+
+**验证（实跑 2026-12-29 23:31～23:42）**
+- Web `npm run typecheck` exit 0；`npm test` **60 文件 / 444 项全部通过**（130.63s）；`npm run build` exit 0（25.83s，dist/static/assistant 4 张 PNG 字节与源一致）；日志 `.runtime/xiaoxi-refined-typecheck.log`、`.runtime/xiaoxi-refined-test.log`、`.runtime/xiaoxi-refined-build.log`。
+- 桌面端 `npm run typecheck` exit 0；`npm run build` exit 0（Vite 6.4.6，40 modules，2.35s，仅 `@tauri-apps/api/event.js` 动态/静态混合导入提示）；本机无 `cargo`，未运行 `tauri build`。
+- 真实浏览器（Playwright Core + Edge headless，真实登录 `student_a`，1440×900 与 390×844）：页面横向溢出 `overflowX=0`、面板 `scrollWidth-clientWidth=0`；1440 面板 390×680 在视口内，390 面板 366px 宽 left=12/right=378 无溢出；悬浮球/问候气泡/面板标题/对话空态头像均加载 512×512 PNG、`object-fit=contain`、`draggable=false`；4 个 PNG 请求全部 200（idle/happy/remind/rest）；戳一戳气泡头像切到 happy；选择「轻松」→ happy、「疲惫」→ rest；`html.dark` 下图片计算样式为 `drop-shadow(rgba(233, 241, 239, 0.34) 0px 0px 1px)`；日志 `.runtime/xiaoxi-final-browser.log`、`.runtime/xiaoxi-final-avatar.log`，截图 `.runtime/xiaoxi-png-{1440,390}-{greeting,panel,chat}.png` 已目视复核。
+- 说明：18080 运行 JAR 早于 `/api/v1/ext/assistant/chat`，真实浏览器点击聊天快捷问题返回 404；聊天头像本次通过空态头像 DOM、戳一戳气泡与单测核验，未改后端、未重启后端；未修改 Flyway 迁移与后端测试基线。
+
+## 2026-12-29 23:25–23:50 小析助手：右侧停靠抽屉 + 30 秒空闲自动收起
+
+- 问题：小析面板停在页面中部遮挡/压缩主内容（用户反馈“页面部分空间会被压缩”）。
+- 改动（仅前端）：
+  - `frontend/src/components/XiaoXiAssistant.vue`：面板改为贴视口右侧的浮层抽屉（`right: 0`、顶栏下沿起、宽 `min(400px, 92vw)`、高锁定为顶栏以下剩余高度），不改变主内容宽度；收起态为 56px 半透明（`opacity: 0.55`，悬停/聚焦恢复 1）侧边气泡，默认停靠右侧垂直中部并保留拖动/位置记忆；新增 30 秒无交互自动收起，面板内交互重置计时，输入框有草稿或对话请求进行中暂停计时，自动收起保留对话与表单状态。
+  - `frontend/src/utils/assistant.ts`：新增 `ASSISTANT_AUTO_COLLAPSE_MS = 30_000`、`ASSISTANT_DOCK_BREAKPOINT = 1280`。
+  - `frontend/src/layouts/AppLayout.vue`：补注释说明抽屉为浮层、不参与主内容布局。
+  - 测试：`XiaoXiAssistant.test.ts` 更新停靠/气泡断言并新增 30 秒自动收起、交互重置、草稿暂停、请求中暂停等用例。
+- 验证：`XiaoXiAssistant.test.ts` 25 项 + `assistantPosition.test.ts` 6 项通过；`vue-tsc --noEmit` exit 0；`vite build --outDir .tmp-build/xiaoxi-dock` exit 0；真实浏览器（5173 前端 + 本地后端，student_a）1440×900 / 1280×800 / 390×844 验证面板 400×844 贴右、`.main` 宽度不变、无横向溢出、29 秒仍展开 / 31.5 秒自动收起、草稿期间不收起，`pageerror=0`。证据：`docs/evidence/xiaoxi-dock-20261229/`（README、result.json、4 张截图），脚本 `tests/e2e/xiaoxi_dock_verify.mjs`。
+
+### 2026-12-29 23:48 小析示例问题 2×2 等宽排版调整（未提交）
+
+- `frontend/src/components/XiaoXiAssistant.vue`：`.xiaoxi-quick` 与 `.xiaoxi-chat__quick` 统一改为 `grid-template-columns: repeat(2, minmax(0, 1fr))` 两列等宽网格，按钮 `width: 100%`、居中单行、`min-height: 30px`，极窄时省略并加 `title` 悬停完整文案；解决对话问答示例问题 3+1 换行孤立的问题，也不引入横向滚动条。
+- 实测：无头 Edge 登录 `student_a`，1440×900 与 390×844 下欢迎快捷提问与对话示例问题均稳定 2 行×2 列、等宽、无文字截断、无横向溢出；小析组件测试 25 项通过、`npm run typecheck` exit 0、`npm run build` exit 0。
+
+### 2026-12-29 23:53 小析问题栏输入框增加上下缩放条（未提交）
+
+- `frontend/src/components/XiaoXiAssistant.vue`：对话问答输入区新增 `.xiaoxi-chat__resize` 顶部横向缩放条（居中胶囊握把、`cursor: ns-resize`、`touch-action: none`），替换原生 `resize: vertical` 角标（`resize: none; overflow-y: auto`）；支持鼠标/触屏上下拖动调整高度，范围 34px（单行，可完整容纳一行文字）～132px，默认 44px；双击在单行与默认高度间切换；键盘可聚焦缩放条后用 `ArrowUp/ArrowDown`（步进 8px）、`Home`（单行）、`End`（最大）调整，并带 `role="separator"` 与 `aria-valuemin/max/now`。面板高度固定、上方消息滚动区自适应压缩，不会把面板撑出视口。
+- 测试：`frontend/src/components/__tests__/XiaoXiAssistant.test.ts` 新增缩放条用例（默认高度、向下钳制 34px、向上钳制 132px、拖拽结束态、键盘步进、双击收起/恢复），定向 26 项通过。
+- 实测（2026-12-29 23:53～23:56）：`npm run typecheck` exit 0；`npm run build` exit 0（16.86s）；无头 Edge 真实登录 `student_a` 在 1440×900 与 390×844 实测 28/28 项通过（初始 44px、拖到底 34px 单行可容纳 19.2px 行高、向上钳到 132px、双击/键盘切换、消息区保留、面板在视口内、页面横向溢出 0，`pageerror=0`、控制台无异常），截图 `verify-resize-{min,final}-{1440,390}.png`（agent workspace）。
+
+## 2026-12-29 23:52–23:58 小析下方对话栏：拖拽调整输入区高度
+
+- 需求：把“拖拽分隔条调大小”的交互同样用到小析面板下方「对话问答」输入区。
+- 改动（仅前端，`frontend/src/components/XiaoXiAssistant.vue`）：输入表单顶部新增横向拖拽条 `.xiaoxi-chat__resize`（`role=separator`、`aria-orientation=horizontal`、`cursor: ns-resize`，中间 36×4 握柄），上下拖动按 `startHeight + (startY - clientY)` 调整输入框高度并钳制 34–132px（默认 44px）；支持 `ArrowUp/ArrowDown` ±8px、`Home` 最小、`End` 最大、双击在单行/默认间切换；拖拽同时重置 30 秒空闲收起计时。
+- 验证：`XiaoXiAssistant.test.ts` **26 项通过**；`vue-tsc --noEmit` exit 0；真实浏览器（5173、student_a、1440×900）实测初始 44 → 上拖 50px 得 94 → 上限 132 → 下限 34 → 双击 44 → 键盘 ArrowUp 52，`pageerror=0`。证据：`docs/evidence/xiaoxi-chat-resize-20261229/`（README、result.json、截图），脚本 `tests/e2e/xiaoxi_chat_resize_verify.mjs`。
+
+### 2026-12-29 23:59 小析「对话问答常驻底部」需求分析、同类案例调研与实现（UI-ASSIST-DOCK-01，未提交）
+
+**需求**：用户要求「对话问答应该常驻于底部，不应该随着滚动条滚动，主功能还是通过对话了解事情的」，并要求先判断可行性、从网络检索相同案例写入需求文档，再执行落地。
+
+**可行性与调研**：判定可行——纯前端 Flex 布局改造，不改后端接口/数据库/权限/安全边界、不新增依赖、不改对话历史仅内存口径。网络检索 6 个同类案例（掘金《AI聊天界面的布局细节和打字跟随方法》、Hey Ditto ChatGPT scroll/sticky composer、ServiceTitan Anvil2 ChatLayout「Stick to Bottom」、Juspay SUI Chat、Vercel v0 iOS composer inset、Once UI Chat）形成结论：主流模式为「内容区滚动 + 输入区固定在容器底部」且要求父容器有确定高度；详见 `docs/小析对话常驻底部_需求与验收文档.md`（UI-ASSIST-DOCK-01，v1.1）。
+
+**实现（`frontend/src/components/XiaoXiAssistant.vue`，与并行会话改动合并）**：
+- 收口为「单一滚动容器 + 底部固定输入区」：`.xiaoxi-panel__body` 为唯一滚动区（`flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable`），依次放欢迎/天气/今日概览/状态参考/快捷入口，末尾接 `.xiaoxi-chat__stream`（消息流 `.xiaoxi-chat__messages` 或空态气泡 `.xiaoxi-chat__empty`，`overflow: visible`，不再有第二重滚动条）。
+- `.xiaoxi-chat.xiaoxi-chat--docked` 为面板直接子元素，位于滚动区之后、页脚之前，`flex: 0 0 auto`、不透明 `var(--color-bg-surface)` 背景 + 顶部边框/轻投影；含标题行（对话问答 · 最近 8 轮 · 清空会话）、4 个快捷推荐问题（2×2 等宽网格，`title` 提示）、错误重试、输入表单（并行会话已加可拖动缩放条调整输入框高度）与提示语，均 `flex: none`。
+- `scrollChatToBottom()` 改为滚动 `panelScrollRef` 外层滚动区：发送/回复到达后把最新消息带到输入区上方；用户上滚回看历史不被强制拉回，输入区坐标始终不变。
+- 「清空会话」由表单底部移到标题行（禁用条件不变）；原引导段落改为滚动区末尾空态气泡（隐私说明：只结合本人脱敏摘要、不发送姓名/学号/证件号）。
+- 不改聊天发送/历史截取 16 条（模型 8 轮）/错误重试/迟到响应忽略/安全词/免责声明等既有行为；兼容并行会话的右侧停靠、可拖动收起态小气泡、30 秒空闲自动收起、四态 PNG 头像。
+
+**验证（实跑，被测源码 2026-12-29 23:52:36 版本）**：
+- 定向 `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`：**26 项通过**（含「对话输入区固定在面板底部：消息与信息卡片同处单滚动区，未开聊时展示隐私说明」）。
+- 前端 `npx vue-tsc --noEmit` exit 0；`npx vitest run --maxWorkers=2` **60 文件 / 445 项全部通过**（257.70s）；`npx vite build --outDir ../.runtime/xiaoxi-chat-dock/build --emptyOutDir` exit 0（16.64s）。日志 `.runtime/xiaoxi-chat-dock/{typecheck-final,vitest-final,build-final}.log`。
+- 无头 Edge（Playwright Core + 真实登录 `student_a`，1440×900 与 390×844，`/api/v1/ext/assistant/chat` 走浏览器 route 夹具返回 6 倍长文本，其余接口走真实 5173/18080）：**32/32 项通过**——底部输入区是面板直接子元素且 `overflow: visible`；滚动区 `overflow-y: auto` 且可滚动；滚到中段/底部与回看历史时输入区/表单/输入框坐标位移 0px；4 个快捷问题 2×2 完整落在输入区内；未开聊时空态/隐私说明位于滚动区；发送后消息进入滚动区末尾、`body.scrollTop` 增大且最后一条气泡底边 ≤ 输入区顶边、输入区不动；面板与页面无横向溢出、无 pageerror/未预期 console error。脚本与证据 `.runtime/xiaoxi-chat-dock/check.mjs`、`result.json`、`docs/evidence/xiaoxi-chat-dock-20261229/`（8 张截图 + README）。
+
+**未验证/边界**：200% 缩放、读屏与深色主题人工目视；18080 运行 JAR 早于 `/chat` 接口，浏览器实测未触发真实模型/高德链路（以 `ExtAssistantIntegrationTest` 8/8 为准）；未改后端/迁移/桌面端；未执行 git commit/push。
+
+### 2026-12-29 23:40～23:59 小析助手：右侧浮层抽屉 + 单滚动容器 + 快捷问题与主内容不挤压（未提交）
+
+按用户反馈修复小析面板打开后压缩主内容、天气卡片裁切、快捷问题横向滚动条与双滚动条问题；与并行会话的 2×2 快捷问题、输入区缩放条、30 秒自动收起同组件改动合并保留。**仅改前端布局/样式/测试，未改后端接口、AI 响应逻辑、权限或数据库；未提交/推送。**
+
+- `frontend/src/layouts/AppLayout.vue`：移除 `body.assistant-docked-open .main { padding-right: 414px }` 与 `--assistant-dock-w` 让宽规则；`.main` 过渡只保留 `margin-left`，并注明小析为浮层、不参与主内容布局。
+- `frontend/src/components/XiaoXiAssistant.vue`：`.xiaoxi-panel` 改为右侧浮层抽屉（`top: var(--header-offset)` 对齐顶栏 56px、`right: 0`、`bottom: 0`、宽 `min(400px, 92vw)`、高 `calc(100dvh - var(--header-offset))`、`overflow: hidden`，左侧阴影/左圆角）；对话消息流与空态移入 `.xiaoxi-panel__body` 末尾 `.xiaoxi-chat__stream`，`.xiaoxi-panel__body` 成为唯一滚动容器（`flex: 1 1 auto; min-height: 0; overflow-y: auto`）；`.xiaoxi-chat--docked` 固定底部（`flex: 0 0 auto; overflow: visible`），消息列表取消 `max-height` 与独立滚动；`scrollChatToBottom()` 改滚 `panelScrollRef`；快捷推荐问题为 2×2 等宽网格、无横向滚动/截断；悬浮球仍 56px 圆形，悬停/聚焦显示 `::after`“小析”浮签（`opacity 0→1`，不占静态 pill 宽），`title="小析 · 点击打开，拖动移动"`；抽屉过渡改为自右滑入。
+- `frontend/src/views/student/StudentGrowthReviews.vue`：事实卡片保持 `grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr))`；`.fact-card` 增加 `min-width: 0`，标题/正文 `overflow-wrap: anywhere`，窄视口不破坏卡片对齐。
+- `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`：更新“对话输入区固定在面板底部”用例为单滚动结构（消息/空态在 `.xiaoxi-panel__body` 内、输入区在面板直接子节点 `.xiaoxi-chat--docked` 内且不含消息/空态）。
+- 验证（实跑）：`XiaoXiAssistant.test.ts` 26 + `XiaoXiMascot.test.ts` 7 + `assistant.test.ts` 16 = **3 文件 / 49 项通过**（exit 0）；`vue-tsc --noEmit` exit 0；`vite build --outDir ../.runtime/xiaoxi-overlay-build --emptyOutDir` exit 0（10.83s）；无头 Edge 4 视口验收（`tests/e2e/xiaoxi_overlay_verify.mjs`，exit 0）——开/关面板 `.main` 宽 1664/1184/1024/390 不变、`padding-right=0`、事实卡片列数 5/5/4/1 与宽度不变、表格 rect 不变；面板 rect 400×1024/844/664 与 358.8×788 贴右且高度=视口−56；唯一滚动容器为 `.xiaoxi-panel__body`，无隐藏裁剪；天气卡片 `scrollH==clientH`；快捷问题 2×2、无截断/无横向滚动；输入表单在 1280×720 与 1920×1080 均完整可见（底边 654.5/720、1014.5/1080）；聊天后消息进入单滚动区并滚到底（`scrollTop=scrollHeight−clientHeight`）；FAB tooltip `0→1`；无 pageerror/横向溢出。证据：`docs/evidence/xiaoxi-overlay-20261229/`（README、`result.json`、6 张截图）。
+- 边界：仅无头 Edge（Chromium）与 4 视口；未做 Firefox/Safari/真机/触屏拖动；当前环境无法读取截图做视觉像素检查（以 DOM 几何、计算样式、滚动容器数量与截图文件为准）；18080 为较早构建（`/api/v1/ext/assistant/chat` 404），聊天布局用浏览器 route 夹具验证；未执行 git commit/push。
+
+## 2026-12-30 00:00–00:12 更正：小析对话问答容器可拖拽调高，输入框默认单行按字数自动增高
+
+- 更正上一版：拖拽条改作用在底部「对话问答」容器整块 `.xiaoxi-chat--docked`（顶部压边 16px 拖拽条，`role=separator`、`cursor: row-resize`）；高度默认 320px，范围 260px～动态最大值（封顶 560px，顶部信息区至少保留 120px），支持上下拖动、`ArrowUp/ArrowDown` ±16px、`Home/End`、双击恢复默认，并用 `localStorage['xiaoxi.chat.dockHeight.v1']` 记忆；拖动时 `body.xiaoxi-chat-resizing`（row-resize 光标、禁选中）。
+- 对话消息/空态从上方 `.xiaoxi-panel__body` 移回容器内 `.xiaoxi-chat__stream`（flex:1 独立滚动，发送时滚动该区），上方只留信息卡片。
+- 输入框去掉手动拖拽和固定高度：`rows="1"`，监听 `chatDraft` 用 `scrollHeight` 自动增高 34–132px，超上限改框内滚动，清空/发送后恢复单行。
+- 验证：`XiaoXiAssistant.test.ts` **27 项通过**；`vue-tsc --noEmit` exit 0；`vite build --outDir .tmp-build/xiaoxi-chat-dock` exit 0；真实浏览器（1440×900、student_a）实测容器 320→上拖 80px 得 400→上限 560→下限 260→双击 320→键盘 336（已记忆），输入框 34→长文 132（overflow auto）→清空 34，`pageerror=0`。证据：`docs/evidence/xiaoxi-chat-resize-20261229/`，脚本 `tests/e2e/xiaoxi_chat_resize_verify.mjs`。
+
+## 2026-12-30 00:08–00:18 小析对话问答容器：默认紧凑 + 有对话自动弹开 + 收缩隐藏快捷问题
+
+- 高度规则调整（`frontend/src/components/XiaoXiAssistant.vue`）：默认 **232px** 紧凑（标题+快捷问题+单行输入框+提示；无对话时不渲染消息区）；首次提问（`hasConversation` true）自动弹开到 **360px** 并显示容器内 `.xiaoxi-chat__stream` 消息滚动区；「清空会话」后自动回到 232px；最小 132px、最大动态（封顶 560px，顶部信息区至少留 120px）。
+- 收缩到 **<210px** 进入 `.xiaoxi-chat--compact`：隐藏快捷推荐问题与提示语，只保留标题 + 对话输入框（快捷问题可被隐藏压缩）；仍有对话时保留消息滚动区。顶部拖拽条、`ArrowUp/ArrowDown` ±16px、`Home/End`、双击恢复 232px、`localStorage['xiaoxi.chat.dockHeight.v1']` 记忆保持不变。
+- 输入框仍为 `rows="1"` 单行并按字数用 `scrollHeight` 自动增高 34–132px（超限框内滚动，清空/发送后恢复单行）。
+- 验证：`XiaoXiAssistant.test.ts` **27 项通过**；`vue-tsc --noEmit` exit 0；`vite build --outDir .tmp-build/xiaoxi-chat-dock` exit 0；真实浏览器（1440×900、student_a、聊天接口页面 mock）实测默认 232 紧凑布局、输入 34→132→34、拖拽 232→312→560→132（快捷问题与提示 `display:none`）→双击 232→键盘 248、点击快捷问题自动弹到 360 且 2 条消息渲染、有对话时收缩 132 仍保留消息区与输入框、清空回 232 且快捷问题恢复，`pageerror=0`。证据：`docs/evidence/xiaoxi-chat-resize-20261229/`（README、result.json、4 张截图），脚本 `tests/e2e/xiaoxi_chat_resize_verify.mjs`。
+
+### 2026-12-30 00:19 小析对话区留白与报错溢出的补充修复（UI-ASSIST-CHAT-SPACE，未提交）
+
+**问题**：截图显示「对话问答」容器被拉高或沿用旧版高度记忆（560px）时，空态提示/消息贴顶、下方与快捷问题/输入区之间出现整块空白；404 报错条出现时默认 232px 紧凑高度又会被撑破，提示语压到面板页脚。
+
+**调研与落地方案**（网络检索同类方案）：参考 UGA Online Design System Chat Thread 的空态垂直居中建议、Design Studio UI/UX 的「消息纵向堆叠、最新贴近底部、输入固定在下方」准则、Juspay SUI Chat 的 `messages flex:1` + `message-input-container` 结构，以及 MDN Flexbox 溢出时 auto 边距归零、避免 `justify-content:center` 裁切内容的说明。结合本项目保留「可拖拽调高 + 输入框自动增高」能力：
+
+- `frontend/src/components/XiaoXiAssistant.vue`
+  - `.xiaoxi-chat__stream` 改为纵向 flex，`.xiaoxi-chat__messages` 使用 `margin: auto 0 0`（消息少时贴近底部快捷问题/输入区，消息多时超出后从顶部正常滚动、不裁切首条消息）。
+  - 新增 `normalizeIdleChatDockHeight()`：无对话打开面板时把旧版遗留的高记忆（如 560px）收回默认紧凑 232px，解决空态贴顶、下方大块留白；发起对话仍按既有规则自动弹到 360px。
+  - 新增 `ensureChatDockFitsError()`：报错条出现后按实际内容高度自动撑开容器（实测 1440 下 262px、390 下 279px），提示语不溢出、不压页脚；清空会话无对话时回到 232px。
+- `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`：新增旧版 560px 高度记忆收回 232px、发起对话后弹到 360px 的用例（28 项）。
+
+**验证（实跑，2026-12-30 00:14–00:19）**：
+- 定向测试 4 文件 57 项全部通过（`XiaoXiAssistant` 28、`XiaoXiMascot` 7、`assistant` 16、`assistantPosition` 6）。
+- `npm run typecheck` exit 0；`npm run build` exit 0（19.68s）。
+- 无头 Edge（真实登录 `student_a`，`/api/v1/ext/assistant/chat` 页面夹具模拟成功/404）1440×900 与 390×844 共 32 项全部通过：旧 560px 记忆打开收回 232px 且无空白断层；404 时容器自动撑开（262/279px）内容不越界、不压页脚；成功提问弹到 360px 且单轮消息贴底（底部间隙 0–0.5px、距快捷问题 10px）；手动拉高到 560px（390 动态上限 547px）消息仍贴底；4 轮长对话内部滚动到底且回看顶部不裁切；清空回 232px；页面横向溢出 0、`pageerror=0`、无异常控制台错误。截图 `verify-ui-{empty,error,one,tall,many}-{1440,390}.png`（agent workspace）。`docs/progress.md` 与并行会话记录合并保留；未提交/推送。
+
+## 2026-12-30 小析助手布局与 30 秒自动归边
+
+- Web 小析的展开面板和收起悬浮球共用 30 秒空闲计时。拖动期间暂停，松手后重新计时。空闲后保留纵向位置，贴右侧显示 30×56 px 半透明圆角左箭头。点击或按 Enter 可重新打开。面板有草稿或问答请求进行中时继续暂停自动收起。
+- 功能卡片按内容排布，上方独立滚动。对话区将拖动高度作为基础高度，报错和草稿按可用空间调整，替代原先仅在报错时测量内容底部的做法。短屏优先保留消息、输入和发送，旋转回竖屏恢复原有高度设置。问答接口 404 时提示服务暂不可用并保留重试。
+- 助手定向单测 4 文件 61 项、类型检查、构建均通过。无头 Edge 覆盖桌面、手机竖屏与横屏。真实后端问答返回 HTTP 200、来源 RULE，404 用浏览器夹具复现。原先 18080 旧进程未重启，本轮未更改后端。详见[测试记录](test-record.md)与[局部截图](evidence/xiaoxi-edge-20261230/)。
+
+## 2026-12-30 小析侧边箭头直接拖动
+
+- 修正归边后跳过拖动处理的问题。按住箭头可沿右侧上下移动，纵向位置限制在视口内，横向偏移不会拉出悬浮球。松手保留箭头并记住高度，轻点仍可打开助手。
+- 箭头沿用悬浮球的触摸手势控制，拖动不会带动页面。补充快速滑动后浏览器未派发 click 时的轻触处理。保留原有悬浮球自由拖动和 30 秒空闲归边逻辑。
+- 新增两项组件回归。最终助手相关 4 文件 64 项、类型检查和构建均通过。无头 Edge 组件页鼠标与模拟触控通过，未做真机验证。

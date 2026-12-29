@@ -416,6 +416,7 @@ onMounted(load)
 }
 .card-grid {
   display: grid;
+  /* 响应式轨道：宽屏可排满 5 列，窄屏自动降列，不依赖侧边抽屉让宽。 */
   grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
   gap: var(--space-3);
 }
@@ -424,6 +425,7 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
   border-left-width: 3px;
 }
 .fact-card--good {
@@ -448,11 +450,13 @@ onMounted(load)
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 .fact-card p {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 .review-card {
   display: flex;

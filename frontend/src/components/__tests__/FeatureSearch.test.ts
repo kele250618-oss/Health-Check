@@ -218,6 +218,27 @@ describe('FR-07 功能搜索索引与匹配', () => {
     expect(searchFeatureEntries(indexFor('STUDENT'), '教师工作量')).toEqual([])
   })
 
+  it('EXAM-03 / 处方时间轴 / 角色页等新增中文别名可命中对应页面且不越权', () => {
+    const student = indexFor('STUDENT')
+    for (const keyword of ['成绩确认', '成绩公示', '申诉', '成绩申诉', '撤回申诉', '复核成绩']) {
+      expect(searchFeatureEntries(student, keyword)[0]?.path, keyword).toBe('/student/history')
+    }
+    expect(searchFeatureEntries(indexFor('TEACHER'), '待复核处方')[0]?.path).toBe('/teacher/ext/prescriptions')
+    expect(searchFeatureEntries(indexFor('TEACHER'), '审批时间轴')[0]?.path).toBe('/teacher/ext/prescriptions')
+    expect(searchFeatureEntries(indexFor('ADMIN'), '成长模型路由')[0]?.path).toBe('/admin/ext/model-console')
+    expect(searchFeatureEntries(indexFor('ADMIN'), '主备切换')[0]?.path).toBe('/admin/ext/model-console')
+    expect(searchFeatureEntries(student, '临时密码')[0]?.path).toBe('/account')
+    expect(searchFeatureEntries(student, '安全设置')[0]?.path).toBe('/account')
+
+    const roleRoutes: FeatureSearchRouteRecord[] = [
+      { path: '/general', meta: { roles: ['GENERAL_USER'], title: '普通用户首页', eyebrow: '普通用户端' } },
+      { path: '/academic-affairs', meta: { roles: ['ACADEMIC_AFFAIRS'], title: '院系教务首页', eyebrow: '院系教务端' } },
+    ]
+    expect(searchFeatureEntries(buildFeatureSearchIndex(roleRoutes, 'GENERAL_USER'), '普通用户')[0]?.path).toBe('/general')
+    expect(searchFeatureEntries(buildFeatureSearchIndex(roleRoutes, 'ACADEMIC_AFFAIRS'), '院系教务')[0]?.path).toBe('/academic-affairs')
+    expect(searchFeatureEntries(buildFeatureSearchIndex(roleRoutes, 'STUDENT'), '普通用户')).toEqual([])
+  })
+
   it('标题精确/前缀优先于别名，同分保持原始顺序', () => {
     const entries: FeatureSearchEntry[] = [
       { path: '/alias', title: '个人中心', eyebrow: '', aliases: ['账号'] },

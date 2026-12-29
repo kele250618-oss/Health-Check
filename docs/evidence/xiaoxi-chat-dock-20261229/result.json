@@ -1,0 +1,1095 @@
+{
+  "checks": [
+    {
+      "name": "1440 面板为确定高度，底部输入区是面板直接子元素且不在滚动区内",
+      "ok": true,
+      "detail": "{\"panel\":{\"x\":1040,\"y\":56,\"width\":400,\"height\":844,\"top\":56,\"bottom\":900,\"left\":1040,\"right\":1440},\"dockParent\":true,\"dock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440}}"
+    },
+    {
+      "name": "1440 滚动信息区在下、底部输入区在上接页脚，互不重叠",
+      "ok": true,
+      "detail": "{\"body\":{\"x\":1041,\"y\":142,\"width\":399,\"height\":482,\"top\":142,\"bottom\":624,\"left\":1041,\"right\":1440},\"dock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"foot\":{\"x\":1041,\"y\":866,\"width\":399,\"height\":34,\"top\":866,\"bottom\":899,\"left\":1041,\"right\":1440}}"
+    },
+    {
+      "name": "1440 输入框与发送按钮完整可见并位于底部输入区内",
+      "ok": true,
+      "detail": "{\"input\":{\"x\":1053,\"y\":754,\"width\":375,\"height\":44,\"top\":754,\"bottom\":798,\"left\":1053,\"right\":1428},\"send\":{\"x\":1365,\"y\":802,\"width\":63,\"height\":32,\"top\":802,\"bottom\":834,\"left\":1365,\"right\":1428},\"dock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440}}"
+    },
+    {
+      "name": "1440 信息区为唯一滚动容器且当前可滚动",
+      "ok": true,
+      "detail": "{\"overflowY\":\"auto\",\"scrollHeight\":1408,\"clientHeight\":482}"
+    },
+    {
+      "name": "1440 底部输入区本身不滚动（不是第二个滚动条）",
+      "ok": true,
+      "detail": "visible"
+    },
+    {
+      "name": "1440 无横向溢出",
+      "ok": true,
+      "detail": "{\"panelScrollWidth\":399,\"panelClientWidth\":399,\"doc\":1440,\"inner\":1440}"
+    },
+    {
+      "name": "1440 未开聊时消息流与隐私说明空态位于单滚动区内",
+      "ok": true,
+      "detail": "{\"emptyInBody\":true,\"streamInBody\":true,\"empty\":{\"x\":1053,\"y\":1469,\"width\":360,\"height\":77,\"top\":1469,\"bottom\":1546,\"left\":1053,\"right\":1413},\"stream\":{\"x\":1053,\"y\":1458,\"width\":360,\"height\":88,\"top\":1458,\"bottom\":1546,\"left\":1053,\"right\":1413}}"
+    },
+    {
+      "name": "1440 4 个快捷问题完整落在底部输入区内（2×2 网格）",
+      "ok": true,
+      "detail": "{\"quick\":[{\"text\":\"我今天练什么？\",\"x\":1053,\"y\":664,\"right\":1237,\"bottom\":694,\"width\":184},{\"text\":\"怎么提高 50 米跑？\",\"x\":1245,\"y\":664,\"right\":1428,\"bottom\":694,\"width\":184},{\"text\":\"今天适合户外跑吗？\",\"x\":1053,\"y\":700,\"right\":1237,\"bottom\":730,\"width\":184},{\"text\":\"最近成绩的短板是什么？\",\"x\":1245,\"y\":700,\"right\":1428,\"bottom\":730,\"width\":184}],\"rows\":2,\"dock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440}}"
+    },
+    {
+      "name": "1440 单滚动区实际发生滚动",
+      "ok": true,
+      "detail": "{\"before\":0,\"mid\":463,\"bottom\":926}"
+    },
+    {
+      "name": "1440 信息区滚动后底部输入区、输入框位置不变（0px）",
+      "ok": true,
+      "detail": "{\"beforeDock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"midDock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"bottomDock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"beforeInput\":{\"x\":1053,\"y\":754,\"width\":375,\"height\":44,\"top\":754,\"bottom\":798,\"left\":1053,\"right\":1428},\"bottomInput\":{\"x\":1053,\"y\":754,\"width\":375,\"height\":44,\"top\":754,\"bottom\":798,\"left\":1053,\"right\":1428}}"
+    },
+    {
+      "name": "1440 对话后消息出现在单滚动区内、底部输入区不含消息",
+      "ok": true,
+      "detail": "{\"messageCount\":2,\"streamInBody\":true,\"dockHasMessages\":false}"
+    },
+    {
+      "name": "1440 对话后输入区位置不变且仍完整可见",
+      "ok": true,
+      "detail": "{\"bottomDock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"afterChatDock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"bottomInput\":{\"x\":1053,\"y\":754,\"width\":375,\"height\":44,\"top\":754,\"bottom\":798,\"left\":1053,\"right\":1428},\"afterChatInput\":{\"x\":1053,\"y\":754,\"width\":375,\"height\":44,\"top\":754,\"bottom\":798,\"left\":1053,\"right\":1428}}"
+    },
+    {
+      "name": "1440 发送/回复后自动滚到最新消息（最后一条在输入区上方可见）",
+      "ok": true,
+      "detail": "{\"beforeScrollTop\":926,\"afterScrollTop\":1165,\"lastBubble\":{\"x\":1053,\"y\":349,\"width\":360,\"height\":271,\"top\":349,\"bottom\":620,\"left\":1053,\"right\":1413},\"body\":{\"x\":1041,\"y\":142,\"width\":399,\"height\":482,\"top\":142,\"bottom\":624,\"left\":1041,\"right\":1440},\"dock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440}}"
+    },
+    {
+      "name": "1440 面板与页面无横向溢出（对话后）",
+      "ok": true,
+      "detail": "{\"sw\":399,\"cw\":399,\"doc\":1440}"
+    },
+    {
+      "name": "1440 回看历史消息时输入区仍钉在底部",
+      "ok": true,
+      "detail": "{\"afterChatScrollTop\":1165,\"scrolledUpScrollTop\":1005,\"dock\":{\"x\":1041,\"y\":624,\"width\":399,\"height\":242,\"top\":624,\"bottom\":866,\"left\":1041,\"right\":1440},\"input\":{\"x\":1053,\"y\":754,\"width\":375,\"height\":44,\"top\":754,\"bottom\":798,\"left\":1053,\"right\":1428}}"
+    },
+    {
+      "name": "1440 无 pageerror/console error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390 面板为确定高度，底部输入区是面板直接子元素且不在滚动区内",
+      "ok": true,
+      "detail": "{\"panel\":{\"x\":31,\"y\":56,\"width\":359,\"height\":788,\"top\":56,\"bottom\":844,\"left\":31,\"right\":390},\"dockParent\":true,\"dock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390}}"
+    },
+    {
+      "name": "390 滚动信息区在下、底部输入区在上接页脚，互不重叠",
+      "ok": true,
+      "detail": "{\"body\":{\"x\":32,\"y\":142,\"width\":358,\"height\":409,\"top\":142,\"bottom\":551,\"left\":32,\"right\":390},\"dock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"foot\":{\"x\":32,\"y\":810,\"width\":358,\"height\":34,\"top\":810,\"bottom\":843,\"left\":32,\"right\":390}}"
+    },
+    {
+      "name": "390 输入框与发送按钮完整可见并位于底部输入区内",
+      "ok": true,
+      "detail": "{\"input\":{\"x\":44,\"y\":681,\"width\":334,\"height\":44,\"top\":681,\"bottom\":725,\"left\":44,\"right\":378},\"send\":{\"x\":315,\"y\":729,\"width\":63,\"height\":32,\"top\":729,\"bottom\":761,\"left\":315,\"right\":378},\"dock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390}}"
+    },
+    {
+      "name": "390 信息区为唯一滚动容器且当前可滚动",
+      "ok": true,
+      "detail": "{\"overflowY\":\"auto\",\"scrollHeight\":1429,\"clientHeight\":409}"
+    },
+    {
+      "name": "390 底部输入区本身不滚动（不是第二个滚动条）",
+      "ok": true,
+      "detail": "visible"
+    },
+    {
+      "name": "390 无横向溢出",
+      "ok": true,
+      "detail": "{\"panelScrollWidth\":358,\"panelClientWidth\":358,\"doc\":390,\"inner\":390}"
+    },
+    {
+      "name": "390 未开聊时消息流与隐私说明空态位于单滚动区内",
+      "ok": true,
+      "detail": "{\"emptyInBody\":true,\"streamInBody\":true,\"empty\":{\"x\":44,\"y\":1490,\"width\":319,\"height\":77,\"top\":1490,\"bottom\":1567,\"left\":44,\"right\":363},\"stream\":{\"x\":44,\"y\":1479,\"width\":319,\"height\":88,\"top\":1479,\"bottom\":1567,\"left\":44,\"right\":363}}"
+    },
+    {
+      "name": "390 4 个快捷问题完整落在底部输入区内（2×2 网格）",
+      "ok": true,
+      "detail": "{\"quick\":[{\"text\":\"我今天练什么？\",\"x\":44,\"y\":591,\"right\":207,\"bottom\":621,\"width\":163},{\"text\":\"怎么提高 50 米跑？\",\"x\":215,\"y\":591,\"right\":378,\"bottom\":621,\"width\":163},{\"text\":\"今天适合户外跑吗？\",\"x\":44,\"y\":627,\"right\":207,\"bottom\":657,\"width\":163},{\"text\":\"最近成绩的短板是什么？\",\"x\":215,\"y\":627,\"right\":378,\"bottom\":657,\"width\":163}],\"rows\":2,\"dock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390}}"
+    },
+    {
+      "name": "390 单滚动区实际发生滚动",
+      "ok": true,
+      "detail": "{\"before\":0,\"mid\":510,\"bottom\":1020}"
+    },
+    {
+      "name": "390 信息区滚动后底部输入区、输入框位置不变（0px）",
+      "ok": true,
+      "detail": "{\"beforeDock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"midDock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"bottomDock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"beforeInput\":{\"x\":44,\"y\":681,\"width\":334,\"height\":44,\"top\":681,\"bottom\":725,\"left\":44,\"right\":378},\"bottomInput\":{\"x\":44,\"y\":681,\"width\":334,\"height\":44,\"top\":681,\"bottom\":725,\"left\":44,\"right\":378}}"
+    },
+    {
+      "name": "390 对话后消息出现在单滚动区内、底部输入区不含消息",
+      "ok": true,
+      "detail": "{\"messageCount\":2,\"streamInBody\":true,\"dockHasMessages\":false}"
+    },
+    {
+      "name": "390 对话后输入区位置不变且仍完整可见",
+      "ok": true,
+      "detail": "{\"bottomDock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"afterChatDock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"bottomInput\":{\"x\":44,\"y\":681,\"width\":334,\"height\":44,\"top\":681,\"bottom\":725,\"left\":44,\"right\":378},\"afterChatInput\":{\"x\":44,\"y\":681,\"width\":334,\"height\":44,\"top\":681,\"bottom\":725,\"left\":44,\"right\":378}}"
+    },
+    {
+      "name": "390 发送/回复后自动滚到最新消息（最后一条在输入区上方可见）",
+      "ok": true,
+      "detail": "{\"beforeScrollTop\":1020,\"afterScrollTop\":1299,\"lastBubble\":{\"x\":44,\"y\":237,\"width\":319,\"height\":311,\"top\":237,\"bottom\":547,\"left\":44,\"right\":363},\"body\":{\"x\":32,\"y\":142,\"width\":358,\"height\":409,\"top\":142,\"bottom\":551,\"left\":32,\"right\":390},\"dock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390}}"
+    },
+    {
+      "name": "390 面板与页面无横向溢出（对话后）",
+      "ok": true,
+      "detail": "{\"sw\":358,\"cw\":358,\"doc\":390}"
+    },
+    {
+      "name": "390 回看历史消息时输入区仍钉在底部",
+      "ok": true,
+      "detail": "{\"afterChatScrollTop\":1299,\"scrolledUpScrollTop\":1139,\"dock\":{\"x\":32,\"y\":551,\"width\":358,\"height\":259,\"top\":551,\"bottom\":810,\"left\":32,\"right\":390},\"input\":{\"x\":44,\"y\":681,\"width\":334,\"height\":44,\"top\":681,\"bottom\":725,\"left\":44,\"right\":378}}"
+    },
+    {
+      "name": "390 无 pageerror/console error",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "results": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "label": "1440",
+      "before": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "docScrollWidth": 1440,
+        "panel": {
+          "x": 1040,
+          "y": 56,
+          "width": 400,
+          "height": 844,
+          "top": 56,
+          "bottom": 900,
+          "left": 1040,
+          "right": 1440
+        },
+        "panelScrollWidth": 399,
+        "panelClientWidth": 399,
+        "body": {
+          "x": 1041,
+          "y": 142,
+          "width": 399,
+          "height": 482,
+          "top": 142,
+          "bottom": 624,
+          "left": 1041,
+          "right": 1440
+        },
+        "bodyScrollTop": 0,
+        "bodyScrollHeight": 1408,
+        "bodyClientHeight": 482,
+        "bodyOverflowY": "auto",
+        "dock": {
+          "x": 1041,
+          "y": 624,
+          "width": 399,
+          "height": 242,
+          "top": 624,
+          "bottom": 866,
+          "left": 1041,
+          "right": 1440
+        },
+        "dockParentIsPanel": true,
+        "dockOverflowY": "visible",
+        "dockText": "对话问答最近 8 轮 清空会话 我今天练什么？怎么提高 50 米跑？今天适合户外跑吗？最近成绩的短板是什么？0/500发送回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。",
+        "dockHasForm": true,
+        "dockHasMessages": false,
+        "dockHasEmpty": false,
+        "foot": {
+          "x": 1041,
+          "y": 866,
+          "width": 399,
+          "height": 34,
+          "top": 866,
+          "bottom": 899,
+          "left": 1041,
+          "right": 1440
+        },
+        "stream": {
+          "x": 1053,
+          "y": 1458,
+          "width": 360,
+          "height": 88,
+          "top": 1458,
+          "bottom": 1546,
+          "left": 1053,
+          "right": 1413
+        },
+        "streamInBody": true,
+        "form": {
+          "x": 1053,
+          "y": 738,
+          "width": 375,
+          "height": 96,
+          "top": 738,
+          "bottom": 834,
+          "left": 1053,
+          "right": 1428
+        },
+        "input": {
+          "x": 1053,
+          "y": 754,
+          "width": 375,
+          "height": 44,
+          "top": 754,
+          "bottom": 798,
+          "left": 1053,
+          "right": 1428
+        },
+        "send": {
+          "x": 1365,
+          "y": 802,
+          "width": 63,
+          "height": 32,
+          "top": 802,
+          "bottom": 834,
+          "left": 1365,
+          "right": 1428
+        },
+        "messages": null,
+        "empty": {
+          "x": 1053,
+          "y": 1469,
+          "width": 360,
+          "height": 77,
+          "top": 1469,
+          "bottom": 1546,
+          "left": 1053,
+          "right": 1413
+        },
+        "emptyInBody": true,
+        "messageCount": 0,
+        "lastBubble": null,
+        "quick": [
+          {
+            "text": "我今天练什么？",
+            "x": 1053,
+            "y": 664,
+            "right": 1237,
+            "bottom": 694,
+            "width": 184
+          },
+          {
+            "text": "怎么提高 50 米跑？",
+            "x": 1245,
+            "y": 664,
+            "right": 1428,
+            "bottom": 694,
+            "width": 184
+          },
+          {
+            "text": "今天适合户外跑吗？",
+            "x": 1053,
+            "y": 700,
+            "right": 1237,
+            "bottom": 730,
+            "width": 184
+          },
+          {
+            "text": "最近成绩的短板是什么？",
+            "x": 1245,
+            "y": 700,
+            "right": 1428,
+            "bottom": 730,
+            "width": 184
+          }
+        ]
+      },
+      "afterChat": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "docScrollWidth": 1440,
+        "panel": {
+          "x": 1040,
+          "y": 56,
+          "width": 400,
+          "height": 844,
+          "top": 56,
+          "bottom": 900,
+          "left": 1040,
+          "right": 1440
+        },
+        "panelScrollWidth": 399,
+        "panelClientWidth": 399,
+        "body": {
+          "x": 1041,
+          "y": 142,
+          "width": 399,
+          "height": 482,
+          "top": 142,
+          "bottom": 624,
+          "left": 1041,
+          "right": 1440
+        },
+        "bodyScrollTop": 1165,
+        "bodyScrollHeight": 1647,
+        "bodyClientHeight": 482,
+        "bodyOverflowY": "auto",
+        "dock": {
+          "x": 1041,
+          "y": 624,
+          "width": 399,
+          "height": 242,
+          "top": 624,
+          "bottom": 866,
+          "left": 1041,
+          "right": 1440
+        },
+        "dockParentIsPanel": true,
+        "dockOverflowY": "visible",
+        "dockText": "对话问答最近 8 轮 清空会话 我今天练什么？怎么提高 50 米跑？今天适合户外跑吗？最近成绩的短板是什么？0/500发送回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。",
+        "dockHasForm": true,
+        "dockHasMessages": false,
+        "dockHasEmpty": false,
+        "foot": {
+          "x": 1041,
+          "y": 866,
+          "width": 399,
+          "height": 34,
+          "top": 866,
+          "bottom": 899,
+          "left": 1041,
+          "right": 1440
+        },
+        "stream": {
+          "x": 1053,
+          "y": 293,
+          "width": 360,
+          "height": 328,
+          "top": 293,
+          "bottom": 620,
+          "left": 1053,
+          "right": 1413
+        },
+        "streamInBody": true,
+        "form": {
+          "x": 1053,
+          "y": 738,
+          "width": 375,
+          "height": 96,
+          "top": 738,
+          "bottom": 834,
+          "left": 1053,
+          "right": 1428
+        },
+        "input": {
+          "x": 1053,
+          "y": 754,
+          "width": 375,
+          "height": 44,
+          "top": 754,
+          "bottom": 798,
+          "left": 1053,
+          "right": 1428
+        },
+        "send": {
+          "x": 1365,
+          "y": 802,
+          "width": 63,
+          "height": 32,
+          "top": 802,
+          "bottom": 834,
+          "left": 1365,
+          "right": 1428
+        },
+        "messages": {
+          "x": 1053,
+          "y": 304,
+          "width": 360,
+          "height": 317,
+          "top": 304,
+          "bottom": 620,
+          "left": 1053,
+          "right": 1413
+        },
+        "empty": null,
+        "emptyInBody": false,
+        "messageCount": 2,
+        "lastBubble": {
+          "x": 1053,
+          "y": 349,
+          "width": 360,
+          "height": 271,
+          "top": 349,
+          "bottom": 620,
+          "left": 1053,
+          "right": 1413
+        },
+        "quick": [
+          {
+            "text": "我今天练什么？",
+            "x": 1053,
+            "y": 664,
+            "right": 1237,
+            "bottom": 694,
+            "width": 184
+          },
+          {
+            "text": "怎么提高 50 米跑？",
+            "x": 1245,
+            "y": 664,
+            "right": 1428,
+            "bottom": 694,
+            "width": 184
+          },
+          {
+            "text": "今天适合户外跑吗？",
+            "x": 1053,
+            "y": 700,
+            "right": 1237,
+            "bottom": 730,
+            "width": 184
+          },
+          {
+            "text": "最近成绩的短板是什么？",
+            "x": 1245,
+            "y": 700,
+            "right": 1428,
+            "bottom": 730,
+            "width": 184
+          }
+        ]
+      },
+      "scrolledUp": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "docScrollWidth": 1440,
+        "panel": {
+          "x": 1040,
+          "y": 56,
+          "width": 400,
+          "height": 844,
+          "top": 56,
+          "bottom": 900,
+          "left": 1040,
+          "right": 1440
+        },
+        "panelScrollWidth": 399,
+        "panelClientWidth": 399,
+        "body": {
+          "x": 1041,
+          "y": 142,
+          "width": 399,
+          "height": 482,
+          "top": 142,
+          "bottom": 624,
+          "left": 1041,
+          "right": 1440
+        },
+        "bodyScrollTop": 1005,
+        "bodyScrollHeight": 1647,
+        "bodyClientHeight": 482,
+        "bodyOverflowY": "auto",
+        "dock": {
+          "x": 1041,
+          "y": 624,
+          "width": 399,
+          "height": 242,
+          "top": 624,
+          "bottom": 866,
+          "left": 1041,
+          "right": 1440
+        },
+        "dockParentIsPanel": true,
+        "dockOverflowY": "visible",
+        "dockText": "对话问答最近 8 轮 清空会话 我今天练什么？怎么提高 50 米跑？今天适合户外跑吗？最近成绩的短板是什么？0/500发送回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。",
+        "dockHasForm": true,
+        "dockHasMessages": false,
+        "dockHasEmpty": false,
+        "foot": {
+          "x": 1041,
+          "y": 866,
+          "width": 399,
+          "height": 34,
+          "top": 866,
+          "bottom": 899,
+          "left": 1041,
+          "right": 1440
+        },
+        "stream": {
+          "x": 1053,
+          "y": 453,
+          "width": 360,
+          "height": 328,
+          "top": 453,
+          "bottom": 780,
+          "left": 1053,
+          "right": 1413
+        },
+        "streamInBody": true,
+        "form": {
+          "x": 1053,
+          "y": 738,
+          "width": 375,
+          "height": 96,
+          "top": 738,
+          "bottom": 834,
+          "left": 1053,
+          "right": 1428
+        },
+        "input": {
+          "x": 1053,
+          "y": 754,
+          "width": 375,
+          "height": 44,
+          "top": 754,
+          "bottom": 798,
+          "left": 1053,
+          "right": 1428
+        },
+        "send": {
+          "x": 1365,
+          "y": 802,
+          "width": 63,
+          "height": 32,
+          "top": 802,
+          "bottom": 834,
+          "left": 1365,
+          "right": 1428
+        },
+        "messages": {
+          "x": 1053,
+          "y": 464,
+          "width": 360,
+          "height": 317,
+          "top": 464,
+          "bottom": 780,
+          "left": 1053,
+          "right": 1413
+        },
+        "empty": null,
+        "emptyInBody": false,
+        "messageCount": 2,
+        "lastBubble": {
+          "x": 1053,
+          "y": 509,
+          "width": 360,
+          "height": 271,
+          "top": 509,
+          "bottom": 780,
+          "left": 1053,
+          "right": 1413
+        },
+        "quick": [
+          {
+            "text": "我今天练什么？",
+            "x": 1053,
+            "y": 664,
+            "right": 1237,
+            "bottom": 694,
+            "width": 184
+          },
+          {
+            "text": "怎么提高 50 米跑？",
+            "x": 1245,
+            "y": 664,
+            "right": 1428,
+            "bottom": 694,
+            "width": 184
+          },
+          {
+            "text": "今天适合户外跑吗？",
+            "x": 1053,
+            "y": 700,
+            "right": 1237,
+            "bottom": 730,
+            "width": 184
+          },
+          {
+            "text": "最近成绩的短板是什么？",
+            "x": 1245,
+            "y": 700,
+            "right": 1428,
+            "bottom": 730,
+            "width": 184
+          }
+        ]
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "label": "390",
+      "before": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "docScrollWidth": 390,
+        "panel": {
+          "x": 31,
+          "y": 56,
+          "width": 359,
+          "height": 788,
+          "top": 56,
+          "bottom": 844,
+          "left": 31,
+          "right": 390
+        },
+        "panelScrollWidth": 358,
+        "panelClientWidth": 358,
+        "body": {
+          "x": 32,
+          "y": 142,
+          "width": 358,
+          "height": 409,
+          "top": 142,
+          "bottom": 551,
+          "left": 32,
+          "right": 390
+        },
+        "bodyScrollTop": 0,
+        "bodyScrollHeight": 1429,
+        "bodyClientHeight": 409,
+        "bodyOverflowY": "auto",
+        "dock": {
+          "x": 32,
+          "y": 551,
+          "width": 358,
+          "height": 259,
+          "top": 551,
+          "bottom": 810,
+          "left": 32,
+          "right": 390
+        },
+        "dockParentIsPanel": true,
+        "dockOverflowY": "visible",
+        "dockText": "对话问答最近 8 轮 清空会话 我今天练什么？怎么提高 50 米跑？今天适合户外跑吗？最近成绩的短板是什么？0/500发送回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。",
+        "dockHasForm": true,
+        "dockHasMessages": false,
+        "dockHasEmpty": false,
+        "foot": {
+          "x": 32,
+          "y": 810,
+          "width": 358,
+          "height": 34,
+          "top": 810,
+          "bottom": 843,
+          "left": 32,
+          "right": 390
+        },
+        "stream": {
+          "x": 44,
+          "y": 1479,
+          "width": 319,
+          "height": 88,
+          "top": 1479,
+          "bottom": 1567,
+          "left": 44,
+          "right": 363
+        },
+        "streamInBody": true,
+        "form": {
+          "x": 44,
+          "y": 665,
+          "width": 334,
+          "height": 96,
+          "top": 665,
+          "bottom": 761,
+          "left": 44,
+          "right": 378
+        },
+        "input": {
+          "x": 44,
+          "y": 681,
+          "width": 334,
+          "height": 44,
+          "top": 681,
+          "bottom": 725,
+          "left": 44,
+          "right": 378
+        },
+        "send": {
+          "x": 315,
+          "y": 729,
+          "width": 63,
+          "height": 32,
+          "top": 729,
+          "bottom": 761,
+          "left": 315,
+          "right": 378
+        },
+        "messages": null,
+        "empty": {
+          "x": 44,
+          "y": 1490,
+          "width": 319,
+          "height": 77,
+          "top": 1490,
+          "bottom": 1567,
+          "left": 44,
+          "right": 363
+        },
+        "emptyInBody": true,
+        "messageCount": 0,
+        "lastBubble": null,
+        "quick": [
+          {
+            "text": "我今天练什么？",
+            "x": 44,
+            "y": 591,
+            "right": 207,
+            "bottom": 621,
+            "width": 163
+          },
+          {
+            "text": "怎么提高 50 米跑？",
+            "x": 215,
+            "y": 591,
+            "right": 378,
+            "bottom": 621,
+            "width": 163
+          },
+          {
+            "text": "今天适合户外跑吗？",
+            "x": 44,
+            "y": 627,
+            "right": 207,
+            "bottom": 657,
+            "width": 163
+          },
+          {
+            "text": "最近成绩的短板是什么？",
+            "x": 215,
+            "y": 627,
+            "right": 378,
+            "bottom": 657,
+            "width": 163
+          }
+        ]
+      },
+      "afterChat": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "docScrollWidth": 390,
+        "panel": {
+          "x": 31,
+          "y": 56,
+          "width": 359,
+          "height": 788,
+          "top": 56,
+          "bottom": 844,
+          "left": 31,
+          "right": 390
+        },
+        "panelScrollWidth": 358,
+        "panelClientWidth": 358,
+        "body": {
+          "x": 32,
+          "y": 142,
+          "width": 358,
+          "height": 409,
+          "top": 142,
+          "bottom": 551,
+          "left": 32,
+          "right": 390
+        },
+        "bodyScrollTop": 1299,
+        "bodyScrollHeight": 1708,
+        "bodyClientHeight": 409,
+        "bodyOverflowY": "auto",
+        "dock": {
+          "x": 32,
+          "y": 551,
+          "width": 358,
+          "height": 259,
+          "top": 551,
+          "bottom": 810,
+          "left": 32,
+          "right": 390
+        },
+        "dockParentIsPanel": true,
+        "dockOverflowY": "visible",
+        "dockText": "对话问答最近 8 轮 清空会话 我今天练什么？怎么提高 50 米跑？今天适合户外跑吗？最近成绩的短板是什么？0/500发送回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。",
+        "dockHasForm": true,
+        "dockHasMessages": false,
+        "dockHasEmpty": false,
+        "foot": {
+          "x": 32,
+          "y": 810,
+          "width": 358,
+          "height": 34,
+          "top": 810,
+          "bottom": 843,
+          "left": 32,
+          "right": 390
+        },
+        "stream": {
+          "x": 44,
+          "y": 180,
+          "width": 319,
+          "height": 367,
+          "top": 180,
+          "bottom": 547,
+          "left": 44,
+          "right": 363
+        },
+        "streamInBody": true,
+        "form": {
+          "x": 44,
+          "y": 665,
+          "width": 334,
+          "height": 96,
+          "top": 665,
+          "bottom": 761,
+          "left": 44,
+          "right": 378
+        },
+        "input": {
+          "x": 44,
+          "y": 681,
+          "width": 334,
+          "height": 44,
+          "top": 681,
+          "bottom": 725,
+          "left": 44,
+          "right": 378
+        },
+        "send": {
+          "x": 315,
+          "y": 729,
+          "width": 63,
+          "height": 32,
+          "top": 729,
+          "bottom": 761,
+          "left": 315,
+          "right": 378
+        },
+        "messages": {
+          "x": 44,
+          "y": 191,
+          "width": 319,
+          "height": 356,
+          "top": 191,
+          "bottom": 547,
+          "left": 44,
+          "right": 363
+        },
+        "empty": null,
+        "emptyInBody": false,
+        "messageCount": 2,
+        "lastBubble": {
+          "x": 44,
+          "y": 237,
+          "width": 319,
+          "height": 311,
+          "top": 237,
+          "bottom": 547,
+          "left": 44,
+          "right": 363
+        },
+        "quick": [
+          {
+            "text": "我今天练什么？",
+            "x": 44,
+            "y": 591,
+            "right": 207,
+            "bottom": 621,
+            "width": 163
+          },
+          {
+            "text": "怎么提高 50 米跑？",
+            "x": 215,
+            "y": 591,
+            "right": 378,
+            "bottom": 621,
+            "width": 163
+          },
+          {
+            "text": "今天适合户外跑吗？",
+            "x": 44,
+            "y": 627,
+            "right": 207,
+            "bottom": 657,
+            "width": 163
+          },
+          {
+            "text": "最近成绩的短板是什么？",
+            "x": 215,
+            "y": 627,
+            "right": 378,
+            "bottom": 657,
+            "width": 163
+          }
+        ]
+      },
+      "scrolledUp": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "docScrollWidth": 390,
+        "panel": {
+          "x": 31,
+          "y": 56,
+          "width": 359,
+          "height": 788,
+          "top": 56,
+          "bottom": 844,
+          "left": 31,
+          "right": 390
+        },
+        "panelScrollWidth": 358,
+        "panelClientWidth": 358,
+        "body": {
+          "x": 32,
+          "y": 142,
+          "width": 358,
+          "height": 409,
+          "top": 142,
+          "bottom": 551,
+          "left": 32,
+          "right": 390
+        },
+        "bodyScrollTop": 1139,
+        "bodyScrollHeight": 1708,
+        "bodyClientHeight": 409,
+        "bodyOverflowY": "auto",
+        "dock": {
+          "x": 32,
+          "y": 551,
+          "width": 358,
+          "height": 259,
+          "top": 551,
+          "bottom": 810,
+          "left": 32,
+          "right": 390
+        },
+        "dockParentIsPanel": true,
+        "dockOverflowY": "visible",
+        "dockText": "对话问答最近 8 轮 清空会话 我今天练什么？怎么提高 50 米跑？今天适合户外跑吗？最近成绩的短板是什么？0/500发送回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。",
+        "dockHasForm": true,
+        "dockHasMessages": false,
+        "dockHasEmpty": false,
+        "foot": {
+          "x": 32,
+          "y": 810,
+          "width": 358,
+          "height": 34,
+          "top": 810,
+          "bottom": 843,
+          "left": 32,
+          "right": 390
+        },
+        "stream": {
+          "x": 44,
+          "y": 340,
+          "width": 319,
+          "height": 367,
+          "top": 340,
+          "bottom": 707,
+          "left": 44,
+          "right": 363
+        },
+        "streamInBody": true,
+        "form": {
+          "x": 44,
+          "y": 665,
+          "width": 334,
+          "height": 96,
+          "top": 665,
+          "bottom": 761,
+          "left": 44,
+          "right": 378
+        },
+        "input": {
+          "x": 44,
+          "y": 681,
+          "width": 334,
+          "height": 44,
+          "top": 681,
+          "bottom": 725,
+          "left": 44,
+          "right": 378
+        },
+        "send": {
+          "x": 315,
+          "y": 729,
+          "width": 63,
+          "height": 32,
+          "top": 729,
+          "bottom": 761,
+          "left": 315,
+          "right": 378
+        },
+        "messages": {
+          "x": 44,
+          "y": 351,
+          "width": 319,
+          "height": 356,
+          "top": 351,
+          "bottom": 707,
+          "left": 44,
+          "right": 363
+        },
+        "empty": null,
+        "emptyInBody": false,
+        "messageCount": 2,
+        "lastBubble": {
+          "x": 44,
+          "y": 397,
+          "width": 319,
+          "height": 311,
+          "top": 397,
+          "bottom": 707,
+          "left": 44,
+          "right": 363
+        },
+        "quick": [
+          {
+            "text": "我今天练什么？",
+            "x": 44,
+            "y": 591,
+            "right": 207,
+            "bottom": 621,
+            "width": 163
+          },
+          {
+            "text": "怎么提高 50 米跑？",
+            "x": 215,
+            "y": 591,
+            "right": 378,
+            "bottom": 621,
+            "width": 163
+          },
+          {
+            "text": "今天适合户外跑吗？",
+            "x": 44,
+            "y": 627,
+            "right": 207,
+            "bottom": 657,
+            "width": 163
+          },
+          {
+            "text": "最近成绩的短板是什么？",
+            "x": 215,
+            "y": 627,
+            "right": 378,
+            "bottom": 657,
+            "width": 163
+          }
+        ]
+      },
+      "consoleErrors": []
+    }
+  ]
+}

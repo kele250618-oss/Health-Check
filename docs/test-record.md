@@ -1324,3 +1324,93 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 新增接口 `POST /api/v1/ext/assistant/chat`：已登录用户（Session + CSRF）；仅按当前用户 ID 汇总本人已发布成绩短板、今日待打卡课次、近 3 天饮食与最近天气；最多提交 10 轮历史，只向模型发送最近 8 轮；每用户每分钟 10 次；红旗词直接返回固定安全引导且不调用模型；模型复用 `ExtLlmRouterService`，失败/非法输出回退本地规则模板；所有响应带“AI生成 · 仅供参考，不构成医疗或心理诊断”。
 - 前端“小析”面板新增对话区：快捷推荐问题、加载/失败重试、清空会话、用户/助手气泡、逐条 AI 声明与来源标签；Web 端聊天与并行问候/拖拽、PNG 头像测试合并后 `XiaoXiAssistant.test.ts` 为 19 项。
 - 未运行：真实浏览器聊天端到端、真实模型/高德、桌面端 Tauri；模型与高德在测试中使用本地 mock，不把 mock/合成结果当成真实模型或真实高德验收。未执行 Git commit/push。
+
+### 2026-12-29 晚间 APP-01 一期后端（V26）集成测试与全量回归
+
+对象：`backend/src/main/java/com/healthcheck/app/**`、`V26__app_refresh_tokens.sql`、`SecurityConfig`（新增 `/api/v1/app/**` 独立链）、`UserAdminService`/`UserMapper`（停用撤销与凭据版本）、`SessionLogMapper`（上传打卡更新修复）、`GrowthLogService`/`LogDtos`（打卡记录只读）、`HealthCheckApplication`（MapperScan）。环境：Windows 11；JDK 17.0.17；MySQL 3307 独立测试库 `health_check_test`（`health_app`，`.env` 的 `TEST_DB_URL`）；Spring Boot 3.3.5；未触碰开发库 `health_check`。
+
+| 检查 | 实际命令 | 实际结果 |
+| --- | --- | --- |
+| 定向集成测试 | `cd backend` 后 `.\mvnw.cmd -B "-Dtest=AppIntegrationTest,AppGrowthDisabledTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` | 退出码 0；**11 项通过**（`AppIntegrationTest` 10、`AppGrowthDisabledTest` 1）；Flyway `clean()+migrate()` 成功（当时 V26，最终工作区为 V27） |
+| 后端全量 | `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`（23:27～23:29） | 退出码 0；`BUILD SUCCESS`；**32 个测试类 / 249 项**，0 失败 / 0 错误 / 0 跳过；总耗时 2:18；Flyway 在 `health_check_test` 应用 27 个迁移至 V27（含 V26 `app_refresh_tokens`） |
+| 打包 | `.\mvnw.cmd -B -DskipTests package` | 主 target 直接执行退出码 1：运行中的 18080 演示后端占用 `target/health-check-backend-1.0.0.jar`，`spring-boot:repackage` 无法重命名（环境锁，非构建失败）；以相同 `pom.xml`+`src` 在隔离副本执行 `package` → **退出码 0，BUILD SUCCESS**，可执行 jar 34,987,487 字节（日志 `_work/backend-package-final.log`） |
+| 迁移 clean+migrate | 由上述测试 `@BeforeAll flyway.clean(); flyway.migrate();` 触发 | 日志 `Successfully applied 27 migrations to schema health_check_test, now at version v27`；V26 建表成功，重复 clean+migrate 无错 |
+| 应用冒烟（隔离） | 隔离库 `health_check_app01` + 临时后端 18085（同源码打包 jar）+ `mobile` H5（18085）Edge headless 390×844 | 登录页/登录/首页/计划/打卡提交/记录/退出 7 步 `ok:true`；`POST /sessions/1/log` 200，`session_logs` 落库 DONE/20 分钟/RPE 5；无失败请求/pageerror；验证后停止 18085/5180 并 `DROP DATABASE health_check_app01` |
+
+**验收矩阵与用例对应（`AppIntegrationTest` / `AppGrowthDisabledTest`）**
+
+| 验收点 | 覆盖用例 | 结果 |
+| --- | --- | --- |
+| 学生可登录；TEACHER/ADMIN 拒绝；错误统一；参数校验；无 Token/伪造 Token 401 | `a1_loginAndRoleBoundary`（含 `STUDENT_ONLY`、`INVALID_CREDENTIALS` 统一文案、`UNAUTHORIZED`/`ACCESS_TOKEN_INVALID`、Refresh Token 仅存哈希 64 位且不等于明文） | 通过 |
+| 登录失败限流 5 次后 429 | `a2_loginRateLimit` | 通过 |
+| 未授权 `CONSENT_REQUIRED`；小程序授予 TRAINING 与 PC 共享授权；无计划 204/空记录 | `a3_consentGateAndGrant` | 通过 |
+| 计划/日历；小程序打卡后 PC 立即看到同一记录与决策；记录接口返回决策文案/中文标签 | `a4_planCalendarAndLogConsistency` | 通过 |
+| 幂等回放；`VERSION_CONFLICT`；更新打卡（版本递增）；422 字段校验；SKIPPED 不采集；越权 403/404 | `a5_idempotencyConflictValidationAndOwnership` | 通过 |
+| 不适 → `PAUSE_DISCOMFORT`、计划暂停、再次打卡 409 `PLAN_PAUSED`、记录 3 条 | `a6_discomfortPausesPlan` | 通过 |
+| Access 过期 401、Refresh 轮换、旧 Refresh 重放、退出撤销、篡改签名 | `a7_tokenLifecycle`（使用测试用可变 `Clock` 推进 31 分钟） | 通过 |
+| 管理员重置→旧 Token 失效→临时密码登录→`PASSWORD_CHANGE_REQUIRED` 门禁→改密校验/成功→旧 Token 失效→新密码恢复；DB `must_change_password=0`、`credential_version` 递增；审计/DB 无临时密码明文、重复重置生成新临时密码 | `a8_adminResetAndForcedPasswordChange` | 通过 |
+| 停用后 Access 401 `ACCOUNT_DISABLED`、Refresh 401 `REFRESH_TOKEN_REVOKED`；重新启用后旧 Token 仍 401 `SESSION_REVOKED`、需重新登录 | `a9_disabledAccountRevokesAccess` | 通过 |
+| PC Session+CSRF 不回归；PC 写请求缺 CSRF 403；PC Session 访问 `/app/**` 401；App Bearer 访问 `/api/v1/me`、`/api/v1/admin/users`、`/api/v1/growth/teacher/templates` 均 403；App 链不受 CSRF 影响 | `a10_pcChainUnaffectedAndChainsIsolated` | 通过 |
+| `GROWTH_ENABLED=false`：登录/`/me` 可用、status `enabled=false`、consents/plans/calendar/logs/打卡均 403 `GROWTH_DISABLED` | `AppGrowthDisabledTest#growthDisabledKeepsAuthAndBlocksTraining` | 通过 |
+
+**边界与说明**
+
+- 测试仅使用独立 `health_check_test`（`@ActiveProfiles("test")` + `.env` 的 `TEST_DB_URL`），不指向开发库；测试创建的临时账号 `app_temp_reset`/`app_temp_disabled`/`app_rl_user` 在 `@AfterAll` 删除，未修改演示账号。
+- 并行会话共用 `health_check_test` 时曾出现 Flyway 版本插入冲突/迁移争用（非产品缺陷），本记录以本会话稳定窗口 23:27～23:29 实跑为准；最终 V27 为并行会话新增，本任务只新增 V26。
+- 后端全量中 `SessionLogMapper.update` 修复同时覆盖 PC 端更新打卡记录的既有路径（`GrowthIntegrationTest` 回归通过）。
+- 移动端 typecheck/H5/mp-weixin 构建、真实后端 H5 冒烟证据见 `progress.md` 22:15～22:17 节、`docs/evidence/app-01-mobile-20261229/` 与 `mobile/README.md` §10；本会话另在隔离库/端口复核同一流程，详见证据 README §5。
+- 未执行项：真实微信开发者工具/真机/HTTPS 合法域名；真实后端浏览器逐项触发强制改密、未授权/撤回、`GROWTH_DISABLED`、401 并发刷新、409/422/弱网（由集成测试 + mock 契约自检覆盖）；完整前端全量与性能基准未在本任务窗口重跑。未执行 git commit/push（并行会话已提交 `a4a758f`，包含本任务改动）。
+
+### 2026-12-29 UI-ASSIST-DOCK-01 小析对话常驻底部 · 浏览器布局验收
+
+| 检查项 | 方式 | 结果 |
+| --- | --- | --- |
+| 组件定向 | `cd frontend && npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=1` | exit 0；**26 项通过**（含单滚动区 + 底部固定输入区用例） |
+| 前端类型检查 | `cd frontend && npx vue-tsc --noEmit`（被测源码 23:52:36 版本） | exit 0 |
+| 前端全量 | `cd frontend && npx vitest run --maxWorkers=2`（23:54:53 起，257.70s） | exit 0；**60 文件 / 445 项全部通过** |
+| 前端构建 | `cd frontend && npx vite build --outDir ../.runtime/xiaoxi-chat-dock/build --emptyOutDir` | exit 0；16.64s 构建成功 |
+| 浏览器布局实测 | `node .runtime/xiaoxi-chat-dock/check.mjs`（Edge headless，真实登录 `student_a`，1440×900 与 390×844；仅 `/api/v1/ext/assistant/chat` 用 route 夹具） | **32/32 通过**，0 失败；证据 `docs/evidence/xiaoxi-chat-dock-20261229/`（`result.json`、8 张截图、README） |
+
+**验收要点对应**：底部输入区为 `.xiaoxi-panel > .xiaoxi-chat--docked` 直接子元素、`overflow: visible`、不含消息/空态；唯一滚动区 `.xiaoxi-panel__body` `overflow-y: auto` 且 `scrollHeight > clientHeight`；滚动到中段/底部及回看历史 160px 后输入区与输入框坐标位移 0px；4 个快捷问题 2×2 全部落在输入区内；发送后消息进入 `.xiaoxi-chat__stream`，`body.scrollTop` 增大且最后一条气泡底边 ≤ 输入区顶边；面板与页面无横向溢出；无 pageerror/未预期 console error。**边界**：200% 缩放/读屏/深色人工目视未做；18080 运行 JAR 早于 `/chat`，未走真实模型链路。
+
+### 2026-12-29 小析助手浮层抽屉 + 单滚动容器 + 快捷问题与主内容不挤压
+
+对象：`frontend/src/layouts/AppLayout.vue`、`frontend/src/components/XiaoXiAssistant.vue`、`frontend/src/views/student/StudentGrowthReviews.vue`、`frontend/src/components/__tests__/XiaoXiAssistant.test.ts`、`tests/e2e/xiaoxi_overlay_verify.mjs`。环境：Windows 11；Vite 5173（真实运行）+ 后端 18080；Edge headless（Playwright Core）；登录 `student_a`；仅 `/api/v1/ext/assistant/chat` 使用浏览器 route 夹具（运行中 18080 为较早构建，`/chat` 404），其余接口真实。
+
+| 检查 | 实际命令 / 方式 | 实际结果 |
+| --- | --- | --- |
+| 组件/工具定向 | `node node_modules/vitest/vitest.mjs run src/components/__tests__/XiaoXiAssistant.test.ts src/components/__tests__/XiaoXiMascot.test.ts src/utils/__tests__/assistant.test.ts` | exit 0；**3 文件 / 49 项通过**（XiaoXiAssistant 26、XiaoXiMascot 7、assistant 16） |
+| 类型检查 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | exit 0 |
+| 生产构建 | `node node_modules/vite/bin/vite.js build --outDir ../.runtime/xiaoxi-overlay-build --emptyOutDir` | exit 0；Vite 6.4.6，10.83s |
+| 浏览器布局验收（4 视口） | `node tests/e2e/xiaoxi_overlay_verify.mjs` | exit 0；1920×1080 / 1440×900 / 1280×720 / 390×844 全部通过；无 pageerror、无横向溢出 |
+
+**关键断言（`docs/evidence/xiaoxi-overlay-20261229/result.json`）**
+
+| 断言 | 1920×1080 | 1440×900 | 1280×720 | 390×844 |
+| --- | --- | --- | --- | --- |
+| `.main` 宽（关→开）/ `padding-right` | 1664→1664 / 0px | 1184→1184 / 0px | 1024→1024 / 0px | 390→390 / 0px |
+| 事实卡片列数（关→开）/ 宽度一致 | 5→5 / 一致 | 5→5 / 一致 | 4→4 / 一致 | 1→1 / 一致 |
+| 表格 rect（关→开） | 不变 | 不变 | 不变 | 不变 |
+| 面板 rect | 400×1024 @(1520,56) | 400×844 @(1040,56) | 400×664 @(880,56) | 358.8×788 @(31.2,56) |
+| 面板高度 / 视口 | 1080−56 | 900−56 | 720−56 | 844−56 |
+| 面板内可滚动元素 | 仅 `.xiaoxi-panel__body` | 仅 `.xiaoxi-panel__body` | 仅 `.xiaoxi-panel__body` | 仅 `.xiaoxi-panel__body` |
+| 隐藏裁剪元素 | 0 | 0 | 0 | 0 |
+| 天气卡片 `scrollH/clientH` | 200/200 | 200/200 | 200/200 | 180/180 |
+| 快捷问题 | 2×2、无截断、无横向滚动 | 同左 | 同左 | 同左 |
+| 输入表单底边 / 面板底边 | 1014.5 / 1080 | 834.5 / 900 | 654.5 / 720 | 761.4 / 844 |
+| 聊天后消息数 / 单滚动 / 自动滚到底 | 2 / body / 是 | 2 / body / 是 | 2 / body / 是 | 2 / body / 是 |
+| FAB 宽度 / `::after` “小析” opacity | 56px / 0→1 | 56px / 0→1 | 56px / 0→1 | 56px / 0→1 |
+
+**边界**：仅无头 Edge 与 4 视口；未做 Firefox/Safari、真机、触屏拖动；当前环境无法读取截图做 AI 视觉像素检查；未改后端接口/AI 逻辑，聊天布局在 18080 旧构建下使用 route 夹具验证；并行会话的输入区缩放条、2×2 快捷问题、30 秒自动收起已合并保留；未执行 git commit/push。
+
+### 2026-12-30 小析助手归边、功能卡片与对话区复验
+
+- 在 frontend 依次执行 `npm exec -- vitest run src/components/__tests__/XiaoXiAssistant.test.ts src/components/__tests__/XiaoXiMascot.test.ts src/utils/__tests__/assistant.test.ts src/utils/__tests__/assistantPosition.test.ts`、`npm run typecheck`、`npm run build`，退出码均为 0。4 文件 61 项通过、0 失败，耗时 7.47 s，构建 13.21 s。仅统计助手相关测试。
+- 无头 Edge 使用新建隔离库 `health_check_xiaoxi_edge_1230`、虚构 student_a 和独立端口 5178、18171。测试结束后已停止临时服务并删除该库。外部模型和高德未启用。真实登录后请求 `POST /api/v1/ext/assistant/chat` 返回 200、来源 RULE。仅错误场景拦截一次 404，点击重试后真实接口返回 200。旧 18080 服务保留原状，未复验其问答接口。
+- 使用真实时钟，拖动松手约 30.25 秒观察到[右侧箭头](evidence/xiaoxi-edge-20261230/arrow.png)，高度位置保持 y=404，尺寸 30×56 px，透明度 0.7。缩窄窗口后仍靠右，Enter 打开，回复后空闲约 30 秒再次归边，点击后两条消息仍在。
+- 1440×900 下检查[六个快捷入口](evidence/xiaoxi-edge-20261230/functions.png)与[对话](evidence/xiaoxi-edge-20261230/chat.png)，空态 232 px、问答 360 px、模拟报错 264 px。375×812 [报错态](evidence/xiaoxi-edge-20261230/mobile.png)为 281 px。320×568、375×667、812×375、1366×720 叠加 12 行草稿，修复前 320 宽报错态溢出 83 px，横屏回复态溢出 84 px。修复后上述四种尺寸的报错、回复两种状态下对话容器垂直溢出均为 0，卡片无重叠，发送按钮可见。见[窄屏长草稿](evidence/xiaoxi-edge-20261230/long-320.png)和[横屏](evidence/xiaoxi-edge-20261230/short.png)。转回 390×844 后快捷问题恢复。未验证真机软键盘、Safari 或 Firefox。
+
+### 2026-12-30 小析侧边箭头拖动回归
+
+- 新增的两项拖动用例在修复前均失败。修复后运行上一节相同的四文件 Vitest 命令，最终 64 项通过、0 失败，耗时 6.47 s，其中 XiaoXiAssistant 34 项。类型检查和构建均退出 0，构建耗时 12.31 s。
+- 无头 Edge 临时组件页使用虚构天气与概览、浏览器时钟快进归边，不连接后端。1440×900 鼠标拖动箭头从 y=422 到 542，390×844 模拟触控从 y=394 到 224。两次均带横向偏移，箭头仍贴右侧，页面滚动量为 0，松手没有打开面板。模拟触控曾出现拖完快速轻点未生成 click，补充轻触处理后复测通过。松手约 65 ms 后重新点击或轻触可展开，关闭再归边和刷新后均保留高度。未验证物理触屏设备。

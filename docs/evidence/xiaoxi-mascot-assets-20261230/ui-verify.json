@@ -1,0 +1,611 @@
+{
+  "ranAt": "2026-12-29T16:44:19.084Z",
+  "base": "http://127.0.0.1:5173",
+  "viewports": {
+    "1280x720": {
+      "checklist": {
+        "closedButtonVisible": true,
+        "closedMascotLoaded": true,
+        "hoverTooltipVisible": true,
+        "openDrawerFixed": true,
+        "openDrawerNoLayoutShift": true,
+        "openMascotsLoaded": true,
+        "noHorizontalScroll": true,
+        "noBrokenImg": true,
+        "closedRestored": true
+      },
+      "tipBefore": {
+        "content": "\"小析\"",
+        "opacity": "0"
+      },
+      "tipHover": {
+        "content": "\"小析\"",
+        "opacity": "1"
+      },
+      "closed": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "doc": {
+          "scrollW": 1280,
+          "clientW": 1280,
+          "hScroll": false
+        },
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 1584.3,
+          "right": 1280,
+          "bottom": 1584.3,
+          "paddingRight": "0px"
+        },
+        "content": {
+          "x": 256,
+          "y": 56,
+          "w": 1024,
+          "h": 1528.3,
+          "right": 1280,
+          "bottom": 1584.3
+        },
+        "panel": null,
+        "fab": {
+          "x": 1224,
+          "y": 332,
+          "w": 56,
+          "h": 56,
+          "right": 1280,
+          "bottom": 388,
+          "display": "flex",
+          "opacity": "0.55"
+        },
+        "images": [
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": false
+          },
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": true
+          }
+        ],
+        "brokenImages": 0,
+        "states": [
+          "idle",
+          "idle"
+        ],
+        "fallbackBadges": []
+      },
+      "open": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "doc": {
+          "scrollW": 1280,
+          "clientW": 1280,
+          "hScroll": false
+        },
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 1584.3,
+          "right": 1280,
+          "bottom": 1584.3,
+          "paddingRight": "0px"
+        },
+        "content": {
+          "x": 256,
+          "y": 56,
+          "w": 1024,
+          "h": 1528.3,
+          "right": 1280,
+          "bottom": 1584.3
+        },
+        "panel": {
+          "x": 880,
+          "y": 56,
+          "w": 400,
+          "h": 664,
+          "right": "0px",
+          "bottom": 720,
+          "position": "fixed",
+          "top": "56px",
+          "display": "flex"
+        },
+        "fab": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0,
+          "display": "none",
+          "opacity": "0.55"
+        },
+        "images": [
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": true,
+            "inFab": false
+          },
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": true
+          }
+        ],
+        "brokenImages": 0,
+        "states": [
+          "idle",
+          "idle"
+        ],
+        "fallbackBadges": []
+      },
+      "stateLog": [
+        {
+          "states": [
+            "happy"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-happy.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-happy.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        },
+        {
+          "states": [
+            "remind"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-remind.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-remind.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        },
+        {
+          "states": [
+            "rest"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-rest.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-rest.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        },
+        {
+          "states": [
+            "idle"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        }
+      ],
+      "afterClose": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "doc": {
+          "scrollW": 1280,
+          "clientW": 1280,
+          "hScroll": false
+        },
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 1584.3,
+          "right": 1280,
+          "bottom": 1584.3,
+          "paddingRight": "0px"
+        },
+        "content": {
+          "x": 256,
+          "y": 56,
+          "w": 1024,
+          "h": 1528.3,
+          "right": 1280,
+          "bottom": 1584.3
+        },
+        "panel": null,
+        "fab": {
+          "x": 1224,
+          "y": 332,
+          "w": 56,
+          "h": 56,
+          "right": 1280,
+          "bottom": 388,
+          "display": "flex",
+          "opacity": "0.55"
+        },
+        "images": [
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": true
+          }
+        ],
+        "brokenImages": 0,
+        "states": [
+          "idle"
+        ],
+        "fallbackBadges": []
+      }
+    },
+    "1920x1080": {
+      "checklist": {
+        "closedButtonVisible": true,
+        "closedMascotLoaded": true,
+        "hoverTooltipVisible": true,
+        "openDrawerFixed": true,
+        "openDrawerNoLayoutShift": true,
+        "openMascotsLoaded": true,
+        "noHorizontalScroll": true,
+        "noBrokenImg": true,
+        "closedRestored": true
+      },
+      "tipBefore": {
+        "content": "\"小析\"",
+        "opacity": "0"
+      },
+      "tipHover": {
+        "content": "\"小析\"",
+        "opacity": "1"
+      },
+      "closed": {
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "doc": {
+          "scrollW": 1920,
+          "clientW": 1920,
+          "hScroll": false
+        },
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1664,
+          "h": 1403.9,
+          "right": 1920,
+          "bottom": 1403.9,
+          "paddingRight": "0px"
+        },
+        "content": {
+          "x": 424,
+          "y": 56,
+          "w": 1328,
+          "h": 1347.9,
+          "right": 1752,
+          "bottom": 1403.9
+        },
+        "panel": null,
+        "fab": {
+          "x": 1864,
+          "y": 512,
+          "w": 56,
+          "h": 56,
+          "right": 1920,
+          "bottom": 568,
+          "display": "flex",
+          "opacity": "0.55"
+        },
+        "images": [
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": false
+          },
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": true
+          }
+        ],
+        "brokenImages": 0,
+        "states": [
+          "idle",
+          "idle"
+        ],
+        "fallbackBadges": []
+      },
+      "open": {
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "doc": {
+          "scrollW": 1920,
+          "clientW": 1920,
+          "hScroll": false
+        },
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1664,
+          "h": 1403.9,
+          "right": 1920,
+          "bottom": 1403.9,
+          "paddingRight": "0px"
+        },
+        "content": {
+          "x": 424,
+          "y": 56,
+          "w": 1328,
+          "h": 1347.9,
+          "right": 1752,
+          "bottom": 1403.9
+        },
+        "panel": {
+          "x": 1520,
+          "y": 56,
+          "w": 400,
+          "h": 1024,
+          "right": "0px",
+          "bottom": 1080,
+          "position": "fixed",
+          "top": "56px",
+          "display": "flex"
+        },
+        "fab": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0,
+          "display": "none",
+          "opacity": "0.55"
+        },
+        "images": [
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": true,
+            "inFab": false
+          },
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": true
+          }
+        ],
+        "brokenImages": 0,
+        "states": [
+          "idle",
+          "idle"
+        ],
+        "fallbackBadges": []
+      },
+      "stateLog": [
+        {
+          "states": [
+            "happy"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-happy.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-happy.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        },
+        {
+          "states": [
+            "remind"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-remind.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-remind.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        },
+        {
+          "states": [
+            "rest"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-rest.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-rest.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        },
+        {
+          "states": [
+            "idle"
+          ],
+          "panelImgs": [
+            {
+              "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            },
+            {
+              "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+              "complete": true,
+              "naturalWidth": 512,
+              "broken": false
+            }
+          ],
+          "brokenImages": 0,
+          "fallbackBadges": []
+        }
+      ],
+      "afterClose": {
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "doc": {
+          "scrollW": 1920,
+          "clientW": 1920,
+          "hScroll": false
+        },
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1664,
+          "h": 1403.9,
+          "right": 1920,
+          "bottom": 1403.9,
+          "paddingRight": "0px"
+        },
+        "content": {
+          "x": 424,
+          "y": 56,
+          "w": 1328,
+          "h": 1347.9,
+          "right": 1752,
+          "bottom": 1403.9
+        },
+        "panel": null,
+        "fab": {
+          "x": 1864,
+          "y": 512,
+          "w": 56,
+          "h": 56,
+          "right": 1920,
+          "bottom": 568,
+          "display": "flex",
+          "opacity": "0.55"
+        },
+        "images": [
+          {
+            "src": "/static/assistant/xiaoxi-idle.png?v=20261230",
+            "complete": true,
+            "naturalWidth": 512,
+            "naturalHeight": 512,
+            "broken": false,
+            "inPanel": false,
+            "inFab": true
+          }
+        ],
+        "brokenImages": 0,
+        "states": [
+          "idle"
+        ],
+        "fallbackBadges": []
+      }
+    }
+  },
+  "errors": []
+}
