@@ -608,7 +608,7 @@ onMounted(() => {
 .ext-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-5);
   min-width: 0;
 }
 
@@ -754,7 +754,7 @@ onMounted(() => {
 }
 
 .provenance-block {
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
   padding: 10px 12px;
@@ -780,7 +780,7 @@ onMounted(() => {
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   background: var(--color-bg-surface);
 }
@@ -828,10 +828,10 @@ onMounted(() => {
 }
 
 .summary-strip__item {
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-bg-muted);
+  border: 0;
   border-radius: var(--radius-xl);
-  padding: 10px 16px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -857,7 +857,7 @@ onMounted(() => {
 .layer-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .layer-grid > * {
@@ -932,7 +932,7 @@ onMounted(() => {
   padding: 0 5px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-muted);
-  border: 1px solid var(--color-border-light);
+  border: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-2xs);
   line-height: 1.55;
@@ -1142,7 +1142,7 @@ onMounted(() => {
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
-  border: 1px solid var(--color-border-light);
+  border: 0;
   font-size: var(--text-xs);
   line-height: 1.62;
   color: var(--color-text-secondary);
@@ -1159,7 +1159,7 @@ onMounted(() => {
 .quality-grid {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .quality-form {
@@ -1302,7 +1302,7 @@ onMounted(() => {
   .print-letterhead__mark {
     border: 1px solid var(--color-text-primary);
     padding: 2px 6px;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
   }
 

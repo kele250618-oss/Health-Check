@@ -1,0 +1,39 @@
+﻿# pnpm 11 配置（仅作用于 mobile/ 工程）。
+# 依赖安装脚本策略：
+#   - esbuild / vue-demi：本机沙箱无法 spawn 安装脚本（EPERM），且二者的平台二进制/默认 Vue 3 产物
+#     已随包提供（@esbuild/win32-x64、vue-demi 默认 Vue 3），无需 postinstall 即可工作，故显式禁止；
+#   - core-js / core-js-pure：仅打印资助提示，无需执行。
+#   在允许执行安装脚本的普通开发机上，可改为 true 后重新 pnpm install。
+# uni-app vue3 dist-tag 的包发布时间较新，需在 minimumReleaseAge 检查中豁免。
+# 依赖商店放在 mobile/.pnpm-store，避免在仓库根目录产生额外目录。
+# 采用 hoisted（npm 风格扁平）布局：本机沙箱下 pnpm 默认的 junction 虚拟商店无法被 Node
+# 正确 realpath，导致 vue-tsc 等工具把嵌套依赖解析到错误的 hoisted 版本；扁平布局可避免该问题。
+nodeLinker: hoisted
+storeDir: .pnpm-store
+# 说明：hoisted 布局下 @vue/compiler-core@3.4.21 会使用其嵌套的 entities@4.5.0，
+# 而 vue-tsc 依赖链中的 @vue/compiler-core@3.5.48 使用顶层 entities@7.0.1（entities/decode），二者互不冲突。
+# 若强制 overrides.entities=4.5.0，会导致 3.5.48 找不到 entities/decode，因此不加全局 override。
+allowBuilds:
+  esbuild: false
+  vue-demi: false
+  core-js: false
+  core-js-pure: false
+minimumReleaseAgeExclude:
+  - '@dcloudio/uni-app@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-cli-shared@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-cloud@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-components@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-console@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-h5-vite@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-h5-vue@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-h5@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-i18n@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-mp-compiler@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-mp-vite@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-mp-vue@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-mp-weixin@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-nvue-styler@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-push@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-shared@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/uni-stat@3.0.0-alpha-5040220261229001'
+  - '@dcloudio/vite-plugin-uni@3.0.0-alpha-5040220261229001'

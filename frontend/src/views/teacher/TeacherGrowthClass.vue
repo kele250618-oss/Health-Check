@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
 import { getClassGrowth } from '@/api/growth'
@@ -133,7 +134,12 @@ onMounted(async () => {
           <div class="section-head">
             <div>
               <h3>常见关注项目</h3>
-              <p>按本周计划中目标项目的学生人数排序，仅展示计数，不展示具体学生名单。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="关注项目说明"
+                content="按本周计划中目标项目的学生人数排序，仅展示计数，不展示具体学生名单。"
+              />
             </div>
           </div>
           <div v-if="summary.commonFocusItems.length" class="focus-list">

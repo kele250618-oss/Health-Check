@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowRight, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -128,9 +129,12 @@ onMounted(loadAll)
           <div class="section-head">
             <div>
               <h2>评分规则版本</h2>
-              <p>共 {{ ruleSets.length }} 个版本，其中 {{ enabledRules.length }} 个已启用。启用后不可修改，请复制为新版本修订。</p>
+              <p>共 {{ ruleSets.length }} 个版本，其中 {{ enabledRules.length }} 个已启用。</p>
             </div>
-            <el-button type="primary" plain @click="router.push('/admin/rules')">全部规则<el-icon class="el-icon--right"><ArrowRight /></el-icon></el-button>
+            <div class="section-head__side">
+              <PageHelpTip label="规则版本说明" content="启用后不可修改，请复制为新版本修订。" />
+              <el-button type="primary" plain @click="router.push('/admin/rules')">全部规则<el-icon class="el-icon--right"><ArrowRight /></el-icon></el-button>
+            </div>
           </div>
 
           <StatePanel v-if="ruleSets.length === 0" type="empty" compact title="尚未配置评分规则" description="新建草稿规则并完成区间、权重与样例校验后启用。">
@@ -161,9 +165,11 @@ onMounted(loadAll)
           <div class="section-head">
             <div>
               <h2>最近审计动态</h2>
-              <p>展示最近 8 条关键操作，完整日志可在审计页筛选。</p>
             </div>
-            <el-button text type="primary" @click="router.push('/admin/audit')">全部日志</el-button>
+            <div class="section-head__side">
+              <PageHelpTip label="审计动态说明" content="展示最近 8 条关键操作，完整日志可在审计页筛选。" />
+              <el-button text type="primary" @click="router.push('/admin/audit')">全部日志</el-button>
+            </div>
           </div>
 
           <StatePanel v-if="audits.length === 0" type="empty" compact title="暂无审计记录" />
@@ -193,10 +199,11 @@ onMounted(loadAll)
 </template>
 
 <style scoped>
+/* 主数据区：账号总数作为视觉重心，其余指标紧凑排列 */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1.5fr repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .metrics-grid :deep(.metric) {
@@ -393,7 +400,7 @@ onMounted(loadAll)
   text-align: left;
   cursor: pointer;
   color: var(--color-text-primary);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .quick-card:hover {
@@ -434,7 +441,7 @@ onMounted(loadAll)
 
 @media (max-width: 1300px) {
   .metrics-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1.4fr repeat(2, minmax(0, 1fr));
   }
   .quick-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -452,7 +459,7 @@ onMounted(loadAll)
 
 @media (max-width: 680px) {
   .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
   .quick-grid {
     grid-template-columns: 1fr;

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
@@ -184,7 +185,12 @@ onMounted(async () => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>五个维度</div>
             <h2>已测与未测分开呈现</h2>
-            <p>得分来自本次已冻结的单项得分；“未测”只表示本次没有该维度的测量值，不代表能力差，也不参与优势与关注项排名。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="维度说明"
+              content="得分来自本次已冻结的单项得分；“未测”只表示本次没有该维度的测量值，不代表能力差，也不参与优势与关注项排名。"
+            />
           </div>
         </div>
         <div class="dim-grid">
@@ -216,7 +222,9 @@ onMounted(async () => {
           <div class="section-head">
             <div>
               <h3>相对优势项目</h3>
-              <p>按当前得分从高到低排列。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip label="优势项说明" content="按当前得分从高到低排列。" />
             </div>
           </div>
           <ul v-if="profile.strengthItems.length" class="rank-list">
@@ -233,7 +241,12 @@ onMounted(async () => {
           <div class="section-head">
             <div>
               <h3>可关注的薄弱项目</h3>
-              <p>按当前得分从低到高排列，仅作计划生成时选择关注项的参考。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="关注项说明"
+                content="按当前得分从低到高排列，仅作计划生成时选择关注项的参考。"
+              />
             </div>
           </div>
           <ul v-if="profile.focusCandidates.length" class="rank-list">
@@ -251,7 +264,9 @@ onMounted(async () => {
           <div class="section-head">
             <div>
               <h3>身体形态</h3>
-              <p>单独展示，不参与优势/关注排名。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip label="形态说明" content="单独展示，不参与优势/关注排名。" />
             </div>
           </div>
           <div v-for="d in profile.bodyDimensions" :key="d.code" class="body-col__dim">
@@ -280,7 +295,12 @@ onMounted(async () => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>与上一份可比成绩相比</div>
             <h2>原始值变化与得分变化分开表述</h2>
-            <p>只有规则分组、规则版本、项目集合与单位都一致时才视为可比；同档进步会明确写“同档，得分不变（原始表现有进步）”。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="可比性说明"
+              content="只有规则分组、规则版本、项目集合与单位都一致时才视为可比；同档进步会明确写“同档，得分不变（原始表现有进步）”。"
+            />
           </div>
         </div>
         <div v-if="profile.baselineComparable && profile.changes.length" class="hc-card table-shell">
@@ -311,7 +331,12 @@ onMounted(async () => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>情景模拟</div>
             <h2>如果这一项考到多少，会得多少分</h2>
-            <p>仅替换该项目的原始值并用与正式评分相同的规则重算，不写回成绩、报告或历史记录，也不预测训练效果。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="情景模拟说明"
+              content="仅替换该项目的原始值并用与正式评分相同的规则重算，不写回成绩、报告或历史记录，也不预测训练效果。"
+            />
           </div>
         </div>
         <div class="hc-card hc-card--padded sim-card">

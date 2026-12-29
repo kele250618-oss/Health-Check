@@ -128,7 +128,12 @@ describe('通知中心（EXAM-04 站内）', () => {
     vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    // 通知操作会触发 ElMessage 过渡；先关闭消息并等待过渡收尾，避免 rAF 在 jsdom 销毁后仍被调度。
+    ElMessage.closeAll()
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 35))
+    document.body.innerHTML = ''
     vi.restoreAllMocks()
   })
 

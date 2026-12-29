@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-12-29T14:59:50.197Z",
+  "checks": [
+    {
+      "name": "浅色主题：页面底色 #F6F7F7",
+      "ok": true,
+      "detail": "rgb(246, 247, 247)"
+    },
+    {
+      "name": "浅色主题：主色 #0E5C4F",
+      "ok": true,
+      "detail": "#0E5C4F"
+    },
+    {
+      "name": "快捷胶囊使用松绿文字",
+      "ok": true,
+      "detail": "rgb(14, 92, 79)"
+    },
+    {
+      "name": "问候气泡为浅灰白/白底",
+      "ok": true,
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "天气降级时问候语兜底",
+      "ok": true,
+      "detail": "嗨，我是小析！晚上好，今天过得怎么样？暂时没拉到天气信息，出门运动前记得看看窗外哦～"
+    },
+    {
+      "name": "天气降级时快捷回复兜底",
+      "ok": true,
+      "detail": "天气暂时没拉到，出门前看看窗外或天气应用更稳妥；不确定的话，先做室内轻松活动也可以。"
+    }
+  ],
+  "styles": {
+    "body": {
+      "background": "rgb(246, 247, 247)",
+      "color": "rgb(26, 29, 28)",
+      "borderTopColor": "rgb(26, 29, 28)",
+      "borderRadius": "0px"
+    },
+    "welcome": {
+      "background": "rgb(233, 241, 239)",
+      "color": "rgb(26, 29, 28)",
+      "borderTopColor": "rgb(201, 222, 215)",
+      "borderRadius": "10px"
+    },
+    "greeting": {
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(26, 29, 28)",
+      "borderTopColor": "rgb(201, 222, 215)",
+      "borderRadius": "4px"
+    },
+    "chip": {
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(14, 92, 79)",
+      "borderTopColor": "rgb(201, 222, 215)",
+      "borderRadius": "999px"
+    },
+    "primary": "#0E5C4F",
+    "pageBg": "#F6F7F7"
+  },
+  "degradedGreeting": "嗨，我是小析！晚上好，今天过得怎么样？暂时没拉到天气信息，出门运动前记得看看窗外哦～",
+  "degradedReply": "天气暂时没拉到，出门前看看窗外或天气应用更稳妥；不确定的话，先做室内轻松活动也可以。",
+  "ok": true,
+  "finishedAt": "2026-12-29T14:59:52.868Z"
+}

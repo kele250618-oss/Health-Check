@@ -1,26 +1,26 @@
 # FR-08 体测组织进度与教师工作量：live 浏览器 E2E 证据
 
 - 运行状态：**完成（断言全部通过）**（`runStatus=completed`）
-- 运行时间：2026/12/28 13:53:28（Asia/Shanghai） ～ 2026/12/28 13:53:37（Asia/Shanghai）；耗时 8.8 秒
+- 运行时间：2026/12/29 21:59:42（Asia/Shanghai） ～ 2026/12/29 21:59:52（Asia/Shanghai）；耗时 9.9 秒
 - 退出码：`0`
 - 检查：总数 **56**；通过 **50**；失败 **0**；未覆盖 **6**
 - 脚本：`tests/e2e/admin_teacher_workload_flow.mjs`
 
 ## 运行环境
 
-- HEAD：`d5b23876dee5a133eebbbe464ba5a79a2f37ccca`
-- git status 快照（运行开始前采集，含本证据目录已有文件）：共 **262** 项未提交（已跟踪修改 188，未跟踪 74）；未执行任何 git 写操作。
+- HEAD：`0d3eaa57d0048175c31302173fb61c89a4e34a7f`
+- git status 快照（运行开始前采集，含本证据目录已有文件）：共 **125** 项未提交（已跟踪修改 68，未跟踪 57）；未执行任何 git 写操作。
 - 前端：`http://127.0.0.1:5173`；后端：`http://127.0.0.1:18080`
 - 服务预检：前端 `200` / 后端 `200` / 5173 代理 `200`；MySQL 3307 可连接；预检尝试 1 次。
 - 运行结束服务探测：前端 `200` / 后端 `200` / 5173 代理 `200` / MySQL 3307 可连接。
 - 浏览器：Edge/Chrome `C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`；版本 `159.0.4402.78`
 - 驱动：Node `v24.21.0`；playwright-core `1.66.1`；headless；无 `page.route` 拦截。
-- 后端 jar（仅列出 `backend/target`，未验证运行进程所用 jar）：`health-check-backend-1.0.0.jar`（2026/12/28 13:46:38）
+- 后端 jar（仅列出 `backend/target`，未验证运行进程所用 jar）：`health-check-backend-1.0.0.jar`（2026/12/29 21:52:58）
 - 数据库：开发库约定为 `health_check`（127.0.0.1:3307）；脚本只探测端口，不读取凭据、不直接查询或写入数据库。
 
 ## 真实数据口径（本次实返）
 
-- 采集时间：2026/12/28 13:53:31（Asia/Shanghai）。
+- 采集时间：2026/12/29 21:59:45（Asia/Shanghai）。
 - 可用学期（2）：`2025-2026 学年第二学期`、`2026-2027 学年第一学期`
 - 批次：共 2 个；2025-2026 学年第二学期 1 个；2026-2027 学年第一学期 1 个。管理员创建/无创建人：0；应测为 0：0。
 - 教师：2 名；停用：0 名；教师负责批次：王老师（teacher1，2 批）、李老师（未授权演示）（teacher2，0 批）。
@@ -99,10 +99,10 @@
 | `live-empty-term-filter` | uncovered | “该学期暂无批次”筛选空态 |
 
 截图：
-- [fr08-overview-1440-all.png](fr08-overview-1440-all.png)（135913 bytes）
-- [fr08-overview-1440-term.png](fr08-overview-1440-term.png)（128148 bytes）
-- [fr08-overview-390-all.png](fr08-overview-390-all.png)（97895 bytes）
-- [fr08-overview-390-term.png](fr08-overview-390-term.png)（95527 bytes）
+- [fr08-overview-1440-all.png](fr08-overview-1440-all.png)（120403 bytes）
+- [fr08-overview-1440-term.png](fr08-overview-1440-term.png)（117662 bytes）
+- [fr08-overview-390-all.png](fr08-overview-390-all.png)（91112 bytes）
+- [fr08-overview-390-term.png](fr08-overview-390-term.png)（86779 bytes）
 
 ## 边界、限制与复跑
 

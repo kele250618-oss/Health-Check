@@ -214,7 +214,12 @@ onMounted(loadLatest)
             <div class="block-head">
               <div>
                 <h3>每日参考目标</h3>
-                <p class="block-head__hint">按当前身高、体重、体脂率与训练负荷计算的一般参考区间</p>
+              </div>
+              <div class="block-head__side">
+                <PageHelpTip
+                  label="目标说明"
+                  content="按当前身高、体重、体脂率与训练负荷计算的一般参考区间。"
+                />
               </div>
             </div>
             <el-table :data="[
@@ -264,10 +269,15 @@ onMounted(loadLatest)
             <div class="block-head">
               <div>
                 <h3>三餐可替换搭配参考</h3>
-                <p class="block-head__hint">在参考区间内给出的示例组合，可替换</p>
               </div>
-              <span v-if="advice.providerCode" class="model-note">{{ advice.providerCode }} / {{ advice.actualModelVersion || '—' }}</span>
-              <span v-else class="model-note">无 AI 生成 · 规则模板</span>
+              <div class="block-head__side">
+                <PageHelpTip
+                  label="搭配说明"
+                  content="在参考区间内给出的示例组合，可替换。"
+                />
+                <span v-if="advice.providerCode" class="model-note">{{ advice.providerCode }} / {{ advice.actualModelVersion || '—' }}</span>
+                <span v-else class="model-note">无 AI 生成 · 规则模板</span>
+              </div>
             </div>
             <div class="meal-grid">
               <article v-for="(m, i) in combos.meals" :key="i" class="meal-card">
@@ -400,6 +410,7 @@ onMounted(loadLatest)
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .panel__head h2 {

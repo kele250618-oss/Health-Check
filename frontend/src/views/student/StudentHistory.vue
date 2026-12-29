@@ -6,6 +6,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { EChartsOption } from 'echarts'
 import { ArrowLeft, ArrowRight, DataAnalysis, RefreshRight, Sort } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -521,8 +522,14 @@ onMounted(async () => {
       <section class="hc-card compare-picker">
         <div class="compare-picker__intro">
           <div class="eyebrow"><span class="eyebrow__line"></span>两次成绩对比</div>
-          <h2>选择基准与对比记录</h2>
-          <p>已发布记录共 {{ tests.length }} 条。系统自动校验分组、规则版本与项目定义，再决定是否可比。</p>
+          <div class="compare-picker__title-row">
+            <h2>选择基准与对比记录</h2>
+            <PageHelpTip
+              label="可比性说明"
+              content="系统自动校验分组、规则版本与项目定义，再决定是否可比。"
+            />
+          </div>
+          <p>已发布记录共 {{ tests.length }} 条。</p>
         </div>
 
         <div v-if="tests.length < 2" class="compare-picker__single">
@@ -608,7 +615,12 @@ onMounted(async () => {
             <div class="section-head">
               <div>
                 <h3>逐项对比</h3>
-                <p>原始值、命中区间后的得分与加权贡献分并列展示；变化列为对比成绩减基准成绩。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="逐项对比说明"
+                  content="原始值、命中区间后的得分与加权贡献分并列展示；变化列为对比成绩减基准成绩。"
+                />
               </div>
             </div>
             <div class="item-table-wrap">
@@ -663,12 +675,18 @@ onMounted(async () => {
             <div class="section-head">
               <div>
                 <h3>可比批次趋势</h3>
-                <p v-if="comparison.comparable">以当前基准成绩的项目定义与规则版本为准，仅纳入同版本可比记录。</p>
-                <p v-else>当前两次记录不可比，因此不绘制趋势线；切换为同规则版本的基准成绩后可查看可比趋势。</p>
               </div>
-              <span v-if="trend && trend.excludedCount > 0" class="trend-card__excluded">
-                已排除 {{ trend.excludedCount }} 条不可比记录
-              </span>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="趋势说明"
+                  :content="comparison.comparable
+                    ? '以当前基准成绩的项目定义与规则版本为准，仅纳入同版本可比记录。'
+                    : '当前两次记录不可比，因此不绘制趋势线；切换为同规则版本的基准成绩后可查看可比趋势。'"
+                />
+                <span v-if="trend && trend.excludedCount > 0" class="trend-card__excluded">
+                  已排除 {{ trend.excludedCount }} 条不可比记录
+                </span>
+              </div>
             </div>
 
             <template v-if="comparison.comparable">
@@ -722,7 +740,12 @@ onMounted(async () => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>已发布记录</div>
             <h3>全部历史成绩</h3>
-            <p>仅展示各批次当前生效的已发布版本；被更正替代的旧版不会出现在学生历史中。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="历史记录说明"
+              content="仅展示各批次当前生效的已发布版本；被更正替代的旧版不会出现在学生历史中。"
+            />
           </div>
         </div>
 
@@ -972,11 +995,19 @@ onMounted(async () => {
   align-items: center;
 }
 
+.compare-picker__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
 .compare-picker__intro h2 {
   margin-top: 6px;
   font-size: var(--text-lg);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .compare-picker__intro p {
@@ -1048,7 +1079,7 @@ onMounted(async () => {
   background: var(--color-bg-muted);
   color: var(--color-primary-hover);
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast);
 }
 
 .swap-btn:hover {

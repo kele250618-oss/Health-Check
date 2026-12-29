@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -28,6 +28,7 @@ import {
   User,
 } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import NotificationPreferencesDialog from '@/components/NotificationPreferencesDialog.vue'
 import { changeMyPassword, fetchDashboard, updateMyProfile } from '@/api/auth'
@@ -785,7 +786,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>账号信息</h2>
-                  <p>登录名和角色由管理员维护，不可自行修改。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="账号信息说明"
+                    content="登录名和角色由管理员维护，不可自行修改。"
+                  />
                 </div>
               </header>
               <dl class="account-meta">
@@ -812,7 +818,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>显示名</h2>
-                  <p>显示名用于页面与顶栏展示，修改后立即生效。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="显示名说明"
+                    content="显示名用于页面与顶栏展示，修改后立即生效。"
+                  />
                 </div>
               </header>
               <el-form
@@ -867,7 +878,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>修改密码</h2>
-                  <p>修改成功后需要重新登录，其他已登录会话将失效。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="密码说明"
+                    content="修改成功后需要重新登录，其他已登录会话将失效。"
+                  />
                 </div>
               </header>
               <el-form
@@ -969,7 +985,12 @@ watch(
                 <header class="section-head">
                   <div>
                     <h2>当前会话与安全说明</h2>
-                    <p>本系统仅展示当前浏览器会话状态。</p>
+                  </div>
+                  <div class="section-head__side">
+                    <PageHelpTip
+                      label="会话说明"
+                      content="本系统仅展示当前浏览器会话状态。"
+                    />
                   </div>
                 </header>
                 <p class="session-status">
@@ -1010,9 +1031,14 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>通知摘要</h2>
-                  <p>查看未读数量和最近 5 条站内通知。</p>
                 </div>
-                <el-button text type="primary" @click="goNotificationCenter">查看全部通知</el-button>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="通知摘要说明"
+                    content="查看未读数量和最近 5 条站内通知。"
+                  />
+                  <el-button text type="primary" @click="goNotificationCenter">查看全部通知</el-button>
+                </div>
               </header>
 
               <div v-if="notificationsLoading" class="account-inline-state">
@@ -1081,7 +1107,12 @@ watch(
                 <header class="section-head">
                   <div>
                     <h2>通知偏好</h2>
-                    <p>设置通知类型、免打扰时段与渠道偏好。</p>
+                  </div>
+                  <div class="section-head__side">
+                    <PageHelpTip
+                      label="通知偏好说明"
+                      content="设置通知类型、免打扰时段与渠道偏好。"
+                    />
                   </div>
                 </header>
                 <p class="account-note">
@@ -1154,7 +1185,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>概览</h2>
-                  <p>来自当前账号工作台的实时指标。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="概览说明"
+                    content="来自当前账号工作台的实时指标。"
+                  />
                 </div>
               </header>
               <div v-if="dashboardLoading" class="account-inline-state">
@@ -1183,7 +1219,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>快捷入口</h2>
-                  <p>仅展示当前角色可访问的功能。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="快捷入口说明"
+                    content="仅展示当前角色可访问的功能。"
+                  />
                 </div>
               </header>
               <div class="shortcut-grid">
@@ -1224,7 +1265,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>授权设置</h2>
-                  <p>以下为已有的成长数据授权项，授权开关请前往授权设置页面管理。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="授权说明"
+                    content="以下为已有的成长数据授权项，授权开关请前往授权设置页面管理。"
+                  />
                 </div>
               </header>
               <div v-if="consentsLoading" class="account-inline-state">
@@ -1263,7 +1309,12 @@ watch(
                 <header class="section-head">
                   <div>
                     <h2>数据使用与隐私说明</h2>
-                    <p>本系统仅按教学与体质评价需要处理数据。</p>
+                  </div>
+                  <div class="section-head__side">
+                    <PageHelpTip
+                      label="隐私说明"
+                      content="本系统仅按教学与体质评价需要处理数据。"
+                    />
                   </div>
                 </header>
                 <ul class="privacy-list">
@@ -1281,7 +1332,12 @@ watch(
                 <header class="section-head">
                   <div>
                     <h2>关于系统</h2>
-                    <p>项目版本与环境说明。</p>
+                  </div>
+                  <div class="section-head__side">
+                    <PageHelpTip
+                      label="系统说明"
+                      content="项目版本与环境说明。"
+                    />
                   </div>
                 </header>
                 <dl class="about-list">
@@ -1313,7 +1369,12 @@ watch(
               <header class="section-head">
                 <div>
                   <h2>常见问题</h2>
-                  <p>点击问题展开查看说明。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="常见问题说明"
+                    content="点击问题展开查看说明。"
+                  />
                 </div>
               </header>
               <div class="faq-list">
@@ -1470,7 +1531,7 @@ watch(
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.16s ease;
+  transition: color var(--motion-fast);
 }
 
 .account-tab:hover {
@@ -1822,7 +1883,7 @@ watch(
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .notification-item:hover:not(:disabled) {
@@ -1923,9 +1984,9 @@ watch(
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .appearance-option:hover {
@@ -2028,8 +2089,8 @@ watch(
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .shortcut:hover {

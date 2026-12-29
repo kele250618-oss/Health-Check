@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
@@ -588,7 +588,7 @@ onMounted(() => {
 }
 
 .advanced-toggle .el-icon {
-  transition: transform 0.16s ease;
+  transition: transform var(--motion-fast);
 }
 
 .advanced-toggle.is-open .el-icon {

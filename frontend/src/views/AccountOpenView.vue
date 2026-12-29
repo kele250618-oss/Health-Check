@@ -286,7 +286,7 @@ async function submitRegister() {
   margin-bottom: 14px;
   color: var(--el-color-primary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -344,6 +344,7 @@ async function submitRegister() {
 .register-card__head h2 {
   margin: 0 0 4px;
   font-size: 22px;
+  letter-spacing: -0.02em;
 }
 
 .register-card__head p {

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
 import { generateWeeklyReview, getWeeklyReview, listReviewHistory, revokeReview } from '@/api/growth'
@@ -175,7 +176,12 @@ onMounted(load)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>事实卡片</div>
             <h2>本周发生了什么</h2>
-            <p>每张卡片只陈述由课次与打卡记录直接计算得到的事实。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="事实卡片说明"
+              content="每张卡片只陈述由课次与打卡记录直接计算得到的事实。"
+            />
           </div>
         </div>
         <div class="card-grid">
@@ -194,7 +200,12 @@ onMounted(load)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>周报解释与复核</div>
             <h2>教师复核通过后才展示解释内容</h2>
-            <p>解释只引用事实卡片编号，不给加量、节食或减重建议；可驳回或由你撤回。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="周报解释说明"
+              content="解释只引用事实卡片编号，不给加量、节食或减重建议；可驳回或由你撤回。"
+            />
           </div>
         </div>
         <div class="hc-card hc-card--padded review-card">
@@ -258,7 +269,12 @@ onMounted(load)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>训练档案</div>
             <h2>课次明细、复测对比与历史周报</h2>
-            <p>改期与调整记录以计划页为准；复测对比按「较早 → 较新」比较原始值与得分，不构成医疗诊断。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="训练档案说明"
+              content="改期与调整记录以计划页为准；复测对比按「较早 → 较新」比较原始值与得分，不构成医疗诊断。"
+            />
           </div>
         </div>
         <el-tabs v-model="archiveTab" class="archive-tabs">

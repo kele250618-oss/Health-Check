@@ -1,0 +1,4511 @@
+{
+  "generatedAt": "2026-12-29T14:10:48.262Z",
+  "widths": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "groups": {
+    "admin": {
+      "390": [
+        {
+          "path": "/admin",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 3 个版本，其中 2 个已启用。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看规则版本说明",
+            "查看审计动态说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/analytics",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看覆盖说明",
+            "查看质量说明",
+            "查看口径来源说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/users",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/classes",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看学生名单说明",
+            "查看教师授权说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/items",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules/new",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看版本属性说明",
+            "查看区间权重说明",
+            "查看校验说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules/1",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看版本属性说明",
+            "查看区间权重说明",
+            "查看校验说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/audit",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/announcements",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/overview",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 条申请。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看工作量说明",
+            "查看免测总览说明",
+            "查看批次列表说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/templates",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/canteen",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/foods",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/ext/model-console",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看职责说明",
+            "查看渠道说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=profile",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=security",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看密码说明",
+            "查看会话说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=notifications",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "当前：跟随系统"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看通知摘要说明",
+            "查看通知偏好说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=data",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看概览说明",
+            "查看快捷入口说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=privacy",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看隐私说明",
+            "查看系统说明",
+            "查看常见问题说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ],
+      "768": [
+        {
+          "path": "/admin",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 3 个版本，其中 2 个已启用。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看规则版本说明",
+            "查看审计动态说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/analytics",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看覆盖说明",
+            "查看质量说明",
+            "查看口径来源说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/users",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/classes",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看学生名单说明",
+            "查看教师授权说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/items",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules/new",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看版本属性说明",
+            "查看区间权重说明",
+            "查看校验说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules/1",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看版本属性说明",
+            "查看区间权重说明",
+            "查看校验说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/audit",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/announcements",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/overview",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 条申请。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看工作量说明",
+            "查看免测总览说明",
+            "查看批次列表说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/templates",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/canteen",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/foods",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/ext/model-console",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看职责说明",
+            "查看渠道说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=profile",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=security",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看密码说明",
+            "查看会话说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=notifications",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "当前：跟随系统"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看通知摘要说明",
+            "查看通知偏好说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=data",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看概览说明",
+            "查看快捷入口说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=privacy",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看隐私说明",
+            "查看系统说明",
+            "查看常见问题说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ],
+      "1440": [
+        {
+          "path": "/admin",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 3 个版本，其中 2 个已启用。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看规则版本说明",
+            "查看审计动态说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/analytics",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看覆盖说明",
+            "查看质量说明",
+            "查看口径来源说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/users",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/classes",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看学生名单说明",
+            "查看教师授权说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/items",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules/new",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看版本属性说明",
+            "查看区间权重说明",
+            "查看校验说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/rules/1",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看版本属性说明",
+            "查看区间权重说明",
+            "查看校验说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/audit",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/announcements",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/overview",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 条申请。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看工作量说明",
+            "查看免测总览说明",
+            "查看批次列表说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/templates",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/canteen",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/growth/foods",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/admin/ext/model-console",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看职责说明",
+            "查看渠道说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=profile",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=security",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看密码说明",
+            "查看会话说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=notifications",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "当前：跟随系统"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看通知摘要说明",
+            "查看通知偏好说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=data",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看概览说明",
+            "查看快捷入口说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account?tab=privacy",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看隐私说明",
+            "查看系统说明",
+            "查看常见问题说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ]
+    },
+    "teacher": {
+      "390": [
+        {
+          "path": "/teacher",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 2 个批次。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看待办说明",
+            "查看批次说明",
+            "查看流程说明",
+            "查看授权说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=roster",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=entry",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "规则 DEMO_2024 v1 · 学生分组 DEMO"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看录入说明",
+            "查看评分项目说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=import",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看导入说明",
+            "查看模板说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=exemptions",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看免测说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=appeals",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看成绩申诉说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1/analytics",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/2?tab=roster",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/2/analytics",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/tests/1",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 个版本。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看评分说明",
+            "查看报告说明",
+            "查看流程说明",
+            "查看修订说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/tests/2",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 个版本。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看评分说明",
+            "查看报告说明",
+            "查看流程说明",
+            "查看修订说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/adjustments",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/reviews",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/class",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/templates",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/ext/prescriptions",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ],
+      "768": [
+        {
+          "path": "/teacher",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 2 个批次。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看待办说明",
+            "查看批次说明",
+            "查看流程说明",
+            "查看授权说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=roster",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=entry",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "规则 DEMO_2024 v1 · 学生分组 DEMO"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看录入说明",
+            "查看评分项目说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=import",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看导入说明",
+            "查看模板说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=exemptions",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看免测说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=appeals",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看成绩申诉说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1/analytics",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/2?tab=roster",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/2/analytics",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/tests/1",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 个版本。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看评分说明",
+            "查看报告说明",
+            "查看流程说明",
+            "查看修订说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/tests/2",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 个版本。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看评分说明",
+            "查看报告说明",
+            "查看流程说明",
+            "查看修订说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/adjustments",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/reviews",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/class",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/templates",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/ext/prescriptions",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ],
+      "1440": [
+        {
+          "path": "/teacher",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 2 个批次。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看待办说明",
+            "查看批次说明",
+            "查看流程说明",
+            "查看授权说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=roster",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=entry",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "规则 DEMO_2024 v1 · 学生分组 DEMO"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看录入说明",
+            "查看评分项目说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=import",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看导入说明",
+            "查看模板说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=exemptions",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看免测说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1?tab=appeals",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看成绩申诉说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/1/analytics",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/2?tab=roster",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/batches/2/analytics",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/tests/1",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 个版本。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看评分说明",
+            "查看报告说明",
+            "查看流程说明",
+            "查看修订说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/tests/2",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [
+            "共 1 个版本。"
+          ],
+          "helpLabels": [
+            "查看页面说明",
+            "查看评分说明",
+            "查看报告说明",
+            "查看流程说明",
+            "查看修订说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/adjustments",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/reviews",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/class",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/growth/templates",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/teacher/ext/prescriptions",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ]
+    },
+    "student": {
+      "390": [
+        {
+          "path": "/student",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看单项得分说明",
+            "查看成绩下钻说明",
+            "查看免测说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=compare",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=trend",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=records",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=appeals",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看今日训练说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/consents",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/profile",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 7,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看维度说明",
+            "查看优势项说明",
+            "查看关注项说明",
+            "查看形态说明",
+            "查看可比性说明",
+            "查看情景模拟说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/plan",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看课次说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/meals",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看外出就餐说明",
+            "查看餐盘说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/reviews",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看事实卡片说明",
+            "查看周报解释说明",
+            "查看训练档案说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/report",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看实测说明",
+            "查看规则说明",
+            "查看AI 说明",
+            "查看评价说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/training",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看筛查说明",
+            "查看指南说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/nutrition",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看营养说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/venues",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 390,
+          "bodySW": 390,
+          "innerWidth": 390,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ],
+      "768": [
+        {
+          "path": "/student",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看单项得分说明",
+            "查看成绩下钻说明",
+            "查看免测说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=compare",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=trend",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=records",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=appeals",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看今日训练说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/consents",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/profile",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 7,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看维度说明",
+            "查看优势项说明",
+            "查看关注项说明",
+            "查看形态说明",
+            "查看可比性说明",
+            "查看情景模拟说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/plan",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看课次说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/meals",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看外出就餐说明",
+            "查看餐盘说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/reviews",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看事实卡片说明",
+            "查看周报解释说明",
+            "查看训练档案说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/report",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看实测说明",
+            "查看规则说明",
+            "查看AI 说明",
+            "查看评价说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/training",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看筛查说明",
+            "查看指南说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/nutrition",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看营养说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/venues",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 768,
+          "bodySW": 768,
+          "innerWidth": 768,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ],
+      "1440": [
+        {
+          "path": "/student",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看单项得分说明",
+            "查看成绩下钻说明",
+            "查看免测说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=compare",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=trend",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=records",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明",
+            "查看逐项对比说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/history?tab=appeals",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看可比性说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看今日训练说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/consents",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/profile",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 7,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看维度说明",
+            "查看优势项说明",
+            "查看关注项说明",
+            "查看形态说明",
+            "查看可比性说明",
+            "查看情景模拟说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/plan",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看课次说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/meals",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看外出就餐说明",
+            "查看餐盘说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/growth/reviews",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 4,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看事实卡片说明",
+            "查看周报解释说明",
+            "查看训练档案说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/report",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 5,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看实测说明",
+            "查看规则说明",
+            "查看AI 说明",
+            "查看评价说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/training",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看筛查说明",
+            "查看指南说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/nutrition",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 2,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看营养说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/student/ext/venues",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/notifications",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 1,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        },
+        {
+          "path": "/account",
+          "docSW": 1440,
+          "bodySW": 1440,
+          "innerWidth": 1440,
+          "helpCount": 3,
+          "invalidHelpCount": 0,
+          "helpOutsideViewport": 0,
+          "sideOutsideViewport": 0,
+          "sideOverlaps": [],
+          "headerParagraphs": [],
+          "helpLabels": [
+            "查看页面说明",
+            "查看账号信息说明",
+            "查看显示名说明"
+          ],
+          "pageErrors": [],
+          "consoleErrors": []
+        }
+      ]
+    }
+  },
+  "summary": {
+    "pageLoads": 231,
+    "overflow": 0,
+    "invalidHelp": 0,
+    "helpOutsideViewport": 0,
+    "sideOutsideViewport": 0,
+    "sideOverlaps": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0
+  },
+  "tabs": [
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/admin/ext/model-console",
+      "tab": "模型渠道",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看渠道说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/admin/ext/model-console",
+      "tab": "模型路由",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看路由说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/admin/ext/model-console",
+      "tab": "灰度开关",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看灰度说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/admin/ext/model-console",
+      "tab": "占位图与日志",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 5,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看占位图说明",
+        "查看切换日志说明",
+        "查看审计日志说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/admin/growth/canteen",
+      "tab": "每日供应",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/admin/growth/canteen",
+      "tab": "菜品档案",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/student/growth/meals",
+      "tab": "外出就餐",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看外出就餐说明",
+        "查看餐盘说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/student/growth/meals",
+      "tab": "自由查询",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 2,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看食物查询说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/student/growth/meals",
+      "tab": "食堂选餐（可选）",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 2,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看食堂选餐说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/student/growth/reviews",
+      "tab": "本周课次明细",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 4,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看事实卡片说明",
+        "查看周报解释说明",
+        "查看训练档案说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/student/growth/reviews",
+      "tab": "复测对比",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 4,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看事实卡片说明",
+        "查看周报解释说明",
+        "查看训练档案说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/student/growth/reviews",
+      "tab": "历史周报",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 4,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看事实卡片说明",
+        "查看周报解释说明",
+        "查看训练档案说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 1440,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 1440,
+      "bodySW": 1440,
+      "innerWidth": 1440,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/admin/ext/model-console",
+      "tab": "模型渠道",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看渠道说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/admin/ext/model-console",
+      "tab": "模型路由",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看路由说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/admin/ext/model-console",
+      "tab": "灰度开关",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看灰度说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/admin/ext/model-console",
+      "tab": "占位图与日志",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看渠道说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/admin/growth/canteen",
+      "tab": "每日供应",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/admin/growth/canteen",
+      "tab": "菜品档案",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/student/growth/meals",
+      "tab": "外出就餐",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看外出就餐说明",
+        "查看餐盘说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/student/growth/meals",
+      "tab": "自由查询",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 2,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看食物查询说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/student/growth/meals",
+      "tab": "食堂选餐（可选）",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 2,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看食堂选餐说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/student/growth/reviews",
+      "tab": "本周课次明细",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 4,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看事实卡片说明",
+        "查看周报解释说明",
+        "查看训练档案说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/student/growth/reviews",
+      "tab": "复测对比",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 4,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看事实卡片说明",
+        "查看周报解释说明",
+        "查看训练档案说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/student/growth/reviews",
+      "tab": "历史周报",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 4,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看事实卡片说明",
+        "查看周报解释说明",
+        "查看训练档案说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 768,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 768,
+      "bodySW": 768,
+      "innerWidth": 768,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/admin/ext/model-console",
+      "tab": "模型渠道",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看渠道说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/admin/ext/model-console",
+      "tab": "模型路由",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看路由说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/admin/ext/model-console",
+      "tab": "灰度开关",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看灰度说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/admin/ext/model-console",
+      "tab": "占位图与日志",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 5,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看职责说明",
+        "查看占位图说明",
+        "查看切换日志说明",
+        "查看审计日志说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/admin/growth/canteen",
+      "tab": "每日供应",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/admin/growth/canteen",
+      "tab": "菜品档案",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "path": "/student/growth/meals",
+      "tab": "外出就餐",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 3,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看外出就餐说明",
+        "查看餐盘说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "path": "/student/growth/meals",
+      "tab": "自由查询",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 2,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看食物查询说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "path": "/student/growth/meals",
+      "tab": "食堂选餐（可选）",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 2,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明",
+        "查看食堂选餐说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "teacher",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "全部",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "未读",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    },
+    {
+      "role": "student",
+      "width": 390,
+      "path": "/notifications",
+      "tab": "已归档",
+      "clicked": true,
+      "docSW": 390,
+      "bodySW": 390,
+      "innerWidth": 390,
+      "helpCount": 1,
+      "invalidHelpCount": 0,
+      "helpOutsideViewport": 0,
+      "sideOutsideViewport": 0,
+      "sideOverlaps": [],
+      "headerParagraphs": [],
+      "helpLabels": [
+        "查看页面说明"
+      ],
+      "pageErrors": []
+    }
+  ]
+}

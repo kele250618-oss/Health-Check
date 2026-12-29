@@ -4,13 +4,13 @@ import { ElMessage } from 'element-plus'
 import { RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
+import StatusTag from '@/components/StatusTag.vue'
 import { ApiError } from '@/api/http'
 import { listAdjustments, reviewAdjustment } from '@/api/growth'
 import type { AdjustmentView } from '@/api/growth'
 import { listAccessibleClasses } from '@/api/admin'
 import type { ClassView } from '@/api/types'
 import { formatDateTime } from '@/utils/format'
-import { GROWTH_STATUS_TONE } from '@/utils/growth'
 
 const classes = ref<ClassView[]>([])
 const classId = ref<number | null>(null)
@@ -30,14 +30,6 @@ const target = ref<AdjustmentView | null>(null)
 const submitting = ref(false)
 const dialogError = ref('')
 const form = reactive({ decision: 'APPROVE' as 'APPROVE' | 'REJECT', comment: '' })
-
-function statusTone(s: string): 'success' | 'warning' | 'info' | 'danger' {
-  const tone = GROWTH_STATUS_TONE[s] || 'neutral'
-  if (tone === 'success') return 'success'
-  if (tone === 'warning') return 'warning'
-  if (tone === 'danger') return 'danger'
-  return 'info'
-}
 
 async function loadClasses() {
   classes.value = await listAccessibleClasses()
@@ -158,7 +150,7 @@ onMounted(async () => {
         </el-table-column>
         <el-table-column label="状态" min-width="100">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusTone(row.status)" effect="light">{{ row.statusLabel }}</el-tag>
+            <StatusTag :status="row.status" :label="row.statusLabel" />
           </template>
         </el-table-column>
         <el-table-column label="关联课次 / 模板变化" min-width="190">
@@ -260,7 +252,7 @@ onMounted(async () => {
 }
 
 .table-shell :deep(.cell > div),
-.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > span:not(.el-tag):not(.tag)),
 .table-shell :deep(.cell > strong) {
   max-width: 100%;
   overflow: hidden;
@@ -268,7 +260,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
-.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > span:not(.el-tag):not(.tag)),
 .table-shell :deep(.cell > strong) {
   display: block;
 }

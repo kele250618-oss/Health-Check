@@ -7,7 +7,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.healthcheck.common.ApiException;
 import com.healthcheck.config.AppProperties;
 import com.healthcheck.domain.TestRecord;
+import com.healthcheck.domain.User;
 import com.healthcheck.dto.ResultView;
+import com.healthcheck.ext.domain.ExtAiAuditLog;
 import com.healthcheck.ext.domain.ExtHealthScreening;
 import com.healthcheck.ext.domain.ExtLlmAnalysisOutput;
 import com.healthcheck.ext.domain.ExtTrainingPrescription;
@@ -18,7 +20,9 @@ import com.healthcheck.ext.service.ExtDesensitizationGateway.Snapshot;
 import com.healthcheck.ext.service.ExtLlmRouterService.LlmOutcome;
 import com.healthcheck.ext.service.ExtLlmRouterService.LlmRequest;
 import com.healthcheck.ext.service.ExtLlmRouterService.RouteContext;
+import com.healthcheck.mapper.UserMapper;
 import com.healthcheck.security.SecurityUser;
+import com.healthcheck.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,12 +55,15 @@ public class ExtTrainingService {
     private final ExtJsonUtils jsonUtils;
     private final ObjectMapper objectMapper;
     private final AppProperties appProperties;
+    private final NotificationService notificationService;
+    private final UserMapper userMapper;
 
     public ExtTrainingService(ExtAccessService accessService, ExtDesensitizationGateway gateway,
                               ExtFittVpValidator validator, ExtLlmRouterService router,
                               ExtLlmAnalysisOutputMapper outputMapper, ExtTrainingPrescriptionMapper prescriptionMapper,
                               ExtHealthScreeningMapper screeningMapper, ExtAuditService auditService,
-                              ExtJsonUtils jsonUtils, ObjectMapper objectMapper, AppProperties appProperties) {
+                              ExtJsonUtils jsonUtils, ObjectMapper objectMapper, AppProperties appProperties,
+                              NotificationService notificationService, UserMapper userMapper) {
         this.accessService = accessService;
         this.gateway = gateway;
         this.validator = validator;
@@ -68,6 +75,8 @@ public class ExtTrainingService {
         this.jsonUtils = jsonUtils;
         this.objectMapper = objectMapper;
         this.appProperties = appProperties;
+        this.notificationService = notificationService;
+        this.userMapper = userMapper;
     }
 
     public record ScreeningRequest(Boolean chestPainOrDizziness, Boolean cardioCerebrovascularDisease,
@@ -93,6 +102,12 @@ public class ExtTrainingService {
                                    String disclaimer) {
     }
 
+    /** 只读审批时间轴节点：谁（角色/姓名）→ 何时 → 动作 → 意见与状态变化。 */
+    public record TimelineEvent(Long id, String action, String actionLabel, Long actorId, String actorName,
+                                String actorRole, String actorRoleLabel, LocalDateTime time, String comment,
+                                String fromState, String toState) {
+    }
+
     @Transactional
     public PrescriptionView create(CreateRequest request) {
         SecurityUser user = accessService.requireStudent();
@@ -109,10 +124,18 @@ public class ExtTrainingService {
         screeningMapper.expireStale(user.getId(), now);
         ExtHealthScreening persistedScreening = persistScreening(user.getId(), screeningRequest, screening, now);
 
+        String promptVersion = appProperties.getExtV2().getPromptVersion() + "-fitt";
         if ("HIGH".equals(screening.level)) {
             String revokeAdvice = truncate("最新健康筛查（#" + persistedScreening.getId()
                     + "）提示高风险，原训练方案已停止执行，仅保留转诊建议；" + screening.referralAdvice(), 500);
+            // 先取回将被联动撤回的活跃处方，逐条补写升级转诊审计，保证旧处方时间轴也能解释状态变化。
+            List<ExtTrainingPrescription> activeBefore = prescriptionMapper.findActiveByStudent(user.getId());
             prescriptionMapper.revokeActiveByStudent(user.getId(), revokeAdvice);
+            for (ExtTrainingPrescription old : activeBefore) {
+                auditService.logPrescriptionEvent("PRESCRIPTION_REFERRAL", old.getAnalysisOutputId(),
+                        resolvePromptVersion(old), null, "系统（高风险筛查联动）", null, revokeAdvice,
+                        auditContext(old.getId(), "ESCALATE", "SYSTEM", old.getState(), "REFERRAL_ONLY"));
+            }
             ExtTrainingPrescription p = new ExtTrainingPrescription();
             p.setTestRecordId(test.getId());
             p.setAnalysisOutputId(null);
@@ -122,10 +145,12 @@ public class ExtTrainingService {
             p.setReferralAdvice(screening.referralAdvice());
             p.setState("REFERRAL_ONLY");
             prescriptionMapper.insert(p);
+            auditService.logPrescriptionEvent("PRESCRIPTION_REFERRAL", null, promptVersion, null,
+                    "系统（高风险筛查）", null, screening.referralAdvice(),
+                    auditContext(p.getId(), "REFERRAL", "SYSTEM", null, "REFERRAL_ONLY"));
             return toView(prescriptionMapper.findById(p.getId()));
         }
 
-        String promptVersion = appProperties.getExtV2().getPromptVersion() + "-fitt";
         Long classId = accessService.classIdOf(test);
         if (!accessService.isBizFeatureEnabled(BIZ, classId)) {
             return fallbackDraft(test, snapshot, screening.level, weaknessTags, promptVersion,
@@ -311,6 +336,9 @@ public class ExtTrainingService {
         if (updated != 1) {
             throw ApiException.conflict("STATE_CONFLICT", "处方状态已被更新，请刷新后重试");
         }
+        auditService.logPrescriptionEvent("PRESCRIPTION_SUBMIT", p.getAnalysisOutputId(), resolvePromptVersion(p),
+                user.getId(), actorName(user), "SUBMIT", null,
+                auditContext(id, "SUBMIT", user.getRole(), "DRAFT", "PENDING_REVIEW"));
         return toView(prescriptionMapper.findById(id));
     }
 
@@ -355,8 +383,8 @@ public class ExtTrainingService {
             throw ApiException.unprocessable("INVALID_REVIEW", "复核动作不能为空");
         }
         String action = request.action().trim().toUpperCase(Locale.ROOT);
-        if (!Set.of("APPROVE", "REJECT", "REVISE").contains(action)) {
-            throw ApiException.unprocessable("INVALID_REVIEW", "复核动作仅支持 APPROVE/REJECT/REVISE");
+        if (!Set.of("APPROVE", "REJECT", "REVISE", "ESCALATE").contains(action)) {
+            throw ApiException.unprocessable("INVALID_REVIEW", "复核动作仅支持 APPROVE/REJECT/REVISE/ESCALATE");
         }
         ExtTrainingPrescription p = prescriptionMapper.findByIdForUpdate(id);
         if (p == null) {
@@ -364,6 +392,10 @@ public class ExtTrainingService {
         }
         TestRecord test = accessService.requireStaffTest(p.getTestRecordId());
         accessService.requireEnabled(BIZ, accessService.classIdOf(test));
+        // 高风险为强制终态：任何审批动作（含通过/驳回/修订/升级）都必须拒绝，避免异常数据绕过风险门控。
+        if ("HIGH".equalsIgnoreCase(p.getScreeningLevel())) {
+            throw ApiException.unprocessable("HIGH_RISK_REFERRAL_ONLY", "高风险记录仅展示转诊建议，禁止审批");
+        }
         if (!"PENDING_REVIEW".equals(p.getState())) {
             throw ApiException.conflict("INVALID_STATE", "仅 PENDING_REVIEW 状态可复核，当前状态：" + p.getState());
         }
@@ -371,12 +403,13 @@ public class ExtTrainingService {
         if (comment.length() > 500) {
             throw ApiException.unprocessable("INVALID_REVIEW", "复核意见不能超过 500 字");
         }
-        if (("REJECT".equals(action) || "REVISE".equals(action)) && comment.isEmpty()) {
-            throw ApiException.unprocessable("INVALID_REVIEW", "驳回或要求修改时必须填写复核意见");
+        if (("REJECT".equals(action) || "REVISE".equals(action) || "ESCALATE".equals(action)) && comment.isEmpty()) {
+            throw ApiException.unprocessable("INVALID_REVIEW", "驳回、要求修改或升级转诊时必须填写复核意见");
         }
         int lock = p.getLockVersion() == null ? 0 : p.getLockVersion();
-        String reviewerName = user.getDisplayName() == null || user.getDisplayName().isBlank() ? user.getLogin() : user.getDisplayName();
+        String reviewerName = actorName(user);
         LocalDateTime now = LocalDateTime.now();
+        String targetState;
         int updated;
         if ("APPROVE".equals(action)) {
             if (p.getFittVpDraft() == null || p.getFittVpDraft().isBlank()) {
@@ -384,9 +417,15 @@ public class ExtTrainingService {
             }
             updated = prescriptionMapper.transition(id, lock, "PENDING_REVIEW", "APPROVED", user.getId(),
                     reviewerName, comment.isEmpty() ? "复核通过" : comment, now, null);
+            targetState = "APPROVED";
         } else if ("REJECT".equals(action)) {
             updated = prescriptionMapper.transition(id, lock, "PENDING_REVIEW", "REJECTED", user.getId(),
                     reviewerName, comment, now, null);
+            targetState = "REJECTED";
+        } else if ("ESCALATE".equals(action)) {
+            // 升级转诊：清空可执行草案、以复核意见作为转诊建议，CAS 防并发。
+            updated = prescriptionMapper.escalate(id, lock, user.getId(), reviewerName, comment, now, comment);
+            targetState = "REFERRAL_ONLY";
         } else {
             JsonNode draftNode = request.fittVpDraft();
             if (draftNode == null || !draftNode.isObject()) {
@@ -400,10 +439,142 @@ public class ExtTrainingService {
             }
             updated = prescriptionMapper.transition(id, lock, "PENDING_REVIEW", "PENDING_REVIEW", user.getId(),
                     reviewerName, comment, now, validation.normalized().toString());
+            targetState = "PENDING_REVIEW";
         }
         if (updated != 1) {
             throw ApiException.conflict("STATE_CONFLICT", "处方状态已被更新，请刷新后重试");
         }
+        auditService.logManualReview(p.getAnalysisOutputId(), resolvePromptVersion(p), user, action, comment,
+                auditContext(id, action, user.getRole(), "PENDING_REVIEW", targetState));
+        if (Set.of("APPROVE", "REJECT", "ESCALATE").contains(action)) {
+            notifyReviewOutcome(action, p, test, comment, reviewerName);
+        }
+        return toView(prescriptionMapper.findById(id));
+    }
+
+    /** 学生端只读时间轴：校验处方归属本人与授权后返回。 */
+    public List<TimelineEvent> timelineMine(Long id) {
+        SecurityUser user = accessService.requireStudent();
+        ExtTrainingPrescription p = prescriptionMapper.findById(id);
+        if (p == null) {
+            throw ApiException.notFound("PRESCRIPTION_NOT_FOUND", "训练处方不存在");
+        }
+        TestRecord test = accessService.requireStudentPublishedTest(user, p.getTestRecordId());
+        accessService.requireEnabled(BIZ, accessService.classIdOf(test));
+        return buildTimeline(p);
+    }
+
+    /** 教师端只读时间轴：仅可访问本人任教班级学生的处方。 */
+    public List<TimelineEvent> timelineForStaff(Long id) {
+        SecurityUser user = accessService.requireStaff();
+        ExtTrainingPrescription p = prescriptionMapper.findById(id);
+        if (p == null) {
+            throw ApiException.notFound("PRESCRIPTION_NOT_FOUND", "训练处方不存在");
+        }
+        TestRecord test = accessService.requireStaffTest(p.getTestRecordId());
+        accessService.requireEnabled(BIZ, accessService.classIdOf(test));
+        return buildTimeline(p);
+    }
+
+    /**
+     * 聚合生成节点与 ext_ai_audit_log 中的提交/通过/驳回/修订/升级转诊记录。
+     * 新日志在 conflict_detail 中携带 prescriptionId/role/fromState/toState；旧日志缺角色时按操作人回查。
+     */
+    private List<TimelineEvent> buildTimeline(ExtTrainingPrescription p) {
+        List<TimelineEvent> events = new ArrayList<>();
+        boolean highDirect = "HIGH".equalsIgnoreCase(p.getScreeningLevel()) && p.getAnalysisOutputId() == null;
+        if (!highDirect) {
+            String genLabel = "生成处方草案";
+            if (p.getAnalysisOutputId() != null) {
+                ExtLlmAnalysisOutput output = outputMapper.findById(p.getAnalysisOutputId());
+                if (output != null && "FALLBACK_RULE".equals(output.getStatus())) {
+                    genLabel = "生成处方草案（规则回退）";
+                } else if (output != null) {
+                    genLabel = "生成处方草案（AI 参考）";
+                }
+            }
+            events.add(new TimelineEvent(-1L, "GENERATE", genLabel, null, "系统", "SYSTEM", "系统",
+                    p.getCreatedAt(), null, null, "DRAFT"));
+        }
+        int seq = 0;
+        for (ExtAiAuditLog log : auditService.findPrescriptionEvents(p.getId())) {
+            JsonNode ctx = readJson(log.getConflictDetail());
+            String action = ctx != null && ctx.hasNonNull("action") ? ctx.get("action").asText() : null;
+            if (action == null) {
+                if ("PRESCRIPTION_SUBMIT".equals(log.getEventType())) {
+                    action = "SUBMIT";
+                } else if ("PRESCRIPTION_REFERRAL".equals(log.getEventType())) {
+                    action = "REFERRAL";
+                } else if ("MANUAL_REVIEW".equals(log.getEventType())) {
+                    action = log.getReviewAction();
+                }
+            }
+            if (action == null || action.isBlank()) {
+                continue;
+            }
+            action = action.trim().toUpperCase(Locale.ROOT);
+            String role = ctx != null && ctx.hasNonNull("role") ? ctx.get("role").asText() : resolveRole(log.getReviewerId(), action);
+            String actorName = log.getReviewerName() == null || log.getReviewerName().isBlank()
+                    ? ("SYSTEM".equalsIgnoreCase(role) ? "系统" : "—") : log.getReviewerName();
+            String fromState = ctx != null && ctx.hasNonNull("fromState") ? ctx.get("fromState").asText() : defaultFromState(action);
+            String toState = ctx != null && ctx.hasNonNull("toState") ? ctx.get("toState").asText() : defaultToState(action);
+            events.add(new TimelineEvent(log.getId() == null ? (long) seq : log.getId(), action,
+                    timelineActionLabel(action), log.getReviewerId(), actorName, role, roleLabel(role),
+                    log.getCreatedAt(), log.getReviewComment(), fromState, toState));
+            seq++;
+        }
+        if (events.isEmpty()) {
+            String label = highDirect ? "高风险转诊判定" : "生成处方草案";
+            String action = highDirect ? "REFERRAL" : "GENERATE";
+            events.add(new TimelineEvent(-1L, action, label, null, "系统", "SYSTEM", "系统",
+                    p.getCreatedAt(), p.getReferralAdvice(), null, highDirect ? "REFERRAL_ONLY" : "DRAFT"));
+        }
+        return events;
+    }
+
+    private void notifyReviewOutcome(String action, ExtTrainingPrescription p, TestRecord test,
+                                     String comment, String reviewerName) {
+        if (test == null || test.getStudentId() == null) {
+            return;
+        }
+        String link = "/student/ext/training?prescriptionId=" + p.getId();
+        String reviewerSuffix = reviewerName == null || reviewerName.isBlank() ? "" : "（复核教师：" + reviewerName + "）";
+        switch (action) {
+            case "APPROVE" -> notificationService.notify(test.getStudentId(),
+                    NotificationService.TYPE_PRESCRIPTION_APPROVED, "训练处方已通过复核",
+                    "你的训练处方 #" + p.getId() + " 已通过体育教师复核" + reviewerSuffix
+                            + "，可按草案生成本周训练计划。", link);
+            case "REJECT" -> notificationService.notify(test.getStudentId(),
+                    NotificationService.TYPE_PRESCRIPTION_REJECTED, "训练处方被驳回",
+                    "你的训练处方 #" + p.getId() + " 被驳回：" + comment
+                            + "。请查看驳回意见后重新生成新草案。", link);
+            case "ESCALATE" -> notificationService.notify(test.getStudentId(),
+                    NotificationService.TYPE_PRESCRIPTION_REFERRAL, "训练处方已升级为转诊建议",
+                    "你的训练处方 #" + p.getId() + " 已升级为转诊建议：" + comment
+                            + "。请先完成医学评估，暂不执行训练处方。", link);
+            default -> {
+                // 其它动作不发通知
+            }
+        }
+    }
+
+    private String auditContext(Long prescriptionId, String action, String role, String fromState, String toState) {
+        ObjectNode node = objectMapper.createObjectNode();
+        node.put("prescriptionId", prescriptionId);
+        node.put("action", action);
+        if (role != null && !role.isBlank()) {
+            node.put("role", role.toUpperCase(Locale.ROOT));
+        }
+        if (fromState != null) {
+            node.put("fromState", fromState);
+        }
+        if (toState != null) {
+            node.put("toState", toState);
+        }
+        return node.toString();
+    }
+
+    private String resolvePromptVersion(ExtTrainingPrescription p) {
         String promptVersion = appProperties.getExtV2().getPromptVersion() + "-fitt";
         if (p.getAnalysisOutputId() != null) {
             ExtLlmAnalysisOutput linked = outputMapper.findById(p.getAnalysisOutputId());
@@ -411,9 +582,85 @@ public class ExtTrainingService {
                 promptVersion = linked.getPromptVersion();
             }
         }
-        auditService.logManualReview(p.getAnalysisOutputId(), promptVersion, user, action, comment,
-                "{\"prescriptionId\":" + id + ",\"action\":\"" + action + "\"}");
-        return toView(prescriptionMapper.findById(id));
+        return promptVersion;
+    }
+
+    private String resolveRole(Long actorId, String action) {
+        if (actorId != null) {
+            User user = userMapper.findById(actorId);
+            if (user != null && user.getRole() != null && !user.getRole().isBlank()) {
+                return user.getRole().toUpperCase(Locale.ROOT);
+            }
+        }
+        if ("SUBMIT".equals(action)) {
+            return "STUDENT";
+        }
+        if ("REFERRAL".equals(action) || "GENERATE".equals(action)) {
+            return "SYSTEM";
+        }
+        return "TEACHER";
+    }
+
+    private JsonNode readJson(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readTree(raw);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static String defaultFromState(String action) {
+        return switch (action) {
+            case "SUBMIT" -> "DRAFT";
+            case "APPROVE", "REJECT", "REVISE", "ESCALATE" -> "PENDING_REVIEW";
+            default -> null;
+        };
+    }
+
+    private static String defaultToState(String action) {
+        return switch (action) {
+            case "SUBMIT", "REVISE" -> "PENDING_REVIEW";
+            case "APPROVE" -> "APPROVED";
+            case "REJECT" -> "REJECTED";
+            case "ESCALATE", "REFERRAL" -> "REFERRAL_ONLY";
+            case "GENERATE" -> "DRAFT";
+            default -> null;
+        };
+    }
+
+    private static String timelineActionLabel(String action) {
+        return switch (action) {
+            case "GENERATE" -> "生成处方草案";
+            case "SUBMIT" -> "提交复核";
+            case "APPROVE" -> "审批通过";
+            case "REJECT" -> "驳回";
+            case "REVISE" -> "要求修改";
+            case "ESCALATE" -> "升级转诊";
+            case "REFERRAL" -> "高风险转诊判定";
+            default -> action;
+        };
+    }
+
+    private static String roleLabel(String role) {
+        if (role == null) {
+            return "用户";
+        }
+        return switch (role.toUpperCase(Locale.ROOT)) {
+            case "STUDENT" -> "学生";
+            case "TEACHER" -> "教师";
+            case "ADMIN" -> "管理员";
+            case "SYSTEM" -> "系统";
+            case "GENERAL_USER" -> "普通用户";
+            case "ACADEMIC_AFFAIRS" -> "院系教务";
+            default -> role;
+        };
+    }
+
+    private static String actorName(SecurityUser user) {
+        return user.getDisplayName() == null || user.getDisplayName().isBlank() ? user.getLogin() : user.getDisplayName();
     }
 
     private boolean canStaffAccess(Long testId) {
@@ -528,7 +775,9 @@ public class ExtTrainingService {
             case "PENDING_REVIEW" -> "已提交教师复核，复核通过前不可作为执行依据";
             case "APPROVED" -> "教师已复核通过，可作为参考性执行依据";
             case "REJECTED" -> "教师已驳回，请根据复核意见调整后重新发起";
-            case "REFERRAL_ONLY" -> "健康筛查为高风险，仅提供转诊建议，不生成可执行运动处方";
+            case "REFERRAL_ONLY" -> "HIGH".equalsIgnoreCase(p.getScreeningLevel())
+                    ? "健康筛查为高风险，仅提供转诊建议，不生成可执行运动处方"
+                    : "经体育教师复核升级为转诊建议，请先完成医学评估，暂不执行训练处方";
             default -> "";
         };
         String disclaimer = "REFERRAL_ONLY".equals(state)

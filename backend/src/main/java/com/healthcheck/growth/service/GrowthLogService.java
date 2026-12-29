@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -207,6 +208,44 @@ public class GrowthLogService {
             return null;
         }
         return log.getActualMinutes() * log.getRpe();
+    }
+
+    /**
+     * 本人打卡记录（只读）：按课次日期倒序返回最近 limit 条（默认 50，最大 200）。
+     * 决策文案复用与提交打卡相同的 GrowthDecisionPolicy 口径，不落库、不改变任何数据。
+     */
+    public List<LogDtos.LogHistoryItem> history(SecurityUser student, Integer limit) {
+        accessService.requireEnabled();
+        accessService.requireConsent(student.getId(), GrowthLabels.P_TRAINING);
+        int max = limit == null ? 50 : Math.max(1, Math.min(limit, 200));
+        List<LogDtos.LogHistoryItem> items = new ArrayList<>();
+        for (SessionLog log : logMapper.findByStudent(student.getId())) {
+            if (items.size() >= max) {
+                break;
+            }
+            PlanSession session = sessionMapper.findById(log.getSessionId());
+            if (session == null) {
+                continue;
+            }
+            PlanDtos.SessionView view = planService.toSessionView(session, log);
+            GrowthDecisionPolicy.Decision decision = decide(session, log.getOutcome(),
+                    Boolean.TRUE.equals(log.getDiscomfort()), log.getRpe());
+            String startTime = session.getStartTime() == null ? null
+                    : session.getStartTime().format(DateTimeFormatter.ofPattern("HH:mm"));
+            items.add(new LogDtos.LogHistoryItem(log.getId(), session.getId(), log.getPlanId(),
+                    session.getSessionDate(), session.getSlot(), startTime, view.name(), view.category(),
+                    log.getOutcome(), GrowthLabels.label(GrowthLabels.OUTCOME_LABELS, log.getOutcome()),
+                    log.getActualMinutes(), log.getRpe(), Boolean.TRUE.equals(log.getDiscomfort()),
+                    log.getReasonCode(), loadUnits(log), log.getVersion(), log.getUpdatedAt(),
+                    decision.code(), decision.message()));
+        }
+        return items;
+    }
+
+    private GrowthDecisionPolicy.Decision decide(PlanSession session, String outcome, boolean discomfort, Integer rpe) {
+        List<PlanDtos.AlternativeView> lighter = lighterCandidates(session);
+        return GrowthDecisionPolicy.decide(outcome, discomfort, rpe,
+                session.getIntensityHigh() == null ? 10 : session.getIntensityHigh(), !lighter.isEmpty());
     }
 
     private List<PlanDtos.AlternativeView> lighterCandidates(PlanSession session) {

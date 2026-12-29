@@ -47,7 +47,10 @@ public class NotificationPreferenceService {
             NotificationService.TYPE_GROWTH_ADJUSTMENT_REQUESTED,
             NotificationService.TYPE_GROWTH_RESUME_REQUESTED,
             NotificationService.TYPE_GROWTH_REVIEW_SUBMITTED,
-            NotificationService.TYPE_SCORE_APPEAL_SUBMITTED
+            NotificationService.TYPE_SCORE_APPEAL_SUBMITTED,
+            NotificationService.TYPE_PRESCRIPTION_APPROVED,
+            NotificationService.TYPE_PRESCRIPTION_REJECTED,
+            NotificationService.TYPE_PRESCRIPTION_REFERRAL
     );
 
     public static final String CHANNEL_IN_APP = "IN_APP";

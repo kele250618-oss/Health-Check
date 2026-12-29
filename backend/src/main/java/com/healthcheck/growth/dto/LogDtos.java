@@ -21,6 +21,14 @@ public final class LogDtos {
     public record PauseRequest(String reasonCode, String note, Integer expectedLockVersion) {
     }
 
+    /** 本人打卡记录条目（APP-01 一期打卡记录页只读适配，复用现有决策文案与课次快照）。 */
+    public record LogHistoryItem(Long logId, Long sessionId, Long planId, java.time.LocalDate date, String slot,
+                                 String startTime, String name, String category, String outcome, String outcomeLabel,
+                                 Integer actualMinutes, Integer rpe, boolean discomfort, String reasonCode,
+                                 Integer loadUnits, int version, java.time.LocalDateTime updatedAt,
+                                 String decisionCode, String decisionMessage) {
+    }
+
     public record ResumeRequest(String note) {
     }
 

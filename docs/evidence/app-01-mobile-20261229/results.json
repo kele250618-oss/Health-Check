@@ -1,0 +1,110 @@
+{
+  "ranAt": "2026-12-29T14:16:46.613Z",
+  "env": {
+    "frontend": "http://127.0.0.1:5180/",
+    "backend": "http://127.0.0.1:18080",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "account": "student_a"
+  },
+  "steps": {
+    "loginPage": {
+      "name": "login-page",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:5180/#/",
+        "hasTitle": true,
+        "hasHint": true,
+        "overflow": false
+      }
+    },
+    "home": {
+      "name": "home",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:5180/#/pages/home/index",
+        "hasGreeting": true,
+        "growthEnabled": true,
+        "hasTrainingConsent": true,
+        "entries": [
+          "训练授权",
+          "我的计划 / 日历",
+          "打卡记录",
+          "我的"
+        ],
+        "overflow": false
+      }
+    },
+    "plan": {
+      "name": "plan",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:5180/#/pages/plan/index",
+        "hasTitle": true,
+        "hasActive": true,
+        "hasTodayHint": true,
+        "hasCheckinBtn": true,
+        "hasLogsEntry": true,
+        "overflow": false
+      }
+    },
+    "submit": {
+      "name": "checkin-submit",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:5180/#/pages/checkin/index?sessionId=1&date=2026-12-29",
+        "recorded": true,
+        "hasFeedback": true,
+        "hasMetrics": true,
+        "hasSafety": true,
+        "overflow": false
+      }
+    },
+    "logs": {
+      "name": "logs",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:5180/#/pages/logs/index",
+        "hasTitle": true,
+        "hasRecord": true,
+        "hasEmpty": false,
+        "overflow": false
+      }
+    },
+    "profile": {
+      "name": "profile-logout",
+      "ok": true,
+      "detail": {
+        "before": {
+          "hasAccount": true,
+          "hasPasswordEntry": true,
+          "hasPrivacy": true,
+          "overflow": false
+        },
+        "modalBtns": [
+          "取消",
+          "退出登录"
+        ],
+        "backToLogin": true,
+        "url": "http://127.0.0.1:5180/#/"
+      }
+    }
+  },
+  "apiCalls": [
+    "200 POST /api/v1/app/auth/student/login",
+    "200 GET /api/v1/app/me",
+    "200 GET /api/v1/app/student/growth/status",
+    "200 GET /api/v1/app/student/growth/status",
+    "200 GET /api/v1/app/student/growth/plans/current",
+    "200 GET /api/v1/app/student/growth/plans/calendar?from=2026-12-28&to=2027-01-17",
+    "200 GET /api/v1/app/student/growth/plans/current",
+    "200 POST /api/v1/app/student/growth/sessions/1/log",
+    "200 GET /api/v1/app/student/growth/plans/current",
+    "200 GET /api/v1/app/student/growth/logs?limit=50",
+    "200 GET /api/v1/app/me",
+    "204 POST /api/v1/app/auth/logout"
+  ],
+  "consoleErrors": [
+    "CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "failedRequests": []
+}

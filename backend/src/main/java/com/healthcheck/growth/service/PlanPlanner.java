@@ -131,7 +131,7 @@ public final class PlanPlanner {
         if (target <= 0) {
             return 2;
         }
-        return Math.min(target, 4);
+        return Math.min(target, 7);
     }
 
     public static List<Slot> normalizeAvailability(List<Slot> raw) {

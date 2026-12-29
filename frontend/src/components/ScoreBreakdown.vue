@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from 'vue'
 import { WarningFilled } from '@element-plus/icons-vue'
 import type { BreakdownView, ScoreItemView } from '@/api/types'
@@ -242,7 +242,7 @@ function componentText(item: ScoreItemView): string {
   padding-top: 14px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--color-border-light);
-  transition: background-color 0.16s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .score-row:last-child {

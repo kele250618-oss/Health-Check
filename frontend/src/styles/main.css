@@ -100,6 +100,9 @@
   --shadow-card: 0 1px 2px rgba(20, 32, 30, 0.04);
   --shadow-popover: 0 8px 24px rgba(20, 32, 30, 0.10);
 
+  /* ---- 动效：交互统一 150ms，克制不生硬 ---- */
+  --motion-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+
   /* ---- 间距 ---- */
   --space-1: 4px;
   --space-2: 8px;
@@ -383,6 +386,14 @@ body {
   background: var(--color-bg-page);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* 所有数字（分数、权重、时长、统计值）等宽对齐，避免抖动 */
+  font-variant-numeric: tabular-nums;
+}
+
+/* 字重仅使用 400 / 500 / 600，避免浏览器默认 bold（700） */
+strong,
+b {
+  font-weight: 600;
 }
 
 h1,
@@ -425,6 +436,11 @@ button {
   border-radius: var(--radius-md);
   font-weight: 500;
   letter-spacing: 0;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    box-shadow var(--motion-fast);
 }
 
 /* 次按钮：透明底 + 1px 细边框；hover 只改边框与文字色 */
@@ -476,7 +492,7 @@ button {
   border-radius: var(--radius-md);
   background-color: var(--color-bg-surface);
   box-shadow: 0 0 0 1px var(--color-border-strong) inset;
-  transition: box-shadow 0.16s ease, background-color 0.16s ease;
+  transition: box-shadow var(--motion-fast), background-color var(--motion-fast);
 }
 
 .el-input__wrapper:hover,
@@ -706,7 +722,7 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
 .page-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: 28px;
 }
 
 .hc-card {
@@ -725,6 +741,7 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+  flex-wrap: wrap;
   margin-bottom: var(--space-4);
 }
 
@@ -740,6 +757,17 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
   margin-top: var(--space-1);
   color: var(--color-text-tertiary);
   font-size: var(--text-sm);
+}
+
+/* 卡片/面板标题右侧：帮助入口与操作按钮统一并排，窄屏可换行 */
+.section-head__side,
+.panel__head__side,
+.block-head__side,
+.block__head__side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .eyebrow {
@@ -814,6 +842,7 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
   color: var(--color-primary);
   font-weight: 500;
   cursor: pointer;
+  transition: color var(--motion-fast);
 }
 
 .link-btn:hover {
@@ -915,6 +944,9 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
 }
 
 @media (max-width: 768px) {
+  .page-stack {
+    gap: var(--space-5);
+  }
   .hc-card--padded {
     padding: var(--space-4);
   }

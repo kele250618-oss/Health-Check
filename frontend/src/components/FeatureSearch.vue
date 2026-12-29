@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, Close, Search } from '@element-plus/icons-vue'
@@ -296,9 +296,9 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   cursor: pointer;
   transition:
-    border-color 0.16s ease,
-    color 0.16s ease,
-    background-color 0.16s ease;
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background-color var(--motion-fast);
 }
 
 .feature-search__trigger:hover {
@@ -408,8 +408,8 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
 }
 
 .feature-search__field:focus-within {
@@ -476,7 +476,7 @@ onBeforeUnmount(() => {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .feature-search__result:hover {

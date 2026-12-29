@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -499,7 +499,7 @@ async function goLink() {
   background: transparent;
   color: var(--color-text-tertiary);
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
 }
 
 .icon-btn:hover {
@@ -540,7 +540,7 @@ async function goLink() {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .notice-row:hover {
@@ -658,7 +658,7 @@ async function goLink() {
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: color 0.16s ease;
+  transition: color var(--motion-fast);
 }
 
 .notice-foot__link:hover {

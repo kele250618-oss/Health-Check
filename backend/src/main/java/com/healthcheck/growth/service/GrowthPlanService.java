@@ -133,9 +133,10 @@ public class GrowthPlanService {
                     List.of(new FieldErrorItem("maxMinutes", "需在 5 至 120 分钟之间")));
         }
         int targetSessions = request.targetSessions() == null ? 2 : request.targetSessions();
-        if (targetSessions < 1 || targetSessions > 4) {
-            throw ApiException.unprocessable("VALIDATION_ERROR", "每周目标课次需在 1 至 4 次之间",
-                    List.of(new FieldErrorItem("targetSessions", "需在 1 至 4 次之间")));
+        // 与已审核处方 frequency.sessionsPerWeek（1–7）和前端预填钳制范围保持一致。
+        if (targetSessions < 1 || targetSessions > 7) {
+            throw ApiException.unprocessable("VALIDATION_ERROR", "每周目标课次需在 1 至 7 次之间",
+                    List.of(new FieldErrorItem("targetSessions", "需在 1 至 7 次之间")));
         }
         String venue = request.venue() == null || request.venue().isBlank() ? "ANY" : request.venue().trim().toUpperCase();
         if (!GrowthLabels.VENUE_LABELS.containsKey(venue)) {

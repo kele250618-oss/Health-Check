@@ -508,9 +508,19 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 40%')
     expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重占比 60%')
     expect(wrapper.text()).not.toContain('权重占比 45%')
-    expect(wrapper.text()).toContain('项目来源于当前批次绑定的规则集')
-    expect(wrapper.text()).toContain('权重占比按当前规则集与学生分组')
-    expect(wrapper.text()).toContain('严禁 0 分替代缺项')
+    const projectHelp = wrapper
+      .findAll('button.page-help')
+      .find((button) => (button.attributes('aria-label') || '').includes('查看评分项目说明：'))
+    expect(projectHelp).toBeTruthy()
+    expect(projectHelp!.attributes('aria-label')).toContain('项目来源于当前批次绑定的规则集')
+    expect(projectHelp!.attributes('aria-label')).toContain('权重占比按当前规则集与学生分组')
+    expect(wrapper.text()).not.toContain('选择学生后填写必测项目')
+    const entryHelp = wrapper
+      .findAll('button.page-help')
+      .find((button) => (button.attributes('aria-label') || '').includes('查看录入说明：'))
+    expect(entryHelp).toBeTruthy()
+    expect(entryHelp!.attributes('aria-label')).toContain('选择学生后填写必测项目')
+    expect(entryHelp!.attributes('aria-label')).toContain('严禁 0 分替代缺项')
 
     // CSV 导入右侧精度说明同样显式展示当前模式
     const csvTab = wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('CSV 导入'))
@@ -518,6 +528,13 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     await settle()
     expect(wrapper.find('[data-testid="csv-precision-mode"]').text()).toContain('演示规则（两位小数）')
     expect(wrapper.text()).toContain('数值精度按“演示规则（两位小数）”校验')
+    const importHelp = wrapper
+      .findAll('button.page-help')
+      .find((button) => (button.attributes('aria-label') || '').includes('查看导入说明：'))
+    expect(importHelp).toBeTruthy()
+    expect(importHelp!.attributes('aria-label')).toContain(
+      '先预检再确认：预检列出每个错误所在行号；确认导入具备幂等性，同一预检编号重复提交只产生一组明细。',
+    )
     wrapper.unmount()
   })
 

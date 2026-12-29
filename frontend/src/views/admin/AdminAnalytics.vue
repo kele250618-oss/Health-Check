@@ -14,6 +14,7 @@ import {
   Warning,
 } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -1161,7 +1162,12 @@ onMounted(load)
             <div class="section-head">
               <div>
                 <h2>等级构成</h2>
-                <p>各等级人数与占比；占比分母为有效已发布样本 n={{ validSample }}，阈值来自规则版本。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="等级构成说明"
+                  :content="`各等级人数与占比；占比分母为有效已发布样本 n=${validSample}，阈值来自规则版本。`"
+                />
               </div>
             </div>
             <template v-if="levelsEnabled">
@@ -1200,7 +1206,12 @@ onMounted(load)
             <div class="section-head">
               <div>
                 <h2>总分数段</h2>
-                <p>按规则版本满分 {{ maxTotalText }} 分分段；柱高为人数，占比分母为 n={{ validSample }}。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="总分数段说明"
+                  :content="`按规则版本满分 ${maxTotalText} 分分段；柱高为人数，占比分母为 n=${validSample}。`"
+                />
               </div>
             </div>
             <EChart
@@ -1230,7 +1241,12 @@ onMounted(load)
             <div class="section-head">
               <div>
                 <h2>单项得分≥60 比例</h2>
-                <p>横向条形按达成率由低到高排列，优先关注靠前项目；分母为该项已有有效得分的学生数（n），缺测不进入分母、不补 0。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="单项得分说明"
+                  content="横向条形按达成率由低到高排列，优先关注靠前项目；分母为该项已有有效得分的学生数（n），缺测不进入分母、不补 0。"
+                />
               </div>
             </div>
             <EChart
@@ -1260,7 +1276,9 @@ onMounted(load)
             <div class="section-head">
               <div>
                 <h2>{{ groupChartTitle }}</h2>
-                <p>{{ groupChartSubtitle }}</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip label="分组对比说明" :content="groupChartSubtitle" />
               </div>
             </div>
             <EChart
@@ -1294,7 +1312,12 @@ onMounted(load)
           <div class="section-head">
             <div>
               <h2>规则版本覆盖</h2>
-              <p>各规则版本使用的批次数、班级数与当前有效样本数；不同规则版本不合并计算等级与趋势。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="覆盖说明"
+                content="各规则版本使用的批次数、班级数与当前有效样本数；不同规则版本不合并计算等级与趋势。"
+              />
             </div>
           </div>
           <EChart
@@ -1319,7 +1342,12 @@ onMounted(load)
           <div class="section-head">
             <div>
               <h2>模型与报告质量（聚合）</h2>
-              <p>只展示状态计数，不包含提示词、模型输入输出、学生事实或健康隐私。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="质量说明"
+                content="只展示状态计数，不包含提示词、模型输入输出、学生事实或健康隐私。"
+              />
             </div>
           </div>
           <div class="fact-grid">
@@ -1344,7 +1372,12 @@ onMounted(load)
               <div class="section-head notes-collapse__head">
                 <div>
                   <h2>口径说明</h2>
-                  <p>以下口径由服务端随分析结果返回，页面不改写统计数字；点击展开全部口径。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="口径来源说明"
+                    content="以下口径由服务端随分析结果返回，页面不改写统计数字；点击展开全部口径。"
+                  />
                 </div>
               </div>
             </template>

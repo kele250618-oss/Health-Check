@@ -61,7 +61,7 @@ withDefaults(
   font-size: var(--text-xl);
   line-height: 1.3;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
 }
 

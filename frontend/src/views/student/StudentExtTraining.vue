@@ -1,21 +1,31 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { CircleCheck, FirstAidKit, InfoFilled, Promotion, RefreshRight } from '@element-plus/icons-vue'
+import { Calendar, CircleCheck, FirstAidKit, InfoFilled, Promotion, RefreshRight } from '@element-plus/icons-vue'
+import ApprovalTimeline from '@/components/ApprovalTimeline.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
   createPrescription,
+  getMyPrescriptionTimeline,
   listMyPrescriptions,
   submitPrescription,
+  type PrescriptionTimelineEvent,
   type PrescriptionView,
   type ScreeningRequest,
 } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { formatDateTime } from '@/utils/format'
 import { itemLabel, itemNames, loadItemNameMap, rpeLevelLabel } from '@/utils/extLabels'
+import {
+  approvalStatusLabel,
+  approvalStatusTone,
+  rejectionComment,
+  timelineToSteps,
+} from '@/utils/prescriptionApproval'
 
 const HIGH_FIELDS: { key: keyof ScreeningRequest; label: string; hint: string }[] = [
   { key: 'chestPainOrDizziness', label: '胸痛、胸闷、头晕或晕厥', hint: '运动时或运动后出现' },
@@ -41,6 +51,8 @@ function emptyScreening(): ScreeningRequest {
   return s as ScreeningRequest
 }
 
+const route = useRoute()
+const router = useRouter()
 const screening = reactive<ScreeningRequest>(emptyScreening())
 const creating = ref(false)
 const loading = ref(true)
@@ -48,15 +60,14 @@ const loadError = ref('')
 const prescriptions = ref<PrescriptionView[]>([])
 const selectedId = ref<number | null>(null)
 const submittingId = ref<number | null>(null)
+const regeneratingId = ref<number | null>(null)
 const itemNameMap = ref<Record<string, string>>({})
 
-const STATE_LABELS: Record<string, string> = {
-  DRAFT: '待提交',
-  PENDING_REVIEW: '待教师复核',
-  APPROVED: '已通过（可执行）',
-  REJECTED: '已驳回',
-  REFERRAL_ONLY: '仅转诊建议',
-}
+// 审批时间轴来自服务端只读接口（ext_ai_audit_log 聚合），不再由前端按当前状态拼接。
+const timeline = ref<PrescriptionTimelineEvent[]>([])
+const timelineLoading = ref(false)
+const timelineError = ref('')
+let timelineSeq = 0
 
 const LEVEL_LABELS: Record<string, string> = {
   LOW: '低风险',
@@ -65,6 +76,52 @@ const LEVEL_LABELS: Record<string, string> = {
 }
 
 const selected = computed(() => prescriptions.value.find((p) => p.id === selectedId.value) || prescriptions.value[0] || null)
+const timelineSteps = computed(() => timelineToSteps(timeline.value))
+const rejectionReason = computed(() => rejectionComment(selected.value, timeline.value))
+
+/** 通知直达链接中的 prescriptionId：仅接受正整数，避免异常 query 影响选中项。 */
+const linkedPrescriptionId = computed<number | null>(() => {
+  const raw = Array.isArray(route.query.prescriptionId) ? route.query.prescriptionId[0] : route.query.prescriptionId
+  const id = Number(raw)
+  return Number.isFinite(id) && id > 0 ? Math.trunc(id) : null
+})
+
+async function loadTimeline(id: number) {
+  const seq = ++timelineSeq
+  timelineLoading.value = true
+  timelineError.value = ''
+  try {
+    const events = await getMyPrescriptionTimeline(id)
+    if (seq === timelineSeq && selected.value?.id === id) {
+      timeline.value = Array.isArray(events) ? events : []
+    }
+  } catch (err) {
+    if (seq === timelineSeq) {
+      timeline.value = []
+      timelineError.value = errorMessage(err)
+    }
+  } finally {
+    if (seq === timelineSeq) {
+      timelineLoading.value = false
+    }
+  }
+}
+
+/** 仅已通过教师复核且非高风险的处方可联动生成周计划；HIGH 始终严禁展示入口。 */
+const canCreatePlanFromPrescription = computed(() => {
+  const p = selected.value
+  return !!p && p.state === 'APPROVED' && p.screeningLevel !== 'HIGH'
+})
+
+/** 只携带 prescriptionId 跳转，由周计划页重新向服务端拉取并复验，不在 URL 裸传预填参数。 */
+function goCreatePlanFromPrescription() {
+  const p = selected.value
+  if (!p || p.state !== 'APPROVED' || p.screeningLevel === 'HIGH') return
+  void router.push({
+    path: '/student/growth/plan',
+    query: { prescriptionId: String(p.id) },
+  })
+}
 
 /** 关注项目：把 run50 这类编码显示成“50 米跑（run50）” */
 const focusLabel = computed(() => {
@@ -85,20 +142,16 @@ function levelTone(level: string): 'success' | 'warning' | 'danger' {
   return 'danger'
 }
 
-function stateTone(state: string): 'neutral' | 'success' | 'warning' | 'danger' | 'info' {
-  if (state === 'APPROVED') return 'success'
-  if (state === 'PENDING_REVIEW') return 'info'
-  if (state === 'REJECTED' || state === 'REFERRAL_ONLY') return 'danger'
-  if (state === 'DRAFT') return 'warning'
-  return 'neutral'
-}
-
 async function loadList(preserveSelection = true) {
   loading.value = true
   loadError.value = ''
   try {
     prescriptions.value = await listMyPrescriptions()
-    if (!preserveSelection || !prescriptions.value.some((p) => p.id === selectedId.value)) {
+    const linkedId = linkedPrescriptionId.value
+    if (linkedId && prescriptions.value.some((p) => p.id === linkedId)) {
+      // 通知点击直达处方详情：优先选中链接指定记录。
+      selectedId.value = linkedId
+    } else if (!preserveSelection || !prescriptions.value.some((p) => p.id === selectedId.value)) {
       selectedId.value = prescriptions.value[0]?.id ?? null
     }
   } catch (err) {
@@ -134,12 +187,62 @@ async function handleSubmit(p: PrescriptionView) {
     const updated = await submitPrescription(p.id)
     prescriptions.value = prescriptions.value.map((item) => (item.id === updated.id ? updated : item))
     ElMessage.success('已提交教师复核')
+    void loadTimeline(updated.id)
   } catch (err) {
     ElMessage.error(errorMessage(err))
   } finally {
     submittingId.value = null
   }
 }
+
+/**
+ * 已驳回记录禁止原地修改：基于当前筛查选项新建一条 DRAFT，原 REJECTED 记录与时间轴保留。
+ */
+async function handleRegenerate(p: PrescriptionView) {
+  if (creating.value || regeneratingId.value) return
+  regeneratingId.value = p.id
+  try {
+    const created = await createPrescription({ testId: null, screening: { ...screening } })
+    prescriptions.value = [created, ...prescriptions.value.filter((item) => item.id !== created.id)]
+    selectedId.value = created.id
+    if (created.state === 'REFERRAL_ONLY') {
+      ElMessage.warning('新筛查结果为高风险：仅提供转诊建议，不生成训练处方')
+    } else {
+      ElMessage.success(`已生成新草案 #${created.id}；原驳回记录 #${p.id} 与审批时间轴保留`)
+    }
+  } catch (err) {
+    ElMessage.error(errorMessage(err))
+  } finally {
+    regeneratingId.value = null
+  }
+}
+
+// 选中处方变化时重新拉取时间轴，避免旧处方节点残留。
+watch(
+  () => selected.value?.id,
+  (id) => {
+    timelineSeq += 1
+    timeline.value = []
+    timelineError.value = ''
+    timelineLoading.value = false
+    if (id) void loadTimeline(id)
+  },
+  { immediate: true },
+)
+
+// 通知链接在同一页面内变更 prescriptionId 时同步选中；列表未加载时重新拉取。
+watch(
+  () => route.query.prescriptionId,
+  (raw) => {
+    const id = linkedPrescriptionId.value
+    if (!id) return
+    if (prescriptions.value.some((p) => p.id === id)) {
+      selectedId.value = id
+    } else if (raw !== undefined) {
+      void loadList()
+    }
+  },
+)
 
 onMounted(() => {
   loadList(false)
@@ -223,7 +326,7 @@ onMounted(() => {
               <span class="rx-tab__top">
                 <strong>#{{ p.id }}</strong>
                 <span class="tag-inline" :class="`tag-inline--${levelTone(p.screeningLevel)}`">{{ LEVEL_LABELS[p.screeningLevel] || p.screeningLevel }}</span>
-                <span class="tag-inline" :class="`tag-inline--${stateTone(p.state)}`">{{ STATE_LABELS[p.state] || p.state }}</span>
+                <StatusTag :status="p.state" :label="approvalStatusLabel(p.state)" />
               </span>
               <small>{{ formatDateTime(p.createdAt) }}</small>
             </button>
@@ -235,19 +338,30 @@ onMounted(() => {
                 <h3>训练指南 #{{ selected.id }}</h3>
                 <p>{{ selected.statusNote || '—' }}</p>
               </div>
-              <StatusTag :status="selected.state" :label="STATE_LABELS[selected.state] || selected.state" />
+              <div class="rx-detail__badges">
+                <span class="approval-badge" :class="`approval-badge--${approvalStatusTone(selected.state)}`" data-testid="approval-status">
+                  审批状态：{{ approvalStatusLabel(selected.state) }}
+                </span>
+                <StatusTag :status="selected.state" :label="approvalStatusLabel(selected.state)" />
+              </div>
             </div>
 
             <div v-if="selected.screeningLevel === 'HIGH' || selected.state === 'REFERRAL_ONLY'" class="referral">
               <div class="referral__title">
                 <el-icon><FirstAidKit /></el-icon>
-                <strong>建议先完成医学评估，不提供训练处方</strong>
+                <strong>{{ selected.screeningLevel === 'HIGH' ? '高风险转诊：建议先完成医学评估，不提供训练处方' : '经教师复核升级转诊：建议先完成医学评估，暂不执行训练处方' }}</strong>
               </div>
               <p>{{ selected.referralAdvice || '请携带筛查结果前往校医院或正规医疗机构进行运动风险评估，经医生许可后再开始训练。' }}</p>
-              <p class="referral__note">系统已阻断该记录进入执行态，不能提交复核或直接执行。</p>
+              <p class="referral__note">系统已阻断该记录进入执行态，不能提交复核、不能生成周计划或直接执行。</p>
             </div>
 
-            <template v-else-if="selected.fittVpDraft">
+            <div v-if="selected.state === 'REJECTED'" class="rejected-box" role="alert">
+              <strong>教师已驳回该处方</strong>
+              <p class="rejected-box__comment">驳回意见：{{ rejectionReason }}</p>
+              <p class="rejected-box__note">原驳回记录与审批时间轴不可修改；请调整左侧健康筛查选项后点击「重新生成新草案」，系统将新建一条待提交草案并保留本条记录。</p>
+            </div>
+
+            <template v-if="selected.fittVpDraft">
               <div class="fitt-grid">
                 <div class="fitt-item">
                   <span class="fitt-label">F · 频次 Frequency<em>每周练几次</em></span>
@@ -298,14 +412,8 @@ onMounted(() => {
                 </ul>
               </div>
 
-              <div v-if="selected.reviewerName || selected.reviewComment" class="review-note">
-                <strong>教师复核：</strong>{{ selected.reviewerName || '—' }}
-                <span v-if="selected.reviewedAt"> · {{ formatDateTime(selected.reviewedAt) }}</span>
-                <p v-if="selected.reviewComment">意见：{{ selected.reviewComment }}</p>
-              </div>
-
               <div class="rx-actions">
-                <span v-if="selected.executable" class="exec-badge"><el-icon><CircleCheck /></el-icon>已通过教师复核，可按草案执行</span>
+                <span v-if="selected.executable && selected.screeningLevel !== 'HIGH'" class="exec-badge"><el-icon><CircleCheck /></el-icon>已通过教师复核，可按草案执行</span>
                 <el-button
                   v-else-if="selected.state === 'DRAFT'"
                   type="primary"
@@ -314,10 +422,40 @@ onMounted(() => {
                 >
                   <el-icon><Promotion /></el-icon><span>提交教师复核</span>
                 </el-button>
-                <span v-else-if="selected.state === 'PENDING_REVIEW'" class="muted-note">已提交，等待体育教师复核</span>
-                <span v-else-if="selected.state === 'REJECTED'" class="muted-note">教师已驳回，请根据复核意见调整后重新筛查生成</span>
+                <span v-else-if="selected.state === 'PENDING_REVIEW'" class="muted-note">已提交，等待体育教师审批</span>
+                <el-button
+                  v-else-if="selected.state === 'REJECTED'"
+                  type="primary"
+                  :loading="regeneratingId === selected.id"
+                  @click="handleRegenerate(selected)"
+                >
+                  <el-icon><RefreshRight /></el-icon><span>重新生成新草案</span>
+                </el-button>
+                <el-button
+                  v-if="canCreatePlanFromPrescription"
+                  type="primary"
+                  class="plan-link-btn"
+                  @click="goCreatePlanFromPrescription"
+                >
+                  <el-icon><Calendar /></el-icon><span>按此草案生成本周计划</span>
+                </el-button>
               </div>
             </template>
+
+            <!-- 审批时间轴：来自服务端只读接口，覆盖生成/提交/通过/驳回/修订/升级转诊/高风险转诊 -->
+            <div class="approval-section">
+              <div class="approval-section__head">
+                <h3 class="approval-section__title">审批时间轴</h3>
+                <el-button text size="small" :loading="timelineLoading" @click="selected && loadTimeline(selected.id)">刷新</el-button>
+              </div>
+              <p v-if="timelineError" class="approval-error" role="alert">
+                {{ timelineError }}
+                <el-button link type="primary" @click="selected && loadTimeline(selected.id)">重试</el-button>
+              </p>
+              <p v-else-if="timelineLoading && timelineSteps.length === 0" class="muted-note">正在加载审批时间轴…</p>
+              <ApprovalTimeline v-else-if="timelineSteps.length" :steps="timelineSteps" label="训练指南审批时间轴" />
+              <p v-else class="muted-note">暂无审批记录</p>
+            </div>
 
             <p v-if="selected.disclaimer" class="disclaimer"><el-icon><InfoFilled /></el-icon>{{ selected.disclaimer }}</p>
           </div>
@@ -331,13 +469,13 @@ onMounted(() => {
 .ext-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .training-grid {
   display: grid;
   grid-template-columns: 420px minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: start;
 }
 
@@ -345,7 +483,7 @@ onMounted(() => {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--space-4);
+  padding: 20px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -410,15 +548,16 @@ onMounted(() => {
   flex-direction: column;
   gap: 2px;
   padding: 6px 10px;
-  border: 1px solid var(--color-border-light);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
   cursor: pointer;
+  transition: background-color var(--motion-fast);
 }
 
 .check-item--on {
-  border-color: var(--color-warning-border);
   background: var(--color-warning-soft);
+  box-shadow: inset 3px 0 0 var(--color-warning-border);
 }
 
 .check-item small {
@@ -445,7 +584,7 @@ onMounted(() => {
   min-width: 150px;
   text-align: left;
   padding: 8px 10px;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
   cursor: pointer;
@@ -453,11 +592,13 @@ onMounted(() => {
   flex-direction: column;
   gap: 4px;
   color: var(--color-text-secondary);
+  transition: background-color var(--motion-fast), color var(--motion-fast);
 }
 
 .rx-tab--active {
-  border-color: var(--color-primary);
   background: var(--color-primary-soft);
+  color: var(--color-text-primary);
+  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .rx-tab__top {
@@ -514,8 +655,78 @@ onMounted(() => {
   line-height: 1.5;
 }
 
+.rx-detail__badges {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.approval-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+}
+
+.approval-badge--success {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+}
+
+.approval-badge--warning {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+
+.approval-badge--danger {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+
+.rejected-box {
+  border-left: 3px solid var(--color-danger);
+  background: var(--color-danger-soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rejected-box strong {
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+.rejected-box__comment {
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.rejected-box__note {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+  overflow-wrap: anywhere;
+}
+
 .referral {
-  border: 1px solid var(--color-danger-border);
+  border: 0;
+  border-left: 3px solid var(--color-danger-border);
   background: var(--color-danger-soft);
   border-radius: var(--radius-md);
   padding: var(--space-4);
@@ -548,7 +759,6 @@ onMounted(() => {
 }
 
 .fitt-item {
-  border: 1px solid var(--color-border-light);
   background: var(--color-bg-muted);
   border-radius: var(--radius-md);
   padding: var(--space-3);
@@ -589,9 +799,8 @@ onMounted(() => {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-light);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-light);
 }
 
 .type-row ul {
@@ -618,7 +827,7 @@ onMounted(() => {
 
 .note-block {
   padding: var(--space-3);
-  border: 1px solid var(--color-border-light);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
 }
@@ -632,19 +841,39 @@ onMounted(() => {
 }
 
 .note-block--safety {
-  border-color: var(--color-warning-border);
+  border-left: 3px solid var(--color-warning-border);
   background: var(--color-warning-soft);
 }
 
-.review-note {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  border-left: 3px solid var(--color-primary);
-  padding-left: var(--space-3);
+.approval-section {
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-.review-note p {
-  margin-top: 4px;
+.approval-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.approval-section__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.approval-error {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
 }
 
 .rx-actions {
@@ -652,6 +881,19 @@ onMounted(() => {
   align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
+}
+
+.plan-link-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding-block: 6px;
+  white-space: normal;
+  text-align: left;
+}
+
+.plan-link-btn :deep(span) {
+  white-space: normal;
 }
 
 .exec-badge {
@@ -689,6 +931,14 @@ onMounted(() => {
   .fitt-grid,
   .type-row {
     grid-template-columns: 1fr;
+  }
+
+  .rx-detail__head {
+    flex-wrap: wrap;
+  }
+
+  .rx-detail__badges {
+    justify-content: flex-start;
   }
 }
 </style>

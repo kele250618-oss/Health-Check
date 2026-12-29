@@ -39,6 +39,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -947,5 +953,235 @@ class ExtV2IntegrationTest {
                 "SELECT COUNT(*) FROM ext_health_screening WHERE id = ? AND clearance_required = 1 " +
                         "AND has_warning_symptoms = 1 AND status = 'ACTIVE' AND valid_until > NOW(3)", Integer.class, screeningId);
         assertThat(latestGuards).isEqualTo(1);
+    }
+
+    // ==================== 处方审批流：时间轴 / 通知 / 驳回重提 / 升级转诊 / 并发锁 ====================
+
+    private JsonNode findTimelineEvent(JsonNode timeline, String action) {
+        for (JsonNode event : timeline) {
+            if (action.equals(event.path("action").asText())) {
+                return event;
+            }
+        }
+        throw new AssertionError("时间轴缺少动作 " + action + "，实际=" + timeline);
+    }
+
+    private List<Integer> runConcurrently(Callable<MvcResult> first, Callable<MvcResult> second) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Callable<Integer> task1 = () -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                return first.call().getResponse().getStatus();
+            };
+            Callable<Integer> task2 = () -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                return second.call().getResponse().getStatus();
+            };
+            Future<Integer> f1 = pool.submit(task1);
+            Future<Integer> f2 = pool.submit(task2);
+            assertThat(ready.await(5, TimeUnit.SECONDS)).as("并发线程就绪").isTrue();
+            start.countDown();
+            return List.of(f1.get(20, TimeUnit.SECONDS), f2.get(20, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @Order(11)
+    @DisplayName("F2 审批时间轴与通知闭环：提交/通过/驳回/升级转诊聚合、站内通知直达详情、驳回后重建新草案、HIGH 禁审批")
+    void prescriptionApprovalTimelineAndNotifications() throws Exception {
+        Map<String, Object> lowScreen = screeningLow();
+        JsonNode low = expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions",
+                map("testId", 201, "screening", lowScreen)));
+        long lowId = low.path("id").asLong();
+        // 提交前时间轴仅有生成节点
+        JsonNode beforeSubmit = expectOk(doGet(studentA,
+                "/api/v1/ext/students/me/prescriptions/" + lowId + "/timeline"));
+        assertThat(beforeSubmit).hasSize(1);
+        assertThat(beforeSubmit.get(0).path("action").asText()).isEqualTo("GENERATE");
+
+        JsonNode submitted = expectOk(doPost(studentA,
+                "/api/v1/ext/students/me/prescriptions/" + lowId + "/submit", null));
+        assertThat(submitted.path("state").asText()).isEqualTo("PENDING_REVIEW");
+
+        JsonNode teacherTimeline = expectOk(doGet(teacher1,
+                "/api/v1/ext/teachers/prescriptions/" + lowId + "/timeline"));
+        JsonNode submitEvent = findTimelineEvent(teacherTimeline, "SUBMIT");
+        assertThat(submitEvent.path("actionLabel").asText()).isEqualTo("提交复核");
+        assertThat(submitEvent.path("actorName").asText()).isEqualTo("学生甲");
+        assertThat(submitEvent.path("actorRole").asText()).isEqualTo("STUDENT");
+        assertThat(submitEvent.path("actorRoleLabel").asText()).isEqualTo("学生");
+        assertThat(submitEvent.path("fromState").asText()).isEqualTo("DRAFT");
+        assertThat(submitEvent.path("toState").asText()).isEqualTo("PENDING_REVIEW");
+        // 未授权教师不可读取时间轴
+        expectError(doGet(teacher2, "/api/v1/ext/teachers/prescriptions/" + lowId + "/timeline"), 403, "CLASS_FORBIDDEN");
+
+        JsonNode approved = expectOk(doPost(teacher1,
+                "/api/v1/ext/teachers/prescriptions/" + lowId + "/review",
+                map("action", "APPROVE", "comment", "同意按草案执行，注意安全")));
+        assertThat(approved.path("state").asText()).isEqualTo("APPROVED");
+        JsonNode approvedTimeline = expectOk(doGet(studentA,
+                "/api/v1/ext/students/me/prescriptions/" + lowId + "/timeline"));
+        JsonNode approveEvent = findTimelineEvent(approvedTimeline, "APPROVE");
+        assertThat(approveEvent.path("actorName").asText()).isEqualTo("王老师");
+        assertThat(approveEvent.path("actorRole").asText()).isEqualTo("TEACHER");
+        assertThat(approveEvent.path("actorRoleLabel").asText()).isEqualTo("教师");
+        assertThat(approveEvent.path("comment").asText()).contains("同意按草案执行");
+        assertThat(approveEvent.path("fromState").asText()).isEqualTo("PENDING_REVIEW");
+        assertThat(approveEvent.path("toState").asText()).isEqualTo("APPROVED");
+        assertThat(approveEvent.path("time").asText()).isNotBlank();
+        Map<String, Object> approvedNotice = jdbc.queryForMap(
+                "SELECT type, title, content, link FROM notifications WHERE user_id = 4 AND type = ? ORDER BY id DESC LIMIT 1",
+                "PRESCRIPTION_APPROVED");
+        String expectedLink = "/student/ext/training?prescriptionId=" + lowId;
+        assertThat(approvedNotice.get("link")).isEqualTo(expectedLink);
+        assertThat(String.valueOf(approvedNotice.get("content"))).contains("训练处方 #" + lowId);
+
+        // 驳回：必填意见、时间轴与通知保留意见，驳回记录不可原地改回
+        JsonNode medium = expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions",
+                map("testId", 201, "screening", lowScreen)));
+        long mediumId = medium.path("id").asLong();
+        expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions/" + mediumId + "/submit", null));
+        JsonNode rejected = expectOk(doPost(teacher1,
+                "/api/v1/ext/teachers/prescriptions/" + mediumId + "/review",
+                map("action", "REJECT", "comment", "请补充近期疲劳恢复情况后再申请")));
+        assertThat(rejected.path("state").asText()).isEqualTo("REJECTED");
+        assertThat(rejected.path("reviewComment").asText()).contains("请补充近期疲劳恢复情况");
+        JsonNode rejectedTimeline = expectOk(doGet(teacher1,
+                "/api/v1/ext/teachers/prescriptions/" + mediumId + "/timeline"));
+        JsonNode rejectEvent = findTimelineEvent(rejectedTimeline, "REJECT");
+        assertThat(rejectEvent.path("comment").asText()).contains("请补充近期疲劳恢复情况");
+        assertThat(rejectEvent.path("toState").asText()).isEqualTo("REJECTED");
+        assertThat(rejectEvent.path("actorRoleLabel").asText()).isEqualTo("教师");
+        Map<String, Object> rejectedNotice = jdbc.queryForMap(
+                "SELECT type, content, link FROM notifications WHERE user_id = 4 AND type = ? ORDER BY id DESC LIMIT 1",
+                "PRESCRIPTION_REJECTED");
+        assertThat(rejectedNotice.get("link")).isEqualTo("/student/ext/training?prescriptionId=" + mediumId);
+        assertThat(String.valueOf(rejectedNotice.get("content"))).contains("请补充近期疲劳恢复情况");
+        // 重新生成新草案：新记录为 DRAFT，原 REJECTED 记录与意见保持不变
+        JsonNode regenerated = expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions",
+                map("testId", 201, "screening", lowScreen)));
+        long regeneratedId = regenerated.path("id").asLong();
+        assertThat(regeneratedId).isNotEqualTo(mediumId);
+        assertThat(regenerated.path("state").asText()).isEqualTo("DRAFT");
+        Map<String, Object> rejectedRow = jdbc.queryForMap(
+                "SELECT state, review_comment FROM ext_training_prescription WHERE id = ?", mediumId);
+        assertThat(rejectedRow.get("state")).isEqualTo("REJECTED");
+        assertThat(String.valueOf(rejectedRow.get("review_comment"))).contains("请补充近期疲劳恢复情况");
+        expectError(doPost(teacher1, "/api/v1/ext/teachers/prescriptions/" + mediumId + "/review",
+                map("action", "APPROVE", "comment", "尝试原地改回")), 409, "INVALID_STATE");
+
+        // 升级转诊：教师必须填写意见，草案清空、转诊建议落库并通知学生
+        JsonNode toEscalate = expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions",
+                map("testId", 201, "screening", lowScreen)));
+        long escalateId = toEscalate.path("id").asLong();
+        expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions/" + escalateId + "/submit", null));
+        expectError(doPost(teacher1, "/api/v1/ext/teachers/prescriptions/" + escalateId + "/review",
+                map("action", "ESCALATE", "comment", "")), 422, "INVALID_REVIEW");
+        JsonNode escalated = expectOk(doPost(teacher1,
+                "/api/v1/ext/teachers/prescriptions/" + escalateId + "/review",
+                map("action", "ESCALATE", "comment", "筛查与现场情况需先转诊评估")));
+        assertThat(escalated.path("state").asText()).isEqualTo("REFERRAL_ONLY");
+        assertThat(escalated.path("executable").asBoolean()).isFalse();
+        assertThat(escalated.path("fittVpDraft").isNull()).isTrue();
+        assertThat(escalated.path("referralAdvice").asText()).contains("先转诊评估");
+        assertThat(escalated.path("reviewerName").asText()).isEqualTo("王老师");
+        JsonNode escalatedTimeline = expectOk(doGet(studentA,
+                "/api/v1/ext/students/me/prescriptions/" + escalateId + "/timeline"));
+        JsonNode escalateEvent = findTimelineEvent(escalatedTimeline, "ESCALATE");
+        assertThat(escalateEvent.path("actionLabel").asText()).isEqualTo("升级转诊");
+        assertThat(escalateEvent.path("actorRole").asText()).isEqualTo("TEACHER");
+        assertThat(escalateEvent.path("comment").asText()).contains("先转诊评估");
+        assertThat(escalateEvent.path("fromState").asText()).isEqualTo("PENDING_REVIEW");
+        assertThat(escalateEvent.path("toState").asText()).isEqualTo("REFERRAL_ONLY");
+        Map<String, Object> referralNotice = jdbc.queryForMap(
+                "SELECT type, content, link FROM notifications WHERE user_id = 4 AND type = ? ORDER BY id DESC LIMIT 1",
+                "PRESCRIPTION_REFERRAL");
+        assertThat(referralNotice.get("link")).isEqualTo("/student/ext/training?prescriptionId=" + escalateId);
+        assertThat(String.valueOf(referralNotice.get("content"))).contains("先转诊评估");
+        expectError(doPost(teacher1, "/api/v1/ext/teachers/prescriptions/" + escalateId + "/review",
+                map("action", "APPROVE", "comment", "终态后再次通过")), 409, "INVALID_STATE");
+
+        // HIGH 异常数据（state 被改为 PENDING_REVIEW）也必须禁止审批，不写通知
+        Map<String, Object> highScreen = screeningLow();
+        highScreen.put("chestPainOrDizziness", true);
+        JsonNode high = expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions",
+                map("testId", 201, "screening", highScreen)));
+        long highId = high.path("id").asLong();
+        assertThat(high.path("state").asText()).isEqualTo("REFERRAL_ONLY");
+        // 数据库约束本身禁止 HIGH 非转诊态；为验证服务层兜底，临时移除约束构造异常数据并在 finally 恢复。
+        jdbc.execute("ALTER TABLE ext_training_prescription DROP CHECK chk_ext_train_high_risk");
+        try {
+            jdbc.update("UPDATE ext_training_prescription SET state = 'PENDING_REVIEW' WHERE id = ?", highId);
+            expectError(doPost(teacher1, "/api/v1/ext/teachers/prescriptions/" + highId + "/review",
+                    map("action", "APPROVE", "comment", "异常高风险尝试通过")), 422, "HIGH_RISK_REFERRAL_ONLY");
+        } finally {
+            jdbc.update("UPDATE ext_training_prescription SET state = 'REFERRAL_ONLY' WHERE id = ?", highId);
+            jdbc.execute("ALTER TABLE ext_training_prescription ADD CONSTRAINT chk_ext_train_high_risk CHECK " +
+                    "(screening_level <> 'HIGH' OR (state = 'REFERRAL_ONLY' AND fitt_vp_draft IS NULL AND referral_advice IS NOT NULL))");
+        }
+        Integer highApprovedNotices = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = 4 AND type = 'PRESCRIPTION_APPROVED' AND link = ?",
+                Integer.class, "/student/ext/training?prescriptionId=" + highId);
+        assertThat(highApprovedNotices).isZero();
+        // 高风险筛查联动撤回旧活跃处方：旧处方时间轴应补写系统升级转诊节点
+        JsonNode regeneratedTimeline = expectOk(doGet(teacher1,
+                "/api/v1/ext/teachers/prescriptions/" + regeneratedId + "/timeline"));
+        JsonNode autoEscalated = findTimelineEvent(regeneratedTimeline, "ESCALATE");
+        assertThat(autoEscalated.path("actorRole").asText()).isEqualTo("SYSTEM");
+        assertThat(autoEscalated.path("toState").asText()).isEqualTo("REFERRAL_ONLY");
+        assertThat(autoEscalated.path("comment").asText()).contains("高风险");
+    }
+
+    @Test
+    @Order(12)
+    @DisplayName("F2 并发保护：提交复核与教师审批并发时仅一个成功，其余 409，锁版本与审计/通知各只增一次")
+    void prescriptionConcurrentLocking() throws Exception {
+        JsonNode created = expectOk(doPost(studentA, "/api/v1/ext/students/me/prescriptions",
+                map("testId", 201, "screening", screeningLow())));
+        long id = created.path("id").asLong();
+        Session studentA2 = login("student_a");
+        List<Integer> submitStatuses = runConcurrently(
+                () -> doPost(studentA, "/api/v1/ext/students/me/prescriptions/" + id + "/submit", null),
+                () -> doPost(studentA2, "/api/v1/ext/students/me/prescriptions/" + id + "/submit", null));
+        assertThat(submitStatuses).containsExactlyInAnyOrder(200, 409);
+        Map<String, Object> submitRow = jdbc.queryForMap(
+                "SELECT state, lock_version FROM ext_training_prescription WHERE id = ?", id);
+        assertThat(submitRow.get("state")).isEqualTo("PENDING_REVIEW");
+        assertThat(((Number) submitRow.get("lock_version")).intValue()).isEqualTo(1);
+        Integer submitAudits = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM ext_ai_audit_log WHERE event_type = 'PRESCRIPTION_SUBMIT' " +
+                        "AND JSON_UNQUOTE(JSON_EXTRACT(conflict_detail, '$.prescriptionId')) = CAST(? AS CHAR)",
+                Integer.class, id);
+        assertThat(submitAudits).isEqualTo(1);
+
+        Session teacher1b = login("teacher1");
+        List<Integer> reviewStatuses = runConcurrently(
+                () -> doPost(teacher1, "/api/v1/ext/teachers/prescriptions/" + id + "/review",
+                        map("action", "APPROVE", "comment", "并发通过 A")),
+                () -> doPost(teacher1b, "/api/v1/ext/teachers/prescriptions/" + id + "/review",
+                        map("action", "APPROVE", "comment", "并发通过 B")));
+        assertThat(reviewStatuses).containsExactlyInAnyOrder(200, 409);
+        Map<String, Object> reviewRow = jdbc.queryForMap(
+                "SELECT state, lock_version FROM ext_training_prescription WHERE id = ?", id);
+        assertThat(reviewRow.get("state")).isEqualTo("APPROVED");
+        assertThat(((Number) reviewRow.get("lock_version")).intValue()).isEqualTo(2);
+        Integer approveAudits = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM ext_ai_audit_log WHERE event_type = 'MANUAL_REVIEW' AND review_action = 'APPROVE' " +
+                        "AND JSON_UNQUOTE(JSON_EXTRACT(conflict_detail, '$.prescriptionId')) = CAST(? AS CHAR)",
+                Integer.class, id);
+        assertThat(approveAudits).isEqualTo(1);
+        Integer approvedNotices = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = 4 AND type = 'PRESCRIPTION_APPROVED' AND link = ?",
+                Integer.class, "/student/ext/training?prescriptionId=" + id);
+        assertThat(approvedNotices).isEqualTo(1);
+        JsonNode timeline = expectOk(doGet(studentA,
+                "/api/v1/ext/students/me/prescriptions/" + id + "/timeline"));
+        assertThat(timeline.toString()).contains("提交复核").contains("审批通过");
     }
 }

@@ -2,20 +2,29 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Check, Close, EditPen, RefreshRight, Warning } from '@element-plus/icons-vue'
+import ApprovalTimeline from '@/components/ApprovalTimeline.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
   getTeacherPrescription,
+  getTeacherPrescriptionTimeline,
   listTeacherPrescriptions,
   reviewPrescription,
   type FittVpDraft,
+  type PrescriptionTimelineEvent,
   type PrescriptionView,
   type ScreeningLevel,
 } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { formatDateTime } from '@/utils/format'
 import { itemLabel, itemNames, loadItemNameMap, rpeLevelLabel } from '@/utils/extLabels'
+import {
+  approvalStatusLabel,
+  approvalStatusTone,
+  rejectionComment,
+  timelineToSteps,
+} from '@/utils/prescriptionApproval'
 
 const STATE_OPTIONS = [
   { value: 'PENDING_REVIEW', label: '待复核' },
@@ -51,11 +60,17 @@ const loadError = ref('')
 const items = ref<PrescriptionView[]>([])
 const selected = ref<PrescriptionView | null>(null)
 const detailLoading = ref(false)
-const action = ref<'APPROVE' | 'REJECT' | 'REVISE'>('APPROVE')
+const action = ref<'APPROVE' | 'REJECT' | 'REVISE' | 'ESCALATE'>('APPROVE')
 const comment = ref('')
 const draftText = ref('')
 const submitting = ref(false)
 const itemNameMap = ref<Record<string, string>>({})
+const timeline = ref<PrescriptionTimelineEvent[]>([])
+const timelineLoading = ref(false)
+const timelineError = ref('')
+let timelineSeq = 0
+const timelineSteps = computed(() => timelineToSteps(timeline.value))
+const rejectionReason = computed(() => rejectionComment(selected.value, timeline.value))
 
 function isHighLevel(level: string | null | undefined): boolean {
   return (level || '').toUpperCase() === 'HIGH'
@@ -83,6 +98,28 @@ const emptyDescription = computed(() =>
     ? '高风险记录通常为「仅转诊」状态，请将复核状态切换为「仅转诊」或「全部状态」查看。'
     : '切换上方复核状态或风险等级筛选查看其他记录。',
 )
+
+/** 审批时间轴由服务端只读接口聚合（提交/通过/驳回/修订/升级转诊/高风险转诊），不在前端伪造节点。 */
+async function loadTimeline(id: number) {
+  const seq = ++timelineSeq
+  timelineLoading.value = true
+  timelineError.value = ''
+  try {
+    const events = await getTeacherPrescriptionTimeline(id)
+    if (seq === timelineSeq && selected.value?.id === id) {
+      timeline.value = Array.isArray(events) ? events : []
+    }
+  } catch (err) {
+    if (seq === timelineSeq) {
+      timeline.value = []
+      timelineError.value = errorMessage(err)
+    }
+  } finally {
+    if (seq === timelineSeq) {
+      timelineLoading.value = false
+    }
+  }
+}
 
 function errorMessage(err: unknown): string {
   return err instanceof ApiError ? err.message : '请求失败，请稍后重试'
@@ -144,12 +181,15 @@ async function loadList() {
 
 async function selectItem(item: PrescriptionView): Promise<boolean> {
   detailLoading.value = true
+  timeline.value = []
+  timelineError.value = ''
   try {
     const detail = await getTeacherPrescription(item.id)
     selected.value = detail
     action.value = 'APPROVE'
     comment.value = ''
     draftText.value = detail.fittVpDraft ? JSON.stringify(detail.fittVpDraft, null, 2) : ''
+    await loadTimeline(detail.id)
     return true
   } catch (err) {
     ElMessage.error(errorMessage(err))
@@ -170,8 +210,8 @@ async function submitReview() {
     ElMessage.warning('仅待复核状态可提交复核')
     return
   }
-  if ((action.value === 'REJECT' || action.value === 'REVISE') && comment.value.trim().length < 2) {
-    ElMessage.warning('驳回或修订必须填写复核意见')
+  if ((action.value === 'REJECT' || action.value === 'REVISE' || action.value === 'ESCALATE') && comment.value.trim().length < 2) {
+    ElMessage.warning('驳回、修订或升级转诊必须填写复核意见')
     return
   }
   let parsedDraft: FittVpDraft | null = null
@@ -192,10 +232,19 @@ async function submitReview() {
     })
     selected.value = updated
     ElMessage.success(
-      action.value === 'APPROVE' ? '已通过复核，处方进入可执行状态' : action.value === 'REJECT' ? '已驳回该处方' : '已修订并保存草案',
+      action.value === 'APPROVE'
+        ? '已通过复核，处方进入可执行状态'
+        : action.value === 'REJECT'
+          ? '已驳回该处方'
+          : action.value === 'ESCALATE'
+            ? '已升级为转诊建议，并通知学生'
+            : '已修订并保存草案',
     )
     items.value = await listTeacherPrescriptions(stateParam())
     await syncSelection({ keep: updated })
+    if (selected.value?.id === updated.id) {
+      await loadTimeline(updated.id)
+    }
   } catch (err) {
     ElMessage.error(errorMessage(err))
   } finally {
@@ -236,7 +285,7 @@ onMounted(() => {
     <section class="hc-card hc-card--padded filter-bar" aria-label="处方筛选">
       <label class="filter-field">
         <span>复核状态</span>
-        <el-select v-model="stateFilter" class="filter-select" aria-label="按复核状态筛选">
+        <el-select v-model="stateFilter" class="filter-select" placeholder="全部状态" aria-label="按复核状态筛选">
           <el-option v-for="o in STATE_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
         </el-select>
       </label>
@@ -300,6 +349,9 @@ onMounted(() => {
               <span class="chip" :class="`chip--${(selected.screeningLevel || 'unknown').toLowerCase()}`">
                 {{ LEVEL_LABELS[selected.screeningLevel] || selected.screeningLevel || '未知风险' }}
               </span>
+              <span class="approval-badge" :class="`approval-badge--${approvalStatusTone(selected.state)}`" data-testid="approval-status">
+                审批状态：{{ approvalStatusLabel(selected.state) }}
+              </span>
               <StatusTag :status="selected.state" :label="STATE_LABELS[selected.state] || selected.state" />
             </div>
           </div>
@@ -309,11 +361,16 @@ onMounted(() => {
             <p class="referral__advice">
               <span class="referral__label">转诊建议：</span>{{ selected.referralAdvice || '暂未返回转诊建议，请以校医院或正规医疗机构的运动风险评估为准。' }}
             </p>
-            <p>高风险记录不生成可执行处方草案，系统已阻断其提交与执行；本页不提供通过、驳回或修订操作。</p>
+            <p>高风险记录不生成可执行处方草案，系统已阻断其提交与执行；本页不提供通过、驳回、修订或升级转诊操作。</p>
           </div>
           <div v-else-if="selected.referralAdvice" class="referral">
             <strong>转诊建议：</strong>{{ selected.referralAdvice }}
             <p>该记录附带转诊建议，请结合医疗评估意见处理。</p>
+          </div>
+
+          <div v-if="selected.state === 'REJECTED'" class="rejection-note" role="note">
+            <strong>驳回意见：</strong>{{ rejectionReason }}
+            <p>该记录保持“已驳回”状态，不可原地改回通过；学生需据意见重新生成新草案，原审批轨迹保留。</p>
           </div>
 
           <div v-if="detailLoading" class="loading-inline">正在加载处方详情…</div>
@@ -341,10 +398,18 @@ onMounted(() => {
             </div>
           </template>
 
-          <div v-if="selected.reviewerName || selected.reviewComment" class="history-note">
-            <strong>历史复核：</strong>{{ selected.reviewerName || '—' }}
-            <span v-if="selected.reviewedAt"> · {{ formatDateTime(selected.reviewedAt) }}</span>
-            <p v-if="selected.reviewComment">意见：{{ selected.reviewComment }}</p>
+          <div class="approval-section">
+            <div class="approval-section__head">
+              <h3 class="approval-section__title">审批时间轴</h3>
+              <el-button text size="small" :loading="timelineLoading" @click="selected && loadTimeline(selected.id)">刷新</el-button>
+            </div>
+            <p v-if="timelineError" class="approval-error" role="alert">
+              {{ timelineError }}
+              <el-button link type="primary" @click="selected && loadTimeline(selected.id)">重试</el-button>
+            </p>
+            <p v-else-if="timelineLoading && timelineSteps.length === 0" class="muted-note">正在加载审批时间轴…</p>
+            <ApprovalTimeline v-else-if="timelineSteps.length" :steps="timelineSteps" label="处方审批时间轴" />
+            <p v-else class="muted-note">暂无审批记录</p>
           </div>
 
           <div v-if="canReview && isMediumOrLow" class="review-box">
@@ -353,12 +418,23 @@ onMounted(() => {
               <el-radio-button value="APPROVE">通过</el-radio-button>
               <el-radio-button value="REJECT">驳回</el-radio-button>
               <el-radio-button value="REVISE">修订草案后通过</el-radio-button>
+              <el-radio-button value="ESCALATE">升级转诊</el-radio-button>
             </el-radio-group>
 
             <label class="field">
               <span>复核意见{{ action === 'APPROVE' ? '（选填）' : '（必填）' }}</span>
-              <el-input v-model="comment" type="textarea" :rows="2" maxlength="500" show-word-limit placeholder="请写明判断依据或修改要求" />
+              <el-input
+                v-model="comment"
+                type="textarea"
+                :rows="2"
+                maxlength="500"
+                show-word-limit
+                :placeholder="action === 'ESCALATE' ? '请填写升级转诊原因与转诊建议（将展示给学生）' : '请写明判断依据或修改要求'"
+              />
             </label>
+            <p v-if="action === 'ESCALATE'" class="escalate-hint">
+              升级后处方进入 REFERRAL_ONLY 终态：清空可执行草案、展示转诊建议、通知学生，且不可再审批通过。
+            </p>
 
             <label v-if="action === 'REVISE'" class="field">
               <span>修订后的 FITT-VP 草案 JSON（服务端会重新校验阈值与禁用词）</span>
@@ -389,7 +465,7 @@ onMounted(() => {
 .ext-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .filter-bar {
@@ -425,7 +501,7 @@ onMounted(() => {
 .review-grid {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: start;
 }
 
@@ -472,16 +548,17 @@ onMounted(() => {
   flex-direction: column;
   gap: 5px;
   padding: 10px;
-  border: 1px solid var(--color-border-light);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
   cursor: pointer;
   color: var(--color-text-secondary);
+  transition: background-color var(--motion-fast), color var(--motion-fast);
 }
 
 .list-item--active {
-  border-color: var(--color-primary);
   background: var(--color-primary-soft);
+  color: var(--color-text-primary);
 }
 
 .list-item__top {
@@ -552,9 +629,9 @@ onMounted(() => {
 .chip--high { color: var(--color-danger); background: var(--color-danger-soft); border-color: var(--color-danger-border); }
 
 .referral {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-danger-border);
+  border-left: 3px solid var(--color-danger-border);
   background: var(--color-danger-soft);
   font-size: var(--text-sm);
   color: var(--color-text-primary);
@@ -568,7 +645,7 @@ onMounted(() => {
 }
 
 .referral--high {
-  border-color: var(--color-danger-border);
+  border-left-color: var(--color-danger);
   background: var(--color-danger-soft);
 }
 
@@ -598,7 +675,6 @@ onMounted(() => {
 }
 
 .fitt-item {
-  border: 1px solid var(--color-border-light);
   background: var(--color-bg-muted);
   border-radius: var(--radius-md);
   padding: var(--space-3);
@@ -625,9 +701,8 @@ onMounted(() => {
 }
 
 .draft-block {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -677,15 +752,108 @@ onMounted(() => {
 
 .draft-note--safety {
   background: var(--color-warning-soft);
-  border: 1px solid var(--color-warning-border);
+  border-left: 3px solid var(--color-warning-border);
 }
 
-.history-note {
+.approval-section {
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.approval-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.approval-section__title {
+  margin: 0;
   font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  border-left: 3px solid var(--color-primary);
-  padding-left: var(--space-3);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.approval-error {
+  margin: 0;
+  font-size: var(--text-xs);
   line-height: 1.6;
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
+.muted-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  line-height: 1.6;
+}
+
+.approval-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+}
+
+.approval-badge--success {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+}
+
+.approval-badge--warning {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+
+.approval-badge--danger {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+
+.rejection-note {
+  border-left: 3px solid var(--color-danger);
+  background: var(--color-danger-soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-primary);
+}
+
+.rejection-note strong {
+  color: var(--color-danger);
+}
+
+.rejection-note p {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.escalate-hint {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-left: 3px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .review-box {
@@ -728,14 +896,14 @@ onMounted(() => {
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
-  border: 1px solid var(--color-border-light);
+  border: 0;
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
 }
 
 .locked-note--high {
   background: var(--color-danger-soft);
-  border-color: var(--color-danger-border);
+  border-left: 3px solid var(--color-danger);
   color: var(--color-danger);
   font-weight: 500;
   line-height: 1.6;

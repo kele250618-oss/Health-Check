@@ -13,6 +13,7 @@ import {
   Warning,
 } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -582,17 +583,22 @@ onBeforeUnmount(() => {
               <div>
                 <div class="eyebrow"><span class="eyebrow__line"></span>评分过程</div>
                 <h2>单项得分、区间与加权贡献分</h2>
-                <p>评分由后端使用批次锁定的规则版本计算，所有分值、命中规则编号与贡献分均持久化保存。</p>
               </div>
-              <el-button
-                v-if="detail.status === 'DRAFT'"
-                type="primary"
-                :loading="actionLoading === 'score'"
-                :disabled="detail.missingItems.length > 0 || !!actionLoading"
-                @click="handleScore"
-              >
-                计算评分
-              </el-button>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="评分说明"
+                  content="评分由后端使用批次锁定的规则版本计算，所有分值、命中规则编号与贡献分均持久化保存。"
+                />
+                <el-button
+                  v-if="detail.status === 'DRAFT'"
+                  type="primary"
+                  :loading="actionLoading === 'score'"
+                  :disabled="detail.missingItems.length > 0 || !!actionLoading"
+                  @click="handleScore"
+                >
+                  计算评分
+                </el-button>
+              </div>
             </div>
 
             <div v-if="detail.status === 'DRAFT' && detail.missingItems.length > 0" class="missing-banner">
@@ -617,20 +623,23 @@ onBeforeUnmount(() => {
               <div>
                 <div class="eyebrow"><span class="eyebrow__line"></span>原始值</div>
                 <h2>{{ detail.status === 'SCORED' ? '修改录入值并重新评分' : '补充或修改录入值' }}</h2>
-                <p v-if="detail.canEdit">
-                  单位固定为项目字典计量单位，禁止自动换算；修改已评分记录会回到草稿并作废旧报告。
-                </p>
-                <p v-else>批次已关闭，未发布的常规草稿不可再修改录入值；可改由补测流程处理。</p>
+                <p v-if="!detail.canEdit">批次已关闭，未发布的常规草稿不可再修改录入值；可改由补测流程处理。</p>
               </div>
-              <el-button
-                v-if="detail.canEdit"
-                plain
-                size="small"
-                :disabled="!!actionLoading"
-                @click="fillEditValues"
-              >
-                恢复为已保存值
-              </el-button>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="录入说明"
+                  content="单位固定为项目字典计量单位，禁止自动换算；修改已评分记录会回到草稿并作废旧报告。"
+                />
+                <el-button
+                  v-if="detail.canEdit"
+                  plain
+                  size="small"
+                  :disabled="!!actionLoading"
+                  @click="fillEditValues"
+                >
+                  恢复为已保存值
+                </el-button>
+              </div>
             </div>
 
             <div v-if="!detail.canEdit" class="locked-banner">
@@ -694,19 +703,24 @@ onBeforeUnmount(() => {
               <div>
                 <div class="eyebrow"><span class="eyebrow__line"></span>报告预览</div>
                 <h2>报告只绑定当前修订版本</h2>
-                <p>报告生成状态独立管理；模型超时、非 JSON 或引用错误时自动回退固定模板，不影响成绩发布。</p>
               </div>
-              <el-button
-                v-if="detail.status === 'SCORED' && !reportGenerating"
-                :type="reportFinished ? 'default' : 'primary'"
-                :plain="reportFinished"
-                :loading="actionLoading === 'report'"
-                :disabled="!!actionLoading"
-                @click="generateReport"
-              >
-                {{ reportFinished ? '重新生成报告' : '生成解释报告' }}
-              </el-button>
-              <span v-else-if="reportGenerating" class="generating-chip">报告生成中…</span>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="报告说明"
+                  content="报告生成状态独立管理；模型超时、非 JSON 或引用错误时自动回退固定模板，不影响成绩发布。"
+                />
+                <el-button
+                  v-if="detail.status === 'SCORED' && !reportGenerating"
+                  :type="reportFinished ? 'default' : 'primary'"
+                  :plain="reportFinished"
+                  :loading="actionLoading === 'report'"
+                  :disabled="!!actionLoading"
+                  @click="generateReport"
+                >
+                  {{ reportFinished ? '重新生成报告' : '生成解释报告' }}
+                </el-button>
+                <span v-else-if="reportGenerating" class="generating-chip">报告生成中…</span>
+              </div>
             </div>
 
             <div v-if="actionError && !reviewDialog && !revisionDialog" class="form-error" role="alert">
@@ -741,7 +755,12 @@ onBeforeUnmount(() => {
             <div class="section-head">
               <div>
                 <h3>流程操作</h3>
-                <p>状态与版本校验在事务中完成，冲突返回 409。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="流程说明"
+                  content="状态与版本校验在事务中完成，冲突返回 409。"
+                />
               </div>
             </div>
 
@@ -857,7 +876,13 @@ onBeforeUnmount(() => {
             <div class="section-head">
               <div>
                 <h3>修订链</h3>
-                <p>共 {{ detail.revisions.length }} 个版本，保留每次修订的状态与时间。</p>
+                <p>共 {{ detail.revisions.length }} 个版本。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="修订说明"
+                  content="保留每次修订的状态与时间。"
+                />
               </div>
             </div>
             <ul class="revision-list">

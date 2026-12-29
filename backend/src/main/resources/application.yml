@@ -125,6 +125,15 @@ app:
     review-prompt-version: growth-review-v1
     dimension-version: v1
     timezone: Asia/Shanghai
+  app-auth:
+    # APP-01 一期小程序无状态 Bearer 签名密钥；生产必须显式配置，留空时进程内随机生成（重启后旧 Token 失效）
+    access-token-secret: ${APP_AUTH_TOKEN_SECRET:}
+    access-token-ttl-minutes: ${APP_AUTH_ACCESS_TTL_MINUTES:30}
+    refresh-token-ttl-days: ${APP_AUTH_REFRESH_TTL_DAYS:30}
+    login-max-failures: ${APP_AUTH_LOGIN_MAX_FAILURES:5}
+    login-failure-window-seconds: ${APP_AUTH_LOGIN_FAILURE_WINDOW_SECONDS:300}
+    refresh-rate-limit-per-minute: ${APP_AUTH_REFRESH_RATE_LIMIT_PER_MINUTE:60}
+    allowed-origins: ${APP_AUTH_ALLOWED_ORIGINS:}
   ext-v2:
     enabled: ${EXT_V2_ENABLED:false}
     super-admin-logins: ${EXT_SUPER_ADMIN_LOGINS:admin}
@@ -140,6 +149,9 @@ app:
       # 密钥只读环境变量：优先 AMAP_WEB_KEY，未配置时回退读取本机系统环境变量 GAODE_API_KEY（不写入仓库/日志）
       api-key: ${AMAP_WEB_KEY:${GAODE_API_KEY:}}
       base-url: ${AMAP_BASE_URL:https://restapi.amap.com/v5/place/around}
+      # 桌面 AI 小助手「小康」天气代理（高德 v3 实况）
+      weather-base-url: ${AMAP_WEATHER_BASE_URL:https://restapi.amap.com/v3/weather/weatherInfo}
+      default-adcode: ${AMAP_DEFAULT_ADCODE:350100}
       timeout-seconds: ${AMAP_TIMEOUT_SECONDS:8}
       cache-ttl-minutes: ${AMAP_CACHE_TTL_MINUTES:30}
       default-radius-meters: 3000

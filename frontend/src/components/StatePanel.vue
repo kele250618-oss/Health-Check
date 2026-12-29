@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ElSkeleton } from 'element-plus'
 
 withDefaults(
@@ -135,7 +135,7 @@ defineEmits<{ (e: 'retry'): void }>()
   font-weight: 500;
   font-size: var(--text-sm);
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
 }
 
 .state-panel__retry:hover {

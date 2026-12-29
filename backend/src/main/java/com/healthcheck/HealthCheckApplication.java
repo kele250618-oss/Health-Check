@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import java.util.TimeZone;
 
 @SpringBootApplication
-@MapperScan({"com.healthcheck.mapper", "com.healthcheck.growth.mapper", "com.healthcheck.ext.mapper"})
+@MapperScan({"com.healthcheck.mapper", "com.healthcheck.growth.mapper", "com.healthcheck.ext.mapper", "com.healthcheck.app.mapper"})
 @EnableConfigurationProperties({AppProperties.class, ScorePublicityProperties.class})
 @EnableAsync
 public class HealthCheckApplication {

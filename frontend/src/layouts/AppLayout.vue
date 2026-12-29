@@ -41,6 +41,7 @@ import AppLogo from '@/components/AppLogo.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import FeatureSearch from '@/components/FeatureSearch.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
+import XiaoXiAssistant from '@/components/XiaoXiAssistant.vue'
 import { getUnreadCount } from '@/api/notification'
 import { useTheme } from '@/composables/useTheme'
 import { useAuthStore } from '@/stores/auth'
@@ -93,6 +94,9 @@ const themeToggleLabel = computed(() =>
   resolvedTheme.value === 'dark' ? '切换到浅色模式' : '切换到深色模式',
 )
 const mustChangePassword = computed(() => auth.user?.mustChangePassword === true)
+const assistantVisible = computed(
+  () => auth.isAuthenticated && auth.role === 'STUDENT' && !mustChangePassword.value,
+)
 const unreadCount = ref(0)
 const notificationPanelVisible = ref(false)
 const notificationBellRef = ref<HTMLButtonElement | null>(null)
@@ -1234,6 +1238,8 @@ function goAccountCenter() {
     @unread-change="setUnreadCount"
     @open-all="openNotificationCenter"
   />
+
+  <XiaoXiAssistant v-if="assistantVisible" />
 </template>
 
 <style scoped>
@@ -1320,9 +1326,9 @@ function goAccountCenter() {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .sidebar__close:hover {
@@ -1500,8 +1506,8 @@ function goAccountCenter() {
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .menu-group__header:hover {
@@ -1587,8 +1593,8 @@ function goAccountCenter() {
   font-size: var(--text-base);
   font-weight: 500;
   transition:
-    background-color 0.16s ease,
-    color 0.16s ease,
+    background-color var(--motion-fast),
+    color var(--motion-fast),
     padding-left 220ms cubic-bezier(0.2, 0, 0, 1),
     padding-right 220ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -1777,8 +1783,8 @@ function goAccountCenter() {
   color: var(--color-text-secondary);
   cursor: pointer;
   transition:
-    border-color 0.16s ease,
-    color 0.16s ease;
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .topbar__menu:hover,
@@ -1898,7 +1904,7 @@ function goAccountCenter() {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .topbar__user:hover,
@@ -1997,8 +2003,8 @@ function goAccountCenter() {
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .account-menu__item:hover:not(:disabled) {
@@ -2077,9 +2083,9 @@ function goAccountCenter() {
   font-size: var(--text-2xs);
   cursor: pointer;
   transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .account-menu__appearance-option:hover {

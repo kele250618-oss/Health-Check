@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import EntryActions from './EntryActions.vue'
 import { precisionHint, precisionModeLabel, validMeasurement } from './measurement'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -1030,10 +1030,12 @@ onMounted(() => {
               <div class="section-head">
                 <div>
                   <h3>逐条录入原始值</h3>
-                  <p>
-                    选择学生后填写必测项目，可先保存草稿，再计算评分；缺项时不会生成误导性总分。
-                    无法测试请使用“因故 / 无法测试”留空待补测，或申请免测并到“免测审核”处理；严禁 0 分替代缺项。
-                  </p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="录入说明"
+                    content="选择学生后填写必测项目，可先保存草稿，再计算评分；缺项时不会生成误导性总分。无法测试请使用“因故 / 无法测试”留空待补测，或申请免测并到“免测审核”处理；严禁 0 分替代缺项。"
+                  />
                 </div>
               </div>
 
@@ -1237,13 +1239,15 @@ onMounted(() => {
                   <div>
                     <h3>本批次评分项目</h3>
                     <p>规则 {{ batch.ruleSetCode }} v{{ batch.ruleSetVersion }} · 学生分组 {{ entryGroupCode || '—' }}</p>
-                    <p>项目来源于当前批次绑定的规则集，从考核数据字典 items 选配。未纳入规则集的项目不出现在录入表单。</p>
-                    <p>
-                      权重占比按当前规则集与学生分组（{{ entryGroupCode || '—' }}）的规则配置读取：同一项目在不同规则集或分组下权重占比可能不同，权重随规则集/分组配置，不在项目字典中维护。
-                    </p>
                     <p v-if="ruleSetLoading" class="item-spec__note">正在读取当前规则集的权重占比…</p>
                     <p v-else-if="ruleSetFailed" class="item-spec__note">规则明细加载失败，权重占比暂显示“—”，不影响录入与评分。</p>
                     <p v-if="entryStudentRow && !baseItems.length">该生分组无匹配项目，请核对性别、年级及规则集。</p>
+                  </div>
+                  <div class="section-head__side">
+                    <PageHelpTip
+                      label="评分项目说明"
+                      :content="`项目来源于当前批次绑定的规则集，从考核数据字典 items 选配。未纳入规则集的项目不出现在录入表单。权重占比按当前规则集与学生分组（${entryGroupCode || '—'}）的规则配置读取：同一项目在不同规则集或分组下权重占比可能不同，权重随规则集/分组配置，不在项目字典中维护。`"
+                    />
                   </div>
                 </div>
                 <ul class="item-spec">
@@ -1284,9 +1288,14 @@ onMounted(() => {
               <div class="section-head">
                 <div>
                   <h3>上传 CSV 预检与确认导入</h3>
-                  <p>先预检再确认：预检列出每个错误所在行号；确认导入具备幂等性，同一预检编号重复提交只产生一组明细。</p>
                 </div>
-                <el-button plain :icon="Download" :loading="templateLoading" @click="downloadTemplate">下载空白模板</el-button>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="导入说明"
+                    content="先预检再确认：预检列出每个错误所在行号；确认导入具备幂等性，同一预检编号重复提交只产生一组明细。"
+                  />
+                  <el-button plain :icon="Download" :loading="templateLoading" @click="downloadTemplate">下载空白模板</el-button>
+                </div>
               </div>
 
               <div v-if="batch.status === 'CLOSED'" class="entry-blocked">
@@ -1417,7 +1426,12 @@ onMounted(() => {
                 <div class="section-head">
                   <div>
                     <h3>CSV 格式与校验规则</h3>
-                    <p>模板与示例文件均使用虚构数据。</p>
+                  </div>
+                  <div class="section-head__side">
+                    <PageHelpTip
+                      label="模板说明"
+                      content="模板与示例文件均使用虚构数据。"
+                    />
                   </div>
                 </div>
                 <ul class="help-list">
@@ -1734,10 +1748,10 @@ onMounted(() => {
 
 <style scoped>
 .batch-hero {
-  padding: 22px 24px 18px;
+  padding: 24px 28px 22px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5);
 }
 
 .batch-hero__tags {
@@ -1752,7 +1766,7 @@ onMounted(() => {
   font-weight: 600;
   color: var(--color-text-secondary);
   background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
+  border: 0;
   padding: 2px 9px;
   border-radius: var(--radius-xl);
 }
@@ -1771,18 +1785,20 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   background: var(--color-warning-soft);
-  border: 1px solid var(--color-warning-border);
+  border: 0;
+  border-left: 3px solid var(--color-warning-border);
   color: var(--color-warning);
   font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.6;
 }
 
+/* 主数据区：应测人数作为视觉重心，其余三项紧凑排列，避免四列等宽堆叠 */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1792,8 +1808,8 @@ onMounted(() => {
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px 12px;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  border: 0;
   background: var(--color-bg-muted);
   overflow: hidden;
 }
@@ -1911,9 +1927,10 @@ onMounted(() => {
   gap: 6px;
   margin: -4px 0 14px;
   padding: 8px 11px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   background: var(--color-warning-soft);
-  border: 1px solid var(--color-warning-border);
+  border: 0;
+  border-left: 3px solid var(--color-warning-border);
   color: var(--color-warning);
   font-size: var(--text-2xs);
   line-height: 1.6;
@@ -2001,21 +2018,22 @@ onMounted(() => {
   gap: 6px 10px;
   padding: 10px 12px;
   margin-bottom: 14px;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  border: 0;
+  border-left: 3px solid var(--color-border);
   font-size: var(--text-xs);
   line-height: 1.6;
 }
 
 .precision-banner--demo {
   background: var(--color-warning-soft);
-  border-color: var(--color-warning-border);
+  border-left-color: var(--color-warning-border);
   color: var(--color-warning);
 }
 
 .precision-banner--formal {
   background: var(--color-primary-soft);
-  border-color: var(--color-primary-border);
+  border-left-color: var(--color-primary-border);
   color: var(--color-primary-hover);
 }
 
@@ -2062,9 +2080,9 @@ onMounted(() => {
   gap: 12px;
   padding: 12px 14px;
   margin-bottom: 14px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
+  border: 0;
 }
 
 .entry-group {
@@ -2095,9 +2113,10 @@ onMounted(() => {
   display: flex;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   background: var(--color-warning-soft);
-  border: 1px solid var(--color-warning-border);
+  border: 0;
+  border-left: 3px solid var(--color-warning-border);
   color: var(--color-warning);
   line-height: 1.65;
 }
@@ -2431,7 +2450,7 @@ onMounted(() => {
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg-muted);
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .dropzone:hover,

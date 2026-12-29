@@ -1,5 +1,6 @@
 package com.healthcheck.service;
 
+import com.healthcheck.app.service.AppTokenService;
 import com.healthcheck.common.ApiException;
 import com.healthcheck.common.FieldErrorItem;
 import com.healthcheck.domain.User;
@@ -42,6 +43,7 @@ public class UserAdminService {
     private final PasswordEncoder passwordEncoder;
     private final AccessService accessService;
     private final AuditService auditService;
+    private final AppTokenService appTokenService;
 
     public PageResponse<UserView> list(String role, String keyword, int page, int size) {
         accessService.requireAdmin();
@@ -125,6 +127,11 @@ public class UserAdminService {
             throw ApiException.unprocessable("CANNOT_DISABLE_SELF", "不能停用当前登录的管理员账号");
         }
         userMapper.updateEnabled(id, enabled);
+        if (!enabled) {
+            // 停用即撤销该账号全部小程序 Refresh Token 并递增凭据版本：旧 Token 下一次请求立即失效，重新启用后也必须重新登录。
+            appTokenService.revokeAllForUser(id);
+            userMapper.incrementCredentialVersion(id);
+        }
         auditService.log(actor.getId(), enabled ? "USER_ENABLE" : "USER_DISABLE", "USER", id,
                 (enabled ? "启用" : "停用") + "账号 " + target.getLogin());
         return toView(userMapper.findById(id));

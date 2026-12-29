@@ -591,7 +591,11 @@ describe('AccountCenter 个人中心', () => {
     const { wrapper } = mountPage({ ...student }, 'notifications')
     await flushPromises()
 
-    await buttonByText(wrapper, '通知偏好')!.trigger('click')
+    const prefsButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().trim() === '通知偏好')
+    expect(prefsButton).toBeTruthy()
+    await prefsButton!.trigger('click')
     await flushPromises()
 
     const dialog = wrapper.findComponent(NotificationPreferencesDialog)

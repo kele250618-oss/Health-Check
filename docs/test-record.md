@@ -1217,6 +1217,13 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 定向测试：`npx vitest run src/components/__tests__/ScoreBreakdown.test.ts src/views/__tests__/StudentHome.test.ts src/views/__tests__/TeacherBatchAppeals.test.ts src/utils/__tests__/format.test.ts` → 4 文件 / 22 项通过（`formatWeightPercent(0.4)=="40%"`、`0.1667=="16.67%"`；成绩拆解含 `权重占比`/`40%`/`60%` 且保留 `× 0.40`；教师批次 `权重占比 40%`/`60%`/`30%`/`70%`/`—`）。
 - 全量：`npm test -- --run` → 51 文件 / 361 项通过；`npm run typecheck` 退出 0；`npm run build` 成功（Vite 16.52 s）。无后端/数据库改动。
 
+### 2026-12-29 21:33 CSV 导入说明改为统一页面说明帮助入口
+
+- 改动：`TeacherBatch.vue` CSV 导入标题下的说明段落改为 `PageHelpTip`（label“导入说明”），与“下载空白模板”并排；`TeacherBatchAppeals.test.ts` 新增帮助入口及完整文案断言。
+- 定向：`TeacherBatchAppeals.test.ts` 11 项通过；typecheck 通过。
+- 全量：`vitest.mjs run --maxWorkers=2` → 51 文件 / 361 项通过；默认并发全量运行时 `NotificationCenter.test.ts` 结束后出现 2 条既有 `requestAnimationFrame` 未处理拒绝（测试断言全部通过），限并发复跑无未处理错误；Vite build 成功（2449 modules）。
+- 浏览器：Edge 1440/390 均可见“导入说明”入口，悬停 tooltip 文本完整，页面/body 横向溢出 0，无 JS 异常；证据 `docs/evidence/ui-audit/csv-help-tip-20261229/`。
+
 ### 2026-12-29 21:50 项目字典精度修正与全站页面巡检
 
 - 后端定向：`mvn -q "-Dtest=MeasurementPrecisionTest,NationalStandardIntegrationTest" test` → 通过（退出码 0）；覆盖 `jump` 273.9 保留、273.99→274.0，`shuttle_run_50x8` 10.11→10.2 / 10.10→10.1 进位，整数项目 19.9→19 截断，以及 V25 迁移后 `jump`/`shuttle_run_50x8` 元数据为 `DECIMAL/1`；`V25` 在 `health_check_test` 与本地开发库均已应用。
@@ -1224,3 +1231,96 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 页面巡检：Playwright + 本机 Edge 对公开页（5）、管理员（27 路由）、教师（11）、学生（14）、普通用户（3）、院系教务（3）做 1440×900/390×844 双视口只读巡检，共 121 次页面访问；无横向溢出、无 console/pageerror、无异常 API 响应、无 `undefined/NaN/[object Object]` 异常文本。41 个业务页面 138 次安全交互（页签、刷新/筛选、查看、分页）零异常。
 - 重点交互：侧栏 256→64px 折叠并恢复 256px；分组折叠 aria-expanded false→true→false；全局搜索“项目”命中并跳转 `/admin/items`，“场所”跳转 `/student/ext/venues`；主题切换 `dark` 类生效；公告弹层打开/关闭正常；账户菜单展开并跳转 `/account`；学生首页“查看单项拆解” scrollY=690、区块 top≈88px、激活“单项得分与薄弱项”，“阅读解读报告”激活“教师解读报告”；教师批次“逐条录入”显示权重占比与精度模式、CSV 页签切换正常；规则编辑页显示 `= 20%` 权重换算。
 - 边界/说明：巡检临时普通用户、院系教务账号及其 4 条登录审计记录已删除；并行会话共用 `health_check_test` 运行后端全量测试时存在数据库争用，本记录不将并行会话的后端全量结果计入本次结论；运行中 18080 仍为 20:59 构建的旧 jar，新精度代码需下次重建重启后端后生效。
+
+### 2026-12-29 22:02 FR-08 学期筛选占位修复与 live E2E 复跑
+
+| 命令/场景 | 实际结果 | 证据 |
+| --- | --- | --- |
+| `vitest run src/views/__tests__/AdminOpsOverview.test.ts --maxWorkers=2` | **1 文件 / 10 项通过**，退出码 0 | 控制台；`frontend/src/views/__tests__/AdminOpsOverview.test.ts` 新增 placeholder 断言 |
+| `tests/e2e/admin_teacher_workload_flow.mjs`（HC_FRONTEND=5173、HC_BACKEND=18080，无 `page.route`） | **56 项：50 通过 / 0 失败 / 6 未覆盖**；21:59:42–21:59:52，9.9 s，退出码 0；初始/恢复全部学期选择框显示“全部学期” | [docs/evidence/fr08-live-20261228](evidence/fr08-live-20261228/README.md)（复跑后 `result.json`/截图） |
+
+说明：修复为 `AdminOpsOverview.vue` 学期 `el-select` 增加 `placeholder="全部学期"`（原 `''` 值被 Element Plus 按空值显示“请选择”）。6 项未覆盖仍为真实数据不具备的停用教师、管理员创建/未指定负责教师批次、应测 0 的“—”、批次/教师/学期空态。运行期间并行会话仍在改 `frontend/`、`backend/`、`mobile/`，18080 jar 构建于 21:52:58（早于 21:55 后端源改动）；本轮非最终冻结，未跑后端全量、前端全量/构建或 EXAM-03 复跑，未提交/推送。
+
+### 2026-12-29 22:07 V24 新角色权限边界测试补齐
+
+背景：V24“公开注册/找回 + 普通用户/院系教务”上线记录（20:50）声称已覆盖新角色接口边界，但既有测试仅 `PublicAuthIntegrationTest` 3 项（注册与找回密码），未找到角色越权断言；本轮补齐。
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 新增 `NewRoleAuthorizationIntegrationTest`（2 项） | **2/2 通过**，BUILD SUCCESS；22:07:31–22:07:55（Maven 20.8 s） | `backend/src/test/java/com/healthcheck/NewRoleAuthorizationIntegrationTest.java`、`backend/target/surefire-reports/com.healthcheck.NewRoleAuthorizationIntegrationTest.txt`、`.runtime/new-role-auth-test.log` |
+| 后端全量（并行会话 22:07:37–22:09:13 重跑） | **32 个测试类 / 246 项通过**，0 失败/错误/跳过，BUILD SUCCESS，含本新增 2 项 | `.runtime/lead-continue-backend-full-2.log` |
+| 测试库清理 | `health_check_test`（V27）users 仍为 6；无 `roletest_*`/`pubteacher_*`、无临时审计/通知/刷新令牌残留 | 测试后只读核对 |
+
+- 覆盖：`GENERAL_USER`/`ACADEMIC_AFFAIRS` 可访问 `/me`、`/dashboard`（`metrics` 为空）、`/notifications`（空）、`/notifications/unread-count`（0）、`/classes`（空）与 `PATCH /me/profile`；对 `/admin/users`、`/admin/audit`、`/analytics/admin/overview`、`/analytics/teacher/batches/1`、`/batches`、`/classes/{id}/members`、`/reports/{id}` 返回 403。公开自注册 `TEACHER`：`/classes`、`/batches` 为空，成员/批次分析/管理端 403。
+- 说明：22:04:50–22:07:08 的上一轮全量（244 项）因并行测试共用 `health_check_test` 导致 `AppGrowthDisabledTest.migrate` Flyway 版本插入冲突 1 项 ERROR；非产品/用例缺陷，重跑通过。新增测试未提交；未改生产代码/迁移。详见 `.runtime/audit/auth-security-review-20261229.md`。
+
+### 2026-12-29 22:15～22:17 APP-01 一期移动端（mobile/）H5 真实后端端到端验收（lead 收尾）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| `pnpm --dir mobile run typecheck` | 退出码 0 | `.runtime/lead-mobile-typecheck.log` |
+| `pnpm --dir mobile run build:h5`（默认） | 退出码 0，`DONE Build complete.` | `.runtime/lead-mobile-build-h5.log`；产物 `mobile/dist/build/h5` |
+| `pnpm --dir mobile run build:mp-weixin` | 退出码 0，`DONE Build complete.` | `.runtime/lead-mobile-build-mp.log`；产物 `mobile/dist/build/mp-weixin` |
+| H5 + 真实后端 18080（Edge headless 390×844 / 1440 登录页） | 登录 → 首页 → 计划/日历 → 打卡（已完成/20 分钟/RPE 5）→ 记录 → 我的 → 退出登录全流程通过；各步 390 横向溢出 0；无 pageerror/失败请求（仅 favicon 404） | `docs/evidence/app-01-mobile-20261229/`（`results.json`、9 张截图、`lead-mobile-e2e.cjs`） |
+| 独立补充复验（22:18～22:20） | `AppIntegrationTest` 10/10、`AppGrowthDisabledTest` 1/1 通过；`mobile` install / typecheck / H5 / mp-weixin 构建退出码均 0 | `.runtime/app01-targeted.log`、`.runtime/app01-mobile-*-20261229-222017.log` |
+
+- 真实接口均成功：`POST /app/auth/student/login` 200、`GET /app/me` 200、`GET /app/student/growth/status` 200、`GET /plans/current` 200、`GET /plans/calendar` 200、`POST /sessions/1/log` 200、`GET /logs?limit=50` 200、`POST /app/auth/logout` 204。
+- 数据清理：本次 1 条打卡记录、3 条 APP 审计（APP_STUDENT_LOGIN/GROWTH_LOG_SUBMIT/APP_STUDENT_LOGOUT）与 4 条测试设备刷新令牌已删除；`growth_plans`/`plan_sessions` 未变，`notifications` 无新增；开发库恢复测试前状态。
+- 未验证：微信开发者工具/真机/HTTPS 域名；强制改密、未授权/撤回、GROWTH_DISABLED、401 并发刷新、409 冲突、422 字段、弱网等分支的真实后端浏览器实测（由 `AppIntegrationTest`/`AppGrowthDisabledTest` 等集成测试与 mock 契约自检覆盖）；未提交/推送。详见 `progress.md` 末节、`docs/evidence/app-01-mobile-20261229/README.md`。
+
+### 2026-12-29 21:42～22:15 全站页面/卡片标题说明统一为 PageHelpTip（未提交）
+
+| 检查项 | 实际结果 | 证据 |
+| --- | --- | --- |
+| `vue-tsc --noEmit` | 退出码 0 | 本轮命令输出 |
+| 前端全量 Vitest（`--maxWorkers=2`，22:09 窗口） | **55 文件 / 381 项全通过** | `.runtime/help-tip-sweep-test3.log` |
+| Vite build | 成功，2458 modules，11.89 s | `.runtime/help-tip-sweep-build-final.log`、`frontend/.tmp-build/help-tip-sweep-final-20261229/` |
+| 三角色浏览器巡检 | 171 路由/查询 + 60 tab 状态 = 231 次；溢出 0 / 非法帮助文案 0 / 视口外 0 / 分组重叠 0 / pageerror 0 / console error 0 | `docs/evidence/ui-audit/page-help-unify-20261229/audit-results.json` |
+| 公开页与新角色首页 | 15 + 6 次；溢出 0 / pageerror 0；新角色用 mock 认证，无演示账号、未写库 | `docs/evidence/ui-audit/page-help-unify-20261229/extra-pages-results.json` |
+| 代表性截图 | 9 页面 × 1440/390 × 正常/悬停 = 36 张 | `docs/evidence/ui-audit/page-help-unify-20261229/screenshots/` |
+
+- 覆盖：本轮修改 21 个视图（管理端 7、学生端 8、教师端 5、AccountCenter 1）及共享标题右侧样式；标题下仅保留动态计数/参数等非说明性 `<p>`。未改后端、接口、路由、权限、数据库或业务规则；公开认证页与独立信息提示卡保持可见。
+- 边界：22:09 窗口后并行会话继续修改 `StudentExtTraining`/`prescriptionPlanLink` 等与本轮无关的前端文件；其后续测试状态未纳入本轮结论，合并前需另行复跑。未提交/推送。详见 `docs/evidence/ui-audit/page-help-unify-20261229/README.md`。
+
+### 2026-12-29 22:26～22:39 当前工作区验证与 V27 接口文档补录（lead，未提交）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 前端 typecheck（稳定源码窗口） | 退出码 0 | 本轮命令输出 |
+| 前端全量 Vitest（`--maxWorkers=2`） | **57 文件 / 397 项通过**，0 失败（22:29；含并行新增的助手/处方/UI 测试） | 本轮命令输出；此前并行 `.runtime/rx-timeline-vitest-plain.log` 同数 |
+| 前端生产 build | 退出码 0；Vite 6.4.6，**2462 modules**，13.29 s；输出临时目录已清理 | 本轮命令输出 |
+| 桌面端 typecheck | 退出码 0 | 本轮命令输出 |
+| 后端全量 | 22:35 日志 **32 类 / 246 项通过**（Flyway V27，`BUILD SUCCESS`）；并行会话执行，本会话只读核对 | `.runtime/rx-timeline-backend-full.log` |
+| 移动端 | `typecheck`、`build:h5`、`build:mp-weixin` 退出码均 0；H5 真实后端 390px 全流程已通过 | `progress.md` §22:15～22:17、`docs/evidence/app-01-mobile-20261229/` |
+| 文档 | `api.md` 补录学生/教师时间轴、字段/权限与 3 类处方通知；`database.md` 补 V27 约束；`需求实现文档.md` 顶部补当前增量摘要 | `docs/api.md` §14.4/§14.5/§15.1、`docs/database.md` 顶部 |
+
+- 边界：并行会话在 22:17～22:23 的瞬时失败（`useRoute` mock、预填文案字面量、测试文件被并发调整）在 22:28 后稳定源码窗口未复现，不作为当前产品缺陷；18080 仍为 21:52 旧 JAR，未重启，因此不把 V27 实时接口/时间轴当作已验收；未运行新的完整浏览器 E2E、真实模型/高德、Tauri Rust 构建或性能基准；RES-01/02 仍为人工 0；D1～D4 等决策未签字；未提交/推送。
+
+### 2026-12-29 23:00 小析悬浮助手首屏动态问候与快捷提问
+
+| 命令/场景 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 定向 Vitest：`assistant.test.ts` + `XiaoXiAssistant.test.ts` | **2 文件 / 23 项通过**（本轮新增 11 项 utils + 4 项欢迎区组件用例；组件 12 项含并行会话的 2 项对话问答），22:57 复跑退出码 0 | 控制台输出；`docs/evidence/xiaoxi-welcome-20261229/` |
+| 前端类型检查 `vue-tsc --noEmit` | 退出码 0（22:57 最新复跑） | `.runtime/xiaoxi-typecheck.log` |
+| 前端全量 `vitest run --maxWorkers=2` | **58 文件 / 416 项通过**，0 失败，69.17 s，退出码 0（22:58，合并后最新；22:45 快照 58/414） | `.runtime/xiaoxi-full-vitest.log` |
+| 前端构建 `vite build --outDir .tmp-build/xiaoxi-welcome --emptyOutDir` | 退出码 0（12.19 s，22:58；早先 14.85 s） | `.runtime/xiaoxi-build.log` |
+| 浏览器 1440/390（真实 5173/18080，`student_a`，Edge headless） | **16 项通过**（22:57 最新）：天气 200（多云 13℃、degraded=false）、动态问候、4 胶囊、3 类快捷回复、周报跳转、无横向溢出、面板在视口内；pageerror 0，console 仅登录引导 401 | [docs/evidence/xiaoxi-welcome-20261229](evidence/xiaoxi-welcome-20261229/README.md)、`result.json`、8 张截图 |
+| 降级态浏览器（仅拦截天气响应，390×844） | **6 项通过**（22:59 最新）：问候/天气回复兜底文案；计算样式主色 `#0E5C4F`、页面底 `#F6F7F7`、胶囊文字 `rgb(14,92,79)` | `style-degraded.json`、`xiaoxi-degraded-390.png` |
+
+说明：首条问候按“当前时段 + 实时/降级天气”拼装；快捷提问为“今天练什么？”“今天天气适合户外跑吗？”“我今天有点累”“看看本周周报”。本轮只改前端（`XiaoXiAssistant.vue`、`utils/assistant.ts` 与测试），未改后端接口/迁移，天气仍复用 `/api/v1/ext/assistant/weather`。并行会话在 22:47～22:57 于同一组件接入主动问候、拖拽定位与对话问答，并增加挂载预取/30 秒缓存；旧“打开前不调用天气”用例已改为“挂载时预取、30 秒内复用”，欢迎区与快捷提问保留。工作区并行改动未冻结，未做真实读屏/深色主题人工目视，未提交/推送。
+
+### 2026-12-29 23:05 XX-05 小析对话问答（Web 端 + 后端助手接口）
+
+| 检查项 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 后端定向 `ExtAssistantIntegrationTest` | **8/8 通过**，0 失败/错误/跳过；覆盖 401/CSRF、校验、红旗不调用模型、规则回退、模型上下文、PII 脱敏、历史截断、非法输出与限流 | `.runtime/assistant-chat-test.log` |
+| 后端全量 `.\mvnw.cmd -q test` | **32 类 / 249 项，0 失败/0 错误/0 跳过，exit 0**（独自隔离库 `health_check_test`，V27；Surefire 汇总） | `.runtime/assistant-chat-backend-full.log`、`backend/target/surefire-reports/*.txt` |
+| 前端类型检查 `vue-tsc --noEmit` | exit 0 | `.runtime/assistant-chat-typecheck-final.log` |
+| 前端全量 `vitest run --maxWorkers=2` | **60 文件 / 430 项全部通过**，exit 0（约 64.9s） | `.runtime/assistant-chat-vitest-final.log` |
+| 前端生产构建 `vite build` | exit 0（约 12.35s） | `.runtime/assistant-chat-build-final.log` |
+| 对话问答定向 | `XiaoXiAssistant.test.ts` **19/19**、`assistantApi.test.ts` **1/1**，合计 2 文件 / 20 项通过 | `.runtime/assistant-chat-targeted-tests.log` |
+
+说明：
+- 新增接口 `POST /api/v1/ext/assistant/chat`：已登录用户（Session + CSRF）；仅按当前用户 ID 汇总本人已发布成绩短板、今日待打卡课次、近 3 天饮食与最近天气；最多提交 10 轮历史，只向模型发送最近 8 轮；每用户每分钟 10 次；红旗词直接返回固定安全引导且不调用模型；模型复用 `ExtLlmRouterService`，失败/非法输出回退本地规则模板；所有响应带“AI生成 · 仅供参考，不构成医疗或心理诊断”。
+- 前端“小析”面板新增对话区：快捷推荐问题、加载/失败重试、清空会话、用户/助手气泡、逐条 AI 声明与来源标签；Web 端聊天与并行问候/拖拽、PNG 头像测试合并后 `XiaoXiAssistant.test.ts` 为 19 项。
+- 未运行：真实浏览器聊天端到端、真实模型/高德、桌面端 Tauri；模型与高德在测试中使用本地 mock，不把 mock/合成结果当成真实模型或真实高德验收。未执行 Git commit/push。

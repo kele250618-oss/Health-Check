@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import {
   exportNationalCsv,
@@ -184,27 +185,33 @@ onMounted(() => {
         <div>
           <div class="eyebrow"><span class="eyebrow__line"></span>FR-08 · 体测组织</div>
           <h2>体测组织进度与教师工作量</h2>
-          <p>按学期查看教师负责批次、授权班级与全校体测完成进度；仅聚合计数，不含学生个人明细。</p>
         </div>
-        <div class="workload-tools">
-          <label class="workload-term">
-            <span>学期筛选</span>
-            <el-select
-              v-model="selectedTerm"
-              class="workload-term__select"
-              aria-label="学期筛选"
-              @change="handleTermChange"
-            >
-              <el-option label="全部学期" value="" />
-              <el-option
-                v-for="term in workload?.availableTerms ?? []"
-                :key="term"
-                :label="term"
-                :value="term"
-              />
-            </el-select>
-          </label>
-          <span v-if="workloadLoading && workload" class="workload-refreshing" role="status">正在刷新…</span>
+        <div class="section-head__side">
+          <PageHelpTip
+            label="工作量说明"
+            content="按学期查看教师负责批次、授权班级与全校体测完成进度；仅聚合计数，不含学生个人明细。"
+          />
+          <div class="workload-tools">
+            <label class="workload-term">
+              <span>学期筛选</span>
+              <el-select
+                v-model="selectedTerm"
+                class="workload-term__select"
+                aria-label="学期筛选"
+                placeholder="全部学期"
+                @change="handleTermChange"
+              >
+                <el-option label="全部学期" value="" />
+                <el-option
+                  v-for="term in workload?.availableTerms ?? []"
+                  :key="term"
+                  :label="term"
+                  :value="term"
+                />
+              </el-select>
+            </label>
+            <span v-if="workloadLoading && workload" class="workload-refreshing" role="status">正在刷新…</span>
+          </div>
         </div>
       </div>
 
@@ -320,17 +327,23 @@ onMounted(() => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>免测申请</div>
             <h2>全校免测总览</h2>
-            <p>共 {{ exemptions.length }} 条申请；仅展示与导出，审核请在对应批次工作台完成。</p>
+            <p>共 {{ exemptions.length }} 条申请。</p>
           </div>
-          <el-radio-group v-model="statusFilter" size="small">
-            <el-radio-button
-              v-for="option in EXEMPTION_STATUS_OPTIONS"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }}
-            </el-radio-button>
-          </el-radio-group>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="免测总览说明"
+              content="仅展示与导出，审核请在对应批次工作台完成。"
+            />
+            <el-radio-group v-model="statusFilter" size="small">
+              <el-radio-button
+                v-for="option in EXEMPTION_STATUS_OPTIONS"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </el-radio-button>
+            </el-radio-group>
+          </div>
         </div>
         <StatePanel
           v-if="filteredExemptions.length === 0"
@@ -396,7 +409,12 @@ onMounted(() => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>批次与上报</div>
             <h2>批次列表（只读）</h2>
-            <p>批次状态请在教师端管理；此处可按批次导出国标上报样例 CSV 并查看数据校验告警。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="批次列表说明"
+              content="批次状态请在教师端管理；此处可按批次导出国标上报样例 CSV 并查看数据校验告警。"
+            />
           </div>
         </div>
         <StatePanel

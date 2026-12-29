@@ -133,9 +133,24 @@ export interface PrescriptionView {
 }
 
 export interface PrescriptionReviewRequest {
-  action: 'APPROVE' | 'REJECT' | 'REVISE'
+  action: 'APPROVE' | 'REJECT' | 'REVISE' | 'ESCALATE'
   comment?: string
   fittVpDraft?: FittVpDraft | null
+}
+
+/** 只读审批时间轴节点：谁（角色/姓名）→ 何时 → 动作 → 意见与状态变化。 */
+export interface PrescriptionTimelineEvent {
+  id: number | null
+  action: 'GENERATE' | 'SUBMIT' | 'APPROVE' | 'REJECT' | 'REVISE' | 'ESCALATE' | 'REFERRAL' | string
+  actionLabel: string
+  actorId: number | null
+  actorName: string | null
+  actorRole: string | null
+  actorRoleLabel: string
+  time: string
+  comment: string | null
+  fromState: string | null
+  toState: string | null
 }
 
 // ============ F3 营养参考搭配 ============
@@ -473,6 +488,12 @@ export async function listMyPrescriptions(): Promise<PrescriptionView[]> {
   return data
 }
 
+/** 重新拉取本人单条处方（服务端按当前学生校验归属），用于周计划安全预填。 */
+export async function getMyPrescription(id: number): Promise<PrescriptionView> {
+  const { data } = await http.get<PrescriptionView>(`${BASE}/students/me/prescriptions/${id}`)
+  return data
+}
+
 export async function createPrescription(payload: { testId?: number | null; screening: ScreeningRequest }): Promise<PrescriptionView> {
   const { data } = await http.post<PrescriptionView>(
     `${BASE}/students/me/prescriptions`,
@@ -487,6 +508,12 @@ export async function submitPrescription(id: number): Promise<PrescriptionView> 
   return data
 }
 
+/** 只读审批时间轴（学生端）：聚合提交/通过/驳回/修订/升级转诊与高风险转诊审计。 */
+export async function getMyPrescriptionTimeline(id: number): Promise<PrescriptionTimelineEvent[]> {
+  const { data } = await http.get<PrescriptionTimelineEvent[]>(`${BASE}/students/me/prescriptions/${id}/timeline`)
+  return data
+}
+
 export async function listTeacherPrescriptions(state?: string): Promise<PrescriptionView[]> {
   const { data } = await http.get<PrescriptionView[]>(`${BASE}/teachers/prescriptions`, {
     params: state ? { state } : {},
@@ -496,6 +523,12 @@ export async function listTeacherPrescriptions(state?: string): Promise<Prescrip
 
 export async function getTeacherPrescription(id: number): Promise<PrescriptionView> {
   const { data } = await http.get<PrescriptionView>(`${BASE}/teachers/prescriptions/${id}`)
+  return data
+}
+
+/** 只读审批时间轴（教师/管理员端）：仅可见本人任教班级学生的处方。 */
+export async function getTeacherPrescriptionTimeline(id: number): Promise<PrescriptionTimelineEvent[]> {
+  const { data } = await http.get<PrescriptionTimelineEvent[]>(`${BASE}/teachers/prescriptions/${id}/timeline`)
   return data
 }
 

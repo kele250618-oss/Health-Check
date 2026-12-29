@@ -15,6 +15,7 @@ import {
   Warning,
 } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -821,7 +822,12 @@ function exportCsv() {
               <div class="section-head">
                 <div>
                   <h2>等级构成</h2>
-                  <p>各等级人数与占比；占比分母为有效已发布样本 n={{ validSample }}，阈值来自规则版本。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="等级构成说明"
+                    :content="`各等级人数与占比；占比分母为有效已发布样本 n=${validSample}，阈值来自规则版本。`"
+                  />
                 </div>
               </div>
               <template v-if="levelsEnabled">
@@ -856,7 +862,12 @@ function exportCsv() {
               <div class="section-head">
                 <div>
                   <h2>总分数段</h2>
-                  <p>按规则版本满分 {{ maxTotalText }} 分分段；柱高为人数，占比分母为 n={{ validSample }}。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="总分数段说明"
+                    :content="`按规则版本满分 ${maxTotalText} 分分段；柱高为人数，占比分母为 n=${validSample}。`"
+                  />
                 </div>
               </div>
               <EChart
@@ -882,7 +893,12 @@ function exportCsv() {
               <div class="section-head">
                 <div>
                   <h2>单项得分≥60 比例</h2>
-                  <p>横向条形按达成率由低到高排列，优先关注靠前项目；分母为该项已有有效得分的学生数（n），缺测不进入分母、不补 0。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="单项得分说明"
+                    content="横向条形按达成率由低到高排列，优先关注靠前项目；分母为该项已有有效得分的学生数（n），缺测不进入分母、不补 0。"
+                  />
                 </div>
               </div>
               <EChart
@@ -909,7 +925,12 @@ function exportCsv() {
             <div class="section-head">
               <div>
                 <h2>口径说明</h2>
-                <p>以下口径由服务端随分析结果返回，页面不改写统计数字。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="口径来源说明"
+                  content="以下口径由服务端随分析结果返回，页面不改写统计数字。"
+                />
               </div>
             </div>
             <ul class="notes-list">

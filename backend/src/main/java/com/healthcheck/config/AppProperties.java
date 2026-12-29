@@ -17,6 +17,7 @@ public class AppProperties {
     private Growth growth = new Growth();
     private ExtV2 extV2 = new ExtV2();
     private Auth auth = new Auth();
+    private AppAuth appAuth = new AppAuth();
 
     @Data
     public static class Demo {
@@ -109,6 +110,10 @@ public class AppProperties {
     public static class Amap {
         private String apiKey = "";
         private String baseUrl = "https://restapi.amap.com/v5/place/around";
+        /** 高德 v3 天气实况地址（桌面端小康天气代理，与周边搜索分开配置）。 */
+        private String weatherBaseUrl = "https://restapi.amap.com/v3/weather/weatherInfo";
+        /** 未传 adcode 时的默认校园城市行政区划代码（福州市）。 */
+        private String defaultAdcode = "350100";
         private int timeoutSeconds = 8;
         private int cacheTtlMinutes = 30;
         private int defaultRadiusMeters = 3000;
@@ -142,5 +147,21 @@ public class AppProperties {
         private String endpoint = "";
         private String apiKey = "";
         private int timeoutSeconds = 5;
+    }
+
+    /**
+     * APP-01 一期：校内学生小程序（/api/v1/app/**）无状态 Bearer Token 配置。
+     * accessTokenSecret 只从环境变量/配置读取；留空时启动生成进程内随机密钥（重启后旧 Token 失效），禁止写入仓库。
+     */
+    @Data
+    public static class AppAuth {
+        private String accessTokenSecret = "";
+        private int accessTokenTtlMinutes = 30;
+        private int refreshTokenTtlDays = 30;
+        private int loginMaxFailures = 5;
+        private int loginFailureWindowSeconds = 300;
+        private int refreshRateLimitPerMinute = 60;
+        /** H5 联调允许的额外来源（逗号分隔）；同时允许 localhost/127.0.0.1 任意端口。 */
+        private String allowedOrigins = "";
     }
 }

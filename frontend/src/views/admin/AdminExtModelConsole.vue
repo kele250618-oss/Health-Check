@@ -351,7 +351,12 @@ onMounted(loadConsole)
       <div class="panel__head">
         <div>
           <h2>职责区分：扩展模型控制台 vs 成长模型路由</h2>
-          <p>两套模型路由相互独立、互不影响：本控制台只管 ext-v2 扩展能力，成长模型路由只管 growth 模块。</p>
+        </div>
+        <div class="panel__head__side">
+          <PageHelpTip
+            label="职责说明"
+            content="两套模型路由相互独立、互不影响：本控制台只管 ext-v2 扩展能力，成长模型路由只管 growth 模块。"
+          />
         </div>
       </div>
       <div class="duty-grid">
@@ -742,7 +747,7 @@ onMounted(loadConsole)
 .ext-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .console-tabs :deep(.el-tab-pane) {
@@ -762,8 +767,8 @@ onMounted(loadConsole)
 }
 
 .summary-item {
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-bg-muted);
+  border: 0;
   border-radius: var(--radius-xl);
   padding: var(--space-3) var(--space-4);
   display: flex;
@@ -795,20 +800,19 @@ onMounted(loadConsole)
   padding: var(--space-3);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
-  border: 1px solid var(--color-border);
+  border: 0;
 }
 
 .notice--warning {
   color: var(--color-warning);
   background: var(--color-warning-soft);
-  border-color: var(--color-warning-border);
 }
 
 .panel {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--space-4);
+  padding: 20px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -821,6 +825,7 @@ onMounted(loadConsole)
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .panel__head h2 {
@@ -850,7 +855,7 @@ onMounted(loadConsole)
 .duty-card {
   min-width: 0;
   padding: var(--space-3);
-  border: 1px solid var(--color-border-light);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
 }
@@ -958,7 +963,7 @@ onMounted(loadConsole)
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
-  border: 1px solid var(--color-border-light);
+  border: 0;
 }
 
 .route-form__action {

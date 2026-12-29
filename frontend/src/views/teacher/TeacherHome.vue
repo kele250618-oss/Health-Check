@@ -20,6 +20,7 @@ import {
   Warning,
 } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -413,12 +414,17 @@ onMounted(loadAll)
         <div class="section-head todo-panel__head">
           <div>
             <h2 id="todo-panel-title">待办聚合</h2>
-            <p>汇总当前授权范围内的待处理事项，点击卡片直达对应处理页；单类待办加载失败不影响其他待办与页面主流程。</p>
           </div>
-          <span v-if="todoPartialFailure" class="todo-partial" role="status">
-            <el-icon><Warning /></el-icon>
-            部分待办加载失败，可点击刷新重试
-          </span>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="待办说明"
+              content="汇总当前授权范围内的待处理事项，点击卡片直达对应处理页；单类待办加载失败不影响其他待办与页面主流程。"
+            />
+            <span v-if="todoPartialFailure" class="todo-partial" role="status">
+              <el-icon><Warning /></el-icon>
+              部分待办加载失败，可点击刷新重试
+            </span>
+          </div>
         </div>
 
         <StatePanel
@@ -458,9 +464,15 @@ onMounted(loadAll)
           <div class="section-head">
             <div>
               <h2>学生体育测试成绩登记批次</h2>
-              <p>共 {{ batches.length }} 个批次。点击进入批次工作台，完成学生名单核对、逐条录入、CSV 导入、评分与免测审核。</p>
+              <p>共 {{ batches.length }} 个批次。</p>
             </div>
-            <el-button v-if="batches.length" type="primary" plain :icon="Plus" @click="openCreate">新建批次</el-button>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="批次说明"
+                content="点击进入批次工作台，完成学生名单核对、逐条录入、CSV 导入、评分与免测审核。"
+              />
+              <el-button v-if="batches.length" type="primary" plain :icon="Plus" @click="openCreate">新建批次</el-button>
+            </div>
           </div>
 
           <StatePanel
@@ -519,7 +531,12 @@ onMounted(loadAll)
             <div class="section-head">
               <div>
                 <h3>成绩处理流程</h3>
-                <p>每一步均写入审计日志，发布前可追溯。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="流程说明"
+                  content="每一步均写入审计日志，发布前可追溯。"
+                />
               </div>
             </div>
             <ol class="flow">
@@ -546,7 +563,12 @@ onMounted(loadAll)
             <div class="section-head">
               <div>
                 <h3>已授权班级</h3>
-                <p>未授权班级的所有接口均会返回 403。</p>
+              </div>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="授权说明"
+                  content="未授权班级的所有接口均会返回 403。"
+                />
               </div>
             </div>
             <div v-if="classes.length === 0" class="side-empty">
@@ -651,10 +673,11 @@ onMounted(loadAll)
   overflow-wrap: anywhere;
 }
 
+/* 主数据区：授权班级作为视觉重心，其余指标紧凑排列 */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1.5fr repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .metrics-grid :deep(.metric) {
@@ -692,7 +715,7 @@ onMounted(loadAll)
 
 .todo-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -711,7 +734,7 @@ onMounted(loadAll)
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .todo-item:hover {
@@ -1117,7 +1140,7 @@ onMounted(loadAll)
 
 @media (max-width: 1300px) {
   .metrics-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1.4fr repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1132,7 +1155,7 @@ onMounted(loadAll)
 
 @media (max-width: 700px) {
   .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
   .todo-panel {
     padding: 18px 16px;

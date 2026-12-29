@@ -366,7 +366,12 @@ onMounted(loadFlags)
     <div v-if="formVisible" class="flag-form">
       <div class="flag-form__head">
         <h3>新增或修改开关</h3>
-        <p>同一 flagKey + 作用域仅一条配置，保存会覆盖启用状态与说明；需要回退时将启用状态关闭为「停用（回退纯规则）」。</p>
+        <div class="section-head__side">
+          <PageHelpTip
+            label="保存说明"
+            content="同一 flagKey + 作用域仅一条配置，保存会覆盖启用状态与说明；需要回退时将启用状态关闭为「停用（回退纯规则）」。"
+          />
+        </div>
       </div>
       <div class="flag-form__grid">
         <label class="field">
@@ -522,6 +527,14 @@ onMounted(loadFlags)
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
+}
+
+.flag-form__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .flag-form__head h3 {

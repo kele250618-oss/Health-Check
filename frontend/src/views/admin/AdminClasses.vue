@@ -1,8 +1,9 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Plus, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import {
@@ -399,11 +400,16 @@ onMounted(() => loadClasses())
             <div class="member-block__head">
               <div>
                 <h3>班级学生</h3>
-                <p>学生只能归属一个班级；移除后可使用“加入学生”重新分配。</p>
               </div>
-              <div class="member-block__actions">
-                <el-button plain @click="openMemberImport">批量导入名单</el-button>
-                <el-button type="primary" plain :icon="Plus" @click="openAddMember('STUDENT')">加入学生</el-button>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="学生名单说明"
+                  content="学生只能归属一个班级；移除后可使用“加入学生”重新分配。"
+                />
+                <div class="member-block__actions">
+                  <el-button plain @click="openMemberImport">批量导入名单</el-button>
+                  <el-button type="primary" plain :icon="Plus" @click="openAddMember('STUDENT')">加入学生</el-button>
+                </div>
               </div>
             </div>
 
@@ -425,9 +431,14 @@ onMounted(() => loadClasses())
             <div class="member-block__head">
               <div>
                 <h3>授权教师</h3>
-                <p>仅列出的教师可访问本班级的批次、成绩、报告与免测申请；授权即时生效。</p>
               </div>
-              <el-button type="primary" plain :icon="Plus" @click="openAddMember('TEACHER')">授权教师</el-button>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="教师授权说明"
+                  content="仅列出的教师可访问本班级的批次、成绩、报告与免测申请；授权即时生效。"
+                />
+                <el-button type="primary" plain :icon="Plus" @click="openAddMember('TEACHER')">授权教师</el-button>
+              </div>
             </div>
 
             <StatePanel v-if="teacherMembers.length === 0" type="empty" compact title="暂无授权教师" description="未授权任何教师时，只有管理员可以访问该班级。" />
@@ -615,7 +626,7 @@ onMounted(() => loadClasses())
   text-align: left;
   cursor: pointer;
   color: var(--color-text-primary);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .class-item:hover {

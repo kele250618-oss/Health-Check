@@ -52,4 +52,19 @@ public interface ExtTrainingPrescriptionMapper {
             "p.lock_version = p.lock_version + 1 " +
             "WHERE t.student_id = #{studentId} AND p.state IN ('DRAFT', 'PENDING_REVIEW', 'APPROVED')")
     int revokeActiveByStudent(@Param("studentId") Long studentId, @Param("advice") String advice);
+
+    /** 高风险筛查联动撤回前的活跃处方快照，用于逐条补写升级转诊审计。 */
+    @Select("SELECT p.* FROM ext_training_prescription p JOIN tests t ON t.id = p.test_record_id " +
+            "WHERE t.student_id = #{studentId} AND p.state IN ('DRAFT', 'PENDING_REVIEW', 'APPROVED') ORDER BY p.id")
+    List<ExtTrainingPrescription> findActiveByStudent(@Param("studentId") Long studentId);
+
+    /** 教师复核升级转诊：CAS lock_version + PENDING_REVIEW，清空草案并写入转诊建议。 */
+    @Update("UPDATE ext_training_prescription SET state = 'REFERRAL_ONLY', fitt_vp_draft = NULL, " +
+            "referral_advice = #{advice}, reviewer_id = #{reviewerId}, reviewer_name = #{reviewerName}, " +
+            "review_comment = #{reviewComment}, reviewed_at = #{reviewedAt}, lock_version = lock_version + 1 " +
+            "WHERE id = #{id} AND lock_version = #{expectedLock} AND state = 'PENDING_REVIEW'")
+    int escalate(@Param("id") Long id, @Param("expectedLock") int expectedLock,
+                 @Param("reviewerId") Long reviewerId, @Param("reviewerName") String reviewerName,
+                 @Param("reviewComment") String reviewComment, @Param("reviewedAt") LocalDateTime reviewedAt,
+                 @Param("advice") String advice);
 }

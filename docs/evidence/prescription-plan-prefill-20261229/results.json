@@ -1,0 +1,43 @@
+{
+  "frontend": "http://127.0.0.1:5173",
+  "viewport": "390x844",
+  "mode": "real login + page.route growth fixtures",
+  "checks": [
+    {
+      "scenario": "已审核处方预填",
+      "expects": "顶部精确提示、45 分钟/3 次预填、未自动预览、390px 无横向溢出",
+      "hint": "已按教师审核通过的处方草案预填目标与时长；最终课表仍由已审核动作模板与规则算法生成，请补充本周有空时段与器材后点击预览。\n\n关注项目「50 米跑」、每周 3 次、单次上限 45 分钟已预填；请补充本周可用时段、场地与器材。",
+      "maxMinutes": "45",
+      "targetSessions": "3",
+      "previewResult": 0,
+      "overflow": {
+        "document": 0,
+        "body": 0,
+        "innerWidth": 390
+      }
+    },
+    {
+      "scenario": "本周已有 ACTIVE 计划",
+      "expects": "明显提示条、建议下周预览、409 提醒、390px 无横向溢出",
+      "alert": "本周已有生效中的训练计划（ACTIVE），系统不会静默覆盖已有计划；建议切换至下周生成预览，避免提交时触发 409 冲突。",
+      "previewForm": 0,
+      "overflow": {
+        "document": 0,
+        "body": 0,
+        "innerWidth": 390
+      }
+    },
+    {
+      "scenario": "未通过复核处方拦截",
+      "expects": "中文拦截提示、不显示预填提示条、390px 无横向溢出",
+      "alert": "该处方当前为「待教师复核」，尚未通过教师复核，不能用于预填本周计划。",
+      "prefillHint": 0,
+      "overflow": {
+        "document": 0,
+        "body": 0,
+        "innerWidth": 390
+      }
+    }
+  ],
+  "pageErrors": []
+}

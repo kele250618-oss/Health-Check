@@ -60,3 +60,9 @@ Previous materials/
 /开题答辩*.pptx
 /阳光学院本科毕业论文*.docx
 /_work/
+
+# 根目录临时检索/抓取脚本与页面（仅本地，不上传）
+/_*.js
+/_*.html
+/_*.py
+/_*.txt

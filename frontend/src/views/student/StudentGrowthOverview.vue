@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight, CircleCheck, Lock, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
 import { getCurrentPlan, getGrowthStatus } from '@/api/growth'
@@ -132,7 +133,12 @@ onMounted(load)
             <div>
               <div class="eyebrow"><span class="eyebrow__line"></span>今天做什么</div>
               <h2>今天的训练与反馈入口</h2>
-              <p>按已确认的本周计划展示。卡片中的动作与强度来自教师审核通过的模板，不随模型输出改变。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="今日训练说明"
+                content="按已确认的本周计划展示。卡片中的动作与强度来自教师审核通过的模板，不随模型输出改变。"
+              />
             </div>
           </div>
 

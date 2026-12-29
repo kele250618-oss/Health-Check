@@ -7,12 +7,14 @@ import type { FittVpDraft, PrescriptionView } from '@/api/ext'
 const mocks = vi.hoisted(() => ({
   listTeacherPrescriptions: vi.fn(),
   getTeacherPrescription: vi.fn(),
+  getTeacherPrescriptionTimeline: vi.fn(),
   reviewPrescription: vi.fn(),
 }))
 
 vi.mock('@/api/ext', () => ({
   listTeacherPrescriptions: mocks.listTeacherPrescriptions,
   getTeacherPrescription: mocks.getTeacherPrescription,
+  getTeacherPrescriptionTimeline: mocks.getTeacherPrescriptionTimeline,
   reviewPrescription: mocks.reviewPrescription,
 }))
 
@@ -133,11 +135,28 @@ async function selectListItem(wrapper: ReturnType<typeof mountPage>, id: number)
   await flushPromises()
 }
 
-async function setAction(wrapper: ReturnType<typeof mountPage>, value: 'APPROVE' | 'REJECT' | 'REVISE') {
+async function setAction(wrapper: ReturnType<typeof mountPage>, value: 'APPROVE' | 'REJECT' | 'REVISE' | 'ESCALATE') {
   const group = wrapper.findComponent(ElRadioGroup)
   expect(group.exists(), '复核操作区应存在').toBe(true)
   group.vm.$emit('update:modelValue', value)
   await flushPromises()
+}
+
+function timelineEvent(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 1,
+    action: 'GENERATE',
+    actionLabel: '生成处方草案',
+    actorId: null,
+    actorName: '系统',
+    actorRole: 'SYSTEM',
+    actorRoleLabel: '系统',
+    time: '2026-12-28T09:00:00',
+    comment: null,
+    fromState: null,
+    toState: 'DRAFT',
+    ...overrides,
+  }
 }
 
 describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', () => {
@@ -145,7 +164,9 @@ describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', (
     vi.clearAllMocks()
     mocks.listTeacherPrescriptions.mockReset()
     mocks.getTeacherPrescription.mockReset()
+    mocks.getTeacherPrescriptionTimeline.mockReset()
     mocks.reviewPrescription.mockReset()
+    mocks.getTeacherPrescriptionTimeline.mockResolvedValue([timelineEvent()])
 
     mocks.listTeacherPrescriptions.mockImplementation((state?: string) => {
       if (state === 'ALL') return Promise.resolve(allItems)
@@ -175,6 +196,8 @@ describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', (
 
     expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(1)
     expect(mocks.listTeacherPrescriptions).toHaveBeenCalledWith('PENDING_REVIEW')
+    // 空值代表“全部状态”，下拉未选中值也展示“全部状态”而非“请选择”
+    expect(filterSelects(wrapper).state.props('placeholder')).toBe('全部状态')
     expect(mocks.getTeacherPrescription).toHaveBeenCalledWith(201)
     expect(listItems(wrapper)).toHaveLength(3)
     expect(listItems(wrapper).map((item) => item.text())).toEqual(
@@ -433,5 +456,146 @@ describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', (
     expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(2)
 
     wrapper.unmount()
+  })
+
+  it('MEDIUM 风险支持「升级转诊」：必填意见，提交 ESCALATE 后进入 REFERRAL_ONLY 并提示已通知学生', async () => {
+    const escalated = prescription({
+      id: 202,
+      testId: 12,
+      screeningLevel: 'MEDIUM',
+      state: 'REFERRAL_ONLY',
+      fittVpDraft: null,
+      referralAdvice: '经教师复核，建议先到校医院进行运动风险评估',
+      reviewerName: '王老师',
+      reviewComment: '经教师复核，建议先到校医院进行运动风险评估',
+      reviewedAt: '2026-12-29T10:20:00',
+    })
+    mocks.reviewPrescription.mockResolvedValueOnce(escalated)
+
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+    await selectListItem(wrapper, 202)
+
+    const group = wrapper.findComponent(ElRadioGroup)
+    expect(group.text()).toContain('升级转诊')
+    await setAction(wrapper, 'ESCALATE')
+    // 升级转诊必须填写意见
+    const submit = buttonByText(wrapper, '提交复核结果')
+    expect(submit).toBeTruthy()
+    await submit!.trigger('click')
+    await flushPromises()
+    expect(mocks.reviewPrescription).not.toHaveBeenCalled()
+
+    const comment = wrapper.find('textarea')
+    await comment.setValue('经教师复核，建议先到校医院进行运动风险评估')
+    await flushPromises()
+    mocks.listTeacherPrescriptions.mockResolvedValueOnce([lowItem, highPendingItem])
+    await submit!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.reviewPrescription).toHaveBeenCalledTimes(1)
+    expect(mocks.reviewPrescription).toHaveBeenCalledWith(202, {
+      action: 'ESCALATE',
+      comment: '经教师复核，建议先到校医院进行运动风险评估',
+      fittVpDraft: null,
+    })
+    expect(document.body.textContent || '').toContain('已升级为转诊建议，并通知学生')
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+
+    wrapper.unmount()
+  })
+
+  it('展示服务端审批时间轴、明确状态徽标与驳回意见；HIGH 仅转诊不可审批', async () => {
+    const rejectedItem = prescription({
+      id: 205,
+      testId: 15,
+      screeningLevel: 'LOW',
+      state: 'REJECTED',
+      reviewerName: '王老师',
+      reviewComment: '请补充强度说明后重新申请',
+      reviewedAt: '2026-12-29T10:05:00',
+    })
+    const rejectedTimeline = [
+      timelineEvent(),
+      timelineEvent({
+        id: 2,
+        action: 'SUBMIT',
+        actionLabel: '提交复核',
+        actorId: 4,
+        actorName: '学生甲',
+        actorRole: 'STUDENT',
+        actorRoleLabel: '学生',
+        time: '2026-12-29T09:10:00',
+        fromState: 'DRAFT',
+        toState: 'PENDING_REVIEW',
+      }),
+      timelineEvent({
+        id: 3,
+        action: 'REJECT',
+        actionLabel: '驳回',
+        actorId: 2,
+        actorName: '王老师',
+        actorRole: 'TEACHER',
+        actorRoleLabel: '教师',
+        time: '2026-12-29T10:05:00',
+        comment: '请补充强度说明后重新申请',
+        fromState: 'PENDING_REVIEW',
+        toState: 'REJECTED',
+      }),
+    ]
+    mocks.listTeacherPrescriptions.mockResolvedValueOnce([rejectedItem, lowItem])
+    mocks.getTeacherPrescription.mockResolvedValueOnce(rejectedItem)
+    mocks.getTeacherPrescriptionTimeline.mockResolvedValueOnce(rejectedTimeline)
+
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.getTeacherPrescriptionTimeline).toHaveBeenCalledWith(205)
+    const detail = wrapper.find('.detail-panel')
+    expect(detail.get('[data-testid="approval-status"]').text()).toContain('审批状态：已驳回')
+    expect(detail.find('.rejection-note').text()).toContain('请补充强度说明后重新申请')
+    expect(detail.find('.approval-timeline').text().replace(/\s+/g, ' ')).toContain('学生甲（学生）')
+    expect(detail.find('.approval-timeline').text().replace(/\s+/g, ' ')).toContain('王老师（教师）')
+    expect(detail.find('.approval-timeline').text().replace(/\s+/g, ' ')).toContain('待审批 → 已驳回')
+    // 已驳回记录无复核操作区
+    expect(detail.find('.review-box').exists()).toBe(false)
+    wrapper.unmount()
+
+    // 切到全部状态并选中 HIGH 记录：徽标为高风险转诊，不提供审批区
+    mocks.listTeacherPrescriptions.mockResolvedValueOnce(allItems)
+    mocks.getTeacherPrescription.mockImplementation((id: number) =>
+      Promise.resolve(id === 203 ? highReferralItem : lowItem),
+    )
+    mocks.getTeacherPrescriptionTimeline.mockImplementation((id: number) =>
+      Promise.resolve(
+        id === 203
+          ? [
+              timelineEvent({
+                id: 9,
+                action: 'REFERRAL',
+                actionLabel: '高风险转诊判定',
+                actorName: '系统（高风险筛查）',
+                actorRole: 'SYSTEM',
+                actorRoleLabel: '系统',
+                comment: highReferralItem.referralAdvice,
+                toState: 'REFERRAL_ONLY',
+              }),
+            ]
+          : [timelineEvent()],
+      ),
+    )
+    const highWrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+    await chooseFilter(highWrapper, 'state', '')
+    await selectListItem(highWrapper, 203)
+    const highDetail = highWrapper.find('.detail-panel')
+    expect(highDetail.get('[data-testid="approval-status"]').text()).toContain('审批状态：高风险转诊')
+    expect(highDetail.find('.approval-timeline').text()).toContain('高风险转诊判定')
+    expect(highDetail.find('.review-box').exists()).toBe(false)
+    highWrapper.unmount()
   })
 })

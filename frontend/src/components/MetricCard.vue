@@ -55,7 +55,7 @@ const wrapperProps = computed(() => (props.to ? { to: props.to } : {}))
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
   color: var(--color-text-primary);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .metric--link:hover {

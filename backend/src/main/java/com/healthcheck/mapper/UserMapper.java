@@ -52,6 +52,10 @@ public interface UserMapper {
     @Update("UPDATE users SET enabled = #{enabled} WHERE id = #{id}")
     int updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);
 
+    /** 停用账号时递增凭据版本：使该账号此前签发的会话/小程序 Token 永久失效（重新启用后仍需重新登录）。 */
+    @Update("UPDATE users SET credential_version = credential_version + 1 WHERE id = #{id}")
+    int incrementCredentialVersion(Long id);
+
     /** 账号管理列表：服务端按角色/关键词筛选并分页，避免一次读取全表。 */
     @Select("""
             <script>

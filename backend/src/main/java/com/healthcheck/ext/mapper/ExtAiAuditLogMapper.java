@@ -20,4 +20,12 @@ public interface ExtAiAuditLogMapper {
 
     @Select("SELECT * FROM ext_ai_audit_log WHERE analysis_output_id = #{outputId} ORDER BY id")
     List<ExtAiAuditLog> findByOutput(Long outputId);
+
+    /**
+     * 按处方 ID 聚合审批时间轴。历史复核日志的 conflict_detail 已含 prescriptionId，
+     * 新增的提交/转诊日志同样写入该字段；JSON 为空或非对象时自然不命中。
+     */
+    @Select("SELECT * FROM ext_ai_audit_log WHERE JSON_UNQUOTE(JSON_EXTRACT(conflict_detail, '$.prescriptionId')) " +
+            "= CAST(#{prescriptionId} AS CHAR) ORDER BY id")
+    List<ExtAiAuditLog> findByPrescriptionId(@Param("prescriptionId") Long prescriptionId);
 }

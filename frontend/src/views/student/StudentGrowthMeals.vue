@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, ArrowRight, Bowl, Delete, Plus, Refresh, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
 import {
@@ -502,9 +503,12 @@ onMounted(async () => {
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>外出就餐</div>
             <h2>不在食堂吃：点选食物，组合这一餐</h2>
-            <p>
-              从后台「食物营养库」搜索食物，加入这一餐后按份量实时折算能量、蛋白质、脂肪、碳水与钠，并给出过敏原提醒。
-            </p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="外出就餐说明"
+              content="从后台「食物营养库」搜索食物，加入这一餐后按份量实时折算能量、蛋白质、脂肪、碳水与钠，并给出过敏原提醒。"
+            />
           </div>
         </div>
 
@@ -601,9 +605,14 @@ onMounted(async () => {
             <div class="outside-tray__head">
               <div>
                 <h3>这一餐（校外 / 自选）</h3>
-                <p class="muted">加入食物后调整份量即可看到合计营养与过敏原提醒；组合不保存，离开页面即清空。</p>
               </div>
-              <el-button v-if="outsidePicks.length" size="small" text :icon="Delete" @click="clearOutsidePicks">清空</el-button>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="餐盘说明"
+                  content="加入食物后调整份量即可看到合计营养与过敏原提醒；组合不保存，离开页面即清空。"
+                />
+                <el-button v-if="outsidePicks.length" size="small" text :icon="Delete" @click="clearOutsidePicks">清空</el-button>
+              </div>
             </div>
             <StatePanel
               v-if="!outsideRows.length"
@@ -684,9 +693,12 @@ onMounted(async () => {
         <div>
           <div class="eyebrow"><span class="eyebrow__line"></span>食物营养查询</div>
           <h2>校内外食物都能查</h2>
-          <p>
-            用顿号、逗号分隔，最多 8 项，可带份量（如「米饭一碗」「鸡胸肉 150 克」）。优先按后台食物营养库折算份量，未收录时才由大模型估算。
-          </p>
+        </div>
+        <div class="section-head__side">
+          <PageHelpTip
+            label="食物查询说明"
+            content="用顿号、逗号分隔，最多 8 项，可带份量（如「米饭一碗」「鸡胸肉 150 克」）。优先按后台食物营养库折算份量，未收录时才由大模型估算。"
+          />
         </div>
       </div>
       <div v-if="modelRoute" class="model-route-bar hc-card">
@@ -781,7 +793,12 @@ onMounted(async () => {
         <div>
           <div class="eyebrow"><span class="eyebrow__line"></span>在校食堂选餐（可选）</div>
           <h2>去食堂吃饭时：按预算与忌口组合在售菜品</h2>
-          <p>只做筛选与组合，不保存忌口、不写入审计日志，也不替代食堂的过敏原标识；不在食堂吃可忽略本区域。</p>
+        </div>
+        <div class="section-head__side">
+          <PageHelpTip
+            label="食堂选餐说明"
+            content="只做筛选与组合，不保存忌口、不写入审计日志，也不替代食堂的过敏原标识；不在食堂吃可忽略本区域。"
+          />
         </div>
       </div>
       <section class="hc-card hc-card--padded query-card">
@@ -846,7 +863,12 @@ onMounted(async () => {
             <div>
               <div class="eyebrow"><span class="eyebrow__line"></span>推荐组合</div>
               <h2>覆盖主食、蛋白质来源与蔬菜</h2>
-              <p>排序规则：覆盖食物组更多优先 → 近 7 天重复更少优先 → 总价更低优先 → 供应编号更小优先。</p>
+            </div>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="排序说明"
+                content="排序规则：覆盖食物组更多优先 → 近 7 天重复更少优先 → 总价更低优先 → 供应编号更小优先。"
+              />
             </div>
           </div>
           <div class="combo-list">
@@ -922,7 +944,12 @@ onMounted(async () => {
         <div class="section-head">
           <div>
             <h3>被排除的供应</h3>
-            <p>仅列出原因汇总；可调整预算或忌口后重新搭配。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="排除说明"
+              content="仅列出原因汇总；可调整预算或忌口后重新搭配。"
+            />
           </div>
         </div>
         <ul class="excluded-list">
@@ -1510,6 +1537,7 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
+  flex-wrap: wrap;
 }
 .outside-tray__head h3 {
   margin: 0 0 4px;

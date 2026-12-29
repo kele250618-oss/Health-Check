@@ -16,6 +16,9 @@ export interface NotificationItem {
     | 'SCORE_APPEAL_REJECTED'
     | 'SCORE_APPEAL_CORRECTED'
     | 'GROWTH_REVIEW_SUBMITTED'
+    | 'PRESCRIPTION_APPROVED'
+    | 'PRESCRIPTION_REJECTED'
+    | 'PRESCRIPTION_REFERRAL'
     | string
   title: string
   content: string | null
@@ -153,4 +156,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   SCORE_APPEAL_REJECTED: '申诉驳回',
   SCORE_APPEAL_CORRECTED: '成绩更正',
   GROWTH_REVIEW_SUBMITTED: '周报待复核',
+  PRESCRIPTION_APPROVED: '处方复核通过',
+  PRESCRIPTION_REJECTED: '处方复核驳回',
+  PRESCRIPTION_REFERRAL: '处方转诊建议',
 }

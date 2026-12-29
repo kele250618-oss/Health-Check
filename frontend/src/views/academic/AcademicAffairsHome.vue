@@ -73,13 +73,14 @@ const auth = useAuthStore()
   margin-bottom: 8px;
   color: var(--el-color-primary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
 .role-home__copy h2 {
   margin: 0 0 10px;
   font-size: 22px;
+  letter-spacing: -0.02em;
 }
 
 .role-home__copy p,

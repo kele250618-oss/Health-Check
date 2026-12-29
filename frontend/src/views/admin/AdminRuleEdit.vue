@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Check, CircleCheck, CircleClose, Plus, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -491,9 +492,14 @@ onMounted(loadPage)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>基本信息</div>
             <h2>规则版本属性</h2>
-            <p>演示规则始终标记“模拟数据”，不能作为正式标准；正式规则必须显式提供完整配置。</p>
           </div>
-          <el-button v-if="isNew" plain size="small" :disabled="readonly" @click="loadSample">载入 DEMO 示例规则</el-button>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="版本属性说明"
+              content="演示规则始终标记“模拟数据”，不能作为正式标准；正式规则必须显式提供完整配置。"
+            />
+            <el-button v-if="isNew" plain size="small" :disabled="readonly" @click="loadSample">载入 DEMO 示例规则</el-button>
+          </div>
         </div>
 
         <div class="form-grid">
@@ -539,9 +545,14 @@ onMounted(loadPage)
           <div class="formal-box__head">
             <div>
               <strong>正式规则配置（JSON）</strong>
-              <p>必须包含 <code>maxBonus</code>、<code>cap</code>、<code>grades</code>、<code>bonus</code>、<code>derived</code>。缺少任一字段禁止启用正式规则与正式发布。</p>
             </div>
-            <el-button v-if="editable" plain size="small" @click="fillFormalExample">填入配置示例</el-button>
+            <div class="section-head__side">
+              <PageHelpTip
+                label="正式配置说明"
+                content="必须包含 maxBonus、cap、grades、bonus、derived。缺少任一字段禁止启用正式规则与正式发布。"
+              />
+              <el-button v-if="editable" plain size="small" @click="fillFormalExample">填入配置示例</el-button>
+            </div>
           </div>
           <el-input
             v-model="form.formalConfigText"
@@ -567,9 +578,14 @@ onMounted(loadPage)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>评分区间</div>
             <h2>项目区间、分值与权重</h2>
-            <p>区间语义为左闭右开 <code>[lower, upper)</code>，无上界时上限留空；同一项目的权重在各区间必须一致。</p>
           </div>
-          <el-button v-if="editable" type="primary" plain :icon="Plus" @click="addRow">添加规则行</el-button>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="区间权重说明"
+              content="区间语义为左闭右开 [lower, upper)，无上界时上限留空；同一项目的权重在各区间必须一致（按占比换算：输入 0.20 即 20%）。"
+            />
+            <el-button v-if="editable" type="primary" plain :icon="Plus" @click="addRow">添加规则行</el-button>
+          </div>
         </div>
 
         <div class="weight-bar">
@@ -711,12 +727,17 @@ onMounted(loadPage)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>发布前校验</div>
             <h2>区间、权重与样例校验结果</h2>
-            <p>校验由服务端基于已保存规则执行：连续覆盖、无重叠无空档、每段至少一个两位小数样例唯一命中、权重合计 1.0000、正式配置完整。</p>
           </div>
-          <span v-if="validation" class="validation-state" :class="validation.valid ? 'validation-state--ok' : 'validation-state--bad'">
-            <el-icon><component :is="validation.valid ? Check : CircleClose" /></el-icon>
-            {{ validation.valid ? '校验通过' : `校验未通过（${validation.issues.length} 项问题）` }}
-          </span>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="校验说明"
+              content="校验由服务端基于已保存规则执行：连续覆盖、无重叠无空档、每段至少一个两位小数样例唯一命中、权重合计 1.0000、正式配置完整。"
+            />
+            <span v-if="validation" class="validation-state" :class="validation.valid ? 'validation-state--ok' : 'validation-state--bad'">
+              <el-icon><component :is="validation.valid ? Check : CircleClose" /></el-icon>
+              {{ validation.valid ? '校验通过' : `校验未通过（${validation.issues.length} 项问题）` }}
+            </span>
+          </div>
         </div>
 
         <div v-if="!validation" class="validation-placeholder">

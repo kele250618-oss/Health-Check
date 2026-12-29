@@ -49,6 +49,26 @@ public class ExtAuditService {
         auditMapper.insert(log);
     }
 
+    /**
+     * 处方审批流事件（提交 / 高风险转诊 / 系统联动撤回等）：复用 append-only 审计表，
+     * review_action 与 conflict_detail（含 prescriptionId/role/fromState/toState）共同构成时间轴依据。
+     */
+    public void logPrescriptionEvent(String eventType, Long outputId, String promptVersion, Long actorId,
+                                     String actorName, String reviewAction, String comment, String contextJson) {
+        ExtAiAuditLog log = base(outputId, eventType, null, null, promptVersion, null);
+        log.setReviewerId(actorId);
+        log.setReviewerName(actorName);
+        log.setReviewAction(reviewAction);
+        log.setReviewComment(truncateText(comment, 500));
+        log.setConflictDetail(contextJson == null ? null : toJsonValue(contextJson));
+        auditMapper.insert(log);
+    }
+
+    /** 读取某处方的全部审计日志（含历史人工复核与新提交/转诊事件），按写入顺序返回。 */
+    public java.util.List<ExtAiAuditLog> findPrescriptionEvents(Long prescriptionId) {
+        return prescriptionId == null ? java.util.List.of() : auditMapper.findByPrescriptionId(prescriptionId);
+    }
+
     private ExtAiAuditLog base(Long outputId, String eventType, String provider, String model,
                                String promptVersion, String desensitizedInput) {
         ExtAiAuditLog log = new ExtAiAuditLog();

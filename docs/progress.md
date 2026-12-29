@@ -2715,6 +2715,26 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - `AdminItems.vue` 项目字典继续不增加权重字段/权重列，仅保留“权重随评分规则集与分组配置”的只读说明与评分规则跳转；内置 `GB_2014` 权重经核对与国标一致（15/15/20/10/10/10/20）。
 - 验证：相关定向测试 4 文件 22 项通过；前端全量 **51 文件 / 361 项**通过；`npm run typecheck`、`npm run build`（Vite 16.52 s）退出 0；无后端改动。
 
+### 2026-12-29 21:33 CSV 导入说明改为统一页面说明帮助入口（未提交）
+
+- `frontend/src/views/teacher/TeacherBatch.vue`：将“上传 CSV 预检与确认导入”标题下说明段落改为统一 `PageHelpTip`（标签“导入说明”），与“下载空白模板”并排放在标题右侧；补充 `.section-head__side` 样式。文案保持：“先预检再确认：预检列出每个错误所在行号；确认导入具备幂等性，同一预检编号重复提交只产生一组明细。”
+- `frontend/src/views/__tests__/TeacherBatchAppeals.test.ts`：新增导入说明帮助入口及完整文案断言（11 项通过）。
+- 验证：typecheck 通过；Edge 实测 1440/390 帮助入口可见、悬停显示完整说明，页面/body 横向溢出 0、无 JS 异常；前端全量 51 文件 / 361 项通过（`--maxWorkers=2`，默认并发下 `NotificationCenter.test.ts` 结束时出现 2 条既有 `requestAnimationFrame` 未处理拒绝；断言全通过，限并发复跑干净）；Vite build 成功（2449 modules）。
+- 证据：`docs/evidence/ui-audit/csv-help-tip-20261229/`（4 张截图 + README）；未改后端、接口、路由、权限。
+
+### 2026-12-29 21:35～21:45 页面功能真实浏览器复核与筛选显示修复（未提交）
+
+对上一轮“页面功能完善与项目字典权重建议”的 9 个页面做真实登录浏览器复核（本地 `http://127.0.0.1:5173` Vite dev + `http://127.0.0.1:18080` 后端，二者由并行会话于 20:59 启动；后端 jar 构建于 20:59，早于并行 V25/V26 后端改动）。使用 Edge headless、真实演示账号 `student_a`/`teacher1`/`admin` 登录，仅执行读取与页面内筛选/跳转，不新增业务数据。
+
+- **真实浏览器结果**：8 条路由 × 1440×900 与 390×844 共 16 次页面加载，页面横向溢出均为 **0**，pageerror/console error 均为 0；截图 390/1440 版见 `.runtime/page-live-*-{390,1440}.png`，原始结果 `.runtime/page-live-results.log`。
+  - 学生端：`/student/ext/nutrition` 与 `/student/growth/meals` 的职责说明出现，点击互跳按钮实际跳到 `/student/growth/meals`、`/student/ext/nutrition`；`/student/ext/report` 真实报告（testId=2、总分 86、尚无 AI 输出）打印媒体下 `.sidebar`/`.topbar` 为 `none`、`.no-print` 可见数 0、`.print-footer` 为 `flex`，第三层展示“0 份 · 尚无 AI 参考建议”并给出“尚无 AI 输出”校验说明；生成真实报告 A4 PDF（`.runtime/page-live-ext-report-print.pdf`）。AI 生成分支仍由前一轮 mock 浏览器与 Vitest 覆盖。
+  - 教师端：`/teacher` 待办聚合 4 项齐全（真实数据：待审免测 1、待审申诉 0、待复核处方 0、待复核周报 0），点击“待复核处方”实际跳转 `/teacher/ext/prescriptions`；`/teacher/batches/1?tab=entry&studentId=7` 实际显示“演示规则（两位小数）”精度横幅、输入框 placeholder `演示规则（两位小数）：结果须大于零，最多两位小数`、“权重占比 40%”（batch 1 / DEMO 规则 0.40，另 jump 60%）、“因故/无法测试/去免测审核”及“严禁 0 分替代缺项”；CSV 导入页签真实显示“导入说明”帮助入口、精度模式与“下载空白模板”，390/1440 溢出 0。
+  - 处方复核：真实库共 8 条（LOW 2 条 DRAFT、MEDIUM 5 条 DRAFT、HIGH 1 条 REFERRAL_ONLY，无 PENDING_REVIEW）；选择“全部状态”+“高风险”后列表 1 条（全部风险 8 条），详情显示“高风险仅展示转诊建议，禁止审批通过”与真实转诊建议文本，且无“提交复核结果”按钮；LOW/MEDIUM 的通过/驳回/修订流程仅由 Vitest mock 数据覆盖（真实库当前无待复核记录）。
+  - 管理端：`/admin/items` 只读权重说明出现，点击“前往评分规则”实际跳 `/admin/rules`；`/admin/ext/model-console` 职责区分出现，“前往成长模型路由”切到“模型路由”页签且 `#growth-model-route` 可见，再点“前往扩展模型渠道”切回“模型渠道”页签。
+- **验证发现并修复**：`TeacherExtPrescriptions.vue` 状态下拉“全部状态”选项值为 `''`，选中后 Element Plus 显示默认占位“请选择”而非“全部状态”。已为状态下拉补 `placeholder="全部状态"`，并在 `TeacherExtPrescriptions.test.ts` 增加占位断言；真实浏览器复测显示“复核状态 全部状态 / 风险等级 全部风险 / 当前列表 8 条”，390px 溢出 0。
+- **命令结果（21:40～21:44 最终实跑）**：`npm run typecheck` 退出 0；`vitest run TeacherExtPrescriptions.test.ts` 7/7；前端全量 `npm test -- --run` **51 文件 / 361 项通过**；`npm run build` 退出 0（Vite 27.55 s，较慢因并行 Maven/类型检查占用 CPU）。对应日志 `.runtime/page-live-{typecheck,vitest,build}.log`、`.runtime/page-live-targeted-prescriptions.log`、`.runtime/page-live-presc-filter-390.png`。
+- **未验证/边界**：真实库无待复核（PENDING_REVIEW）处方，复核通过/驳回/修订的按钮与提交仅在 Vitest mock 覆盖；未验证 AI 生成分支的真实报告打印（真实报告尚无 AI 输出）；未运行完整 `aud_flow`/全站 E2E、真实高德/模型、性能基准、物理打印/读屏/跨浏览器；后端 18080 为 20:59 jar，不包含并行 V25/V26（国标精度对齐、桌面助手/天气等）最新后端改动，后端全量测试由并行会话继续验证；未执行 git commit/push。
+
 ### 2026-12-29 21:50 项目字典国标精度修正与全站页面巡检（未提交）
 
 - 依据《国家学生体质健康标准（2014年修订）》测试方法核对 13 个新增项目字典数据：
@@ -2724,3 +2744,355 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 精度处理同步：`MeasurementPrecision.java` 与 `frontend/src/views/teacher/measurement.ts` 将 `shuttle_run_50x8` 纳入“第二位非零进位”规则（与 `run50` 一致）；`jump` 按 `DECIMAL/1` 四舍五入；整数次数项目仍舍去小数取整。
 - 页面巡检（Playwright + 本机 Edge）：对公开页、管理员、教师、学生、普通用户（临时注册）、院系教务（临时注册）共 121 次路由访问（1440/390 双视口）巡检，页面横向溢出、控制台错误、接口错误、异常文本均为 0；41 个业务页面 138 次安全交互（页签切换、刷新/筛选、分页、查看类弹层等）无异常。重点复核侧栏折叠/展开与分组折叠、全局搜索、主题切换、公告弹层、账户菜单、学生首页“查看单项拆解/阅读解读报告”滚动跳转、教师批次权重占比、规则页权重百分比换算均正常。巡检用临时普通用户/院系教务账号及其审计记录已清理。
 - 验证：前端 `npm test -- --run` 51 文件 / 361 项通过，`npm run typecheck` 退出 0；后端 `MeasurementPrecisionTest`、`NationalStandardIntegrationTest` 通过（`V25` 迁移在 `health_check_test` 应用）。权重占比百分比展示（21:15）一并提交。
+
+### 2026-12-29 晚间 桌面 AI 小助手「小康」实现与验证（未提交）
+
+按 `docs/桌面AI小助手_小康_需求分析与实现提示词.md` 在独立目录 `desktop/` 新建 Tauri 2 + Vue 3 + TypeScript 桌面端，并在后端 `com.healthcheck.ext` 增加 3 个只读/代理接口；未修改 `frontend/`、未修改任何 Flyway 迁移、未在桌面端或仓库中写入任何 DeepSeek/智谱/高德 Key，未执行 git commit/push。
+
+**后端（新增，复用既有鉴权/CSRF/ExtLlmRouterService）**
+- `ExtAssistantController`：`GET /api/v1/ext/assistant/weather?adcode=`（任意登录用户；代理高德 v3 实况，30 分钟进程内缓存，无 Key 返回演示降级态，上游失败返回降级且不缓存失败，不泄露 Key）；`GET /api/v1/ext/assistant/daily-summary`（仅 STUDENT；聚合今日待执行课次、本周完成率、最新 APPROVED 周报摘要、未读通知数、近 3 天训练负荷与饮食摘要，按 `TRAINING`/`NUTRITION` 授权裁剪）；`POST /api/v1/ext/assistant/mood-hint`（仅 STUDENT；结构化调用模型输出 1–2 句状态相关性提示，非法输出/超时/异常自动回退规则模板，固定返回“AI生成 · 状态相关性参考，不构成医疗或心理诊断”及不适暂停/心理支持引导）。
+- 新增 `AmapWeatherService`、`ExtAssistantService`、`ExtAssistantMapper`；`AppProperties.Amap` 增加 `weatherBaseUrl`、`defaultAdcode`，同步 `application.yml` 与 `.env.example` 的 `AMAP_WEATHER_BASE_URL`、`AMAP_DEFAULT_ADCODE`。
+- 新增 `ExtAssistantIntegrationTest`（5 项）：本地 Mock HTTP 覆盖天气缓存/参数校验/无 Key/上游失败、摘要聚合与角色边界、规则回退/CSRF/心情校验、模型成功（含脱敏载荷校验）/非法输出回退/503 回退、撤回授权后裁剪；全量运行中该测试类 5/5 通过。
+
+**桌面端 `desktop/`**
+- 完成 Vue 3 + TS 源码与样式：`package.json`、`tsconfig.json`、`vite.config.ts`、`index.html`、`.env.example`、`README.md`、`.gitignore`；`src/types.ts`、`src/api/client.ts`（Tauri IPC 代理 / 浏览器预览 fetch+CSRF 回退）、`src/utils/{settings,advice}.ts`、`src/composables/{useDesktopWindow,useReminders}.ts`、`src/components/{FloatingBall,WeatherCard,DailySummaryCard,MoodHintCard,LoginPanel,SettingsSheet}.vue`、`src/App.vue`、`src/main.ts`、`src/styles/global.css`。
+- 完成 Tauri 2 Rust 与配置：`src-tauri/Cargo.toml`、`build.rs`、`tauri.conf.json`（无边框透明窗口，初始 88×88 悬浮球）、`capabilities/default.json`、`src/main.rs`、`src/lib.rs`、`icons/{32x32.png,128x128.png,icon.png,icon.ico}`。Rust 侧实现内存 CookieJar + CSRF 的 `desktop_login`/`desktop_me`/`desktop_logout`/`desktop_request`（限定 `/api/v1/`）、`desktop_notify`，以及托盘菜单（显示/隐藏、今日卡片、切换免打扰、退出）与左键切换显示、托盘事件 `xiaokang://tray-today`/`xiaokang://tray-dnd-toggle`；会话不落盘。
+- 功能覆盖：悬浮球拖拽/位置记忆/置顶/展开折叠；早/晚定时提醒（20 秒轮询、90 分钟补发窗口、系统通知、“今日不再提醒”、免打扰）；天气与运动建议；今日概览；状态参考卡片（显著免责声明与安全引导）；快捷跳转 Web 端（今日计划、食堂选餐、我的周报、附近运动场所、通知中心、授权管理）；浏览器预览无 Tauri 时自动展开面板。
+
+**验证（实跑）**
+- 桌面端 `npm install --no-audit --no-fund`：exit 0（54 packages）。
+- 桌面端 `npm run typecheck`：首次报 3 处 TS6133/TS2591（`App.vue` 未使用 `patchSettings`、`useReminders.ts` 未使用 `today` 参数、`vite.config.ts` 直接使用 `process`）；已修正为复用 `patchSettings`、移除冗余参数、改用 `loadEnv`，复跑 exit 0。
+- 桌面端 `npm run build`：exit 0（vue-tsc + vite build，39 modules，`dist/index.html` 与 `dist/assets/*` 生成，仅有动态/静态混合导入提示不影响构建）。
+- 后端全量 `.\backend\mvnw.cmd -f .\backend\pom.xml -B test`（日志 `backend/target/full-test.log`）：**241 项，236 通过，3 失败，0 错误，0 跳过**，exit 1。`ExtAssistantIntegrationTest` 5/5 通过；其余新增/既有测试类均通过。3 项失败均位于 `com.healthcheck.app.AppIntegrationTest`：`a5_idempotencyConflictValidationAndOwnership`（打卡更新返回 500 INTERNAL_ERROR）、`a6_discomfortPausesPlan`（日志数期望 3 实际 2）、`a8_adminResetAndForcedPasswordChange`（credential_version 期望 3 实际 2）。工作区同时存在并行会话未提交的 growth 打卡/凭据版本/APP Token 相关改动（`GrowthLogService.java`、`SessionLogMapper.java`、`LogDtos.java`、`UserAdminService.java`、`UserMapper.java`、`com.healthcheck.app` 包、V25/V26 迁移等），本任务未修改这些文件，也未修改这三项测试；失败详情见 `backend/target/surefire-reports/com.healthcheck.app.AppIntegrationTest.txt`。
+
+**未验证项**
+- 本机 `where.exe cargo`/`where.exe rustc` 均未找到（无 Rust 工具链），因此 `cargo check`、`npm run tauri dev`、`npm run tauri build` 未执行，Rust 代码与 Tauri 配置仅经人工核对，未经编译验证。
+- 系统托盘、透明无边框悬浮球、拖拽/位置记忆、系统通知、窗口置顶及外链打开依赖 Tauri 运行时，尚未在真实桌面环境人工操作验证；未联调真实高德 Key 与真实大模型（仅集成测试 Mock 与浏览器预览构建验证）。
+- 未执行前端 `frontend/` 全量测试与构建（本任务未改前端文件），未执行 git commit/push。
+
+### 2026-12-29 21:58～22:02 FR-08 学期筛选占位修复与 live E2E 复跑（未提交）
+
+延续 12-28 的 FR-08 live E2E 观察项：`/admin/overview` 的学期筛选 `v-model` 初值为 `''`，Element Plus 将其视为空值，初始与恢复“全部学期”时选择框显示默认占位“请选择”而非“全部学期”。本轮只做一处展示修复与证据复跑，不改接口、权限、数据库或其它页面。
+
+**改动**
+- `frontend/src/views/admin/AdminOpsOverview.vue`：学期 `el-select` 增加 `placeholder="全部学期"`（`<el-option label="全部学期" value="" />` 与查询/过滤逻辑不变）。
+- `frontend/src/views/__tests__/AdminOpsOverview.test.ts`：工作量测试新增 `termSelect.props('placeholder') === '全部学期'` 断言；定向 `vitest run src/views/__tests__/AdminOpsOverview.test.ts --maxWorkers=2` → **1 文件 / 10 项通过，退出码 0**。
+- 复跑 `tests/e2e/admin_teacher_workload_flow.mjs`（真实 5173/18080，无 `page.route`）：**21:59:42–21:59:52，9.9 s，56 项检查：50 通过 / 0 失败 / 6 未覆盖，退出码 0**；`result.json` 中初始/恢复全部学期的 `selectedTermLabel` 现为 **“全部学期”**，原观察项消除。6 项未覆盖仍为真实数据不具备的停用教师、管理员创建/未指定负责教师批次、应测 0 的“—”、批次/教师/学期空态。
+- 证据刷新：`docs/evidence/fr08-live-20261228/`（`README.md`、`result.json`、`run.log`、4 张截图）；运行前 HEAD `0d3eaa5`、工作区 125 项未提交（含并行会话的 V26/APP、桌面端、处方联动、help-tip 改造），18080 为 21:52:58 构建的 jar。
+
+**边界**：复跑期间并行会话仍在编辑 `frontend/`、`backend/` 与 `mobile/`；18080 jar 早于 21:55 的后端源改动，因此本轮只证明 FR-08 页面/接口在当前运行态通过且占位已修复，不是最终冻结基线；未跑后端全量、前端全量/构建、EXAM-03 生命周期复跑，未提交/推送。
+
+### 2026-12-29 22:05～22:09 V24 新角色权限边界回归测试补齐（未提交）
+
+核对 V24 上线记录（progress/test-record 20:50）时发现：记录声称已覆盖“普通用户/院系教务仅可访问自身、个人中心与通知；仪表盘空指标；报告/成员接口 403、`/classes` 为空；公开自注册 TEACHER 无班级数据”，但仓库既有测试（`PublicAuthIntegrationTest` 3 项）只覆盖注册与找回密码，未包含这些角色边界断言；`.runtime` 与 `docs/evidence` 中也未找到对应脚本/证据。
+
+- 新增 `backend/src/test/java/com/healthcheck/NewRoleAuthorizationIntegrationTest.java`（2 项，真实 MySQL 测试库 + MockMvc）：
+  1) `GENERAL_USER`、`ACADEMIC_AFFAIRS` 临时账号登录后：`/me` 角色正确；`/dashboard` 的 `metrics` 为空对象；`/classes` 为空数组；`/notifications` 与 `/notifications/unread-count` 可用且为空；`/admin/users`、`/admin/audit`、`/analytics/admin/overview`、`/analytics/teacher/batches/1`、`/batches` 均 403；测试库既有班级的 `/classes/{id}/members` 与既有报告（若存在）`/reports/{id}` 均 403；个人中心 `PATCH /me/profile` 仍可改本人显示名。
+  2) 通过公开注册接口创建 `TEACHER` 账号并登录：`/classes`、`/batches` 均为空；`/classes/{id}/members`、`/analytics/teacher/batches/1`、`/admin/users`、`/admin/audit` 均 403，验证公开自注册教师默认没有任何班级数据。
+- 验证：定向 `.\mvnw.cmd -B "-Dtest=NewRoleAuthorizationIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` → **2/2 通过**，BUILD SUCCESS，墙钟约 24 s（Maven 20.8 s；日志 `.runtime/new-role-auth-test.log`）；测试库 `health_check_test`（V27）清理后 users 仍为 6，无临时账号/审计/通知/刷新令牌残留。
+- 并行会话于 22:07:37–22:09:13 重跑后端全量（`.runtime/lead-continue-backend-full-2.log`）：**32 个测试类 / 246 项通过**，0 失败/错误/跳过，BUILD SUCCESS，含本新增 2 项；此前 22:04:50–22:07:08 的全量（244 项）因并行测试共用 `health_check_test` 导致 Flyway 版本插入冲突 1 项 ERROR（`AppGrowthDisabledTest.migrate`），非产品/用例缺陷，重跑即通过。
+- 边界：本轮只新增测试，不改业务代码/迁移/既有测试；未提交/推送。运行中 18080 仍为 21:52:58 构建的 jar（早于 21:55 的 `SecurityConfig`/APP 链改动），不将实时探测结果当作最终冻结。详见 `.runtime/audit/auth-security-review-20261229.md`。
+
+### 2026-12-29 晚间 Web 端嵌入小析助手并统一改名为“小析”（未提交）
+
+按用户确认“原有页面嵌入助手，名字改为小析”，在既有 Web 前端 `frontend/` 内嵌助手入口，并将桌面端用户可见名称统一改为“小析”；未改后端接口、未改 Flyway 迁移、未执行 git commit/push。
+
+**Web 端新增/修改**
+- 新增 `frontend/src/api/assistant.ts`：复用现有 Axios `http` 实例调用 `GET /ext/assistant/weather`、`GET /ext/assistant/daily-summary`、`POST /ext/assistant/mood-hint`，沿用会话 Cookie 与 CSRF 拦截器；类型定义覆盖天气、每日摘要、周报摘要、训练/饮食 3 天汇总、状态参考。
+- 新增 `frontend/src/utils/assistant.ts`：运动建议合成、周完成率百分比换算、模型/规则来源文案、时间格式化。
+- 新增 `frontend/src/components/XiaoXiAssistant.vue`：学生端右下角悬浮入口“小析”（圆标“析”+名称），点击展开侧边面板；不含 emoji，使用既有主题令牌适配浅色/深色。面板包含：
+  - 天气与运动建议：调用后端高德天气代理，无 Key/上游失败展示降级说明，缓存命中提示。
+  - 今日概览：今日待执行课次、本周完成率进度条（部分完成单列）、近 3 天训练负荷与饮食参考、身体不适提醒、置顶周报摘要、未读通知数、后端授权/安全提示。
+  - 状态参考：可选心情标签（轻松/一般/疲惫/焦虑）生成 1–2 句提示，显著展示“AI生成 · 状态相关性参考，不构成医疗或心理诊断”与安全引导，标注模型/规则来源。
+  - 快捷入口：今日计划、饮食参考、我的周报、附近运动场所、通知中心、授权设置；跳转后收起面板；支持刷新、重试、Esc 关闭。
+- 修改 `frontend/src/layouts/AppLayout.vue`：仅在已登录、角色为 `STUDENT` 且非强制首次改密时渲染 `<XiaoXiAssistant />`；登录/注册/找回页与教师、管理员端不显示（每日摘要与状态参考接口后端仅允许学生）。
+- 新增 `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`（4 项）：默认入口与面板加载、天气降级与概览失败重试、心情标签生成与免责声明/来源展示、快捷入口跳转与 Esc 收起。
+
+**名称统一“小析”**
+- 桌面端 `desktop/src`、`src-tauri/src/lib.rs`、`tauri.conf.json`（productName/窗口标题/简介）、`Cargo.toml` 描述、`README.md`、`index.html`、`package.json` 描述中所有用户可见“小康”已替换为“小析”。
+- 为兼容既有本地存储与托盘通信，`xiaokang.*` localStorage 键、`xiaokang://` 托盘事件、包名 `xiaokang-desktop` / `xiaokang_desktop_lib`、identifier `com.healthcheck.xiaokang` 保持原内部标识未改。
+
+**验证（实跑）**
+- 定向测试 `npm test -- XiaoXiAssistant`：**1 文件 / 4 项通过**；`npm test -- AppLayout XiaoXiAssistant`：**4 文件 / 27 项通过**（含既有布局通知/账户菜单/侧栏分组 23 项回归）。
+- 前端 `npm run typecheck`：**exit 0**（首次运行遇到并行会话正在调整 `prescriptionPlan.ts/prescriptionPlanLink.ts` 导致的瞬时 TS6053，稍后复跑通过，本任务未改该文件）。
+- 前端 `npm run build`：**exit 0**（Vite 构建通过）。
+- 桌面端 `npm run typecheck`：**exit 0**。
+- 开发服务检查：`GET http://127.0.0.1:5173/src/components/XiaoXiAssistant.vue` 200、`AppLayout.vue` 已包含 `XiaoXiAssistant`、`http://127.0.0.1:5173/api/v1/auth/csrf` 200；后端 18080 已运行新版接口。
+- 前端全量 `npm test -- --maxWorkers=2`：**55 文件，53 通过 / 2 失败；386 项，379 通过 / 7 失败，1 uncaught exception**。失败为 `StudentExtTraining.test.ts` 中 `buildPlanQueryFromDraft is not a function` 等并行会话 `prescriptionPlanLink` 调整中的问题，与本任务新增 `XiaoXiAssistant`/`assistant.ts`/`assistant.ts` 及 `AppLayout` 注入无关；本任务未修改这些文件。
+- 未做真实浏览器点击截图（本机仓库未安装 Playwright 核心包）；未执行桌面端 Rust/Tauri 构建（本机无 Rust 工具链）；未执行 git commit/push。
+
+### 2026-12-29 22:15～22:17 APP-01 一期移动端（mobile/）H5 真实后端端到端验收（lead 收尾，未提交）
+
+在 `mobile/` uni-app 一期工程与后端 `/api/v1/app/**`（V26）已实现的基础上，lead 完成完整权限环境的最终构建与真实后端浏览器冒烟；未改业务代码/迁移/旧迁移，未提交/推送。
+
+**构建与类型检查（lead 实跑，退出码均为 0）**
+- `pnpm --dir mobile run typecheck` → 0（`.runtime/lead-mobile-typecheck.log`）。
+- `pnpm --dir mobile run build:h5`（默认配置）→ 0，`DONE Build complete.`（`.runtime/lead-mobile-build-h5.log`）。
+- `pnpm --dir mobile run build:mp-weixin` → 0，`DONE Build complete.`（`.runtime/lead-mobile-build-mp.log`）。
+- `VITE_API_BASE_URL=http://127.0.0.1:18080 pnpm --dir mobile run build:h5` → 0（`.runtime/lead-mobile-build-h5-realbackend.log`）；验证后以默认配置重新构建（退出码 0，`.runtime/lead-mobile-build-h5-default.log`）。
+
+**真实后端 H5 端到端（Edge headless 390×844，另查 1440×900 登录页；真实后端 18080 / 开发库 `health_check` / 虚构账号 `student_a`）**
+- 全流程通过：登录 → 首页（学生甲、综合提升已启用、训练授权已开启、四个入口）→ 计划/日历（执行中、今天 1 节待打卡、去打卡）→ 打卡（已完成 / 20 分钟 / RPE 5 → “本次打卡已记录” + 系统反馈 + 参考负荷 + 安全提示）→ 打卡记录（新记录）→ 我的（账号信息、修改密码、隐私说明）→ 退出登录（确认弹窗 → 返回登录页）；各步 390px 横向溢出 0，1440 登录页溢出 0。
+- 真实接口：`POST /app/auth/student/login` 200、`GET /app/me` 200、`GET /app/student/growth/status` 200、`GET /app/student/growth/plans/current` 200、`GET /app/student/growth/plans/calendar` 200、`POST /app/student/growth/sessions/1/log` 200、`GET /app/student/growth/logs?limit=50` 200、`POST /app/auth/logout` 204；无失败请求/pageerror，控制台仅 1 条 favicon 404。
+- 清理：删除本次 1 条打卡记录、3 条 APP 审计（登录/提交/退出）与 4 条测试设备刷新令牌；`growth_plans`/`plan_sessions` 未变化，`notifications` 无新增；开发库恢复测试前状态。
+- 证据：`docs/evidence/app-01-mobile-20261229/`（README、`lead-mobile-e2e.cjs`、`results.json`、9 张截图）；`mobile/README.md` §10 已同步实测结果与未验证项。
+- 独立补充复验（22:18～22:20）：`AppIntegrationTest` 10/10、`AppGrowthDisabledTest` 1/1 通过（`.runtime/app01-targeted.log`）；`pnpm --dir mobile install --frozen-lockfile`、`typecheck`、`build:h5`、`build:mp-weixin` 均退出码 0（`.runtime/app01-mobile-*-20261229-222017.log`）。
+
+**边界**：未做微信开发者工具/真机/HTTPS 合法域名验证；强制改密、未授权/撤回、`GROWTH_DISABLED`、401 并发刷新、409 冲突、422 字段、弱网等分支仅由集成测试与 mock 契约自检覆盖，未在真实后端浏览器逐一触发；未跑完整后端/前端全量（由并行/其他记录覆盖）；APP-01 二期普通用户开放与 `app_users` 仍未实现。
+
+### 2026-12-29 21:42～22:15 全站页面/卡片标题说明统一为 PageHelpTip（未提交）
+
+按“检查所有页面，有相关的问题都处理掉”要求，在上一轮 CSV 导入说明改造基础上，检查并处理其余页面同类问题：标题/卡片头下直接暴露的静态说明段落统一收进 `PageHelpTip` 帮助入口；版本数、申请数、批次数、当前主题、当前规则/分组等动态数据，以及状态告警、表单提示、独立信息提示卡和公开认证页保持可见。
+
+**改动**
+- `frontend/src/styles/main.css`：新增 `.section-head__side`、`.panel__head__side`、`.block-head__side`、`.block__head__side` 统一横排/换行；`.section-head` 增加 `flex-wrap: wrap`；`AdminExtModelConsole`、`StudentExtNutrition`、`StudentGrowthMeals` 等局部标题补齐换行。
+- 本轮修改 21 个视图：
+  - 管理端：`AdminAnalytics`、`AdminHome`、`AdminOpsOverview`、`AdminRuleEdit`、`AdminClasses`、`AdminExtFeatureFlags`、`AdminExtModelConsole`；
+  - 学生端：`StudentHome`、`StudentHistory`、`StudentGrowthMeals`、`StudentGrowthPlan`、`StudentGrowthProfile`、`StudentGrowthReviews`、`StudentGrowthOverview`、`StudentExtNutrition`；
+  - 教师端：`TeacherBatch`、`TeacherBatchAnalytics`、`TeacherTest`、`TeacherHome`、`TeacherGrowthClass`；
+  - 个人中心：`AccountCenter`（12 个卡片说明）。
+  原有 `PageHelpTip` 的 `StudentExtReport`、`StudentExtTraining` 未改动。
+- `TeacherBatchAppeals.test.ts` 保留并扩展“评分项目说明/录入说明/导入说明”帮助入口断言；`AccountCenter.test.ts` 修正“通知偏好”按钮与帮助入口文案重叠时的精确按钮选择。
+- 证据：`docs/evidence/ui-audit/page-help-unify-20261229/`（`README.md`、`audit-results.json`、`extra-pages-results.json`、36 张代表性截图）。
+
+**验证**
+- 浏览器巡检（Edge headless，5173；1440×900 / 768×1024 / 390×844）：`admin`、`teacher1`、`student_a` 三角色共 171 次路由/查询加载 + 60 次页签状态 = 231 次视图加载；页面横向溢出 0、帮助按钮无合法 `aria-label` 0、按钮/右侧分组超出视口 0、分组内重叠 0、pageerror 0、console error 0；保留在标题下的 `<p>` 仅有动态计数/参数（共 N 个版本/申请/批次、当前主题、当前规则与分组）。
+- 另检查公开页（`/login`、`/register`、`/forgot-password`、`/forbidden`、`/no-such-page`，3 视口共 15 次）与 `GENERAL_USER`/`ACADEMIC_AFFAIRS` 首页（路由 mock 认证，无演示账号，未写库；2 角色×3 视口共 6 次）：0 横向溢出、0 pageerror；合计本轮 252 次视图加载。
+- `vue-tsc --noEmit`：退出码 0；前端全量 Vitest（`--maxWorkers=2`，22:09 窗口）：**55 文件 / 381 项全通过**；`vite build`：成功，**2458 modules**。日志：`.runtime/help-tip-sweep-test3.log`、`.runtime/help-tip-sweep-build-final.log`。
+- 边界：只改前端展示与相关测试，不改后端、接口、路由、权限、数据库或业务规则；公开认证页、角色首页欢迎区、`AdminItems` 权重提示卡、`StudentGrowthMeals` 模式说明等正文/独立提示保留可见。22:09 后并行会话继续修改 `StudentExtTraining`/`prescriptionPlanLink` 等文件，其后续测试状态未归入本轮，合并前需另行复跑；未提交/推送。
+
+### 2026-12-29 22:20～22:25 已审核 FITT-VP 处方草案联动每周训练计划预览（未提交）
+
+> **最终口径更新（2026-12-29 22:30）**：按用户明确要求，最终代码已移除“无 prescriptionId 时直传 query 预填”和按钮携带预填参数的路径；处方页只传 `prescriptionId`，周计划页只按服务端复验后的处方预填。本节中的直传参数、query 构造与对应测试数字为并行合并中间态，最终实现与验证以文末“22:30 方案 A 处方草案联动周计划预填最终收口”为准。
+
+**范围与整合说明**
+- 按本轮要求做轻量前端联动：处方页仅对 `state === 'APPROVED'` 且 `screeningLevel !== 'HIGH'` 的处方展示「按此草案生成本周计划」，点击解析 `fittVpDraft` 的 `focusItems[0]`、`frequency.sessionsPerWeek`、`time.minutesHigh` 并做安全钳制/缺省兜底后经 Vue Router query 跳转 `/student/growth/plan`；周计划页读取并校验 `focusItemCode`、`targetSessions`、`maxMinutes` 预填排课预览表单，展示指定浅色提示条，保持预览→确认、TRAINING 授权检查、PlanPlanner 排课与冲突提示流程不变，不自动预览或提交落库。
+- 工作区存在并行会话正在实现 `prescriptionId` 服务端复验、审批时间轴/通知等改动；本轮保留其只读复验（带 `prescriptionId` 时仍先拉取处方并拦截 HIGH/非 APPROVED/越权）、ACTIVE 计划提示与通知直达等已有能力，不修改后端接口及 Flyway 迁移。处方页跳转 query 同时携带 `prescriptionId` 与三个预填参数；周计划页优先走 `prescriptionId` 服务端复验，无 `prescriptionId` 时才按直传 query 校验并钳制。
+- 边界钳制与预览表单/后端约束对齐：`targetSessions` 1–7、`maxMinutes` 10–120，缺省兜底为 2 次 / 20 分钟；`focusItemCode` 仅接受字母开头的编码并通过当前可选项目校验（列表尚未加载时按格式校验），不可用时留空并提示手动选择；非法/缺失 query 不覆盖表单默认值。
+
+**改动清单**
+- `frontend/src/utils/prescriptionPlanLink.ts`：新增 `PLAN_PREFILL_QUERY_KEYS`、`buildPlanQueryFromDraft`、`resolveDirectPlanPrefill`、`DirectPlanPrefill`；提示文案改为“已按已审核处方草案预填目标与时长，请补充本周有空时段与器材后点击预览”；保留 `parsePrescriptionPlanId`、`prescriptionPlanBlockReason`、`buildPrescriptionPlanPrefill` 等并行安全逻辑。
+- `frontend/src/views/student/StudentExtTraining.vue`：按钮可见性严格限制为 APPROVED 且非 HIGH；点击解析草案参数并钳制/兜底后跳转，query 含 `prescriptionId` 与 `focusItemCode`/`targetSessions`/`maxMinutes`。
+- `frontend/src/views/student/StudentGrowthPlan.vue`：无 `prescriptionId` 时读取/校验/钳制直传 query 并预填表单、显示指定浅色提示条（info/warn）；有 `prescriptionId` 时保持服务端复验优先；保留 TRAINING 授权拦截、预览→确认、ACTIVE 计划不静默覆盖等既有流程。
+- 测试：`frontend/src/utils/__tests__/prescriptionPlanLink.test.ts`（11 项）、`frontend/src/views/__tests__/StudentExtTraining.test.ts`（6 项）、`frontend/src/views/__tests__/StudentGrowthPlan.test.ts`（13 项），覆盖按钮可见性、query 构造/钳制/兜底、直传预填、关注项目不可用提示、TRAINING 拦截、无自动预览/提交、服务端复验优先等。
+
+**验证（实跑）**
+- `cd frontend && npm run typecheck`：exit 0（日志 `.runtime/prefill-final-typecheck.log`）。
+- `cd frontend && npm test`：exit 0，**56 文件 / 400 项全部通过**（日志 `.runtime/prefill-final-full-test.log`）；其中本次 3 个测试文件共 30 项定向通过（日志 `.runtime/prefill-integrate2-targeted.log`）。全量数字含并行会话新增测试，任务前基线 51 文件/361 项见 21:40～21:44 记录。
+- `cd frontend && npm run build`：exit 0，2459 modules transformed，14.88s（日志 `.runtime/prefill-final-build.log`）。
+- 390×844 无头 Edge 实测（真实登录 `student_a`；处方列表/详情用 Playwright route mock 为 APPROVED，其余 growth 接口真实；日志 `.runtime/prefill-390-check-v2.log`，截图 `.runtime/prefill-390-evidence/`）：
+  - 处方页按钮可见，文案「按此草案生成本周计划」；按钮宽 192px、左右 37/229px，`.rx-actions` 316/316、面板 356/356，页面横向溢出 0；未出现“提交教师复核”。
+  - 点击跳转 URL：`/student/growth/plan?prescriptionId=901&focusItemCode=run50&targetSessions=3&maxMinutes=45`；周计划页按 `prescriptionId` 触发只读复验流程（详情响应为 mock），预填 45 分钟/3 次/关注项目「50 米跑」，提示条为浅色 info 样式且含指定文案；页面/body 横向溢出 0，提示条宽 358px 位于 390 视口内；保留已有 ACTIVE 计划展示与“查看预览条件”入口；自动 preview/confirm 请求 0。
+  - 直传 query（无 prescriptionId）`focusItemCode=run50&targetSessions=99&maxMinutes=999`：未调用处方详情接口，字段钳制为 120/7，提示条正常、390 横向溢出 0。
+- 未验证/边界：未修改或重跑后端测试、未改 Flyway；真实库当前无 APPROVED 处方，按钮联动与多状态由 Vitest mock 覆盖；浏览器 390 实测的处方数据为 route mock（真实库其余数据、TRAINING 授权与计划接口真实）；未执行 git commit/push。
+- 后续收口（22:30）：已移除直传 query 预填，只保留 `prescriptionId` 服务端复验；最终实现以本文件 22:30《方案 A 处方草案联动周计划预填最终收口》为准。
+
+### 2026-12-29 22:19 通知中心测试 rAF 清理与全量复跑（配合处方联动验收；未提交）
+
+- 现象：22:17 默认并发全量测试中 **381/381 断言通过**，但 `NotificationCenter.test.ts` 在结束时留下 2 条 `requestAnimationFrame is not defined` 未处理拒绝，导致 `npm test` 退出码 1（既有测试未在 afterEach 清理 ElMessage 过渡；与处方联动代码无关）。
+- 修改：`frontend/src/views/__tests__/NotificationCenter.test.ts` 的 `afterEach` 改为异步，补充 `ElMessage.closeAll()`、`await flushPromises()`、35ms 收尾与清空 body；未改任何测试断言或业务代码。
+- 验证：定向 `prescriptionPlanLink` 6 项、`StudentExtTraining` 6 项、`StudentGrowthPlan` 10 项、`NotificationCenter` 14 项共 **4 文件 / 36 项通过**；22:25～22:26 默认并发 `npm test` **57 文件 / 405 项全部通过**；随后 22:30 处方联动最终收口移除 8 项直传 query 用例，默认并发全量重跑为 **57 文件 / 397 项全部通过**，退出码 0。`npm run typecheck` 退出码 0；`npm run build` 退出码 0（Vite 12.15 s）。当前环境 PATH 无 `npm`，使用仓库内置 Node + pnpm 执行等价脚本；日志在 `.runtime/rx-plan-link-verify/`（final2-typecheck.log、final2-test.log、final2-build.log 及此前 final-*.log）。
+- 边界：真实库无 APPROVED 处方；已审核处方的正向联动由单元测试与 route mock 浏览器验证，未做真实教师审批→学生落库的端到端数据写入；未跑后端测试；工作区仍有并行未提交改动，未提交/推送。
+
+### 2026-12-29 22:00～22:25 前端 UI 视觉精修：去 AI 味、审批状态统一与交互质感（未提交）
+
+**范围**
+- 按用户要求只做前端视觉/交互精修：不改后端接口、不新增/修改 Flyway 迁移、不改路由/权限/业务状态机，不破坏既有测试基线；保留并行会话全部未提交改动。部分文件同时含并行会话改动（如服务端审批时间轴接入、小析助手、处方联动），本轮只处理视觉/交互相关部分。
+- 读取了 `AGENTS.md`、`docs/guides/` 三份说明与 `frontend/src/styles/main.css`；无新增依赖。
+
+**本轮改动文件**
+- 新增组件/类型：`frontend/src/components/ApprovalTimeline.vue`、`frontend/src/utils/approvalTimeline.ts`。
+- 共享/令牌：`frontend/src/styles/main.css`、`frontend/src/utils/format.ts`、`frontend/src/layouts/AppLayout.vue`、`frontend/src/components/PageHeader.vue`、`frontend/src/components/MetricCard.vue`、`frontend/src/components/StatePanel.vue`、`frontend/src/components/EChart.vue`、`frontend/src/components/FeatureSearch.vue`、`frontend/src/components/NotificationPanel.vue`、`frontend/src/components/ScoreBreakdown.vue`、`frontend/src/components/XiaoXiAssistant.vue`。
+- 页面：`frontend/src/views/teacher/TeacherBatch.vue`、`frontend/src/views/teacher/TeacherExtPrescriptions.vue`、`frontend/src/views/teacher/TeacherGrowthReviews.vue`、`frontend/src/views/teacher/TeacherGrowthAdjustments.vue`、`frontend/src/views/teacher/TeacherHome.vue`、`frontend/src/views/student/StudentExtReport.vue`、`frontend/src/views/student/StudentExtTraining.vue`、`frontend/src/views/student/StudentHome.vue`、`frontend/src/views/student/StudentHistory.vue`、`frontend/src/views/student/StudentExtVenues.vue`、`frontend/src/views/admin/AdminExtModelConsole.vue`、`frontend/src/views/admin/AdminHome.vue`、`frontend/src/views/admin/AdminClasses.vue`、`frontend/src/views/AccountCenter.vue`、`frontend/src/views/AccountOpenView.vue`、`frontend/src/views/ForgotPasswordView.vue`、`frontend/src/views/LoginView.vue`、`frontend/src/views/academic/AcademicAffairsHome.vue`、`frontend/src/views/general/GeneralHome.vue`。
+- 说明：`AppLayout`、`StatePanel`、`EChart`、`FeatureSearch`、`NotificationPanel`、`ScoreBreakdown`、`AdminClasses`、`AccountCenter`、`StudentExtVenues`、`StudentHistory`、`StudentHome`、`LoginView` 等仅有 150ms 过渡/字重/字距等局部 CSS 替换。
+
+**视觉与交互要点**
+- 设计令牌与字体：`main.css` 新增 `--motion-fast: 150ms cubic-bezier(0.2, 0, 0, 1)`；`body` 全局 `font-variant-numeric: tabular-nums`，分数、权重、统计数字、时长统一等宽；`strong`/`b` 统一字重 600，清理页面中 700 字重；`PageHeader` 24px 页标题及登录/注册/找回密码卡片标题、登录 story、角色首页、学生首页 hero、对比标题等 ≥20px 标题统一 `letter-spacing: -0.02em`。
+- 去“框套框”与间距：5 个重点页面内部子卡改用 `--color-bg-muted` 或单侧 hairline/左色条，去掉多余 1px 四边描边（TeacherBatch 统计卡/规则标签/提示条；StudentExtReport 摘要/来源/字典标签/说明；StudentExtTraining 筛查项/页签/FITT/类型行/转诊；TeacherExtPrescriptions FITT/草案/列表项/锁定说明；AdminExtModelConsole 摘要/职责卡/路由表单）；`page-stack` 区块间距 28px（≤768px 为 24px），`ext-page`、批次 hero、报告与成长页大区块统一 24px 节奏并加宽主要留白。
+- 审批状态与时间轴：`format.ts` 补充 `PENDING_REVIEW = 待复核`（warning）与 `REFERRAL_ONLY = 仅转诊建议`（danger）；新增 `ApprovalTimeline`（圆点+竖线、语义色，展示“谁 → 时间 → 动作 → 意见”）及 `ApprovalTimelineStep` 类型；`TeacherExtPrescriptions`、`StudentExtTraining`、`TeacherGrowthReviews` 接入时间轴，处方状态统一用 `StatusTag`；`TeacherGrowthReviews`、`TeacherGrowthAdjustments` 状态列由 `el-tag` 改为 `StatusTag`，并避免表格单元格样式覆盖 `StatusTag` 的 `.tag`。并行会话随后为处方/训练指南接入服务端时间轴数据，沿用同一 `ApprovalTimeline` 组件。
+- 首页与总览：`AdminHome`/`TeacherHome` 原 6 列等宽指标改为 `1.5fr + 2 列`（≤1300px `1.4fr + 2 列`，窄屏单列），`TeacherHome` 待办聚合由 4 列改 2 列，形成“主数据区 + 紧凑列表”的视觉重心；`StudentHome` 保持 hero 主数据区 + 明细结构。未使用渐变、霓虹或 emoji。
+- 微交互：`.el-button`、可点指标卡、列表项、待办卡、侧栏菜单项、通知/搜索控件等统一使用 `var(--motion-fast)`；组件与页面中 27 处 `0.16s ease` 替换为 150ms 令牌，hover 仅做克制的浅灰/浅主色变化；既有 `prefers-reduced-motion` 规则保留。
+- 状态兜底：沿用既有 `StatePanel` 骨架屏 loading、空态、错误重试与 403 无权限提示，不改加载/错误/空数据业务判断。
+
+**验证（实跑，Asia/Shanghai）**
+- 环境：路径中无全局 `npm`，用 DSH Node 直接调用 `node_modules` 项目入口，与 `frontend/package.json` 的 scripts 等价（`vue-tsc --noEmit` / `vitest run` / `vite build`）；`TEMP`/`TMP` 指向 `.runtime/ui-polish-20261229/tmp`。
+- typecheck：`vue-tsc --noEmit` → **exit 0**，12.8s（22:24，日志 `.runtime/ui-polish-20261229/typecheck-final2.log`）。
+- test：`vitest run --maxWorkers=2` → **exit 0，56 文件 / 400 项全部通过**，64.98s（22:23～22:24，日志 `.runtime/ui-polish-20261229/vitest-final.log`）。
+- build：`vite build` → **exit 0**，12.16s（22:24，日志 `.runtime/ui-polish-20261229/build-final2.log`）；与 `npm run build` 的 typecheck + build 两步等价且均通过。
+- 定向浏览器只读复核（22:14，Edge headless，5173 + 18080；日志 `.runtime/ui-polish-20261229/visual-check.log`）：**35/35 项通过**；覆盖管理员首页/模型控制台、教师首页/批次/处方复核、学生首页/报告/训练指南的 1440×900 与 390×844。实测横向溢出全部为 0；24px 标题字距 `-0.48px`、字重 600；`body` 为 `tabular-nums`；按钮与卡片过渡为 `0.15s cubic-bezier(0.2, 0, 0, 1)`；模型控制台摘要/职责/路由表单与批次统计卡内部边框为 0；处方复核 8 条记录并渲染时间轴；报告与训练指南内部去描边后保留浅灰底色。
+- 未验证/边界：并行会话在 22:16 后把处方/训练指南时间轴数据源切换为服务端 `/prescriptions/{id}/timeline`，18080 仍是 21:53 构建的 jar，该新接口返回 404（视觉脚本与探针共捕获 3 条 4xx 控制台错误），属于并行会话待重启后端的未完成集成，不是本轮视觉/CSS 回归；22:16 后并行会话继续改动处方/训练指南与测试，本轮未重跑最终浏览器巡检，最终以 typecheck/test/build 为准。真实库无 PENDING_REVIEW 处方，APPROVED/REJECTED 等状态与时间轴展示由 Vitest mock 覆盖。未执行 git commit/push。
+
+### 2026-12-29 晚间 小析动态卡通吉祥物（SVG + CSS）接入 Web 助手（未提交）
+
+按用户“生成动态的 AI 助手，应用在小析”的要求，基于四态设计图（默认待机 Idle、开心鼓励 Happy、提醒 Remind、休息/雨天 Rest）在 Web 端实现矢量动态吉祥物，并替换原“析”字圆形图标，直接用于原页面右下角“小析”悬浮球与面板标题头像；未改后端、未改 Flyway 迁移、未执行 git commit/push。
+
+**实现**
+- 新增 `frontend/src/components/XiaoXiMascot.vue`：纯 SVG + CSS 动画，透明底、无文字水印，palette 严格使用 #0E5C4F 深松绿发带/小伞、#E9F1EF 浅松绿腮红/嫩叶/折线、#2E7D5B 柔和绿、#F6F7F7 身体、#1A1D1C 描边与五官；角色包含圆润身体、深松绿运动发带与心率折线、头顶双叶嫩芽、豆豆眼/眯眼/半闭眼、腮红、小手与深松绿小伞。
+- 动效：整体轻浮动（待机 3.6s / 开心轻跳 1.15s / 提醒轻歪 2.6s / 休息呼吸 4.4s）、嫩芽轻摆、豆豆眼周期性眨眼、发带折线呼吸、提醒提示线轻动、挥手摆动、小伞轻摇；遵守 `prefers-reduced-motion`，减少动态时关闭动画；不依赖位图资源，56px 缩小后仍清晰。
+- 修改 `frontend/src/components/XiaoXiAssistant.vue`：悬浮球改为白底松绿描边胶囊 + 动态吉祥物 + “小析”文字；面板标题头像改为 46px 圆弧软色底动态吉祥物；`utils/assistant.ts` 增加 `AssistantMascotState` 类型。
+- 数据驱动状态：`mascotState` 根据后端数据自动切换——天气为雨/雪/雷 → `rest`（撑伞休息）；状态参考生成成功 → `happy`（开心反馈）；今日有待执行课次或未读通知 → `remind`（轻点发带提醒）；悬浮球悬停/聚焦 → `happy`；其余 → `idle`。
+
+**验证（实跑）**
+- 新增 `frontend/src/components/__tests__/XiaoXiMascot.test.ts` 4 项（四态 SVG 结构）；`XiaoXiAssistant.test.ts` 增加动态状态切换测试共 5 项。
+- 定向 `npm test -- XiaoXi AppLayout`：**5 文件 / 32 项全部通过**（含 XiaoXi 9 项 + 既有布局测试 23 项）。
+- `npx vite build`：**exit 0**（内置 `AppLayout` 产物含小析动态组件并成功打包）；`npm run build` 因并行会话正在修改 `frontend/src/utils/__tests__/prescriptionPlanLink.test.ts`（`buildPlanQueryFromDraft`/`resolveDirectPlanPrefill` 尚未同步导出）在前置 `vue-tsc` 阶段报 2 项 TS2305，非本任务文件；本任务新增/修改文件无类型错误（较早一次完整 `npm run typecheck` exit 0 已覆盖本任务新文件前序版本，后续复跑仅剩该并行测试文件 2 项错误）。
+- 真实浏览器验证（临时目录安装 playwright-core + 本机 Edge headless，登录 `student_a` 访问 `http://127.0.0.1:5173/student`）：悬浮球正常显示且初始 `data-state=remind`（当天有待执行课次），打开面板正常展示天气/今日概览/状态参考/快捷入口；选择心情并生成后状态切换为 `happy`；控制台无错误；截图留存 `.runtime/xiaoxi-panel.png`、`.runtime/xiaoxi-happy.png`（工作区运行态文件，非交付物）。
+- 未做桌面端 `desktop/` 动态吉祥物改造（本任务应用在 Web 端原页面小析）；未执行 git commit/push。
+
+### 2026-12-29 22:30 方案 A 处方草案联动周计划预填最终收口（仅 prescriptionId 复验；未提交）
+
+按用户本轮明确要求（“点击携带 ?prescriptionId=<id> 跳转；不要裸传 focusItemCode/maxMinutes 替代服务端校验”），对并行合并后的中间实现做最终收口：学生处方页只传处方 ID，周计划页只按服务端重新拉取的处方做归属/审批/风险校验后预填；不改后端接口、不改 Flyway 迁移或排课规则。
+
+**最终改动文件**
+- `frontend/src/api/ext.ts`：新增 `getMyPrescription(id)` 前端封装，调用既有 `GET /api/v1/ext/students/me/prescriptions/{id}`（服务端按当前学生校验归属）；未改后端。
+- `frontend/src/utils/prescriptionPlanLink.ts`：只保留 `prescriptionId` 解析、处方状态/风险拦截、关注项目校验、次数 1–7 / 时长 10–120 钳制与文案常量；移除 `buildPlanQueryFromDraft`、`resolveDirectPlanPrefill` 等直传 query 预填函数。
+- `frontend/src/views/student/StudentExtTraining.vue`：按钮严格限定 `state === 'APPROVED'` 且 `screeningLevel !== 'HIGH'`；点击只传 `{ prescriptionId: String(p.id) }`，不再携带 `focusItemCode`/`targetSessions`/`maxMinutes`。保留并行接入的审批时间轴、通知直达逻辑。
+- `frontend/src/views/student/StudentGrowthPlan.vue`：读取 `query.prescriptionId`；无效 ID 直接清空预填并提示；调用 `getMyPrescription`（服务端复核本人归属，403/404 时提示）；非 APPROVED、HIGH、缺草案均清空预填并给出中文原因；校验通过后仅按 `fittVpDraft.focusItems[0]`（须在当前可选项目列表）、`frequency.sessionsPerWeek`（1–7）、`time.minutesHigh`（10–120）预填；顶部提示条使用用户指定全文；本周已有 ACTIVE 计时显示“建议切换至下周生成预览…409 冲突”提示条；无 `prescriptionId` 时忽略裸传 query 并沿用既有画像默认；不自动预览、不自动确认。周计划表单每周目标次数范围相应调整为 1–7。
+- 测试：`frontend/src/utils/__tests__/prescriptionPlanLink.test.ts`（6 项）、`frontend/src/views/__tests__/StudentExtTraining.test.ts`（6 项，含并行审批时间轴/通知直达）、`frontend/src/views/__tests__/StudentGrowthPlan.test.ts`（10 项），共 22 项；覆盖按钮显隐、仅传 prescriptionId、非法/越权/非 APPROVED/HIGH 拦截、边界钳制、关注项目不可用、ACTIVE 计划提示、裸传 query 忽略、TRAINING 授权拦截、无自动预览/提交。
+- UI 证据：新增 `tests/e2e/prescription_plan_prefill_390.mjs`、`docs/evidence/prescription-plan-prefill-20261229/`（3 张 390 截图、results.json、README）。
+
+**验证（最终代码窗口，实跑）**
+- `npm run typecheck`：退出码 **0**。
+- `npm test`：退出码 **0**；**57 文件 / 397 项全部通过**（22:29:25 启动，18.17 s；含并行会话测试）。
+- `npm run build`：退出码 **0**；Vite 6.4.6，**2462 modules**，14.21 s。
+- 390×844 无头 Edge（真实登录 `student_a`，growth/处方接口使用 route 夹具）：已审核处方预填 45 分钟 / 3 次并显示约定提示条、无自动预览结果；ACTIVE 计划提示条存在；PENDING_REVIEW 被拦截；三场景页面与 body 横向溢出均为 0，pageerror 为 0；结果与截图见上述证据目录。
+- 说明：当前环境 PATH 无全局 `npm`，使用独立 Node 路径运行 `npm.cmd run typecheck`、`npm test`、`npm run build`，以上为实际退出码；`npm.cmd` 对应 Node 22.23.4、npm 10.9.9。
+
+**未验证/边界**
+- 未修改/未重跑后端测试、未改 Flyway；真实开发库当前无 APPROVED 处方，390 浏览器检查的处方/growth 数据为 route 夹具（登录与布局为真实前端）；真实“教师审批通过 → 学生落库计划”全链路未在浏览器写入验证，审批/权限/确认规则由既有后端与 Vitest 覆盖。
+- 预填次数按需求允许 1–7，但现有 `PlanPlanner` 仍按后端策略最多安排 4 节；实际预览与确认以服务端返回为准，本轮按“不改后端接口/算法”未调整该上限。
+- “建议切换至下周生成预览”目前为提示条建议：现有预览接口固定以当前周生成，本轮未新增跨周预览按钮或接口。
+- 浏览器检查未覆盖 1440 视口（本轮要求为 390px）；未执行完整全站 E2E、真实模型/高德、性能基准；工作区仍有并行未提交改动，未执行 git commit/push。
+
+### 2026-12-29 21:52～22:39 FITT-VP 处方审批时间轴、驳回重提、通知闭环与周计划安全预填（未提交）
+
+按用户本轮要求补齐“审批流时间轴 + 驳回重提 + 通知闭环 + 周计划安全预填”：保留既有 V1–V26 迁移（仅新增 V27 扩展 CHECK，不改旧迁移/业务表），未新增依赖；与并行会话的处方联动/UI 精修改动共同保留，未执行 commit/push。
+
+**后端（最小增量）**
+- 新增 `V27__prescription_approval_audit_notifications.sql`（仅扩展枚举约束）：`ext_ai_audit_log` 事件新增 `PRESCRIPTION_SUBMIT`/`PRESCRIPTION_REFERRAL`、动作新增 `SUBMIT`/`ESCALATE`；`notifications` 类型新增 `PRESCRIPTION_APPROVED`/`PRESCRIPTION_REJECTED`/`PRESCRIPTION_REFERRAL`。
+- `ExtTrainingService`：提交复核写 `PRESCRIPTION_SUBMIT` 审计；教师复核新增 `ESCALATE`（升级 `REFERRAL_ONLY`：清空草案、写入转诊建议、CAS `lock_version + PENDING_REVIEW`）；`APPROVE/REJECT/ESCALATE` 在同一事务内写审计并通过既有 `NotificationService` 通知学生（链接 `/student/ext/training?prescriptionId=<id>`，类型分别为通过/驳回/转诊）；`HIGH` 记录任何复核动作均在服务层以 422 `HIGH_RISK_REFERRAL_ONLY` 拒绝；生成 HIGH 与高风险筛查联动撤回旧活跃处方时补写 `PRESCRIPTION_REFERRAL`/`ESCALATE` 审计；提交与复核继续采用 `FOR UPDATE` + 前置状态 + `lock_version` 条件更新，冲突返回 409（`INVALID_STATE`/`STATE_CONFLICT`）。
+- 只读时间轴接口：`GET /api/v1/ext/students/me/prescriptions/{id}/timeline`、`GET /api/v1/ext/teachers/prescriptions/{id}/timeline`，按 `conflict_detail.prescriptionId` 聚合审计，输出谁/角色/时间/动作/意见/状态变化；旧日志缺角色时回查 `users.role`；生成节点由处方/关联输出补齐。`ExtAiAuditLogMapper` 新增按处方聚合查询；`ExtTrainingPrescriptionMapper` 新增 `escalate`/`findActiveByStudent`；`ExtAuditService` 新增通用处方事件写入；`NotificationService`/`NotificationPreferenceService` 增加 3 类处方通知并纳入强制投递。
+- `GrowthPlanService`/`PlanPlanner`：周计划预览目标次数上限由 4 调整为 7，与处方 `frequency.sessionsPerWeek`（1–7）预填对齐（时长仍 5–120，前端预填钳制 10–120）；上一节“PlanPlanner 仍最多 4 节”的边界说明由本节更新。
+- 测试：`ExtV2IntegrationTest` 新增 2 项至 **12 项**（提交/通过/驳回/修订/升级转诊时间轴与角色、三类通知直达链接、驳回后新建草案且原记录不变、HIGH 异常 `PENDING_REVIEW` 禁审批（临时移除 DB 约束构造并在 finally 恢复）、提交与复核并发各仅一个成功另一 409、锁版本/审计/通知各只增一次、高风险联动撤回旧处方补写转诊审计）；`GrowthIntegrationTest` 增补目标次数 7 允许/8 拒绝断言（共 19 项）。
+
+**前端**
+- `StudentExtTraining.vue`：接入真实时间轴接口，展示 `审批状态：待审批/已通过/已驳回/高风险转诊` 徽标与时间轴（谁（角色）→ 何时 → 动作 → 意见/状态变化）；`REJECTED` 显式展示驳回意见与「重新生成新草案」按钮（新建 DRAFT 并保留原驳回记录，不原地修改）；仅 `APPROVED && screeningLevel !== 'HIGH'` 展示「按此草案生成本周计划」且只携带 `?prescriptionId=<id>`；支持 `/student/ext/training?prescriptionId=<id>` 通知直达并选中对应处方；HIGH 只展示转诊建议、无执行/计划入口。
+- `TeacherExtPrescriptions.vue`：接入真实时间轴；详情增加审批状态徽标、驳回意见与「升级转诊」操作（必填意见；提示进入 REFERRAL_ONLY 终态后不可再通过）；HIGH 仍无审批区；保留筛选、占位修复与 390px 适配。
+- `StudentGrowthPlan.vue`（与并行会话合并收口）：仅按 `prescriptionId` 重新拉取本人处方，校验归属/APPROVED/非 HIGH/有草案后预填 `focusItems[0]`（须在可选列表）、`frequency.sessionsPerWeek`（1–7）、`time.minutesHigh`（10–120）；无效/越权/未通过/HIGH 不预填并提示；本周已有 ACTIVE 计划提示切换下周；不自动预览/确认；每周次数输入范围 1–7。
+- 新增/修改：`frontend/src/utils/prescriptionApproval.ts`（状态/时间轴映射、驳回意见）、`prescriptionPlanLink.ts`（仅 prescriptionId 解析与钳制）、`approvalTimeline.ts`/`ApprovalTimeline.vue`（并行）、`api/ext.ts`（时间轴接口、`getMyPrescription`、`ESCALATE` 类型）、`api/notification.ts`（3 类通知中文标签与类型）。
+- 测试：`StudentExtTraining.test.ts`（6 项）、`TeacherExtPrescriptions.test.ts`（9 项）、`StudentGrowthPlan.test.ts`（10 项）、`prescriptionPlanLink.test.ts`（6 项）、`prescriptionApproval.test.ts`（4 项），合计 **35 项**；覆盖按钮显隐、只传 prescriptionId、次数/时长/关注项目钳制、ACTIVE 提示、非法/越权/非 APPROVED/HIGH 拦截、时间轴与状态标签、驳回意见与重新生成、ESCALATE 必填与提交、通知直达、HIGH 禁审批与通知中文标签。
+
+**验证（实跑）**
+- 后端定向：`ExtV2IntegrationTest` **12/12**；`GrowthIntegrationTest` 在无并发测试时 **19/19**（首轮因并行全量共用 `health_check_test` 出现 Flyway 迁移竞争失败，待并行结束重跑通过）。后端全量 `.\backend\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` → **246 项，0 失败/错误/跳过，BUILD SUCCESS**（32 个测试类，22:35，`V27` 在 `health_check_test` clean+migrate 通过；日志 `.runtime/rx-timeline-backend-full.log`）。
+- 前端：`npm run typecheck` 退出 **0**（`.runtime/rx-timeline-typecheck.log`）；`npm test`（默认并发）**57 文件 / 399 项通过**，退出 0（22:38，`.runtime/rx-timeline-vitest-plain.log`；22:37 首轮因并行会话在运行中修改 `XiaoXiAssistant.test.ts` 出现 1 项既有测试时序失败，单独复跑与随后全量均通过）；`npm run build` 退出 **0**，Vite 14.93 s（`.runtime/rx-timeline-build.log`）；处方相关 5 文件定向 **35/35**（`.runtime/rx-timeline-frontend-targeted.log`）。
+- 390px 检查：Vite preview + 路由夹具下无头 Edge 检查学生处方（已通过/已驳回/高风险转诊）与教师复核（含升级转诊操作/提示）共 4 场景：页面横向溢出均为 **0**，`rejected-390 / approved-390 / referral-390 / teacher-390 / escalate-hint-390` 断言通过（`.runtime/rx-ui-results.log`、`rx-ui-*.png`；console 的 EventSource MIME 提示来自 mock 将 SSE 当 JSON 返回，非页面缺陷）。
+- 未验证/边界：390 浏览器检查为路由夹具（非真实后端写操作）；真实“教师审批通过/驳回/升级 → 学生收到通知 → 周计划落库”全链路未在浏览器写入验证，由后端集成测试（含真实 MySQL 测试库与 MockMvc）、前端 Vitest 与通知 link/直达断言共同覆盖；未运行完整 `aud_flow`、真实模型/高德、性能基准；工作区含并行未提交改动，未执行 git commit/push。
+
+### 2026-12-29 22:26～22:39 当前工作区验证与 V27 接口文档补录（lead，未提交）
+
+- 稳定源码窗口（22:28 后）实跑：`vue-tsc --noEmit` 退出码 0；`vitest run --maxWorkers=2` **57 文件 / 397 项通过**（22:29，0 失败）；`vite build` 成功，**2462 modules**，13.29 s（输出到 `.runtime/lead-final-build`，已清理，未覆盖 `dist`）；`desktop` `vue-tsc --noEmit` 退出码 0。
+- 后端核对 22:35 的 `mvnw test` 日志：**32 类 / 246 项通过**，Flyway 最终到 **V27**，`BUILD SUCCESS`（`.runtime/rx-timeline-backend-full.log`，并行会话执行）。移动端 typecheck/H5/mp 构建已由此前记录验证通过。
+- 文档同步：`docs/api.md` §14.4/§14.5 增补学生/教师时间轴接口与字段/权限；§15.1 通知类型补充 `PRESCRIPTION_APPROVED`/`PRESCRIPTION_REJECTED`/`PRESCRIPTION_REFERRAL` 及事件来源；`docs/database.md` 顶部补 V27 约束变更（仍 45 张业务表）；`docs/需求实现文档.md` 顶部补当前工作区增量摘要。
+- 边界：并行会话在 22:17～22:23 期间的瞬时失败（路由 mock、预填文案字面量、测试文件被并发调整）在稳定后未复现，不作为当前产品缺陷；18080 仍运行 21:52 构建的旧 JAR，未重启，因此不把 V27 实时接口/时间轴当作已验收；未运行新的完整浏览器 E2E、真实模型/高德、Tauri Rust 构建或性能基准；RES-01/02 人工证据仍为 0；D1～D4 等决策未签字；未执行 commit/push。
+
+### 2026-12-29 晚间 小析增加交互动作与反馈（未提交）
+
+在动态吉祥物基础上继续补充交互动作：
+- 戳一戳头像：`XiaoXiAssistant.vue` 面板标题吉祥物改为可点击按钮（`aria-label="戳一戳小析"`），点击循环触发 `happy → remind → rest → idle` 四态动作并在标题下方弹出 2.4 秒对话气泡（比心鼓励 / 待办提醒 / 深呼吸休息 / 待机陪伴），`pokeTick` 重新挂载 SVG 以重播动画，组件卸载清理定时器。
+- 眼睛跟随指针：`XiaoXiMascot.vue` 监听 SVG `pointermove` / `pointerleave`，按指针相对中心位置计算豆豆眼偏移（最大约 2.4×1.8 SVG 单位），眼睛外层通过 `transform` 轻微跟随；所有状态共用。
+- 心情标签联动：选择“轻松”预览 `happy`、选择“一般”预览 `idle`、选择“疲惫/焦虑”预览 `rest`；点击标签时清除正在显示的戳一戳气泡，保证表情即时响应。
+- 状态参考生成成功：触发 `happy` 轻跳并弹出“状态参考生成好啦，小析陪你按自己的节奏来。”气泡；刷新按钮改为 `manualRefresh`，先触发 `remind` 气泡“收到，小析马上重新整理今天的天气和待办。”再刷新数据。
+- 悬浮球悬停/聚焦 `happy`，并增加轻微上浮动效；`prefers-reduced-motion` 下关闭气泡/面板/按钮过渡。
+
+**验证（实跑）**
+- `npm test -- XiaoXi AppLayout`：**5 文件 / 33 项全部通过**（新增“戳一戳循环动作 + 心情标签预览”用例；XiaoXi 10 项 + 既有布局 23 项）。
+- 真实浏览器（playwright-core + Edge headless，`student_a` 登录 `http://127.0.0.1:5173/student`）：悬浮球 hover 状态为 `happy`；打开面板后连续点击头像四次依次得到 `happy / remind / rest / idle` 与四条对应气泡；控制台无错误；截图 `.runtime/xiaoxi-poke.png`。
+- `npm run typecheck`（`npx vue-tsc --noEmit`）：**exit 0**；`npm run build`：**exit 0**（并行会话 `prescriptionPlanLink` 文件已恢复一致，构建通过）。
+- 未改后端/迁移/桌面端；未执行 git commit/push。
+
+### 2026-12-29 22:40～23:00 小析悬浮助手首屏动态问候与快捷提问（未提交）
+
+按用户要求优化小析面板打开后的首屏欢迎体验：首条消息自动展示按当前时段与实时/降级天气拼装的问候，下方放 4 个快捷提问胶囊；只改 Web 前端，不改后端接口、Flyway 迁移、路由/权限或其他页面。天气继续复用 `GET /api/v1/ext/assistant/weather`，无 Key/上游失败/加载中均有独立文案。
+
+**改动**
+- `frontend/src/utils/assistant.ts`：新增 `assistantTimeGreeting`、`buildAssistantGreeting(weather, now, status)`、`buildAssistantQuickReply(key, weather, summary, statuses)` 及相关类型。问候按时段（早上/中午/下午/晚上/夜深）与天气分支拼装：晴/多云（温度、风感、“挺适合出去活动一下～”）、雨天低温（“今天有雨，气温偏低，建议先在室内做些轻松训练，注意保暖。”）、雨天不冷提醒带伞、雪/雷雨/霾雾、高温/低温/大风；降级/失败（“暂时没拉到天气信息，出门运动前记得看看窗外哦～”）与加载中各自独立。快捷回复覆盖今日课次、户外跑判断与“有点累”的温和回应。
+- `frontend/src/components/XiaoXiAssistant.vue`：面板正文顶部新增欢迎区（动态问候气泡、4 个快捷提问胶囊、“去今日计划”等回复动作；`看看本周周报` 直接跳转 `/student/growth/reviews`）；打开面板时刷新问候时间并清空上次回复，回复随天气/概览加载结果自动更新。样式复用既有令牌（主色 `#0E5C4F`、页面底 `#F6F7F7`、`--color-primary-soft` 等），无 emoji/硬编码色值，支持 `prefers-reduced-motion`；问候与回复 `aria-live="polite"`、胶囊为键盘可达按钮。
+- 测试：新增 `frontend/src/utils/__tests__/assistant.test.ts`（11 项：时段、晴/雨/极端天气/降级/加载/失败的问候与快捷回复）；`XiaoXiAssistant.test.ts` 增 4 项（问候与胶囊、雨天/降级兜底、今日训练回复与跳转、天气/疲惫回复与周报跳转），组件用例扩至 10 项；并行会话随后在同一组件加入主动问候、拖拽定位与对话问答。其挂载预取导致旧用例“打开前不调用天气”过期，已将首条用例更新为“挂载时预取、30 秒内复用”，并保留本轮 4 项欢迎区用例。
+- 文档与证据：`docs/evidence/xiaoxi-welcome-20261229/`（README、`result.json`、`style-degraded.json`、8 张截图）；本节、`docs/test-record.md` 同期条目。
+
+**验证（实跑）**
+- 定向：`vitest run src/utils/__tests__/assistant.test.ts src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=2` → **2 文件 / 23 项通过**（22:57，含并行会话新增 2 项对话问答用例）；`vue-tsc --noEmit` → 退出码 0（22:57 最新复跑 0）。
+- 前端全量（合并后最新复跑）：`vitest run --maxWorkers=2` → **58 文件 / 416 项通过**、0 失败，退出码 0（22:58:14 起，69.17 s）；`vite build --outDir .tmp-build/xiaoxi-welcome --emptyOutDir` → 退出码 0（22:58，12.19 s）。早先 22:45 快照为 58 文件 / 414 项、build 14.85 s。
+- 真实浏览器（Playwright Core + Edge headless，登录 `student_a`，1440×900 与 390×844）：天气接口 200、`多云 13℃`、`degraded=false`；问候为“嗨，我是小析！晚上好，今天过得怎么样？今天多云 13℃，微风，挺适合出去活动一下～”；4 个胶囊齐全，点击后“今天练什么？”显示今日课次并可跳转今日计划、“今天天气适合户外跑吗？”与“我今天有点累”给出对应回复、“看看本周周报”跳转 `/student/growth/reviews`；两视口页面横向溢出 0、面板在视口内、pageerror 0，console 仅登录引导 401（2 条）。**16 项检查通过**。
+- 降级态复验（仅浏览器路由拦截天气响应，其它接口真实，390×844）：问候与天气问题回复兜底通过；计算样式验证页面底 `rgb(246,247,247)`、主色 `#0E5C4F`、胶囊文字 `rgb(14,92,79)`；**6 项检查通过**。
+
+**边界**：并行会话仍在改后端/移动端/桌面端等（当前工作区未冻结）；本轮未改后端与迁移、未调用真实模型/高德（天气为真实高德缓存响应，降级态用路由拦截模拟）、未做真实读屏/深色主题人工目视；截图供人工复核；未提交/推送。
+
+### 2026-12-29 23:05 XX-05 小析对话问答（Web 端 + 后端助手接口，未提交）
+
+按 `docs/桌面AI小助手_小康_需求分析与实现提示词.md` §6 XX-05，在 Web 端「小析」展开面板新增轻量对话问答，并新增 `POST /api/v1/ext/assistant/chat`。本轮未新增依赖/迁移，未修改路由/权限/其他页面，未调用真实模型或高德，未提交/推送。
+
+**后端（复用现有助手与模型路由）**
+- `ExtAssistantController` 新增 `POST /api/v1/ext/assistant/chat`，返回 `ExtAssistantService.ChatView`；`ChatRequest{message, history}`、`ChatTurn{role, content}`。请求校验：`message` 1～500 字，`history` 仅 `user/assistant`、单条 1～500 字，最多提交 10 轮；服务端只将最近 8 轮（16 条）送入模型。
+- 仅使用 `SecurityUtils.requireUser()` 的当前用户 ID 读取本人摘要：最新当前已发布成绩（总分/等级/演示标记；最低 2 个分项作为短板）、今日待打卡课次（TRAINING 授权）、近 3 天饮食摘要（NUTRITION 授权）、默认校园 adcode 的最近天气。不接收客户端 `userId`，摘要不含姓名/学号/登录名/证件号/班级名单/他人数据；注入模型的当前问题与历史还会脱敏当前账号/姓名及手机号、身份证号、学号类字段。
+- 模型调用复用 `ExtLlmRouterService`（route `ASSISTANT_CHAT`）；系统提示要求仅依据本人摘要和最近 8 轮对话回答，只输出 `{"reply":"..."}`（1～4 句、≤360 字），禁止诊断/处方/药物/补剂/减重/高风险训练及身份信息。输出经 JSON、长度、句数、禁用词和身份信息校验；失败/校验不通过自动回退本地规则问答模板（`source=RULE`、`fallbackReason=MODEL_UNAVAILABLE`）。
+- 红旗词（胸痛/胸部疼痛/胸口疼/胸闷/晕厥/晕倒/呼吸困难/喘不上气/喘不过气/严重低落/极度低落/严重焦虑/惊恐发作/绝望/自杀/自伤/想死/不想活）在当前问题或保留历史命中时直接返回固定安全引导（停止运动，联系体育教师/校医/学校心理中心），`source=SAFETY`，不调用模型。
+- 同一用户每 60 秒最多 10 次（单实例内存计数，重启归零；不同用户隔离），超限返回 429 `TOO_MANY_ATTEMPTS`。所有响应带 `disclaimer="AI生成 · 仅供参考，不构成医疗或心理诊断"` 与 `usedFacts`；不保存对话历史、不写数据库、不发通知。
+- 新增测试：`ExtAssistantIntegrationTest` 扩至 8 项，覆盖 401/CSRF、输入校验、红旗不调用模型、模型不可用规则回退、模型上下文（成绩短板/课次/饮食/天气）、PII 脱敏、10 轮历史只取最近 8 轮、非法输出回退、按用户限流；测试夹具补充当前学生 2 条成绩分项。
+
+**Web 前端**
+- `frontend/src/api/assistant.ts`：新增 `AssistantChatTurn`、`AssistantChatView`、`ASSISTANT_CHAT_DISCLAIMER`、`sendAssistantChat({message, history})`；`frontend/src/utils/assistant.ts` 的来源标签新增 `SAFETY` 分支。
+- `frontend/src/components/XiaoXiAssistant.vue`：在「今日概览」后新增「对话问答」区，包含快捷推荐问题（我今天练什么？/怎么提高 50 米跑？/今天适合户外跑吗？/最近成绩的短板是什么？）、输入框、发送、字符计数、加载态“小析正在思考…”、错误重试与“清空会话”；用户/助手气泡展示，每条助手回复内部显著展示服务端免责声明与来源标签；历史仅带最近 16 条；清空会清除本地消息并忽略迟到响应。
+- 测试：`XiaoXiAssistant.test.ts` 新增对话问答 2 项（并入并行问候/拖拽、PNG 头像测试后共 19 项）；新增 `frontend/src/__tests__/assistantApi.test.ts` 1 项（POST 路径、CSRF、history 载荷）。
+- 文档：`docs/api.md` 新增 §19，记录 `/ext/assistant/chat` 请求/响应、限流/安全/脱敏/回退边界；本文件与 `docs/test-record.md`、`docs/需求实现文档.md` 同步。
+
+**验证（合并工作区实跑）**
+- 后端定向：`.\mvnw.cmd -q "-Dtest=ExtAssistantIntegrationTest" test` → **8/8 通过**（`.runtime/assistant-chat-test.log`）。
+- 后端全量：`.\mvnw.cmd -q test` → **32 类 / 249 项，0 失败/0 错误/0 跳过，exit 0**（测试库 `health_check_test`，Surefire 汇总；`.runtime/assistant-chat-backend-full.log`）。
+- 前端：`vue-tsc --noEmit` exit 0；`vitest run --maxWorkers=2` **60 文件 / 430 项全部通过**（exit 0，约 64.9s）；`vite build` exit 0（约 12.35s）；日志 `.runtime/assistant-chat-typecheck-final.log`、`.runtime/assistant-chat-vitest-final.log`、`.runtime/assistant-chat-build-final.log`。
+- 定向核验：`XiaoXiAssistant.test.ts` **19/19**、`assistantApi.test.ts` **1/1**，合计 2 文件 / 20 项通过（`.runtime/assistant-chat-targeted-tests.log`）。
+- 未运行：Web 真实浏览器聊天端到端、真实模型/高德、桌面端 Tauri；当前测试中的模型和高德为本地 mock，不把 mock 结果当真实模型结果；未提交/推送。
+
+**边界**：限流为单实例内存（非分布式）；对话状态只在当前前端组件内存，刷新/换设备不保留；桌面端「小析」暂未接入该聊天接口；未新增数据库表、迁移、依赖或系统提示词持久化（system prompt 内置于代码）。
+
+### 2026-12-29 23:10 团队测试复核与独立审查（lead 调度；未提交）
+
+按“执行相关测试，指挥其他智能体工作”对本轮处方联动及合并工作区做团队复核；测试代理均只读运行，未修改业务源码/文档或数据库，测试库使用既有 `health_check_test`。
+
+**团队分工与实跑结果**
+- 后端回归代理：`backend\\mvnw.cmd -B "-Dtest=ExtV2IntegrationTest,GrowthIntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test` → **31/31 通过**（ExtV2 12、Growth 19）；后端全量 → **32 类 / 246 项，0 失败/错误/跳过**。随后并行会话新增 3 项测试，23:01 Surefire 汇总为 **32 类 / 249 项，0 失败**。测试期间未发生并行测试污染。
+- 前端验证（lead）：23:11～23:12 实跑 `typecheck` 退出 0、`test` **60 文件 / 430 项全部通过**、`build` 退出 0（Vite 14.68 s）；日志 `.runtime/lead-teamate/frontend-final2-*.log`。过程中 23:04 一次全量出现小析聊天/问候各 4 项失败（并行会话正在改 `XiaoXiAssistant`/`assistantApi`，属编辑中的瞬态）；并行修复后定向 2 文件 20/20 通过，并完成上述全量复跑。
+- 浏览器代理（只读，Edge headless，真实登录 `student_a`，仅处方列表/详情 GET 用 route 夹具）：APPROVED/LOW 处方显示按钮，点击 URL 为 `/student/growth/plan?prescriptionId=901`（仅此参数），详情 GET 1 次，预填关注项目「50 米跑」/ 3 次 / 30 分钟；来源提示与 ACTIVE 计划提示均出现；非 GET 请求 0、未自动 preview/confirm；390 计划页横向溢出 0/0、pageerror 0。PENDING_REVIEW 由 lead 独立复现：调用 200、显示“待教师复核”拦截、不预填、保留 ACTIVE 提示、overflowX 0。真实高风险处方在训练页无生成入口。1440 预填值与 URL 已复核，完整 overflow 计数未独立完成。
+- 独立代码审查：按方案 A 逐项核对 14 项，**无阻断问题**；确认现已只用 `prescriptionId` 复验，`focusItemCodes/targetSessions/maxMinutes` 裸传已移除，`PlanPlanner` 现支持 7 节；低风险后续项为：404 单测未单独覆盖、403/非本人错误提示可更精确、画像不可用时“关注项目不在可选列表”提示不准确、需求风险表“无匹配模板时留空”尚未实现、周计划页未监听同一路由的 `prescriptionId` 变化。
+- 清理：移除本会话早先遗留在仓库根目录的 11 张 `plan-*/training-*.png`、`results.json`、`_rx_plan_link_verify.mjs` 旧产物；运行时验收截图与脚本保留在 `.runtime/lead-teamate/`（未入库）。
+
+**未验证/下一步**
+- 运行中的 18080 端口 JAR 早于 V27 与 `/timeline` 接口，浏览器访问新时间轴会 404 并在训练指南显示“请求的资源不存在”；本环境未重启共享服务，待后端 JAR 重建/重启后再做真实时间轴端到端。
+- 真实开发库仍无 APPROVED 处方；真实审批→通知→落库链路仍由后端集成测试与前端夹具覆盖，未写库验证。
+- 404/403 专属浏览器夹具与 1440 完整 overflow 计数未全部完成；是否补齐上述低风险测试/提示项需确认后再改。
+- 工作区仍有并行未提交改动，本轮未执行 git commit/push。
+
+### 2026-12-29 23:10 小析 Q 版四态透明 PNG 头像替换（未提交）
+
+按用户提供的 2×2「小析」Q 版表情源图，将 Web 端与桌面端原有 SVG/“康”字头像统一替换为 4 张透明底 PNG（idle / happy / remind / rest）。
+
+**素材处理**
+- 脚本 `.runtime/crop_xiaoxi_sprites.py`（Python 3.13 + Pillow 13）：2×2 等分裁剪；从每象限四边泛洪删除与外部连通的近白背景（保留角色内部白色衣服、眼白与平板高光）；alpha 预乘 → GaussianBlur(0.75) → 反预乘做边缘抗锯齿；按主体 bbox 等比居中放入 512×512 透明画布。
+- 输出 `frontend/public/static/assistant/xiaoxi-{idle,happy,remind,rest}.png`，并同步复制到 `desktop/public/assistant/`。8 个文件均为 512×512 RGBA PNG，角点 alpha=0，透明像素占比 0.679–0.691，不透明像素占比 0.274–0.286；深浅底预览 `.runtime/xiaoxi-cutout-{dark,light}-preview.png` 目视边缘干净、无白块。
+
+**Web 端**
+- `frontend/src/components/XiaoXiMascot.vue`：重写为 `<img>` 包装组件，映射 `/static/assistant/xiaoxi-*.png`；`object-fit: contain`、`draggable="false"` + `@dragstart.prevent`、`user-select: none`，四态保留 bob / hop / remind / breathe 动画及 `prefers-reduced-motion` 降级。
+- `frontend/src/components/XiaoXiAssistant.vue`：悬浮球（图片容器 48×48）、面板标题头像（按钮 56×56，图片约 50×50）、问候气泡头像（`xiaoxi-greeting__avatar`）、戳一戳气泡头像（`xiaoxi-poke-bubble__avatar`）、对话助手消息头像与“思考中”头像（`xiaoxi-chat__avatar`）统一使用 `XiaoXiMascot`；状态规则：戳一戳反馈 > 心情标签预览 > 雨天/雪/雷/降温/≤10℃ 休息(`rest`) > 状态参考疲惫/焦虑 `rest`（其它生成结果 `happy`） > 周完成率 100% `happy` > 有今日课次/未读通知/周报 `remind` > 悬停 `happy` > 待机 `idle`；悬浮球初始尺寸同步调整为 104×56。
+- 测试：`XiaoXiMascot.test.ts` 重写为 4 项 PNG 映射/拖拽禁用/替代文本断言；`XiaoXiAssistant.test.ts` 更新旧 `.mascot-umbrella` 断言与 104×56 视口钳制上限，新增 1 项“悬浮球/问候气泡/面板标题/对话头像统一使用四态 PNG”。定向合并运行 2 文件 / 23 项通过。
+
+**桌面端**
+- 新增 `desktop/src/utils/mascot.ts`（`MascotState` 与 `/assistant/xiaoxi-*.png` 映射）。
+- `desktop/src/components/FloatingBall.vue`：新增 `state` prop，移除“康”字，球形浅底容器（60×60）内显示约 54×54 透明 PNG 头像并按状态播放同名四态动画；`LoginPanel.vue` 与 `App.vue` 头部品牌位改用 PNG 头像；`App.vue` 新增与 Web 端一致的 `mascotState` 计算并向下传递；`desktop/src/styles/global.css` 将 `.brand-mark` 改为浅底圆形 PNG 容器（头部 42×42、登录页 64×64）。
+
+**验证（实跑）**
+- Web：`npm run typecheck` exit 0；`npm test` **60 文件 / 432 项全部通过**；`npm run build` exit 0。
+- 桌面端：`npm run typecheck` exit 0；`npm run build` exit 0，`desktop/dist/assistant/` 含 4 张 PNG；本机无 `cargo`/`rustc`，未运行 `tauri build`。
+- 真实浏览器（playwright-core + Edge headless，真实登录 `student_a`，1440×900 与 390×844）：悬浮球、问候气泡、面板标题头像请求 `xiaoxi-*.png` 均 200，`naturalWidth=512`、`object-fit=contain`、`draggable=false`；1440 视口 `overflowX=0`、面板宽 390 且在视口内；390 视口 `overflowX=0`、面板 left=12/right=378 无横向溢出；选择“疲惫”“轻松”可切换 `xiaoxi-rest.png` / `xiaoxi-happy.png`；截图 `.runtime/xiaoxi-png-1440-*.png`、`.runtime/xiaoxi-png-390-*.png` 及 `.runtime/xiaoxi-png-{happy,rest,poke}-1440.png`。控制台仅 1 条 404：运行中的 18080 端口 JAR 构建于 21:52，早于 22:45 新增的 `POST /api/v1/ext/assistant/chat`，因此实时对话接口返回“请求的资源不存在”；Web 对话助手头像仅通过单测验证，未完成真实浏览器对话头像目视验证（待后端重建 JAR 并重启）。
+
+**未验证/边界**
+- 未修改 Flyway 迁移、后端源码/测试与后端测试基线；未重启运行中的后端，未做真实模型对话链路验收；未做 Tauri 桌面端真机运行截图（仅类型检查、Vite 构建与产物核对）。

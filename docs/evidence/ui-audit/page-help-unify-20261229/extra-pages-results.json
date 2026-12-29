@@ -1,0 +1,266 @@
+{
+  "generatedAt": "2026-12-29T14:12:08.689Z",
+  "widths": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "results": {
+    "public": [
+      {
+        "path": "/login",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/login",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/login",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/register",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/register",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/register",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/forgot-password",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/forgot-password",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/forgot-password",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/forbidden",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/forbidden",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/forbidden",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/no-such-page",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/no-such-page",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      },
+      {
+        "path": "/no-such-page",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "pageErrors": []
+      }
+    ],
+    "roleHomes": [
+      {
+        "path": "/general",
+        "role": "GENERAL_USER",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "title": "欢迎，普通用户测试",
+        "pageErrors": []
+      },
+      {
+        "path": "/general",
+        "role": "GENERAL_USER",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "title": "欢迎，普通用户测试",
+        "pageErrors": []
+      },
+      {
+        "path": "/general",
+        "role": "GENERAL_USER",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "title": "欢迎，普通用户测试",
+        "pageErrors": []
+      },
+      {
+        "path": "/academic-affairs",
+        "role": "ACADEMIC_AFFAIRS",
+        "width": 1440,
+        "docSW": 1440,
+        "bodySW": 1440,
+        "innerWidth": 1440,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "title": "欢迎，院系教务测试",
+        "pageErrors": []
+      },
+      {
+        "path": "/academic-affairs",
+        "role": "ACADEMIC_AFFAIRS",
+        "width": 768,
+        "docSW": 768,
+        "bodySW": 768,
+        "innerWidth": 768,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "title": "欢迎，院系教务测试",
+        "pageErrors": []
+      },
+      {
+        "path": "/academic-affairs",
+        "role": "ACADEMIC_AFFAIRS",
+        "width": 390,
+        "docSW": 390,
+        "bodySW": 390,
+        "innerWidth": 390,
+        "helpCount": 0,
+        "invalidHelpCount": 0,
+        "pageHelpOutside": 0,
+        "title": "欢迎，院系教务测试",
+        "pageErrors": []
+      }
+    ]
+  }
+}

@@ -9,6 +9,8 @@
 > **2026-12-28 00:20 并行增量说明**：当前工作区另有 V15 `credential_version`、V16 公告管理、公告/班级成员导入、账户下拉菜单与切换账号等并行改动；接口/迁移/表格统计待并行会话统一收口，本文件第 1 节个人中心 2 条与 `SESSION_REVOKED` 错误已按最新行为更新。
 > **2026-12-28 02:35 EXAM-03 新增**：V18 新增成绩确认/公示/申诉（`score_confirmations`、`score_appeals`），新增 `ScorePublicityController`（`/api/v1/me`，仅 STUDENT）与 `ScoreAppealStaffController`（`/api/v1`，TEACHER/ADMIN）共 7 条路径；接口、状态机、通知与审计见第 16 节。
 
+> **2026-12-29 APP-01 一期新增**：独立小程序无状态安全链 `/api/v1/app/**`（Bearer Access Token + 数据库哈希 Refresh Token 轮换/撤销）、学生登录/刷新/退出/改密、7 个训练适配接口 + 打卡记录只读接口，见 **§18**；迁移 `V26__app_refresh_tokens.sql`。PC 端 Session+CSRF 链与既有接口不变；`mustChangePassword`、`PASSWORD_CHANGE_REQUIRED`、`SESSION_REVOKED` 同时适用于 PC 会话与小程序的语义已在 §1.1 与 §18 分列。
+
 ## 1. 认证、会话与 CSRF
 
 1. `GET /auth/csrf` 获取 CSRF 令牌（同时建立匿名会话）。
@@ -100,7 +102,7 @@
 - 重置成功：更新密码哈希、递增 `credential_version`（旧会话失效）、清除 `must_change_password`，写 `PASSWORD_RESET_SELF` 审计（不记验证码与明文密码）。
 - 验证码发送三态：SMTP（`spring-boot-starter-mail`，`MAIL_*` 配置）、可配置短信 HTTP 网关（`AUTH_SMS_ENABLED` / `AUTH_SMS_ENDPOINT` / `AUTH_SMS_API_KEY`）、仅开发日志模式（`AUTH_DEV_CODE_LOG_ENABLED` 默认跟随 `APP_DEMO_ENABLED`，验证码只写后端日志，不返回客户端）。
 - 新角色权限边界：`GENERAL_USER` 与 `ACADEMIC_AFFAIRS` 仅可访问各自首页、`/api/v1/me/**` 个人中心与 `/api/v1/notifications/**` 本人通知；`DashboardService` 对其返回空指标；班级/报告/统计/管理/教师业务接口按既有角色校验拒绝（403）。`GET /api/v1/classes` 对未知角色返回空列表，`GET /api/v1/reports/{id}` 对非 ADMIN/TEACHER/STUDENT 返回 403。
-- **尚未实现**：真实 SMTP 与真实短信网关联调、注册/登录图形验证码与 IP 限流、注册账号审核/邮箱或短信激活、密码过期策略、MFA、将 `GENERAL_USER` 用于更多公开业务；`APP-01` 的独立 `app_users` 与 uni-app 小程序仍属规划，不在本轮范围。
+- **尚未实现**：真实 SMTP 与真实短信网关联调、注册/登录图形验证码与 IP 限流、注册账号审核/邮箱或短信激活、密码过期策略、MFA、将 `GENERAL_USER` 用于更多公开业务；`APP-01` 一期 uni-app 小程序已实现（见 §18）；独立 `app_users`、普通用户公开注册与移动端二期业务仍未实现。
 
 ---
 
@@ -913,6 +915,7 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | GET | `/ext/students/me/prescriptions` | 列出本人生成的处方 |
 | GET | `/ext/students/me/prescriptions/{id}` | 查看本人处方详情 |
 | POST | `/ext/students/me/prescriptions/{id}/submit` | 提交教师复核 |
+| GET | `/ext/students/me/prescriptions/{id}/timeline` | 只读审批时间轴（仅处方归属学生本人，须通过已发布成绩/授权校验）：返回本处方按写入顺序聚合的生成、提交、通过、驳回、修订、升级转诊/转诊节点；越权或不存在返回 404/403，不泄露他人处方存在性 |
 
 ### 14.5 `/ext/teachers/prescriptions`（处方复核，教师/管理员且限授权班级）
 
@@ -920,7 +923,10 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | --- | --- | --- |
 | GET | `/ext/teachers/prescriptions?state=` | 待复核/已复核处方列表（仅授权班级） |
 | GET | `/ext/teachers/prescriptions/{id}` | 处方详情（班级归属校验） |
-| POST | `/ext/teachers/prescriptions/{id}/review` | 复核通过/驳回并留痕（状态机约束） |
+| GET | `/ext/teachers/prescriptions/{id}/timeline` | 只读审批时间轴（仅授权教师/管理员可查看任教班级学生的处方）：与 14.4 学生端相同的时间轴节点，未授权 403、不存在 404 |
+| POST | `/ext/teachers/prescriptions/{id}/review` | 复核通过/驳回并留痕（状态机约束）；通过/驳回/升级转诊时按 V27 向学生发送对应站内通知 |
+
+时间轴节点字段：`id`（生成节点可用 `-1`）、`action`、`actionLabel`、`actorId`、`actorName`、`actorRole`、`actorRoleLabel`、`time`、`comment`、`fromState`、`toState`。数据由处方创建信息和 `ext_ai_audit_log` 按 `prescriptionId` 聚合；仅生成草案时返回生成节点；`HIGH` 无审批流时返回高风险转诊节点。时间轴是只读视图，不创建或修改处方状态。
 
 ### 14.6 `/ext/venues`（高德周边运动场所）
 
@@ -941,7 +947,7 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM` / `EXEMPTION_SUBMITTED` / `GROWTH_ADJUSTMENT_REQUESTED` / `GROWTH_RESUME_REQUESTED` / `SCORE_APPEAL_SUBMITTED` / `SCORE_APPEAL_ACCEPTED` / `SCORE_APPEAL_REJECTED` / `SCORE_APPEAL_CORRECTED` / `GROWTH_REVIEW_SUBMITTED`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`；`archivedOnly` 可选布尔，`true` 时仅返回本人归档（`archived_by_user=1`）的记录，忽略 `unreadOnly` 并支持 `type` 筛选。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
+| GET | `/notifications` | 已登录 | 本人通知列表。兼容模式：不传 `page`/`size` 时按 `limit`（默认 20，范围 1～100）取最近通知，`total=items.size`、`page=1`、`size=实际 limit`。分页模式：传 `page` 或 `size` 任一进入，`page` 默认 1（小于 1 按 1），`size` 默认 10（范围 1～50，超过 50 按 50）；按 `id DESC` 稳定倒序；同时传 `limit` 与 `page`/`size` 时以 `page`/`size` 为准。筛选：`type` 可选，必须为 `REPORT_PUBLISHED` / `EXEMPTION_REVIEWED` / `MAKEUP_CREATED` / `SYSTEM` / `EXEMPTION_SUBMITTED` / `GROWTH_ADJUSTMENT_REQUESTED` / `GROWTH_RESUME_REQUESTED` / `SCORE_APPEAL_SUBMITTED` / `SCORE_APPEAL_ACCEPTED` / `SCORE_APPEAL_REJECTED` / `SCORE_APPEAL_CORRECTED` / `GROWTH_REVIEW_SUBMITTED` / `PRESCRIPTION_APPROVED` / `PRESCRIPTION_REJECTED` / `PRESCRIPTION_REFERRAL`，非法值 400 `INVALID_NOTIFICATION_TYPE`；`unreadOnly` 可选布尔，`true` 时仅返回 `read_at IS NULL`；`archivedOnly` 可选布尔，`true` 时仅返回本人归档（`archived_by_user=1`）的记录，忽略 `unreadOnly` 并支持 `type` 筛选。两种模式均支持上述筛选。响应 `{items, unreadCount, total, page, size}`：`unreadCount` 始终为全局未读数、不受筛选影响；`total` 为当前筛选真实总数；越界页返回空 `items` 且 `total` 不变。每条通知仍含 `type`、`title`、`content`、`link`、`readAt`、`createdAt`、未读标记 |
 | GET | `/notifications/unread-count` | 已登录 | 未读数 `{unreadCount}`；顶栏铃铛在进入应用、路由切换、页面可见时每 60s 及 `visibilitychange` 回到可见时刷新（隐藏暂停）；SSE 连接正常时以 SSE 事件即时更新 |
 | GET | `/notifications/preferences` | 已登录 | 本人通知偏好：`{dndEnabled, dndStartTime, dndEndTime, dndActive, optionalTypes:{...}, mandatoryTypes:[...], channels:{IN_APP,EMAIL,SMS,WECHAT}, availableChannels:["IN_APP"], unavailableChannels:["EMAIL","SMS","WECHAT"]}`；时间为 `HH:mm` 或 null；未保存过按可选类型全开、DND 关、IN_APP on、外部渠道 off 返回 |
 | PUT | `/notifications/preferences` | 已登录 | 更新本人通知偏好（需 CSRF）：`dndEnabled`、`dndStartTime`、`dndEndTime`、`optionalTypes`、`channels`。`dndEnabled`/map 为 null 保留当前值；时间字段 null 表示清空该时间；两个时间均空且 DND 开启=全天，两个都有值=按窗口（支持跨午夜、开始含/结束不含、开始=结束为全天），只填一个或非法时间 422；未知类型/渠道或 null map 值 422 `VALIDATION_ERROR` |
@@ -955,6 +961,8 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 事件来源：教师创建补测（MAKEUP_CREATED，通知该学生）、管理员发布批次报告（REPORT_PUBLISHED，通知批次全体有成绩学生，链接 `/student/history`）、免测审核完成（EXEMPTION_REVIEWED，通知申请学生，含批次名与审核意见）。
 
 教师侧事件：学生提交/重新提交免测申请 → 班级内启用教师（`EXEMPTION_SUBMITTED`，链接 `/teacher/batches/{batchId}`）；学生提交训练计划人工调整申请 → 班级内启用教师（`GROWTH_ADJUSTMENT_REQUESTED`，链接 `/teacher/growth/adjustments`）；学生申请恢复已暂停训练计划 → 班级内启用教师（`GROWTH_RESUME_REQUESTED`，同链接）；学生生成训练周报待复核 → 班级内启用教师（`GROWTH_REVIEW_SUBMITTED`，链接 `/teacher/growth/reviews`）。仅通知班级已授权且启用的教师，不发给未授权教师或管理员；通知写失败不影响主流程。
+
+处方审批事件（V27，2026-12-29）：教师/管理员通过处方复核 → 学生（`PRESCRIPTION_APPROVED`）；驳回 → 学生（`PRESCRIPTION_REJECTED`，含驳回意见）；人工升级为转诊建议 → 学生（`PRESCRIPTION_REFERRAL`，含转诊意见）；链接指向学生处方详情或时间轴入口。通知与审计均不改变处方状态机；高风险筛查联动撤方时旧处方时间轴补写系统升级转诊节点。
 
 > 通知列表、筛选、未读计数、标记已读/未读与全部已读均只作用于 `deleted_at IS NULL` 的记录；公告撤回产生的投递副本也使用同一软删除字段（`archived_by_user=0`），用户本人删除为 `archived_by_user=1`，仅后者可在「已归档」中由本人恢复。`archivedOnly=true` 只返回用户本人归档，不包含公告撤回产生的副本。
 >
@@ -1100,3 +1108,136 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 - 响应只含聚合计数与教师姓名/登录名、授权班级名；不返回学生姓名、学号、登录名、成绩、等级或明细，不返回密码/密钥。
 - 前端：`frontend/src/api/admin.ts` 的 `getAdminTeacherWorkload(term?)` 调用本接口（`term` 为空不传/undefined）；`/admin/overview` 的“体测组织进度与教师工作量”区块独立加载/错误/重试，学期筛选同步过滤下方批次列表，并新增负责教师、应测、已测/已发布、待补测、完成率列。
 - 自动化：`TeacherWorkloadIntegrationTest` 7 项覆盖 401/403、全部学期汇总、指定学期、空白/未知 term、管理员创建批次、授权班级、BatchStats 口径、应测为 0、停用教师与无学生明细；前端对应测试见 `progress.md`/`test-record.md`。
+
+## 18. 校内学生小程序接口（APP-01 一期，2026-12-29 新增）
+
+> 范围：仅一期「校内学生小程序打卡 MVP」。普通用户注册/登录/公开内容、`app_users`、微信/短信/邮箱验证码登录、教师端/管理端小程序均未实现（二期另立需求）。
+> 技术形态：独立无状态安全链（`SecurityFilterChain` 仅匹配 `/api/v1/app/**`），使用 `Authorization: Bearer <accessToken>`；不使用 Cookie/Session/CSRF，不改变 PC 端 `/api/v1/**` 的 Session+CSRF 链。`/api/v1/app/auth/**` 的登录/刷新/退出显式免 Token。
+> 迁移：`V26__app_refresh_tokens.sql`（在 V25 之后新增，不改 V1～V25 旧迁移）；`app_refresh_tokens` 只存 Refresh Token 的 SHA-256 哈希与 `credential_version` 快照，不存明文；Access Token 为 HMAC-SHA256 签名，不落库。
+
+### 18.1 认证接口
+
+| 方法 | 路径 | 鉴权 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/v1/app/auth/student/login` | 公开 | 请求 `{login, password, clientType, deviceId}`（`clientType` 仅 `H5`/`WECHAT_MINI`/`APP`，缺省 `H5`；`deviceId` 缺省 `unknown-device`，≤80 字符）；仅 `users.role='STUDENT'` 且 `enabled=1` 可登录 |
+| POST | `/api/v1/app/auth/refresh` | 公开（凭 Refresh Token） | 请求 `{refreshToken}`；轮换后旧 Refresh Token 立即失效，返回新 Access/Refresh Token |
+| POST | `/api/v1/app/auth/logout` | 公开（凭 Refresh Token） | 请求 `{refreshToken}`；撤销当前设备 Refresh Token，幂等返回 204（Token 不存在/已撤销同样 204） |
+| GET | `/api/v1/app/me` | Bearer | 返回 `{id, login, displayName, role, principalType:"CAMPUS_STUDENT", mustChangePassword, growthEnabled}`；强制改密期间仍可访问 |
+| PUT | `/api/v1/app/me/password` | Bearer | 请求 `{currentPassword, newPassword, confirmPassword}`；`newPassword` 8～72 位；`confirmPassword` 可省略，若提供必须一致；成功 204 |
+
+登录/刷新成功 200 响应：
+
+```json
+{
+  "accessToken": "<HMAC 签名 token>",
+  "refreshToken": "<随机不透明 token>",
+  "expiresIn": 1800,
+  "user": {
+    "id": 4,
+    "login": "student_a",
+    "displayName": "学生甲",
+    "role": "STUDENT",
+    "principalType": "CAMPUS_STUDENT",
+    "mustChangePassword": false
+  }
+}
+```
+
+错误口径（统一 `{code, message, fieldErrors}`）：
+
+| 状态 | code | 场景 |
+| --- | --- | --- |
+| 401 | `INVALID_CREDENTIALS` | 账号不存在/密码错误（统一“账号或密码错误”）；不区分账号是否存在 |
+| 403 | `STUDENT_ONLY` | 教师/管理员等非 STUDENT 账号尝试登录学生端，或 Token 对应用户角色已变化 |
+| 403 | `ACCOUNT_DISABLED` | 账号已停用（登录、刷新时） |
+| 429 | `TOO_MANY_ATTEMPTS` | 同一账号+来源地址在窗口内登录失败达到上限（默认 5 次 / 300 秒）；或刷新接口每来源地址每分钟超过上限（默认 60 次） |
+| 401 | `UNAUTHORIZED` | 受保护接口缺少 Bearer Token |
+| 401 | `ACCESS_TOKEN_INVALID` | Access Token 签名/格式无效或被篡改 |
+| 401 | `ACCESS_TOKEN_EXPIRED` | Access Token 已过期，应调用 `/auth/refresh` 换新 |
+| 401 | `SESSION_REVOKED` | 账号 `credential_version` 与 Token 签发时不一致（管理员重置密码、用户改密、账号停用后） |
+| 401 | `REFRESH_TOKEN_INVALID` / `REFRESH_TOKEN_REVOKED` / `REFRESH_TOKEN_EXPIRED` | Refresh Token 不存在 / 已撤销或轮换重放 / 已过期 |
+| 403 | `PASSWORD_CHANGE_REQUIRED` | `must_change_password=1` 期间访问除 `GET /app/me`、`PUT /app/me/password` 以外的受保护接口 |
+| 404/409/422 | 同 PC 端 growth 接口 | 见 §12 与 §18.2 |
+
+强制改密闭环：管理员在 PC 端调用 `POST /api/v1/admin/users/{id}/reset-password`（SEC-01c）→ 目标 `credential_version+1`、`must_change_password=1`，目标全部小程序 Refresh Token 撤销；旧 Access Token 下一次请求 401 `SESSION_REVOKED`；用临时密码登录得到 `mustChangePassword=true`，仅可访问 `/app/me` 与 `/app/me/password`；改密成功后清零标记、再次递增 `credential_version`、撤销全部 Refresh Token，旧 Token 立即失效，新密码登录后恢复业务接口。账号停用同样撤销全部 Refresh Token 并递增 `credential_version`，重新启用后旧 Token 也不可复用。
+
+### 18.2 学生训练适配接口
+
+全部需要 Bearer Student Token；`GROWTH_ENABLED=false` 时除 `status` 外返回 403 `GROWTH_DISABLED`；未授权对应用途返回 403 `CONSENT_REQUIRED`（`CONSENT_REQUIRED` 用于小程序跳转训练授权页）；当前学生身份只由服务端 Token 解析并重新查询 `users`，不接受前端传入 userId。
+
+| 方法 | 路径 | 复用服务 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/v1/app/student/growth/status` | `GrowthAccessService.status` | 功能开关、4 类授权状态与计划资格；`enabled=false` 时仍 200，供首页显示未启用 |
+| GET | `/api/v1/app/student/growth/consents` | `GrowthAccessService.consentViews` | 4 类授权（PROFILE/TRAINING/NUTRITION/LOCATION） |
+| POST | `/api/v1/app/student/growth/consents/{purpose}/grant` | `GrowthAccessService.grantConsent` | body 可空或 `{version:"v1"}`；未知用途 422 `INVALID_PURPOSE` |
+| POST | `/api/v1/app/student/growth/consents/{purpose}/withdraw` | `GrowthAccessService.withdrawConsent` | 撤回 TRAINING 会冻结生效中计划（与 PC 一致） |
+| GET | `/api/v1/app/student/growth/plans/current` | `GrowthPlanService.current` | 200 `PlanView` 或 204（无计划）；需 TRAINING 授权 |
+| GET | `/api/v1/app/student/growth/plans/calendar?from=&to=` | `GrowthPlanService.calendar` | `SessionView[]`；缺省本周起 20 天，最长 60 天；需 TRAINING 授权 |
+| POST | `/api/v1/app/student/growth/sessions/{sessionId}/log` | `GrowthLogService.submitLog` | 请求/响应字段与 PC 端 `POST /api/v1/growth/me/sessions/{id}/log` 完全一致（`outcome/actualMinutes/rpe/discomfort/reasonCode/expectedVersion` → `LogResponse`） |
+| GET | `/api/v1/app/student/growth/logs?limit=50` | `GrowthLogService.history`（只读新增） | 本人打卡记录 `LogHistoryItem[]`：`{logId, sessionId, planId, date, slot, startTime, name, category, outcome, outcomeLabel, actualMinutes, rpe, discomfort, reasonCode, loadUnits, version, updatedAt, decisionCode, decisionMessage}`；`limit` 默认 50、范围 1～200；按课次日期倒序 |
+
+打卡字段与决策完全复用 PC 端：时长 1～600、RPE 0～10、`SKIPPED` 不采集时长/RPE、`DONE/PARTIAL/SKIPPED/ABORTED`；幂等重放返回原记录；版本冲突 409 `VERSION_CONFLICT`；计划暂停/冻结/非执行/课次取消分别 409 `PLAN_PAUSED`/`PLAN_FROZEN`/`PLAN_NOT_ACTIVE`/`SESSION_CANCELLED`；不适触发 `PAUSE_DISCOMFORT` 并暂停计划；访问他人课次 403 `FORBIDDEN`，不存在课次 404 `SESSION_NOT_FOUND`。小程序写入的打卡记录与 PC 端读取的是同一 `session_logs` / `growth_plans` 数据，PC 端刷新立即可见。
+
+### 18.3 安全与限流边界
+
+- Access Token 不含密码/身份证明信息之外的敏感字段，不写日志；Refresh Token 仅存 SHA-256 哈希；`APP_AUTH_TOKEN_SECRET` 仅从环境变量读取，留空时进程内随机生成（重启后旧 Token 失效），生产必须显式配置。
+- 限流为单实例内存计数（登录失败：账号+来源地址；刷新：来源地址），重启归零；不等同于网关/WAF 级防护；不信任 `X-Forwarded-For`。
+- 不开放公开注册、自助找回、短信/邮箱验证码、教师/管理端小程序、MFA；普通用户（`GENERAL_USER`）与院系教务（`ACADEMIC_AFFAIRS`）Web 角色不可登录小程序（403 `STUDENT_ONLY`）。
+- 与 PC 端链路互相隔离：小程序 Bearer Token 访问 PC `/api/v1/**` 返回 401；PC Session Cookie 访问 `/api/v1/app/**` 返回 401；PC 端 CSRF 校验不受影响。
+
+## 19. 小析 AI 助手对话问答（XX-05，2026-12-29 新增）
+
+> 范围：已登录用户可用的轻量对话问答；不写数据库、不保存对话历史、不调用真实外部模型作为测试通过条件。前端入口为 Web 嵌入的「小析」面板（`frontend/src/components/XiaoXiAssistant.vue`）。Windows 桌面版「小析」当前仅有天气/每日摘要/状态参考卡片，尚未接入本聊天区。
+
+### 19.1 已有助手接口（与前文共用同一控制器）
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/v1/ext/assistant/weather?adcode=` | 已登录 | 高德实况天气代理，30 分钟进程缓存；无 Key/上游失败返回降级态，不泄露 Key |
+| GET | `/api/v1/ext/assistant/daily-summary` | STUDENT | 今日待执行课次、周完成率、已复核周报摘要、未读数、近 3 天负荷与饮食；按 TRAINING/NUTRITION 授权裁剪 |
+| POST | `/api/v1/ext/assistant/mood-hint` | STUDENT | 状态相关性参考，模型失败回退规则模板，固定免责声明与安全引导 |
+| POST | `/api/v1/ext/assistant/chat` | 已登录（Session + CSRF） | 本人脱敏摘要的多轮问答；模型失败回退本地规则模板，红旗不适词直接安全引导 |
+
+### 19.2 `POST /api/v1/ext/assistant/chat`
+
+请求（JSON；必须携带当前 Session 与 `X-XSRF-TOKEN`，与既有 PC POST 一致）：
+
+```json
+{
+  "message": "我今天练什么？",
+  "history": [
+    { "role": "user", "content": "上周测得怎么样？" },
+    { "role": "assistant", "content": "上次已发布成绩中，50 米跑可以继续巩固。" }
+  ]
+}
+```
+
+- `message`：去掉首尾空白后 1～500 字；空值/超长返回 422 `VALIDATION_ERROR`（`fieldErrors` 指向 `message`）。
+- `history`：可省略/为空数组；`role` 仅接受 `user`/`assistant`，`content` 1～500 字；一次最多提交 10 轮（20 条）。服务端只将**最近 8 轮**（16 条）送入模型，超出部分丢弃；传入非法角色或格式返回 422。
+- 身份只取当前登录用户；请求体没有 `userId`，不能指定他人。服务端按该 `userId` 读取本人当前已发布成绩、本人今日待打卡课次、近 3 天饮食摘要（须已开启对应 TRAINING/NUTRITION 授权）与最近天气；不使用姓名/学号/登录名/证件号/班级名单/他人数据。
+- 模型调用沿用 `ExtLlmRouterService`（主备路由、熔断与切换）；发给模型的当前问题与历史会脱敏当前账号/姓名、身份证号、手机号及学号类字段，并要求模型不得复述或编造身份信息。模型输出经 JSON 解析、长度（≤360 字）、句数（≤4 句）与禁用词（诊断/处方/药物/补剂/减重等）校验；不通过或上游失败自动回退本地规则问答。
+- 红旗词（胸痛/胸部疼痛/胸口疼/胸闷/晕厥/晕倒/呼吸困难/喘不上气/喘不过气/严重低落/极度低落/严重焦虑/惊恐发作/绝望/自杀/自伤/想死/不想活）在**当前问题或保留的历史**命中时，不调用模型，直接返回固定安全引导，并建议停止运动、联系体育教师/校医/学校心理中心。
+- 频率限制：同一用户每 60 秒最多 10 次请求（单实例内存计数，重启归零）；第 11 次返回 429 `TOO_MANY_ATTEMPTS`。不同用户互不影响。
+- 响应不含完整对话的保存副本；对话只在客户端组件内存中保留，清空会话仅清本页消息，不调用后端删除接口。
+
+响应示例：
+
+```json
+{
+  "reply": "可以按今天的待打卡课次来安排；50 米跑先从起跑与摆臂练习开始。训练前充分热身、及时补水，如有不适请停止并联系体育教师或校医。",
+  "source": "MODEL",
+  "aiGenerated": true,
+  "modelName": "assistant-mock",
+  "fallbackReason": null,
+  "disclaimer": "AI生成 · 仅供参考，不构成医疗或心理诊断",
+  "safetyGuidance": null,
+  "usedFacts": ["SCORE", "TRAINING", "NUTRITION", "WEATHER", "HISTORY"],
+  "generatedAt": "2026-12-29T22:50:00"
+}
+```
+
+- `source`：`MODEL`（模型成功）/ `RULE`（模型不可用或输出校验失败后用本地温和规则模板）/ `SAFETY`（红旗固定安全引导）。`aiGenerated` 仅在 `MODEL` 时为 `true`。
+- `modelName`：模型名、`rule-qa-template-v1` 或 `safety-guidance-v1`；`fallbackReason` 在回退时为 `MODEL_UNAVAILABLE`，安全引导时为 `SAFETY_RED_FLAG`。
+- `disclaimer` 固定为“AI生成 · 仅供参考，不构成医疗或心理诊断”；`safetyGuidance` 在安全引导时返回固定文案，其余为 `null`。
+- `usedFacts` 标识本次可用的本人摘要维度：`SCORE`（已发布成绩短板，最多取最近成绩中最低的 2 项）、`TRAINING`（今日待打卡课次）、`NUTRITION`（近 3 天饮食摘要）、`WEATHER`、`HISTORY`；未授权/无数据时不会注入对应内容。天气为按校园默认 adcode 的最近天气摘要，不含用户定位。
+- 前端对每条助手气泡固定展示 `disclaimer` 与来源标签；提供快捷推荐问题、发送中状态、失败重试与“清空会话”。本次未实现会话跨设备同步、服务端会话存储、真实语音或工具调用。

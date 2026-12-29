@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Calendar, Clock, EditPen, RefreshRight, Warning } from '@element-plus/icons-vue'
+import { ArrowLeft, Calendar, Clock, EditPen, InfoFilled, RefreshRight, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
+import { getMyPrescription, type PrescriptionView } from '@/api/ext'
 import {
   confirmPlan,
   getCurrentPlan,
@@ -33,7 +35,17 @@ import type {
 } from '@/api/growth'
 import { formatDateTime, formatScore, trimNumber } from '@/utils/format'
 import { GROWTH_STATUS_TONE, WEEKDAY_LABELS, genIdempotencyKey, outcomeLabel, planStatusLabel, todayIso } from '@/utils/growth'
+import {
+  PRESCRIPTION_PLAN_ACTIVE_NOTICE,
+  PRESCRIPTION_PLAN_DEFAULT_MINUTES,
+  PRESCRIPTION_PLAN_DEFAULT_SESSIONS,
+  PRESCRIPTION_PLAN_PREFILL_NOTICE,
+  buildPrescriptionPlanPrefill,
+  parsePrescriptionPlanId,
+  prescriptionPlanBlockReason,
+} from '@/utils/prescriptionPlanLink'
 
+const route = useRoute()
 const router = useRouter()
 
 const loading = ref(true)
@@ -63,6 +75,22 @@ const preview = ref<PlanPreviewResponse | null>(null)
 const confirmLoading = ref(false)
 const idempotencyKey = ref('')
 const showPreviewForm = ref(false)
+/** 处方草案安全预填状态：仅由服务端重新拉取并校验后的 APPROVED + 非 HIGH 记录写入。 */
+const prescriptionPrefillApplied = ref(false)
+const prescriptionPrefillError = ref('')
+const prescriptionPrefillDetail = ref('')
+const prescriptionPrefillFocusMissing = ref(false)
+const prescriptionQueryPresent = computed(() => route.query.prescriptionId !== undefined)
+const activePlanNotice = computed(() =>
+  plan.value?.status === 'ACTIVE' ? PRESCRIPTION_PLAN_ACTIVE_NOTICE : '',
+)
+const PRESCRIPTION_STATE_LABELS: Record<string, string> = {
+  DRAFT: '待提交教师复核',
+  PENDING_REVIEW: '待教师复核',
+  APPROVED: '已通过',
+  REJECTED: '已驳回',
+  REFERRAL_ONLY: '仅转诊建议',
+}
 
 const dayOptions = [1, 2, 3, 4, 5, 6, 7].map((d) => ({ value: d, label: WEEKDAY_LABELS[d] }))
 const venueOptions = computed(() => Object.entries(labels.value?.venues || { TRACK: '田径场', GYM: '健身房', FIELD: '操场/空地', DORM: '宿舍/室内' }).map(([value, label]) => ({ value, label })))
@@ -84,6 +112,78 @@ const focusOptions = computed(() => {
   profile.value?.bodyDimensions.forEach((d) => d.evidences.forEach((e) => push(e.itemCode, e.itemName)))
   return Array.from(map.entries()).map(([value, label]) => ({ value, label }))
 })
+
+/** 清空处方派生预填，恢复页面默认的目标/时长，避免无效处方或越权链接留下任何参数。 */
+function resetPrescriptionPrefillValues() {
+  previewForm.focus = ''
+  previewForm.targetSessions = PRESCRIPTION_PLAN_DEFAULT_SESSIONS
+  previewForm.maxMinutes = PRESCRIPTION_PLAN_DEFAULT_MINUTES
+  prescriptionPrefillApplied.value = false
+  prescriptionPrefillDetail.value = ''
+  prescriptionPrefillFocusMissing.value = false
+}
+
+/**
+ * 周计划页安全预填：
+ * 1) 仅从 query 读取 prescriptionId，重新调用现有学生端处方接口；
+ * 2) 接口按当前会话校验处方关联体测记录归属，失败（403/404）时不预填；
+ * 3) 只有 state=APPROVED 且 screeningLevel!==HIGH 且有草案时才预填关注项目/次数/时长；
+ * 4) 数值钳制后写入表单，只预填、不自动预览或提交，最终仍走 PlanPlanner 预览与人工确认。
+ */
+async function loadPrescriptionPrefillFromRoute() {
+  const id = parsePrescriptionPlanId(route.query.prescriptionId)
+  if (id === null) {
+    resetPrescriptionPrefillValues()
+    prescriptionPrefillError.value = '处方链接中的 prescriptionId 无效，未预填任何计划参数；请从处方页重新进入或手动填写。'
+    return
+  }
+
+  let prescription: PrescriptionView
+  try {
+    prescription = await getMyPrescription(id)
+  } catch (e) {
+    resetPrescriptionPrefillValues()
+    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) {
+      prescriptionPrefillError.value = '该处方不存在或不属于当前学生，未预填任何计划参数；请从本人处方页重新进入。'
+    } else {
+      prescriptionPrefillError.value = '处方复核状态校验失败，未预填任何计划参数；请稍后重试或手动填写。'
+    }
+    return
+  }
+
+  const block = prescriptionPlanBlockReason(prescription)
+  if (block) {
+    resetPrescriptionPrefillValues()
+    if (block === 'HIGH') {
+      prescriptionPrefillError.value = '该处方筛查结果为 HIGH（高风险），严禁用于预填训练计划；请先完成医学评估。'
+    } else if (block === 'NO_DRAFT') {
+      prescriptionPrefillError.value = '该处方缺少 FITT-VP 草案参数，无法预填；请手动选择关注项目并填写目标与时长。'
+    } else {
+      const stateLabel = PRESCRIPTION_STATE_LABELS[prescription.state] || prescription.state
+      prescriptionPrefillError.value = `该处方当前为「${stateLabel}」，尚未通过教师复核，不能用于预填本周计划。`
+    }
+    return
+  }
+
+  const prefill = buildPrescriptionPlanPrefill(
+    prescription,
+    focusOptions.value.map((option) => option.value),
+  )
+  previewForm.focus = prefill.focus
+  previewForm.targetSessions = prefill.targetSessions
+  previewForm.maxMinutes = prefill.maxMinutes
+  prescriptionPrefillApplied.value = true
+  prescriptionPrefillFocusMissing.value = !prefill.focus
+
+  if (prefill.focus) {
+    const focusLabel = focusOptions.value.find((option) => option.value === prefill.focus)?.label || prefill.focus
+    prescriptionPrefillDetail.value = `关注项目「${focusLabel}」、每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟已预填；请补充本周可用时段、场地与器材。`
+  } else if (prefill.focusRequested) {
+    prescriptionPrefillDetail.value = `处方关注项目「${prefill.focusRequested}」不在当前可选项目列表中，已留空，请手动选择；已预填每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟。`
+  } else {
+    prescriptionPrefillDetail.value = `处方未提供关注项目，已留空，请手动选择；已预填每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟。`
+  }
+}
 
 const focusReason = computed(() => {
   if (!profile.value || !previewForm.focus) return ''
@@ -149,6 +249,10 @@ async function loadAll() {
   errorCode.value = ''
   preview.value = null
   previewError.value = ''
+  prescriptionPrefillApplied.value = false
+  prescriptionPrefillError.value = ''
+  prescriptionPrefillDetail.value = ''
+  prescriptionPrefillFocusMissing.value = false
   try {
     const status = await getGrowthStatus()
     enabled.value = status.enabled
@@ -173,9 +277,13 @@ async function loadAll() {
         profile.value = null
       }
     }
+    if (prescriptionQueryPresent.value) {
+      await loadPrescriptionPrefillFromRoute()
+    }
     if (!plan.value) {
       showPreviewForm.value = true
-      if (profile.value?.focusCandidates.length) {
+      // 带处方链接时只使用服务端校验后的预填值；若关注项目不可用则保持空白，绝不回退到画像默认项。
+      if (!prescriptionQueryPresent.value && profile.value?.focusCandidates.length) {
         previewForm.focus = previewForm.focus || profile.value.focusCandidates[0].itemCode
       }
       // 默认勾选最近两个可用日期（今天起今天与后天等）
@@ -513,6 +621,27 @@ onMounted(loadAll)
     <StatePanel v-else-if="!enabled" type="empty" title="综合提升平台当前未启用" :description="statusNote" />
 
     <template v-else>
+      <div v-if="activePlanNotice" class="plan-alert plan-alert--warn prefill-hint active-plan-alert" role="status">
+        <el-icon><Warning /></el-icon>
+        <p>{{ activePlanNotice }}</p>
+      </div>
+      <div v-if="prescriptionPrefillError" class="plan-alert plan-alert--warn prefill-hint prescription-prefill-error" role="alert">
+        <el-icon><Warning /></el-icon>
+        <p>{{ prescriptionPrefillError }}</p>
+      </div>
+      <div
+        v-if="prescriptionPrefillApplied"
+        class="plan-alert prefill-hint prescription-prefill-alert"
+        :class="prescriptionPrefillFocusMissing ? 'plan-alert--warn' : 'plan-alert--info'"
+        role="status"
+      >
+        <el-icon><InfoFilled /></el-icon>
+        <div>
+          <p>{{ PRESCRIPTION_PLAN_PREFILL_NOTICE }}</p>
+          <p v-if="prescriptionPrefillDetail" class="prefill-detail">{{ prescriptionPrefillDetail }}</p>
+        </div>
+      </div>
+
       <!-- 当前计划 -->
       <section v-if="plan" class="hc-card hc-card--padded plan-head">
         <div class="plan-head__top">
@@ -624,7 +753,12 @@ onMounted(loadAll)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>{{ plan ? '重新生成' : '生成新计划' }}</div>
             <h2>预览训练安排（先看再确认）</h2>
-            <p>选择关注项目、可用时段、场地与器材；系统只会在已启用且通过审核的模板里排课，预览不会写入计划。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="预览说明"
+              content="选择关注项目、可用时段、场地与器材；系统只会在已启用且通过审核的模板里排课，预览不会写入计划。"
+            />
           </div>
         </div>
         <div class="hc-card hc-card--padded preview-form">
@@ -646,8 +780,8 @@ onMounted(loadAll)
               <el-input-number v-model="previewForm.maxMinutes" :min="5" :max="120" :step="5" />
             </label>
             <label class="form-field">
-              <span>每周目标次数（1–4）</span>
-              <el-input-number v-model="previewForm.targetSessions" :min="1" :max="4" />
+              <span>每周目标次数（1–7）</span>
+              <el-input-number v-model="previewForm.targetSessions" :min="1" :max="7" />
             </label>
           </div>
           <div class="form-row">
@@ -735,7 +869,12 @@ onMounted(loadAll)
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>训练日历</div>
             <h2>本周及下一周课次</h2>
-            <p>按日期展示所有课次（含已取消），便于安排作息。</p>
+          </div>
+          <div class="section-head__side">
+            <PageHelpTip
+              label="课次说明"
+              content="按日期展示所有课次（含已取消），便于安排作息。"
+            />
           </div>
         </div>
         <div class="calendar-grid">
@@ -1000,6 +1139,20 @@ onMounted(loadAll)
   background: var(--color-info-soft);
   border-color: var(--color-info-border);
   color: var(--color-info);
+}
+.prefill-hint {
+  max-width: 100%;
+  margin-bottom: var(--space-3);
+}
+.prefill-hint p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.prefill-hint .prefill-detail {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
 }
 .plan-head__actions {
   display: flex;

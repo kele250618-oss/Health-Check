@@ -325,7 +325,7 @@ onMounted(() => {
 .story__main h1 {
   font-size: var(--text-2xl);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
   color: var(--color-sidebar-text-strong);
 }
 
@@ -368,6 +368,7 @@ onMounted(() => {
 .login-card__head h2 {
   font-size: var(--text-xl);
   font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
 }
 
@@ -536,7 +537,7 @@ onMounted(() => {
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
   overflow: hidden;
 }
 

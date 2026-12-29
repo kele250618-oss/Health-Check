@@ -1,14 +1,17 @@
-<script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+﻿<script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { RefreshRight, View } from '@element-plus/icons-vue'
+import ApprovalTimeline from '@/components/ApprovalTimeline.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
+import StatusTag from '@/components/StatusTag.vue'
 import { ApiError } from '@/api/http'
 import { listTeacherReviews, reviewTeacherReview } from '@/api/growth'
 import type { ReviewView } from '@/api/growth'
 import { listAccessibleClasses } from '@/api/admin'
 import type { ClassView } from '@/api/types'
+import type { ApprovalTimelineStep } from '@/utils/approvalTimeline'
 import { formatDateTime } from '@/utils/format'
 import { toneToTagType } from '@/utils/growth'
 
@@ -35,12 +38,46 @@ const submitting = ref(false)
 const dialogError = ref('')
 const form = reactive({ decision: 'APPROVE' as 'APPROVE' | 'REJECT', comment: '' })
 
-function statusTone(s: string): 'success' | 'warning' | 'info' | 'danger' {
-  if (s === 'APPROVED') return 'success'
-  if (s === 'PENDING_REVIEW') return 'warning'
-  if (s === 'REJECTED') return 'danger'
-  return 'info'
-}
+/** 周报解释审批时间轴：生成 → 复核结果。 */
+const approvalSteps = computed<ApprovalTimelineStep[]>(() => {
+  const d = detail.value
+  if (!d) return []
+  const steps: ApprovalTimelineStep[] = [
+    {
+      title: '生成周报解释',
+      actor: '系统',
+      time: formatDateTime(d.createdAt),
+      action: d.modelSource || '生成',
+      tone: 'neutral',
+    },
+  ]
+  if (d.status === 'PENDING_REVIEW') {
+    steps.push({ title: '等待体育教师复核', action: '待审批', tone: 'warning' })
+  } else if (d.status === 'APPROVED') {
+    steps.push({
+      title: '体育教师复核通过',
+      actor: '体育教师',
+      time: formatDateTime(d.reviewedAt),
+      action: '通过',
+      comment: d.reviewComment || undefined,
+      tone: 'success',
+    })
+  } else if (d.status === 'REJECTED') {
+    steps.push({
+      title: '体育教师复核驳回',
+      actor: '体育教师',
+      time: formatDateTime(d.reviewedAt),
+      action: '驳回',
+      comment: d.reviewComment || undefined,
+      tone: 'danger',
+    })
+  } else if (d.status === 'REVOKED') {
+    steps.push({ title: '学生已撤回周报解释', action: '撤回', tone: 'neutral' })
+  } else {
+    steps.push({ title: '审批处理', action: d.statusLabel || d.status, tone: 'info' })
+  }
+  return steps
+})
 
 async function loadClasses() {
   classes.value = await listAccessibleClasses()
@@ -156,7 +193,7 @@ onMounted(async () => {
         <el-table-column prop="weekStart" label="周起始" min-width="110" />
         <el-table-column label="状态" min-width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusTone(row.status)" effect="light">{{ row.statusLabel }}</el-tag>
+            <StatusTag :status="row.status" :label="row.statusLabel" />
           </template>
         </el-table-column>
         <el-table-column label="生成方式" min-width="150">
@@ -215,7 +252,10 @@ onMounted(async () => {
           <p v-if="detail.explanation.fallbackText" class="muted">{{ detail.explanation.fallbackText }}</p>
           <p class="muted">来源 {{ detail.explanation.source }} · 模型 {{ detail.explanation.modelName }} · 耗时 {{ detail.explanation.durationMs }} ms · 提示词 {{ detail.promptVersion }}</p>
         </div>
-        <p v-if="detail.reviewComment" class="muted">复核意见：{{ detail.reviewComment }}（{{ formatDateTime(detail.reviewedAt) }}）</p>
+        <div class="approval-section">
+          <h3 class="approval-section__title">审批时间轴</h3>
+          <ApprovalTimeline :steps="approvalSteps" label="周报解释审批时间轴" />
+        </div>
       </template>
       <template #footer>
         <el-button @click="detailDialog = false">关闭</el-button>
@@ -304,7 +344,7 @@ onMounted(async () => {
   gap: 8px;
 }
 .detail-cards li {
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-md);
   padding: 8px 10px;
   background: var(--color-bg-muted);
@@ -316,7 +356,7 @@ onMounted(async () => {
   line-height: 1.65;
 }
 .detail-explanation {
-  border: 1px solid var(--color-primary-border);
+  border: 0;
   background: var(--color-primary-soft);
   border-radius: var(--radius-md);
   padding: var(--space-3);
@@ -326,6 +366,19 @@ onMounted(async () => {
   font-size: var(--text-sm);
   color: var(--color-text-primary);
   line-height: 1.65;
+}
+
+.approval-section {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--space-3);
+}
+
+.approval-section__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
 }
 .detail-explanation p.muted {
   font-size: var(--text-2xs);
@@ -338,7 +391,7 @@ onMounted(async () => {
 }
 
 .table-shell :deep(.cell > div),
-.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > span:not(.el-tag):not(.tag)),
 .table-shell :deep(.cell > strong) {
   max-width: 100%;
   overflow: hidden;
@@ -346,7 +399,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
-.table-shell :deep(.cell > span:not(.el-tag)),
+.table-shell :deep(.cell > span:not(.el-tag):not(.tag)),
 .table-shell :deep(.cell > strong) {
   display: block;
 }

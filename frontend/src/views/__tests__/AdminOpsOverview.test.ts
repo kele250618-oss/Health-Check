@@ -261,6 +261,9 @@ describe('免测与批次总览（AUD-10 只读 + EXAM-05 样例导出入口）'
     expect(
       selectInput.attributes('aria-label') || termSelect.attributes('aria-label') || '',
     ).toContain('学期筛选')
+    // 值 '' 对应“全部学期”，Element Plus 会按空值处理并显示 placeholder；
+    // 不应让它退回默认的“请选择”。
+    expect(termSelect.props('placeholder')).toBe('全部学期')
 
     const teacherRows = wrapper.findAll('.workload-table tbody tr')
     expect(teacherRows).toHaveLength(2)

@@ -6,6 +6,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import type { EChartsOption } from 'echarts'
 import { ArrowRight, Calendar, Document, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
+import PageHelpTip from '@/components/PageHelpTip.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -394,7 +395,12 @@ async function loadGrowthEntry() {
               <div class="section-head">
                 <div>
                   <h3>单项得分一览</h3>
-                  <p>横轴为命中区间后的得分（0–100 分）。</p>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="单项得分说明"
+                    content="横轴为命中区间后的得分（0–100 分）。"
+                  />
                 </div>
               </div>
               <EChart
@@ -421,7 +427,12 @@ async function loadGrowthEntry() {
               <div>
                 <div class="eyebrow"><span class="eyebrow__line"></span>成绩下钻</div>
                 <h2>单项得分与解读报告</h2>
-                <p>逐项拆解含原始值、规则区间、权重与贡献分；报告只依据已冻结的评分事实生成。</p>
+              </div>
+              <div class="block__head__side">
+                <PageHelpTip
+                  label="成绩下钻说明"
+                  content="逐项拆解含原始值、规则区间、权重与贡献分；报告只依据已冻结的评分事实生成。"
+                />
               </div>
             </div>
             <el-tabs v-model="detailTab" class="detail-tabs">
@@ -479,7 +490,12 @@ async function loadGrowthEntry() {
               <div>
                 <div class="eyebrow"><span class="eyebrow__line"></span>测试安排</div>
                 <h2>我的体测批次与免测申请</h2>
-                <p>免测申请由本人提交、任课教师审核，通过后该批次按免测处理。</p>
+              </div>
+              <div class="block__head__side">
+                <PageHelpTip
+                  label="免测说明"
+                  content="免测申请由本人提交、任课教师审核，通过后该批次按免测处理。"
+                />
               </div>
             </div>
 
@@ -629,6 +645,7 @@ async function loadGrowthEntry() {
   margin-top: 6px;
   font-size: var(--text-lg);
   font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--color-bg-surface);
 }
 
@@ -744,7 +761,7 @@ async function loadGrowthEntry() {
   font-size: var(--text-xs);
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
 }
 
 .ghost-btn:hover {
@@ -820,6 +837,14 @@ async function loadGrowthEntry() {
 .detail-tabs :deep(.summary__total) {
   padding-top: 12px;
   padding-bottom: 12px;
+}
+
+.block__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .block__head h2 {

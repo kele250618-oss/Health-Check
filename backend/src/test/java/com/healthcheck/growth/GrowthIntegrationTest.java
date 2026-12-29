@@ -548,6 +548,10 @@ class GrowthIntegrationTest {
         assertThat(preview.path("strategyVersion").asText()).isEqualTo("PLAN-STRATEGY-v1");
         assertThat(preview.path("sourceRevision").asText()).isEqualTo("test:103:r1");
         String previewId = preview.path("previewId").asText();
+        // 处方联动预填范围：每周目标次数支持 1–7（超界 8 返回 422），预览返回请求的目标次数
+        JsonNode previewSeven = expectOk(doPost(studentA, GROWTH + "/me/plans/preview", previewReq(7)));
+        assertThat(previewSeven.path("targetSessions").asInt()).isEqualTo(7);
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", previewReq(8)), 422, "VALIDATION_ERROR");
 
         // 前置校验：缺幂等键 422
         expectError(doPost(studentA, GROWTH + "/me/plans/confirm", map("previewId", previewId)), 422, "VALIDATION_ERROR");
