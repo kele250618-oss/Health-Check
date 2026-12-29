@@ -216,6 +216,7 @@ export interface NutritionLatestView {
 
 // ============ F4 / F5 附近运动场所 ============
 export interface VenueSearchRequest {
+  searchId?: string
   longitude: number
   latitude: number
   radius?: number
@@ -248,6 +249,7 @@ export interface VenueItem {
 }
 
 export interface VenuePageInfo {
+  totalLowerBound?: boolean
   page: number
   pageSize: number
   total: number

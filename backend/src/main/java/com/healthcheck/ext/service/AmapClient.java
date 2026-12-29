@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * 高德 Web 服务 API v5 周边搜索适配层：
@@ -41,11 +42,8 @@ public class AmapClient {
                          boolean photoFieldPresent, boolean photoUrlValid, String photoStatus) {
     }
 
-    /** 一次周边搜索的分页结果：当前页条目 + 高德返回的匹配总数（未返回 count 时为 -1）。 */
-    public record SearchPage(List<RawPoi> items, int total) {
-    }
-
-    private record PageResult(List<RawPoi> items, int total) {
+    /** 实时接口的 count 可能仅为当页数量。满页时用后续数据确定可达页。 */
+    public record SearchPage(List<RawPoi> items, int total, boolean lowerBound) {
     }
 
     public boolean isConfigured() {
@@ -53,8 +51,29 @@ public class AmapClient {
         return key != null && !key.isBlank();
     }
 
+    private record Query(long studentId, UUID searchId, double lng, double lat, int radius,
+                         String keywords, String types, int pageSize) {}
+
+    private static final class Snapshot {
+        final long created = System.nanoTime();
+        final Map<String, RawPoi> unique = new LinkedHashMap<>();
+        int nextWindow = 1;
+        boolean more = true;
+    }
+
+    // 仅进程内保留。不同查询互不阻塞，同一查询的并发翻页串行补齐窗口。
+    private final Map<Query, Snapshot> snapshots = new LinkedHashMap<>(16, 0.75f, true);
+
+    private synchronized Snapshot snapshot(Query query) {
+        long now = System.nanoTime();
+        snapshots.values().removeIf(s -> now - s.created >= Duration.ofMinutes(2).toNanos());
+        Snapshot value = snapshots.computeIfAbsent(query, ignored -> new Snapshot());
+        if (snapshots.size() > 64) snapshots.remove(snapshots.keySet().iterator().next());
+        return value;
+    }
+
     public SearchPage searchAround(double longitude, double latitude, int radius, String keywords,
-                                   String types, int page, int pageSize) {
+                                   String types, int page, int pageSize, long studentId, UUID searchId) {
         AppProperties.Amap amap = appProperties.getExtV2().getAmap();
         if (!isConfigured()) {
             throw new AmapException("AMAP_NOT_CONFIGURED", "未配置高德 Web 服务 Key");
@@ -62,33 +81,36 @@ public class AmapClient {
         if (longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90) {
             throw new AmapException("INVALID_COORDINATES", "经纬度超出合法范围");
         }
-        // 高德 v5 单页最多 25 条；pageSize 超过 25 时按 2 页组装（服务层已限制 pageSize<=50）。
-        int perPage = Math.max(1, Math.min(25, pageSize));
-        int amapPages = (int) Math.ceil((double) pageSize / perPage);
-        int startPageNum = (page - 1) * amapPages + 1;
-        List<RawPoi> collected = new ArrayList<>();
-        int total = -1;
-        for (int i = 0; i < amapPages; i++) {
-            PageResult pr = fetchPage(longitude, latitude, radius, keywords, types, perPage, startPageNum + i);
-            if (i == 0) {
-                total = pr.total();
-            }
-            if (pr.items().isEmpty()) {
-                break;
-            }
-            collected.addAll(pr.items());
-            if (pr.items().size() < perPage) {
-                break;
-            }
+        Query query = new Query(studentId, searchId, longitude, latitude, radius, keywords, types, pageSize);
+        Snapshot state = searchId == null ? new Snapshot() : snapshot(query);
+        synchronized (state) {
+            return readPage(query, page, state, amap.getTimeoutSeconds());
         }
-        if (collected.size() > pageSize) {
-            collected = new ArrayList<>(collected.subList(0, pageSize));
-        }
-        return new SearchPage(collected, total);
     }
 
-    private PageResult fetchPage(double longitude, double latitude, int radius, String keywords,
-                                 String types, int pageSize, int pageNum) {
+    private SearchPage readPage(Query query, int page, Snapshot state, int timeoutSeconds) {
+        int pageSize = query.pageSize();
+        int perPage = pageSize <= 5 ? 25 : Math.min(25, pageSize);
+        int offset = (page - 1) * pageSize;
+        // 不同上游页可能包含同一 POI。先按首次出现顺序去重，再切分业务页。
+        Map<String, RawPoi> unique = state.unique;
+        long deadline = System.nanoTime() + Duration.ofSeconds(Math.max(1, timeoutSeconds)).toNanos();
+        while (state.more && unique.size() <= offset + pageSize) {
+            long remaining = Duration.ofNanos(deadline - System.nanoTime()).toMillis();
+            if (remaining <= 0) throw new AmapException("AMAP_TIMEOUT", "高德分页查询超时");
+            List<RawPoi> chunk = fetchPage(query.lng(), query.lat(), query.radius(), query.keywords(),
+                    query.types(), perPage, state.nextWindow, remaining);
+            state.nextWindow++;
+            int previous = unique.size();
+            for (RawPoi poi : chunk) unique.putIfAbsent(poi.poiId(), poi);
+            state.more = chunk.size() == perPage && unique.size() > previous;
+        }
+        List<RawPoi> items = unique.values().stream().skip(offset).limit(pageSize).toList();
+        return new SearchPage(items, unique.size(), state.more);
+    }
+
+    private List<RawPoi> fetchPage(double longitude, double latitude, int radius, String keywords,
+                                 String types, int pageSize, int pageNum, long timeoutMs) {
         AppProperties.Amap amap = appProperties.getExtV2().getAmap();
         Map<String, String> params = new LinkedHashMap<>();
         params.put("key", amap.getApiKey().trim());
@@ -105,13 +127,13 @@ public class AmapClient {
             params.put("types", types.trim());
         }
         String url = buildUrl(amap.getBaseUrl(), params);
-        int timeoutMs = Math.max(1, amap.getTimeoutSeconds()) * 1000;
         try {
             HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(timeoutMs)).build();
             HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofMillis(timeoutMs))
                     .header("Accept", "application/json")
                     .GET().build();
+            org.slf4j.LoggerFactory.getLogger(AmapClient.class).debug("AMAP_SEND window={}", pageNum);
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new AmapException("AMAP_HTTP_ERROR", "高德服务返回 HTTP " + response.statusCode());
@@ -129,7 +151,7 @@ public class AmapClient {
         }
     }
 
-    private PageResult parseResponse(String body) {
+    private List<RawPoi> parseResponse(String body) {
         try {
             JsonNode root = objectMapper.readTree(body);
             String status = root.path("status").asText("");
@@ -140,9 +162,8 @@ public class AmapClient {
             }
             List<RawPoi> result = new ArrayList<>();
             JsonNode pois = root.path("pois");
-            int total = parseCount(root);
             if (!pois.isArray()) {
-                return new PageResult(result, total);
+                return result;
             }
             for (JsonNode poi : pois) {
                 String id = poi.path("id").asText("").trim();
@@ -208,27 +229,11 @@ public class AmapClient {
                         address.length() > 255 ? address.substring(0, 255) : address, lng, lat, apiDist,
                         valid ? photoUrl : (photoUrl == null ? null : photoUrl), photoFieldPresent, valid, photoStatus));
             }
-            return new PageResult(result, total);
+            return result;
         } catch (AmapException ex) {
             throw ex;
         } catch (Exception ex) {
             throw new AmapException("AMAP_INVALID_RESPONSE", "高德响应解析失败");
-        }
-    }
-
-    private static int parseCount(JsonNode root) {
-        JsonNode count = root.get("count");
-        if (count == null || count.isNull()) {
-            return -1;
-        }
-        try {
-            if (count.isNumber()) {
-                return Math.max(0, count.asInt());
-            }
-            String text = count.asText("").trim();
-            return text.isEmpty() ? -1 : Math.max(0, Integer.parseInt(text));
-        } catch (NumberFormatException ex) {
-            return -1;
         }
     }
 

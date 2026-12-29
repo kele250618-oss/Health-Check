@@ -1,0 +1,87 @@
+[
+  {
+    "mode": "mock",
+    "name": "default",
+    "source": "AMAP_V5_FAILED_CACHE",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "count": 5,
+    "unique": 5,
+    "cache": true
+  },
+  {
+    "mode": "mock",
+    "name": "cache2",
+    "source": "AMAP_V5_FAILED_CACHE",
+    "page": {
+      "page": 2,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": false
+    },
+    "count": 5,
+    "unique": 10,
+    "cache": true
+  },
+  {
+    "mode": "mock",
+    "name": "no-cache",
+    "source": "AMAP_V5_FAILED_CACHE",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 0,
+      "totalPages": 0,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "count": 0,
+    "unique": 0,
+    "cache": false
+  },
+  {
+    "mode": "mock",
+    "name": "duplicate",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 7,
+      "totalPages": 2,
+      "hasNext": true,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "count": 5,
+    "unique": 5,
+    "cache": false
+  },
+  {
+    "mode": "mock",
+    "name": "duplicate2",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 2,
+      "pageSize": 5,
+      "total": 7,
+      "totalPages": 2,
+      "hasNext": false,
+      "hasPrev": true,
+      "totalLowerBound": false
+    },
+    "count": 2,
+    "unique": 7,
+    "cache": false
+  }
+]

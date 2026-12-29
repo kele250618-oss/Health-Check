@@ -27,7 +27,8 @@ public class ExtVenueController {
                                @RequestParam(required = false) Integer limit,
                                @RequestParam(required = false) Integer page,
                                @RequestParam(required = false) Integer offset,
-                               @RequestParam(required = false) String coordinateSystem) {
-        return venueService.search(new SearchRequest(longitude, latitude, radius, keywords, types, limit, page, offset, coordinateSystem));
+                               @RequestParam(required = false) String coordinateSystem,
+                               @RequestParam(required = false) java.util.UUID searchId) {
+        return venueService.search(new SearchRequest(longitude, latitude, radius, keywords, types, limit, page, offset, coordinateSystem, searchId));
     }
 }

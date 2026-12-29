@@ -229,6 +229,8 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     await flushPromises()
     await flushPromises()
     expect(wrapper.find('.login-alert').text()).toContain('账号或密码错误')
+    expect(wrapper.get('.login-alert').attributes('role')).toBe('alert')
+    expect(wrapper.find('input[autocomplete="current-password"]').exists()).toBe(true)
     // 通用错误信息不区分账号不存在/密码错误，且保留用户已填账号
     const loginInput = wrapper.find('input[autocomplete="username"]').element as HTMLInputElement
     expect(loginInput.value).toBe('student_a')

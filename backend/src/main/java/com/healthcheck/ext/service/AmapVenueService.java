@@ -50,7 +50,8 @@ public class AmapVenueService {
     }
 
     public record SearchRequest(Double longitude, Double latitude, Integer radius, String keywords,
-                                String types, Integer limit, Integer page, Integer offset, String coordinateSystem) {
+                                String types, Integer limit, Integer page, Integer offset, String coordinateSystem,
+                                java.util.UUID searchId) {
     }
 
     public record VenueItem(String poiId, String name, String typeCode, String typeName, String address,
@@ -66,7 +67,7 @@ public class AmapVenueService {
     }
 
     /** 分页信息：总数 / 当前页 / 每页条数 / 总页数 / 是否有上一页 / 下一页。 */
-    public record PageInfo(int page, int pageSize, int total, int totalPages, boolean hasNext, boolean hasPrev) {
+    public record PageInfo(int page, int pageSize, int total, int totalPages, boolean hasNext, boolean hasPrev, boolean totalLowerBound) {
     }
 
     public record PlaceholderUpdateRequest(String poiTypeName, String localImagePath, String labelText,
@@ -124,7 +125,8 @@ public class AmapVenueService {
         }
         if (amapClient.isConfigured()) {
             try {
-                AmapClient.SearchPage rawPage = amapClient.searchAround(lng, lat, radius, keywords, types, pageNo, pageSize);
+                AmapClient.SearchPage rawPage = amapClient.searchAround(lng, lat, radius, keywords, types, pageNo, pageSize,
+                        student.getId(), req.searchId());
                 List<VenueItem> items = new ArrayList<>();
                 List<ExtVenuePlaceholderCfg> placeholders = placeholderMapper.findEnabled();
                 LocalDateTime expireAt = now.plusMinutes(Math.max(1, amap.getCacheTtlMinutes()));
@@ -154,7 +156,7 @@ public class AmapVenueService {
                         (defaultTypesApplied
                                 ? "已通过高德 v5 周边搜索并按当前坐标重新计算距离并排序（未选类型，默认筛选体育休闲 / 公园广场类场所）"
                                 : "已通过高德 v5 周边搜索并按当前坐标重新计算距离并排序") + coordNote,
-                        lng, lat, radius, items, pageInfo(pageNo, pageSize, total));
+                        lng, lat, radius, items, pageInfo(pageNo, pageSize, total, rawPage.lowerBound()));
             } catch (AmapException ex) {
                 return fallbackCache(lng, lat, radius, keywords, types, pageNo, pageSize, now, true, true,
                         "AMAP_V5_FAILED_CACHE", ex.getMessage() + "，已降级使用本地缓存（非实时高德数据）" + coordNote);
@@ -201,7 +203,7 @@ public class AmapVenueService {
             message = message + "，但当前范围内没有可用缓存";
         }
         return new SearchResult(configured, degraded, !window.isEmpty(), dataSource, "GCJ02", message, lng, lat, radius,
-                window, pageInfo(page, pageSize, total));
+                window, pageInfo(page, pageSize, total, false));
     }
 
     private int normalizePage(Integer page, Integer offset, int pageSize) {
@@ -224,11 +226,11 @@ public class AmapVenueService {
         return 1;
     }
 
-    private static PageInfo pageInfo(int page, int pageSize, int total) {
+    private static PageInfo pageInfo(int page, int pageSize, int total, boolean lowerBound) {
         int totalPages = total <= 0 ? 0 : (int) Math.ceil((double) total / pageSize);
         boolean hasNext = page < totalPages;
         boolean hasPrev = page > 1;
-        return new PageInfo(page, pageSize, total, totalPages, hasNext, hasPrev);
+        return new PageInfo(page, pageSize, total, totalPages, hasNext, hasPrev, lowerBound);
     }
 
     private static String normalizeCoordinateSystem(String raw) {

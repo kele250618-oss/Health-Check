@@ -364,6 +364,25 @@ describe('StudentExtVenues 附近运动场所', () => {
     expect(norm(wrapper.find('.result-meta').text())).toContain('搜索中心：默认区域 · 搜索范围 3 km')
   })
 
+  it('高德失败且无缓存时提示重试，不显示正常空结果或已展示缓存', async () => {
+    mocks.searchVenues.mockResolvedValueOnce({
+      ...pagedResult({}, [], 0), degraded: true, cacheUsed: false, dataSource: 'AMAP_V5_FAILED_CACHE',
+    })
+    const wrapper = await mountPage()
+    expect(wrapper.text()).toContain('实时查询失败，暂无匹配缓存')
+    expect(wrapper.text()).not.toContain('已展示缓存数据')
+    expect(wrapper.text()).not.toContain('附近没有找到符合条件的运动场所')
+  })
+
+  it('高德返回数量下限时显示至少，分页栏不误报精确总数', async () => {
+    const data = pagedResult({ page: 1 }, Array.from({ length: 5 }, (_, i) => makeVenue(i + 1)), 25)
+    mocks.searchVenues.mockResolvedValueOnce({ ...data, page: { ...data.page, totalLowerBound: true } })
+    const wrapper = await mountPage()
+    expect(norm(wrapper.get('.result-meta').text())).toContain('至少 25 个结果')
+    expect(wrapper.find('.el-pagination__total').exists()).toBe(false)
+    expect(pageTwoItem(wrapper).text()).toBe('2')
+  })
+
   it('总数 8 条时第 1 页显示 5 条并出现分页，点击第 2 页后只替换为剩余 3 条', async () => {
     usePagedMock(
       [
@@ -433,11 +452,15 @@ describe('StudentExtVenues 附近运动场所', () => {
     const wrapper = await mountPage()
 
     async function expectBackToFirstPage(action: () => Promise<void>) {
+      const searchId = mocks.searchVenues.mock.calls.at(-1)![0].searchId
+      expect(searchId).toBeTruthy()
       await clickPage(wrapper, 2)
+      expect(mocks.searchVenues.mock.calls.at(-1)![0].searchId).toBe(searchId)
       expect(wrapper.findAll('.venue-card')).toHaveLength(3)
       await action()
       await flushUi()
       const lastCall = mocks.searchVenues.mock.calls.at(-1)![0]
+      expect(lastCall.searchId).not.toBe(searchId)
       expect(lastCall).toEqual(expect.objectContaining({ page: 1, limit: 5 }))
       expect(wrapper.findAll('.venue-card')).toHaveLength(5)
     }
@@ -478,6 +501,41 @@ describe('StudentExtVenues 附近运动场所', () => {
     await expectBackToFirstPage(async () => {
       await buttonByText(wrapper, '搜索附近场所').trigger('click')
     })
+  })
+
+  it('搜索挂起时保留五条旧结果，刷新和翻页不主动滚动', async () => {
+    const proto = HTMLElement.prototype
+    const previous = Object.getOwnPropertyDescriptor(proto, 'scrollIntoView')
+    const scroll = vi.fn()
+    Object.defineProperty(proto, 'scrollIntoView', { configurable: true, value: scroll })
+    const windowScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    try {
+      const items = (start: number) => Array.from({ length: 5 }, (_, i) => makeVenue(start + i))
+      let finish!: () => void
+      mocks.searchVenues
+        .mockImplementationOnce(async params => pagedResult(params, items(1), 10))
+        .mockImplementationOnce(params => new Promise(resolve => {
+          finish = () => resolve(pagedResult(params, items(11), 10))
+        }))
+        .mockImplementationOnce(async params => pagedResult(params, items(16), 10))
+      const wrapper = await mountPage()
+      await buttonByText(wrapper, '搜索附近场所').trigger('click')
+      expect(wrapper.findAll('.venue-card')).toHaveLength(5)
+      expect(wrapper.get('.venue-card').text()).toContain('测试场所 1')
+      expect(wrapper.find('.state-panel--loading').exists()).toBe(false)
+      finish()
+      await flushUi()
+      expect(wrapper.get('.venue-card').text()).toContain('测试场所 11')
+      await pageTwoItem(wrapper).trigger('click')
+      await flushUi()
+      expect(wrapper.get('.venue-card').text()).toContain('测试场所 16')
+      expect(scroll).not.toHaveBeenCalled()
+      expect(windowScroll).not.toHaveBeenCalled()
+    } finally {
+      windowScroll.mockRestore()
+      if (previous) Object.defineProperty(proto, 'scrollIntoView', previous)
+      else Reflect.deleteProperty(proto, 'scrollIntoView')
+    }
   })
 
   it('翻页加载期间保留当前页列表，失败时保留当前页并可重试目标页', async () => {

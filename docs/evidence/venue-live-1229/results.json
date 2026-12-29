@@ -1,0 +1,153 @@
+[
+  {
+    "width": 1280,
+    "before": [
+      1280,
+      720,
+      440
+    ],
+    "after": [
+      1280,
+      720,
+      440
+    ],
+    "box": {
+      "x": 765.5,
+      "y": 162.59375,
+      "width": 374,
+      "height": 41.5
+    },
+    "status": 401
+  },
+  {
+    "width": 1440,
+    "before": [
+      1440,
+      900,
+      440
+    ],
+    "after": [
+      1440,
+      900,
+      440
+    ],
+    "box": {
+      "x": 885.5,
+      "y": 162.59375,
+      "width": 374,
+      "height": 41.5
+    },
+    "status": 401
+  },
+  {
+    "width": 1440,
+    "name": "initial",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false
+    },
+    "prev": null,
+    "end": [
+      0,
+      295.59375
+    ],
+    "count": 5
+  },
+  {
+    "width": 1440,
+    "name": "search",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false
+    },
+    "prev": [
+      0,
+      295.59375
+    ],
+    "end": [
+      0,
+      295.59375
+    ],
+    "min": 5,
+    "count": 5
+  },
+  {
+    "width": 1440,
+    "name": "radius",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false
+    },
+    "prev": [
+      0,
+      295.59375
+    ],
+    "end": [
+      0,
+      295.59375
+    ],
+    "min": 5,
+    "count": 5
+  },
+  {
+    "width": 1440,
+    "name": "type",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false
+    },
+    "prev": [
+      0,
+      295.59375
+    ],
+    "end": [
+      0,
+      295.59375
+    ],
+    "min": 5,
+    "count": 5
+  },
+  {
+    "width": 1440,
+    "name": "location",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false
+    },
+    "prev": [
+      0,
+      295.59375
+    ],
+    "end": [
+      0,
+      295.59375
+    ],
+    "min": 5,
+    "count": 5
+  }
+]

@@ -1,0 +1,172 @@
+[
+  {
+    "mode": "live",
+    "name": "default",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": false,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 5,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "page2",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 2,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 10,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "page3",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 3,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 15,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "page4",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 4,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 20,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "page5",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 5,
+      "pageSize": 5,
+      "total": 50,
+      "totalPages": 10,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 25,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "page6",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 6,
+      "pageSize": 5,
+      "total": 50,
+      "totalPages": 10,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 30,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "radius",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": false,
+      "totalLowerBound": true
+    },
+    "count": 5,
+    "unique": 5,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "swim",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 8,
+      "totalPages": 2,
+      "hasNext": true,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "count": 5,
+    "unique": 5,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "tail1",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 2,
+      "pageSize": 5,
+      "total": 8,
+      "totalPages": 2,
+      "hasNext": false,
+      "hasPrev": true,
+      "totalLowerBound": false
+    },
+    "count": 3,
+    "unique": 8,
+    "cache": false
+  },
+  {
+    "mode": "live",
+    "name": "empty",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 0,
+      "totalPages": 0,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "count": 0,
+    "unique": 0,
+    "cache": false
+  }
+]

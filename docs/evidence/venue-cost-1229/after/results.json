@@ -1,0 +1,89 @@
+{
+  "total": 2,
+  "log": [
+    {
+      "mode": "after",
+      "name": "default",
+      "source": "AMAP_V5",
+      "page": 1,
+      "sends": [
+        1
+      ],
+      "count": 5,
+      "unique": 5,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step1",
+      "source": "AMAP_V5",
+      "page": 2,
+      "sends": [],
+      "count": 5,
+      "unique": 10,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step2",
+      "source": "AMAP_V5",
+      "page": 3,
+      "sends": [],
+      "count": 5,
+      "unique": 15,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step3",
+      "source": "AMAP_V5",
+      "page": 4,
+      "sends": [],
+      "count": 5,
+      "unique": 20,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step4",
+      "source": "AMAP_V5",
+      "page": 5,
+      "sends": [
+        2
+      ],
+      "count": 5,
+      "unique": 25,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step5",
+      "source": "AMAP_V5",
+      "page": 6,
+      "sends": [],
+      "count": 5,
+      "unique": 30,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step6",
+      "source": "AMAP_V5",
+      "page": 5,
+      "sends": [],
+      "count": 5,
+      "unique": 30,
+      "cache": false
+    },
+    {
+      "mode": "after",
+      "name": "step7",
+      "source": "AMAP_V5",
+      "page": 6,
+      "sends": [],
+      "count": 5,
+      "unique": 30,
+      "cache": false
+    }
+  ]
+}

@@ -276,13 +276,20 @@ onMounted(loadDemoAccounts)
 <style scoped>
 /* 登录页：纯色分隔的两栏，左品牌信息、右登录表单；无渐变、无光斑、无插画 */
 .login {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(460px, 1fr);
   background: var(--color-bg-page);
 }
 
 .login__story {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
   padding: var(--space-6) 48px;
@@ -319,13 +326,19 @@ onMounted(loadDemoAccounts)
 
 .login__panel {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: var(--space-6) 40px;
+  justify-content: flex-start;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: var(--space-6) 40px;
 }
 
 .login-card {
+  flex: none;
+  margin-block: auto;
   width: 100%;
   max-width: 440px;
   padding: 28px 32px;
@@ -577,12 +590,20 @@ onMounted(loadDemoAccounts)
 
 @media (max-width: 1080px) {
   .login {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    grid-template-rows: auto;
     grid-template-columns: 1fr;
   }
   .login__story {
     display: none;
   }
+  .login-card { margin: 0 auto; }
   .login__panel {
+    display: block;
+    overflow: visible;
+    scrollbar-gutter: auto;
     padding: var(--space-5) var(--space-4);
   }
   .login-card__mobile-brand {

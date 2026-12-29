@@ -1,0 +1,206 @@
+[
+  {
+    "name": "default",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": false,
+      "totalLowerBound": true
+    },
+    "duplicates": 0,
+    "count": 5,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "page2",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 2,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "duplicates": 0,
+    "count": 5,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "page3",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 3,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "duplicates": 0,
+    "count": 5,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "page4",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 4,
+      "pageSize": 5,
+      "total": 25,
+      "totalPages": 5,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "duplicates": 0,
+    "count": 5,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "page5",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 5,
+      "pageSize": 5,
+      "total": 50,
+      "totalPages": 10,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "duplicates": 0,
+    "count": 5,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "page6",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 6,
+      "pageSize": 5,
+      "total": 50,
+      "totalPages": 10,
+      "hasNext": true,
+      "hasPrev": true,
+      "totalLowerBound": true
+    },
+    "duplicates": 0,
+    "count": 5,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "filter6",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 4,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "duplicates": 0,
+    "count": 4,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "filter7",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 2,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "duplicates": 0,
+    "count": 2,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "filter8",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 0,
+      "totalPages": 0,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "duplicates": 0,
+    "count": 0,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "filter9",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 0,
+      "totalPages": 0,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "duplicates": 0,
+    "count": 0,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "filter10",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 0,
+      "totalPages": 0,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "duplicates": 0,
+    "count": 0,
+    "degraded": false,
+    "cache": false
+  },
+  {
+    "name": "empty",
+    "source": "AMAP_V5",
+    "page": {
+      "page": 1,
+      "pageSize": 5,
+      "total": 0,
+      "totalPages": 0,
+      "hasNext": false,
+      "hasPrev": false,
+      "totalLowerBound": false
+    },
+    "duplicates": 0,
+    "count": 0,
+    "degraded": false,
+    "cache": false
+  }
+]

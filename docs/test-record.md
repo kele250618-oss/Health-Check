@@ -1146,3 +1146,57 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 先将 5 个证据目录备份到本机 `.runtime/freeze-1229-0104`，再运行测试。回归后核对 [248 个文件的 SHA-256](evidence/freeze-20261229-0107/manifest.sha256)（含 161 个 PNG、11 个 PDF）以及独立演示库 health_check_a17_12281811 的 [12 条审计索引](evidence/freeze-20261229-0107/audits.tsv)，均未变化。索引仅含 ID、操作、目标及时间。
 - 沿用此前 [A17 自动化](evidence/a17-fix-after/results.json) 175 PASS、18 MANUAL、5 UNVERIFIED 和 [SEC-01c 全角色闭环](evidence/sec01c-roles/sec1229_b12b32/results.json) 证据。本次未重新运行浏览器或性能基准。未发现需修复的回归问题。
 - A17 仍需人工复核读屏、焦点、真实 200% 缩放、灰度及纸质打印，另待跨浏览器和真机验证。RES-01 人工核算、RES-02 双评暂缓。EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算、EXAM-01 封存纠错及免测代审边界待确认。
+
+### 2026-12-29 场所搜索与登录错误布局已修复
+
+刷新成功后同步替换场所列表、页码和搜索元信息，移除搜索及分页主动滚动。登录页桌面端限制视口高度并使用面板内部滚动，窄屏使用自然文档流。
+
+前端 npm run typecheck、npm exec -- vitest run src/views/__tests__/LoginView.test.ts src/views/__tests__/StudentExtVenues.test.ts（13 + 16 项，复跑 29/29，5.37 秒）、npm run build（Vite 10.71 秒）退出码均为 0。首轮类型检查发现新增断言误用 get().exists()，改用 find 后通过。
+
+无头 Edge 使用前端构建及模拟接口。登录错误前后桌面文档保持 1440×900、1280×720，卡片宽 440px，390×844 下文档高度 1220→1277px，无横向溢出。场所请求延迟 650ms，展开高级设置后，1440 和 390 宽度搜索、切换类型、翻页期间保留 5 张卡片。首轮自动点击下拉项出现滚动，待菜单稳定后用可见坐标点击复测，搜索和选类型 scrollY 均保持 0，翻页分别保持 795 和 1995。未验证真机、真实高德或人工目视。
+
+### 2026-12-29 11:35 附近运动场所与登录页真实浏览器验收
+
+- 本机无头 Edge，Vite 5178 → Spring Boot 18171 → 3307/health_check_a17_12281811（V23）。虚构账号 student_a，串行执行。临时 LOCATION 授权夹具已清除。使用环境变量中的高德 Web 服务配置，浏览器定位采用固定 WGS84 测试坐标，未读取真实设备位置。未拦截业务接口。
+- [首轮](evidence/venue-live-1229/results.json) 高德第 1、2 页各有 5 条不同 POI，但 count 均为 5，原实现隐藏第二页。AmapClient 对常用 5 条分页按上游 25 条窗口切片，窗口边界探测下一页。AmapVenueService 增加 totalLowerBound，前端以“至少”展示下限，避免宣称精确总数。新增 AmapPagingTest 覆盖 28 条跨窗口分页及末页。移动视口翻页曾偏移 21px，已为地址和加载提示预留空间并关闭结果区滚动锚定。
+- [最终结果](evidence/venue-live-1229/after/results.json) 和 19 张复跑截图。1440×900、390×844 各覆盖首次查询、搜索、范围、类型、定位、第二页、恢复中心和关键词。共 16 次 AMAP_V5 实时响应，非缓存。刷新期间保留 5 张卡片，操作期间未检测到滚动偏移。第二页滚动位置分别保持 843px、2147px。见 [桌面](evidence/venue-live-1229/after/1440-page2.png)、[移动](evidence/venue-live-1229/after/390-page2.png)。
+- 错误口令实测 401，登录提示在视口内。1440×900 和 1280×720 文档尺寸不变，卡片宽 440px。390×844 文档高度 1220→1277px，宽度保持 390px。见 [移动登录](evidence/venue-live-1229/after/390-login.png)。未验证真机 GPS、其他浏览器或全部高德区域。
+- 后端独立 health_check_test 执行 mvnw.cmd -B "-Dtest=AmapPagingTest,ExtV2IntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" test，11 项通过（11.839 秒，含本地模拟服务）。前端 npm run typecheck、npm exec -- vitest run src/views/__tests__/LoginView.test.ts src/views/__tests__/StudentExtVenues.test.ts（13 + 17 项通过，5.54 秒）、npm run build（Vite 9.86 秒）均退出 0。本轮仅专项回归。
+
+### 2026-12-29 11:41 · 附近运动场所分页、滚动稳定性及登录页布局全量回归
+
+冻结基于 `d92995b` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 324 项全部通过，类型检查和构建成功。
+
+- 回归前备份 docs/evidence/venue-live-1229 至本机 .runtime/freeze-venue-1139/copy。回归后 [SHA-256 清单](evidence/freeze-venue-1229/manifest.sha256) 全部一致，含 26 张 PNG 和 2 份 JSON。沿用[此前 16 次高德实时响应记录](evidence/venue-live-1229/after/results.json)，定位使用固定测试坐标。本轮未重跑浏览器、高德或性能基准。
+- 确认 3307 上 health_check_test 无其他活动连接，与 health_check_a17_12281811 演示库分离。Flyway 日志仅指向 health_check_test，回归后迁移失败数 0，表数不含迁移历史表。
+- 串行执行，四阶段退出码均为 0。Java 17 下 `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` [216 项](evidence/freeze-venue-1229/backend.txt)，失败、错误及跳过均为 0，40.165 秒。分页测试使用本地模拟服务。
+- [前端命令记录](evidence/freeze-venue-1229/stages.txt) 中 `npm run typecheck` 耗时 8.83 秒，`npm test -- --run` [324 项通过](evidence/freeze-venue-1229/test.txt)，Vitest 28.71 秒，`npm run build` 共 18.59 秒（[Vite 2443 个模块，9.96 秒](evidence/freeze-venue-1229/build.txt)）。未发现需修复的回归问题。
+- 剩余待办包括移动真机 GPS、跨浏览器布局及更多地区的高德分页边界，A17 真实读屏、缩放和纸质打印。RES-01/02 人工验收继续暂缓。EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算及 EXAM-01 封存纠错仍待确认。
+
+### 2026-12-29 18:56 附近运动场所分页边界专项验收
+
+- 独立演示库 health_check_a17_12281811（3307，V23），虚构学生 student_a，本机 Edge 1440×900。修复前模拟上游返回 9 条，首、次页各出现一次重复 ID。AmapClient 改为按 POI ID 保留首次出现顺序再分页，遇到全重复窗口停止，分页共享超时预算。场所页区分正常空结果和查询失败且无匹配缓存，后者显示重试。
+- [真实高德复跑](evidence/venue-boundary-1229/live-final/results.json) 10 次实时响应。默认查询连续 6 页 30 个不同 ID，越过第 25 条时下限由 25 更新至 50。5 km 搜索“游泳”共 8 条，[末页](evidence/venue-boundary-1229/live-final/tail1.png) 3 条，下一页禁用。无匹配关键词显示正常空态。
+- [模拟异常复跑](evidence/venue-boundary-1229/mock-final/results.json) 5 次响应。高德适配层连接 127.0.0.1:18829，真实后端、数据库及前端。模拟错误时缓存第 1、2 页各 5 条，无缓存时提示失败且不再声称已展示缓存。模拟成功响应中的 9 条去重为 7 条，分页 5 + 2。此目录的 AMAP_V5 也是模拟成功数据。真实接口未主动制造异常。
+- 两轮串行退出码均为 0。共 56 张截图含最终 15 张。已清除临时授权 1 条及模拟缓存 7 条。深页需要读取前序窗口，高德调用量随页深增加；数据源实时变化时未提供跨请求快照保证。未运行性能基准、提交或推送。
+- 运行 tests/e2e/venue_boundary.mjs 前需配置虚构学生 LOCATION 授权与本机 5178 → 18171 代理。先 node tests/e2e/venue_boundary.mjs live，再将隔离后端切到本地模拟地址 /around 和虚拟密钥后执行 node tests/e2e/venue_boundary.mjs mock。复跑会更新同名证据，真实结果随时间变化。
+- health_check_test 独立执行 mvnw.cmd -B "-Dtest=AmapPagingTest,ExtV2IntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" package，11 项通过，0 失败、错误、跳过，40.486 秒。前端 npm run typecheck、npm exec -- vitest run src/views/__tests__/StudentExtVenues.test.ts（18 项通过，5.48 秒）、npm run build（Vite 10.80 秒）均退出 0。
+
+### 2026-12-29 19:43 · 场所分页去重与高德异常降级全量回归
+
+冻结基于 `d92995b` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 325 项全部通过，类型检查和生产构建成功。
+
+- 回归前备份 venue-boundary-1229 至本机 .runtime/freeze-boundary-1229/copy，回归后 [SHA-256 清单](evidence/freeze-boundary-1229/manifest.sha256) 63 项一致。live 系列 47 张 PNG、5 份 JSON，mock 系列 9 张 PNG、2 份 JSON。[真实高德最终记录](evidence/venue-boundary-1229/live-final/results.json) 和 [模拟异常最终记录](evidence/venue-boundary-1229/mock-final/results.json) 均沿用专项实测，模拟成功响应也归入 mock。本轮未重跑浏览器、真实高德或性能基准。
+- MySQL 3307 的 health_check_test 启动前无其他连接，独立于 health_check_a17_12281811。Flyway 日志确认目标测试库，迁移失败 0，业务表数排除迁移历史表。
+- Java 17 下 `.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test` [216 项](evidence/freeze-boundary-1229/backend.txt)，失败、错误及跳过均为 0，52.015 秒。AmapPagingTest 使用本地模拟响应。
+- 随后串行执行 [前端命令](evidence/freeze-boundary-1229/stages.txt)。`npm run typecheck` 33.06 秒，`npm test -- --run` [325 项通过](evidence/freeze-boundary-1229/test.txt)，Vitest 61.47 秒，`npm run build` 22.63 秒（[Vite 2443 模块，11.95 秒](evidence/freeze-boundary-1229/build.txt)）。四阶段退出码均为 0，无需修复。
+- 后续需评估深页重读前序窗口的调用成本和实时数据变化时的跨请求一致性，补真机 GPS、跨浏览器、读屏与打印验收。RES-01/02 继续暂缓，EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算及 EXAM-01 封存纠错待确认。
+
+### 2026-12-29 19:51 场所分页调用成本与一致性专项
+
+- 原实现每页从第一个高德窗口重新读取。现在新搜索生成可选 UUID searchId，翻页沿用。服务端在授权检查后按学生、标识、转换后的中心、半径、关键词、类型和页大小隔离，复用已按 POI ID 去重的有序结果。相同查询串行补读窗口，失败不推进窗口号，仍走数据库缓存降级。每页 5 条，未新增依赖或迁移。
+- [优化前](evidence/venue-cost-1229/before/results.json) 与 [优化后](evidence/venue-cost-1229/after/results.json) 均为真实高德。Edge 1440×900、演示库 health_check_a17_12281811、虚构 student_a、默认中心与 3 km，按 1、2、3、4、5、6、5、6 翻页。8 次页面查询的实际发送数从 1/1/1/1/2/2/2/2 变为 1/0/0/0/1/0/0/0，12 → 2，减少 83.3%。两轮前六页各有 30 个不同 ID，回看两页顺序一致。仅反映本次路径，非计费账单。
+- 同进程最多 64 组，按最近访问淘汰，创建后 2 分钟过期，下次查询时清理。过期、淘汰、服务重启会重建，缺少 searchId 时独立读取。未取回的窗口仍受实时变化影响，降级缓存不保证同一顺序。首次直接查深页仍需前序窗口。
+- [模拟异常](evidence/venue-cost-1229/mock/results.json) 独立运行，5 次页面请求触发 [4 次本地上游请求](evidence/venue-cost-1229/mock/calls.json)，覆盖缓存翻页、无缓存、9 条去重至 7 条并按 5+2 展示。保留共 21 张截图。清除 1 条临时授权和 7 条模拟缓存。未执行性能基准、提交或推送。
+- 计数脚本 node tests/e2e/venue_cost.mjs before 或 after，使用相应版本并启用 AmapClient DEBUG，依次读取 backend/target/cost-before 或 cost-after 的 boot.log。只统计各步骤 client.send 前 AMAP_SEND 窗口号新增条数，未采集 URL 或密钥。首次登录等待超时，放宽等待后完成基线。模拟轮 node tests/e2e/venue_boundary.mjs mock cost，仅在后端指向本地模拟上游并使用虚拟密钥时运行。
+- 独立 health_check_test 执行 mvnw.cmd -B "-Dtest=AmapPagingTest,ExtV2IntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" package，11 项通过，33.391 秒。模拟测试核对查询隔离和重复翻页。npm run typecheck、npm exec -- vitest run src/views/__tests__/StudentExtVenues.test.ts（18 项通过，14.04 秒）、npm run build（Vite 15.51 秒）均退出 0。

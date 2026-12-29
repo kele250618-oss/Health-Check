@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { Aim, ArrowDown, Location, Search, TopRight, Warning } from '@element-plus/icons-vue'
@@ -56,16 +56,15 @@ const error = ref('')
 const locating = ref(false)
 const consentRequired = ref(false)
 const result = ref<VenueSearchResult | null>(null)
-const resultsTopRef = ref<HTMLDivElement | null>(null)
 const page = ref(1)
 const pendingPage = ref<number | null>(null)
 
 let requestSeq = 0
 let reloadQueued = false
-let reloadQueuedScroll = false
 
 // 结果区展示最近一次实际搜索的中心来源与范围，避免表单改动后与结果不一致
 const lastSearch = reactive({
+  searchId: undefined as string | undefined,
   centerSource: 'default' as CenterSource,
   radius: 3000,
   longitude: DEFAULT_CENTER.longitude,
@@ -98,24 +97,23 @@ function coordinateValue(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-function buildVenueQuery(pageNumber: number) {
+function buildVenueQuery(pageNumber: number, search = lastSearch) {
   return {
-    longitude: lastSearch.longitude,
-    latitude: lastSearch.latitude,
-    radius: lastSearch.radius,
-    keywords: lastSearch.keywords || undefined,
-    types: lastSearch.types || undefined,
+    searchId: search.searchId,
+    longitude: search.longitude,
+    latitude: search.latitude,
+    radius: search.radius,
+    keywords: search.keywords || undefined,
+    types: search.types || undefined,
     limit: PAGE_LIMIT,
     page: pageNumber,
-    coordinateSystem: lastSearch.coordinateSystem,
+    coordinateSystem: search.coordinateSystem,
   }
 }
 
-async function load(scrollToResults = true) {
-  page.value = 1
+async function load() {
   if (loading.value) {
     reloadQueued = true
-    reloadQueuedScroll = scrollToResults
     return
   }
   const longitude = coordinateValue(form.longitude)
@@ -134,13 +132,11 @@ async function load(scrollToResults = true) {
     return
   }
 
-  lastSearch.centerSource = centerSource.value
-  lastSearch.radius = radius
-  lastSearch.longitude = longitude
-  lastSearch.latitude = latitude
-  lastSearch.keywords = form.keywords.trim()
-  lastSearch.types = form.types
-  lastSearch.coordinateSystem = form.coordinateSystem
+  const search = {
+    searchId: globalThis.crypto?.randomUUID?.(),
+    centerSource: centerSource.value, radius, longitude, latitude,
+    keywords: form.keywords.trim(), types: form.types, coordinateSystem: form.coordinateSystem,
+  }
 
   const seq = ++requestSeq
   loading.value = true
@@ -149,10 +145,10 @@ async function load(scrollToResults = true) {
   pendingPage.value = null
   error.value = ''
   consentRequired.value = false
-  result.value = null
   try {
-    const response = await searchVenues(buildVenueQuery(1))
+    const response = await searchVenues(buildVenueQuery(1, search))
     if (seq !== requestSeq) return
+    Object.assign(lastSearch, search)
     result.value = response
     page.value = response.page?.page ?? 1
   } catch (err) {
@@ -169,26 +165,18 @@ async function load(scrollToResults = true) {
     if (seq === requestSeq) {
       loading.value = false
       if (reloadQueued) {
-        const queuedScroll = reloadQueuedScroll
         reloadQueued = false
-        reloadQueuedScroll = false
-        void load(queuedScroll)
+        void load()
         return
       }
-      void nextTick(() => {
-        if (scrollToResults) {
-          resultsTopRef.value?.scrollIntoView?.({ block: 'start' })
-        }
-      })
     }
   }
 }
 
-function handleSearch(scrollToResults = true) {
-  page.value = 1
+function handleSearch() {
   pageError.value = ''
   pendingPage.value = null
-  void load(scrollToResults)
+  void load()
 }
 
 async function requestPage(targetPage: number) {
@@ -208,9 +196,6 @@ async function requestPage(targetPage: number) {
     page.value = response.page?.page ?? targetPage
     pendingPage.value = null
     pageLoading.value = false
-    void nextTick(() => {
-      resultsTopRef.value?.scrollIntoView?.({ block: 'start' })
-    })
   } catch (err) {
     if (seq !== requestSeq) return
     // 失败时保留当前页结果和页码，仅显示局部错误，重试时重发目标页
@@ -292,7 +277,7 @@ function openMap(venue: VenueItem) {
 }
 
 onMounted(() => {
-  handleSearch(false)
+  handleSearch()
 })
 </script>
 
@@ -408,11 +393,12 @@ onMounted(() => {
     </div>
     <div v-else-if="result?.degraded" class="notice notice--warning">
       <el-icon><Warning /></el-icon>
-      <span>实时场馆数据暂不可用，已展示缓存数据（降级），结果可能不是最新。</span>
+      <span v-if="result.cacheUsed">实时场馆数据暂不可用，已展示缓存数据（降级），结果可能不是最新。</span>
+      <span v-else>实时场馆数据暂不可用，当前页没有可用的缓存数据。</span>
     </div>
 
-    <div ref="resultsTopRef" class="results-area">
-      <StatePanel v-if="loading" type="loading" />
+    <div class="results-area" :aria-busy="loading || pageLoading">
+      <StatePanel v-if="loading && !result" type="loading" />
     <StatePanel
       v-else-if="consentRequired"
       type="empty"
@@ -422,6 +408,13 @@ onMounted(() => {
       <el-button type="primary" @click="router.push('/student/growth/consents')">前往授权设置</el-button>
     </StatePanel>
     <StatePanel v-else-if="error" type="error" title="场所搜索失败" :description="error" @retry="handleSearch()" />
+    <StatePanel
+      v-else-if="result?.degraded && !result.cacheUsed"
+      type="error"
+      title="实时查询失败，暂无匹配缓存"
+      description="请稍后重试，重新查询第一页。"
+      @retry="handleSearch()"
+    />
     <StatePanel
       v-else-if="result && total === 0"
       type="empty"
@@ -435,7 +428,7 @@ onMounted(() => {
           <el-icon><Location /></el-icon>
           搜索中心：{{ lastSearchCenterLabel }} · 搜索范围 {{ lastSearchRadiusLabel }}
         </span>
-        <span>共 {{ total }} 个结果{{ result.cacheUsed ? ' · 含缓存数据' : '' }}</span>
+        <span>{{ result.page?.totalLowerBound ? '至少' : '共' }} {{ total }} 个结果{{ result.cacheUsed ? ' · 含缓存数据' : '' }}</span>
         <span class="source-chip" :class="result.dataSource === 'AMAP_V5' ? 'source-chip--live' : 'source-chip--fallback'">
           数据来源：{{ result.dataSource === 'AMAP_V5' ? '实时数据' : '缓存数据（降级）' }}
         </span>
@@ -491,7 +484,7 @@ onMounted(() => {
           :total="total"
           :pager-count="5"
           background
-          layout="total, prev, pager, next"
+          :layout="result.page?.totalLowerBound ? 'prev, pager, next' : 'total, prev, pager, next'"
           @current-change="onPageChange"
         />
       </div>
@@ -704,10 +697,10 @@ onMounted(() => {
 }
 
 .results-area {
+  overflow-anchor: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
 }
 
 .venue-grid {
@@ -847,6 +840,7 @@ onMounted(() => {
 }
 
 .address span {
+  min-height: 3.2em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -886,6 +880,11 @@ onMounted(() => {
 
 .page-feedback__loading {
   color: var(--color-text-secondary);
+}
+
+/* 给翻页提示预留空间，避免加载时将分页控件挤出视口。 */
+.venue-grid + .pagination-bar {
+  padding-top: calc(32px + var(--space-4));
 }
 
 .pagination-bar {
