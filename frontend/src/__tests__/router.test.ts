@@ -10,6 +10,8 @@ import '@/views/LoginView.vue'
 const student: CurrentUser = { id: 4, login: 'student_a', displayName: '学生甲', role: 'STUDENT' }
 const teacher: CurrentUser = { id: 2, login: 'teacher1', displayName: '王老师', role: 'TEACHER' }
 const admin: CurrentUser = { id: 1, login: 'admin', displayName: '系统管理员', role: 'ADMIN' }
+const general: CurrentUser = { id: 5, login: 'general_a', displayName: '普通用户甲', role: 'GENERAL_USER' }
+const academic: CurrentUser = { id: 6, login: 'academic_a', displayName: '院系教务甲', role: 'ACADEMIC_AFFAIRS' }
 
 function setUser(user: CurrentUser | null) {
   const auth = useAuthStore()
@@ -80,6 +82,22 @@ describe('路由守卫：登录态、角色边界与静态页', () => {
     expect(router.currentRoute.value.query.from).toBe('/teacher/batches/1/analytics')
   })
 
+  it('普通用户与院系教务进入各自首页，越权访问其他角色页面进入 403', async () => {
+    setActivePinia(createPinia())
+    setUser(general)
+    await router.push('/general')
+    expect(router.currentRoute.value.name).toBe('general-home')
+    await router.push('/student')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+
+    setActivePinia(createPinia())
+    setUser(academic)
+    await router.push('/academic-affairs')
+    expect(router.currentRoute.value.name).toBe('academic-affairs-home')
+    await router.push('/teacher')
+    expect(router.currentRoute.value.name).toBe('forbidden')
+  })
+
   it('/account 个人中心：三种角色可访问，未登录访问重定向登录并携带 redirect', async () => {
     setUser(null)
     await router.push('/account')
@@ -123,14 +141,14 @@ describe('路由守卫：登录态、角色边界与静态页', () => {
     expect(router.currentRoute.value.name).toBe('account')
   })
 
-  it('未登录可访问账号开通说明与忘记密码公开页，路由名称、路径与标题正确', async () => {
+  it('未登录可访问注册账号与忘记密码公开页，路由名称、路径与标题正确', async () => {
     setUser(null)
     await router.push('/register')
-    expect(router.currentRoute.value.name).toBe('account-open')
+    expect(router.currentRoute.value.name).toBe('register')
     expect(router.currentRoute.value.path).toBe('/register')
     expect(router.currentRoute.value.meta.public).toBe(true)
-    expect(router.currentRoute.value.meta.title).toBe('账号开通说明')
-    expect(document.title).toBe('账号开通说明 · FitInsight')
+    expect(router.currentRoute.value.meta.title).toBe('注册账号')
+    expect(document.title).toBe('注册账号 · FitInsight')
 
     await router.push('/forgot-password')
     expect(router.currentRoute.value.name).toBe('forgot-password')

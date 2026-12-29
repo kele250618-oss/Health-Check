@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import {
   ArrowRight,
   Calendar,
+  ChatLineSquare,
   CircleCheck,
   Collection,
   DataAnalysis,
   DocumentChecked,
   Download,
+  FirstAidKit,
+  Notebook,
   Plus,
   RefreshRight,
   Select,
@@ -23,7 +26,9 @@ import StatusTag from '@/components/StatusTag.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import { fetchDashboard } from '@/api/auth'
 import { getClassMembers, listAccessibleClasses, listRuleSets } from '@/api/admin'
-import { createBatch, listBatches } from '@/api/teacher'
+import { createBatch, listBatchScoreAppeals, listBatches } from '@/api/teacher'
+import { listTeacherPrescriptions } from '@/api/ext'
+import { listTeacherReviews } from '@/api/growth'
 import { ApiError } from '@/api/http'
 import type { BatchSummary, ClassMembersResponse, ClassView, MemberView, RuleSetSummary } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
@@ -42,9 +47,185 @@ const ruleSets = ref<RuleSetSummary[]>([])
 const pendingBatches = computed(() => batches.value.filter((b) => b.stats.scoredCount + b.stats.reviewedCount > 0))
 const latestBatches = computed(() => batches.value.slice(0, 6))
 
+// ---------- 待办聚合 ----------
+type TodoKey = 'exemptions' | 'appeals' | 'prescriptions' | 'reviews'
+interface TodoItem {
+  key: TodoKey
+  title: string
+  hint: string
+  count: number
+  to: string
+  icon: Component
+  tone: 'danger' | 'warning' | 'primary' | 'info'
+}
+
+const todoLoading = ref(false)
+const todoPartialFailure = ref(false)
+const todoCounts = reactive<Record<TodoKey, number>>({
+  exemptions: 0,
+  appeals: 0,
+  prescriptions: 0,
+  reviews: 0,
+})
+const todoLinks = reactive<Record<TodoKey, string>>({
+  exemptions: '/teacher',
+  appeals: '/teacher',
+  prescriptions: '/teacher/ext/prescriptions',
+  reviews: '/teacher/growth/reviews',
+})
+let todoRequestSeq = 0
+
+const todoItems = computed<TodoItem[]>(() => [
+  {
+    key: 'exemptions',
+    title: '待审免测',
+    hint: '学生提交的免测申请待审核',
+    count: todoCounts.exemptions,
+    to: todoLinks.exemptions,
+    icon: Warning,
+    tone: 'danger',
+  },
+  {
+    key: 'appeals',
+    title: '待审申诉',
+    hint: '成绩申诉待受理或驳回',
+    count: todoCounts.appeals,
+    to: todoLinks.appeals,
+    icon: ChatLineSquare,
+    tone: 'warning',
+  },
+  {
+    key: 'prescriptions',
+    title: '待复核处方',
+    hint: '训练指南草案待复核',
+    count: todoCounts.prescriptions,
+    to: todoLinks.prescriptions,
+    icon: FirstAidKit,
+    tone: 'primary',
+  },
+  {
+    key: 'reviews',
+    title: '待复核周报',
+    hint: '周报解释待复核',
+    count: todoCounts.reviews,
+    to: todoLinks.reviews,
+    icon: Notebook,
+    tone: 'info',
+  },
+])
+
+/** 待审免测：优先取 dashboard 指标，缺失时按批次待审免测数兜底累加；链接优先指向有待审免测的批次。 */
+function exemptionTodo(): { count: number; to: string } {
+  const pendingBatch = batches.value.find((b) => b.stats.pendingExemptionCount > 0)
+  const metric = metrics.value.pendingExemptions
+  const count = typeof metric === 'number' && Number.isFinite(metric)
+    ? metric
+    : batches.value.reduce((sum, b) => sum + (b.stats.pendingExemptionCount || 0), 0)
+  return {
+    count,
+    to: pendingBatch ? `/teacher/batches/${pendingBatch.id}?tab=exemptions` : '/teacher',
+  }
+}
+
+/** 待审申诉：逐个授权批次拉取 PENDING 申诉；单批次失败只标记部分失败，不影响其他批次。 */
+async function loadAppealsTodo(batchList: BatchSummary[]): Promise<{ count: number; to: string; failed: boolean }> {
+  if (batchList.length === 0) return { count: 0, to: '/teacher', failed: false }
+  const results = await Promise.allSettled(
+    batchList.map((batch) => listBatchScoreAppeals(batch.id, { status: 'PENDING' })),
+  )
+  let count = 0
+  let failed = false
+  let targetBatchId: number | null = null
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      failed = true
+      return
+    }
+    const rows = Array.isArray(result.value) ? result.value : []
+    const pending = rows.filter((row) => !row.status || row.status === 'PENDING').length
+    if (pending > 0 && targetBatchId === null) targetBatchId = batchList[index].id
+    count += pending
+  })
+  return {
+    count,
+    to: targetBatchId !== null ? `/teacher/batches/${targetBatchId}?tab=appeals` : '/teacher',
+    failed,
+  }
+}
+
+/** 待复核处方：调用教师处方列表（仅待复核状态）。 */
+async function loadPrescriptionsTodo(): Promise<{ count: number; failed: boolean }> {
+  try {
+    const rows = await listTeacherPrescriptions('PENDING_REVIEW')
+    const list = Array.isArray(rows) ? rows : []
+    return {
+      count: list.filter((row) => !row.state || row.state === 'PENDING_REVIEW').length,
+      failed: false,
+    }
+  } catch {
+    return { count: 0, failed: true }
+  }
+}
+
+/** 待复核周报：逐个授权班级拉取待复核周报；单班级失败只标记部分失败。 */
+async function loadReviewsTodo(classList: ClassView[]): Promise<{ count: number; failed: boolean }> {
+  if (classList.length === 0) return { count: 0, failed: false }
+  const results = await Promise.allSettled(
+    classList.map((cls) => listTeacherReviews(cls.id, 'PENDING_REVIEW')),
+  )
+  let count = 0
+  let failed = false
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      failed = true
+      continue
+    }
+    const rows = Array.isArray(result.value) ? result.value : []
+    count += rows.filter((row) => !row.status || row.status === 'PENDING_REVIEW').length
+  }
+  return { count, failed }
+}
+
+async function loadTodos() {
+  const seq = ++todoRequestSeq
+  todoLoading.value = true
+  todoPartialFailure.value = false
+  try {
+    const [exemptions, appeals, prescriptions, reviews] = await Promise.all([
+      Promise.resolve(exemptionTodo()),
+      loadAppealsTodo(batches.value),
+      loadPrescriptionsTodo(),
+      loadReviewsTodo(classes.value),
+    ])
+    if (seq !== todoRequestSeq) return
+    todoCounts.exemptions = exemptions.count
+    todoLinks.exemptions = exemptions.to
+    todoCounts.appeals = appeals.count
+    todoLinks.appeals = appeals.to
+    todoCounts.prescriptions = prescriptions.count
+    todoLinks.prescriptions = '/teacher/ext/prescriptions'
+    todoCounts.reviews = reviews.count
+    todoLinks.reviews = '/teacher/growth/reviews'
+    todoPartialFailure.value = appeals.failed || prescriptions.failed || reviews.failed
+  } catch {
+    // 兜底：待办聚合异常不影响工作台主流程，仅提示部分失败并展示 0。
+    if (seq === todoRequestSeq) {
+      todoCounts.exemptions = 0
+      todoCounts.appeals = 0
+      todoCounts.prescriptions = 0
+      todoCounts.reviews = 0
+      todoPartialFailure.value = true
+    }
+  } finally {
+    if (seq === todoRequestSeq) todoLoading.value = false
+  }
+}
+
 async function loadAll() {
   loading.value = true
   loadError.value = ''
+  // 使仍在途的旧待办请求失效，避免刷新后旧计数覆盖新结果。
+  todoRequestSeq++
   try {
     const [dash, cls, bts, rules] = await Promise.all([
       fetchDashboard(),
@@ -58,9 +239,12 @@ async function loadAll() {
     ruleSets.value = rules
   } catch (error) {
     loadError.value = error instanceof ApiError ? error.message : '工作台数据加载失败'
+    todoLoading.value = false
   } finally {
     loading.value = false
   }
+  // 待办聚合在主数据之后异步加载，不阻塞首屏，也不让单接口失败拖垮整页。
+  if (!loadError.value) void loadTodos()
 }
 
 // ---------- 新建批次 ----------
@@ -224,6 +408,50 @@ onMounted(loadAll)
           <template #icon><el-icon><DocumentChecked /></el-icon></template>
         </MetricCard>
       </div>
+
+      <section class="hc-card todo-panel" aria-labelledby="todo-panel-title">
+        <div class="section-head todo-panel__head">
+          <div>
+            <h2 id="todo-panel-title">待办聚合</h2>
+            <p>汇总当前授权范围内的待处理事项，点击卡片直达对应处理页；单类待办加载失败不影响其他待办与页面主流程。</p>
+          </div>
+          <span v-if="todoPartialFailure" class="todo-partial" role="status">
+            <el-icon><Warning /></el-icon>
+            部分待办加载失败，可点击刷新重试
+          </span>
+        </div>
+
+        <StatePanel
+          v-if="todoLoading"
+          type="loading"
+          compact
+          title="正在汇总待办"
+          description="正在统计待审免测、待审申诉、待复核处方与待复核周报。"
+        />
+
+        <div v-else class="todo-grid">
+          <button
+            v-for="item in todoItems"
+            :key="item.key"
+            type="button"
+            class="todo-item"
+            :class="`todo-item--${item.tone}`"
+            :data-todo="item.key"
+            :aria-label="`${item.title} ${item.count} 条，去处理`"
+            @click="router.push(item.to)"
+          >
+            <span class="todo-item__icon" aria-hidden="true">
+              <el-icon><component :is="item.icon" /></el-icon>
+            </span>
+            <span class="todo-item__body">
+              <span class="todo-item__title">{{ item.title }}</span>
+              <span class="todo-item__hint">{{ item.hint }}</span>
+            </span>
+            <span class="todo-item__count num">{{ item.count }}</span>
+            <span class="todo-item__go">去处理<el-icon><ArrowRight /></el-icon></span>
+          </button>
+        </div>
+      </section>
 
       <div class="home-grid">
         <section class="hc-card batch-panel">
@@ -436,6 +664,137 @@ onMounted(loadAll)
 
 .metrics-grid :deep(.metric__value) {
   font-size: var(--text-2xl);
+}
+
+.todo-panel {
+  padding: 20px 24px;
+}
+
+.todo-panel__head {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.todo-partial {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.todo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.todo-item {
+  --todo-color: var(--color-primary);
+  --todo-soft: var(--color-primary-soft);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.todo-item:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
+}
+
+.todo-item:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.todo-item--danger {
+  --todo-color: var(--color-danger);
+  --todo-soft: var(--color-danger-soft);
+}
+
+.todo-item--warning {
+  --todo-color: var(--color-warning);
+  --todo-soft: var(--color-warning-soft);
+}
+
+.todo-item--info {
+  --todo-color: var(--color-info);
+  --todo-soft: var(--color-info-soft);
+}
+
+.todo-item__icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--todo-soft);
+  color: var(--todo-color);
+  font-size: var(--text-md);
+}
+
+.todo-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.todo-item__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.todo-item__hint {
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--color-text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.todo-item__count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--todo-color);
+}
+
+.todo-item__go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: var(--text-2xs);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.todo-item:hover .todo-item__go {
+  color: var(--color-primary);
 }
 
 .home-grid {
@@ -766,11 +1125,23 @@ onMounted(loadAll)
   .home-grid {
     grid-template-columns: 1fr;
   }
+  .todo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 700px) {
   .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .todo-panel {
+    padding: 18px 16px;
+  }
+  .todo-panel__head {
+    align-items: flex-start;
+  }
+  .todo-grid {
+    grid-template-columns: 1fr;
   }
   .batch-row {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -567,6 +567,22 @@ const menus = computed<MenuSection[]>(() => {
       },
     ]
   }
+  if (role.value === 'GENERAL_USER') {
+    return [
+      {
+        items: [{ to: '/general', label: '普通用户首页', icon: Odometer, match: '/general' }],
+        groups: [],
+      },
+    ]
+  }
+  if (role.value === 'ACADEMIC_AFFAIRS') {
+    return [
+      {
+        items: [{ to: '/academic-affairs', label: '院系教务首页', icon: Collection, match: '/academic-affairs' }],
+        groups: [],
+      },
+    ]
+  }
   return []
 })
 

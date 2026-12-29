@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft, Delete, Plus, Refresh, Search } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight, Bowl, Delete, Plus, Refresh, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { ApiError } from '@/api/http'
@@ -460,6 +460,28 @@ onMounted(async () => {
         <el-button plain :icon="ArrowLeft" @click="router.push('/student/growth')">返回工作台</el-button>
       </template>
     </PageHeader>
+
+    <!-- 职责区分说明：实际餐食查询 vs 每日目标区间与搭配参考 -->
+    <section class="scope-note hc-card" aria-label="页面职责区分说明">
+      <div class="scope-note__body">
+        <el-icon class="scope-note__icon"><Bowl /></el-icon>
+        <div class="scope-note__text">
+          <strong>本页职责：外出就餐、自由查询与食堂选餐的实际餐食</strong>
+          <p>
+            负责具体某餐吃了什么、食物营养查询、过敏原提醒与校内食堂选餐组合；每日能量与宏量营养素目标区间及三餐搭配参考，请前往「营养目标区间与搭配参考」。
+          </p>
+        </div>
+      </div>
+      <el-button
+        class="scope-note__action"
+        plain
+        size="small"
+        :icon="ArrowRight"
+        @click="router.push('/student/ext/nutrition')"
+      >
+        去「营养目标区间与搭配参考」
+      </el-button>
+    </section>
 
     <!-- 场景切换 -->
     <section class="hc-card hc-card--padded mode-tabs">
@@ -969,6 +991,58 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.scope-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: 10px 14px;
+  background: var(--color-info-soft);
+  border-color: var(--color-info-border);
+  min-width: 0;
+}
+.scope-note__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.scope-note__icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--color-info);
+}
+.scope-note__text {
+  min-width: 0;
+}
+.scope-note__text strong {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+}
+.scope-note__text p {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.scope-note__action {
+  flex: 0 0 auto;
+  margin-left: auto;
+  max-width: 100%;
+  height: auto;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
 .query-card {
   display: flex;
   flex-direction: column;
@@ -1517,6 +1591,11 @@ onMounted(async () => {
 @media (max-width: 860px) {
   .combo-items {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .scope-note__action {
+    margin-left: 24px;
   }
 }
 </style>

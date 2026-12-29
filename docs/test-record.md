@@ -1200,3 +1200,14 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - [模拟异常](evidence/venue-cost-1229/mock/results.json) 独立运行，5 次页面请求触发 [4 次本地上游请求](evidence/venue-cost-1229/mock/calls.json)，覆盖缓存翻页、无缓存、9 条去重至 7 条并按 5+2 展示。保留共 21 张截图。清除 1 条临时授权和 7 条模拟缓存。未执行性能基准、提交或推送。
 - 计数脚本 node tests/e2e/venue_cost.mjs before 或 after，使用相应版本并启用 AmapClient DEBUG，依次读取 backend/target/cost-before 或 cost-after 的 boot.log。只统计各步骤 client.send 前 AMAP_SEND 窗口号新增条数，未采集 URL 或密钥。首次登录等待超时，放宽等待后完成基线。模拟轮 node tests/e2e/venue_boundary.mjs mock cost，仅在后端指向本地模拟上游并使用虚拟密钥时运行。
 - 独立 health_check_test 执行 mvnw.cmd -B "-Dtest=AmapPagingTest,ExtV2IntegrationTest" "-DargLine=-Djdk.attach.allowAttachSelf=true" package，11 项通过，33.391 秒。模拟测试核对查询隔离和重复翻页。npm run typecheck、npm exec -- vitest run src/views/__tests__/StudentExtVenues.test.ts（18 项通过，14.04 秒）、npm run build（Vite 15.51 秒）均退出 0。
+
+### 2026-12-29 20:50 登录首页与公开认证能力开放（V24）全量验证
+
+对象：工作区 `V24__public_auth_and_roles.sql`、公开注册/自助找回接口与前端注册/找回/角色首页改造（同时包含并行 20:16～20:45 页面优化改动，本记录不把它们归为 V24 代码）。基线 `HEAD=2d0cd6d`，未提交。
+
+- 测试环境：Windows 11；JDK 17；MySQL 3307 `health_check_test`（用户 `health_app`）；后端 `TEST_DB_URL` 指向该测试库；前端 Node v22.23.4 / npm 10.9.9。
+- 后端命令：`mvn -q test`（`TEST_DB_URL=jdbc:mysql://127.0.0.1:3307/health_check_test?...`、`TEST_DB_USER=health_app`、`TEST_DB_PASSWORD=HealthCheck@2026!`）。Flyway 日志确认 `Successfully applied 24 migrations to schema health_check_test, now at version v24`；Surefire XML 汇总 **29 个测试类 / 225 项，failures=0 errors=0 skipped=0**，退出码 0。新增用例：`PublicAuthIntegrationTest` 3/3、`VerificationCodeDeliveryServiceTest` 4/4；`PasswordResetIntegrationTest` 5/5、`UserPasswordResetIntegrationTest` 6/6 回归通过。
+- 前端命令（`frontend/`）：`npm run typecheck` → exit 0；`npm test -- --run` → **51 files / 360 tests passed**（Vitest 81.29 s，exit 0）；`npm run build` → exit 0（Vite built in 19.12 s）。`PublicAuthPages.test.ts` 6/6、`LoginView.test.ts` 13/13、`auth.test.ts` 4/4、`router.test.ts` 9/9、`postLoginTarget.test.ts` 12/12，均已包含在全量通过结果中。
+- 关键断言覆盖：公开注册角色白名单排除 `ADMIN`；学生必填 `sex/grade`；邮箱/手机至少一项且重复 422；注册关闭 403 `REGISTRATION_DISABLED`；验证码错误 422 `CODE_INVALID` 且 `attempts` 落库递增；验证码过期/已用/超过最大尝试拒绝；重置成功旧密码失效、旧会话 401 `SESSION_REVOKED`、`must_change_password` 清零；请求不存在/停用账号统一防枚举文案；邮箱/短信未配置 503 `CHANNEL_UNAVAILABLE`、发送失败 502 `CODE_SEND_FAILED`；邮件/短信网关 mock 与日志模式单测通过；新角色 `DashboardService` 空指标；`GENERAL_USER`/`ACADEMIC_AFFAIRS` 访问报告/成员接口 403，`/classes` 返回空列表。
+- 真实浏览器冒烟（2026-12-29 21:01，启动前后端后 Playwright + 本机 Edge 无头，`http://127.0.0.1:5173`）：注册临时学生账号（凭据仅留在本地开发库，不写入仓库）→ 成功跳 `/login?registered=1&login=...` 且账号预填、显示注册成功提示 → 新账号登录进入 `/student`；`/forgot-password` 提交邮箱进入验证码步骤（演示模式提示验证码写入后端日志）→ 从后端日志取得 6 位验证码 → 同页输入验证码与新密码提交成功跳 `/login?reset=1` 并提示密码重置成功 → 新密码登录进入 `/student`。页面无硬性控制台错误（未登录会话探测 401 除外）；临时验收脚本已删除。
+- 未执行/边界：未做真实 SMTP/短信网关联调、未做完整全站浏览器 E2E 与性能复测（性能基准仅作为既有自动化用例在 125.8 s 内通过）；无图形验证码/登录限流/账号审核/MFA/密码过期；未提交、未推送。

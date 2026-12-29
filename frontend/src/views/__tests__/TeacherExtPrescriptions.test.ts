@@ -1,0 +1,437 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import ElementPlus, { ElMessage, ElRadioGroup, ElSelect } from 'element-plus'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import TeacherExtPrescriptions from '@/views/teacher/TeacherExtPrescriptions.vue'
+import type { FittVpDraft, PrescriptionView } from '@/api/ext'
+
+const mocks = vi.hoisted(() => ({
+  listTeacherPrescriptions: vi.fn(),
+  getTeacherPrescription: vi.fn(),
+  reviewPrescription: vi.fn(),
+}))
+
+vi.mock('@/api/ext', () => ({
+  listTeacherPrescriptions: mocks.listTeacherPrescriptions,
+  getTeacherPrescription: mocks.getTeacherPrescription,
+  reviewPrescription: mocks.reviewPrescription,
+}))
+
+vi.mock('@/utils/extLabels', () => ({
+  itemLabel: (code: string, map: Record<string, string>) => (map[code] ? `${map[code]}（${code}）` : code),
+  itemNames: (raw: string | null | undefined, map: Record<string, string>) =>
+    (raw || '')
+      .split(',')
+      .map((code) => code.trim())
+      .filter(Boolean)
+      .map((code) => (map[code] ? `${map[code]}（${code}）` : code))
+      .join('、'),
+  loadItemNameMap: () => Promise.resolve({ run50: '50 米跑', jump: '立定跳远' }),
+  rpeLevelLabel: () => '中等～有点吃力',
+}))
+
+function draft(overrides: Partial<FittVpDraft> = {}): FittVpDraft {
+  return {
+    focusItems: ['run50', 'jump'],
+    frequency: { sessionsPerWeek: 3, note: '每周 3 次，隔天进行' },
+    intensity: { rpeLow: 4, rpeHigh: 6, note: '中等强度，能说话但不能唱歌' },
+    time: { minutesLow: 20, minutesHigh: 30, note: '每次 20–30 分钟' },
+    type: { aerobic: ['快走', '慢跑'], strength: ['自重深蹲'], flexibility: ['拉伸'] },
+    volume: { weeklyMinutesLow: 60, weeklyMinutesHigh: 90, note: '每周累计 60–90 分钟' },
+    progression: { note: '每两周增加 5 分钟' },
+    safety: ['出现胸痛、头晕立即停止运动'],
+    ...overrides,
+  }
+}
+
+function prescription(overrides: Partial<PrescriptionView> = {}): PrescriptionView {
+  return {
+    id: 201,
+    testId: 11,
+    analysisOutputId: null,
+    weaknessTags: 'run50',
+    screeningLevel: 'LOW',
+    fittVpDraft: draft(),
+    referralAdvice: null,
+    state: 'PENDING_REVIEW',
+    executable: false,
+    reviewerId: null,
+    reviewerName: null,
+    reviewComment: null,
+    reviewedAt: null,
+    lockVersion: 0,
+    createdAt: '2026-12-28T09:00:00',
+    updatedAt: '2026-12-28T09:00:00',
+    statusNote: null,
+    disclaimer: null,
+    ...overrides,
+  }
+}
+
+const lowItem = prescription({ id: 201, testId: 11, screeningLevel: 'LOW', fittVpDraft: draft() })
+const mediumItem = prescription({
+  id: 202,
+  testId: 12,
+  screeningLevel: 'MEDIUM',
+  fittVpDraft: draft({ focusItems: ['jump'], frequency: { sessionsPerWeek: 2, note: '每周 2 次' } }),
+})
+const highReferralItem = prescription({
+  id: 203,
+  testId: 13,
+  screeningLevel: 'HIGH',
+  state: 'REFERRAL_ONLY',
+  fittVpDraft: null,
+  referralAdvice: '筛查发现运动前风险因素（血压未控制）。请先到校医院进行运动风险评估，获得明确许可前不要自行进行中高强度训练。',
+})
+// 异常数据：后端正常不应返回高风险 + PENDING_REVIEW，但前端必须同样阻断审批并只展示转诊建议。
+const highPendingItem = prescription({
+  id: 204,
+  testId: 14,
+  screeningLevel: 'HIGH',
+  state: 'PENDING_REVIEW',
+  fittVpDraft: draft({ focusItems: ['run50'] }),
+  referralAdvice: '异常高风险记录：建议立即转诊校医院，禁止审批通过。',
+})
+
+const pendingItems = [lowItem, mediumItem, highPendingItem]
+const referralItems = [highReferralItem]
+const allItems = [lowItem, mediumItem, highReferralItem, highPendingItem]
+
+function mountPage() {
+  return mount(TeacherExtPrescriptions, {
+    global: { plugins: [ElementPlus] },
+    attachTo: document.body,
+  })
+}
+
+function filterSelects(wrapper: ReturnType<typeof mountPage>) {
+  const selects = wrapper.findAllComponents(ElSelect)
+  expect(selects, '应存在状态与风险等级两个筛选下拉').toHaveLength(2)
+  return { state: selects[0], level: selects[1] }
+}
+
+async function chooseFilter(wrapper: ReturnType<typeof mountPage>, which: 'state' | 'level', value: string) {
+  const { state, level } = filterSelects(wrapper)
+  const target = which === 'state' ? state : level
+  target.vm.$emit('update:modelValue', value)
+  await flushPromises()
+  await flushPromises()
+}
+
+function buttonByText(wrapper: ReturnType<typeof mountPage>, text: string) {
+  return wrapper.findAll('button').find((button) => button.text().replace(/\s+/g, '') === text)
+}
+
+function listItems(wrapper: ReturnType<typeof mountPage>) {
+  return wrapper.findAll('.list-item')
+}
+
+async function selectListItem(wrapper: ReturnType<typeof mountPage>, id: number) {
+  const target = listItems(wrapper).find((item) => item.text().trim().startsWith(`#${id}`))
+  expect(target, `列表项 #${id} 应存在`).toBeTruthy()
+  await target!.trigger('click')
+  await flushPromises()
+  await flushPromises()
+}
+
+async function setAction(wrapper: ReturnType<typeof mountPage>, value: 'APPROVE' | 'REJECT' | 'REVISE') {
+  const group = wrapper.findComponent(ElRadioGroup)
+  expect(group.exists(), '复核操作区应存在').toBe(true)
+  group.vm.$emit('update:modelValue', value)
+  await flushPromises()
+}
+
+describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listTeacherPrescriptions.mockReset()
+    mocks.getTeacherPrescription.mockReset()
+    mocks.reviewPrescription.mockReset()
+
+    mocks.listTeacherPrescriptions.mockImplementation((state?: string) => {
+      if (state === 'ALL') return Promise.resolve(allItems)
+      if (state === 'REFERRAL_ONLY') return Promise.resolve(referralItems)
+      if (state === 'APPROVED' || state === 'REJECTED' || state === 'DRAFT') return Promise.resolve([])
+      return Promise.resolve(pendingItems)
+    })
+    mocks.getTeacherPrescription.mockImplementation((id: number) => {
+      const found = allItems.find((item) => item.id === id)
+      return Promise.resolve(found || lowItem)
+    })
+  })
+
+  afterEach(async () => {
+    // ElMessage 会创建脱离 wrapper 的全局消息节点；先关闭并等待清理，避免遗留未处理拒绝。
+    ElMessage.closeAll()
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 35))
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+  })
+
+  it('默认加载待复核处方并自动选中首个；状态筛选正确传参（全部状态传 ALL）并同步选中', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(1)
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledWith('PENDING_REVIEW')
+    expect(mocks.getTeacherPrescription).toHaveBeenCalledWith(201)
+    expect(listItems(wrapper)).toHaveLength(3)
+    expect(listItems(wrapper).map((item) => item.text())).toEqual(
+      expect.arrayContaining([expect.stringContaining('#201'), expect.stringContaining('#202'), expect.stringContaining('#204')]),
+    )
+    expect(wrapper.find('.detail-panel').text()).toContain('FITT-VP 草案全文')
+    expect(wrapper.find('.review-box').exists()).toBe(true)
+
+    // 「全部状态」必须映射为 ALL，否则后端缺省会退回待复核队列（高风险仅转诊记录无法出现）
+    await chooseFilter(wrapper, 'state', '')
+    expect(mocks.listTeacherPrescriptions).toHaveBeenNthCalledWith(2, 'ALL')
+    expect(listItems(wrapper)).toHaveLength(4)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+
+    // 仅转诊：高风险 REFERRAL_ONLY 记录只展示转诊建议，原选中项被过滤后自动选中 #203
+    await chooseFilter(wrapper, 'state', 'REFERRAL_ONLY')
+    expect(mocks.listTeacherPrescriptions).toHaveBeenNthCalledWith(3, 'REFERRAL_ONLY')
+    expect(listItems(wrapper)).toHaveLength(1)
+    expect(listItems(wrapper)[0].text()).toContain('#203')
+    expect(mocks.getTeacherPrescription).toHaveBeenLastCalledWith(203)
+    const detailText = wrapper.find('.detail-panel').text()
+    expect(detailText).toContain('训练指南 #203')
+    expect(detailText).toContain('高风险仅展示转诊建议，禁止审批通过')
+    expect(detailText).toContain(highReferralItem.referralAdvice!)
+    expect(wrapper.find('.review-box').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('风险等级筛选在客户端过滤并同步选中，切换等级不重复请求接口', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(1)
+
+    // HIGH：只剩异常待复核高风险 #204，自动选中并展示转诊建议
+    await chooseFilter(wrapper, 'level', 'HIGH')
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(1)
+    expect(listItems(wrapper)).toHaveLength(1)
+    expect(listItems(wrapper)[0].text()).toContain('#204')
+    expect(mocks.getTeacherPrescription).toHaveBeenLastCalledWith(204)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #204')
+    expect(wrapper.find('.review-box').exists()).toBe(false)
+
+    // MEDIUM：只剩 #202，自动选中并保留既有复核区
+    await chooseFilter(wrapper, 'level', 'MEDIUM')
+    expect(listItems(wrapper)).toHaveLength(1)
+    expect(listItems(wrapper)[0].text()).toContain('#202')
+    expect(mocks.getTeacherPrescription).toHaveBeenLastCalledWith(202)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #202')
+    expect(wrapper.find('.review-box').exists()).toBe(true)
+    expect(buttonByText(wrapper, '提交复核结果')).toBeTruthy()
+
+    // LOW：只剩 #201，自动选中
+    await chooseFilter(wrapper, 'level', 'LOW')
+    expect(listItems(wrapper)).toHaveLength(1)
+    expect(listItems(wrapper)[0].text()).toContain('#201')
+    expect(mocks.getTeacherPrescription).toHaveBeenLastCalledWith(201)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+
+    // 全部风险：恢复 3 条列表并同步当前选中
+    await chooseFilter(wrapper, 'level', 'ALL')
+    expect(listItems(wrapper)).toHaveLength(3)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(1)
+
+    wrapper.unmount()
+  })
+
+  it('风险筛选无匹配记录时清空详情并提示切换状态', async () => {
+    mocks.listTeacherPrescriptions.mockResolvedValueOnce([lowItem, mediumItem])
+
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+    expect(listItems(wrapper)).toHaveLength(2)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+
+    await chooseFilter(wrapper, 'level', 'HIGH')
+    expect(listItems(wrapper)).toHaveLength(0)
+    expect(wrapper.find('.list-panel').text()).toContain('当前筛选条件下没有处方')
+    expect(wrapper.find('.list-panel').text()).toContain('仅转诊')
+    expect(wrapper.find('.detail-panel').text()).toContain('请选择左侧处方')
+
+    wrapper.unmount()
+  })
+
+  it('HIGH 风险（含异常 state=PENDING_REVIEW）仅展示转诊建议，不渲染草案与审批区', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+
+    await selectListItem(wrapper, 204)
+    expect(mocks.getTeacherPrescription).toHaveBeenLastCalledWith(204)
+
+    const detailText = wrapper.find('.detail-panel').text()
+    expect(detailText).toContain('训练指南 #204')
+    expect(detailText).toContain('当前状态：待复核')
+    expect(detailText).toContain('高风险仅展示转诊建议，禁止审批通过')
+    expect(detailText).toContain(highPendingItem.referralAdvice!)
+    // 即使异常数据带草案，也不展示 FITT-VP 草案与审批区
+    expect(detailText).not.toContain('FITT-VP 草案全文')
+    expect(detailText).not.toContain('每周 3 次')
+    expect(wrapper.find('.review-box').exists()).toBe(false)
+    expect(wrapper.findAll('.el-radio-button')).toHaveLength(0)
+    expect(wrapper.findAll('textarea')).toHaveLength(0)
+    expect(buttonByText(wrapper, '提交复核结果')).toBeUndefined()
+    expect(buttonByText(wrapper, '通过')).toBeUndefined()
+    expect(mocks.reviewPrescription).not.toHaveBeenCalled()
+
+    wrapper.unmount()
+  })
+
+  it('LOW 风险保留通过复核：提交 APPROVE 并重新加载列表、同步选中', async () => {
+    const approved = prescription({
+      id: 201,
+      testId: 11,
+      screeningLevel: 'LOW',
+      state: 'APPROVED',
+      reviewerName: '王老师',
+      reviewComment: '复核通过',
+      reviewedAt: '2026-12-29T10:00:00',
+    })
+    mocks.reviewPrescription.mockResolvedValueOnce(approved)
+    mocks.listTeacherPrescriptions
+      .mockResolvedValueOnce(pendingItems)
+      .mockResolvedValueOnce([mediumItem, highPendingItem])
+
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+    expect(wrapper.find('.review-box').exists()).toBe(true)
+
+    const submit = buttonByText(wrapper, '提交复核结果')
+    expect(submit).toBeTruthy()
+    await submit!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.reviewPrescription).toHaveBeenCalledTimes(1)
+    expect(mocks.reviewPrescription).toHaveBeenCalledWith(201, {
+      action: 'APPROVE',
+      comment: '',
+      fittVpDraft: null,
+    })
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(2)
+    expect(mocks.listTeacherPrescriptions).toHaveBeenLastCalledWith('PENDING_REVIEW')
+    expect(document.body.textContent || '').toContain('已通过复核，处方进入可执行状态')
+    // 已通过记录离开待复核列表后，自动选中剩余首个待复核记录
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #202')
+    expect(listItems(wrapper).map((item) => item.text())).toEqual([
+      expect.stringContaining('#202'),
+      expect.stringContaining('#204'),
+    ])
+
+    wrapper.unmount()
+  })
+
+  it('MEDIUM 风险保留驳回复核：提交 REJECT 与必填意见', async () => {
+    const rejected = prescription({
+      id: 202,
+      testId: 12,
+      screeningLevel: 'MEDIUM',
+      state: 'REJECTED',
+      reviewerName: '王老师',
+      reviewComment: '请补充强度说明',
+      reviewedAt: '2026-12-29T10:05:00',
+    })
+    mocks.reviewPrescription.mockResolvedValueOnce(rejected)
+
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+
+    await selectListItem(wrapper, 202)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #202')
+    expect(wrapper.find('.review-box').exists()).toBe(true)
+
+    // 驳回成功后，待复核列表不再包含 #202
+    mocks.listTeacherPrescriptions.mockResolvedValueOnce([lowItem, highPendingItem])
+
+    await setAction(wrapper, 'REJECT')
+    const comment = wrapper.find('textarea')
+    expect(comment.exists()).toBe(true)
+    await comment.setValue('请补充强度说明')
+    await flushPromises()
+
+    const submit = buttonByText(wrapper, '提交复核结果')
+    expect(submit).toBeTruthy()
+    await submit!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.reviewPrescription).toHaveBeenCalledTimes(1)
+    expect(mocks.reviewPrescription).toHaveBeenCalledWith(202, {
+      action: 'REJECT',
+      comment: '请补充强度说明',
+      fittVpDraft: null,
+    })
+    expect(document.body.textContent || '').toContain('已驳回该处方')
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #201')
+
+    wrapper.unmount()
+  })
+
+  it('MEDIUM 风险保留修订复核：提交 REVISE 并携带解析后的 FITT-VP 草案', async () => {
+    const modifiedDraft = draft({
+      focusItems: ['jump'],
+      frequency: { sessionsPerWeek: 2, note: '每周 2 次，降低频次' },
+    })
+    const revised = prescription({
+      id: 202,
+      testId: 12,
+      screeningLevel: 'MEDIUM',
+      state: 'PENDING_REVIEW',
+      fittVpDraft: modifiedDraft,
+      reviewerName: '王老师',
+      reviewComment: '调整频次与关注项目',
+      reviewedAt: '2026-12-29T10:10:00',
+    })
+    mocks.reviewPrescription.mockResolvedValueOnce(revised)
+
+    const wrapper = mountPage()
+    await flushPromises()
+    await flushPromises()
+
+    await selectListItem(wrapper, 202)
+    expect(wrapper.find('.detail-panel').text()).toContain('训练指南 #202')
+
+    // 修订后记录仍在待复核列表（服务端返回修订后的草案）
+    mocks.listTeacherPrescriptions.mockResolvedValueOnce([revised, lowItem, highPendingItem])
+
+    await setAction(wrapper, 'REVISE')
+    const textareas = wrapper.findAll('textarea')
+    expect(textareas).toHaveLength(2)
+    await textareas[0].setValue('调整频次与关注项目')
+    await textareas[1].setValue(JSON.stringify(modifiedDraft, null, 2))
+    await flushPromises()
+
+    const submit = buttonByText(wrapper, '提交复核结果')
+    expect(submit).toBeTruthy()
+    await submit!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(mocks.reviewPrescription).toHaveBeenCalledTimes(1)
+    expect(mocks.reviewPrescription).toHaveBeenCalledWith(202, {
+      action: 'REVISE',
+      comment: '调整频次与关注项目',
+      fittVpDraft: modifiedDraft,
+    })
+    expect(document.body.textContent || '').toContain('已修订并保存草案')
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(2)
+
+    wrapper.unmount()
+  })
+})

@@ -17,8 +17,18 @@ public interface UserMapper {
     @Select("SELECT COUNT(*) FROM users WHERE login = #{login}")
     int countByLogin(String login);
 
-    @Insert("INSERT INTO users(login, password_hash, display_name, sex, grade, role, enabled) " +
-            "VALUES(#{login}, #{passwordHash}, #{displayName}, #{sex}, #{grade}, #{role}, #{enabled})")
+    @Select("SELECT COUNT(*) FROM users WHERE email = #{email}")
+    int countByEmail(String email);
+
+    @Select("SELECT COUNT(*) FROM users WHERE phone = #{phone}")
+    int countByPhone(String phone);
+
+    /** 公开找回密码：支持用登录名、邮箱或手机号定位账号。 */
+    @Select("SELECT * FROM users WHERE login = #{identifier} OR email = #{identifier} OR phone = #{identifier} LIMIT 1")
+    User findByLoginOrEmailOrPhone(String identifier);
+
+    @Insert("INSERT INTO users(login, password_hash, display_name, email, phone, sex, grade, role, enabled) " +
+            "VALUES(#{login}, #{passwordHash}, #{displayName}, #{email}, #{phone}, #{sex}, #{grade}, #{role}, #{enabled})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(User user);
 
@@ -71,7 +81,7 @@ public interface UserMapper {
                         OR LOCATE(LOWER(#{keyword}), LOWER(display_name)) &gt; 0)
                 </if>
             </where>
-            ORDER BY FIELD(role, 'ADMIN', 'TEACHER', 'STUDENT'), id
+            ORDER BY FIELD(role, 'ADMIN', 'ACADEMIC_AFFAIRS', 'TEACHER', 'STUDENT', 'GENERAL_USER'), id
             LIMIT #{size} OFFSET #{offset}
             </script>
             """)

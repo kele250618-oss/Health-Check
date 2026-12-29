@@ -67,10 +67,17 @@ describe('登录后目标解析 resolvePostLoginTarget', () => {
   })
 
   it('公共服务页面 /notifications 与 /account 对所有角色均保留', () => {
-    for (const role of ['STUDENT', 'TEACHER', 'ADMIN'] as const) {
+    for (const role of ['STUDENT', 'TEACHER', 'ADMIN', 'GENERAL_USER', 'ACADEMIC_AFFAIRS'] as const) {
       expect(resolvePostLoginTarget(router, authFor(role), '/notifications')).toBe('/notifications')
       expect(resolvePostLoginTarget(router, authFor(role), '/account')).toBe('/account')
     }
+  })
+
+  it('普通用户与院系教务首页可作为登录后目标并限制跨角色 redirect', () => {
+    expect(resolvePostLoginTarget(router, authFor('GENERAL_USER'), '/general')).toBe('/general')
+    expect(resolvePostLoginTarget(router, authFor('ACADEMIC_AFFAIRS'), '/academic-affairs')).toBe('/academic-affairs')
+    expect(resolvePostLoginTarget(router, authFor('GENERAL_USER'), '/student/history')).toBe('/general')
+    expect(resolvePostLoginTarget(router, authFor('ACADEMIC_AFFAIRS'), '/teacher')).toBe('/academic-affairs')
   })
 
   it('合法 redirect 保留 query 与 hash', () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import GrowthModelRoute from './GrowthModelRoute.vue'
 import AdminExtFeatureFlags from './AdminExtFeatureFlags.vue'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Connection, Edit, Plus, RefreshRight, SetUp, Switch, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -32,6 +32,9 @@ const consoleState = ref<ConsoleState | null>(null)
 const busyKey = ref('')
 // 页签布局：控制台原来所有面板纵向堆叠超 3 屏，改为页签切换减少长滚动
 const activeTab = ref('channels')
+// 互跳定位点：成长模型路由卡片与扩展模型渠道面板
+const growthRouteRef = ref<HTMLElement | null>(null)
+const channelsPanelRef = ref<HTMLElement | null>(null)
 
 const providerDialogVisible = ref(false)
 const editingId = ref<number | null>(null)
@@ -90,6 +93,29 @@ const EVENT_LABELS: Record<string, string> = {
 
 function errorMessage(err: unknown): string {
   return err instanceof ApiError ? err.message : '请求失败，请稍后重试'
+}
+
+/** 切页签后滚动/聚焦到目标区域；jsdom 等环境可能没有 scrollIntoView，做能力检测。 */
+function scrollToSection(el: HTMLElement | null) {
+  if (!el) return
+  if (typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  if (typeof el.focus === 'function') {
+    el.focus({ preventScroll: true })
+  }
+}
+
+async function goGrowthRoute() {
+  activeTab.value = 'routing'
+  await nextTick()
+  scrollToSection(growthRouteRef.value)
+}
+
+async function goChannels() {
+  activeTab.value = 'channels'
+  await nextTick()
+  scrollToSection(channelsPanelRef.value)
 }
 
 async function loadConsole() {
@@ -321,6 +347,29 @@ onMounted(loadConsole)
       </template>
     </PageHeader>
 
+    <section class="panel duty-panel" aria-label="扩展模型控制台与成长模型路由职责区分">
+      <div class="panel__head">
+        <div>
+          <h2>职责区分：扩展模型控制台 vs 成长模型路由</h2>
+          <p>两套模型路由相互独立、互不影响：本控制台只管 ext-v2 扩展能力，成长模型路由只管 growth 模块。</p>
+        </div>
+      </div>
+      <div class="duty-grid">
+        <div class="duty-card">
+          <h3>本控制台 · ext-v2 扩展能力</h3>
+          <p>管理体测报告解读、训练指导、营养搭配、综合素质评价等扩展能力的模型渠道、默认模型、按业务/班级路由与熔断热切换。</p>
+        </div>
+        <div class="duty-card">
+          <h3>成长模型路由 · growth 模块</h3>
+          <p>独立控制饮食营养、周报等 growth 模块的模型选择与切换；与本控制台的扩展模型渠道和手动路由互不影响。</p>
+        </div>
+      </div>
+      <div class="duty-actions">
+        <el-button type="primary" @click="goGrowthRoute">前往成长模型路由</el-button>
+        <el-button @click="goChannels">管理扩展模型渠道</el-button>
+      </div>
+    </section>
+
     <StatePanel v-if="loading && !consoleState" type="loading" />
     <StatePanel v-else-if="loadError" type="error" title="控制台加载失败" :description="loadError" @retry="loadConsole" />
 
@@ -347,7 +396,7 @@ onMounted(loadConsole)
 
       <el-tabs v-model="activeTab" class="console-tabs">
         <el-tab-pane label="模型渠道" name="channels">
-      <section class="panel">
+      <section id="ext-channels-panel" ref="channelsPanelRef" class="panel focus-anchor" tabindex="-1">
         <div class="panel__head">
           <div>
             <h2>模型渠道（API Key 仅显示掩码）</h2>
@@ -413,7 +462,9 @@ onMounted(loadConsole)
         </el-tab-pane>
 
         <el-tab-pane label="模型路由" name="routing">
-          <GrowthModelRoute />
+          <div id="growth-model-route" ref="growthRouteRef" class="route-anchor" tabindex="-1">
+            <GrowthModelRoute @go-channels="goChannels" />
+          </div>
       <section class="panel">
         <div class="panel__head">
           <div>
@@ -785,6 +836,64 @@ onMounted(loadConsole)
   line-height: 1.5;
 }
 
+/* 职责区分说明：扩展模型控制台（ext-v2）与成长模型路由（growth）互不影响 */
+.duty-panel {
+  gap: var(--space-3);
+}
+
+.duty-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.duty-card {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.duty-card h3 {
+  margin: 0 0 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.duty-card p {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.duty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.duty-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.route-anchor,
+.focus-anchor {
+  min-width: 0;
+  scroll-margin-top: var(--space-4);
+}
+
+.route-anchor:focus,
+.focus-anchor:focus {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
 .two-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -912,6 +1021,15 @@ onMounted(loadConsole)
   .route-form,
   .dialog-grid {
     grid-template-columns: 1fr;
+  }
+
+  .duty-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .duty-actions :deep(.el-button) {
+    flex: 1 1 100%;
+    margin-left: 0;
   }
 }
 

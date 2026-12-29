@@ -316,8 +316,8 @@ public class UserAdminService {
         String role = roleRaw.trim().toUpperCase(Locale.ROOT);
         if (role.isEmpty()) {
             errors.add("角色不能为空");
-        } else if (!Set.of("STUDENT", "TEACHER", "ADMIN").contains(role)) {
-            errors.add("角色仅支持 STUDENT、TEACHER、ADMIN");
+        } else if (!Set.of("STUDENT", "TEACHER", "ADMIN", "GENERAL_USER", "ACADEMIC_AFFAIRS").contains(role)) {
+            errors.add("角色仅支持 STUDENT、TEACHER、ADMIN、GENERAL_USER、ACADEMIC_AFFAIRS");
         }
 
         if (password.length() < 8 || password.length() > 72) {

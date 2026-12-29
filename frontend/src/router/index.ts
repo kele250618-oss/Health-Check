@@ -22,9 +22,9 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/register',
-    name: 'account-open',
+    name: 'register',
     component: () => import('@/views/AccountOpenView.vue'),
-    meta: { public: true, title: '账号开通说明' },
+    meta: { public: true, title: '注册账号' },
   },
   {
     path: '/forgot-password',
@@ -253,16 +253,38 @@ const routes: RouteRecordRaw[] = [
         meta: { roles: ['ADMIN'], title: '免测与批次总览', eyebrow: '管理端 · 运营总览' },
       },
       {
+        path: 'general',
+        name: 'general-home',
+        component: () => import('@/views/general/GeneralHome.vue'),
+        meta: { roles: ['GENERAL_USER'], title: '普通用户首页', eyebrow: '普通用户端' },
+      },
+      {
+        path: 'academic-affairs',
+        name: 'academic-affairs-home',
+        component: () => import('@/views/academic/AcademicAffairsHome.vue'),
+        meta: { roles: ['ACADEMIC_AFFAIRS'], title: '院系教务首页', eyebrow: '院系教务端' },
+      },
+      {
         path: 'notifications',
         name: 'notifications',
         component: () => import('@/views/NotificationCenter.vue'),
-        meta: { roles: ['STUDENT', 'TEACHER', 'ADMIN'], title: '通知中心', eyebrow: '站内消息', hideInMenu: true },
+        meta: {
+          roles: ['STUDENT', 'TEACHER', 'ADMIN', 'GENERAL_USER', 'ACADEMIC_AFFAIRS'],
+          title: '通知中心',
+          eyebrow: '站内消息',
+          hideInMenu: true,
+        },
       },
       {
         path: 'account',
         name: 'account',
         component: () => import('@/views/AccountCenter.vue'),
-        meta: { roles: ['STUDENT', 'TEACHER', 'ADMIN'], title: '个人中心', eyebrow: '账号', hideInMenu: true },
+        meta: {
+          roles: ['STUDENT', 'TEACHER', 'ADMIN', 'GENERAL_USER', 'ACADEMIC_AFFAIRS'],
+          title: '个人中心',
+          eyebrow: '账号',
+          hideInMenu: true,
+        },
       },
     ],
   },

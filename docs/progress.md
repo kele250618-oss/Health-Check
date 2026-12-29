@@ -2655,3 +2655,50 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 同进程最多 64 组，按最近访问淘汰，创建后 2 分钟过期，下次查询时清理。过期、淘汰、服务重启会重建，缺少 searchId 时独立读取。未取回的窗口仍受实时变化影响，降级缓存不保证同一顺序。首次直接查深页仍需前序窗口。
 - [模拟异常](evidence/venue-cost-1229/mock/results.json) 独立运行，5 次页面请求触发 [4 次本地上游请求](evidence/venue-cost-1229/mock/calls.json)，覆盖缓存翻页、无缓存、9 条去重至 7 条并按 5+2 展示。保留共 21 张截图。清除 1 条临时授权和 7 条模拟缓存。未执行性能基准、提交或推送。
 - 后端专项 11 项、前端 18 项、类型检查及构建通过，详见同期测试记录。
+
+### 2026-12-29 页面功能完善与项目字典权重说明（20:16～20:45，Asia/Shanghai；未提交）
+
+按 `docs/页面功能完善与项目字典权重建议.md` 完成 9 个页面的前端完善与测试补充；未修改已应用的 V1–V23 迁移，未把权重写入 `items` 表/字典，未新增依赖；未执行 commit/push。开始基线为 `HEAD=2d0cd6d`、后端 25 类 216 项、前端 48 文件 325 项。工作区同轮存在并行会话的 V24 公开认证/多角色未提交改动，本任务未触碰这些文件，全部保留。
+
+**改动文件**
+- 学生端：`StudentExtReport.vue` 新增仅打印页脚（三层结构摘要：实测条数/规则条数+总分+等级/AI 参考份数；显式 `AI生成` 或纯规则回退/生成失败/尚无 AI 标识；模型名 `actualModelVersion`、Prompt 版本、生成时间、校验摘要含 AI 状态/数值冲突数及明细/回退降级/SHA-256 摘要），并在 `@media print` 中保留既有隐藏侧栏 `.sidebar`、顶栏 `.topbar` 与 `.no-print`，补充隐藏 `.quality-form`、`.page-head__actions`、`.page-help`；`StudentExtNutrition.vue` 增加职责区分说明与跳转 `/student/growth/meals`；`StudentGrowthMeals.vue` 增加职责区分说明与跳转 `/student/ext/nutrition`。
+- 教师端：`measurement.ts` 新增 `precisionModeLabel` 并让 `precisionHint` 显式区分“演示规则（两位小数）”/“正式国标（进位/取整）”，保留 `validMeasurement` 与原有进位/取整/舍入细节；`TeacherBatch.vue` 录入框 placeholder、字段提示、错误提示、CSV 精度说明及精度横幅均随批次规则与项目动态生成；`api/teacher.ts` 新增 `getRuleSet(id)`（`GET /rule-sets/{id}`），`TeacherBatch.vue` 每规则集只加载一次，按当前 `entryGroupCode` 匹配分组、按 `itemCode` 去重取首条权重，在“本批次评分项目”卡片展示实际权重（如 `0.40`/`0.60`，失败或无分组匹配显示“权重 —”且不阻塞录入），保留“来源为当前批次规则集、从 items 选配”说明；`EntryActions.vue` 将“缺测”改为“无法测试”，新增“去免测审核”入口（`open-exemptions`），`TeacherBatch.vue` 名单/录入卡片两处接入并切到免测审核页签，补充“因故/无法测试保留缺项草稿待补测、严禁 0 分替代缺项”说明，`markMissing` 缺项/零分保护语义未改；`TeacherHome.vue` 新增“待办聚合”卡片（待审免测/待审申诉/待复核处方/待复核周报的计数与直达链接，主数据后异步加载，单批次/单班级/单接口失败只降级并在卡片提示，不影响整页）；`TeacherExtPrescriptions.vue` 增加“复核状态 + 风险等级”筛选、筛选后选中同步，HIGH 风险仅展示转诊建议且不渲染审批区/提交函数再次拦截（即使异常数据 `state=PENDING_REVIEW`），“全部状态”映射为后端支持的 `ALL`。
+- 管理端：`AdminItems.vue` 增加只读权重说明块及“前往评分规则”跳转 `/admin/rules`，并在“口径与约束”弹窗补充权重说明（未新增权重输入或列）；`AdminExtModelConsole.vue` 增加扩展模型控制台与成长模型路由的职责区分说明及互跳（切页签并滚动/聚焦）；`GrowthModelRoute.vue` 明确仅控制 growth 模块模型路由、与 ext-v2 渠道/路由独立，并提供前往扩展模型渠道入口（`go-channels`）。
+- 测试：`StudentExtReport.test.ts`（6 项）、`StudentGrowthMeals.test.ts`（4 项）、新增 `StudentExtNutrition.test.ts`（3 项）、`measurement.test.ts`（4 项）、`EntryActions.test.ts`（3 项，缺测→无法测试）、`TeacherBatchAppeals.test.ts`（11 项，补权重/精度/快捷入口与权重加载降级）、`TeacherHome.test.ts`（新增 5 项）、`TeacherExtPrescriptions.test.ts`（新增 7 项）、`AdminItems.test.ts`（8 项）、`AdminExtModelConsoleFlags.test.ts`（12 项）、`GrowthModelRoute.test.ts`（6 项）；同步 `tests/e2e/aud_flow.mjs` 中“缺测”点击与提示文案两处为“无法测试”。本任务新增/扩展约 34 项用例，未删除既有断言。
+- 说明：未改 `docs/页面功能完善与项目字典权重建议.md`、后端、迁移、样式令牌；两个旧索引（`EntryActions.test.ts`、`aud_flow.mjs`）仅随按钮改名同步文案。
+
+**验证（实跑）**
+- 定向 Vitest：11 个受影响测试文件 → **11 files / 69 tests passed**（20:36，exit 0；日志 `.runtime/page-polish-targeted.log`）。
+- 类型检查：`npm run typecheck` → **exit 0**（`.runtime/page-polish-typecheck.log`）。
+- 全量前端：`npm test -- --run` → **51 files / 360 tests passed**，0 failed（20:44 最终复跑，exit 0；含同轮并行 V24/公开认证与角色页面测试；`.runtime/page-polish-vitest.log`）。本任务开始时基线为 48 文件 325 项。
+- 前端构建：`npm run build` → **exit 0**，Vite 12.29 s（20:44 最终复跑；`.runtime/page-polish-build.log`）。
+- 后端：本任务未改后端/迁移；20:25 实跑全量 **25 类 / 216 项通过**（`.runtime/page-polish-backend-full.log`）。随后并行会话新增 V24 公开认证/多角色后端改动不在本任务范围，最终后端数字以并行会话收口为准。
+- 390px 检查（mock 说明）：Vite preview（4173）+ Playwright headless Edge 以路由 mock 代替后端（非真实后端 E2E），检查 `/student/ext/nutrition`、`/student/growth/meals`、`/student/ext/report`、`/teacher`、`/teacher/batches/1?tab=entry&studentId=4`、`/teacher/ext/prescriptions`、`/admin/items`、`/admin/ext/model-console` 共 8 页：**页面横向溢出均为 0、pageerror 0**；职责说明/待办聚合/演示精度与权重 0.40/无法测试与去免测审核/风险筛选/HIGH 禁审批/权重说明/职责区分均出现（`.runtime/page-polish-390-results.json` 与 8 张 390 截图）。
+- 打印检查：`StudentExtReport` 在 `emulateMedia({media:'print'})` 下侧栏 `.sidebar`、顶栏 `.topbar` 均为 `display:none`，5 个 `.no-print` 全部隐藏，打印页脚 `display:flex` 且含三层结构、“AI生成”、模型名 `glm-5.3-flash`、Prompt 版本 `ext-v2.0`、生成时间与校验摘要/SHA-256；生成 A4 PDF 成功（`.runtime/page-polish-print-results.json`、`.runtime/page-polish-ext-report-print.pdf`）。
+- 未验证/边界：浏览器检查为路由 mock 与本地 preview，非真实后端登录/全链路；未运行完整 `aud_flow`/全站 E2E、真实高德/模型、性能基准、物理打印/真实读屏/跨浏览器；未执行 git commit/push；工作区保留并行 V24/公开认证/多角色等未提交改动，非最终冻结。
+
+### 2026-12-29 20:50 登录首页与公开认证能力开放（V24，Asia/Shanghai；未提交）
+
+按用户确认实现“登录首页 + 注册/忘记密码页 + 公开自助注册/短信邮箱找回/普通用户与院系教务角色及入口”；与并行页面优化改动共同保留，未执行 git commit/push。
+
+**后端**
+
+- 迁移 `V24__public_auth_and_roles.sql`：`users` 增加 `email`/`phone` 与唯一索引，重建五角色 CHECK（`STUDENT/TEACHER/ACADEMIC_AFFAIRS/GENERAL_USER/ADMIN`），新建 `auth_verification_codes`（验证码 BCrypt 哈希、TTL、尝试次数、used_at、级联删除）。
+- `AuthController` 新增 4 个匿名端点：`GET /api/v1/auth/public-config`、`POST /api/v1/auth/register`、`POST /api/v1/auth/password-reset/request`、`POST /api/v1/auth/password-reset/confirm`；写请求保留 CSRF；`SecurityConfig` 放行。
+- `PublicAuthService`：公开注册非管理员白名单（学生必填性别/年级；邮箱/手机至少一项且各自唯一；不自动登录）；找回 6 位验证码（默认 10 分钟有效、60 秒重发冷却、最多 5 次尝试）；防枚举统一响应；重置成功更新 BCrypt 密码、递增 `credential_version`、清 `must_change_password`、写 `PASSWORD_RESET_SELF` 审计。修复 `confirmPasswordReset` 初版 `@Transactional` 导致验证码错误尝试次数被回滚的问题：移除该方法 `@Transactional`，保留错误计次落库并由测试断言 `attempts=1`。
+- `VerificationCodeDeliveryService`：SMTP（`spring-boot-starter-mail`，`MAIL_*`）、可配置短信 HTTP 网关（POST JSON `{phone, code, ttlMinutes, scene:"PASSWORD_RESET"}`，可选 Bearer）、演示日志三态（仅开发日志、不返回客户端）；`application.yml` 新增 `spring.mail` 与 `app.auth.*`，`.env.example` 补变量示例。
+- 角色扩展：`CreateUserRequest`/`UserAdminService` 允许管理员创建五类角色；`DashboardService` 对 `GENERAL_USER`/`ACADEMIC_AFFAIRS` 返回空概览；`UserMapper` 增加邮箱/手机号唯一性与登录名/邮箱/手机号查询。核查 `ClassService.listAccessible`（新角色返回空列表）、`ClassService.members`/`ReportService.getReport`（非授权角色 403），未发现新角色可通过接口读取班级、成员或体测报告。
+- 新增测试：`PublicAuthIntegrationTest`（3 项：注册/校验与重复、自助找回/重置/旧会话失效、渠道不可用等）、`VerificationCodeDeliveryServiceTest`（4 项：邮件/短信网关/日志/失败）。
+
+**前端**
+
+- 路由与权限：新增 `/general`（`general-home`，普通用户）与 `/academic-affairs`（`academic-affairs-home`，院系教务）；`/register` 路由名改为 `register`；`roleAccess.ts`、`router/index.ts`、`AppLayout.vue`、`ROLE_LABELS`、`AccountCenter.vue`、`AdminUsers.vue`（角色筛选/新建/徽章样式）适配五类角色；新角色仅单菜单首页、个人中心与通知。
+- `AccountOpenView.vue`：由静态说明改为真实注册表单（角色、学生性别/年级、邮箱/手机至少一项、密码确认；规则来自 `public-config`；提交成功跳 `/login?registered=1&login=...`）；`ForgotPasswordView.vue`：改为邮箱/短信两步验证码找回（渠道可用性/自动切换、重发冷却倒计时、确认重置后跳 `/login?reset=1`），保留按 `?role=` 的线下指引；`LoginView.vue` 增加注册/重置成功提示与 `?login=` 预填、立即注册入口；新增 `general/GeneralHome.vue`、`academic/AcademicAffairsHome.vue`。
+- `api/auth.ts`/`api/types.ts` 新增公开认证接口与类型；`LoginView.test.ts`、`PublicAuthPages.test.ts`（重写 6 项）、`auth.test.ts`、`router.test.ts`、`postLoginTarget.test.ts` 更新并通过；`AccountCenter.test.ts`（27 项）此前通过并在全量中回归。
+
+**验证（20:45 最终实跑，与并行页面优化合并工作区）**
+
+- 后端 `mvn -q test`（Java 17，`TEST_DB_URL` 指向 127.0.0.1:3307 `health_check_test`）：Flyway 迁移至 V24（24 migrations）；**29 个测试类 / 225 项**，0 失败/错误/跳过，退出码 0（含性能基准 `AnalyticsPerformanceBenchmark` 125.8 s）。
+- 前端：`npm run typecheck` 退出 0；`npm test -- --run` **51 文件 / 360 项**通过；`npm run build` 成功（Vite 19.12 s），退出码 0。
+- 真实浏览器冒烟（启动前后端后 Edge 无头）：`/register` 学生注册→跳 `/login?registered=1&login=...` 并预填账号→登录进入 `/student`；`/forgot-password` 提交邮箱→进入验证码步骤→从后端演示日志取 6 位验证码→重置成功跳 `/login?reset=1`→新密码登录进入 `/student`；注册/找回页面无硬性控制台错误（登录页未登录探测 401 除外）。验收测试账号与密码不写入仓库。
+- 未执行/边界：未联调真实 SMTP 与真实短信网关（仅 mock 单测与演示日志）；未跑完整全站浏览器 E2E、真实模型/高德；无注册/登录图形验证码、IP 限流、登录失败锁定、账号审核/激活、密码过期、MFA；管理员新建账号未采集邮箱/手机号，仍走管理员重置或线下核验；APP-01 的独立 `app_users` 与 uni-app 小程序未实现；未提交/未推送。

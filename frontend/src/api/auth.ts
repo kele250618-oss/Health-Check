@@ -1,6 +1,16 @@
 import type { AxiosRequestConfig } from 'axios'
 import { http } from './http'
-import type { CurrentUser, DashboardResponse, DemoAccount } from './types'
+import type {
+  ActionMessageResponse,
+  CurrentUser,
+  DashboardResponse,
+  DemoAccount,
+  PasswordResetConfirmPayload,
+  PasswordResetRequestPayload,
+  PublicAuthConfig,
+  RegisterPayload,
+  RegisterResponse,
+} from './types'
 
 export interface UpdateMyProfilePayload {
   displayName: string
@@ -44,5 +54,25 @@ export async function fetchDemoAccounts(): Promise<DemoAccount[]> {
 
 export async function fetchDashboard(): Promise<DashboardResponse> {
   const { data } = await http.get<DashboardResponse>('/dashboard')
+  return data
+}
+
+export async function fetchPublicAuthConfig(): Promise<PublicAuthConfig> {
+  const { data } = await http.get<PublicAuthConfig>('/auth/public-config')
+  return data
+}
+
+export async function registerAccount(payload: RegisterPayload): Promise<RegisterResponse> {
+  const { data } = await http.post<RegisterResponse>('/auth/register', payload)
+  return data
+}
+
+export async function requestPasswordReset(payload: PasswordResetRequestPayload): Promise<ActionMessageResponse> {
+  const { data } = await http.post<ActionMessageResponse>('/auth/password-reset/request', payload)
+  return data
+}
+
+export async function confirmPasswordReset(payload: PasswordResetConfirmPayload): Promise<ActionMessageResponse> {
+  const { data } = await http.post<ActionMessageResponse>('/auth/password-reset/confirm', payload)
   return data
 }

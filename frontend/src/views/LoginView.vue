@@ -19,6 +19,12 @@ const route = useRoute()
 const auth = useAuthStore()
 const { resolvedTheme } = useTheme()
 const switchedFromAccount = computed(() => route.query.switched === '1')
+const loginNotice = computed(() => {
+  if (switchedFromAccount.value) return '已退出当前账号，请登录其他账号'
+  if (route.query.registered === '1') return '账号注册成功，请使用新账号登录'
+  if (route.query.reset === '1') return '密码重置成功，请使用新密码登录'
+  return ''
+})
 
 const formRef = ref<FormInstance>()
 const form = reactive({ login: '', password: '' })
@@ -142,7 +148,13 @@ async function submit() {
   }
 }
 
-onMounted(loadDemoAccounts)
+onMounted(() => {
+  const queryLogin = route.query.login
+  if (typeof queryLogin === 'string' && queryLogin.trim()) {
+    form.login = queryLogin.trim().slice(0, 50)
+  }
+  void loadDemoAccounts()
+})
 </script>
 
 <template>
@@ -164,11 +176,11 @@ onMounted(loadDemoAccounts)
         <div class="login-card__head">
           <h2>账号登录</h2>
           <p>高校体质健康测试成绩记录、评分与解读</p>
-          <p class="login-card__guide">请使用系统管理员分配的账号登录；首次登录须修改临时密码</p>
+          <p class="login-card__guide">支持管理员分配账号或自助注册账号登录；忘记密码可通过邮箱/短信验证码自助找回；管理员重置后的首次登录须修改临时密码</p>
         </div>
 
-        <div v-if="switchedFromAccount" class="login-notice" role="status">
-          <span>已退出当前账号，请登录其他账号</span>
+        <div v-if="loginNotice" class="login-notice" role="status">
+          <span>{{ loginNotice }}</span>
         </div>
 
         <div v-if="errorMessage" class="login-alert" role="alert">
@@ -224,8 +236,8 @@ onMounted(loadDemoAccounts)
         </el-form>
 
         <p class="login-aux">
-          <span>没有账号？</span>
-          <RouterLink class="auth-link" to="/register">查看账号开通说明</RouterLink>
+          <span>还没有账号？</span>
+          <RouterLink class="auth-link" to="/register">立即注册</RouterLink>
         </p>
 
         <template v-if="showDemoSection">

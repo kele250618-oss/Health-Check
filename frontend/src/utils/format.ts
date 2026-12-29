@@ -112,6 +112,8 @@ export const ROLE_LABELS: Record<string, string> = {
   STUDENT: '学生',
   TEACHER: '教师',
   ADMIN: '管理员',
+  GENERAL_USER: '普通用户',
+  ACADEMIC_AFFAIRS: '院系教务',
 }
 
 export const STATUS_LABELS: Record<string, string> = {

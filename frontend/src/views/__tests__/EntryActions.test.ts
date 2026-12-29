@@ -16,10 +16,10 @@ function render(row: Partial<RosterRow> = {}) {
     props: { row: { studentId: 42, displayName: '测试', ...row } as RosterRow, batchId: 7, busy: false, closed: false },
   })
 }
-it('因故和缺测只通知草稿处理，不申请免测', async () => {
+it('因故和无法测试只通知草稿处理，不申请免测', async () => {
   const wrapper = render()
   for (const button of wrapper.findAll('button').slice(0, 2)) await button.trigger('click')
-  expect(wrapper.emitted('missing')?.map(a => a[1])).toEqual(['因故', '缺测'])
+  expect(wrapper.emitted('missing')?.map(a => a[1])).toEqual(['因故', '无法测试'])
   expect(applyForStudent).not.toHaveBeenCalled()
 })
 it('代申请绑定批次和学生', async () => {

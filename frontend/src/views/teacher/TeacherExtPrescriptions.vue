@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Check, Close, EditPen, RefreshRight } from '@element-plus/icons-vue'
+import { Check, Close, EditPen, RefreshRight, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -11,6 +11,7 @@ import {
   reviewPrescription,
   type FittVpDraft,
   type PrescriptionView,
+  type ScreeningLevel,
 } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { formatDateTime } from '@/utils/format'
@@ -35,7 +36,16 @@ const STATE_LABELS: Record<string, string> = {
 
 const LEVEL_LABELS: Record<string, string> = { LOW: '低风险', MEDIUM: '中风险', HIGH: '高风险' }
 
+type LevelFilter = 'ALL' | ScreeningLevel
+const LEVEL_OPTIONS: { value: LevelFilter; label: string }[] = [
+  { value: 'ALL', label: '全部风险' },
+  { value: 'LOW', label: '低风险' },
+  { value: 'MEDIUM', label: '中风险' },
+  { value: 'HIGH', label: '高风险' },
+]
+
 const stateFilter = ref('PENDING_REVIEW')
+const levelFilter = ref<LevelFilter>('ALL')
 const loading = ref(true)
 const loadError = ref('')
 const items = ref<PrescriptionView[]>([])
@@ -47,31 +57,84 @@ const draftText = ref('')
 const submitting = ref(false)
 const itemNameMap = ref<Record<string, string>>({})
 
+function isHighLevel(level: string | null | undefined): boolean {
+  return (level || '').toUpperCase() === 'HIGH'
+}
+
 /** 关注项目：编码 → “50 米跑（run50）” */
 function focusLabel(draft: FittVpDraft | null): string {
   const codes = draft?.focusItems || []
   return codes.map((code) => itemLabel(code, itemNameMap.value)).join('、') || '—'
 }
 
-const canReview = computed(() => selected.value?.state === 'PENDING_REVIEW')
-const isMediumOrLow = computed(() => selected.value && selected.value.screeningLevel !== 'HIGH')
+/** 按风险等级过滤当前已加载列表；状态筛选仍由服务端按 state 参数处理。 */
+const filteredItems = computed(() => {
+  if (levelFilter.value === 'ALL') return items.value
+  return items.value.filter((p) => (p.screeningLevel || '').toUpperCase() === levelFilter.value)
+})
+
+const isHighRisk = computed(() => isHighLevel(selected.value?.screeningLevel))
+const isMediumOrLow = computed(() => !!selected.value && !isHighRisk.value)
+// 高风险（即使异常数据 state=PENDING_REVIEW）同样禁止复核通过，审批区不渲染且提交函数内再次拦截。
+const canReview = computed(() => selected.value?.state === 'PENDING_REVIEW' && !isHighRisk.value)
+
+const emptyDescription = computed(() =>
+  levelFilter.value === 'HIGH' && stateFilter.value !== '' && stateFilter.value !== 'ALL' && stateFilter.value !== 'REFERRAL_ONLY'
+    ? '高风险记录通常为「仅转诊」状态，请将复核状态切换为「仅转诊」或「全部状态」查看。'
+    : '切换上方复核状态或风险等级筛选查看其他记录。',
+)
 
 function errorMessage(err: unknown): string {
   return err instanceof ApiError ? err.message : '请求失败，请稍后重试'
+}
+
+/**
+ * 状态参数：后端以 PENDING_REVIEW 作为缺省状态，只有显式传 ALL 才返回全部状态。
+ * 因此「全部状态」（''）必须映射为 ALL，否则会误落到待复核队列。
+ */
+function stateParam(): string {
+  return stateFilter.value ? stateFilter.value : 'ALL'
+}
+
+/**
+ * 让选中项与当前筛选后的列表保持同步：
+ * 1) 原选中项仍在筛选结果中 → 用列表最新数据更新选中；
+ * 2) 刚提交复核且记录仍为待复核（如 REVISE）但暂未出现在列表 → 保留该记录；
+ * 3) 原选中项被过滤掉 → 自动选中首个，列表为空则清空详情。
+ */
+async function syncSelection(options: { keep?: PrescriptionView | null } = {}) {
+  const list = filteredItems.value
+  const targetId = options.keep?.id ?? selected.value?.id
+  const matched = targetId != null ? list.find((p) => p.id === targetId) : undefined
+  if (matched) {
+    selected.value = matched
+    return
+  }
+  const keep = options.keep
+  if (
+    keep &&
+    keep.state === 'PENDING_REVIEW' &&
+    (levelFilter.value === 'ALL' || (keep.screeningLevel || '').toUpperCase() === levelFilter.value)
+  ) {
+    selected.value = keep
+    return
+  }
+  if (list.length === 0) {
+    selected.value = null
+    return
+  }
+  // 原选中项已被过滤掉：先清空详情，再自动选中过滤后的首个。
+  selected.value = null
+  const ok = await selectItem(list[0])
+  if (!ok) selected.value = null
 }
 
 async function loadList() {
   loading.value = true
   loadError.value = ''
   try {
-    items.value = await listTeacherPrescriptions(stateFilter.value || undefined)
-    if (selected.value && items.value.some((p) => p.id === selected.value?.id)) {
-      // 保持选中项与列表同步
-      selected.value = items.value.find((p) => p.id === selected.value?.id) || null
-    } else {
-      selected.value = null
-      if (items.value.length > 0) await selectItem(items.value[0])
-    }
+    items.value = await listTeacherPrescriptions(stateParam())
+    await syncSelection()
   } catch (err) {
     loadError.value = errorMessage(err)
   } finally {
@@ -79,7 +142,7 @@ async function loadList() {
   }
 }
 
-async function selectItem(item: PrescriptionView) {
+async function selectItem(item: PrescriptionView): Promise<boolean> {
   detailLoading.value = true
   try {
     const detail = await getTeacherPrescription(item.id)
@@ -87,8 +150,10 @@ async function selectItem(item: PrescriptionView) {
     action.value = 'APPROVE'
     comment.value = ''
     draftText.value = detail.fittVpDraft ? JSON.stringify(detail.fittVpDraft, null, 2) : ''
+    return true
   } catch (err) {
     ElMessage.error(errorMessage(err))
+    return false
   } finally {
     detailLoading.value = false
   }
@@ -96,6 +161,15 @@ async function selectItem(item: PrescriptionView) {
 
 async function submitReview() {
   if (!selected.value || submitting.value) return
+  // 硬性拦截：高风险记录仅展示转诊建议，即使异常数据 state=PENDING_REVIEW 也不存在 APPROVE 提交路径。
+  if (isHighLevel(selected.value.screeningLevel)) {
+    ElMessage.warning('高风险仅展示转诊建议，禁止审批通过')
+    return
+  }
+  if (selected.value.state !== 'PENDING_REVIEW') {
+    ElMessage.warning('仅待复核状态可提交复核')
+    return
+  }
   if ((action.value === 'REJECT' || action.value === 'REVISE') && comment.value.trim().length < 2) {
     ElMessage.warning('驳回或修订必须填写复核意见')
     return
@@ -120,17 +194,24 @@ async function submitReview() {
     ElMessage.success(
       action.value === 'APPROVE' ? '已通过复核，处方进入可执行状态' : action.value === 'REJECT' ? '已驳回该处方' : '已修订并保存草案',
     )
-    const keepId = updated.id
-    items.value = await listTeacherPrescriptions(stateFilter.value || undefined)
-    if (!items.value.some((p) => p.id === keepId) && updated.state === 'PENDING_REVIEW') {
-      selected.value = updated
-    }
+    items.value = await listTeacherPrescriptions(stateParam())
+    await syncSelection({ keep: updated })
   } catch (err) {
     ElMessage.error(errorMessage(err))
   } finally {
     submitting.value = false
   }
 }
+
+// 风险等级仅做客户端过滤，不重复请求接口；筛选后自动同步选中项。
+watch(levelFilter, () => {
+  void syncSelection()
+})
+
+// 状态切换由服务端筛选；保留既有加载逻辑（默认待复核）。
+watch(stateFilter, () => {
+  void loadList()
+})
 
 onMounted(() => {
   loadList()
@@ -145,34 +226,49 @@ onMounted(() => {
     <PageHeader
       eyebrow="教师端 · 处方复核"
       title="训练指南草案复核"
-      description="只可见本人任教班级学生的处方；仅「待复核」状态可审核。高风险记录已由系统阻断为仅转诊，不进入复核队列。"
+      description="只可见本人任教班级学生的处方；仅「待复核」且非高风险的记录可审核。高风险记录仅展示转诊建议，禁止审批通过；可按复核状态与风险等级筛选查看。"
     >
       <template #actions>
-        <el-select v-model="stateFilter" style="width: 150px" @change="loadList">
-          <el-option v-for="o in STATE_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
-        </el-select>
         <el-button :loading="loading" @click="loadList"><el-icon><RefreshRight /></el-icon><span>刷新</span></el-button>
       </template>
     </PageHeader>
+
+    <section class="hc-card hc-card--padded filter-bar" aria-label="处方筛选">
+      <label class="filter-field">
+        <span>复核状态</span>
+        <el-select v-model="stateFilter" class="filter-select" aria-label="按复核状态筛选">
+          <el-option v-for="o in STATE_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
+        </el-select>
+      </label>
+      <label class="filter-field">
+        <span>风险等级</span>
+        <el-select v-model="levelFilter" class="filter-select" aria-label="按风险等级筛选">
+          <el-option v-for="o in LEVEL_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
+        </el-select>
+      </label>
+      <span class="filter-hint">
+        当前列表 {{ filteredItems.length }} 条<template v-if="levelFilter !== 'ALL'">（全部风险 {{ items.length }} 条）</template>
+      </span>
+    </section>
 
     <div class="review-grid">
       <section class="panel list-panel">
         <div class="panel__head">
           <h2>处方列表</h2>
-          <span class="count">{{ items.length }} 条</span>
+          <span class="count">{{ filteredItems.length }} 条</span>
         </div>
-        <StatePanel v-if="loading && items.length === 0" type="loading" compact />
+        <StatePanel v-if="loading && filteredItems.length === 0" type="loading" compact />
         <StatePanel v-else-if="loadError" type="error" compact title="加载失败" :description="loadError" @retry="loadList" />
         <StatePanel
-          v-else-if="items.length === 0"
+          v-else-if="filteredItems.length === 0"
           type="empty"
           compact
           title="当前筛选条件下没有处方"
-          description="切换上方状态筛选查看其他记录。"
+          :description="emptyDescription"
         />
         <div v-else class="list">
           <button
-            v-for="p in items"
+            v-for="p in filteredItems"
             :key="p.id"
             type="button"
             class="list-item"
@@ -201,19 +297,28 @@ onMounted(() => {
               <p>测试 #{{ selected.testId }} · {{ formatDateTime(selected.createdAt) }} · 当前状态：{{ STATE_LABELS[selected.state] || selected.state }}</p>
             </div>
             <div class="detail-badges">
-              <span class="chip" :class="`chip--${selected.screeningLevel.toLowerCase()}`">{{ LEVEL_LABELS[selected.screeningLevel] }}</span>
+              <span class="chip" :class="`chip--${(selected.screeningLevel || 'unknown').toLowerCase()}`">
+                {{ LEVEL_LABELS[selected.screeningLevel] || selected.screeningLevel || '未知风险' }}
+              </span>
               <StatusTag :status="selected.state" :label="STATE_LABELS[selected.state] || selected.state" />
             </div>
           </div>
 
-          <div v-if="selected.referralAdvice" class="referral">
+          <div v-if="isHighRisk" class="referral referral--high" role="note">
+            <strong>高风险仅展示转诊建议，禁止审批通过</strong>
+            <p class="referral__advice">
+              <span class="referral__label">转诊建议：</span>{{ selected.referralAdvice || '暂未返回转诊建议，请以校医院或正规医疗机构的运动风险评估为准。' }}
+            </p>
+            <p>高风险记录不生成可执行处方草案，系统已阻断其提交与执行；本页不提供通过、驳回或修订操作。</p>
+          </div>
+          <div v-else-if="selected.referralAdvice" class="referral">
             <strong>转诊建议：</strong>{{ selected.referralAdvice }}
-            <p>高风险记录不生成处方草案，系统已阻断其提交与执行。</p>
+            <p>该记录附带转诊建议，请结合医疗评估意见处理。</p>
           </div>
 
           <div v-if="detailLoading" class="loading-inline">正在加载处方详情…</div>
 
-          <template v-else-if="selected.fittVpDraft">
+          <template v-else-if="!isHighRisk && selected.fittVpDraft">
             <div class="fitt-grid">
               <div class="fitt-item"><span>F 频次（每周练几次）</span><strong>每周 {{ selected.fittVpDraft.frequency?.sessionsPerWeek }} 次</strong><p>{{ selected.fittVpDraft.frequency?.note }}</p></div>
               <div class="fitt-item"><span>I 强度（主观疲劳感觉 RPE）</span><strong>RPE {{ selected.fittVpDraft.intensity?.rpeLow }}–{{ selected.fittVpDraft.intensity?.rpeHigh }} · {{ rpeLevelLabel(selected.fittVpDraft.intensity?.rpeLow, selected.fittVpDraft.intensity?.rpeHigh) }}</strong><p>{{ selected.fittVpDraft.intensity?.note }}</p></div>
@@ -266,6 +371,10 @@ onMounted(() => {
               </el-button>
             </div>
           </div>
+          <div v-else-if="isHighRisk" class="locked-note locked-note--high">
+            <el-icon><Warning /></el-icon>
+            <span>高风险记录不进入复核流程，不提供通过、驳回或修订操作。</span>
+          </div>
           <div v-else-if="!canReview" class="locked-note">
             <el-icon><Close /></el-icon>
             <span>当前状态为「{{ STATE_LABELS[selected.state] || selected.state }}」，不可再次复核；仅待复核状态可操作。</span>
@@ -281,6 +390,36 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.filter-field :deep(.el-select) {
+  width: 160px;
+  max-width: 100%;
+}
+
+.filter-hint {
+  padding-bottom: 8px;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
 }
 
 .review-grid {
@@ -426,6 +565,24 @@ onMounted(() => {
   margin-top: 4px;
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
+}
+
+.referral--high {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+}
+
+.referral p.referral__advice {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.referral__label {
+  font-weight: 600;
+  color: var(--color-danger);
 }
 
 .loading-inline {
@@ -576,6 +733,14 @@ onMounted(() => {
   color: var(--color-text-tertiary);
 }
 
+.locked-note--high {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
 @media (max-width: 1000px) {
   .review-grid {
     grid-template-columns: 1fr;
@@ -588,6 +753,23 @@ onMounted(() => {
 @media (max-width: 640px) {
   .fitt-grid {
     grid-template-columns: 1fr;
+  }
+  .detail-head {
+    flex-wrap: wrap;
+  }
+  .filter-bar {
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+  .filter-field {
+    flex: 1 1 140px;
+  }
+  .filter-field :deep(.el-select) {
+    width: 100%;
+  }
+  .filter-hint {
+    flex: 1 1 100%;
+    padding-bottom: 0;
   }
 }
 </style>

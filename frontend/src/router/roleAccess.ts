@@ -13,6 +13,8 @@ export const ROLE_ACCESS_CONFIG: Record<Role, RoleAccessConfig> = {
   STUDENT: { homePath: '/student', areaPrefix: '/student' },
   TEACHER: { homePath: '/teacher', areaPrefix: '/teacher' },
   ADMIN: { homePath: '/admin', areaPrefix: '/admin' },
+  GENERAL_USER: { homePath: '/general', areaPrefix: '/general' },
+  ACADEMIC_AFFAIRS: { homePath: '/academic-affairs', areaPrefix: '/academic-affairs' },
 }
 
 /** 所有已登录角色均可访问的项目公共页面（与对应路由的 meta.roles 全角色声明保持一致）。 */

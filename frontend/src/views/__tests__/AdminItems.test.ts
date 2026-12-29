@@ -9,6 +9,11 @@ const mocks = vi.hoisted(() => ({
   listItems: vi.fn(),
   createItem: vi.fn(),
   updateItem: vi.fn(),
+  push: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: mocks.push }),
 }))
 
 vi.mock('@/api/admin', () => ({
@@ -218,6 +223,54 @@ describe('AdminItems 口径与约束', () => {
     await cards[0].findAll('button')[1].trigger('click')
     await flushPromises()
     expect(document.body.textContent).toContain('编辑项目 · run50')
+    wrapper.unmount()
+  })
+
+  it('在页头下方展示权重只读说明并提供评分规则跳转，不新增权重字段', async () => {
+    const wrapper = await mountItems()
+
+    const note = wrapper.find('.weight-note')
+    expect(note.exists()).toBe(true)
+    expect(note.attributes('aria-label')).toContain('权重不在项目字典中维护')
+    expect(note.text()).toContain('权重不在项目字典中维护')
+    expect(note.text()).toContain('权重随评分规则集与分组配置')
+    expect(note.text()).toContain('同一项目在不同规则集/性别年级分组下权重可能不同')
+    expect(note.text()).toContain('评分规则')
+
+    const header = wrapper.get('.page-head').element
+    const table = wrapper.get('.table-shell').element
+    expect(header.compareDocumentPosition(note.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(note.element.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    // 只读说明：不提供权重输入字段或权重列
+    expect(note.find('input').exists()).toBe(false)
+    expect(wrapper.find('input[placeholder*="权重"]').exists()).toBe(false)
+
+    const rulesButton = note.findAll('button').find((button) => button.text().includes('前往评分规则'))
+    expect(rulesButton).toBeTruthy()
+    await rulesButton!.trigger('click')
+    await flushPromises()
+    expect(mocks.push).toHaveBeenCalledTimes(1)
+    expect(mocks.push).toHaveBeenCalledWith('/admin/rules')
+
+    wrapper.unmount()
+  })
+
+  it('口径与约束弹窗补充权重归属说明，并保留既有约束文本', async () => {
+    const wrapper = await mountItems()
+    const trigger = wrapper.find('button[aria-label="查看项目字典口径与维护约束"]')
+    await trigger.trigger('click')
+    await flushPromises()
+
+    const dialogText = (document.body.textContent || '').replace(/\s+/g, ' ')
+    expect(dialogText).toContain('权重说明')
+    expect(dialogText).toContain('权重不在项目字典中维护：权重随评分规则集与分组配置')
+    expect(dialogText).toContain('请在「评分规则」中查看与调整')
+    // 既有约束文本仍保留
+    expect(dialogText).toContain('标准依据')
+    expect(dialogText).toContain('维护字段')
+    expect(dialogText).toContain('维护约束')
+    expect(dialogText).toContain('不做自动换算')
     wrapper.unmount()
   })
 })

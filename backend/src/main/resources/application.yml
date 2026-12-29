@@ -53,6 +53,19 @@ spring:
   web:
     resources:
       add-mappings: false
+  # 邮箱验证码发送；MAIL_HOST 留空时仅在 APP_DEMO_ENABLED=true 的开发/演示环境写入后端日志
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS:true}
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
@@ -84,6 +97,21 @@ app:
         api-key: ${MODEL_FALLBACK_1_API_KEY:${ZAI_API_KEY:}}
         timeout-seconds: ${MODEL_FALLBACK_1_TIMEOUT_SECONDS:30}
         enabled: ${MODEL_FALLBACK_1_ENABLED:true}
+  auth:
+    registration-enabled: ${AUTH_REGISTRATION_ENABLED:true}
+    code-ttl-minutes: ${AUTH_CODE_TTL_MINUTES:10}
+    resend-cooldown-seconds: ${AUTH_CODE_RESEND_COOLDOWN_SECONDS:60}
+    max-verify-attempts: ${AUTH_CODE_MAX_ATTEMPTS:5}
+    # 仅在显式开启或演示模式下允许把验证码写入后端日志；生产务必设置 APP_DEMO_ENABLED=false
+    dev-log-enabled: ${AUTH_DEV_CODE_LOG_ENABLED:${APP_DEMO_ENABLED:false}}
+    email:
+      enabled: ${AUTH_EMAIL_ENABLED:true}
+      from: ${MAIL_FROM:${MAIL_USERNAME:no-reply@health-check.local}}
+    sms:
+      enabled: ${AUTH_SMS_ENABLED:false}
+      endpoint: ${AUTH_SMS_ENDPOINT:}
+      api-key: ${AUTH_SMS_API_KEY:}
+      timeout-seconds: ${AUTH_SMS_TIMEOUT_SECONDS:5}
   import-config:
     preview-ttl-minutes: 30
     max-rows: 2000

@@ -266,4 +266,21 @@ describe('StudentGrowthMeals 外出就餐一等场景', () => {
     expect(text).toContain('未收录，无法判断')
     expect(text).toContain('营养数据为参考值')
   })
+
+  it('顶部职责区分说明：本页负责实际餐食，可互跳到营养目标区间页，并保留返回工作台', async () => {
+    const note = wrapper.find('.scope-note')
+    expect(note.exists()).toBe(true)
+    expect(note.attributes('aria-label')).toBe('页面职责区分说明')
+    const noteText = note.text()
+    expect(noteText).toContain('本页职责：外出就餐、自由查询与食堂选餐的实际餐食')
+    expect(noteText).toContain('具体某餐吃了什么、食物营养查询、过敏原提醒与校内食堂选餐组合')
+    expect(noteText).toContain('每日能量与宏量营养素目标区间及三餐搭配参考')
+    expect(noteText).toContain('营养目标区间与搭配参考')
+
+    await findButton(wrapper, '去「营养目标区间与搭配参考」').trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/ext/nutrition')
+
+    await findButton(wrapper, '返回工作台').trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/growth')
+  })
 })

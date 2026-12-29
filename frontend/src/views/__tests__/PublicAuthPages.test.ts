@@ -1,196 +1,245 @@
-import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, reactive, nextTick } from 'vue'
-import AccountOpenView from '@/views/AccountOpenView.vue'
-import ForgotPasswordView from '@/views/ForgotPasswordView.vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PublicAuthConfig } from '@/api/types'
 
-const query = reactive<{role?: string | string[]}>({})
-vi.mock('vue-router', () => ({ useRoute: () => ({ query }) }))
+const mocks = vi.hoisted(() => ({
+  replace: vi.fn(),
+  push: vi.fn(),
+  route: { query: {} as Record<string, string> },
+  messageSuccess: vi.fn(),
+  messageError: vi.fn(),
+}))
 
-const RouterLinkStub = defineComponent({
-  name: 'RouterLink',
-  props: { to: { type: [String, Object], required: true } },
-  setup(props, { slots }) {
-    return () => {
-      const to = typeof props.to === 'string' ? props.to : ''
-      return h('a', { href: to, 'data-to': to }, slots.default?.())
-    }
-  },
+vi.mock('vue-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('vue-router')>()
+  return {
+    ...actual,
+    useRouter: () => ({ replace: mocks.replace, push: mocks.push }),
+    useRoute: () => mocks.route,
+  }
 })
 
-function mountPage(component: typeof AccountOpenView | typeof ForgotPasswordView) {
-  return mount(component, {
-    global: { stubs: { RouterLink: RouterLinkStub } },
-    attachTo: document.body,
-  })
+vi.mock('element-plus', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('element-plus')>()
+  return {
+    ...actual,
+    ElMessage: { success: mocks.messageSuccess, error: mocks.messageError },
+  }
+})
+
+vi.mock('@/api/auth', () => ({
+  fetchPublicAuthConfig: vi.fn(),
+  registerAccount: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  confirmPasswordReset: vi.fn(),
+}))
+
+import AccountOpenView from '@/views/AccountOpenView.vue'
+import ForgotPasswordView from '@/views/ForgotPasswordView.vue'
+import { confirmPasswordReset, fetchPublicAuthConfig, registerAccount, requestPasswordReset } from '@/api/auth'
+
+const mockedConfig = vi.mocked(fetchPublicAuthConfig)
+const mockedRegister = vi.mocked(registerAccount)
+const mockedRequestReset = vi.mocked(requestPasswordReset)
+const mockedConfirmReset = vi.mocked(confirmPasswordReset)
+
+const baseConfig: PublicAuthConfig = {
+  registrationEnabled: true,
+  registrationRoles: ['STUDENT', 'TEACHER', 'ACADEMIC_AFFAIRS', 'GENERAL_USER'],
+  emailAvailable: true,
+  smsAvailable: true,
+  devLogDelivery: true,
+  codeTtlMinutes: 10,
+  resendCooldownSeconds: 60,
 }
 
-describe('公开指引页：账号开通说明 / 忘记密码', () => {
-  afterEach(() => {
-    delete query.role
-    document.body.innerHTML = ''
-    vi.restoreAllMocks()
-    vi.unstubAllGlobals()
-    window.localStorage.clear()
-    window.sessionStorage.clear()
+const RouterLinkStub = {
+  props: ['to'],
+  template: '<a><slot /></a>',
+}
+
+function mountOptions() {
+  return {
+    global: {
+      stubs: {
+        RouterLink: RouterLinkStub,
+        'router-link': RouterLinkStub,
+      },
+    },
+  }
+}
+
+describe('公开认证页：注册账号 / 忘记密码', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.route.query = {}
+    mockedConfig.mockResolvedValue({ ...baseConfig })
+    mockedRegister.mockResolvedValue({
+      id: 1,
+      login: 'new_student',
+      displayName: '新同学',
+      role: 'STUDENT',
+      message: '注册成功，请使用新账号登录',
+    })
+    mockedRequestReset.mockResolvedValue({
+      message: '如果账号存在且已绑定该联系方式，验证码已发送，请在有效期内完成验证。',
+    })
+    mockedConfirmReset.mockResolvedValue({ message: '密码重置成功，请使用新密码登录' })
   })
 
-  it('账号开通说明：说明不开放自助注册、按角色开通方式与初始密码安全提示', () => {
-    const wrapper = mountPage(AccountOpenView)
-    const main = wrapper.find('main.guide-page')
-    expect(main.exists()).toBe(true)
-    expect(main.attributes('aria-labelledby')).toBe('account-open-title')
-    expect(wrapper.find('.brand').exists()).toBe(true)
+  it('注册页展示开放角色与联系方式要求，提交学生注册后跳回登录页并带入账号', async () => {
+    const wrapper = mount(AccountOpenView, mountOptions())
+    await flushPromises()
 
-    const title = wrapper.find('#account-open-title')
-    expect(title.exists()).toBe(true)
-    expect(title.element.tagName).toBe('H1')
-    expect(title.text()).toBe('账号开通说明')
+    const roleOptions = wrapper.find('select[name="role"]').findAll('option').map((item) => item.text())
+    expect(roleOptions).toEqual(expect.arrayContaining(['学生', '教师', '院系教务', '普通用户']))
+    expect(wrapper.text()).toContain('邮箱和手机号至少填写一项')
 
-    const text = wrapper.text()
-    expect(text).toContain('本系统不开放公开自助注册')
-    for (const phrase of ['不提供短信/邮箱验证码或自助找回', '先核对名单', '院系教务是线下登记/核验联络人，不是系统角色',
-      '普通用户当前未开放', 'APP-01', '临时密码仅展示一次', '首次登录必须修改密码', '原密码和旧登录会话失效',
-      '使用新密码重新登录', '本页面仅提供账号开通说明，不提供注册申请或提交入口。']) {
-      expect(text).toContain(phrase)
-    }
-    expect(text).toContain('由系统管理员在“账号管理”中统一创建')
-    expect(text).toContain('CSV 批量导入')
-    expect(text).toContain('按角色开通方式')
-    expect(text).toContain('学生')
-    expect(text).toContain('先由任课教师或院系教务核对姓名、学号、班级信息')
-    expect(text).toContain('再由系统管理员统一创建账号')
-    expect(text).toContain('姓名、学号、班级信息')
-    expect(text).toContain('教师')
-    expect(text).toContain('由系统管理员创建账号并配置班级授权')
-    expect(text).toContain('管理员')
-    expect(text).toContain('由系统管理员开通')
-    expect(text).toContain('初始账号与密码由系统管理员统一发放')
-    expect(text).toContain('请勿在群聊、邮件或公共文档中传播密码')
-    expect(text).toContain('登录后可在“个人中心”修改显示名和密码')
-    expect(text).not.toContain('立即注册')
-    expect(text).not.toContain('学校管理员或院系教务')
-    expect(text).not.toContain('由管理员或院系按班级名单开通')
-    expect(text).not.toContain('由管理员开通账号并配置班级授权')
+    await wrapper.find('input[name="login"]').setValue('new_student')
+    await wrapper.find('input[name="displayName"]').setValue('新同学')
+    await wrapper.find('select[name="sex"]').setValue('FEMALE')
+    await wrapper.find('select[name="grade"]').setValue('UG2')
+    await wrapper.find('input[name="email"]').setValue('new_student@example.com')
+    await wrapper.find('input[name="password"]').setValue('NewPass!123')
+    await wrapper.find('input[name="confirmPassword"]').setValue('NewPass!123')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
 
-    const back = wrapper.find('a.guide-btn[href="/login"]')
-    expect(back.exists()).toBe(true)
-    expect(back.text()).toBe('返回登录')
-    const forgot = wrapper.find('a.guide-link[href="/forgot-password"]')
-    expect(forgot.exists()).toBe(true)
-    expect(forgot.text()).toBe('忘记密码？')
-    expect(forgot.classes()).toContain('guide-link')
-
-    // 只有说明内容，没有注册/提交表单，也不调用任何接口
-    expect(wrapper.find('form').exists()).toBe(false)
-    expect(wrapper.find('input').exists()).toBe(false)
-    expect(wrapper.find('button').exists()).toBe(false)
-    expect(wrapper.find('textarea').exists()).toBe(false)
-    expect(wrapper.findAll('a')).toHaveLength(3)
+    expect(mockedRegister).toHaveBeenCalledWith({
+      login: 'new_student',
+      displayName: '新同学',
+      role: 'STUDENT',
+      password: 'NewPass!123',
+      confirmPassword: 'NewPass!123',
+      email: 'new_student@example.com',
+      phone: undefined,
+      sex: 'FEMALE',
+      grade: 'UG2',
+    })
+    expect(mocks.messageSuccess).toHaveBeenCalledWith('注册成功，请使用新账号登录')
+    expect(mocks.replace).toHaveBeenCalledWith({
+      name: 'login',
+      query: { registered: '1', login: 'new_student' },
+    })
     wrapper.unmount()
   })
 
-  it('忘记密码：说明未启用自助找回，给出五步有序指引且不含假输入框或发送按钮', () => {
-    const fetchSpy = vi.fn()
-    vi.stubGlobal('fetch', fetchSpy)
-    const wrapper = mountPage(ForgotPasswordView)
-    const main = wrapper.find('main.guide-page')
-    expect(main.exists()).toBe(true)
-    expect(main.attributes('aria-labelledby')).toBe('forgot-password-title')
-    expect(wrapper.find('.brand').exists()).toBe(true)
+  it('注册页未填写邮箱/手机号、密码不一致或后端报错时阻止提交并显示错误', async () => {
+    const wrapper = mount(AccountOpenView, mountOptions())
+    await flushPromises()
 
-    const title = wrapper.find('#forgot-password-title')
-    expect(title.exists()).toBe(true)
-    expect(title.element.tagName).toBe('H1')
-    expect(title.text()).toBe('忘记密码')
+    await wrapper.find('input[name="login"]').setValue('new_user')
+    await wrapper.find('input[name="displayName"]').setValue('新用户')
+    await wrapper.find('select[name="sex"]').setValue('MALE')
+    await wrapper.find('select[name="grade"]').setValue('UG1')
+    await wrapper.find('input[name="password"]').setValue('NewPass!123')
+    await wrapper.find('input[name="confirmPassword"]').setValue('NewPass!123')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('请至少填写邮箱或手机号')
+    expect(mockedRegister).not.toHaveBeenCalled()
 
-    const text = wrapper.text()
-    expect(text).toContain('当前系统未启用短信或邮箱自助找回')
-    expect(text).toContain('由系统管理员核验身份后重置密码并发放临时密码')
-    expect(text).toContain('首次登录后须先修改密码')
-    expect(text).toContain('本页面仅提供密码重置指引，不会提交任何重置请求。')
-
-    const steps = wrapper.findAll('ol.guide-steps > li')
-    expect(steps).toHaveLength(5)
-    expect(steps[0].text()).toContain('确认账号类型与本人身份信息')
-    expect(steps[0].text()).toContain('姓名、学号/工号、班级')
-    expect(steps[1].text()).toContain('联系任课教师、院系教务或系统管理员登记')
-    expect(steps[1].text()).toContain('通过校内正式渠道说明需要处理体测系统账号密码问题')
-    expect(steps[2].text()).toContain('由系统管理员重置密码并发放临时密码')
-    expect(steps[2].text()).toContain('一次性告知临时密码')
-    expect(steps[3].text()).toContain('使用临时密码登录并修改密码')
-    expect(steps[3].text()).toContain('首次登录后须先修改密码')
-    expect(steps[3].text()).toContain('原密码和旧登录会话失效')
-    expect(steps[4].text()).toContain('任何工作人员不会索要你的原密码')
-    expect(steps[4].text()).toContain('不要把密码发给他人或发在群聊中')
-    expect(text).not.toContain('暂未开放后台自助重置密码入口')
-    expect(text).not.toContain('通过管理员或院系教务核验身份后重置密码')
-
-    const back = wrapper.find('a.guide-btn[href="/login"]')
-    expect(back.exists()).toBe(true)
-    expect(back.text()).toBe('返回登录')
-    const open = wrapper.find('a.guide-link[href="/register"]')
-    expect(open.exists()).toBe(true)
-    expect(open.text()).toBe('账号开通说明')
-    expect(open.classes()).toContain('guide-link')
-
-    // 不提供假邮箱/手机号输入框、发送验证码/重置链接按钮或表单
-    expect(wrapper.find('form').exists()).toBe(false)
-    expect(wrapper.find('input').exists()).toBe(false)
-    expect(wrapper.find('button').exists()).toBe(false)
-    expect(wrapper.find('textarea').exists()).toBe(false)
-    expect(text).not.toContain('发送验证码')
-    expect(text).not.toContain('发送重置链接')
-    expect(wrapper.findAll('a')).toHaveLength(7)
-    expect(wrapper.findAll('nav a').map(a => a.attributes('href'))).toEqual([
-      '/forgot-password', '/forgot-password?role=student', '/forgot-password?role=teacher', '/forgot-password?role=admin',
-    ])
-    expect(wrapper.findAll('summary')).toHaveLength(4)
-    for (const phrase of ['办理前准备', '重置后变化', '常见问题', '临时密码仅展示一次', '所有已登录会话失效', '停用账号']) {
-      expect(text).toContain(phrase)
-    }
-    expect(fetchSpy).not.toHaveBeenCalled()
+    await wrapper.find('input[name="email"]').setValue('new_user@example.com')
+    mockedRegister.mockRejectedValueOnce(new Error('账号已存在'))
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('账号已存在')
     wrapper.unmount()
   })
 
-  it.each([
-    ['student', '学生', '联系任课教师或院系教务登记', '姓名、学号、班级'],
-    ['teacher', '教师', '联系所在院系教务或教学负责人登记核验', '工号、所在院系'],
-    ['admin', '管理员', '联系其他系统管理员或学校信息化主管部门', '不能重置当前登录账号'],
-    ['GENERAL_USER', '通用', '联系任课教师、院系教务或系统管理员登记', '学号/工号'],
-  ])('仅切换角色指引 %s', async (role, label, contact, identity) => {
-    const wrapper = mountPage(ForgotPasswordView)
-    query.role = role
-    await nextTick()
-    expect(wrapper.get('nav [aria-current="page"]').text()).toBe(label)
-    expect(wrapper.get('li:nth-child(2)').text()).toContain(contact)
-    expect(wrapper.text()).toContain(identity)
-    expect(wrapper.text()).not.toContain('GENERAL_USER')
-    if (role === 'teacher') expect(wrapper.text()).not.toContain('联系任课教师')
-    if (role === 'admin') expect(wrapper.text()).toContain('另一名管理员在“账号管理”')
-    expect(wrapper.find('form,input,textarea,button').exists()).toBe(false)
-    query.role = ['admin', 'student']
-    await nextTick()
-    expect(wrapper.get('nav [aria-current="page"]').text()).toBe('通用')
+  it('忘记密码：请求验证码后进入第二步，提交 6 位验证码与新密码后跳回登录页', async () => {
+    const wrapper = mount(ForgotPasswordView, mountOptions())
+    await flushPromises()
+
+    await wrapper.find('input[name="identifier"]').setValue('new_user')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(mockedRequestReset).toHaveBeenCalledWith({ identifier: 'new_user', channel: 'EMAIL' })
+    expect(wrapper.text()).toContain('验证并重置密码')
+    expect(wrapper.text()).toContain('演示环境未配置邮件/短信时，验证码会写入后端日志')
+
+    await wrapper.find('input[name="code"]').setValue('123456')
+    await wrapper.find('input[name="newPassword"]').setValue('ResetPass!456')
+    await wrapper.find('input[name="confirmPassword"]').setValue('ResetPass!456')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(mockedConfirmReset).toHaveBeenCalledWith({
+      identifier: 'new_user',
+      channel: 'EMAIL',
+      code: '123456',
+      newPassword: 'ResetPass!456',
+      confirmPassword: 'ResetPass!456',
+    })
+    expect(mocks.replace).toHaveBeenCalledWith({ name: 'login', query: { reset: '1' } })
     wrapper.unmount()
   })
 
-  it('两页及角色切换不调用接口、不写入浏览器存储', async () => {
-    window.localStorage.clear()
-    window.sessionStorage.clear()
-    vi.stubGlobal('fetch', vi.fn())
-    const write = vi.spyOn(Storage.prototype, 'setItem')
-    const open = mountPage(AccountOpenView)
-    const forgot = mountPage(ForgotPasswordView)
-    for (const role of ['student', 'teacher', 'admin', 'unknown']) {
-      query.role = role
-      await nextTick()
-    }
-    expect(fetch).not.toHaveBeenCalled()
-    expect(write).not.toHaveBeenCalled()
-    expect(window.localStorage.length).toBe(0)
-    expect(window.sessionStorage.length).toBe(0)
-    open.unmount()
-    forgot.unmount()
+  it('忘记密码：邮箱通道不可用时禁用邮箱选项并自动切换到可用短信通道', async () => {
+    mockedConfig.mockResolvedValue({
+      ...baseConfig,
+      emailAvailable: false,
+      smsAvailable: true,
+      devLogDelivery: false,
+    })
+    const wrapper = mount(ForgotPasswordView, mountOptions())
+    await flushPromises()
+
+    const emailRadio = wrapper.find('input[value="EMAIL"]')
+    const smsRadio = wrapper.find('input[value="SMS"]')
+    expect(emailRadio.attributes('disabled')).toBeDefined()
+    expect((smsRadio.element as HTMLInputElement).checked).toBe(true)
+    expect(wrapper.text()).toContain('邮箱通道暂未配置')
+
+    await wrapper.find('input[name="identifier"]').setValue('13800138000')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(mockedRequestReset).toHaveBeenCalledWith({ identifier: '13800138000', channel: 'SMS' })
+    wrapper.unmount()
+  })
+
+  it('忘记密码：按角色参数展示线下指引，未知角色回退通用指引', async () => {
+    mocks.route.query = { role: 'teacher' }
+    let wrapper = mount(ForgotPasswordView, mountOptions())
+    await flushPromises()
+    expect(wrapper.text()).toContain('教师：联系所在院系教务或教学负责人')
+    wrapper.unmount()
+
+    mocks.route.query = { role: 'student' }
+    wrapper = mount(ForgotPasswordView, mountOptions())
+    await flushPromises()
+    expect(wrapper.text()).toContain('学生：联系任课教师或院系教务登记')
+    wrapper.unmount()
+
+    mocks.route.query = { role: 'unknown' }
+    wrapper = mount(ForgotPasswordView, mountOptions())
+    await flushPromises()
+    expect(wrapper.text()).toContain('通用：联系任课教师、院系教务或系统管理员登记')
+    wrapper.unmount()
+  })
+
+  it('忘记密码：验证码格式与新密码不一致在本地拦截，不调用确认接口', async () => {
+    const wrapper = mount(ForgotPasswordView, mountOptions())
+    await flushPromises()
+
+    await wrapper.find('input[name="identifier"]').setValue('new_user')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    await wrapper.find('input[name="code"]').setValue('12')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('请输入 6 位数字验证码')
+    expect(mockedConfirmReset).not.toHaveBeenCalled()
+
+    await wrapper.find('input[name="code"]').setValue('123456')
+    await wrapper.find('input[name="newPassword"]').setValue('ResetPass!456')
+    await wrapper.find('input[name="confirmPassword"]').setValue('Different!456')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('两次输入的新密码不一致')
+    expect(mockedConfirmReset).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 })

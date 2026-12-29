@@ -96,8 +96,10 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf", "/api/v1/auth/demo-accounts").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/sessions").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf", "/api/v1/auth/demo-accounts",
+                                "/api/v1/auth/public-config").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/sessions", "/api/v1/auth/register",
+                                "/api/v1/auth/password-reset/request", "/api/v1/auth/password-reset/confirm").permitAll()
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(ex -> ex

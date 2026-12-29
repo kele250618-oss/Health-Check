@@ -2,12 +2,22 @@ import type { RequiredItem } from '@/api/types'
 
 type Meta = Pick<RequiredItem, 'code' | 'decimalPlaces' | 'valueType' | 'allowNonPositive'>
 
+/**
+ * 当前批次的精度规则模式文案。
+ * - 演示规则（非 GB_2014）：仅限制最多两位小数，不做国标进位/取整；
+ * - 正式国标（GB_2014）：按项目类型执行进位/取整后保留规定小数位。
+ */
+export function precisionModeLabel(rules: string): string {
+  return rules === 'GB_2014' ? '正式国标（进位/取整）' : '演示规则（两位小数）'
+}
+
 export function precisionHint(item: Meta, rules: string) {
   const range = item.allowNonPositive ? '可为零或负数' : '结果须大于零'
-  if (rules !== 'GB_2014') return range + '，最多两位小数'
-  if (item.valueType === 'INTEGER') return range + '，舍去小数部分取整'
+  const modeLabel = precisionModeLabel(rules)
+  if (rules !== 'GB_2014') return modeLabel + '：' + range + '，最多两位小数'
+  if (item.valueType === 'INTEGER') return modeLabel + '：' + range + '，最多两位小数，舍去小数部分取整'
   const mode = item.code === 'run50' ? '第二位非零进位' : '四舍五入'
-  return range + '，' + mode + '，保留 ' + item.decimalPlaces + ' 位小数'
+  return modeLabel + '：' + range + '，最多两位小数，' + mode + '，保留 ' + item.decimalPlaces + ' 位小数'
 }
 
 export function validMeasurement(raw: string, item: Meta, rules: string) {

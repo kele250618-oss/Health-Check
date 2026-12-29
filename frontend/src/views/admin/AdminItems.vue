@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { DArrowLeft, DArrowRight, Plus, RefreshRight, Search, Warning } from '@element-plus/icons-vue'
+import { DArrowLeft, DArrowRight, InfoFilled, Plus, RefreshRight, Search, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusTag from '@/components/StatusTag.vue'
@@ -53,6 +54,13 @@ function stageLabel(scope: string | null | undefined) {
     .split(',')
     .map((s) => stageLabels[s.trim()] || s.trim())
     .join('、')
+}
+
+const router = useRouter()
+
+/** 项目字典只维护“测什么”；权重随评分规则集与分组配置，跳转到评分规则页查看与调整。 */
+function goRules() {
+  router.push('/admin/rules')
 }
 
 const loading = ref(true)
@@ -344,6 +352,27 @@ onBeforeUnmount(() => {
       </template>
     </PageHeader>
 
+    <section class="hc-card hc-card--padded weight-note" aria-label="权重说明：权重不在项目字典中维护">
+      <div class="weight-note__body">
+        <span class="weight-note__icon" aria-hidden="true">
+          <el-icon><InfoFilled /></el-icon>
+        </span>
+        <div class="weight-note__text">
+          <h2>权重不在项目字典中维护</h2>
+          <p>权重随评分规则集与分组配置；同一项目在不同规则集/性别年级分组下权重可能不同，请在「评分规则」中查看与调整。</p>
+        </div>
+      </div>
+      <el-button
+        type="primary"
+        plain
+        class="weight-note__action"
+        aria-label="前往评分规则查看与调整权重"
+        @click="goRules"
+      >
+        前往评分规则
+      </el-button>
+    </section>
+
     <el-dialog v-model="constraintDialogVisible" title="项目字典口径与维护约束" width="min(560px, 94vw)">
       <section class="constraint-section">
         <h3>标准依据</h3>
@@ -361,6 +390,10 @@ onBeforeUnmount(() => {
           <li>评分仍按批次锁定的规则版本计算，复核与发布继续按既有流程门控；字典补全不会自动套用国标评分表。</li>
           <li>CSV 预检中单位与项目字典不一致会直接报错，不做自动换算。</li>
         </ul>
+      </section>
+      <section class="constraint-section">
+        <h3>权重说明</h3>
+        <p>权重不在项目字典中维护：权重随评分规则集与分组配置；同一项目在不同规则集/性别年级分组下权重可能不同，请在「评分规则」中查看与调整。</p>
       </section>
       <template #footer>
         <el-button type="primary" @click="constraintDialogVisible = false">知道了</el-button>
@@ -678,6 +711,65 @@ onBeforeUnmount(() => {
 .constraint-badge:hover {
   background: var(--color-demo-border);
 }
+
+/* 权重只读说明：仅提示权重归属评分规则集，不提供权重输入/列 */
+.weight-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.weight-note__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.weight-note__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.weight-note__icon .el-icon {
+  font-size: var(--text-md);
+}
+
+.weight-note__text {
+  min-width: 0;
+}
+
+.weight-note__text h2 {
+  margin: 0 0 2px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.weight-note__text p {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.weight-note__action {
+  flex: none;
+}
+
 .constraint-section + .constraint-section {
   margin-top: 18px;
 }
@@ -781,6 +873,10 @@ onBeforeUnmount(() => {
   .detail-grid {
     grid-template-columns: 76px minmax(0, 1fr);
     gap: 8px 10px;
+  }
+
+  .weight-note__action {
+    width: 100%;
   }
 }
 

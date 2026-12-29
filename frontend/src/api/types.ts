@@ -1,4 +1,51 @@
-export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN'
+export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'GENERAL_USER' | 'ACADEMIC_AFFAIRS'
+
+export interface PublicAuthConfig {
+  registrationEnabled: boolean
+  registrationRoles: Role[]
+  emailAvailable: boolean
+  smsAvailable: boolean
+  devLogDelivery: boolean
+  codeTtlMinutes: number
+  resendCooldownSeconds: number
+}
+
+export interface RegisterPayload {
+  login: string
+  password: string
+  confirmPassword: string
+  displayName: string
+  role: Exclude<Role, 'ADMIN'>
+  email?: string
+  phone?: string
+  sex?: 'MALE' | 'FEMALE'
+  grade?: 'UG1' | 'UG2' | 'UG3' | 'UG4'
+}
+
+export interface RegisterResponse {
+  id: number
+  login: string
+  displayName: string
+  role: Exclude<Role, 'ADMIN'>
+  message: string
+}
+
+export type PasswordResetChannel = 'EMAIL' | 'SMS'
+
+export interface PasswordResetRequestPayload {
+  identifier: string
+  channel: PasswordResetChannel
+}
+
+export interface PasswordResetConfirmPayload extends PasswordResetRequestPayload {
+  code: string
+  newPassword: string
+  confirmPassword: string
+}
+
+export interface ActionMessageResponse {
+  message: string
+}
 
 export interface FieldErrorItem {
   field: string

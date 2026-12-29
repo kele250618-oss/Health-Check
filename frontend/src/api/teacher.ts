@@ -8,6 +8,7 @@ import type {
   ReportResponse,
   ReportTaskResponse,
   RosterRow,
+  RuleSetDetail,
   ScoreAppealAcceptResult,
   ScoreAppealStaffView,
   ScoreAppealView,
@@ -38,6 +39,12 @@ export async function updateBatchStatus(id: number, status: 'OPEN' | 'CLOSED'): 
 
 export async function getBatchRoster(id: number): Promise<RosterRow[]> {
   const { data } = await http.get<RosterRow[]>(`/batches/${id}/roster`)
+  return data
+}
+
+/** 评分规则集明细（教师端只读）：用于展示当前批次各评分项目的实际权重。 */
+export async function getRuleSet(id: number): Promise<RuleSetDetail> {
+  const { data } = await http.get<RuleSetDetail>(`/rule-sets/${id}`)
   return data
 }
 

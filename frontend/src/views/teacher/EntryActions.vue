@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import { applyForStudent } from '@/api/teacher'
 
 const props = defineProps<{ row: RosterRow; batchId: number; closed: boolean; busy: boolean }>()
-const emit = defineEmits<{ missing: [row: RosterRow, reason: string]; applied: [] }>()
+const emit = defineEmits<{ missing: [row: RosterRow, reason: string]; applied: []; 'open-exemptions': [] }>()
 const applying = ref(false)
 
 async function apply() {
@@ -31,10 +31,11 @@ async function apply() {
 
 <template>
   <div v-if="row.exemptionStatus !== 'APPROVED' && (!row.testId || row.status === 'DRAFT')" class="attendance-actions">
-    <el-button v-for="reason in ['因故', '缺测']" :key="reason" link :disabled="busy || applying"
+    <el-button v-for="reason in ['因故', '无法测试']" :key="reason" link :disabled="busy || applying"
       @click="emit('missing', row, reason)">{{ reason }}</el-button>
     <el-button v-if="!closed && row.exemptionStatus !== 'PENDING'" link type="primary"
       :disabled="busy || applying" @click="apply">申请免测</el-button>
+    <el-button link @click="emit('open-exemptions')">去免测审核</el-button>
   </div>
 </template>
 

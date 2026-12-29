@@ -78,6 +78,9 @@ public class DashboardService {
                 metrics.put("publishedTests", published);
                 metrics.put("pendingExemptions", pendingExemptions);
             }
+            case "GENERAL_USER", "ACADEMIC_AFFAIRS" -> {
+                // 普通用户与院系教务无体测业务概览指标，仅保留个人中心与通知能力
+            }
             default -> {
                 List<Long> published = testMapper.findCurrentPublishedByStudent(user.getId()).stream()
                         .map(t -> t.getId()).toList();

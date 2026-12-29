@@ -9,6 +9,7 @@ import type {
   ExemptionView,
   Item,
   PageResponse,
+  Role,
   RuleSetDetail,
   RuleSetSummary,
   RuleValidationResponse,
@@ -20,7 +21,7 @@ export interface UserCreatePayload {
   login: string
   password: string
   displayName: string
-  role: 'STUDENT' | 'TEACHER' | 'ADMIN'
+  role: Role
   sex?: 'MALE' | 'FEMALE' | null
   grade?: 'UG1' | 'UG2' | 'UG3' | 'UG4' | null
 }

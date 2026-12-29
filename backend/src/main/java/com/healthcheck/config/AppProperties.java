@@ -16,6 +16,7 @@ public class AppProperties {
     private ImportConfig importConfig = new ImportConfig();
     private Growth growth = new Growth();
     private ExtV2 extV2 = new ExtV2();
+    private Auth auth = new Auth();
 
     @Data
     public static class Demo {
@@ -112,5 +113,34 @@ public class AppProperties {
         private int cacheTtlMinutes = 30;
         private int defaultRadiusMeters = 3000;
         private int maxResults = 20;
+    }
+
+    /**
+     * 公开注册与自助找回密码配置。公开自助注册仅允许 STUDENT / TEACHER / ACADEMIC_AFFAIRS / GENERAL_USER。
+     * 邮箱/短信通道未配置时，只有 devLogEnabled（演示环境）开启才把验证码写入后端日志，避免假验证码上线。
+     */
+    @Data
+    public static class Auth {
+        private boolean registrationEnabled = true;
+        private int codeTtlMinutes = 10;
+        private int resendCooldownSeconds = 60;
+        private int maxVerifyAttempts = 5;
+        private boolean devLogEnabled = false;
+        private Email email = new Email();
+        private Sms sms = new Sms();
+    }
+
+    @Data
+    public static class Email {
+        private boolean enabled = true;
+        private String from = "no-reply@health-check.local";
+    }
+
+    @Data
+    public static class Sms {
+        private boolean enabled = false;
+        private String endpoint = "";
+        private String apiKey = "";
+        private int timeoutSeconds = 5;
     }
 }

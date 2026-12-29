@@ -23,10 +23,12 @@ describe('auth store 与角色首页映射', () => {
     setUnauthorizedHandler(null)
   })
 
-  it('按角色返回首页：学生 /student、教师 /teacher、管理员 /admin', () => {
+  it('按角色返回首页：学生 /student、教师 /teacher、管理员 /admin、普通用户 /general、院系教务 /academic-affairs', () => {
     expect(homePathForRole('STUDENT')).toBe('/student')
     expect(homePathForRole('TEACHER')).toBe('/teacher')
     expect(homePathForRole('ADMIN')).toBe('/admin')
+    expect(homePathForRole('GENERAL_USER')).toBe('/general')
+    expect(homePathForRole('ACADEMIC_AFFAIRS')).toBe('/academic-affairs')
     expect(homePathForRole(null)).toBe('/login')
   })
 

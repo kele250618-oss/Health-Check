@@ -1,6 +1,6 @@
 <script setup lang="ts">
 function printPage() { window.print() }
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import type { EChartsOption } from 'echarts'
@@ -210,9 +210,19 @@ async function loadDetailOnly() {
 
 // 成绩下钻改为页签切换：单项得分与薄弱项 / 教师解读报告
 const detailTab = ref<'breakdown' | 'report'>('breakdown')
+const detailSectionRef = ref<HTMLElement | null>(null)
 
-function openDetailTab(tab: 'breakdown' | 'report') {
+async function openDetailTab(tab: 'breakdown' | 'report') {
   detailTab.value = tab
+  await nextTick()
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  detailSectionRef.value?.scrollIntoView({
+    behavior: reduceMotion ? 'auto' : 'smooth',
+    block: 'start',
+  })
 }
 
 // ---------- 免测申请 ----------
@@ -406,7 +416,7 @@ async function loadGrowthEntry() {
             </article>
           </div>
 
-          <section class="block">
+          <section ref="detailSectionRef" class="block">
             <div class="block__head">
               <div>
                 <div class="eyebrow"><span class="eyebrow__line"></span>成绩下钻</div>

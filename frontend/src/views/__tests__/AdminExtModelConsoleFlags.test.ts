@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import AdminExtFeatureFlags from '../admin/AdminExtFeatureFlags.vue'
 import AdminExtModelConsole from '../admin/AdminExtModelConsole.vue'
+import GrowthModelRoute from '../admin/GrowthModelRoute.vue'
 import { ApiError } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
 import type { ExtFeatureFlag } from '@/api/ext'
@@ -58,6 +59,26 @@ function flagRow(overrides: Partial<ExtFeatureFlag> = {}): ExtFeatureFlag {
 function mountFlags() {
   return mount(AdminExtFeatureFlags, {
     global: { plugins: [ElementPlus] },
+    attachTo: document.body,
+  })
+}
+
+function mountConsole() {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().user = { id: 1, login: 'admin', displayName: '系统管理员', role: 'ADMIN' }
+  mocks.getConsole.mockResolvedValue({
+    providers: [],
+    routes: [],
+    activeSummary: '',
+    switchLogs: [],
+    auditLogs: [],
+    placeholders: [],
+    amapConfigured: false,
+  })
+  mocks.getFlags.mockResolvedValue([])
+  return mount(AdminExtModelConsole, {
+    global: { plugins: [pinia, ElementPlus] },
     attachTo: document.body,
   })
 }
@@ -358,6 +379,119 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
     expect(mocks.getFlags).toHaveBeenCalledTimes(2)
     expect(wrapper.text()).toContain('V2_REPORT_AI')
     expect(wrapper.text()).toContain('重试后加载成功')
+    wrapper.unmount()
+  })
+})
+
+describe('AdminExtModelConsole 职责区分与互跳', () => {
+  afterEach(async () => {
+    ElMessage.closeAll()
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 35))
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+  })
+
+  it('展示 ext-v2 与 growth 职责区分说明，并在缺少 scrollIntoView 时安全切换互跳页签', async () => {
+    // jsdom 默认不实现 scrollIntoView；显式置空，验证组件能力检测不会抛错。
+    const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    })
+    const wrapper = mountConsole()
+    try {
+      await flushPromises()
+
+      const text = wrapper.text()
+      expect(text).toContain('职责区分：扩展模型控制台 vs 成长模型路由')
+      expect(text).toContain('ext-v2 扩展能力')
+      expect(text).toContain('体测报告解读')
+      expect(text).toContain('训练指导')
+      expect(text).toContain('营养搭配')
+      expect(text).toContain('综合素质评价')
+      expect(text).toContain('growth 模块')
+      expect(text).toContain('饮食营养')
+      expect(text).toContain('周报')
+      expect(text).toContain('互不影响')
+
+      const duty = wrapper.get('[aria-label="扩展模型控制台与成长模型路由职责区分"]')
+      expect(duty.text()).toContain('默认模型')
+      expect(duty.text()).toContain('按业务/班级路由')
+      expect(duty.text()).toContain('熔断热切换')
+
+      const jumpToGrowth = duty.findAll('button').find((button) => button.text().includes('前往成长模型路由'))
+      expect(jumpToGrowth).toBeTruthy()
+      await jumpToGrowth!.trigger('click')
+      await flushPromises()
+      expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型路由')
+
+      const growthCard = wrapper.getComponent(GrowthModelRoute)
+      const jumpToChannels = growthCard
+        .findAll('button')
+        .find((button) => button.text().includes('前往扩展模型渠道'))
+      expect(jumpToChannels).toBeTruthy()
+      await jumpToChannels!.trigger('click')
+      await flushPromises()
+      expect(growthCard.emitted('go-channels')).toHaveLength(1)
+      expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型渠道')
+
+      const manageChannels = duty.findAll('button').find((button) => button.text().includes('管理扩展模型渠道'))
+      expect(manageChannels).toBeTruthy()
+      await manageChannels!.trigger('click')
+      await flushPromises()
+      expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型渠道')
+    } finally {
+      wrapper.unmount()
+      if (originalScroll) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScroll)
+      } else {
+        delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView
+      }
+    }
+  })
+
+  it('互跳会切到对应页签并滚动/聚焦到成长模型路由与扩展模型渠道', async () => {
+    const wrapper = mountConsole()
+    await flushPromises()
+
+    const growthAnchor = wrapper.get('#growth-model-route').element as HTMLElement
+    const channelsPanel = wrapper.get('#ext-channels-panel').element as HTMLElement
+    const growthScroll = vi.fn()
+    const channelsScroll = vi.fn()
+    growthAnchor.scrollIntoView = growthScroll
+    channelsPanel.scrollIntoView = channelsScroll
+
+    const duty = wrapper.get('[aria-label="扩展模型控制台与成长模型路由职责区分"]')
+    const jumpToGrowth = duty.findAll('button').find((button) => button.text().includes('前往成长模型路由'))
+    expect(jumpToGrowth).toBeTruthy()
+    await jumpToGrowth!.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型路由')
+    expect(growthScroll).toHaveBeenCalledTimes(1)
+    expect(growthScroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+    expect(document.activeElement).toBe(growthAnchor)
+
+    const growthCard = wrapper.getComponent(GrowthModelRoute)
+    const jumpToChannels = growthCard
+      .findAll('button')
+      .find((button) => button.text().includes('前往扩展模型渠道'))
+    expect(jumpToChannels).toBeTruthy()
+    await jumpToChannels!.trigger('click')
+    await flushPromises()
+    expect(growthCard.emitted('go-channels')).toHaveLength(1)
+    expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型渠道')
+    expect(channelsScroll).toHaveBeenCalledTimes(1)
+    expect(channelsScroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+
+    const manageChannels = duty.findAll('button').find((button) => button.text().includes('管理扩展模型渠道'))
+    expect(manageChannels).toBeTruthy()
+    await manageChannels!.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型渠道')
+    expect(channelsScroll).toHaveBeenCalledTimes(2)
+
     wrapper.unmount()
   })
 })

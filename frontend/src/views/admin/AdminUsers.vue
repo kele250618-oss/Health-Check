@@ -8,7 +8,7 @@ import StatusTag from '@/components/StatusTag.vue'
 import { createUser, importUsers, listUsers, previewUserImport, resetUserPassword, setUserEnabled, updateUserProfile } from '@/api/admin'
 import type { UserImportPreviewResponse } from '@/api/admin'
 import { ApiError } from '@/api/http'
-import type { UserPasswordResetResponse, UserView } from '@/api/types'
+import type { Role, UserPasswordResetResponse, UserView } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS, fieldErrorMap, formatDateTime } from '@/utils/format'
 
@@ -118,7 +118,7 @@ const formRef = ref<FormInstance>()
 const form = reactive({
   login: '',
   displayName: '',
-  role: 'STUDENT' as 'STUDENT' | 'TEACHER' | 'ADMIN',
+  role: 'STUDENT' as Role,
   password: 'Demo@1234',
   sex: '' as '' | SexCode,
   grade: '' as '' | GradeCode,
@@ -369,6 +369,8 @@ onBeforeUnmount(() => {
             <el-option label="学生" value="STUDENT" />
             <el-option label="教师" value="TEACHER" />
             <el-option label="管理员" value="ADMIN" />
+            <el-option label="普通用户" value="GENERAL_USER" />
+            <el-option label="院系教务" value="ACADEMIC_AFFAIRS" />
           </el-select>
           <span class="toolbar__count">共 {{ total }} 个账号</span>
         </div>
@@ -475,6 +477,8 @@ onBeforeUnmount(() => {
             <el-option label="学生（仅查看本人已发布数据）" value="STUDENT" />
             <el-option label="教师（仅访问已授权班级）" value="TEACHER" />
             <el-option label="管理员（维护账号、班级、规则）" value="ADMIN" />
+            <el-option label="普通用户（个人中心与通知）" value="GENERAL_USER" />
+            <el-option label="院系教务（个人中心与通知）" value="ACADEMIC_AFFAIRS" />
           </el-select>
         </el-form-item>
         <el-form-item v-if="form.role === 'STUDENT'" label="性别">
@@ -778,6 +782,16 @@ onBeforeUnmount(() => {
 .role-chip--admin {
   background: var(--color-text-primary);
   color: var(--color-bg-surface);
+}
+
+.role-chip--general_user {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.role-chip--academic_affairs {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
 }
 
 .reset-result {

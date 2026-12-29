@@ -119,6 +119,26 @@ function aiTagTone(ai: AiLayerView): 'success' | 'warning' | 'danger' | 'info' {
   return 'danger'
 }
 
+/** 打印页脚显式标识：AI生成 / 纯规则回退 / 尚无 AI 参考建议，与页面徽标口径一致。 */
+function printAiMark(ai: AiLayerView | null): string {
+  if (!ai) return '尚无 AI 参考建议'
+  if (ai.aiGenerated) return 'AI生成'
+  if (ai.status === 'FALLBACK_RULE') return '纯规则回退（非AI生成）'
+  if (ai.status === 'FAILED') return '生成失败（无 AI 生成内容）'
+  return '非 AI 生成内容'
+}
+
+/** 打印页脚校验摘要中的回退/降级说明。 */
+function printFallbackSummary(ai: AiLayerView): string {
+  const parts: string[] = []
+  if (ai.status === 'FALLBACK_RULE') parts.push('纯规则回退，未包含大模型生成内容')
+  else if (!ai.aiGenerated) parts.push('非 AI 生成内容')
+  else parts.push('未回退')
+  if (ai.isFallbackSwitch) parts.push('经主备切换/熔断降级生成')
+  if (ai.status === 'CONFLICT') parts.push('冲突仅提示，不采信冲突数值')
+  return parts.join('；')
+}
+
 async function submitQuality() {
   if (qualitySubmitting.value) return
   if (qualityForm.exerciseCheckins < 0 || qualityForm.laborPracticeHours < 0) {
@@ -503,6 +523,83 @@ onMounted(() => {
           </div>
         </div>
       </section>
+
+      <footer class="print-only print-footer" aria-label="打印页脚：三层结构与生成标识">
+        <div class="print-footer__head">
+          <strong>打印页脚 · 三层结构与生成标识</strong>
+          <span>仅打印 / 导出 PDF 时显示</span>
+        </div>
+
+        <dl class="print-footer__layers">
+          <div>
+            <dt>第一层 · 实测结果</dt>
+            <dd>共 {{ report.measured.length }} 项实测记录（只读事实，不被 AI 输出覆盖）</dd>
+          </div>
+          <div>
+            <dt>第二层 · 规则计算结果</dt>
+            <dd>
+              {{ report.ruleResult.length }} 项规则得分 · 总分 {{ formatScore(report.total) }} · 等级 {{ report.grade || '—' }}
+            </dd>
+          </div>
+          <div>
+            <dt>第三层 · AI 参考建议</dt>
+            <dd>{{ report.ai ? `1 份参考解读 · ${printAiMark(report.ai)}` : '0 份 · 尚无 AI 参考建议' }}</dd>
+          </div>
+        </dl>
+
+        <div class="print-footer__ai">
+          <strong class="ai-explicit-mark">{{ printAiMark(report.ai) }}</strong>
+          <template v-if="report.ai">
+            <span>模型名：{{ report.ai.actualModelVersion || '—（规则模板）' }}</span>
+            <span>Prompt 版本：{{ report.ai.promptVersion || '—' }}</span>
+            <span>生成时间：{{ formatDateTime(report.ai.createdAt) }}</span>
+          </template>
+          <span v-else>尚未生成 AI 参考建议，无模型名、Prompt 版本与生成时间。</span>
+        </div>
+
+        <div class="print-footer__verify">
+          <div class="print-footer__verify-head">
+            <strong>校验摘要</strong>
+            <span>AI 状态、数值冲突、回退/降级与内容摘要（SHA-256）</span>
+          </div>
+          <template v-if="report.ai">
+            <dl class="print-footer__grid">
+              <div>
+                <dt>AI 状态</dt>
+                <dd>{{ report.ai.status }}（{{ AI_STATUS_LABELS[report.ai.status] || report.ai.status }}）</dd>
+              </div>
+              <div>
+                <dt>数值冲突</dt>
+                <dd>{{ report.conflicts.length }} 项{{ report.conflicts.length ? '（仅提示，以规则层为准）' : '（无数值冲突）' }}</dd>
+              </div>
+              <div>
+                <dt>回退/降级</dt>
+                <dd>{{ printFallbackSummary(report.ai) }}</dd>
+              </div>
+              <div>
+                <dt>内容摘要（SHA-256）</dt>
+                <dd class="mono digest">{{ report.ai.contentDigest || '—' }}</dd>
+              </div>
+            </dl>
+            <div v-if="report.conflicts.length" class="print-footer__conflicts">
+              <span>冲突明细（仅提示，以规则层为准）：</span>
+              <ul>
+                <li v-for="(c, idx) in report.conflicts" :key="idx">
+                  <span class="mono">{{ c.itemCode || 'TOTAL' }}</span>：模型声称 {{ c.claimed || '—' }}，规则实际
+                  {{ c.actual || '—' }}。{{ c.message }}
+                </li>
+              </ul>
+            </div>
+          </template>
+          <p v-else class="print-footer__empty">
+            尚无 AI 输出：无 AI 状态、数值冲突、回退/降级与内容摘要可校验；第一、二层实测与规则结果仍为准。
+          </p>
+        </div>
+
+        <p class="print-footer__note">
+          打印页脚仅用于留存报告三层结构与 AI 生成标识；AI 内容仅供参考，数值冲突仅提示、以第二层规则结果为准，不替代实测数据与规则计算。
+        </p>
+      </footer>
     </template>
   </div>
 </template>
@@ -517,6 +614,143 @@ onMounted(() => {
 
 .print-only {
   display: none;
+}
+
+/* 打印页脚：基础样式不设置 display，确保屏幕浏览时仍由 .print-only 隐藏 */
+.print-footer {
+  border-top: 2px solid var(--color-text-primary);
+  padding-top: 8px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  break-inside: avoid;
+}
+
+.print-footer__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+
+.print-footer__head strong {
+  font-size: 11px;
+  color: var(--color-text-primary);
+}
+
+.print-footer__head span {
+  font-size: 9px;
+  color: var(--color-text-tertiary);
+}
+
+.print-footer__layers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 0;
+}
+
+.print-footer__layers > div {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  padding: 4px 6px;
+}
+
+.print-footer__layers dt {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.print-footer__layers dd {
+  margin: 2px 0 0;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+.print-footer__ai {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.print-footer__verify {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.print-footer__verify-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.print-footer__verify-head strong {
+  font-size: 10px;
+  color: var(--color-text-primary);
+}
+
+.print-footer__verify-head span {
+  font-size: 9px;
+  color: var(--color-text-tertiary);
+}
+
+.print-footer__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.print-footer__grid > div {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.print-footer__grid dt {
+  flex: 0 0 auto;
+  color: var(--color-text-tertiary);
+}
+
+.print-footer__grid dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.print-footer__conflicts {
+  font-size: 9px;
+  color: var(--color-text-secondary);
+}
+
+.print-footer__conflicts ul {
+  margin: 2px 0 0;
+  padding-left: 14px;
+}
+
+.print-footer__conflicts li {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.print-footer__empty {
+  margin: 0;
+  font-size: 9px;
+  color: var(--color-text-secondary);
+}
+
+.print-footer__note {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.5;
+  color: var(--color-text-tertiary);
+  border-top: 1px dashed var(--color-border);
+  padding-top: 4px;
 }
 
 .provenance-block {
@@ -1008,6 +1242,8 @@ onMounted(() => {
     padding: 0 !important;
   }
 
+  :global(.page-head__actions),
+  :global(.page-help),
   .no-print,
   .quality-form {
     display: none !important;
@@ -1015,6 +1251,21 @@ onMounted(() => {
 
   .print-only {
     display: block;
+  }
+
+  .print-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .print-footer__layers > div,
+  .print-footer__ai,
+  .print-footer__verify {
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .ext-page {

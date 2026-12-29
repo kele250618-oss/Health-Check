@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import EntryActions from './EntryActions.vue'
-import { precisionHint, validMeasurement } from './measurement'
+import { precisionHint, precisionModeLabel, validMeasurement } from './measurement'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -30,6 +30,7 @@ import {
   downloadCsvTemplate,
   getBatch,
   getBatchRoster,
+  getRuleSet,
   getTest,
   listBatchScoreAppeals,
   previewCsv,
@@ -48,6 +49,7 @@ import type {
   CsvRowError,
   ExemptionView,
   RosterRow,
+  RuleSetDetail,
   ScoreAppealStaffView,
   TestDetailResponse,
 } from '@/api/types'
@@ -75,6 +77,54 @@ const activeTab = ref('roster')
 const statusLoading = ref(false)
 const refreshedAt = ref('')
 
+// ==================== 规则集权重（当前批次只加载一次） ====================
+const ruleSetDetail = ref<RuleSetDetail | null>(null)
+const ruleSetLoading = ref(false)
+const ruleSetFailed = ref(false)
+let ruleSetLoadingId: number | null = null
+let ruleSetRequestSeq = 0
+
+async function ensureRuleSet(id: number) {
+  if (!id) {
+    ruleSetDetail.value = null
+    ruleSetFailed.value = false
+    return
+  }
+  // 同一规则集已加载成功则直接复用；切换学生不会重复请求规则集
+  if (ruleSetDetail.value?.id === id && !ruleSetFailed.value) return
+  if (ruleSetLoadingId === id) return
+  const seq = ++ruleSetRequestSeq
+  ruleSetLoadingId = id
+  ruleSetLoading.value = true
+  ruleSetFailed.value = false
+  try {
+    const detail = await getRuleSet(id)
+    if (seq === ruleSetRequestSeq) {
+      ruleSetDetail.value = detail
+      ruleSetFailed.value = false
+    }
+  } catch {
+    // 规则明细加载失败不阻塞录入/申诉等主流程，权重降级显示“—”
+    if (seq === ruleSetRequestSeq) {
+      ruleSetDetail.value = null
+      ruleSetFailed.value = true
+    }
+  } finally {
+    if (seq === ruleSetRequestSeq) {
+      ruleSetLoading.value = false
+      ruleSetLoadingId = null
+    }
+  }
+}
+
+function resetRuleSet() {
+  ruleSetRequestSeq += 1
+  ruleSetLoadingId = null
+  ruleSetLoading.value = false
+  ruleSetFailed.value = false
+  ruleSetDetail.value = null
+}
+
 async function loadAll(showLoading = true) {
   if (showLoading) {
     loading.value = true
@@ -85,6 +135,7 @@ async function loadAll(showLoading = true) {
     batch.value = detail
     roster.value = rows
     refreshedAt.value = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    void ensureRuleSet(detail.ruleSetId)
     if (showLoading) loadError.value = ''
   } catch (error) {
     const message = error instanceof ApiError ? error.message : '批次数据加载失败'
@@ -100,6 +151,7 @@ async function refreshQuietly() {
   batch.value = detail
   roster.value = rows
   refreshedAt.value = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  void ensureRuleSet(detail.ruleSetId)
 }
 
 async function toggleBatchStatus() {
@@ -199,6 +251,34 @@ const entryEditable = computed(() => {
   if (!entryDetail.value) return true
   return ['DRAFT', 'SCORED'].includes(entryDetail.value.status)
 })
+
+// 当前批次精度规则模式：演示规则（两位小数） / 正式国标（进位/取整）
+const precisionMode = computed(() => precisionModeLabel(batch.value?.ruleSetCode || ''))
+
+// 按当前学生分组匹配规则集明细；同一 itemCode 有多条区间规则时只取第一条权重
+const weightByItemCode = computed(() => {
+  const weights = new Map<string, number>()
+  const rules = ruleSetDetail.value?.rules || []
+  const group = (entryGroupCode.value || '').trim().toUpperCase()
+  if (!group || !rules.length) return weights
+  const seen = new Set<string>()
+  for (const rule of rules) {
+    if (!rule || !rule.itemCode || (rule.groupCode || '').trim().toUpperCase() !== group) continue
+    if (seen.has(rule.itemCode)) continue
+    seen.add(rule.itemCode)
+    const weight = Number(rule.weight)
+    if (Number.isFinite(weight)) weights.set(rule.itemCode, weight)
+  }
+  return weights
+})
+
+// 规则集权重保留至少两位小数（0.4 → 0.40，0.1667 → 0.1667）
+function formatWeight(weight: number | null | undefined): string {
+  if (weight === null || weight === undefined || !Number.isFinite(Number(weight))) return '—'
+  const [intPart, decimals = ''] = Number(weight).toFixed(4).split('.')
+  const trimmed = decimals.replace(/0+$/, '')
+  return `${intPart}.${trimmed.length >= 2 ? trimmed : trimmed.padEnd(2, '0')}`
+}
 
 function clearEntryValues() {
   for (const key of Object.keys(entryValues)) {
@@ -317,7 +397,7 @@ async function markMissing(row: RosterRow, reason: string) {
       if (selected) entryDetail.value = draft
       await refreshQuietly()
     }
-    ElMessage.success(row.displayName + ' · ' + reason + '，草稿待补测。缺项留空，原因不单独保存。')
+    ElMessage.success(row.displayName + ' · ' + reason + '，草稿待补测。缺项留空，严禁 0 分替代缺项，原因不单独保存。')
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '草稿处理失败')
   } finally {
@@ -334,7 +414,7 @@ async function saveEntry(alsoScore: boolean) {
     const raw = (entryValues[item.code] ?? '').trim()
     if (!raw) continue
     if (!validMeasurement(raw, item, batch.value.ruleSetCode)) {
-      localErrors[item.code] = '请输入最多两位有效小数的数字，' + precisionHint(item, batch.value.ruleSetCode)
+      localErrors[item.code] = '输入格式不正确：' + precisionHint(item, batch.value.ruleSetCode)
       continue
     }
     payload.push({ itemCode: item.code, value: Number(raw), unit: item.unit })
@@ -693,11 +773,17 @@ function onTabChange(name: string | number) {
   }
 }
 
+// 学生卡片/录入卡片的“去免测审核”快捷入口：切到免测审核页签
+function goExemptions() {
+  activeTab.value = 'exemptions'
+}
+
 // 路由切换批次时重新加载
 watch(
   batchId,
   () => {
     resetImport()
+    resetRuleSet()
     entryStudentId.value = null
     entryDetail.value = null
     clearEntryValues()
@@ -843,6 +929,11 @@ onMounted(() => {
               </div>
             </div>
 
+            <p class="roster-note">
+              <el-icon><Warning /></el-icon>
+              <span>快捷标记“因故 / 无法测试”只会保留缺项草稿并提示待补测，严禁 0 分替代缺项；免测申请可代学生提交，审核请到“免测审核”页签。</span>
+            </p>
+
             <StatePanel
               v-if="roster.length === 0"
               type="empty"
@@ -908,7 +999,8 @@ onMounted(() => {
                   <template #default="{ row }">
                     <div class="batch-actions">
                       <EntryActions :row="row" :batch-id="batchId" :closed="batch.status === 'CLOSED'"
-                        :busy="missingBusy || entryLoading || !!entryAction" @missing="markMissing" @applied="loadAll(false)" />
+                        :busy="missingBusy || entryLoading || !!entryAction" @missing="markMissing" @applied="loadAll(false)"
+                        @open-exemptions="goExemptions" />
                       <div class="table-actions">
                         <template v-if="row.exemptionStatus === 'APPROVED'">
                           <span class="muted">免测已通过</span>
@@ -940,8 +1032,26 @@ onMounted(() => {
               <div class="section-head">
                 <div>
                   <h3>逐条录入原始值</h3>
-                  <p>选择学生后填写必测项目，可先保存草稿，再计算评分；缺项时不会生成误导性总分。</p>
+                  <p>
+                    选择学生后填写必测项目，可先保存草稿，再计算评分；缺项时不会生成误导性总分。
+                    无法测试请使用“因故 / 无法测试”留空待补测，或申请免测并到“免测审核”处理；严禁 0 分替代缺项。
+                  </p>
                 </div>
+              </div>
+
+              <div
+                class="precision-banner"
+                :class="batch.ruleSetCode === 'GB_2014' ? 'precision-banner--formal' : 'precision-banner--demo'"
+                data-testid="entry-precision-mode"
+              >
+                <span class="precision-banner__tag">当前精度规则</span>
+                <strong>{{ precisionMode }}</strong>
+                <small v-if="batch.ruleSetCode === 'GB_2014'">
+                  原始值最多两位有效小数；评分按国标进位/取整（run50 第二位非零进位，其余四舍五入，整数项目舍去小数取整），下方各项目提示为具体保留位数。
+                </small>
+                <small v-else>
+                  原始值最多两位小数；按演示规则判定，不执行国标进位/取整（不区分项目类型统一最多两位小数）。
+                </small>
               </div>
 
               <div class="entry-picker">
@@ -979,8 +1089,11 @@ onMounted(() => {
                     <strong>{{ entryStudentRow.displayName }} <small class="mono">{{ entryStudentRow.login }}</small></strong>
                     <small class="entry-group">学生评分分组 {{ entryGroupCode }}</small>
                     <EntryActions :row="entryStudentRow" :batch-id="batchId" :closed="batch.status === 'CLOSED'"
-                      :busy="missingBusy || entryLoading || !!entryAction" @missing="markMissing" @applied="loadAll(false)" />
-                    <small v-if="entryDetail?.status === 'DRAFT' && entryDetail.missingItems.length">待补测 · 缺项留空，不计零分</small>
+                      :busy="missingBusy || entryLoading || !!entryAction" @missing="markMissing" @applied="loadAll(false)"
+                      @open-exemptions="goExemptions" />
+                    <small v-if="entryDetail?.status === 'DRAFT' && entryDetail.missingItems.length">
+                      待补测 · 缺项留空，不计零分，严禁 0 分替代缺项
+                    </small>
                     <div class="entry-strip__tags">
                       <StatusTag v-if="entryDetail" :status="entryDetail.status" />
                       <StatusTag v-else :status="null" label="尚未建档" />
@@ -1059,7 +1172,13 @@ onMounted(() => {
                       >
                         {{ entryFieldErrors[item.code] || entryFieldErrors[`${item.code}.unit`] }}
                       </small>
-                      <small v-else class="entry-item__hint">{{ precisionHint(item, batch.ruleSetCode) }}。{{ batch.ruleSetCode === 'GB_2014' ? item.description : '按本批次规则判定，单位固定。' }}</small>
+                      <small v-else class="entry-item__hint">
+                        {{ precisionHint(item, batch.ruleSetCode) }}。{{
+                          batch.ruleSetCode === 'GB_2014'
+                            ? (item.description || '按正式国标评分规则判定，单位固定。')
+                            : '按本批次演示规则判定，单位固定。'
+                        }}
+                      </small>
                     </div>
                   </div>
 
@@ -1119,20 +1238,37 @@ onMounted(() => {
                 <div class="section-head">
                   <div>
                     <h3>本批次评分项目</h3>
-                    <p>规则 {{ batch.ruleSetCode }} v{{ batch.ruleSetVersion }} · 学生分组 {{ entryGroupCode }}</p>
+                    <p>规则 {{ batch.ruleSetCode }} v{{ batch.ruleSetVersion }} · 学生分组 {{ entryGroupCode || '—' }}</p>
                     <p>项目来源于当前批次绑定的规则集，从考核数据字典 items 选配。未纳入规则集的项目不出现在录入表单。</p>
+                    <p>
+                      权重按当前规则集与学生分组（{{ entryGroupCode || '—' }}）的规则配置读取：同一项目在不同规则集或分组下权重可能不同，权重随规则集/分组配置，不在项目字典中维护。
+                    </p>
+                    <p v-if="ruleSetLoading" class="item-spec__note">正在读取当前规则集的权重…</p>
+                    <p v-else-if="ruleSetFailed" class="item-spec__note">规则明细加载失败，权重暂显示“—”，不影响录入与评分。</p>
                     <p v-if="entryStudentRow && !baseItems.length">该生分组无匹配项目，请核对性别、年级及规则集。</p>
                   </div>
                 </div>
                 <ul class="item-spec">
                   <li v-for="item in entryItems" :key="item.code" :class="{ derived: item.derived }">
-                    <div>
+                    <div class="item-spec__name">
                       <strong>{{ item.name }}</strong>
                       <code class="mono">{{ item.code }}</code>
                     </div>
-                    <span>{{ item.derived ? '派生指标' : `录入单位：${item.unit}` }}</span>
+                    <div class="item-spec__meta">
+                      <span>{{ item.derived ? '派生指标' : `录入单位：${item.unit}` }}</span>
+                      <span
+                        class="item-spec__weight"
+                        :class="{ 'item-spec__weight--missing': weightByItemCode.get(item.code) === undefined }"
+                        :data-testid="`item-weight-${item.code}`"
+                      >
+                        权重 {{ formatWeight(weightByItemCode.get(item.code)) }}
+                      </span>
+                    </div>
                   </li>
                 </ul>
+                <p class="item-spec__foot">
+                  无法测试请使用“因故 / 无法测试”留空待补测，或申请免测后到“免测审核”处理；严禁 0 分替代缺项。
+                </p>
               </section>
 
               <div class="demo-strip">
@@ -1178,7 +1314,7 @@ onMounted(() => {
                   <span class="dropzone__icon"><el-icon><UploadFilled /></el-icon></span>
                   <div>
                     <strong>{{ previewLoading ? '正在解析并预检…' : '点击选择或拖拽 CSV 文件到此处' }}</strong>
-                    <small>UTF-8 编码，表头必须为 student_login,item_code,value,unit；文件不超过 1 MB。</small>
+                    <small>UTF-8 编码，表头必须为 student_login,item_code,value,unit；文件不超过 1 MB。数值精度按“{{ precisionMode }}”校验。</small>
                   </div>
                   <input
                     ref="fileInput"
@@ -1290,7 +1426,16 @@ onMounted(() => {
                   <li><b>表头固定</b><span><code>student_login,item_code,value,unit</code>，顺序不可调整。</span></li>
                   <li><b>账号归属</b><span>学生必须属于本批次班级且账号启用，否则按行报错。</span></li>
                   <li><b>项目与单位</b><span>只能填写本分组必测项目；单位必须与规则一致（如 cm），填 m 会提示修正并禁止静默换算。</span></li>
-                  <li><b>数值精度</b><span>{{ batch.isDemo ? '演示规则按最多两位小数判定' : '原始值最多两位有效小数' }}</span></li>
+                  <li data-testid="csv-precision-mode">
+                    <b>数值精度</b>
+                    <span>
+                      <strong>{{ precisionMode }}</strong>：{{
+                        batch.ruleSetCode === 'GB_2014'
+                          ? '原始值最多两位有效小数；评分按国标进位/取整（run50 第二位非零进位，其余四舍五入，整数项目舍去小数取整）。'
+                          : '原始值最多两位小数；按演示规则判定，不执行国标进位/取整。'
+                      }}下方按项目列出具体数值要求。
+                    </span>
+                  </li>
                   <li v-for="item in batch.requiredItems.filter(i => !i.derived)" :key="item.code">
                     <b>{{ item.name }}（{{ item.unit }}）</b><span>{{ precisionHint(item, batch.ruleSetCode) }}</span>
                   </li>
@@ -1762,6 +1907,30 @@ onMounted(() => {
   color: var(--color-text-tertiary);
 }
 
+.roster-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -4px 0 14px;
+  padding: 8px 11px;
+  border-radius: var(--radius-xl);
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+}
+
+.roster-note .el-icon {
+  flex: none;
+  margin-top: 3px;
+}
+
+.roster-note span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .batch-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1825,6 +1994,55 @@ onMounted(() => {
   grid-template-columns: minmax(0, 1.75fr) minmax(280px, 0.8fr);
   gap: 18px;
   align-items: start;
+}
+
+.precision-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.precision-banner--demo {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.precision-banner--formal {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary-hover);
+}
+
+.precision-banner__tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+.precision-banner strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.precision-banner small {
+  flex: 1 1 100%;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .entry-picker {
@@ -2132,18 +2350,48 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding: 9px 11px;
   border-radius: var(--radius-xl);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
 }
 
-.item-spec li div {
+.item-spec__name {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  min-width: 0;
+}
+
+.item-spec__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-left: auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+.item-spec__meta > span {
+  font-size: var(--text-2xs);
+  line-height: 1.45;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.item-spec__meta > .item-spec__weight {
+  font-weight: 600;
+  color: var(--color-primary-hover);
+  font-variant-numeric: tabular-nums;
+}
+
+.item-spec__meta > .item-spec__weight--missing {
+  font-weight: 500;
+  color: var(--color-text-tertiary);
 }
 
 .item-spec strong {
@@ -2155,11 +2403,19 @@ onMounted(() => {
   color: var(--color-text-tertiary);
 }
 
-.item-spec li > span {
+.item-spec__note {
+  color: var(--color-warning) !important;
+  font-size: var(--text-2xs) !important;
+  line-height: 1.55;
+}
+
+.item-spec__foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
   font-size: var(--text-2xs);
   color: var(--color-text-tertiary);
-  text-align: right;
-  white-space: nowrap;
+  line-height: 1.65;
 }
 
 .item-spec li.derived {

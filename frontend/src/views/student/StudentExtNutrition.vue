@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Food, InfoFilled, RefreshRight } from '@element-plus/icons-vue'
+import { ArrowRight, Food, InfoFilled, KnifeFork, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -13,6 +14,8 @@ import {
 } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { formatDateTime, trimNumber } from '@/utils/format'
+
+const router = useRouter()
 
 const form = reactive({
   heightCm: 175,
@@ -94,6 +97,27 @@ onMounted(loadLatest)
       title="营养目标区间与搭配参考"
       description="先由确定性算法计算每日能量与宏量营养素一般参考区间，模型仅在该区间内生成可替换的三餐组合；不涉及减重缺口、补剂或疾病治疗。"
     />
+
+    <section class="scope-note hc-card" aria-label="页面职责区分说明">
+      <div class="scope-note__body">
+        <el-icon class="scope-note__icon"><KnifeFork /></el-icon>
+        <div class="scope-note__text">
+          <strong>本页职责：每日营养目标区间与三餐搭配参考</strong>
+          <p>
+            按身体信息与训练负荷计算每日能量与宏量营养素目标区间，并生成可替换的三餐搭配参考；具体某餐吃了什么、食物营养查询与校内食堂选餐，请前往「饮食营养参考」。
+          </p>
+        </div>
+      </div>
+      <el-button
+        class="scope-note__action"
+        plain
+        size="small"
+        :icon="ArrowRight"
+        @click="router.push('/student/growth/meals')"
+      >
+        去「饮食营养参考」
+      </el-button>
+    </section>
 
     <div class="nutrition-grid">
       <section class="panel form-panel">
@@ -291,6 +315,65 @@ onMounted(loadLatest)
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+.scope-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: 10px 14px;
+  background: var(--color-info-soft);
+  border-color: var(--color-info-border);
+  min-width: 0;
+}
+
+.scope-note__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.scope-note__icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--color-info);
+}
+
+.scope-note__text {
+  min-width: 0;
+}
+
+.scope-note__text strong {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+}
+
+.scope-note__text p {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.scope-note__action {
+  flex: 0 0 auto;
+  margin-left: auto;
+  max-width: 100%;
+  height: auto;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  line-height: 1.4;
+  white-space: normal;
 }
 
 .nutrition-grid {
@@ -634,6 +717,12 @@ onMounted(loadLatest)
   .meal-grid,
   .calc-strip {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .scope-note__action {
+    margin-left: 24px;
   }
 }
 </style>

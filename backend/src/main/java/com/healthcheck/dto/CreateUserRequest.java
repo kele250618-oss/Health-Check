@@ -15,7 +15,8 @@ public record CreateUserRequest(
         @Size(max = 50, message = "姓名不能超过 50 个字符")
         String displayName,
         @NotBlank(message = "请选择角色")
-        @Pattern(regexp = "STUDENT|TEACHER|ADMIN", message = "角色仅支持 STUDENT、TEACHER、ADMIN")
+        @Pattern(regexp = "STUDENT|TEACHER|ADMIN|GENERAL_USER|ACADEMIC_AFFAIRS",
+                message = "角色仅支持 STUDENT、TEACHER、ADMIN、GENERAL_USER、ACADEMIC_AFFAIRS")
         String role,
         @Pattern(regexp = "^(MALE|FEMALE)$", message = "性别仅支持 MALE（男）或 FEMALE（女）")
         String sex,

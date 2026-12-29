@@ -296,4 +296,44 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(wrapper.findComponent({ name: 'EChartStub' }).exists()).toBe(true)
     wrapper.unmount()
   })
+
+  it('点击查看单项拆解/阅读解读报告切换对应页签并滚动到成绩下钻区', async () => {
+    mocks.getMyTest.mockResolvedValue(makeDetail(gbLevelInfo))
+    const scrollSpy = vi.fn()
+    const originalScrollIntoView = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = scrollSpy
+    try {
+      const wrapper = mountPage()
+      await flushPromises()
+      await nextTick()
+
+      const tabs = wrapper.findAll('button.ghost-btn')
+      const breakdownBtn = tabs.find((b) => b.text() === '查看单项拆解')
+      const reportBtn = tabs.find((b) => b.text() === '阅读解读报告')
+      expect(breakdownBtn).toBeTruthy()
+      expect(reportBtn).toBeTruthy()
+
+      await reportBtn!.trigger('click')
+      await flushPromises()
+      await nextTick()
+      expect(wrapper.find('.el-tabs__item.is-active').text()).toBe('教师解读报告')
+      expect(scrollSpy).toHaveBeenCalledTimes(1)
+      expect(scrollSpy.mock.instances[0]).toBe(wrapper.find('.block').element)
+      expect(scrollSpy).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'start' })
+
+      await breakdownBtn!.trigger('click')
+      await flushPromises()
+      await nextTick()
+      expect(wrapper.find('.el-tabs__item.is-active').text()).toBe('单项得分与薄弱项')
+      expect(scrollSpy).toHaveBeenCalledTimes(2)
+      expect(scrollSpy.mock.instances[1]).toBe(wrapper.find('.block').element)
+      wrapper.unmount()
+    } finally {
+      if (originalScrollIntoView) {
+        Element.prototype.scrollIntoView = originalScrollIntoView
+      } else {
+        delete (Element.prototype as unknown as Record<string, unknown>).scrollIntoView
+      }
+    }
+  })
 })

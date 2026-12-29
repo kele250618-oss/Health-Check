@@ -99,6 +99,8 @@ const ROLE_DESCRIPTIONS: Record<string, string> = {
   STUDENT: '学生：查看本人成绩、训练与饮食参考；身份与体测分组信息由管理员维护，不可自行修改。',
   TEACHER: '教师：组织授权班级体测、成绩复核与成长治理；身份信息由管理员维护，不可自行修改。',
   ADMIN: '管理员：维护账号、班级、项目、评分规则与系统配置；身份信息由管理员维护，不可自行修改。',
+  GENERAL_USER: '普通用户：可查看普通用户首页、个人中心与站内通知；不开放校内体测成绩、班级与学生个人数据。',
+  ACADEMIC_AFFAIRS: '院系教务：可查看院系教务首页、个人中心与站内通知；学生成绩、班级授权与账号治理仍由任课教师和管理员处理。',
 }
 
 const shortcutItems = computed<ShortcutItem[]>(() => {
@@ -131,6 +133,18 @@ const shortcutItems = computed<ShortcutItem[]>(() => {
       { key: 'admin-classes', label: '班级与授权', description: '维护班级与教师授权', to: '/admin/classes', icon: Collection },
       { key: 'admin-audit', label: '审计日志', description: '查看系统操作审计记录', to: '/admin/audit', icon: Document },
       { key: 'admin-model', label: '模型接入与切换控制台', description: '查看模型渠道与灰度开关', to: '/admin/ext/model-console', icon: Connection },
+    ]
+  }
+  if (auth.role === 'GENERAL_USER') {
+    return [
+      { key: 'general-home', label: '普通用户首页', description: '查看普通用户可用的功能说明', to: '/general', icon: Odometer },
+      { key: 'account-security', label: '账号安全', description: '修改当前账号密码', to: '/account?tab=security', icon: Setting },
+    ]
+  }
+  if (auth.role === 'ACADEMIC_AFFAIRS') {
+    return [
+      { key: 'academic-home', label: '院系教务首页', description: '查看院系教务角色说明与可用入口', to: '/academic-affairs', icon: Collection },
+      { key: 'account-security', label: '账号安全', description: '修改当前账号密码', to: '/account?tab=security', icon: Setting },
     ]
   }
   return []
@@ -167,7 +181,7 @@ const faqs = [
   {
     question: '忘记密码或修改密码后为什么要重新登录？',
     answer:
-      '本系统不提供自助找回密码；如忘记密码，请联系任课教师、院系教务或系统管理员登记，由系统管理员核验身份后重置密码并发放临时密码。首次登录后须先修改密码；修改密码后，当前账号的其他已登录会话会失效，本页面也会退出，需要使用新密码重新登录。',
+      '如忘记密码，可在登录页「忘记密码」使用账号已绑定的邮箱或手机号通过验证码自助重置；未绑定联系方式或无法自助找回时，联系任课教师、院系教务或系统管理员线下登记，由系统管理员核验身份后重置密码并发放临时密码。首次登录后须先修改密码；修改密码或自助重置后，当前账号的其他已登录会话会失效，需要使用新密码重新登录。',
   },
   {
     question: '显示名怎么改？',
@@ -964,7 +978,7 @@ watch(
                 <ul class="security-list">
                   <li>修改密码后，该账号的其他已登录会话将失效。</li>
                   <li>本页面不会保存密码，请使用浏览器密码管理器妥善保管。</li>
-                  <li>本系统不展示 IP、设备或最近登录时间；如忘记密码，请联系任课教师、院系教务或系统管理员，由系统管理员核验身份后重置密码。</li>
+                  <li>本系统不展示 IP、设备或最近登录时间；如忘记密码，可通过登录页「忘记密码」使用已绑定的邮箱或手机号自助找回，也可联系任课教师、院系教务或系统管理员线下登记，由系统管理员核验身份后重置密码。</li>
                 </ul>
                 <div class="account-form__actions account-form__actions--start">
                   <el-button

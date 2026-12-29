@@ -28,7 +28,7 @@
 | DELETE | `/sessions/current` | 已登录 + CSRF | 204；清空安全上下文并写审计 `LOGOUT`；强制改密期间与 `credential_version` 已变更时仍放行，用于退出清理 |
 | GET | `/dashboard` | 已登录 | 按角色返回首页指标 `{role, metrics}` |
 
-> 个人中心接口属于 `/api/v1/**` 已认证范围，写请求沿用现有 CSRF 校验。未登录 401 `UNAUTHORIZED`；缺少/失效 CSRF 403 `CSRF_INVALID`；字段/业务校验错误 422（`VALIDATION_ERROR` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED`）统一使用 `{code, message, fieldErrors}` 结构。`PATCH /me/profile` 与 `PUT /me/password` 均不接收目标用户 id。**2026-12-28 SEC-01c 起**：管理员重置他人密码（`POST /admin/users/{id}/reset-password`）与强制首次改密已实现；自助找回/短信邮箱找回/密码过期/MFA/登录限流锁定仍未实现。
+> 个人中心接口属于 `/api/v1/**` 已认证范围，写请求沿用现有 CSRF 校验。未登录 401 `UNAUTHORIZED`；缺少/失效 CSRF 403 `CSRF_INVALID`；字段/业务校验错误 422（`VALIDATION_ERROR` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED`）统一使用 `{code, message, fieldErrors}` 结构。`PATCH /me/profile` 与 `PUT /me/password` 均不接收目标用户 id。**2026-12-28 SEC-01c 起**：管理员重置他人密码（`POST /admin/users/{id}/reset-password`）与强制首次改密已实现；**2026-12-29 V24 起**：公开自助注册、邮箱/短信验证码自助找回与新增角色已实现（见 §1.2），仍无密码过期策略、MFA、登录限流/锁定与图形验证码。
 
 ### 1.1 管理员重置密码与强制首次改密（SEC-01c，V23，2026-12-28 新增）
 
@@ -79,12 +79,34 @@
 | 409 | `VERSION_CONFLICT` / `ACTIVE_TEST_EXISTS` / `ACTIVE_REVISION_EXISTS` / `BATCH_CLOSED` / `EXEMPTION_APPROVED` / `RULE_SET_READONLY` / `PREVIEW_DIGEST_MISMATCH` / `USER_STATE_CHANGED` 等 | 版本/状态/摘要/幂等冲突；`USER_STATE_CHANGED` 为重置密码时目标账号状态已变化 |
 | 422 | `VALIDATION_ERROR` / `MISSING_ITEMS` / `RULE_CONFIG_ERROR` / `RULE_VALIDATION_FAILED` / `PREVIEW_HAS_ERRORS` / `FORMAL_CONFIG_INVALID` / `REPORT_NOT_REVIEWED` / `INVALID_CURRENT_PASSWORD` / `PASSWORD_UNCHANGED` / `CANNOT_RESET_SELF` / `USER_DISABLED` / `INVALID_PARAMETER` | 字段错误或业务校验失败；`CANNOT_RESET_SELF`/`USER_DISABLED` 仅用于管理员重置密码，`INVALID_PARAMETER` 含非法路径 id |
 | 500 | `INTERNAL_ERROR` | 未预期错误（不返回堆栈） |
+| 502 | `CODE_SEND_FAILED` | 找回密码验证码邮件/短信发送失败 |
+| 503 | `CHANNEL_UNAVAILABLE` | 找回密码所选发送渠道未配置启用 |
+
+### 1.2 公开注册、自助找回密码与新增角色（V24，2026-12-29 新增）
+
+> 实现基线：`V24__public_auth_and_roles.sql`、`PublicAuthService`、`VerificationCodeDeliveryService`、`AuthController` 4 个公开端点；前端 `AccountOpenView.vue`（`/register`，路由名 `register`）、`ForgotPasswordView.vue`、`LoginView.vue`、`GeneralHome.vue`（`/general`）、`AcademicAffairsHome.vue`（`/academic-affairs`）。与后端匿名接口配合时，写请求仍需先 `GET /auth/csrf` 并携带 `X-XSRF-TOKEN`。测试基线：后端 29 类 225 项、前端 51 文件 360 项、typecheck/build 通过（`progress.md` 末节、`test-record.md` 末节）。
+
+| 方法 | 路径 | 权限 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/auth/public-config` | 公开 | 返回 `{registrationEnabled, registrationRoles, emailAvailable, smsAvailable, devLogDelivery, codeTtlMinutes, resendCooldownSeconds}`；注册关闭时 `registrationEnabled=false`；`registrationRoles` 不含 `ADMIN` |
+| POST | `/auth/register` | 公开 + CSRF | `{login, password, displayName, role, sex?, grade?, email?, phone?}`；成功 201 `{id, login, displayName, role, message}`，不自动登录；注册关闭 403 `REGISTRATION_DISABLED`；校验失败 422 `VALIDATION_ERROR` |
+| POST | `/auth/password-reset/request` | 公开 + CSRF | `{identifier, channel}`；`identifier` 为账号、邮箱或手机号，`channel` 为 `EMAIL` 或 `SMS`；按邮箱或手机发送 6 位验证码，统一返回 `{message}` 防枚举；重发冷却期内请求同样返回通用成功文案但不重复发送；邮箱/短信未启用 503 `CHANNEL_UNAVAILABLE`；发送失败 502 `CODE_SEND_FAILED` |
+| POST | `/auth/password-reset/confirm` | 公开 + CSRF | `{identifier, channel, code, newPassword, confirmPassword}`；成功 200 `{message}`；验证码错误/过期/已使用 422 `CODE_INVALID`；验证码 BCrypt 哈希入库，默认 TTL 10 分钟、最多 5 次尝试、重发冷却 60 秒 |
+
+**角色与注册约束**：
+
+- 角色扩展为 `STUDENT`、`TEACHER`、`ACADEMIC_AFFAIRS`（院系教务）、`GENERAL_USER`（普通用户）、`ADMIN`；公开注册仅允许前四类非管理员角色，`ADMIN` 不允许自助注册。
+- 登录名 `^[A-Za-z0-9_.-]{3,30}$` 唯一；密码 8～72 位；`displayName` 去首尾空格后 1～50 字；学生 `sex`（`MALE/FEMALE`）与 `grade`（`UG1`～`UG4`）必填；所有账号必须提供合法邮箱（≤120，转小写）或合法手机号（`^1[3-9]\d{9}$`）至少一项，邮箱与手机号分别唯一。
+- 重置成功：更新密码哈希、递增 `credential_version`（旧会话失效）、清除 `must_change_password`，写 `PASSWORD_RESET_SELF` 审计（不记验证码与明文密码）。
+- 验证码发送三态：SMTP（`spring-boot-starter-mail`，`MAIL_*` 配置）、可配置短信 HTTP 网关（`AUTH_SMS_ENABLED` / `AUTH_SMS_ENDPOINT` / `AUTH_SMS_API_KEY`）、仅开发日志模式（`AUTH_DEV_CODE_LOG_ENABLED` 默认跟随 `APP_DEMO_ENABLED`，验证码只写后端日志，不返回客户端）。
+- 新角色权限边界：`GENERAL_USER` 与 `ACADEMIC_AFFAIRS` 仅可访问各自首页、`/api/v1/me/**` 个人中心与 `/api/v1/notifications/**` 本人通知；`DashboardService` 对其返回空指标；班级/报告/统计/管理/教师业务接口按既有角色校验拒绝（403）。`GET /api/v1/classes` 对未知角色返回空列表，`GET /api/v1/reports/{id}` 对非 ADMIN/TEACHER/STUDENT 返回 403。
+- **尚未实现**：真实 SMTP 与真实短信网关联调、注册/登录图形验证码与 IP 限流、注册账号审核/邮箱或短信激活、密码过期策略、MFA、将 `GENERAL_USER` 用于更多公开业务；`APP-01` 的独立 `app_users` 与 uni-app 小程序仍属规划，不在本轮范围。
 
 ---
 
 ## 2. 账号与班级（管理端）
 
-> 账号列表为服务端分页：`GET /admin/users?role=&keyword=&page=&size=` 返回 `{items,total,page,size,totalPages}`。`page` 从 1 开始（默认 1），`size` 默认 20、允许 1~100，越界返回 422 `VALIDATION_ERROR`；`keyword` 对账号和姓名做不区分大小写的包含匹配，`role` 为 `ADMIN/TEACHER/STUDENT`。列表按角色（管理员→教师→学生）和 id 稳定排序，避免翻页时同一条记录跨页漂移；请求页码超过总页数时返回空 `items`，`page/size/totalPages` 仍按请求与总数回显。
+> 账号列表为服务端分页：`GET /admin/users?role=&keyword=&page=&size=` 返回 `{items,total,page,size,totalPages}`。`page` 从 1 开始（默认 1），`size` 默认 20、允许 1~100，越界返回 422 `VALIDATION_ERROR`；`keyword` 对账号和姓名做不区分大小写的包含匹配，`role` 为 `ADMIN/TEACHER/STUDENT/ACADEMIC_AFFAIRS/GENERAL_USER`（管理员端可筛选与创建五类角色；管理员新建账号仍沿用账号+初始密码方式，不采集邮箱/手机号，因此自助找回仅适用于公开注册且已绑定邮箱或手机号的账号，管理员新建账号继续走管理员重置或线下核验）。列表角色排序为管理员→教师→院系教务→普通用户→学生，同角色按 id 稳定排序，避免翻页时同一条记录跨页漂移；请求页码超过总页数时返回空 `items`，`page/size/totalPages` 仍按请求与总数回显。
 
 | 方法 | 路径 | 权限 | 请求/说明 |
 | --- | --- | --- | --- |
@@ -105,9 +127,9 @@
 | POST | `/admin/classes/{id}/teachers` | ADMIN | `{userId}` 授权教师；可授权多个班级 |
 | DELETE | `/admin/classes/{id}/teachers/{userId}` | ADMIN | 撤销授权，立即生效（后续请求 403） |
 
-> **管理员重置密码边界（2026-12-28，SEC-01c）**：管理员可重置除自己外的启用账号（管理员/教师/学生）；不能通过该接口修改自己的密码（走个人中心）。临时密码只在重置成功响应中返回一次，前端仅在结果弹窗显示并提供复制，关闭即清空、不写浏览器存储；服务端不落日志/审计、不支持再次查询。重置不等于“找回密码”：短信/邮箱自助找回、自助重置令牌、密码过期、MFA、登录限流/锁定、演示账号治理、HTTPS/Secure Cookie 仍未实现。被重置用户首次登录后被 `PASSWORD_CHANGE_REQUIRED` 门禁限制在 `/account` 改密；管理员重置后不发送站内通知，需管理员通过安全渠道转交临时密码。
+> **管理员重置密码边界（2026-12-28，SEC-01c；2026-12-29 V24 更新）**：管理员可重置除自己外的启用账号（管理员/教师/院系教务/普通用户/学生）；不能通过该接口修改自己的密码（走个人中心）。临时密码只在重置成功响应中返回一次，前端仅在结果弹窗显示并提供复制，关闭即清空、不写浏览器存储；服务端不落日志/审计、不支持再次查询。**V24 起普通用户、学生、教师与院系教务也可通过邮箱/短信验证码自助找回密码（见 §1.2），管理员重置与线下核验通道仍保留**；密码过期、MFA、登录限流/锁定、演示账号治理、HTTPS/Secure Cookie 仍未实现。被重置用户首次登录后被 `PASSWORD_CHANGE_REQUIRED` 门禁限制在 `/account` 改密；管理员重置后不发送站内通知，需管理员通过安全渠道转交临时密码。
 >
-> **公开认证页口径（2026-12-28 21:36 更新）**：`/forgot-password` 已改为“未启用短信/邮箱自助找回 → 联系任课教师/院系教务/系统管理员登记核验 → 系统管理员在‘账号管理’重置密码并发放临时密码 → 首次登录后须先修改密码”；`/register` 仍只说明账号由系统管理员统一创建/CSV 导入（并说明临时密码一次性与首次改密）；两页仍为纯指引页，无表单/输入框/发送按钮/接口调用，不新增验证码或自助找回。
+> **公开认证页口径（2026-12-29 V24 更新，覆盖 2026-12-28 旧口径）**：`/register` 已开放真实自助注册表单（角色、学生性别/年级、邮箱/手机至少一项）；`/forgot-password` 已开放邮箱/短信验证码两步找回表单，并保留按 `?role=` 的线下指引与管理员重置说明；两页写请求均需 CSRF。`/account` 个人中心仍保留管理员重置后的强制首次改密流程。
 
 ## 3. 项目字典
 

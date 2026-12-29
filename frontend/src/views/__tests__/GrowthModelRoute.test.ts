@@ -44,3 +44,26 @@ it('切换失败不显示成功状态', async () => {
   expect(wrapper.get('[role=alert]').text()).toContain('刷新重试')
   expect(wrapper.findComponent(ElSelect).exists()).toBe(false)
 })
+it('说明仅控制 growth 模块且与扩展模型路由独立，并可跳转扩展模型渠道', async () => {
+  mock.get.mockResolvedValue(auto)
+  const wrapper = await render('ADMIN')
+  const text = wrapper.text()
+  expect(text).toContain('仅控制 growth 模块')
+  expect(text).toContain('饮食营养')
+  expect(text).toContain('周报')
+  expect(text).toContain('扩展模型渠道')
+  expect(text).toContain('ext-v2')
+  expect(text).toContain('相互独立')
+  expect(text).toContain('互不影响')
+  const jump = wrapper.findAll('button').find((button) => button.text().includes('前往扩展模型渠道'))
+  expect(jump).toBeTruthy()
+  await jump!.trigger('click')
+  expect(wrapper.emitted('go-channels')).toHaveLength(1)
+})
+it('学生与教师不展示扩展模型渠道跳转入口与路由卡片', async () => {
+  for (const role of ['STUDENT', 'TEACHER']) {
+    const wrapper = await render(role)
+    expect(wrapper.find('.growth-route').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('前往扩展模型渠道')
+  }
+})
