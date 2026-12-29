@@ -1,0 +1,4723 @@
+{
+  "routes": [
+    {
+      "role": "admin",
+      "path": "/admin",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "系统治理台 · FitInsight",
+          "h1": "系统治理台",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1452,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564268186,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "系统治理台 · FitInsight",
+          "h1": "系统治理台",
+          "sw": 390,
+          "iw": 390,
+          "sh": 3408,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "系统治理台",
+              "sw": 65,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564269445,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "系统治理台 · FitInsight",
+          "h1": "系统治理台",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1452,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564270727,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/analytics",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "统计分析与可视化 · FitInsight",
+          "h1": "全校体测数据治理与群体分析",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1324,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564272012,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "统计分析与可视化 · FitInsight",
+          "h1": "全校体测数据治理与群体分析",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2465,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "统计分析与可视化",
+              "sw": 104,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564273374,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "统计分析与可视化 · FitInsight",
+          "h1": "全校体测数据治理与群体分析",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1324,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564274716,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "账号管理 · FitInsight",
+          "h1": "账号与角色",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1063,
+          "clipped": [
+            {
+              "cls": "cell el-tooltip",
+              "text": "李老师（未授权演示）",
+              "sw": 154,
+              "cw": 144
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564275955,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "账号管理 · FitInsight",
+          "h1": "账号与角色",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1262,
+          "clipped": [
+            {
+              "cls": "cell el-tooltip",
+              "text": "李老师（未授权演示）",
+              "sw": 154,
+              "cw": 138
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 1050,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564277295,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "账号管理 · FitInsight",
+          "h1": "账号与角色",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1063,
+          "clipped": [
+            {
+              "cls": "cell el-tooltip",
+              "text": "李老师（未授权演示）",
+              "sw": 154,
+              "cw": 144
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564278624,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "班级与授权 · FitInsight",
+          "h1": "班级归属与教师授权",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564279838,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "班级与授权 · FitInsight",
+          "h1": "班级归属与教师授权",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1461,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "班级与授权",
+              "sw": 65,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564281144,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "班级与授权 · FitInsight",
+          "h1": "班级归属与教师授权",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564282522,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "项目字典 · FitInsight",
+          "h1": "体测项目与计量单位",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1178,
+          "clipped": [],
+          "scrollers": [
+            {
+              "cls": "table-shell",
+              "sw": 1474,
+              "cw": 1086
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564283879,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "项目字典 · FitInsight",
+          "h1": "体测项目与计量单位",
+          "sw": 390,
+          "iw": 390,
+          "sh": 4220,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564285273,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "项目字典 · FitInsight",
+          "h1": "体测项目与计量单位",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1178,
+          "clipped": [],
+          "scrollers": [
+            {
+              "cls": "table-shell",
+              "sw": 1474,
+              "cw": 1086
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564286640,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "评分规则版本 · FitInsight",
+          "h1": "评分规则与版本治理",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564287863,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "评分规则版本 · FitInsight",
+          "h1": "评分规则与版本治理",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "评分规则版本",
+              "sw": 78,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 1036,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564289111,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "评分规则版本 · FitInsight",
+          "h1": "评分规则与版本治理",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564290385,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/new",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "新建评分规则 · FitInsight",
+          "h1": "新建评分规则草稿",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1223,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564291604,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "新建评分规则 · FitInsight",
+          "h1": "新建评分规则草稿",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1836,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "新建评分规则",
+              "sw": 78,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "rules-scroll",
+              "sw": 962,
+              "cw": 322
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564292875,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "新建评分规则 · FitInsight",
+          "h1": "新建评分规则草稿",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1223,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564294158,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "审计日志 · FitInsight",
+          "h1": "操作审计与追溯",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564296613,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "审计日志 · FitInsight",
+          "h1": "操作审计与追溯",
+          "sw": 390,
+          "iw": 390,
+          "sh": 971,
+          "clipped": [
+            {
+              "cls": "reason",
+              "text": "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+              "sw": 278,
+              "cw": 222
+            },
+            {
+              "cls": "action-chip",
+              "text": "查看全局分析总览",
+              "sw": 114,
+              "cw": 106
+            },
+            {
+              "cls": "reason",
+              "text": "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+              "sw": 278,
+              "cw": 222
+            },
+            {
+              "cls": "action-chip",
+              "text": "查看全局分析总览",
+              "sw": 114,
+              "cw": 106
+            },
+            {
+              "cls": "reason",
+              "text": "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+              "sw": 278,
+              "cw": 222
+            },
+            {
+              "cls": "action-chip",
+              "text": "查看全局分析总览",
+              "sw": 114,
+              "cw": 106
+            },
+            {
+              "cls": "reason",
+              "text": "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+              "sw": 278,
+              "cw": 222
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 860,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564298059,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "审计日志 · FitInsight",
+          "h1": "操作审计与追溯",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564299390,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/announcements",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "系统公告 · FitInsight",
+          "h1": "系统公告",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564300539,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "系统公告 · FitInsight",
+          "h1": "系统公告",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564301784,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "系统公告 · FitInsight",
+          "h1": "系统公告",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564303022,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "免测与批次总览 · FitInsight",
+          "h1": "免测与批次总览",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1311,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564304276,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "免测与批次总览 · FitInsight",
+          "h1": "免测与批次总览",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1791,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "免测与批次总览",
+              "sw": 91,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "table-scroll table-scroll--workload",
+              "sw": 1060,
+              "cw": 324
+            },
+            {
+              "cls": "table-scroll table-scroll--exemptions",
+              "sw": 860,
+              "cw": 324
+            },
+            {
+              "cls": "table-scroll table-scroll--batches",
+              "sw": 1054,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564305590,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "免测与批次总览 · FitInsight",
+          "h1": "免测与批次总览",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1311,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564306890,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "训练模板录入 · FitInsight",
+          "h1": "训练模板录入与提交",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1093,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564308122,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "训练模板录入 · FitInsight",
+          "h1": "训练模板录入与提交",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1189,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "训练模板录入",
+              "sw": 78,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 1080,
+              "cw": 356
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564309416,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "训练模板录入 · FitInsight",
+          "h1": "训练模板录入与提交",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1093,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564310772,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "食堂菜品与供应 · FitInsight",
+          "h1": "食堂菜品与供应维护",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564312089,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "食堂菜品与供应 · FitInsight",
+          "h1": "食堂菜品与供应维护",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "食堂菜品与供应",
+              "sw": 91,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564314334,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "食堂菜品与供应 · FitInsight",
+          "h1": "食堂菜品与供应维护",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564315679,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "食物营养库 · FitInsight",
+          "h1": "食物营养库",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564316908,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "食物营养库 · FitInsight",
+          "h1": "食物营养库",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1196,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "食物营养库",
+              "sw": 65,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 994,
+              "cw": 356
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564318231,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "食物营养库 · FitInsight",
+          "h1": "食物营养库",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564319673,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "模型接入与切换控制台 · FitInsight",
+          "h1": "模型接入与切换控制台",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564321076,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "模型接入与切换控制台 · FitInsight",
+          "h1": "模型接入与切换控制台",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1380,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "模型接入与切换控制台",
+              "sw": 130,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 940,
+              "cw": 316
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564324157,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "模型接入与切换控制台 · FitInsight",
+          "h1": "模型接入与切换控制台",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564325645,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/account",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564326843,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1024,
+          "clipped": [],
+          "scrollers": [
+            {
+              "cls": "account-tabs",
+              "sw": 372,
+              "cw": 358
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564328077,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564329399,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/notifications",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564330564,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564332943,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564334179,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "学生体育测试成绩登记 · FitInsight",
+          "h1": "系统管理员，今天从哪一批开始登记？",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1272,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564335393,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "学生体育测试成绩登记 · FitInsight",
+          "h1": "系统管理员，今天从哪一批开始登记？",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2801,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "学生体育测试成绩登记",
+              "sw": 130,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564336672,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "学生体育测试成绩登记 · FitInsight",
+          "h1": "系统管理员，今天从哪一批开始登记？",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1272,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564338023,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/growth/class",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "班级成长汇总 · FitInsight",
+          "h1": "班级成长汇总",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564339330,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "班级成长汇总 · FitInsight",
+          "h1": "班级成长汇总",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1251,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "班级成长汇总",
+              "sw": 78,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564340846,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "班级成长汇总 · FitInsight",
+          "h1": "班级成长汇总",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564342192,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/3",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "规则版本详情 · FitInsight",
+          "h1": "演示规则（程序联调模拟数据） · DEMO_2024 v2",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1715,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564343448,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "规则版本详情 · FitInsight",
+          "h1": "演示规则（程序联调模拟数据） · DEMO_2024 v2",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2353,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "规则版本详情",
+              "sw": 78,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "rules-scroll",
+              "sw": 1008,
+              "cw": 322
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564344854,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "规则版本详情 · FitInsight",
+          "h1": "演示规则（程序联调模拟数据） · DEMO_2024 v2",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1715,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564346246,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "规则版本详情 · FitInsight",
+          "h1": "国家学生体质健康标准（2014年修订）大学组 · GB_2014 v1",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 3015,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564347817,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "规则版本详情 · FitInsight",
+          "h1": "国家学生体质健康标准（2014年修订）大学组 · GB_2014 v1",
+          "sw": 390,
+          "iw": 390,
+          "sh": 4005,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "规则版本详情",
+              "sw": 78,
+              "cw": 53
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "rules-scroll",
+              "sw": 920,
+              "cw": 322
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564349552,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "规则版本详情 · FitInsight",
+          "h1": "国家学生体质健康标准（2014年修订）大学组 · GB_2014 v1",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 3015,
+          "clipped": [],
+          "scrollers": [],
+          "white": [
+            {
+              "cls": "el-switch__action",
+              "tag": "DIV",
+              "bg": "rgb(255, 255, 255)"
+            }
+          ],
+          "alerts": [],
+          "clock": 1798564351190,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/batches/2",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 968,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564352503,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1476,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "批次工作台",
+              "sw": 65,
+              "cw": 53
+            },
+            {
+              "cls": "",
+              "text": "student_a · 学生分组 DEMO",
+              "sw": 142,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_b · 学生分组 DEMO",
+              "sw": 143,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_c · 学生分组 DEMO",
+              "sw": 141,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_d · 学生分组 DEMO",
+              "sw": 143,
+              "cw": 132
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 902,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564356000,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 968,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564357384,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/batches/2/analytics",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564358671,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 390,
+          "iw": 390,
+          "sh": 962,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "班级/批次分析",
+              "sw": 84,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564360011,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564361366,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/tests/1",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "评分与复核 · FitInsight",
+          "h1": "学生甲 · 修订 1",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1718,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564362675,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "评分与复核 · FitInsight",
+          "h1": "学生甲 · 修订 1",
+          "sw": 390,
+          "iw": 390,
+          "sh": 3707,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "评分与复核",
+              "sw": 65,
+              "cw": 53
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564364099,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "评分与复核 · FitInsight",
+          "h1": "学生甲 · 修订 1",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1718,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564365439,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "学生体育测试成绩登记 · FitInsight",
+          "h1": "王老师，今天从哪一批开始登记？",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1272,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564368337,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "学生体育测试成绩登记 · FitInsight",
+          "h1": "王老师，今天从哪一批开始登记？",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2769,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "学生体育测试成绩登记",
+              "sw": 130,
+              "cw": 79
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564369672,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "学生体育测试成绩登记 · FitInsight",
+          "h1": "王老师，今天从哪一批开始登记？",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1272,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564370987,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/adjustments",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "计划调整审核 · FitInsight",
+          "h1": "计划调整审核",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564372269,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "计划调整审核 · FitInsight",
+          "h1": "计划调整审核",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564373563,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "计划调整审核 · FitInsight",
+          "h1": "计划调整审核",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564374905,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/reviews",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "周报解释复核 · FitInsight",
+          "h1": "周报解释复核",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564376085,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "周报解释复核 · FitInsight",
+          "h1": "周报解释复核",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564377393,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "周报解释复核 · FitInsight",
+          "h1": "周报解释复核",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564378700,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/class",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "班级成长汇总 · FitInsight",
+          "h1": "班级成长汇总",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564379914,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "班级成长汇总 · FitInsight",
+          "h1": "班级成长汇总",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564381387,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "班级成长汇总 · FitInsight",
+          "h1": "班级成长汇总",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564382737,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/growth/templates",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "训练模板治理 · FitInsight",
+          "h1": "训练模板审核与下架",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564384155,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "训练模板治理 · FitInsight",
+          "h1": "训练模板审核与下架",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564385557,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "训练模板治理 · FitInsight",
+          "h1": "训练模板审核与下架",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564386984,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/ext/prescriptions",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "训练处方复核 · FitInsight",
+          "h1": "训练指南草案复核",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564388198,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "训练处方复核 · FitInsight",
+          "h1": "训练指南草案复核",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564389656,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "训练处方复核 · FitInsight",
+          "h1": "训练指南草案复核",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564390989,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/account",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564392179,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1024,
+          "clipped": [],
+          "scrollers": [
+            {
+              "cls": "account-tabs",
+              "sw": 372,
+              "cw": 358
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564393481,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564394746,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/notifications",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564395958,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564398448,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564399768,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 968,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564401161,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1476,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "student_a · 学生分组 DEMO",
+              "sw": 142,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_b · 学生分组 DEMO",
+              "sw": 143,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_c · 学生分组 DEMO",
+              "sw": 141,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_d · 学生分组 DEMO",
+              "sw": 143,
+              "cw": 132
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 902,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564405009,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 968,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564406558,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/2/analytics",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564407823,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 390,
+          "iw": 390,
+          "sh": 962,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "班级/批次分析",
+              "sw": 84,
+              "cw": 79
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564409216,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2025-2026 学年春季学期模拟体测（历史对照）",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564410533,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2026 年秋季学期模拟体测",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 956,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564411774,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2026 年秋季学期模拟体测",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1426,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "student_a · 学生分组 DEMO",
+              "sw": 142,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_b · 学生分组 DEMO",
+              "sw": 143,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_c · 学生分组 DEMO",
+              "sw": 141,
+              "cw": 132
+            },
+            {
+              "cls": "",
+              "text": "student_d · 学生分组 DEMO",
+              "sw": 143,
+              "cw": 132
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 902,
+              "cw": 324
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564415263,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "批次工作台 · FitInsight",
+          "h1": "2026 年秋季学期模拟体测",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 956,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564416743,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1/analytics",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2026 年秋季学期模拟体测",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564418000,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2026 年秋季学期模拟体测",
+          "sw": 390,
+          "iw": 390,
+          "sh": 931,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "班级/批次分析",
+              "sw": 84,
+              "cw": 79
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564419265,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "班级/批次分析 · FitInsight",
+          "h1": "2026 年秋季学期模拟体测",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564420549,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/tests/1",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "评分与复核 · FitInsight",
+          "h1": "学生甲 · 修订 1",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1718,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564421720,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "评分与复核 · FitInsight",
+          "h1": "学生甲 · 修订 1",
+          "sw": 390,
+          "iw": 390,
+          "sh": 3707,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564423037,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "评分与复核 · FitInsight",
+          "h1": "学生甲 · 修订 1",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1718,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564424308,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "我的体质档案 · FitInsight",
+          "h1": "你好，学生甲",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1998,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564427976,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "我的体质档案 · FitInsight",
+          "h1": "你好，学生甲",
+          "sw": 390,
+          "iw": 390,
+          "sh": 3548,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564430120,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "我的体质档案 · FitInsight",
+          "h1": "你好，学生甲",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1998,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564431444,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/history",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "历史成绩与对比 · FitInsight",
+          "h1": "历史成绩与可比趋势",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564432822,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "历史成绩与对比 · FitInsight",
+          "h1": "历史成绩与可比趋势",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1260,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "历史成绩与对比",
+              "sw": 91,
+              "cw": 79
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "item-table-wrap",
+              "sw": 758,
+              "cw": 306
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564435879,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "历史成绩与对比 · FitInsight",
+          "h1": "历史成绩与可比趋势",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564437348,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "综合提升工作台 · FitInsight",
+          "h1": "综合提升工作台",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1062,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564438741,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "综合提升工作台 · FitInsight",
+          "h1": "综合提升工作台",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2109,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "综合提升工作台",
+              "sw": 91,
+              "cw": 79
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564440135,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "综合提升工作台 · FitInsight",
+          "h1": "综合提升工作台",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1062,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564441523,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/consents",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "授权设置 · FitInsight",
+          "h1": "授权设置",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1089,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564442718,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "授权设置 · FitInsight",
+          "h1": "授权设置",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1877,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564444007,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "授权设置 · FitInsight",
+          "h1": "授权设置",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1089,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564445305,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/profile",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "体质画像与情景模拟 · FitInsight",
+          "h1": "体质画像与情景模拟",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1509,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564446608,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "体质画像与情景模拟 · FitInsight",
+          "h1": "体质画像与情景模拟",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2886,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "体质画像与情景模拟",
+              "sw": 117,
+              "cw": 79
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 690,
+              "cw": 356
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564447952,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "体质画像与情景模拟 · FitInsight",
+          "h1": "体质画像与情景模拟",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1509,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564449268,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "训练计划与打卡 · FitInsight",
+          "h1": "我的训练计划",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1312,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564450570,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "训练计划与打卡 · FitInsight",
+          "h1": "我的训练计划",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1853,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "训练计划与打卡",
+              "sw": 91,
+              "cw": 79
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 550,
+              "cw": 356
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564451947,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "训练计划与打卡 · FitInsight",
+          "h1": "我的训练计划",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1312,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564453270,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/meals",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "饮食营养参考 · FitInsight",
+          "h1": "饮食营养参考",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1723,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564454528,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "饮食营养参考 · FitInsight",
+          "h1": "饮食营养参考",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2311,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564457090,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "饮食营养参考 · FitInsight",
+          "h1": "饮食营养参考",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1723,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564458409,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/reviews",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "每周复盘周报 · FitInsight",
+          "h1": "每周复盘周报",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1426,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564459677,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "每周复盘周报 · FitInsight",
+          "h1": "每周复盘周报",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2481,
+          "clipped": [],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 680,
+              "cw": 356
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564462186,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "每周复盘周报 · FitInsight",
+          "h1": "每周复盘周报",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1426,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564463470,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/report",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "体测报告分层解读 · FitInsight",
+          "h1": "体测报告分层解读",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1198,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564464735,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "体测报告分层解读 · FitInsight",
+          "h1": "体测报告分层解读",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1830,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "体测报告分层解读",
+              "sw": 104,
+              "cw": 79
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 444,
+              "cw": 320
+            },
+            {
+              "cls": "el-scrollbar__wrap el-scrollbar__wrap--hidden-default",
+              "sw": 500,
+              "cw": 320
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564466102,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "体测报告分层解读 · FitInsight",
+          "h1": "体测报告分层解读",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1198,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564467419,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/training",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "健康筛查与训练指南 · FitInsight",
+          "h1": "健康筛查与训练指南",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1370,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564468658,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "健康筛查与训练指南 · FitInsight",
+          "h1": "健康筛查与训练指南",
+          "sw": 390,
+          "iw": 390,
+          "sh": 3193,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "健康筛查与训练指南",
+              "sw": 117,
+              "cw": 79
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564469942,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "健康筛查与训练指南 · FitInsight",
+          "h1": "健康筛查与训练指南",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1370,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564471208,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/nutrition",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "营养参考搭配 · FitInsight",
+          "h1": "营养目标区间与搭配参考",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564472408,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "营养参考搭配 · FitInsight",
+          "h1": "营养目标区间与搭配参考",
+          "sw": 390,
+          "iw": 390,
+          "sh": 874,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564473702,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "营养参考搭配 · FitInsight",
+          "h1": "营养目标区间与搭配参考",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564475039,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/venues",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "附近运动场所 · FitInsight",
+          "h1": "附近运动场所",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1605,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564477198,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "附近运动场所 · FitInsight",
+          "h1": "附近运动场所",
+          "sw": 390,
+          "iw": 390,
+          "sh": 2687,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564478833,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "附近运动场所 · FitInsight",
+          "h1": "附近运动场所",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 1605,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564480498,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/account",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564481681,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1024,
+          "clipped": [],
+          "scrollers": [
+            {
+              "cls": "account-tabs",
+              "sw": 372,
+              "cw": 358
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564482957,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564484249,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/notifications",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564485423,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564487829,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564489069,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/general",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "普通用户首页 · FitInsight",
+          "h1": "欢迎，巡检普通用户",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564493479,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "普通用户首页 · FitInsight",
+          "h1": "欢迎，巡检普通用户",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            },
+            {
+              "cls": "",
+              "text": "普通用户首页",
+              "sw": 78,
+              "cw": 40
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564494700,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "普通用户首页 · FitInsight",
+          "h1": "欢迎，巡检普通用户",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564495905,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/account",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564497098,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1048,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            },
+            {
+              "cls": "",
+              "text": "个人中心",
+              "sw": 52,
+              "cw": 40
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "account-tabs",
+              "sw": 372,
+              "cw": 358
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564498381,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564499687,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564500906,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            },
+            {
+              "cls": "",
+              "text": "通知中心",
+              "sw": 52,
+              "cw": 40
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564503348,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "普通用户端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_gen_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564504650,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/academic-affairs",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "院系教务首页 · FitInsight",
+          "h1": "欢迎，巡检院系教务",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564512214,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "院系教务首页 · FitInsight",
+          "h1": "欢迎，巡检院系教务",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            },
+            {
+              "cls": "",
+              "text": "院系教务首页",
+              "sw": 78,
+              "cw": 40
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564513554,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "院系教务首页 · FitInsight",
+          "h1": "欢迎，巡检院系教务",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564514903,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/account",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564516123,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 1069,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            },
+            {
+              "cls": "",
+              "text": "个人中心",
+              "sw": 52,
+              "cw": 40
+            }
+          ],
+          "scrollers": [
+            {
+              "cls": "account-tabs",
+              "sw": 372,
+              "cw": 358
+            }
+          ],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564517409,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "个人中心 · FitInsight",
+          "h1": "个人中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564518707,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "states": [
+        {
+          "mode": "light",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564519881,
+          "errors": []
+        },
+        {
+          "mode": "light",
+          "width": 390,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 390,
+          "iw": 390,
+          "sh": 844,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            },
+            {
+              "cls": "",
+              "text": "通知中心",
+              "sw": 52,
+              "cw": 40
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564522357,
+          "errors": []
+        },
+        {
+          "mode": "dark",
+          "width": 1440,
+          "title": "通知中心 · FitInsight",
+          "h1": "通知中心",
+          "sw": 1440,
+          "iw": 1440,
+          "sh": 900,
+          "clipped": [
+            {
+              "cls": "sidebar__role-label",
+              "text": "院系教务端工作区",
+              "sw": 96,
+              "cw": 93
+            },
+            {
+              "cls": "sidebar__role-code",
+              "text": "audit_aca_yl6i0",
+              "sw": 97,
+              "cw": 80
+            }
+          ],
+          "scrollers": [],
+          "white": [],
+          "alerts": [],
+          "clock": 1798564523621,
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "role": "admin",
+      "path": "/admin",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "系统治理台",
+          "sw": 65,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/analytics",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "统计分析与可视化",
+          "sw": 104,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "cell el-tooltip",
+          "text": "李老师（未授权演示）",
+          "sw": 154,
+          "cw": 144
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "cell el-tooltip",
+          "text": "李老师（未授权演示）",
+          "sw": 154,
+          "cw": 138
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "cell el-tooltip",
+          "text": "李老师（未授权演示）",
+          "sw": 154,
+          "cw": 144
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "班级与授权",
+          "sw": 65,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "评分规则版本",
+          "sw": 78,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/new",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "新建评分规则",
+          "sw": 78,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "reason",
+          "text": "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+          "sw": 278,
+          "cw": 222
+        },
+        {
+          "cls": "action-chip",
+          "text": "查看全局分析总览",
+          "sw": 114,
+          "cw": 106
+        },
+        {
+          "cls": "reason",
+          "text": "有效已发布样本不足 5 人，已隐藏汇总指标与图表。",
+          "sw": 278,
+          "cw": 222
+        },
+        {
+          "cls": "action-chip",
+          "text": "查看全局分析总览",
+          "sw": 114,
+          "cw": 106
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "免测与批次总览",
+          "sw": 91,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "训练模板录入",
+          "sw": 78,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "食堂菜品与供应",
+          "sw": 91,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "食物营养库",
+          "sw": 65,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "模型接入与切换控制台",
+          "sw": 130,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "学生体育测试成绩登记",
+          "sw": 130,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/growth/class",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "班级成长汇总",
+          "sw": 78,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/3",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "规则版本详情",
+          "sw": 78,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "规则版本详情",
+          "sw": 78,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "white-in-dark",
+      "items": [
+        {
+          "cls": "el-switch__action",
+          "tag": "DIV",
+          "bg": "rgb(255, 255, 255)"
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/batches/2",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "批次工作台",
+          "sw": 65,
+          "cw": 53
+        },
+        {
+          "cls": "",
+          "text": "student_a · 学生分组 DEMO",
+          "sw": 142,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_b · 学生分组 DEMO",
+          "sw": 143,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_c · 学生分组 DEMO",
+          "sw": 141,
+          "cw": 132
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/batches/2/analytics",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "班级/批次分析",
+          "sw": 84,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "path": "/teacher/tests/1",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "评分与复核",
+          "sw": 65,
+          "cw": 53
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "学生体育测试成绩登记",
+          "sw": 130,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/2",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "student_a · 学生分组 DEMO",
+          "sw": 142,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_b · 学生分组 DEMO",
+          "sw": 143,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_c · 学生分组 DEMO",
+          "sw": 141,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_d · 学生分组 DEMO",
+          "sw": 143,
+          "cw": 132
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/2/analytics",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "班级/批次分析",
+          "sw": 84,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "student_a · 学生分组 DEMO",
+          "sw": 142,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_b · 学生分组 DEMO",
+          "sw": 143,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_c · 学生分组 DEMO",
+          "sw": 141,
+          "cw": 132
+        },
+        {
+          "cls": "",
+          "text": "student_d · 学生分组 DEMO",
+          "sw": 143,
+          "cw": 132
+        }
+      ]
+    },
+    {
+      "role": "teacher",
+      "path": "/teacher/batches/1/analytics",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "班级/批次分析",
+          "sw": 84,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/history",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "历史成绩与对比",
+          "sw": 91,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "综合提升工作台",
+          "sw": 91,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/profile",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "体质画像与情景模拟",
+          "sw": 117,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/growth/plan",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "训练计划与打卡",
+          "sw": 91,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/report",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "体测报告分层解读",
+          "sw": 104,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "student",
+      "path": "/student/ext/training",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "",
+          "text": "健康筛查与训练指南",
+          "sw": 117,
+          "cw": 79
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/general",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/general",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        },
+        {
+          "cls": "",
+          "text": "普通用户首页",
+          "sw": 78,
+          "cw": 40
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/general",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/account",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/account",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        },
+        {
+          "cls": "",
+          "text": "个人中心",
+          "sw": 52,
+          "cw": 40
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/account",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "tab": "全部",
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "tab": "未读（0）",
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "tab": "已归档",
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        },
+        {
+          "cls": "",
+          "text": "通知中心",
+          "sw": 52,
+          "cw": 40
+        }
+      ]
+    },
+    {
+      "role": "general",
+      "path": "/notifications",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "普通用户端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_gen_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/academic-affairs",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/academic-affairs",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        },
+        {
+          "cls": "",
+          "text": "院系教务首页",
+          "sw": 78,
+          "cw": 40
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/academic-affairs",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/account",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/account",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        },
+        {
+          "cls": "",
+          "text": "个人中心",
+          "sw": 52,
+          "cw": 40
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/account",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "mode": "light",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "tab": "全部",
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "tab": "未读（0）",
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "tab": "已归档",
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "mode": "light",
+      "width": 390,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        },
+        {
+          "cls": "",
+          "text": "通知中心",
+          "sw": 52,
+          "cw": 40
+        }
+      ]
+    },
+    {
+      "role": "academic",
+      "path": "/notifications",
+      "mode": "dark",
+      "width": 1440,
+      "issue": "clipped",
+      "items": [
+        {
+          "cls": "sidebar__role-label",
+          "text": "院系教务端工作区",
+          "sw": 96,
+          "cw": 93
+        },
+        {
+          "cls": "sidebar__role-code",
+          "text": "audit_aca_yl6i0",
+          "sw": 97,
+          "cw": 80
+        }
+      ]
+    }
+  ]
+}

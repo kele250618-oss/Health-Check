@@ -1,5 +1,6 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import ElementPlus, { ElInputNumber, ElMessage, ElSelect } from 'element-plus'
+import ElementPlus, { ElInputNumber, ElMessage, ElMessageBox, ElSelect } from 'element-plus'
+import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentGrowthPlan from '@/views/student/StudentGrowthPlan.vue'
 import { ApiError } from '@/api/http'
@@ -16,6 +17,7 @@ import type {
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   replace: vi.fn(),
+  leaveGuard: null as null | (() => Promise<boolean> | boolean),
   query: {} as Record<string, string | string[] | null | undefined>,
   getMyPrescription: vi.fn(),
   getGrowthStatus: vi.fn(),
@@ -36,6 +38,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('vue-router', () => ({
   useRoute: () => ({ query: mocks.query }),
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
+  onBeforeRouteLeave: (guard: () => Promise<boolean> | boolean) => {
+    mocks.leaveGuard = guard
+  },
   RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
 }))
 
@@ -280,6 +285,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.push.mockReset().mockResolvedValue(undefined)
   mocks.replace.mockReset().mockResolvedValue(undefined)
+  mocks.leaveGuard = null
   mocks.query = {}
   mocks.getMyPrescription.mockReset()
   mocks.getGrowthStatus.mockReset()
@@ -478,5 +484,121 @@ describe('StudentGrowthPlan 处方草案安全预填', () => {
     expect(wrapper.find('.prescription-prefill-alert').exists()).toBe(false)
     expect(mocks.getMyPrescription).not.toHaveBeenCalled()
     expect(mocks.previewPlan).not.toHaveBeenCalled()
+  })
+})
+
+describe('StudentGrowthPlan 手动调整草稿离开保护（S-04）', () => {
+  const session = {
+    id: 71,
+    date: '2026-12-31',
+    day: 4,
+    slot: 'EVENING',
+    startTime: '19:00',
+    templateCode: 'T_WALK',
+    templateVersion: 1,
+    name: '快走有氧',
+    category: 'AEROBIC',
+    durationMinutes: 25,
+    intensityLow: 3,
+    intensityHigh: 5,
+    venue: '田径场',
+    equipment: [],
+    reason: '循序渐进',
+    status: 'SCHEDULED',
+    version: 1,
+    alternatives: [{ templateId: 9, code: 'T_WALK_LIGHT', name: '轻松步行', durationMinutes: 15, intensityLow: 2, intensityHigh: 3, venue: '田径场', equipment: [] }],
+    description: '保持轻松节奏',
+    instructions: '快走',
+    warmup: '热身',
+    cooldown: '放松',
+    stopTips: '不适停止',
+    source: 'ALGORITHM',
+    log: null,
+  }
+
+  function activePlan() {
+    return plan({ status: 'ACTIVE', statusLabel: '执行中', editable: true, sessions: [session] })
+  }
+
+  it('打开调整弹窗不改字段不拦截；修改字段后离开触发确认，取消则留在原页且内容保留', async () => {
+    const wrapper = await mountPlan({}, { currentPlan: activePlan() })
+    const vm = wrapper.vm as unknown as {
+      openAdjust: (s: typeof session, type: string) => void
+      adjustForm: { type: string; templateCode: string; note: string }
+      adjustDialog: boolean
+    }
+    expect(mocks.leaveGuard).toBeTruthy()
+    expect(await mocks.leaveGuard!()).toBe(true)
+
+    vm.openAdjust(session, 'MANUAL')
+    await nextTick()
+    expect(vm.adjustDialog).toBe(true)
+    // 仅打开弹窗、未改动任何字段：不拦截
+    expect(await mocks.leaveGuard!()).toBe(true)
+
+    vm.adjustForm.note = '周四需要改到周末'
+    await nextTick()
+    const confirmSpy = vi.spyOn(ElMessageBox, 'confirm').mockRejectedValueOnce('cancel')
+    const guard = mocks.leaveGuard!
+    expect(await guard()).toBe(false)
+    expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(String(confirmSpy.mock.calls[0][0])).toContain('未保存的调整将丢失')
+    expect(vm.adjustForm.note).toBe('周四需要改到周末')
+
+    // 取消关闭弹窗（撤销修改）：不再拦截
+    vm.adjustDialog = false
+    await nextTick()
+    expect(await guard()).toBe(true)
+  })
+
+  it('保存成功后不拦截；打卡/预览等其他操作不触发拦截', async () => {
+    mocks.submitAdjustment.mockResolvedValue({ id: 1, status: 'PENDING' })
+    mocks.listPlanHistory.mockResolvedValue([])
+    mocks.listPlanCalendar.mockResolvedValue([])
+    const wrapper = await mountPlan({}, { currentPlan: activePlan() })
+    const vm = wrapper.vm as unknown as {
+      openAdjust: (s: typeof session, type: string) => void
+      submitAdjust: () => Promise<void>
+      adjustForm: { type: string; templateCode: string; note: string }
+      adjustDialog: boolean
+      openLog: (s: typeof session) => void
+      logDialog: boolean
+    }
+    // 打卡弹窗打开、未触达手动调整表单：不拦截
+    vm.openLog(session)
+    await nextTick()
+    expect(vm.logDialog).toBe(true)
+    expect(await mocks.leaveGuard!()).toBe(true)
+    vm.logDialog = false
+
+    vm.openAdjust(session, 'MANUAL')
+    await nextTick()
+    vm.adjustForm.note = '改到周五'
+    await nextTick()
+
+    await vm.submitAdjust()
+    await nextTick()
+    expect(mocks.submitAdjustment).toHaveBeenCalledTimes(1)
+    expect(vm.adjustDialog).toBe(false)
+    expect(await mocks.leaveGuard!()).toBe(true)
+  })
+
+  it('手动调整草稿存在时刷新/关闭页签触发 beforeunload', async () => {
+    const wrapper = await mountPlan({}, { currentPlan: activePlan() })
+    const vm = wrapper.vm as unknown as {
+      openAdjust: (s: typeof session, type: string) => void
+      adjustForm: { note: string }
+    }
+    const cleanEvent = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(cleanEvent)
+    expect(cleanEvent.defaultPrevented).toBe(false)
+
+    vm.openAdjust(session, 'REST')
+    await nextTick()
+    vm.adjustForm.note = '改为休息'
+    const dirtyEvent = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(dirtyEvent)
+    expect(dirtyEvent.defaultPrevented).toBe(true)
+    wrapper.unmount()
   })
 })

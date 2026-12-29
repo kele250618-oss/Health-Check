@@ -2,12 +2,14 @@ import { mount, flushPromises } from '@vue/test-utils'
 import ElementPlus from 'element-plus'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import StudentGrowthMeals from '@/views/student/StudentGrowthMeals.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
+  currentRoute: null as null | { value: { query: Record<string, unknown> } },
   getGrowthLabels: vi.fn(),
   getModelRoute: vi.fn(),
   listNutritionFoods: vi.fn(),
@@ -19,7 +21,14 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({
+    push: mocks.push,
+    replace: mocks.replace,
+    get currentRoute() {
+      return mocks.currentRoute
+    },
+  }),
+  useRoute: () => ({ get query() { return mocks.currentRoute?.value.query ?? {} } }),
 }))
 
 vi.mock('@/api/growth', () => ({
@@ -179,6 +188,8 @@ describe('StudentGrowthMeals 外出就餐一等场景', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
+    mocks.currentRoute = ref({ query: {} })
+    mocks.replace.mockReset().mockResolvedValue(undefined)
     mocks.getGrowthLabels.mockResolvedValue(labels)
     mocks.getModelRoute.mockResolvedValue({
       externalEnabled: true,
@@ -282,5 +293,44 @@ describe('StudentGrowthMeals 外出就餐一等场景', () => {
 
     await findButton(wrapper, '返回工作台').trigger('click')
     expect(mocks.push).toHaveBeenCalledWith('/student/growth')
+  })
+
+  it('三模式与 ?mode= 双向同步：默认省略、切换写回、非法回退、外部更新与直达加载', async () => {
+    // 默认 outside：不写 URL
+    expect(wrapper.find('.el-tabs__item.is-active').text()).toContain('外出就餐')
+    expect(mocks.replace).not.toHaveBeenCalled()
+
+    // 切换到自由查询：写回 mode=lookup
+    const lookupTab = wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('自由查询'))!
+    await lookupTab.trigger('click')
+    await nextTick()
+    expect(mocks.replace).toHaveBeenLastCalledWith(expect.objectContaining({ query: { mode: 'lookup' } }))
+
+    // 外部 query 变化（浏览器前进后退）同步回页签且不重复调用 replace
+    mocks.currentRoute!.value.query = { mode: 'canteen' }
+    await nextTick()
+    expect(wrapper.find('.el-tabs__item.is-active').text()).toContain('食堂选餐')
+    expect(mocks.replace).toHaveBeenCalledTimes(1)
+
+    // 从 URL 直达 canteen：首次进入不触发 replace，仍只加载一次食物库
+    wrapper.unmount()
+    mocks.replace.mockClear()
+    mocks.listNutritionFoods.mockClear()
+    mocks.currentRoute = ref({ query: { mode: 'canteen' } })
+    wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    expect(wrapper.find('.el-tabs__item.is-active').text()).toContain('食堂选餐')
+    expect(mocks.replace).not.toHaveBeenCalled()
+    expect(mocks.listNutritionFoods).toHaveBeenCalledTimes(1)
+
+    // 非法 mode 回退 outside
+    wrapper.unmount()
+    mocks.currentRoute = ref({ query: { mode: 'not-a-mode' } })
+    wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    expect(wrapper.find('.el-tabs__item.is-active').text()).toContain('外出就餐')
+    expect(mocks.replace).not.toHaveBeenCalled()
   })
 })

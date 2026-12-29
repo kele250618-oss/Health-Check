@@ -1,0 +1,365 @@
+{
+  "generatedAt": "2026-12-29T17:22:26.198Z",
+  "base": "http://127.0.0.1:5173",
+  "results": [
+    {
+      "name": "1440x900 主动问候气泡可见",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 默认档问候气泡圆角为 8px",
+      "ok": true,
+      "detail": "8px"
+    },
+    {
+      "name": "1440x900 默认档问候头像容器圆角 8px 且边框弱化",
+      "ok": true,
+      "detail": "{\"exists\":true,\"radius\":\"8px\",\"avatarRadius\":\"8px\",\"avatarBorderColor\":\"rgb(239, 241, 240)\",\"expectedBorderColor\":\"rgb(239, 241, 240)\",\"animationName\":\"none\"}"
+    },
+    {
+      "name": "1440x900 默认档胶囊/问候显示默认 SVG 且无 img",
+      "ok": true,
+      "detail": "{\"fabSkin\":\"default\",\"fabClass\":\"xiaoxi-fab xiaoxi-fab--docked xiaoxi-skin--default\",\"greetingSkin\":\"default\",\"greetingClass\":\"xiaoxi-greeting xiaoxi-skin--default\",\"hasFabGlyph\":true,\"hasGreetingGlyph\":true,\"imgCount\":0}"
+    },
+    {
+      "name": "1440x900 默认档无吉祥物 PNG 请求",
+      "ok": true,
+      "detail": "requests=0"
+    },
+    {
+      "name": "1440x900 默认档无吉祥物浮动/弹跳动画",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "1440x900 默认档问候态页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 面板操作区顺序为 皮肤切换 → 刷新 → 关闭",
+      "ok": true,
+      "detail": "[{\"cls\":\"xiaoxi-icon-btn xiaoxi-skin-toggle\",\"label\":\"切换界面风格为卡通（当前默认）\",\"title\":\"切换界面风格为卡通（当前默认）\"},{\"cls\":\"xiaoxi-icon-btn\",\"label\":\"刷新小析数据\",\"title\":\"刷新数据\"},{\"cls\":\"xiaoxi-icon-btn\",\"label\":\"关闭小析助手\",\"title\":\"关闭\"}]"
+    },
+    {
+      "name": "1440x900 默认档切换按钮语义正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 默认档面板无 img，标题为默认 SVG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 默认档对话消息头像为默认 SVG",
+      "ok": true,
+      "detail": "{\"messageCount\":2,\"hasGlyph\":true,\"hasImg\":false,\"draft\":\"保留的输入草稿\"}"
+    },
+    {
+      "name": "1440x900 默认档标题/头像/快捷问题圆角为 8px",
+      "ok": true,
+      "detail": "{\"radii\":{\"brand\":\"8px\",\"pokeAvatar\":null,\"chatAvatar\":\"8px\",\"chatBubble\":\"8px\",\"quick\":\"8px\",\"chatQuick\":\"8px\",\"fabMascot\":\"8px\",\"welcomeGreeting\":\"4px 8px 8px\"},\"corners\":{\"assistantTopLeft\":\"8px\",\"userTopRight\":\"8px\"}}"
+    },
+    {
+      "name": "1440x900 默认档 SVG 吉祥物无动画",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "1440x900 默认档面板态页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 点击切换后 localStorage 写入 cartoon",
+      "ok": true,
+      "detail": "{\"skin\":\"cartoon\",\"panelSkin\":\"cartoon\",\"fabSkin\":\"cartoon\",\"glyphs\":0,\"imgs\":3,\"messageCount\":2,\"draft\":\"保留的输入草稿\",\"toggleLabel\":\"切换界面风格为默认（当前卡通）\",\"panelOpen\":true,\"rain\":3}"
+    },
+    {
+      "name": "1440x900 切换后全部现有吉祥物切为卡通 PNG 且无 SVG",
+      "ok": true,
+      "detail": "{\"skin\":\"cartoon\",\"panelSkin\":\"cartoon\",\"fabSkin\":\"cartoon\",\"glyphs\":0,\"imgs\":3,\"messageCount\":2,\"draft\":\"保留的输入草稿\",\"toggleLabel\":\"切换界面风格为默认（当前卡通）\",\"panelOpen\":true,\"rain\":3}"
+    },
+    {
+      "name": "1440x900 切换后按钮语义更新为切回默认",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 切换保留对话记录与输入草稿且面板不关闭",
+      "ok": true,
+      "detail": "{\"expect\":2,\"got\":2}"
+    },
+    {
+      "name": "1440x900 切换不改变面板/头像/对话区外框尺寸",
+      "ok": true,
+      "detail": "{\"before\":{\"panel\":{\"x\":1040,\"y\":56,\"w\":400,\"h\":844},\"brand\":{\"x\":1057,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":1053,\"y\":455,\"w\":30,\"h\":30},\"dock\":{\"x\":1041,\"y\":306,\"w\":399,\"h\":560}},\"after\":{\"panel\":{\"x\":1040,\"y\":56,\"w\":400,\"h\":844},\"brand\":{\"x\":1057,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":1053,\"y\":455,\"w\":30,\"h\":30},\"dock\":{\"x\":1041,\"y\":306,\"w\":399,\"h\":560}}}"
+    },
+    {
+      "name": "1440x900 切换后还原卡通档原始圆角",
+      "ok": true,
+      "detail": "{\"brand\":\"50%\",\"pokeAvatar\":null,\"chatAvatar\":\"50%\",\"chatBubble\":\"8px 4px 8px 8px\",\"quick\":\"999px\",\"chatQuick\":\"999px\",\"fabMascot\":\"0px\",\"welcomeGreeting\":\"4px 8px 8px\",\"assistantTopLeft\":\"4px\",\"userTopRight\":\"4px\"}"
+    },
+    {
+      "name": "1440x900 切换皮肤不触发刷新接口",
+      "ok": true,
+      "detail": "2 -> 2"
+    },
+    {
+      "name": "1440x900 切到卡通后预加载四态 PNG",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/static/assistant/xiaoxi-idle.png?v=20261230, http://127.0.0.1:5173/static/assistant/xiaoxi-happy.png?v=20261230, http://127.0.0.1:5173/static/assistant/xiaoxi-remind.png?v=20261230, http://127.0.0.1:5173/static/assistant/xiaoxi-rest.png?v=20261230"
+    },
+    {
+      "name": "1440x900 卡通档页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 刷新后保持卡通档（localStorage + 胶囊 PNG）",
+      "ok": true,
+      "detail": "{\"skin\":\"cartoon\",\"fabSkin\":\"cartoon\",\"fabImg\":true,\"glyphs\":0}"
+    },
+    {
+      "name": "1440x900 刷新后问候头像仍为卡通 PNG",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "1440x900 刷新后打开面板仍为卡通档",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 切换为深色主题成功",
+      "ok": true,
+      "detail": "emulateMedia"
+    },
+    {
+      "name": "1440x900 深色主题下卡通面板可见",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 再次点击切回默认并写入 default",
+      "ok": true,
+      "detail": "{\"skin\":\"default\",\"glyphs\":3,\"imgs\":0,\"panelSkin\":\"default\",\"dark\":true,\"toggleLabel\":\"切换界面风格为卡通（当前默认）\",\"draft\":\"保留的输入草稿\",\"messages\":2}"
+    },
+    {
+      "name": "1440x900 深色主题下默认面板标题为默认 SVG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 键盘 Enter/Space 可触发皮肤切换",
+      "ok": true,
+      "detail": "{\"keyEnterSkin\":\"cartoon\",\"keySpaceSkin\":\"default\"}"
+    },
+    {
+      "name": "1440x900 全流程无 pageerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 全流程页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900 全流程无未预期 >=400 响应",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 主动问候气泡可见",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 默认档问候气泡圆角为 8px",
+      "ok": true,
+      "detail": "8px"
+    },
+    {
+      "name": "390x844 默认档问候头像容器圆角 8px 且边框弱化",
+      "ok": true,
+      "detail": "{\"exists\":true,\"radius\":\"8px\",\"avatarRadius\":\"8px\",\"avatarBorderColor\":\"rgb(239, 241, 240)\",\"expectedBorderColor\":\"rgb(239, 241, 240)\",\"animationName\":\"none\"}"
+    },
+    {
+      "name": "390x844 默认档胶囊/问候显示默认 SVG 且无 img",
+      "ok": true,
+      "detail": "{\"fabSkin\":\"default\",\"fabClass\":\"xiaoxi-fab xiaoxi-fab--docked xiaoxi-skin--default\",\"greetingSkin\":\"default\",\"greetingClass\":\"xiaoxi-greeting xiaoxi-skin--default\",\"hasFabGlyph\":true,\"hasGreetingGlyph\":true,\"imgCount\":0}"
+    },
+    {
+      "name": "390x844 默认档无吉祥物 PNG 请求",
+      "ok": true,
+      "detail": "requests=0"
+    },
+    {
+      "name": "390x844 默认档无吉祥物浮动/弹跳动画",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "390x844 默认档问候态页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 面板操作区顺序为 皮肤切换 → 刷新 → 关闭",
+      "ok": true,
+      "detail": "[{\"cls\":\"xiaoxi-icon-btn xiaoxi-skin-toggle\",\"label\":\"切换界面风格为卡通（当前默认）\",\"title\":\"切换界面风格为卡通（当前默认）\"},{\"cls\":\"xiaoxi-icon-btn\",\"label\":\"刷新小析数据\",\"title\":\"刷新数据\"},{\"cls\":\"xiaoxi-icon-btn\",\"label\":\"关闭小析助手\",\"title\":\"关闭\"}]"
+    },
+    {
+      "name": "390x844 默认档切换按钮语义正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 默认档面板无 img，标题为默认 SVG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 默认档对话消息头像为默认 SVG",
+      "ok": true,
+      "detail": "{\"messageCount\":2,\"hasGlyph\":true,\"hasImg\":false,\"draft\":\"保留的输入草稿\"}"
+    },
+    {
+      "name": "390x844 默认档标题/头像/快捷问题圆角为 8px",
+      "ok": true,
+      "detail": "{\"radii\":{\"brand\":\"8px\",\"pokeAvatar\":null,\"chatAvatar\":\"8px\",\"chatBubble\":\"8px\",\"quick\":\"8px\",\"chatQuick\":\"8px\",\"fabMascot\":\"8px\",\"welcomeGreeting\":\"4px 8px 8px\"},\"corners\":{\"assistantTopLeft\":\"8px\",\"userTopRight\":\"8px\"}}"
+    },
+    {
+      "name": "390x844 默认档 SVG 吉祥物无动画",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "390x844 默认档面板态页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 点击切换后 localStorage 写入 cartoon",
+      "ok": true,
+      "detail": "{\"skin\":\"cartoon\",\"panelSkin\":\"cartoon\",\"fabSkin\":\"cartoon\",\"glyphs\":0,\"imgs\":3,\"messageCount\":2,\"draft\":\"保留的输入草稿\",\"toggleLabel\":\"切换界面风格为默认（当前卡通）\",\"panelOpen\":true,\"rain\":3}"
+    },
+    {
+      "name": "390x844 切换后全部现有吉祥物切为卡通 PNG 且无 SVG",
+      "ok": true,
+      "detail": "{\"skin\":\"cartoon\",\"panelSkin\":\"cartoon\",\"fabSkin\":\"cartoon\",\"glyphs\":0,\"imgs\":3,\"messageCount\":2,\"draft\":\"保留的输入草稿\",\"toggleLabel\":\"切换界面风格为默认（当前卡通）\",\"panelOpen\":true,\"rain\":3}"
+    },
+    {
+      "name": "390x844 切换后按钮语义更新为切回默认",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 切换保留对话记录与输入草稿且面板不关闭",
+      "ok": true,
+      "detail": "{\"expect\":2,\"got\":2}"
+    },
+    {
+      "name": "390x844 切换不改变面板/头像/对话区外框尺寸",
+      "ok": true,
+      "detail": "{\"before\":{\"panel\":{\"x\":31,\"y\":56,\"w\":359,\"h\":788},\"brand\":{\"x\":48,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":44,\"y\":607,\"w\":30,\"h\":30},\"dock\":{\"x\":32,\"y\":263,\"w\":358,\"h\":547}},\"after\":{\"panel\":{\"x\":31,\"y\":56,\"w\":359,\"h\":788},\"brand\":{\"x\":48,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":44,\"y\":607,\"w\":30,\"h\":30},\"dock\":{\"x\":32,\"y\":263,\"w\":358,\"h\":547}}}"
+    },
+    {
+      "name": "390x844 切换后还原卡通档原始圆角",
+      "ok": true,
+      "detail": "{\"brand\":\"50%\",\"pokeAvatar\":null,\"chatAvatar\":\"50%\",\"chatBubble\":\"8px 4px 8px 8px\",\"quick\":\"999px\",\"chatQuick\":\"999px\",\"fabMascot\":\"0px\",\"welcomeGreeting\":\"4px 8px 8px\",\"assistantTopLeft\":\"4px\",\"userTopRight\":\"4px\"}"
+    },
+    {
+      "name": "390x844 切换皮肤不触发刷新接口",
+      "ok": true,
+      "detail": "4 -> 4"
+    },
+    {
+      "name": "390x844 切到卡通后预加载四态 PNG",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/static/assistant/xiaoxi-idle.png?v=20261230, http://127.0.0.1:5173/static/assistant/xiaoxi-happy.png?v=20261230, http://127.0.0.1:5173/static/assistant/xiaoxi-remind.png?v=20261230, http://127.0.0.1:5173/static/assistant/xiaoxi-rest.png?v=20261230"
+    },
+    {
+      "name": "390x844 卡通档页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 刷新后保持卡通档（localStorage + 胶囊 PNG）",
+      "ok": true,
+      "detail": "{\"skin\":\"cartoon\",\"fabSkin\":\"cartoon\",\"fabImg\":true,\"glyphs\":0}"
+    },
+    {
+      "name": "390x844 刷新后问候头像仍为卡通 PNG",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "390x844 刷新后打开面板仍为卡通档",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 切换为深色主题成功",
+      "ok": true,
+      "detail": "emulateMedia"
+    },
+    {
+      "name": "390x844 深色主题下卡通面板可见",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "390x844 再次点击切回默认并写入 default",
+      "ok": true,
+      "detail": "{\"skin\":\"default\",\"glyphs\":3,\"imgs\":0,\"panelSkin\":\"default\",\"dark\":true,\"toggleLabel\":\"切换界面风格为卡通（当前默认）\",\"draft\":\"保留的输入草稿\",\"messages\":2}"
+    },
+    {
+      "name": "390x844 深色主题下默认面板标题为默认 SVG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 键盘 Enter/Space 可触发皮肤切换",
+      "ok": true,
+      "detail": "{\"keyEnterSkin\":\"cartoon\",\"keySpaceSkin\":\"default\"}"
+    },
+    {
+      "name": "390x844 全流程无 pageerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 全流程页面横向溢出 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 全流程无未预期 >=400 响应",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "skin-default-greeting-light-1440.png",
+    "skin-default-light-1440.png",
+    "skin-cartoon-light-1440.png",
+    "skin-cartoon-persisted-light-1440.png",
+    "skin-cartoon-dark-1440.png",
+    "skin-default-dark-1440.png",
+    "skin-default-greeting-light-390.png",
+    "skin-default-light-390.png",
+    "skin-cartoon-light-390.png",
+    "skin-cartoon-persisted-light-390.png",
+    "skin-cartoon-dark-390.png",
+    "skin-default-dark-390.png"
+  ],
+  "errors": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "failedResponses": []
+  }
+}

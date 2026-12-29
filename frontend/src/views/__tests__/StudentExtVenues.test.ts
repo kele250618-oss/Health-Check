@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import ElementPlus from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StudentExtVenues from '@/views/student/StudentExtVenues.vue'
 import type { VenueItem } from '@/api/ext'
@@ -9,12 +9,21 @@ import { ApiError } from '@/api/http'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
+  currentRoute: null as null | { value: { query: Record<string, unknown> } },
   searchVenues: vi.fn(),
   getCurrentPosition: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({
+    push: mocks.push,
+    replace: mocks.replace,
+    get currentRoute() {
+      return mocks.currentRoute
+    },
+  }),
+  useRoute: () => ({ get query() { return mocks.currentRoute?.value.query ?? {} } }),
 }))
 
 vi.mock('@/api/ext', () => ({
@@ -143,6 +152,8 @@ function usePagedMock(pages: VenueItem[][], total: number) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.currentRoute = ref({ query: {} })
+  mocks.replace.mockReset().mockResolvedValue(undefined)
   mocks.searchVenues.mockImplementation(async (params: Record<string, unknown>) => searchResult(params))
   mocks.getCurrentPosition.mockImplementation(
     (success: (position: { coords: { longitude: number; latitude: number } }) => void) => {
@@ -684,5 +695,66 @@ describe('StudentExtVenues 附近运动场所', () => {
     expect(openSpy).toHaveBeenCalledTimes(1)
     expect(String(openSpy.mock.calls[0][0])).toContain('https://uri.amap.com/marker?position=')
     expect(String(openSpy.mock.calls[0][0])).toContain(encodeURIComponent('测试场所 1'))
+  })
+
+  it('S-03 URL 仅同步关键词/类型/范围/页码，移除坐标与 limit 等内部参数，筛选变更重置页码', async () => {
+    mocks.currentRoute = ref({
+      query: {
+        keywords: '篮球',
+        types: '080104',
+        radius: '5000',
+        page: '2',
+        source: 'notice',
+        coordinateSystem: 'GCJ02',
+        longitude: '119.4005',
+        latitude: '26.0805',
+        limit: '50',
+        searchId: 'secret-id',
+      },
+    })
+    usePagedMock([[venue], [makeVenue(6)], [makeVenue(10)]], 12)
+    const wrapper = await mountPage()
+
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    expect(mocks.searchVenues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keywords: '篮球',
+        types: '080104',
+        radius: 5000,
+        page: 2,
+        limit: 5,
+        coordinateSystem: 'GCJ02',
+      }),
+    )
+    const written = (mocks.replace.mock.calls[0][0] as { query: Record<string, string> }).query
+    expect(written).toEqual({
+      source: 'notice',
+      keywords: '篮球',
+      types: '080104',
+      radius: '5000',
+      page: '2',
+    })
+    expect(JSON.stringify(written)).not.toMatch(/coordinateSystem|longitude|latitude|limit|searchId/)
+
+    const keywordInput = wrapper.find('input[placeholder*="场馆名称"]')
+    await keywordInput.setValue('游泳')
+    await buttonByText(wrapper, '搜索附近场所').trigger('click')
+    await flushUi()
+    expect(mocks.searchVenues).toHaveBeenLastCalledWith(expect.objectContaining({ keywords: '游泳', page: 1 }))
+    const writtenAgain = (mocks.replace.mock.calls.at(-1)![0] as { query: Record<string, string> }).query
+    expect(writtenAgain.keywords).toBe('游泳')
+    expect(writtenAgain.page).toBeUndefined()
+    expect(writtenAgain.coordinateSystem).toBeUndefined()
+    expect(writtenAgain.limit).toBeUndefined()
+  })
+
+  it('S-03 非法 page 回退第 1 页并清理非法参数', async () => {
+    mocks.currentRoute = ref({ query: { page: 'abc', limit: '50' } })
+    const wrapper = await mountPage()
+    expect(mocks.searchVenues).toHaveBeenCalledWith(expect.objectContaining({ page: 1, limit: 5 }))
+    const written = (mocks.replace.mock.calls[0][0] as { query: Record<string, string> }).query
+    expect(written).toEqual({})
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
   })
 })

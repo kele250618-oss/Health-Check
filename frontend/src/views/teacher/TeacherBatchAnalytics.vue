@@ -144,9 +144,9 @@ const suppressionDescription = computed(() => {
   const fallback = empty ? '当前暂无有效的已发布成绩，无法生成统计。' : '有效已发布样本不足，已隐藏汇总指标与图表。'
   const reason = view.suppressionReason || fallback
   if (empty) {
-    return `${reason} 样本不足，已隐藏：本页不展示汇总指标与图表，也不以 0% 代替“无数据”；待教师完成评分、复核并发布、有效样本达到抑制阈值后，这里会自动更新。完成情况可到批次工作台查看。`
+    return `${reason} 样本不足，已隐藏：本页不展示汇总指标与图表，也不以 0% 代替“无数据”；待教师完成评分、复核并发布、有效样本达到抑制阈值后，这里会自动更新。完成情况可到批次工作台查看。样本不足仅为保护隐私，不代表无数据；可返回批次工作台查看个人记录。`
   }
-  return `${reason} 样本不足，已隐藏：为避免在小班中反推个人，本页已整块隐藏汇总指标与全部图表；完成情况可到批次工作台查看，待有效样本达到抑制阈值后再查看分析。`
+  return `${reason} 样本不足，已隐藏：为避免在小班中反推个人，本页已整块隐藏汇总指标与全部图表；完成情况可到批次工作台查看，待有效样本达到抑制阈值后再查看分析。样本不足仅为保护隐私，不代表无数据；可返回批次工作台查看个人记录。`
 })
 
 const completionHint = computed(() => {
@@ -645,7 +645,7 @@ function exportCsv() {
       <template #actions>
         <el-button class="no-print" plain :icon="ArrowLeft" @click="goBatch">返回批次工作台</el-button>
         <el-button class="no-print" plain @click="goHome">返回教学工作台</el-button>
-        <el-button class="no-print" plain :icon="Printer" @click="printPage">打印本页</el-button>
+        <el-button class="no-print" plain :icon="Printer" :disabled="!canExport" :title="canExport ? '打印当前批次聚合分析' : '小样本或暂无数据时不可打印'" @click="printPage">打印本页</el-button>
         <el-button
           class="no-print"
           plain

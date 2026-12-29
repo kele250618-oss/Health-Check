@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, toValue, type MaybeRefOrGetter } from 'vue'
+import { onBeforeUnmount, toValue, type MaybeRefOrGetter } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 
@@ -33,10 +33,12 @@ const DEFAULT_MESSAGE = '当前内容还没有保存，离开后修改将丢失�
 export function useUnsavedChanges(options: UnsavedChangesOptions): UnsavedChangesController {
   let saved = false
   let discardApproved = false
-  const dirty = computed(() => !saved && Boolean(toValue(options.isDirty)))
+  function hasUnsavedChanges(): boolean {
+    return !saved && Boolean(toValue(options.isDirty))
+  }
 
   function handleBeforeUnload(event: BeforeUnloadEvent) {
-    if (!dirty.value) return
+    if (!hasUnsavedChanges()) return
     event.preventDefault()
     // 兼容旧版浏览器触发提示
     event.returnValue = ''
@@ -53,7 +55,7 @@ export function useUnsavedChanges(options: UnsavedChangesOptions): UnsavedChange
   })
 
   onBeforeRouteLeave(async () => {
-    if (!dirty.value || discardApproved) return true
+    if (!hasUnsavedChanges() || discardApproved) return true
     try {
       await ElMessageBox.confirm(toValue(options.message) ?? DEFAULT_MESSAGE, toValue(options.title) ?? DEFAULT_TITLE, {
         confirmButtonText: options.confirmButtonText ?? '放弃修改',

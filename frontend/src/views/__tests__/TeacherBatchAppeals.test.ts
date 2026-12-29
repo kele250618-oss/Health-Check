@@ -14,6 +14,8 @@ import type {
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
+  leaveGuard: null as null | (() => Promise<boolean> | boolean),
   routeQuery: {} as Record<string, string>,
   getBatch: vi.fn(),
   getBatchRoster: vi.fn(),
@@ -36,7 +38,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { id: '1' }, query: mocks.routeQuery }),
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace, currentRoute: { value: { query: mocks.routeQuery } } }),
+  onBeforeRouteLeave: (guard: () => Promise<boolean> | boolean) => {
+    mocks.leaveGuard = guard
+  },
   RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
 }))
 
@@ -716,6 +721,117 @@ describe('TeacherBatch 录入精度、项目权重与快捷入口', () => {
     expect(wrapper.find('[data-testid="item-weight-run50"]').text()).toBe('权重占比 30%')
     expect(wrapper.find('[data-testid="item-weight-jump"]').text()).toBe('权重占比 70%')
     expect(mocks.getRuleSet).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+})
+
+describe('TeacherBatch 阶段导航与未保存保护（T-01）', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.routeQuery = {}
+    mocks.leaveGuard = null
+    mocks.replace.mockReset().mockResolvedValue(undefined)
+    mocks.getBatch.mockResolvedValue(batch)
+    mocks.getBatchRoster.mockResolvedValue([rosterRow({ studentId: 4, testId: null })])
+    mocks.getRuleSet.mockResolvedValue(demoRuleSet)
+    mocks.listBatchScoreAppeals.mockResolvedValue([])
+    mocks.getTest.mockResolvedValue(draftTest())
+    mocks.previewCsv.mockResolvedValue({
+      previewId: 'pv-1',
+      digest: 'abc',
+      status: 'BLOCKED',
+      totalRows: 1,
+      validRows: 0,
+      errorCount: 1,
+      errors: [{ rowNumber: 2, field: 'value', message: '数值格式不正确' }],
+      rows: [],
+      expiresAt: '2026-12-30T12:00:00',
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    document.body.innerHTML = ''
+  })
+
+  it('批次流程阶段导航仅展示现有计数并可切换页签/进入分析看板', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    await flushPromises()
+
+    const nav = wrapper.find('nav.batch-flow')
+    expect(nav.exists()).toBe(true)
+    const steps = nav.findAll('.batch-flow__step')
+    expect(steps).toHaveLength(6)
+    expect(steps[0].text()).toContain('学生名单')
+    expect(steps[0].text()).toContain('1 人')
+    expect(steps[1].text()).toContain('未建档 1 人')
+    expect(steps[3].text()).toContain('待审核 0 件')
+    expect(steps[5].text()).toContain('已复核待发布 0')
+
+    await steps[3].trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(wrapper.find('.el-tabs__item.is-active').text()).toContain('免测审核')
+
+    await steps[5].trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/teacher/batches/1/analytics')
+    wrapper.unmount()
+  })
+
+  it('手工录入修改后离开触发确认；未改动不拦截；切换录入学生/重置后恢复干净', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    await flushPromises()
+    const vm = wrapper.vm as unknown as {
+      activeTab: string
+      entryValues: Record<string, string>
+      loadEntryStudent: (id: number) => Promise<void>
+      resetEntryValues: () => void
+    }
+    expect(mocks.leaveGuard).toBeTruthy()
+    expect(await mocks.leaveGuard!()).toBe(true)
+
+    vm.activeTab = 'entry'
+    await flushPromises()
+    await nextTick()
+    await vm.loadEntryStudent(4)
+    await flushPromises()
+    await nextTick()
+    expect(await mocks.leaveGuard!()).toBe(true)
+
+    vm.entryValues.run50 = '8.5'
+    await nextTick()
+    expect(await mocks.leaveGuard!()).toBe(false)
+
+    vm.resetEntryValues()
+    await nextTick()
+    expect(await mocks.leaveGuard!()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('CSV 预检未确认前离开触发确认；确认导入成功或重新选择后不拦截', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    await flushPromises()
+    const vm = wrapper.vm as unknown as {
+      handleCsvFile: (file: File) => Promise<void>
+      confirmImport: () => Promise<void>
+      resetImport: () => void
+      commitResult: unknown
+    }
+    const file = new File(['student_login,item_code,value,unit\n'], 'scores.csv', { type: 'text/csv' })
+    await vm.handleCsvFile(file)
+    await flushPromises()
+    await nextTick()
+    expect(await mocks.leaveGuard!()).toBe(false)
+
+    vm.resetImport()
+    await nextTick()
+    expect(await mocks.leaveGuard!()).toBe(true)
     wrapper.unmount()
   })
 })

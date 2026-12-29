@@ -1,17 +1,20 @@
 ﻿<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import { Aim, ArrowDown, Location, Search, TopRight, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import VenueImage from '@/components/VenueImage.vue'
 import { searchVenues, type VenueItem, type VenueSearchResult } from '@/api/ext'
 import { ApiError } from '@/api/http'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 type CenterSource = 'current' | 'default' | 'manual'
 
+const route = useRoute()
 const router = useRouter()
+const routeQuery = useRouteQuery(route)
 
 const DEFAULT_CENTER: { longitude: number; latitude: number } = { longitude: 119.4005, latitude: 26.0805 }
 const CENTER_SOURCE_LABELS: Record<CenterSource, string> = {
@@ -37,14 +40,43 @@ const RADIUS_OPTIONS = [
   { value: 10000, label: '10 km' },
 ]
 
+// URL 仅同步用户可理解的白名单筛选：关键词、类型、范围、页码；内部坐标/坐标系/limit/searchId 不进入地址栏。
+const TYPE_VALUES = TYPES.map((item) => item.value).filter((value) => value.length > 0)
+const RADIUS_VALUES = RADIUS_OPTIONS.map((item) => String(item.value))
+const DEFAULT_RADIUS = 3000
+const PRIVATE_QUERY_KEYS = ['coordinateSystem', 'longitude', 'latitude', 'limit', 'searchId'] as const
+
+function readVenueUrlFilters(query: LocationQuery) {
+  const rawKeywords = query.keywords
+  const keywords = typeof rawKeywords === 'string' ? rawKeywords.slice(0, 30) : ''
+  const types = readStringQuery(query, 'types', TYPE_VALUES, '')
+  const radius = Number(readStringQuery(query, 'radius', RADIUS_VALUES, String(DEFAULT_RADIUS)))
+  const pageNumber = readPositiveIntQuery(query, 'page', 1)
+  return { keywords, types, radius, pageNumber }
+}
+
+const initialFilters = readVenueUrlFilters(route.query)
+
 const form = reactive({
   longitude: DEFAULT_CENTER.longitude,
   latitude: DEFAULT_CENTER.latitude,
-  radius: 3000,
-  keywords: '',
-  types: '',
+  radius: initialFilters.radius,
+  keywords: initialFilters.keywords,
+  types: initialFilters.types,
   coordinateSystem: 'GCJ02' as 'GCJ02' | 'WGS84',
 })
+
+function syncVenueQuery(search: typeof lastSearch, pageNumber: number) {
+  const updates: Record<string, string | number | null> = {
+    keywords: search.keywords,
+    types: search.types,
+    radius: String(search.radius),
+    page: pageNumber,
+    limit: null,
+  }
+  for (const key of PRIVATE_QUERY_KEYS) updates[key] = null
+  void routeQuery.replace(updates, { keywords: '', types: '', radius: String(DEFAULT_RADIUS), page: 1 })
+}
 
 const PAGE_LIMIT = 5
 const centerSource = ref<CenterSource>('default')
@@ -111,7 +143,7 @@ function buildVenueQuery(pageNumber: number, search = lastSearch) {
   }
 }
 
-async function load() {
+async function load(targetPage = 1) {
   if (loading.value) {
     reloadQueued = true
     return
@@ -146,11 +178,12 @@ async function load() {
   error.value = ''
   consentRequired.value = false
   try {
-    const response = await searchVenues(buildVenueQuery(1, search))
+    const response = await searchVenues(buildVenueQuery(targetPage, search))
     if (seq !== requestSeq) return
     Object.assign(lastSearch, search)
     result.value = response
-    page.value = response.page?.page ?? 1
+    page.value = response.page?.page ?? targetPage
+    syncVenueQuery(lastSearch, page.value)
   } catch (err) {
     if (seq !== requestSeq) return
     if (err instanceof ApiError && err.code === 'CONSENT_REQUIRED') {
@@ -173,10 +206,10 @@ async function load() {
   }
 }
 
-function handleSearch() {
+function handleSearch(targetPage = 1) {
   pageError.value = ''
   pendingPage.value = null
-  void load()
+  void load(targetPage)
 }
 
 async function requestPage(targetPage: number) {
@@ -194,6 +227,7 @@ async function requestPage(targetPage: number) {
     // 只替换为当前页结果，不追加旧页数据
     result.value = response
     page.value = response.page?.page ?? targetPage
+    syncVenueQuery(lastSearch, page.value)
     pendingPage.value = null
     pageLoading.value = false
   } catch (err) {
@@ -277,7 +311,7 @@ function openMap(venue: VenueItem) {
 }
 
 onMounted(() => {
-  handleSearch()
+  handleSearch(initialFilters.pageNumber)
 })
 </script>
 

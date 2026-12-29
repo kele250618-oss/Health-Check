@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import type { EChartsOption } from 'echarts'
-import { ArrowRight, Calendar, Document, RefreshRight } from '@element-plus/icons-vue'
+import { ArrowRight, Calendar, Document, RefreshRight, WarningFilled } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PageHelpTip from '@/components/PageHelpTip.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
@@ -14,7 +14,7 @@ import ScoreBreakdown from '@/components/ScoreBreakdown.vue'
 import ReportPanel from '@/components/ReportPanel.vue'
 import EChart from '@/components/EChart.vue'
 import GradeScaleBand from '@/components/GradeScaleBand.vue'
-import { applyExemption, listMyBatches, listMyTests, getMyTest } from '@/api/student'
+import { applyExemption, listMyBatches, listMyScorePublicity, listMyTests, getMyTest } from '@/api/student'
 import { getCurrentPlan, getGrowthStatus } from '@/api/growth'
 import type { GrowthStatus, PlanView } from '@/api/growth'
 import { ApiError } from '@/api/http'
@@ -174,6 +174,7 @@ async function loadAll() {
   loading.value = true
   loadError.value = ''
   detailError.value = ''
+  void loadPublicitySummary()
   try {
     const [myTests, myBatches] = await Promise.all([listMyTests(), listMyBatches()])
     tests.value = myTests
@@ -270,6 +271,66 @@ function exemptionLabel(status: string | null): string {
   if (status === 'APPROVED') return '免测申请已通过'
   if (status === 'REJECTED') return '免测申请已驳回'
   return '未申请免测'
+}
+
+// ---------- 本期待办与直达（S-01）：公示摘要失败时静默降级为静态入口 ----------
+const pendingConfirmCount = ref(0)
+const pendingAppealCount = ref(0)
+const publicityAvailable = ref(false)
+
+const hasPendingScore = computed(() => pendingConfirmCount.value > 0 || pendingAppealCount.value > 0)
+
+async function loadPublicitySummary() {
+  try {
+    const list = await listMyScorePublicity()
+    pendingConfirmCount.value = list.filter((item) => item.canConfirm && !item.confirmed).length
+    pendingAppealCount.value = list.filter((item) => item.appeal?.status === 'PENDING').length
+    publicityAvailable.value = true
+  } catch {
+    pendingConfirmCount.value = 0
+    pendingAppealCount.value = 0
+    publicityAvailable.value = false
+  }
+}
+
+const todoEntries = computed(() => [
+  {
+    key: 'score',
+    title: '成绩确认与申诉',
+    description: '查看公示期成绩，确认无误或对成绩发起申诉。',
+    to: '/student/history?tab=appeals',
+    badge:
+      pendingConfirmCount.value > 0
+        ? `待确认 ${pendingConfirmCount.value} 份`
+        : pendingAppealCount.value > 0
+          ? `申诉处理中 ${pendingAppealCount.value} 项`
+          : '',
+  },
+  {
+    key: 'plan',
+    title: '本周训练计划',
+    description: '查看本周训练安排并完成打卡。',
+    to: '/student/growth/plan',
+    badge: '',
+  },
+  {
+    key: 'reviews',
+    title: '每周复盘',
+    description: '查看本周训练、饮食与身体反馈的复盘周报。',
+    to: '/student/growth/reviews',
+    badge: '',
+  },
+  {
+    key: 'screening',
+    title: '健康筛查与训练指南',
+    description: '完成运动前健康筛查，了解适合自己的训练强度。',
+    to: '/student/ext/training',
+    badge: '',
+  },
+])
+
+function goTodo(to: string) {
+  router.push(to)
 }
 
 onMounted(() => {
@@ -564,6 +625,42 @@ async function loadGrowthEntry() {
               <span v-else class="batch-card__hint">批次已关闭，如未参加请联系任课教师安排补测。</span>
             </div>
           </article>
+        </div>
+      </section>
+
+      <!-- 本期待办与直达（S-01） -->
+      <section class="block todo-block" aria-labelledby="student-todo-title">
+        <div class="block__head block__head--row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow__line"></span>本期待办</div>
+            <h2 id="student-todo-title">待办与快捷直达</h2>
+          </div>
+          <span v-if="hasPendingScore" class="todo-hint">
+            <el-icon aria-hidden="true"><WarningFilled /></el-icon>
+            {{ pendingConfirmCount > 0 ? `有 ${pendingConfirmCount} 份成绩待确认` : `有 ${pendingAppealCount} 项申诉正在处理中` }}
+          </span>
+        </div>
+        <p v-if="!publicityAvailable" class="todo-empty">
+          成绩公示状态暂时无法读取，不影响下方入口使用；可点击“成绩确认与申诉”查看详情。
+        </p>
+        <p v-else-if="!hasPendingScore" class="todo-empty">
+          当前没有待确认的成绩或处理中的申诉，可按下方入口安排本周训练、复盘与健康筛查。
+        </p>
+        <div class="todo-grid">
+          <button
+            v-for="entry in todoEntries"
+            :key="entry.key"
+            type="button"
+            class="todo-card"
+            @click="goTodo(entry.to)"
+          >
+            <span class="todo-card__title">
+              {{ entry.title }}
+              <span v-if="entry.badge" class="todo-card__badge">{{ entry.badge }}</span>
+            </span>
+            <span class="todo-card__desc">{{ entry.description }}</span>
+            <span class="todo-card__go">前往<el-icon aria-hidden="true"><ArrowRight /></el-icon></span>
+          </button>
         </div>
       </section>
     </template>
@@ -1141,5 +1238,125 @@ async function loadGrowthEntry() {
 
 .growth-entry__actions {
   flex: none;
+}
+/* 本期待办与直达（S-01） */
+.todo-block .block__head {
+  align-items: center;
+}
+
+.todo-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-warning-soft, #fff7e6);
+  color: var(--color-warning, #b45309);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.todo-empty {
+  margin: 0 0 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.todo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.todo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.todo-card:hover,
+.todo-card:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 6px 18px rgba(15, 76, 129, 0.08);
+  transform: translateY(-1px);
+}
+
+.todo-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.todo-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.todo-card__badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-warning-soft, #fff7e6);
+  color: var(--color-warning, #b45309);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.todo-card__desc {
+  flex: 1;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.todo-card__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+@media (max-width: 1100px) {
+  .todo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .todo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .todo-card {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .todo-card {
+    transition: none;
+  }
+
+  .todo-card:hover,
+  .todo-card:focus-visible {
+    transform: none;
+  }
 }
 </style>

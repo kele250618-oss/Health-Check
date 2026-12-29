@@ -1,10 +1,13 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus, { ElMessage, ElMessageBox } from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
 import NotificationCenter from '@/views/NotificationCenter.vue'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
+  currentRoute: null as null | { value: { query: Record<string, unknown> } },
   queryNotifications: vi.fn(),
   markNotificationRead: vi.fn(),
   markNotificationUnread: vi.fn(),
@@ -16,7 +19,13 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({
+    push: mocks.push,
+    replace: mocks.replace,
+    get currentRoute() {
+      return mocks.currentRoute
+    },
+  }),
 }))
 
 vi.mock('@/api/notification', () => ({
@@ -106,6 +115,8 @@ function buttonByText(wrapper: ReturnType<typeof mount>, text: string) {
 describe('通知中心（EXAM-04 站内）', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.currentRoute = ref({ query: {} })
+    mocks.replace.mockReset().mockResolvedValue(undefined)
     mocks.push.mockReset().mockResolvedValue(undefined)
     mocks.queryNotifications.mockReset().mockResolvedValue(page())
     mocks.markNotificationRead.mockReset().mockResolvedValue(item({ id: 1, read: true }))
@@ -203,6 +214,51 @@ describe('通知中心（EXAM-04 站内）', () => {
       type: 'SYSTEM',
       unreadOnly: true,
     })
+  })
+
+  it('页签与类型从 URL 恢复，切换后写回 URL 并省略默认值、保留其他筛选', async () => {
+    mocks.currentRoute = ref({ query: { tab: 'unread', type: 'SYSTEM' } })
+    mocks.queryNotifications.mockResolvedValue(page({ items: [], unreadCount: 2, total: 0 }))
+    const wrapper = await mountCenter()
+
+    expect(mocks.queryNotifications).toHaveBeenCalledWith({
+      page: 1,
+      size: 10,
+      type: 'SYSTEM',
+      unreadOnly: true,
+    })
+    expect(wrapper.findAll('.el-tabs__item')[1].classes()).toContain('is-active')
+
+    mocks.queryNotifications.mockResolvedValue(page({ items: [], unreadCount: 2, total: 0 }))
+    await wrapper.findAll('.el-tabs__item')[0].trigger('click')
+    await flushPromises()
+    expect(mocks.queryNotifications).toHaveBeenLastCalledWith({
+      page: 1,
+      size: 10,
+      type: 'SYSTEM',
+      unreadOnly: false,
+    })
+    // tab 回到默认值 all 被省略；type 仍为 SYSTEM 被保留
+    expect(mocks.replace).toHaveBeenLastCalledWith({ query: { type: 'SYSTEM' } })
+    wrapper.unmount()
+  })
+
+  it('外部 query 变化（如浏览器后退）会同步到当前页签并重新加载', async () => {
+    const wrapper = await mountCenter()
+    expect(mocks.queryNotifications).toHaveBeenCalledTimes(1)
+
+    mocks.currentRoute!.value = { query: { tab: 'archived' } }
+    await nextTick()
+    await flushPromises()
+    expect(wrapper.findAll('.el-tabs__item')[2].classes()).toContain('is-active')
+    expect(mocks.queryNotifications).toHaveBeenLastCalledWith({
+      page: 1,
+      size: 10,
+      type: null,
+      unreadOnly: false,
+      archivedOnly: true,
+    })
+    wrapper.unmount()
   })
 
   it('分页器显示总数；翻页与改每页大小都重新请求服务端', async () => {

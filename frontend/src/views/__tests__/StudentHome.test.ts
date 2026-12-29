@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   listMyTests: vi.fn(),
   listMyBatches: vi.fn(),
+  listMyScorePublicity: vi.fn(),
   getMyTest: vi.fn(),
   applyExemption: vi.fn(),
   getGrowthStatus: vi.fn(),
@@ -25,6 +26,7 @@ vi.mock('vue-router', () => ({
 vi.mock('@/api/student', () => ({
   listMyTests: mocks.listMyTests,
   listMyBatches: mocks.listMyBatches,
+  listMyScorePublicity: mocks.listMyScorePublicity,
   getMyTest: mocks.getMyTest,
   applyExemption: mocks.applyExemption,
 }))
@@ -182,6 +184,7 @@ describe('StudentHome 学生图表与等级带', () => {
     vi.clearAllMocks()
     mocks.listMyTests.mockResolvedValue([summary])
     mocks.listMyBatches.mockResolvedValue([])
+    mocks.listMyScorePublicity.mockResolvedValue([])
     mocks.getGrowthStatus.mockResolvedValue({ enabled: false })
     mocks.getCurrentPlan.mockResolvedValue(null)
   })
@@ -276,6 +279,62 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(text).toContain('DEMO 模拟规则')
     expect(wrapper.find('.grade-band__track').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it('本期待办区展示待确认成绩徽标，快捷入口跳转对应页面', async () => {
+    mocks.getMyTest.mockResolvedValue(makeDetail(demoLevelInfo))
+    mocks.listMyScorePublicity.mockResolvedValue([
+      { testId: 101, confirmed: false, canConfirm: true, inPublicityWindow: true, appeal: null },
+      { testId: 102, confirmed: false, canConfirm: false, inPublicityWindow: false, appeal: { status: 'PENDING' } },
+    ])
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const text = flat(wrapper)
+    expect(text).toContain('待办与快捷直达')
+    expect(text).toContain('有 1 份成绩待确认')
+    const cards = wrapper.findAll('.todo-card')
+    expect(cards).toHaveLength(4)
+    expect(cards[0].text()).toContain('待确认 1 份')
+    await cards[0].trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/history?tab=appeals')
+    await cards[1].trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/growth/plan')
+    await cards[2].trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/growth/reviews')
+    await cards[3].trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/ext/training')
+    wrapper.unmount()
+  })
+
+  it('公示摘要接口失败时静默降级为静态入口，有待确认与无待办均有明确说明', async () => {
+    mocks.getMyTest.mockResolvedValue(makeDetail(demoLevelInfo))
+    mocks.listMyScorePublicity.mockRejectedValue(new Error('network down'))
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    expect(flat(wrapper)).toContain('成绩公示状态暂时无法读取')
+    expect(wrapper.findAll('.todo-card')).toHaveLength(4)
+    expect(wrapper.findAll('.todo-card__badge')).toHaveLength(0)
+    wrapper.unmount()
+
+    mocks.listMyScorePublicity.mockResolvedValue([
+      { testId: 101, confirmed: false, canConfirm: false, inPublicityWindow: false, appeal: { status: 'PENDING' } },
+    ])
+    const second = mountPage()
+    await flushPromises()
+    await nextTick()
+    expect(flat(second)).toContain('有 1 项申诉正在处理中')
+    expect(flat(second)).toContain('申诉处理中 1 项')
+    second.unmount()
+
+    mocks.listMyScorePublicity.mockResolvedValue([])
+    const third = mountPage()
+    await flushPromises()
+    await nextTick()
+    expect(flat(third)).toContain('当前没有待确认的成绩或处理中的申诉')
+    third.unmount()
   })
 
   it('有等级配置时在总分区显示等级带、当前等级与距下一等级差距', async () => {

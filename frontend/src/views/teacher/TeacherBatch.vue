@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import EntryActions from './EntryActions.vue'
 import { precisionHint, precisionModeLabel, validMeasurement } from './measurement'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -65,16 +65,21 @@ import {
   formatWeightPercent,
   trimNumber,
 } from '@/utils/format'
+import { readStringQuery, useRouteQuery } from '@/utils/queryState'
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 
 const route = useRoute()
 const router = useRouter()
+const routeQuery = useRouteQuery(route)
+const BATCH_TABS = ['roster', 'entry', 'import', 'exemptions', 'appeals'] as const
+type BatchTab = (typeof BATCH_TABS)[number]
 const batchId = computed(() => Number(route.params.id))
 
 const loading = ref(true)
 const loadError = ref('')
 const batch = ref<BatchDetail | null>(null)
 const roster = ref<RosterRow[]>([])
-const activeTab = ref('roster')
+const activeTab = ref<BatchTab>('roster')
 const statusLoading = ref(false)
 const refreshedAt = ref('')
 
@@ -232,6 +237,7 @@ const entryAction = ref<'save' | 'score' | null>(null)
 const entryError = ref('')
 const entryFieldErrors = ref<Record<string, string>>({})
 const entryValues = reactive<Record<string, string>>({})
+const entrySavedValues = ref<Record<string, string>>({})
 const entryAttempt = ref<'REGULAR' | 'MAKEUP'>('REGULAR')
 
 const entryStudentRow = computed(() => roster.value.find((r) => r.studentId === entryStudentId.value) || null)
@@ -282,6 +288,7 @@ function clearEntryValues() {
   for (const key of Object.keys(entryValues)) {
     delete entryValues[key]
   }
+  entrySavedValues.value = {}
 }
 
 function displayMeasurement(code: string, value: number) {
@@ -297,6 +304,7 @@ function fillEntryValues(detail: TestDetailResponse | null) {
     const saved = detail?.results.find((r) => r.itemCode === item.code && !r.derived)
     entryValues[item.code] = saved ? displayMeasurement(item.code, saved.value) : ''
   }
+  entrySavedValues.value = { ...entryValues }
 }
 
 function chooseDefaultEntryStudent(): number | null {
@@ -364,7 +372,7 @@ function resetEntryValues() {
 }
 
 function goTestDetail(id: number) {
-  router.push(`/teacher/tests/${id}`)
+  void router.push({ path: `/teacher/tests/${id}`, query: { fromTab: activeTab.value } })
 }
 
 const missingBusy = ref(false)
@@ -484,6 +492,56 @@ const commitError = ref('')
 const commitResult = ref<CsvCommitResponse | null>(null)
 const dragOver = ref(false)
 const templateLoading = ref(false)
+
+// ==================== 未保存离开保护（T-01）：手工录入修改或 CSV 预检/导入草稿未提交 ====================
+const entryDraftDirty = computed(
+  () =>
+    entryStudentId.value !== null &&
+    Object.keys(entrySavedValues.value).some((key) => (entryValues[key] ?? '') !== entrySavedValues.value[key]),
+)
+const csvDraftDirty = computed(
+  () => commitResult.value === null && (preview.value !== null || previewLoading.value),
+)
+const hasUnsavedBatchChanges = computed(() => entryDraftDirty.value || csvDraftDirty.value)
+useUnsavedChanges({
+  isDirty: () => hasUnsavedBatchChanges.value,
+  title: '有未保存的批次录入',
+  message: '当前手工录入或 CSV 导入草稿尚未提交，离开后修改将丢失。是否放弃修改并离开？',
+})
+
+// ==================== 批次流程阶段导航（T-01）：只使用现有批次统计/名单/免测数据 ====================
+type BatchFlowStep = {
+  key: string
+  label: string
+  hint: string
+  tab?: BatchTab
+  to?: string
+}
+
+const batchFlowSteps = computed<BatchFlowStep[]>(() => {
+  const b = batch.value
+  if (!b) return []
+  const rosterCount = roster.value.length || b.stats.totalStudents
+  const unregistered = roster.value.filter((row) => row.exemptionStatus !== 'APPROVED' && !row.testId).length
+  return [
+    { key: 'roster', label: '学生名单', hint: `${rosterCount} 人`, tab: 'roster' },
+    { key: 'entry', label: '逐条录入', hint: unregistered > 0 ? `未建档 ${unregistered} 人` : `草稿 ${b.stats.draftCount} · 已评分 ${b.stats.scoredCount}`, tab: 'entry' },
+    { key: 'import', label: 'CSV 导入', hint: b.status === 'CLOSED' ? '批次已关闭' : '预检后确认导入', tab: 'import' },
+    { key: 'exemptions', label: '免测审核', hint: `待审核 ${b.stats.pendingExemptionCount} 件`, tab: 'exemptions' },
+    { key: 'appeals', label: '成绩申诉', hint: '确认 · 申诉 · 更正', tab: 'appeals' },
+    { key: 'analytics', label: '评分复核与分析', hint: `已复核待发布 ${b.stats.reviewedCount} · 已测 ${b.stats.testedCount}`, to: `/teacher/batches/${batchId.value}/analytics` },
+  ]
+})
+
+function goFlowStep(step: BatchFlowStep) {
+  if (step.to) {
+    void router.push(step.to)
+    return
+  }
+  if (!step.tab) return
+  activeTab.value = step.tab
+  onTabChange(step.tab)
+}
 
 const groupedErrors = computed(() => {
   const groups: { rowNumber: number; items: CsvRowError[] }[] = []
@@ -739,7 +797,7 @@ async function submitAppealAction() {
       const result = await acceptScoreAppeal(target.id, appealActionNote.value.trim())
       ElMessage.success('已受理并创建更正修订')
       appealActionDialog.value = false
-      await router.push(`/teacher/tests/${result.revisionTestId}`)
+      await router.push({ path: `/teacher/tests/${result.revisionTestId}`, query: { fromTab: activeTab.value } })
     }
   } catch (error) {
     appealActionError.value =
@@ -751,7 +809,7 @@ async function submitAppealAction() {
 
 function goAppealRevision(row: ScoreAppealStaffView) {
   if (row.revisionTestId) {
-    void router.push(`/teacher/tests/${row.revisionTestId}`)
+    void router.push({ path: `/teacher/tests/${row.revisionTestId}`, query: { fromTab: activeTab.value } })
   }
 }
 
@@ -796,9 +854,21 @@ watch(
   },
 )
 
+// 页签与 URL query 双向同步：默认 roster 省略，刷新/从首页或通知进入可回到对应页签
+watch(activeTab, (tab) => {
+  void routeQuery.replace({ tab }, { tab: 'roster' })
+})
+
+watch(routeQuery.query, (query) => {
+  const tab = readStringQuery(query, 'tab', BATCH_TABS, 'roster')
+  if (tab !== activeTab.value) {
+    activeTab.value = tab
+    onTabChange(tab)
+  }
+})
+
 onMounted(() => {
-  const tab = typeof route.query.tab === 'string' ? route.query.tab : ''
-  if (['roster', 'entry', 'import', 'exemptions', 'appeals'].includes(tab)) activeTab.value = tab
+  activeTab.value = readStringQuery(route.query, 'tab', BATCH_TABS, 'roster')
   loadAll().then(() => {
     if (activeTab.value === 'entry') {
       const studentId = Number(route.query.studentId)
@@ -897,6 +967,28 @@ onMounted(() => {
           <span>历史归档 <b class="num">{{ batch.stats.archivedCount }}</b></span>
         </div>
       </section>
+
+      <!-- 批次流程阶段导航（T-01）：计数均来自现有批次统计/名单，不伪造 -->
+      <nav class="batch-flow hc-card" aria-label="批次流程阶段导航">
+        <span class="batch-flow__label">批次流程</span>
+        <ol class="batch-flow__list">
+          <li v-for="(step, index) in batchFlowSteps" :key="step.key" class="batch-flow__item">
+            <button
+              type="button"
+              class="batch-flow__step"
+              :class="{ 'is-active': step.tab ? activeTab === step.tab : false }"
+              :aria-current="step.tab ? (activeTab === step.tab ? 'step' : undefined) : undefined"
+              @click="goFlowStep(step)"
+            >
+              <span class="batch-flow__index">{{ index + 1 }}</span>
+              <span class="batch-flow__text">
+                <strong>{{ step.label }}</strong>
+                <small>{{ step.hint }}</small>
+              </span>
+            </button>
+          </li>
+        </ol>
+      </nav>
 
       <el-tabs v-model="activeTab" class="batch-tabs" @tab-change="onTabChange">
         <!-- ============ 名单 ============ -->
@@ -2963,5 +3055,129 @@ onMounted(() => {
   font-size: var(--text-sm);
   color: var(--color-danger);
   overflow-wrap: anywhere;
+}
+/* 批次流程阶段导航（T-01） */
+.batch-flow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.batch-flow__label {
+  flex: none;
+  padding-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.batch-flow__list {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.batch-flow__item {
+  min-width: 0;
+}
+
+.batch-flow__step {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.batch-flow__step:hover,
+.batch-flow__step:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.batch-flow__step:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.batch-flow__step.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft, rgba(15, 76, 129, 0.06));
+}
+
+.batch-flow__index {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-muted, #f2f4f7);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.batch-flow__step.is-active .batch-flow__index {
+  background: var(--color-primary);
+  color: var(--color-bg-surface);
+}
+
+.batch-flow__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.batch-flow__text strong {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.batch-flow__text small {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .batch-flow__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .batch-flow {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .batch-flow__label {
+    padding-top: 0;
+  }
+
+  .batch-flow__list {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

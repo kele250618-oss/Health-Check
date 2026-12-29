@@ -1,0 +1,968 @@
+{
+  "results": [
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "新建账号",
+      "screenshot": true,
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "新建账号",
+      "screenshot": true,
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "批量导入",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "批量导入",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "性别年级",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "性别年级",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "重置密码",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "重置密码",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "停用账号",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "停用账号",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "重新启用",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "重新启用",
+      "opened": false,
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "新建班级",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "新建班级",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "编辑班级信息",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "编辑班级信息",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "批量导入名单",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "批量导入名单",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "加入学生",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "加入学生",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "授权教师",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "授权教师",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "移除",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "移除",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "撤销授权",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/classes",
+      "name": "撤销授权",
+      "opened": false,
+      "url": "/admin/classes"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "新建项目",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "新建项目",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "口径与约束",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "口径与约束",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "详情",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "详情",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "编辑",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/items",
+      "name": "编辑",
+      "opened": false,
+      "url": "/admin/items"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "name": "校验与约束",
+      "opened": false,
+      "url": "/admin/rules"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "name": "校验与约束",
+      "opened": false,
+      "url": "/admin/rules"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "name": "复制为新版本",
+      "opened": false,
+      "url": "/admin/rules"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules",
+      "name": "复制为新版本",
+      "opened": false,
+      "url": "/admin/rules"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "name": "详情",
+      "opened": false,
+      "url": "/admin/audit"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/audit",
+      "name": "详情",
+      "opened": false,
+      "url": "/admin/audit"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/announcements",
+      "name": "新建公告",
+      "opened": false,
+      "url": "/admin/announcements"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/announcements",
+      "name": "新建公告",
+      "opened": false,
+      "url": "/admin/announcements"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "name": "新建模板",
+      "opened": false,
+      "url": "/admin/growth/templates"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/templates",
+      "name": "新建模板",
+      "opened": false,
+      "url": "/admin/growth/templates"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "name": "新增供应",
+      "opened": false,
+      "url": "/admin/growth/canteen"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "name": "新增供应",
+      "opened": false,
+      "url": "/admin/growth/canteen"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "name": "新建菜品",
+      "tab": "菜品档案",
+      "screenshot": true,
+      "opened": false,
+      "url": "/admin/growth/canteen"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "name": "新建菜品",
+      "tab": "菜品档案",
+      "screenshot": true,
+      "opened": false,
+      "url": "/admin/growth/canteen"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "name": "编辑",
+      "tab": "菜品档案",
+      "opened": false,
+      "url": "/admin/growth/canteen"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/canteen",
+      "name": "编辑",
+      "tab": "菜品档案",
+      "opened": false,
+      "url": "/admin/growth/canteen"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "name": "大模型检索",
+      "opened": false,
+      "url": "/admin/growth/foods"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "name": "大模型检索",
+      "opened": false,
+      "url": "/admin/growth/foods"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "name": "手动新增食物",
+      "opened": false,
+      "url": "/admin/growth/foods"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "name": "手动新增食物",
+      "opened": false,
+      "url": "/admin/growth/foods"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "name": "编辑",
+      "opened": false,
+      "url": "/admin/growth/foods"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/growth/foods",
+      "name": "编辑",
+      "opened": false,
+      "url": "/admin/growth/foods"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "新增模型渠道",
+      "opened": false,
+      "url": "/admin/ext/model-console"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "新增模型渠道",
+      "opened": false,
+      "url": "/admin/ext/model-console"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "设为默认",
+      "opened": false,
+      "url": "/admin/ext/model-console"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "设为默认",
+      "opened": false,
+      "url": "/admin/ext/model-console"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "编辑",
+      "opened": false,
+      "url": "/admin/ext/model-console"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "编辑",
+      "opened": false,
+      "url": "/admin/ext/model-console"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "编辑",
+      "tab": "占位图与日志",
+      "opened": false,
+      "url": "/admin/ext/model-console?tab=logs"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/ext/model-console",
+      "name": "编辑",
+      "tab": "占位图与日志",
+      "opened": false,
+      "url": "/admin/ext/model-console?tab=logs"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "name": "导出 CSV",
+      "opened": false,
+      "url": "/admin/overview"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/overview",
+      "name": "导出 CSV",
+      "opened": false,
+      "url": "/admin/overview"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "name": "复制为新版本",
+      "opened": false,
+      "url": "/admin/rules/2"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "name": "复制为新版本",
+      "opened": false,
+      "url": "/admin/rules/2"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/new",
+      "name": "添加规则行",
+      "opened": false,
+      "url": "/admin/rules/new"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/new",
+      "name": "添加规则行",
+      "opened": false,
+      "url": "/admin/rules/new"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher",
+      "name": "新建体测批次",
+      "opened": false,
+      "url": "/teacher"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher",
+      "name": "新建体测批次",
+      "opened": false,
+      "url": "/teacher"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher",
+      "name": "查看名单",
+      "opened": false,
+      "url": "/teacher"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher",
+      "name": "查看名单",
+      "opened": false,
+      "url": "/teacher"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/batches/1",
+      "name": "申请免测",
+      "opened": false,
+      "url": "/teacher/batches/1"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/batches/1",
+      "name": "申请免测",
+      "opened": false,
+      "url": "/teacher/batches/1"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/batches/1",
+      "name": "关闭批次",
+      "opened": false,
+      "url": "/teacher/batches/1"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/batches/1",
+      "name": "关闭批次",
+      "opened": false,
+      "url": "/teacher/batches/1"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/tests/1",
+      "name": "创建更正修订",
+      "opened": false,
+      "url": "/teacher/tests/1"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/tests/1",
+      "name": "创建更正修订",
+      "opened": false,
+      "url": "/teacher/tests/1"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/growth/templates",
+      "name": "通过并启用",
+      "opened": false,
+      "url": "/teacher/growth/templates"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/growth/templates",
+      "name": "通过并启用",
+      "opened": false,
+      "url": "/teacher/growth/templates"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/growth/templates",
+      "name": "驳回",
+      "opened": false,
+      "url": "/teacher/growth/templates"
+    },
+    {
+      "role": "teacher1",
+      "path": "/teacher/growth/templates",
+      "name": "驳回",
+      "opened": false,
+      "url": "/teacher/growth/templates"
+    },
+    {
+      "role": "student_a",
+      "path": "/student",
+      "name": "查看本次成绩",
+      "opened": false,
+      "url": "/student"
+    },
+    {
+      "role": "student_a",
+      "path": "/student",
+      "name": "查看本次成绩",
+      "opened": false,
+      "url": "/student"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/consents",
+      "name": "撤回授权",
+      "opened": false,
+      "url": "/student/growth/consents"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/consents",
+      "name": "撤回授权",
+      "opened": false,
+      "url": "/student/growth/consents"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/profile",
+      "name": "计算情景分数",
+      "noOverlay": true,
+      "opened": false,
+      "url": "/student/growth/profile"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/profile",
+      "name": "计算情景分数",
+      "noOverlay": true,
+      "opened": false,
+      "url": "/student/growth/profile"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "打卡反馈",
+      "screenshot": true,
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "打卡反馈",
+      "screenshot": true,
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "改期",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "改期",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "调整",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "调整",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "暂停计划",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "暂停计划",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "查看预览条件",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "查看预览条件",
+      "opened": false,
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/meals",
+      "name": "加入这一餐",
+      "noOverlay": true,
+      "opened": false,
+      "url": "/student/growth/meals"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/meals",
+      "name": "加入这一餐",
+      "noOverlay": true,
+      "opened": false,
+      "url": "/student/growth/meals"
+    },
+    {
+      "role": "student_a",
+      "path": "/notifications",
+      "name": "通知偏好",
+      "opened": false,
+      "url": "/notifications"
+    },
+    {
+      "role": "student_a",
+      "path": "/notifications",
+      "name": "通知偏好",
+      "opened": false,
+      "url": "/notifications"
+    },
+    {
+      "role": "student_a",
+      "path": "/account",
+      "name": "tab 个人资料",
+      "tabInfo": {
+        "t": "个人资料",
+        "btns": [
+          "页面说明",
+          "退出登录",
+          "个人资料",
+          "账号安全",
+          "消息与偏好",
+          "我的数据",
+          "隐私与帮助",
+          "账号信息说明",
+          "显示名说明",
+          "保存显示名"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/account",
+      "name": "tab 账号安全",
+      "tabInfo": {
+        "t": "账号安全",
+        "btns": [
+          "页面说明",
+          "退出登录",
+          "个人资料",
+          "账号安全",
+          "消息与偏好",
+          "我的数据",
+          "隐私与帮助",
+          "密码说明",
+          "修改密码",
+          "会话说明"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/account",
+      "name": "tab 消息与偏好",
+      "tabInfo": {
+        "t": "消息与偏好",
+        "btns": [
+          "页面说明",
+          "退出登录",
+          "个人资料",
+          "账号安全",
+          "消息与偏好",
+          "我的数据",
+          "隐私与帮助",
+          "通知摘要说明",
+          "查看全部通知",
+          "成绩发布2 天前体测成绩已发布",
+          "通知偏好说明",
+          "通知偏好"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/account",
+      "name": "tab 我的数据",
+      "tabInfo": {
+        "t": "我的数据",
+        "btns": [
+          "页面说明",
+          "退出登录",
+          "个人资料",
+          "账号安全",
+          "消息与偏好",
+          "我的数据",
+          "隐私与帮助",
+          "概览说明",
+          "快捷入口说明",
+          "我的体质档案查看最近一次已发布成绩与各项目分解",
+          "历史成绩与对比查看历史记录与可比趋势",
+          "训练计划与打卡查看训练计划并记录完成情况"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/account",
+      "name": "tab 隐私与帮助",
+      "tabInfo": {
+        "t": "隐私与帮助",
+        "btns": [
+          "页面说明",
+          "退出登录",
+          "个人资料",
+          "账号安全",
+          "消息与偏好",
+          "我的数据",
+          "隐私与帮助",
+          "授权说明",
+          "管理授权",
+          "隐私说明",
+          "系统说明",
+          "常见问题说明"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/student/history",
+      "name": "tab 成绩对比",
+      "tabInfo": {
+        "t": "成绩对比",
+        "btns": [
+          "页面说明",
+          "打印本页",
+          "返回我的档案",
+          "刷新",
+          "可比性说明",
+          "逐项对比说明"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/student/history",
+      "name": "tab 可比趋势",
+      "tabInfo": {
+        "t": "可比趋势",
+        "btns": [
+          "页面说明",
+          "打印本页",
+          "返回我的档案",
+          "刷新",
+          "可比性说明",
+          "逐项对比说明"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/student/history",
+      "name": "tab 全部记录",
+      "tabInfo": {
+        "t": "全部记录",
+        "btns": [
+          "页面说明",
+          "打印本页",
+          "返回我的档案",
+          "刷新",
+          "可比性说明",
+          "历史记录说明",
+          "查看拆解与报告"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "student_a",
+      "path": "/student/history",
+      "name": "tab 成绩确认与申诉",
+      "tabInfo": {
+        "t": "成绩确认与申诉",
+        "btns": [
+          "页面说明",
+          "打印本页",
+          "返回我的档案",
+          "刷新",
+          "可比性说明",
+          "已确认",
+          "确认成绩",
+          "申请复核"
+        ],
+        "sw": 1440,
+        "iw": 1440
+      }
+    },
+    {
+      "role": "general",
+      "path": "/general",
+      "name": "link 个人中心",
+      "ok": true,
+      "landed": "/account"
+    },
+    {
+      "role": "general",
+      "path": "/general",
+      "name": "link 站内通知",
+      "ok": true,
+      "landed": "/notifications"
+    },
+    {
+      "role": "academic",
+      "path": "/academic-affairs",
+      "name": "link 个人中心",
+      "ok": true,
+      "landed": "/account"
+    },
+    {
+      "role": "academic",
+      "path": "/academic-affairs",
+      "name": "link 站内通知",
+      "ok": true,
+      "landed": "/notifications"
+    }
+  ],
+  "issues": []
+}

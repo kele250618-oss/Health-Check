@@ -1,0 +1,78 @@
+{
+  "ranAt": "2026-12-29T17:18:47.977Z",
+  "env": {
+    "base": "http://127.0.0.1:5180/",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "viewport": "390x844",
+    "account": "student_a"
+  },
+  "pages": {
+    "login": {
+      "url": "http://127.0.0.1:5180/#/",
+      "overflow": false,
+      "excerpt": "学生登录 体 校内学生登录 使用学校统一账号登录，查看训练计划并完成训练打卡 学生移动端 · 训练打卡 账号 / 学号 请输入账号或学号 密码 8～72 位 请输入登录密码 显示 登录 仅限校内学生账号登录，不提供自助注册。 忘记密码或账号已停用，请联系任课教师或管理员处理。 基于大模型的体质健康测试系统 · 学生移动端 训练打卡仅用于校内体质健康促进，不替代医疗诊断"
+    },
+    "home": {
+      "url": "http://127.0.0.1:5180/#/pages/home/index",
+      "overflow": false,
+      "excerpt": "首页 你好，学生甲 账号：student_a · 校内学生 2026年12月30日 周三 我的 › 综合提升平台 已启用 综合提升平台扩展已启用（GROWTH_ENABLED=true），原有体测功能保持可用。 训练计划与打卡授权 用于查看训练计划、记录打卡与训练反馈 已开启 常用功能 训练打卡与账号 授 训练授权 查看各用途授权说明；开启“训练计划与打卡”授权后才能打卡 › 计 我的计划 / 日历 查看当前训练计划、今日课次与训练日历"
+    },
+    "consent": {
+      "url": "http://127.0.0.1:5180/#/pages/consent/index",
+      "overflow": false,
+      "excerpt": "训练授权 训练授权 查看并管理各用途的数据使用授权。开启“训练计划与打卡”授权后，才能查看训练计划并提交打卡；可随时撤回。 训练计划与打卡授权已开启 可以查看当前训练计划、训练日历并提交打卡。撤回授权后计划将按系统规则停止执行。 查看我的计划 / 日历 › 体质画像与目标模拟 已授权 读取你本人已发布的体测成绩，生成维度画像、优势与关注项，并支持只替换单项原始值的情景模拟（不写回成绩）。 授权版本 v1 · 最近授权：2026-12-2"
+    },
+    "plan": {
+      "url": "http://127.0.0.1:5180/#/pages/plan/index",
+      "overflow": false,
+      "excerpt": "我的计划与日历 我的计划与日历 查看当前训练计划、今日课次与训练日历；待打卡课次可直接进入打卡页。 刷新 当前训练计划 执行中 关注项目 50 米跑 计划周起始 12月28日 周一 课次数量 2 节 确认时间 2026-12-28 14:49 计划执行中：可打卡、改期或申请调整；系统不会自动增加训练强度。 当前计划课次 共 2 节 12月29日 周二 19:00 起跑反应练习 15 分钟 · TRACK · 速度 参考强度 4–6 / "
+    },
+    "checkin": {
+      "url": "http://127.0.0.1:5180/#/pages/checkin/index?sessionId=1&date=2026-12-29",
+      "overflow": false,
+      "excerpt": "训练打卡 训练打卡 按真实完成情况填写；提交后由系统给出训练反馈与后续提示。 安全提示 如训练中出现明显不适，请立即停止并联系老师或就医；本系统不替代医疗诊断 12月29日 周二 待打卡 起跑反应练习 19:00 开始 · 建议 15 分钟 · TRACK · 速度 参考强度 4–6 / 10 在跑道或空地练习听信号起跑与前三步加速，建立稳定的起跑节奏。 填写打卡内容 打卡结果 已完成 部分完成 已跳过 中途停止 请按真实完成情况选择；"
+    },
+    "checkinResult": {
+      "url": "http://127.0.0.1:5180/#/pages/checkin/index?sessionId=1&date=2026-12-29",
+      "overflow": false,
+      "excerpt": "训练打卡 训练打卡 按真实完成情况填写；提交后由系统给出训练反馈与后续提示。 安全提示 如训练中出现明显不适，请立即停止并联系老师或就医；本系统不替代医疗诊断 本次打卡已记录 已完成 系统反馈 反馈在模板用力范围内：维持原安排。若持续感觉轻松，可主动申请教师复核；系统不会自动增加训练强度。 本次参考负荷 100（分钟 × 主观用力） 本周累计参考负荷 100 无需调整；系统不会自动提高强度。 返回计划页 查看打卡记录 12月29日 周二"
+    },
+    "logs": {
+      "url": "http://127.0.0.1:5180/#/pages/logs/index",
+      "overflow": false,
+      "excerpt": "打卡记录 打卡记录 查看本人最近的打卡结果、训练负荷与系统反馈。本页为只读记录；如需更正，请从计划页进入对应课次重新提交。 最近打卡记录 最近 1 条 刷新 12月29日 周二 19:00 已完成 起跑反应练习 速度 实际训练时长 20 分钟 主观用力程度 5 / 10 身体不适 否 系统反馈 反馈在模板用力范围内：维持原安排。若持续感觉轻松，可主动申请教师复核；系统不会自动增加训练强度。 提交时间：2026-12-30 01:18 我"
+    },
+    "profile": {
+      "url": "http://127.0.0.1:5180/#/pages/profile/index",
+      "overflow": false,
+      "excerpt": "我的 我的 账号信息、密码与隐私说明；本页不提供训练计划调整或医疗相关建议。 学 学生甲 账号：student_a 校内学生 综合提升平台已启用 登录账号 student_a 账号身份 校内学生（仅可使用训练计划与打卡） 综合提升平台 已启用，可查看计划并打卡 密码状态 正常 账号与训练 授 训练授权 管理各用途授权；训练打卡需开启“训练计划与打卡”授权 › 计 我的计划 / 日历 查看当前训练计划与训练日历 › 记 打卡记录 查看最近"
+    },
+    "password": {
+      "url": "http://127.0.0.1:5180/#/pages/password/index",
+      "overflow": false,
+      "excerpt": "修改密码 ‹ 返回 修改密码 修改成功后当前登录会失效，请使用新密码重新登录。 当前账号 学生甲（student_a） 原密码 请输入当前密码 新密码 8～72 位 请输入新密码（8～72 位） 请使用与临时密码不同的新密码，并妥善保管。 确认新密码 请再次输入新密码 确认修改 修改成功后，当前账号在所有设备上的旧登录都会失效，需要重新登录。 密码安全提示 新密码长度需为 8～72 位，请勿继续使用临时密码或过于简单的组合。本小程序只保"
+    },
+    "login1440": {
+      "url": "http://127.0.0.1:5180/#/",
+      "overflow": false
+    }
+  },
+  "errors": [
+    "CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "api": [
+    "200 POST /api/v1/app/auth/student/login",
+    "200 GET /api/v1/app/me",
+    "200 GET /api/v1/app/student/growth/status",
+    "200 GET /api/v1/app/student/growth/status",
+    "200 GET /api/v1/app/student/growth/consents",
+    "200 GET /api/v1/app/student/growth/status",
+    "200 GET /api/v1/app/student/growth/plans/current",
+    "200 GET /api/v1/app/student/growth/plans/calendar?from=2026-12-28&to=2027-01-17",
+    "200 GET /api/v1/app/student/growth/plans/current",
+    "200 POST /api/v1/app/student/growth/sessions/1/log",
+    "200 GET /api/v1/app/student/growth/plans/current",
+    "200 GET /api/v1/app/student/growth/logs?limit=50",
+    "200 GET /api/v1/app/me"
+  ]
+}

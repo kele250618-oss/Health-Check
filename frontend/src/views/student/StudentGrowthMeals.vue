@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, ArrowRight, Bowl, Delete, Plus, Refresh, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
+import { useRouteQuery, readStringQuery } from '@/utils/queryState'
 import { ApiError } from '@/api/http'
 import {
   estimateNutrition,
@@ -251,7 +252,11 @@ function itemAllergenText(it: NutritionItemView): string {
 }
 
 // ---------- 场景切换：外出就餐 / 自由查询 / 食堂选餐 ----------
-const activeMode = ref<'outside' | 'lookup' | 'canteen'>('outside')
+const MEAL_MODES = ['outside', 'lookup', 'canteen'] as const
+type MealMode = (typeof MEAL_MODES)[number]
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
+const activeMode = ref<MealMode>(readStringQuery(route.query, 'mode', MEAL_MODES, 'outside'))
 
 // ---------- 外出就餐：用后台食物营养库自由组合这一餐（不保存） ----------
 interface OutsidePick {
@@ -428,9 +433,15 @@ function verifyOutsideInLookup() {
 }
 
 watch(activeMode, (mode) => {
+  void routeQuery.replace({ mode }, { mode: 'outside' })
   if (mode === 'outside' && !outsideFoodsLoaded.value && !outsideFoodsLoading.value) {
     loadOutsideFoods()
   }
+})
+
+watch(routeQuery.query, (query) => {
+  const next = readStringQuery(query, 'mode', MEAL_MODES, 'outside')
+  if (next !== activeMode.value) activeMode.value = next
 })
 
 // ---------- AI 模型路由（V2.1：仅管理员可切换，学生/教师只读展示） ----------

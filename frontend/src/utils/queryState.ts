@@ -122,14 +122,12 @@ export function useRouteQuery(fallbackRoute?: CurrentRouteLike): {
     if (sameQuery(query.value, next)) return
     if (!router || typeof router.replace !== 'function') return
     const current = currentRoute()
-    const location: RouteLocationRaw = { query: next }
+    let location: RouteLocationRaw
     if (current?.name) {
-      location.name = current.name
-      if (current.params) location.params = current.params
-    } else if (current?.path) {
-      location.path = current.path
+      location = { name: current.name, params: current.params, query: next, hash: current.hash }
+    } else {
+      location = { path: current?.path ?? '/', query: next, hash: current?.hash }
     }
-    if (current?.hash) location.hash = current.hash
     await router.replace(location)
   }
 

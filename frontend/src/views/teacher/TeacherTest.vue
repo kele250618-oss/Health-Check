@@ -46,6 +46,7 @@ import {
   formatRaw,
   formatScore,
 } from '@/utils/format'
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 
 const route = useRoute()
 const router = useRouter()
@@ -206,6 +207,7 @@ async function loadAll() {
 const editValues = reactive<Record<string, string>>({})
 const editErrors = ref<Record<string, string>>({})
 const editError = ref('')
+const savedEditValues = ref<Record<string, string>>({})
 
 function fillEditValues() {
   for (const key of Object.keys(editValues)) delete editValues[key]
@@ -213,6 +215,7 @@ function fillEditValues() {
     const saved = detail.value?.results.find((r) => r.itemCode === item.code && !r.derived)
     editValues[item.code] = saved ? formatRaw(saved.value) : ''
   }
+  savedEditValues.value = { ...editValues }
   editErrors.value = {}
   editError.value = ''
 }
@@ -337,6 +340,19 @@ async function generateReport() {
 const reviewDialog = ref(false)
 const reviewComment = ref('')
 const reviewError = ref('')
+
+// ---------- 未保存离开保护（T-02）：复核意见草稿或未保存的原始值修改 ----------
+const editDraftDirty = computed(() =>
+  Object.keys(savedEditValues.value).some((key) => (editValues[key] ?? '') !== savedEditValues.value[key]),
+)
+const hasUnsavedTestChanges = computed(
+  () => editDraftDirty.value || (reviewDialog.value && reviewComment.value !== ''),
+)
+useUnsavedChanges({
+  isDirty: () => hasUnsavedTestChanges.value,
+  title: '有未保存的成绩修改',
+  message: '当前录入或复核意见尚未保存，离开后修改将丢失。是否放弃修改并离开？',
+})
 
 function openReviewDialog() {
   reviewComment.value = ''
@@ -472,9 +488,19 @@ function goRevision(id: number) {
   router.push(`/teacher/tests/${id}`)
 }
 
+// 返回所属批次仅使用内部路径与当前成绩上下文中的 batchId，来源页签只接受白名单值，不接受任意外部 URL。
+const BATCH_RETURN_TABS = ['roster', 'entry', 'import', 'exemptions', 'appeals'] as const
+
+function batchReturnLocation(): string | { path: string; query: { tab: string } } {
+  const batchId = detail.value?.batchId
+  if (!batchId) return '/teacher'
+  const raw = route.query.fromTab
+  const tab = typeof raw === 'string' && (BATCH_RETURN_TABS as readonly string[]).includes(raw) ? raw : ''
+  return tab ? { path: `/teacher/batches/${batchId}`, query: { tab } } : `/teacher/batches/${batchId}`
+}
+
 function goBatch() {
-  if (detail.value) router.push(`/teacher/batches/${detail.value.batchId}`)
-  else router.push('/teacher')
+  void router.push(batchReturnLocation())
 }
 
 watch(

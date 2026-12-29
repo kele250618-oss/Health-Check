@@ -35,6 +35,10 @@ const testRoutes: FeatureSearchRouteRecord[] = [
     path: '/teacher/batches/:id(\\d+)',
     meta: { roles: ['TEACHER', 'ADMIN'], title: '批次工作台', eyebrow: '教师端', hideInMenu: true },
   },
+  {
+    path: '/teacher/ext/prescriptions',
+    meta: { roles: ['TEACHER', 'ADMIN'], title: '训练处方复核', eyebrow: '教师端 · 训练指南' },
+  },
   { path: '/admin', meta: { roles: ['ADMIN'], title: '系统治理台', eyebrow: '管理端' } },
   { path: '/admin/users', meta: { roles: ['ADMIN'], title: '账号管理', eyebrow: '管理端' } },
   { path: '/admin/overview', meta: { roles: ['ADMIN'], title: '免测与批次总览', eyebrow: '运营总览（只读）' } },

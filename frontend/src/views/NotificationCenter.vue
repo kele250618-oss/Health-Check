@@ -111,9 +111,19 @@ async function load() {
   }
 }
 
-watch([activeTab, typeFilter], () => {
+watch([activeTab, typeFilter], ([tab, type]) => {
   page.value = 1
+  // 写入 URL 便于刷新/前进后退/分享保持当前页签与类型；默认值会从 URL 中省略
+  void routeQuery.replace({ tab, type }, { tab: 'all', type: '' })
   void load()
+})
+
+// 浏览器前进/后退或外部链接改变 query 时，把白名单内的值同步回页面状态（不匹配则保持默认）
+watch(routeQuery.query, (query) => {
+  const tab = readStringQuery(query, 'tab', TAB_VALUES, 'all')
+  const type = readStringQuery(query, 'type', TYPE_VALUES, '')
+  if (tab !== activeTab.value) activeTab.value = tab
+  if (type !== typeFilter.value) typeFilter.value = type
 })
 
 async function open(item: NotificationItem) {
@@ -656,4 +666,34 @@ onMounted(() => {
 
 @media (max-width: 640px) {
   .filter-card__row {
-    align-items
+    align-items: stretch;
+  }
+
+  .filter-tabs {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .filter-field {
+    width: 100%;
+  }
+
+  .filter-field__select {
+    flex: 1;
+    width: auto;
+  }
+
+  .list-card__head {
+    align-items: flex-start;
+  }
+
+  .notice {
+    padding: 10px 4px;
+  }
+
+  .notice-actions {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+</style>

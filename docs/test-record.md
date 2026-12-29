@@ -1414,3 +1414,19 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 - 新增的两项拖动用例在修复前均失败。修复后运行上一节相同的四文件 Vitest 命令，最终 64 项通过、0 失败，耗时 6.47 s，其中 XiaoXiAssistant 34 项。类型检查和构建均退出 0，构建耗时 12.31 s。
 - 无头 Edge 临时组件页使用虚构天气与概览、浏览器时钟快进归边，不连接后端。1440×900 鼠标拖动箭头从 y=422 到 542，390×844 模拟触控从 y=394 到 224。两次均带横向偏移，箭头仍贴右侧，页面滚动量为 0，松手没有打开面板。模拟触控曾出现拖完快速轻点未生成 click，补充轻触处理后复测通过。松手约 65 ms 后重新点击或轻触可展开，关闭再归边和刷新后均保留高度。未验证物理触屏设备。
+
+### 2026-12-30 01:20 小析对话面板输入即丝滑弹开
+- 单测：`XiaoXiAssistant.test.ts` 44/44 通过（新增输入文字自动展开 560px、占位气泡、清空回落 232px 用例）。
+- 类型检查 `vue-tsc --noEmit` exit 0；构建 `vite build --outDir .tmp-build/xiaoxi-input-expand --emptyOutDir` exit 0。
+- 浏览器：`tests/e2e/xiaoxi_chat_input_expand_verify.mjs`（1440×900）全部 checks=true：初次 232px 无溢出、输入后 232→560px 平滑（15 个中间高度帧）、输入中占位显示且消息数 0、清空后 560→232px 平滑（15 个中间高度帧）、无 pageerror。证据见 `docs/evidence/xiaoxi-chat-input-expand-20261230/`。
+
+### 2026-12-30 APP-01 一期移动端角色功能页截图（学生）
+
+| 检查 | 方式 | 结果 |
+| --- | --- | --- |
+| 学生角色功能页截图 | `node tests/e2e/app01_role_gallery.mjs`（H5 18080，5180 静态，Edge 390×844，student_a；另 1440 登录） | exit 0；10 张（登录/首页/训练授权/计划/打卡/结果/记录/我的/修改密码/1440 登录）；真实 `/api/v1/app/**` 13 次均 200；无 pageerror、无横向溢出；仅 favicon 404 |
+| 强制改密页截图 | 临时 `users.must_change_password=1`（student_a）→ `node tests/e2e/app01_role_gallery_forced.mjs` → 恢复 0 | exit 0；重定向 `#/pages/password/index?forced=1`，标题“修改初始密码”，无 pageerror、无横向溢出；`credential_version` 仍 0 |
+| 数据清理 | SQL 核对 | `session_logs=0`、`app_refresh_tokens=0`、`APP_%` 审计=0；`growth_plans=1`、`plan_sessions=2` 未变；`must_change_password=0` |
+| 角色覆盖 | `docs/evidence/app-01-mobile-gallery-20261230/00-role-coverage.png` | 仅学生有 uni-app 端（8 页）；教师/管理员/普通用户/院系教务无小程序端（PC Web；普通用户属 APP-01 二期未实现） |
+
+证据：`docs/evidence/app-01-mobile-gallery-20261230/`（README、11 张截图、`00-overview-student-390.png`、`00-role-coverage.png`、result JSON）；脚本 `tests/e2e/app01_role_gallery.mjs`、`app01_role_gallery_forced.mjs`。边界：仅 H5 + Edge 无头；未做微信开发者工具/真机；未改业务代码/接口/数据库结构；未提交/推送。

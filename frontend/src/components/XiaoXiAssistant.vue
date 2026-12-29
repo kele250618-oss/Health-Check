@@ -97,8 +97,8 @@ const CHAT_INPUT_MAX_HEIGHT = 132
 const CHAT_DOCK_MIN_HEIGHT = 132
 /** 默认空闲紧凑高度（与截图一致：标题 + 快捷问题 + 输入框 + 提示）。 */
 const CHAT_DOCK_DEFAULT_HEIGHT = 232
-/** 出现对话（提问/回复/思考中）时自动弹开到的高度。 */
-const CHAT_DOCK_EXPANDED_HEIGHT = 360
+/** 出现对话或输入草稿时自动弹开到的高度：尽量占用面板可见区域（上限 560px），参考小程序客服会话展开面积。 */
+const CHAT_DOCK_EXPANDED_HEIGHT = 560
 const CHAT_DOCK_MAX_HEIGHT = 560
 const CHAT_DOCK_RESIZE_STEP = 16
 /** 收缩到该高度以下进入紧凑态：隐藏快捷推荐问题与提示语，只保留对话输入框。 */
@@ -121,15 +121,28 @@ function readChatDockHeight(): number {
 const chatDockHeight = ref(readChatDockHeight())
 const chatDockMaxHeight = ref(CHAT_DOCK_MAX_HEIGHT)
 const chatDockResizing = ref(false)
+/** 输入框/对话容器是否持有焦点：聚焦思考期间暂停 30 秒空闲收起。 */
+const chatInputFocused = ref(false)
+/** 自动展开过程中用户手动拖拽/键盘调高度：结束输入或清空会话时保留用户高度。 */
+let chatDockManualHeight = false
+/** 移动端软键盘弹起时，用 visualViewport 把面板约束在真实可视区内。 */
+const chatViewportStyle = ref<Record<string, string>>({})
+let chatViewportRaf: number | undefined
 let chatDockResizeState: { pointerId: number; startY: number; startHeight: number; maxHeight: number } | null = null
 /** 是否已有对话内容（提问/思考中/回复）；无对话时容器保持紧凑，不显示消息滚动区。 */
 const hasConversation = computed(() => chatMessages.value.length > 0 || chatLoading.value)
+/** 输入框里已有未发送草稿：参考客服会话，输入文字即让对话面板提前丝滑弹开，清空后回落。 */
+const chatComposing = computed(() => chatDraft.value.trim().length > 0)
+/** 对话面板处于展开态：已有对话，或用户正在输入文字。 */
+const chatDockActive = computed(() => hasConversation.value || chatComposing.value)
 // 视口变化只限制当前显示高度，旋转回竖屏后恢复拖动设置。
 const chatDockBaseHeight = computed(() => Math.min(chatDockHeight.value, chatDockMaxHeight.value))
 const chatDockCompact = computed(() =>
   chatDockBaseHeight.value < CHAT_DOCK_COMPACT_THRESHOLD
-  || (hasConversation.value && chatDockMaxHeight.value < CHAT_DOCK_EXPANDED_HEIGHT),
+  || (chatDockActive.value && chatDockMaxHeight.value < CHAT_DOCK_EXPANDED_HEIGHT),
 )
+/** 输入文字触发自动弹开前的高度，清空草稿后恢复到用户原来的拖拽高度。 */
+let chatDockHeightBeforeCompose: number | null = null
 let chatMessageSeq = 0
 let chatRequestSeq = 0
 /** 最近一条助手回复可重新生成；只允许最新答案，避免中间消息历史错位。 */
@@ -303,8 +316,8 @@ const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, 
     width: `${width}px`,
   }
 })
-/** 输入框有未发送草稿或问答请求进行中时暂停空闲倒计时，避免打断用户。 */
-const autoCollapsePaused = computed(() => chatLoading.value || chatDraft.value.trim().length > 0)
+/** 输入框聚焦、有未发送草稿或问答请求进行中时暂停空闲倒计时，避免打断用户。 */
+const autoCollapsePaused = computed(() => chatLoading.value || chatDraft.value.trim().length > 0 || chatInputFocused.value)
 const percent = computed(() => completionPercent(summary.value))
 const temperatureText = computed(() => (weather.value?.temperature ? `${weather.value.temperature}°` : '—'))
 
@@ -630,6 +643,15 @@ function scrollChatToBottom(): void {
   }
 }
 
+function onChatInputFocus(): void {
+  chatInputFocused.value = true
+  syncChatDockHeightBounds()
+}
+
+function onChatInputBlur(): void {
+  chatInputFocused.value = false
+}
+
 /** 输入框默认一行，随 draft 内容（换行/自动折行）自动增高；到达上限后改为框内滚动。 */
 function autoResizeChatInput(): void {
   const el = chatInputRef.value
@@ -646,6 +668,12 @@ function autoResizeChatInput(): void {
   const available = Math.max(CHAT_INPUT_MIN_HEIGHT, desired - overflow)
   el.style.height = `${available}px`
   el.style.overflowY = measured > available ? 'auto' : 'hidden'
+}
+
+function onChatDockTransitionEnd(event: TransitionEvent): void {
+  if (event.target === chatDockRef.value && event.propertyName === 'height') {
+    autoResizeChatInput()
+  }
 }
 
 async function sendChatMessage(rawText: string): Promise<void> {
@@ -741,18 +769,102 @@ function syncChatDockHeightBounds(): void {
 }
 
 /**
+ * 移动端软键盘弹起时，fixed 面板的 100dvh 可能被键盘遮挡（尤其 iOS Safari）。
+ * 用 visualViewport 的真实可视高度与偏移把面板约束到键盘上方；桌面端/键盘关闭时清空内联样式。
+ */
+function updateChatViewport(): void {
+  chatViewportRaf = undefined
+  const vv = window.visualViewport
+  if (!visible.value || !vv || vv.height <= 0) {
+    chatViewportStyle.value = {}
+    return
+  }
+  const keyboardOpen = window.innerHeight - vv.height > 120
+  if (!keyboardOpen) {
+    chatViewportStyle.value = {}
+    return
+  }
+  chatViewportStyle.value = {
+    top: `${Math.max(0, Math.round(vv.offsetTop))}px`,
+    height: `${Math.round(vv.height)}px`,
+    maxHeight: `${Math.round(vv.height)}px`,
+    bottom: 'auto',
+  }
+  syncChatDockHeightBounds()
+  autoResizeChatInput()
+  if (chatDockActive.value) {
+    void nextTick(() => {
+      scrollChatToBottom()
+      autoResizeChatInput()
+    })
+  }
+}
+
+function scheduleChatViewportSync(): void {
+  if (typeof window.requestAnimationFrame !== 'function') {
+    updateChatViewport()
+    return
+  }
+  if (chatViewportRaf !== undefined) {
+    return
+  }
+  chatViewportRaf = window.requestAnimationFrame(updateChatViewport)
+}
+
+function bindChatViewport(): void {
+  const vv = window.visualViewport
+  if (!vv) {
+    return
+  }
+  vv.addEventListener('resize', scheduleChatViewportSync, { passive: true })
+  vv.addEventListener('scroll', scheduleChatViewportSync, { passive: true })
+  scheduleChatViewportSync()
+}
+
+function unbindChatViewport(): void {
+  const vv = window.visualViewport
+  if (vv) {
+    vv.removeEventListener('resize', scheduleChatViewportSync)
+    vv.removeEventListener('scroll', scheduleChatViewportSync)
+  }
+  if (chatViewportRaf !== undefined && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(chatViewportRaf)
+  }
+  chatViewportRaf = undefined
+  chatViewportStyle.value = {}
+}
+
+/**
  * 无对话时容器无需为消息记录预留大段高度：
  * 若 localStorage 里还留着旧版拖到很高的高度（如 560px），打开面板时收回默认紧凑高度，
  * 避免标题/快捷问题/输入框贴顶、下方出现整块空白。
  */
 function normalizeIdleChatDockHeight(): void {
-  if (!hasConversation.value && chatDockHeight.value > CHAT_DOCK_DEFAULT_HEIGHT) {
+  if (!chatDockActive.value && chatDockHeight.value > CHAT_DOCK_DEFAULT_HEIGHT) {
     chatDockHeight.value = CHAT_DOCK_DEFAULT_HEIGHT
   }
 }
 
+/** 有对话或正在输入时，把对话容器抬到展开高度（保留用户已拖得更高的高度）。 */
+function expandChatDockForActive(): void {
+  const max = measureChatDockMaxHeight()
+  chatDockMaxHeight.value = max
+  const target = Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+  if (chatDockHeight.value < target) {
+    chatDockHeight.value = target
+  }
+}
+
 function setChatDockHeight(height: number, max = chatDockMaxHeight.value): void {
-  chatDockHeight.value = clampChatDockHeight(height, max)
+  const clamped = clampChatDockHeight(height, max)
+  chatDockHeight.value = clamped
+  // 自动展开期间用户主动拖拽/键盘调节时，以手动高度为准，清空草稿或会话后不回滚覆盖。
+  if (chatDockActive.value) {
+    chatDockManualHeight = true
+    if (chatDockHeightBeforeCompose !== null) {
+      chatDockHeightBeforeCompose = clamped
+    }
+  }
 }
 
 function cleanupChatDockResize(): void {
@@ -802,6 +914,7 @@ function onChatDockResizeEnd(): void {
   cleanupChatDockResize()
   if (hadState) {
     persistChatDockHeight()
+    void nextTick(autoResizeChatInput)
   }
 }
 
@@ -1156,28 +1269,51 @@ watch(visible, (open) => {
     dismissGreeting()
     greetingNow.value = new Date()
     activeQuestion.value = null
+    chatDockManualHeight = false
+    bindChatViewport()
     void refreshAll()
     void nextTick(() => {
       syncChatDockHeightBounds()
       normalizeIdleChatDockHeight()
+      if (chatDockActive.value) {
+        expandChatDockForActive()
+      }
       autoResizeChatInput()
     })
+  } else {
+    chatInputFocused.value = false
+    chatDockManualHeight = false
+    unbindChatViewport()
   }
   scheduleAutoCollapse()
 })
 
-watch([chatDraft, chatError, chatDockCompact], autoResizeChatInput, { flush: 'post' })
+watch([chatDraft, chatError, chatDockCompact, chatDockBaseHeight], autoResizeChatInput, { flush: 'post' })
 
-// 有对话时自动弹开对话容器；清空会话后回到默认紧凑高度。
-watch(hasConversation, (active, wasActive) => {
+// 有对话或输入框开始输入文字时，对话容器自动丝滑弹开；清空会话/草稿后回到默认紧凑高度。
+watch(chatDockActive, (active, wasActive) => {
   if (!visible.value || active === wasActive) {
     return
   }
   syncChatDockHeightBounds()
+  const max = chatDockMaxHeight.value
   if (active) {
-    chatDockHeight.value = Math.max(chatDockHeight.value, CHAT_DOCK_EXPANDED_HEIGHT)
+    chatDockManualHeight = false
+    if (!hasConversation.value) {
+      chatDockHeightBeforeCompose = chatDockBaseHeight.value
+    }
+    const target = Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+    if (chatDockHeight.value < target) {
+      chatDockHeight.value = target
+    }
   } else {
-    chatDockHeight.value = CHAT_DOCK_DEFAULT_HEIGHT
+    const restore = chatDockHeightBeforeCompose ?? CHAT_DOCK_DEFAULT_HEIGHT
+    chatDockHeightBeforeCompose = null
+    if (!chatDockManualHeight) {
+      // 精确恢复输入前的用户高度（包括 132/180px 紧凑高度），不要强制抬回 232px。
+      chatDockHeight.value = clampChatDockHeight(restore, max)
+    }
+    chatDockManualHeight = false
   }
   void nextTick(() => {
     scrollChatToBottom()
@@ -1229,6 +1365,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', handleWindowResize)
   cleanupDragListeners()
   cleanupChatDockResize()
+  unbindChatViewport()
   clearGreetingTimer()
   clearAutoCollapseTimer()
   clearDragClickGuard()
@@ -1245,6 +1382,7 @@ onBeforeUnmount(() => {
         id="xiaoxi-panel"
         class="xiaoxi-panel"
         :class="`xiaoxi-skin--${assistantSkin}`"
+        :style="chatViewportStyle"
         :data-xiaoxi-skin="assistantSkin"
         role="dialog"
         aria-label="小析助手"
@@ -1599,9 +1737,10 @@ onBeforeUnmount(() => {
         <section
           ref="chatDockRef"
           class="xiaoxi-chat xiaoxi-chat--docked"
-          :class="{ 'xiaoxi-chat--compact': chatDockCompact }"
-          :style="{ minHeight: `${chatDockBaseHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
+          :class="{ 'xiaoxi-chat--compact': chatDockCompact, 'xiaoxi-chat--active': chatDockActive }"
+          :style="{ height: `${chatDockBaseHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
           aria-label="对话问答"
+          @transitionend="onChatDockTransitionEnd"
         >
           <div
             class="xiaoxi-chat__resize"
@@ -1634,7 +1773,7 @@ onBeforeUnmount(() => {
               清空会话
             </button>
           </div>
-          <section v-if="hasConversation" ref="chatStreamRef" class="xiaoxi-chat__stream" aria-label="对话问答记录">
+          <section v-if="chatDockActive" ref="chatStreamRef" class="xiaoxi-chat__stream" aria-label="对话问答记录">
             <div
               ref="chatMessagesRef"
               class="xiaoxi-chat__messages"
@@ -1685,6 +1824,18 @@ onBeforeUnmount(() => {
                   </div>
                 </div>
               </template>
+              <div v-if="!hasConversation && chatComposing" class="xiaoxi-chat__composing">
+                <span class="xiaoxi-chat__avatar" aria-hidden="true">
+                  <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+                </span>
+                <div class="xiaoxi-chat__bubble">
+                  <div class="xiaoxi-chat__ai-label" role="note">AI生成 · 仅供参考，不构成医疗或心理诊断</div>
+                  <p class="xiaoxi-chat__text">可以问我今日训练安排、成绩短板、饮食搭配、天气与运动建议，或系统操作入口；我会只结合你本人的脱敏摘要回答。</p>
+                  <footer class="xiaoxi-chat__meta">
+                    <span class="xiaoxi-chat__source">规则模板 · 未使用模型输出</span>
+                  </footer>
+                </div>
+              </div>
               <template v-if="chatLoading && chatPendingText">
                 <div class="xiaoxi-chat__message xiaoxi-chat__message--user">
                   <div class="xiaoxi-chat__bubble">
@@ -1729,6 +1880,8 @@ onBeforeUnmount(() => {
               enterkeyhint="send"
               :disabled="chatLoading"
               @keydown.enter.exact="onChatInputEnter"
+              @focus="onChatInputFocus"
+              @blur="onChatInputBlur"
             />
             <div class="xiaoxi-chat__foot">
               <span class="xiaoxi-muted">{{ chatDraft.length }}/500</span>
@@ -2331,6 +2484,7 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  scroll-behavior: smooth;
   margin: 0 0 8px;
   padding: 8px 2px 2px 0;
   border-top: 1px dashed var(--color-border-light);
@@ -3026,17 +3180,57 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-height: 0;
   box-sizing: border-box;
-  padding: 14px 12px 8px;
+  padding: 14px 12px 6px;
   border-top: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   box-shadow: 0 -6px 16px -12px rgba(0, 0, 0, 0.18);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* 收起更快（200ms 加速离场）；展开态由 .xiaoxi-chat--active 覆盖为 280ms 减速入场。 */
+  transition:
+    height 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 240ms ease;
+  will-change: height;
+}
+
+/* 输入文字/发送消息触发展开：参考底部弹层节拍，快起慢停、无回弹。 */
+.xiaoxi-chat--docked.xiaoxi-chat--active {
+  transition:
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
 }
 
 :global(body.xiaoxi-chat-resizing) {
   cursor: row-resize !important;
   user-select: none;
+}
+
+/* 手动拖拽期间禁用高度过渡，保证跟手。 */
+:global(body.xiaoxi-chat-resizing) .xiaoxi-chat--docked {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xiaoxi-chat--docked,
+  .xiaoxi-chat--docked.xiaoxi-chat--active {
+    transition: none;
+  }
+}
+
+/* 消息流首次出现：淡入 + 轻微上移，与高度过渡保持同一节奏；移除时立即卸载不拖延状态清理。 */
+@keyframes xiaoxi-stream-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.xiaoxi-chat__stream {
+  animation: xiaoxi-stream-in 180ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
 /* 紧凑态（用户把对话容器缩到阈值以下）：隐藏快捷推荐问题与提示语，只保留标题 + 输入框。 */
@@ -3296,6 +3490,15 @@ onBeforeUnmount(() => {
   border-radius: 2px;
 }
 
+/* 输入中占位：只渲染头像气泡，不占用消息条数（不计入对话记录）。 */
+.xiaoxi-chat__composing {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  margin-top: auto;
+}
+
 .xiaoxi-chat__loading {
   display: flex;
   align-items: center;
@@ -3441,10 +3644,10 @@ onBeforeUnmount(() => {
 
 .xiaoxi-chat__hint {
   flex: none;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
 .xiaoxi-links {
@@ -3636,6 +3839,25 @@ onBeforeUnmount(() => {
 
   .xiaoxi-spin {
     animation: none;
+  }
+
+  .xiaoxi-chat__stream {
+    scroll-behavior: auto;
+    animation: none;
+  }
+}
+
+/* 触屏/窄屏：输入框字号保持 16px，避免 iOS Safari 聚焦自动放大导致页面跳抖。 */
+@media (max-width: 767px), (pointer: coarse) {
+  .xiaoxi-chat__input {
+    font-size: 16px;
+    line-height: 1.4;
+    touch-action: manipulation;
+  }
+
+  .xiaoxi-chat__send,
+  .xiaoxi-chat__quick-item {
+    touch-action: manipulation;
   }
 }
 </style>

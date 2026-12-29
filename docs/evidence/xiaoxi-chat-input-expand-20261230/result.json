@@ -1,0 +1,291 @@
+{
+  "initial": {
+    "h": 232,
+    "inlineHeight": "232px",
+    "active": false,
+    "compact": false,
+    "streamExists": false,
+    "composingExists": false,
+    "messages": 0,
+    "overflow": 0,
+    "transitionProperty": "height, box-shadow",
+    "transitionDuration": "0.2s, 0.24s",
+    "transitionTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1), ease"
+  },
+  "expanded": {
+    "h": 560,
+    "inlineHeight": "560px",
+    "active": true,
+    "compact": false,
+    "streamExists": true,
+    "composingExists": true,
+    "messages": 0,
+    "overflow": 0,
+    "transitionProperty": "height, box-shadow",
+    "transitionDuration": "0.28s, 0.24s",
+    "transitionTimingFunction": "cubic-bezier(0.22, 1, 0.36, 1), ease"
+  },
+  "collapsed": {
+    "h": 232,
+    "inlineHeight": "232px",
+    "active": false,
+    "compact": false,
+    "streamExists": false,
+    "composingExists": false,
+    "messages": 0,
+    "overflow": 0,
+    "transitionProperty": "height, box-shadow",
+    "transitionDuration": "0.2s, 0.24s",
+    "transitionTimingFunction": "cubic-bezier(0.4, 0, 0.2, 1), ease"
+  },
+  "expandSamples": [
+    {
+      "t": -12,
+      "h": 232
+    },
+    {
+      "t": 5,
+      "h": 232
+    },
+    {
+      "t": 22,
+      "h": 315
+    },
+    {
+      "t": 38,
+      "h": 384
+    },
+    {
+      "t": 55,
+      "h": 438
+    },
+    {
+      "t": 72,
+      "h": 477
+    },
+    {
+      "t": 88,
+      "h": 504
+    },
+    {
+      "t": 105,
+      "h": 523
+    },
+    {
+      "t": 122,
+      "h": 536
+    },
+    {
+      "t": 139,
+      "h": 545
+    },
+    {
+      "t": 155,
+      "h": 551
+    },
+    {
+      "t": 172,
+      "h": 554
+    },
+    {
+      "t": 189,
+      "h": 557
+    },
+    {
+      "t": 205,
+      "h": 558
+    },
+    {
+      "t": 222,
+      "h": 559
+    },
+    {
+      "t": 239,
+      "h": 560
+    },
+    {
+      "t": 256,
+      "h": 560
+    },
+    {
+      "t": 272,
+      "h": 560
+    },
+    {
+      "t": 289,
+      "h": 560
+    },
+    {
+      "t": 306,
+      "h": 560
+    },
+    {
+      "t": 322,
+      "h": 560
+    },
+    {
+      "t": 339,
+      "h": 560
+    },
+    {
+      "t": 356,
+      "h": 560
+    },
+    {
+      "t": 372,
+      "h": 560
+    },
+    {
+      "t": 389,
+      "h": 560
+    },
+    {
+      "t": 406,
+      "h": 560
+    },
+    {
+      "t": 423,
+      "h": 560
+    },
+    {
+      "t": 439,
+      "h": 560
+    },
+    {
+      "t": 456,
+      "h": 560
+    },
+    {
+      "t": 473,
+      "h": 560
+    }
+  ],
+  "collapseSamples": [
+    {
+      "t": 13,
+      "h": 560
+    },
+    {
+      "t": 29,
+      "h": 554
+    },
+    {
+      "t": 46,
+      "h": 532
+    },
+    {
+      "t": 63,
+      "h": 482
+    },
+    {
+      "t": 79,
+      "h": 409
+    },
+    {
+      "t": 96,
+      "h": 348
+    },
+    {
+      "t": 113,
+      "h": 305
+    },
+    {
+      "t": 129,
+      "h": 277
+    },
+    {
+      "t": 146,
+      "h": 258
+    },
+    {
+      "t": 163,
+      "h": 245
+    },
+    {
+      "t": 180,
+      "h": 237
+    },
+    {
+      "t": 196,
+      "h": 233
+    },
+    {
+      "t": 213,
+      "h": 232
+    },
+    {
+      "t": 230,
+      "h": 232
+    },
+    {
+      "t": 246,
+      "h": 232
+    },
+    {
+      "t": 263,
+      "h": 232
+    },
+    {
+      "t": 280,
+      "h": 232
+    },
+    {
+      "t": 296,
+      "h": 232
+    },
+    {
+      "t": 313,
+      "h": 232
+    },
+    {
+      "t": 330,
+      "h": 232
+    },
+    {
+      "t": 347,
+      "h": 232
+    },
+    {
+      "t": 363,
+      "h": 232
+    },
+    {
+      "t": 380,
+      "h": 232
+    },
+    {
+      "t": 397,
+      "h": 232
+    },
+    {
+      "t": 413,
+      "h": 232
+    },
+    {
+      "t": 430,
+      "h": 232
+    },
+    {
+      "t": 447,
+      "h": 232
+    },
+    {
+      "t": 463,
+      "h": 232
+    }
+  ],
+  "distinctExpandHeights": 15,
+  "distinctCollapseHeights": 13,
+  "checks": {
+    "defaultIs232": true,
+    "transitionConfigured": true,
+    "expandsTo560OnTyping": true,
+    "expandIsAnimated": true,
+    "composingPlaceholderShown": true,
+    "expandedNoOverflow": true,
+    "collapsesTo232OnClear": true,
+    "collapseIsAnimated": true,
+    "composingHiddenAfterClear": true,
+    "noPageErrors": true
+  }
+}

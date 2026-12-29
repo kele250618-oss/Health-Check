@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import GrowthModelRoute from './GrowthModelRoute.vue'
 import AdminExtFeatureFlags from './AdminExtFeatureFlags.vue'
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Connection, Edit, Plus, RefreshRight, SetUp, Switch, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -25,13 +25,18 @@ import {
 } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { formatDateTime } from '@/utils/format'
+import { readStringQuery, useRouteQuery } from '@/utils/queryState'
+
+const routeQuery = useRouteQuery()
+const CONSOLE_TABS = ['channels', 'routing', 'flags', 'logs'] as const
+type ConsoleTab = (typeof CONSOLE_TABS)[number]
 
 const loading = ref(true)
 const loadError = ref('')
 const consoleState = ref<ConsoleState | null>(null)
 const busyKey = ref('')
-// 页签布局：控制台原来所有面板纵向堆叠超 3 屏，改为页签切换减少长滚动
-const activeTab = ref('channels')
+// 页签布局：控制台原来所有面板纵向堆叠超 3 屏，改为页签切换减少长滚动；页签写入 ?tab= 便于直达
+const activeTab = ref<ConsoleTab>(readStringQuery(routeQuery.query.value, 'tab', CONSOLE_TABS, 'channels'))
 // 互跳定位点：成长模型路由卡片与扩展模型渠道面板
 const growthRouteRef = ref<HTMLElement | null>(null)
 const channelsPanelRef = ref<HTMLElement | null>(null)
@@ -117,6 +122,15 @@ async function goChannels() {
   await nextTick()
   scrollToSection(channelsPanelRef.value)
 }
+
+watch(activeTab, (tab) => {
+  void routeQuery.replace({ tab }, { tab: 'channels' })
+})
+
+watch(routeQuery.query, (query) => {
+  const tab = readStringQuery(query, 'tab', CONSOLE_TABS, 'channels')
+  if (tab !== activeTab.value) activeTab.value = tab
+})
 
 async function loadConsole() {
   loading.value = true

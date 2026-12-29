@@ -14,6 +14,7 @@ import com.healthcheck.growth.domain.MealOffer;
 import com.healthcheck.growth.domain.MealSelection;
 import com.healthcheck.growth.domain.PlanSession;
 import com.healthcheck.growth.domain.SessionLog;
+import com.healthcheck.growth.dto.ProfileDtos;
 import com.healthcheck.growth.mapper.GrowthPlanMapper;
 import com.healthcheck.growth.mapper.GrowthReviewMapper;
 import com.healthcheck.growth.mapper.MealOfferMapper;
@@ -21,6 +22,7 @@ import com.healthcheck.growth.mapper.PlanSessionMapper;
 import com.healthcheck.growth.mapper.SessionLogMapper;
 import com.healthcheck.growth.service.GrowthAccessService;
 import com.healthcheck.growth.service.GrowthLabels;
+import com.healthcheck.growth.service.GrowthProfileService.GrowthProfileSupport;
 import com.healthcheck.mapper.NotificationMapper;
 import com.healthcheck.mapper.ResultMapper;
 import com.healthcheck.mapper.TestMapper;
@@ -106,6 +108,7 @@ public class ExtAssistantService {
     private final TestMapper testMapper;
     private final ResultMapper resultMapper;
     private final AmapWeatherService weatherService;
+    private final GrowthProfileSupport profileSupport;
     private final ConcurrentHashMap<Long, Deque<Long>> chatRequests = new ConcurrentHashMap<>();
 
     public ExtAssistantService(AppProperties appProperties, ExtAccessService extAccessService,
@@ -115,7 +118,8 @@ public class ExtAssistantService {
                                ExtAssistantMapper assistantMapper, NotificationMapper notificationMapper,
                                ExtLlmRouterService llmRouterService, ExtJsonUtils jsonUtils,
                                ObjectMapper objectMapper, Clock clock, TestMapper testMapper,
-                               ResultMapper resultMapper, AmapWeatherService weatherService) {
+                               ResultMapper resultMapper, AmapWeatherService weatherService,
+                               GrowthProfileSupport profileSupport) {
         this.appProperties = appProperties;
         this.extAccessService = extAccessService;
         this.growthAccessService = growthAccessService;
@@ -133,6 +137,7 @@ public class ExtAssistantService {
         this.testMapper = testMapper;
         this.resultMapper = resultMapper;
         this.weatherService = weatherService;
+        this.profileSupport = profileSupport;
     }
 
     // ==================== 响应模型 ====================
@@ -190,10 +195,18 @@ public class ExtAssistantService {
                            List<String> usedFacts, LocalDateTime generatedAt) {
     }
 
-    private record ChatScoreItem(String itemName, BigDecimal points) {
+    private record ChatScoreItem(String itemCode, String itemName, String unit, BigDecimal value, BigDecimal points) {
     }
 
-    private record ChatScoreDigest(BigDecimal total, String grade, boolean demo, List<ChatScoreItem> weakItems) {
+    private record ChatScoreDigest(BigDecimal total, String grade, boolean demo, List<ChatScoreItem> weakItems,
+                                   List<ChatScoreItem> items) {
+    }
+
+    private record ChatProfileDigest(boolean student, boolean growthEnabled, boolean consent,
+                                     ProfileDtos.ProfileResponse profile) {
+    }
+
+    private record ChatDirectReply(String reply, String modelName, String fallbackReason, boolean simulation) {
     }
 
     private record ChatWeatherDigest(String city, String weather, String temperature, String advice, boolean degraded) {
@@ -219,10 +232,14 @@ public class ExtAssistantService {
 
         DailySummaryView summary = buildDailySummary(user);
         ChatScoreDigest score = latestScoreDigest(user.getId());
+        ChatProfileDigest profile = chatProfileDigest(user, summary);
         ChatWeatherDigest weather = chatWeatherDigest();
         List<String> usedFacts = new ArrayList<>();
         if (score != null) {
             usedFacts.add("SCORE");
+        }
+        if (profile.profile() != null) {
+            usedFacts.add("PROFILE");
         }
         if (summary.consents().training()) {
             usedFacts.add("TRAINING");
@@ -237,7 +254,18 @@ public class ExtAssistantService {
             usedFacts.add("HISTORY");
         }
 
-        ChatView model = tryModelChat(user, message, history, summary, score, weather, usedFacts);
+        // 维度画像与单项情景模拟走确定性规则：只用本人当前已发布成绩与现有评分引擎重算，
+        // 不让模型自由发挥数字，也不写回任何成绩。
+        ChatDirectReply direct = directRuleReply(user, message, summary, score, profile);
+        if (direct != null) {
+            if (direct.simulationComputed()) {
+                usedFacts.add("SIMULATION");
+            }
+            return new ChatView(direct.reply(), "RULE", false, direct.modelName(), direct.fallbackReason(),
+                    CHAT_DISCLAIMER, null, List.copyOf(usedFacts), LocalDateTime.now(clock));
+        }
+
+        ChatView model = tryModelChat(user, message, history, summary, score, profile, weather, usedFacts);
         if (model != null) {
             return model;
         }
@@ -307,11 +335,12 @@ public class ExtAssistantService {
     }
 
     private ChatView tryModelChat(SecurityUser user, String message, List<ChatTurn> history,
-                                  DailySummaryView summary, ChatScoreDigest score, ChatWeatherDigest weather,
-                                  List<String> usedFacts) {
+                                  DailySummaryView summary, ChatScoreDigest score, ChatProfileDigest profile,
+                                  ChatWeatherDigest weather, List<String> usedFacts) {
         try {
             Map<String, Object> facts = new LinkedHashMap<>();
             facts.put("publishedScore", scoreFacts(score));
+            facts.put("profile", profileFacts(profile));
             Map<String, Object> training = new LinkedHashMap<>();
             training.put("authorized", summary.consents().training());
             if (summary.consents().training()) {
@@ -365,8 +394,10 @@ public class ExtAssistantService {
             payload.put("facts", facts);
             String userPayload = objectMapper.writeValueAsString(payload);
             String systemPrompt = "你是高校体质健康系统助手“小析”的对话问答助手。"
-                    + "只能依据提供的本人脱敏摘要（已发布成绩短板、今日待打卡课次、天气、近 3 天饮食摘要）"
+                    + "只能依据提供的本人脱敏摘要（已发布成绩短板与维度画像、今日待打卡课次、天气、近 3 天饮食摘要）"
                     + "与最近 8 轮对话作答，用简体中文给出温和、可执行的建议。"
+                    + "若用户问及维度画像、相对优势或关注项，必须使用 facts.profile 中的真实维度与项目，不得编造分数或复述页面说明；"
+                    + "单项原始值情景模拟由系统按同一评分规则确定性计算，不要自行计算或编造模拟结果。"
                     + "只输出 JSON：{\"reply\":\"回答文本\"}；回答 1–4 句、不超过 300 字。"
                     + "禁止医疗或心理诊断，禁止药物、处方、补剂、减重或高风险强训练建议；"
                     + "不要复述或编造姓名、学号、登录名、身份证号等身份信息，不处理或猜测他人数据；"

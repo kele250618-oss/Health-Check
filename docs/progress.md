@@ -3283,3 +3283,11 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 修正归边后跳过拖动处理的问题。按住箭头可沿右侧上下移动，纵向位置限制在视口内，横向偏移不会拉出悬浮球。松手保留箭头并记住高度，轻点仍可打开助手。
 - 箭头沿用悬浮球的触摸手势控制，拖动不会带动页面。补充快速滑动后浏览器未派发 click 时的轻触处理。保留原有悬浮球自由拖动和 30 秒空闲归边逻辑。
 - 新增两项组件回归。最终助手相关 4 文件 64 项、类型检查和构建均通过。无头 Edge 组件页鼠标与模拟触控通过，未做真机验证。
+
+### 2026-12-30 01:20 小析对话面板输入即丝滑弹开
+- `frontend/src/components/XiaoXiAssistant.vue`：新增 `chatComposing` / `chatDockActive`，输入框输入文字（草稿非空）即把底部「对话问答」容器从 232px 平滑弹开到 560px，清空草稿且无对话时平滑回落；高度改用显式 `height` 并加 `320ms cubic-bezier(0.22,1,0.36,1)` 过渡，拖拽期间由 `body.xiaoxi-chat-resizing` 禁用过渡；输入中显示与真实回复同格式的头像气泡占位（AI 标识 + 可提问范围说明 + 规则模板来源）（不计消息条数）；紧凑默认高度下 232px 内容不再溢出。
+- 同步更新 `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`（44 项通过，含输入展开/清空回落新用例），新增 `tests/e2e/xiaoxi_chat_input_expand_verify.mjs` 与 `docs/evidence/xiaoxi-chat-input-expand-20261230/`（result.json 全部 checks 通过，展开与回落各 15 个平滑中间帧，pageerror=0）。`vue-tsc --noEmit`、`vite build` 均 exit 0。未执行 git commit/push。
+
+### 2026-12-30 01:15～01:30 APP-01 一期移动端角色功能页截图集
+
+按用户“uniapp 端实现情况与各角色功能页图片”要求，基于当前 `mobile/` H5 构建（`VITE_API_BASE_URL=http://127.0.0.1:18080`）与本地后端 18080、Edge headless 390×844（另 1440×900 登录页），真实登录 `student_a` 采集 11 张学生角色功能页截图，并生成角色覆盖说明卡与 5×2 总览图。**角色结论**：uni-app 一期仅实现学生角色（登录/修改密码含强制首次改密/首页/训练授权/计划与日历/训练打卡/打卡记录/我的，共 8 页）；教师、管理员、普通用户、院系教务无小程序端（使用 PC Web；普通用户开放属二期）。证据 `docs/evidence/app-01-mobile-gallery-20261230/`（README、gallery-result.json、force-password-result.json、00-role-coverage.png、00-overview-student-390.png、11 张页面截图）；脚本 `tests/e2e/app01_role_gallery.mjs`、`app01_role_gallery_forced.mjs`。采集期间 13 次 `/api/v1/app/**` 均 200（含打卡提交），页面无 pageerror、无横向溢出；强制改密页通过临时置 `must_change_password=1` 截取后恢复 0；采集产生的 1 条打卡、2 条刷新令牌、3 条 APP 审计已清理，`growth_plans`/`plan_sessions` 未变；采集后已恢复默认 API 根地址（8080）重新构建 H5。未做微信开发者工具/真机；未改业务代码、接口或数据库结构；未提交/推送。

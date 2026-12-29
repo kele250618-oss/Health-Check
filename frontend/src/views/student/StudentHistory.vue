@@ -44,12 +44,16 @@ import {
 } from '@/utils/format'
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
 import { gradeReferenceLines } from '@/utils/analytics'
+import { readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 const route = useRoute()
 const router = useRouter()
+const routeQuery = useRouteQuery(route)
+const HISTORY_TABS = ['compare', 'records', 'appeals'] as const
+type HistoryTab = (typeof HISTORY_TABS)[number]
 
 // 页签默认「成绩对比」；只有一条记录时仅剩「全部记录」页签；支持 /student/history?tab=appeals 直达
-const activeTab = ref(route.query.tab === 'appeals' ? 'appeals' : 'compare')
+const activeTab = ref<HistoryTab>(readStringQuery(route.query, 'tab', HISTORY_TABS, 'compare'))
 
 const loading = ref(true)
 const loadError = ref('')
@@ -482,7 +486,14 @@ async function retryDetail() {
 }
 
 watch(activeTab, (tab) => {
+  // 双向同步 URL：默认 compare 省略；刷新/返回/复制链接可回到同一页签
+  void routeQuery.replace({ tab }, { tab: 'compare' })
   if (tab === 'appeals') void loadPublicity()
+})
+
+watch(routeQuery.query, (query) => {
+  const tab = readStringQuery(query, 'tab', HISTORY_TABS, 'compare')
+  if (tab !== activeTab.value) activeTab.value = tab
 })
 
 onMounted(async () => {

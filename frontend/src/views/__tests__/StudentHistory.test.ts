@@ -8,6 +8,7 @@ import type { RuleLevelInfo, ScorePublicityView, StudentTestDetailResponse } fro
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   routeQuery: {} as Record<string, string>,
   listMyTests: vi.fn(),
   compareMyTests: vi.fn(),
@@ -20,7 +21,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
   useRoute: () => ({ query: mocks.routeQuery }),
 }))
 
@@ -229,6 +230,7 @@ function flat(wrapper: ReturnType<typeof mountPage>): string {
 describe('StudentHistory 可比趋势与不可比提示', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.replace.mockReset().mockResolvedValue(undefined)
     mocks.routeQuery = {}
     mocks.listMyTests.mockResolvedValue(tests)
     mocks.compareMyTests.mockResolvedValue(comparable)
@@ -377,6 +379,23 @@ describe('StudentHistory 可比趋势与不可比提示', () => {
     const pendingConfirm = buttons.find((button) => (button.textContent || '').replace(/\s+/g, '') === '确认成绩') as HTMLButtonElement
     expect(pendingConfirm).toBeTruthy()
     expect(pendingConfirm.disabled).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('切换到“成绩确认与申诉”时把页签写回 URL，其他 query 参数保留', async () => {
+    mocks.routeQuery = { source: 'notice' }
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const appealTab = wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('成绩确认与申诉'))
+    expect(appealTab).toBeTruthy()
+    await appealTab!.trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(mocks.replace).toHaveBeenCalledWith({ query: { source: 'notice', tab: 'appeals' } })
+    expect(mocks.listMyScorePublicity).toHaveBeenCalled()
     wrapper.unmount()
   })
 

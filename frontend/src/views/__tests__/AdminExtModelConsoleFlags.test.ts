@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus, { ElMessage, ElMessageBox, ElSelect, ElSwitch } from 'element-plus'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { nextTick, ref } from 'vue'
 import AdminExtFeatureFlags from '../admin/AdminExtFeatureFlags.vue'
 import AdminExtModelConsole from '../admin/AdminExtModelConsole.vue'
 import GrowthModelRoute from '../admin/GrowthModelRoute.vue'
@@ -10,9 +11,20 @@ import { useAuthStore } from '@/stores/auth'
 import type { ExtFeatureFlag } from '@/api/ext'
 
 const mocks = vi.hoisted(() => ({
+  replace: vi.fn(),
+  currentRoute: null as null | { value: { query: Record<string, unknown> } },
   getFlags: vi.fn(),
   updateFlag: vi.fn(),
   getConsole: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({
+    replace: mocks.replace,
+    get currentRoute() {
+      return mocks.currentRoute
+    },
+  }),
 }))
 
 vi.mock('@/api/ext', () => ({
@@ -384,12 +396,38 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
 })
 
 describe('AdminExtModelConsole 职责区分与互跳', () => {
+  beforeEach(() => {
+    mocks.currentRoute = ref({ query: {} })
+    mocks.replace.mockReset().mockResolvedValue(undefined)
+  })
+
   afterEach(async () => {
     ElMessage.closeAll()
     await flushPromises()
     await new Promise((resolve) => setTimeout(resolve, 35))
     document.body.innerHTML = ''
     vi.restoreAllMocks()
+  })
+
+  it('支持 ?tab= 直达页签，切换页签写回 URL，非法值回退模型渠道', async () => {
+    mocks.currentRoute = ref({ query: { tab: 'logs' } })
+    let wrapper = mountConsole()
+    await flushPromises()
+    await nextTick()
+    expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('占位图与日志')
+
+    await wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('模型路由'))!.trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(mocks.replace).toHaveBeenLastCalledWith({ query: { tab: 'routing' } })
+    wrapper.unmount()
+
+    mocks.currentRoute = ref({ query: { tab: 'not-a-tab' } })
+    wrapper = mountConsole()
+    await flushPromises()
+    await nextTick()
+    expect(wrapper.get('.el-tabs__item.is-active').text()).toContain('模型渠道')
+    wrapper.unmount()
   })
 
   it('展示 ext-v2 与 growth 职责区分说明，并在缺少 scrollIntoView 时安全切换互跳页签', async () => {

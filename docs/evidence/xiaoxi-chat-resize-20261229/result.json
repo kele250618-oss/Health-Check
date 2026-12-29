@@ -8,7 +8,7 @@
     "valuenow": "232",
     "cursor": "row-resize",
     "w": 399,
-    "h": 16
+    "h": 14
   },
   "dockInitial": {
     "h": 232,
@@ -34,8 +34,8 @@
     "rows": "1"
   },
   "inputLong": {
-    "h": 132,
-    "inlineHeight": "132px",
+    "h": 47,
+    "inlineHeight": "47px",
     "overflowY": "auto",
     "scrollHeight": 146,
     "rows": "1"
@@ -48,16 +48,16 @@
     "rows": "1"
   },
   "dockAfterUp": {
-    "h": 312,
+    "h": 324,
     "compact": false,
     "quickDisplay": "grid",
     "hintDisplay": "block",
     "streamExists": false,
     "messages": 0,
-    "ariaNow": "312"
+    "ariaNow": "325"
   },
   "dockAtMax": {
-    "h": 560,
+    "h": 558,
     "compact": false,
     "quickDisplay": "grid",
     "hintDisplay": "block",
@@ -66,7 +66,7 @@
     "ariaNow": "560"
   },
   "dockAtMin": {
-    "h": 132,
+    "h": 135,
     "compact": true,
     "quickDisplay": "none",
     "hintDisplay": "none",
@@ -75,7 +75,7 @@
     "ariaNow": "132"
   },
   "dockAfterDblClick": {
-    "h": 232,
+    "h": 230,
     "compact": false,
     "quickDisplay": "grid",
     "hintDisplay": "block",
@@ -84,7 +84,7 @@
     "ariaNow": "232"
   },
   "dockAfterKeyUp": {
-    "h": 248,
+    "h": 246,
     "compact": false,
     "quickDisplay": "grid",
     "hintDisplay": "block",
@@ -103,8 +103,8 @@
     "ariaNow": "360"
   },
   "chatStreamInfo": {
-    "scrollHeight": 135,
-    "clientHeight": 135
+    "scrollHeight": 126,
+    "clientHeight": 114
   },
   "dockCompactWithChat": {
     "h": 132,
@@ -116,7 +116,7 @@
     "ariaNow": "132"
   },
   "dockAfterClear": {
-    "h": 232,
+    "h": 230,
     "compact": false,
     "quickDisplay": "grid",
     "hintDisplay": "block",

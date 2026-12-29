@@ -535,8 +535,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await dock.get('.xiaoxi-chat__quick-item').trigger('click')
     await flushPromises()
     const style = (dock.element as HTMLElement).style
-    expect(style.height).toBe('')
-    expect(style.minHeight).toBe('232px')
+    expect(style.height).toBe('232px')
+    expect(style.minHeight).toBe('')
     expect(style.maxHeight).toBe('560px')
     expect(dock.get('[role="alert"]').text()).toContain('问答服务暂时不可用')
     expect(dock.text()).not.toContain('请求的资源不存在')
@@ -600,7 +600,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(children.indexOf(dock.element)).toBeLessThan(children.indexOf(foot.element))
 
     // 默认紧凑高度：暂无对话不显示消息滚动区，快捷问题与输入框可见
-    expect(dock.attributes('style')).toContain('min-height: 232px')
+    expect(dock.attributes('style')).toContain('height: 232px')
     expect(dock.classes()).not.toContain('xiaoxi-chat--compact')
     const handle = dock.find('.xiaoxi-chat__resize')
     expect(handle.exists()).toBe(true)
@@ -616,7 +616,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await dock.find('.xiaoxi-chat__quick-item').trigger('click')
     await flushPromises()
     await nextTick()
-    expect(dock.attributes('style')).toContain('min-height: 360px')
+    expect(dock.attributes('style')).toContain('height: 560px')
     expect(dock.find('.xiaoxi-chat__stream .xiaoxi-chat__messages').exists()).toBe(true)
     expect(dock.findAll('.xiaoxi-chat__message')).toHaveLength(2)
     expect(body.find('.xiaoxi-chat__messages').exists()).toBe(false)
@@ -625,7 +625,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await dock.findAll('.xiaoxi-link-btn').find((button) => button.text() === '清空会话')!.trigger('click')
     await nextTick()
     await nextTick()
-    expect(dock.attributes('style')).toContain('min-height: 232px')
+    expect(dock.attributes('style')).toContain('height: 232px')
     expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
     wrapper.unmount()
   })
@@ -1045,7 +1045,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     const dock = wrapper.find('.xiaoxi-chat--docked')
     const handle = wrapper.find('.xiaoxi-chat__resize')
-    expect(dock.attributes('style')).toContain('min-height: 232px')
+    expect(dock.attributes('style')).toContain('height: 232px')
     expect(handle.attributes('role')).toBe('separator')
     expect(handle.attributes('aria-orientation')).toBe('horizontal')
     expect(handle.attributes('aria-valuemin')).toBe('132')
@@ -1060,21 +1060,21 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(document.body.classList.contains('xiaoxi-chat-resizing')).toBe(true)
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 252, bubbles: true }))
     await nextTick()
-    expect(dock.attributes('style')).toContain('min-height: 280px')
+    expect(dock.attributes('style')).toContain('height: 280px')
     expect(handle.attributes('aria-valuenow')).toBe('280')
     expect(dock.classes()).not.toContain('xiaoxi-chat--compact')
 
     // 向下拖过最小高度 -> 钳制到 132px，并进入紧凑态隐藏快捷问题
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 800, bubbles: true }))
     await nextTick()
-    expect(dock.attributes('style')).toContain('min-height: 132px')
+    expect(dock.attributes('style')).toContain('height: 132px')
     expect(handle.attributes('aria-valuenow')).toBe('132')
     expect(dock.classes()).toContain('xiaoxi-chat--compact')
 
     // 向上拖过最大高度 -> 钳制到 560px，退出紧凑态
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: -400, bubbles: true }))
     await nextTick()
-    expect(dock.attributes('style')).toContain('min-height: 560px')
+    expect(dock.attributes('style')).toContain('height: 560px')
     expect(dock.classes()).not.toContain('xiaoxi-chat--compact')
     window.dispatchEvent(new MouseEvent('pointerup', { clientY: -400, bubbles: true }))
     await nextTick()
@@ -1084,12 +1084,12 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     // 键盘 ArrowDown 一次减少 16px
     await handle.trigger('keydown', { key: 'ArrowDown' })
-    expect(dock.attributes('style')).toContain('min-height: 544px')
+    expect(dock.attributes('style')).toContain('height: 544px')
     expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('544')
 
     // 双击恢复默认紧凑高度 232px
     await handle.trigger('dblclick')
-    expect(dock.attributes('style')).toContain('min-height: 232px')
+    expect(dock.attributes('style')).toContain('height: 232px')
     expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('232')
     wrapper.unmount()
   })
@@ -1103,7 +1103,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await nextTick()
 
     const dock = wrapper.find('.xiaoxi-chat--docked')
-    expect(dock.attributes('style')).toContain('min-height: 232px')
+    expect(dock.attributes('style')).toContain('height: 232px')
     expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
     expect(dock.find('.xiaoxi-chat__quick').exists()).toBe(true)
     expect(dock.find('.xiaoxi-chat__form').exists()).toBe(true)
@@ -1112,7 +1112,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await dock.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
     await nextTick()
-    expect(dock.attributes('style')).toContain('min-height: 360px')
+    expect(dock.attributes('style')).toContain('height: 560px')
     expect(dock.find('.xiaoxi-chat__stream .xiaoxi-chat__messages').exists()).toBe(true)
     wrapper.unmount()
   })
@@ -1179,6 +1179,166 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await nextTick()
     expect(el.style.height).toBe('34px')
     wrapper.unmount()
+  })
+
+  it('输入框开始输入文字时对话面板自动展开，清空草稿后回到默认高度', async () => {
+    window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    const dock = wrapper.find('.xiaoxi-chat--docked')
+    const input = wrapper.find('.xiaoxi-chat__input')
+    expect(dock.attributes('style')).toContain('height: 232px')
+    expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
+
+    // 仅输入文字（未发送）即展开对话容器并显示输入中占位，不产生真实消息
+    await input.setValue('我今天适合练什么？')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 560px')
+    expect(dock.classes()).toContain('xiaoxi-chat--active')
+    expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(true)
+    expect(dock.find('.xiaoxi-chat__composing').exists()).toBe(true)
+    expect(dock.findAll('.xiaoxi-chat__message')).toHaveLength(0)
+    expect(mocks.sendChat).not.toHaveBeenCalled()
+
+    // 清空草稿（仅空白字符）后平滑回落到默认紧凑高度，消息区与占位一起隐藏
+    await input.setValue('   ')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 232px')
+    expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
+    expect(dock.find('.xiaoxi-chat__composing').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('输入展开后清空草稿精确恢复用户原来的紧凑拖拽高度（132px），不强制抬回 232px', async () => {
+    window.localStorage.setItem('xiaoxi.chat.dockHeight.v1', '132')
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    const dock = wrapper.find('.xiaoxi-chat--docked')
+    const input = wrapper.find('.xiaoxi-chat__input')
+    expect(dock.attributes('style')).toContain('height: 132px')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
+
+    await input.setValue('我今天适合练什么？')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 560px')
+    expect(dock.classes()).toContain('xiaoxi-chat--active')
+
+    await input.setValue('')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 132px')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
+    expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('132')
+    wrapper.unmount()
+  })
+
+  it('输入展开期间拖拽调整高度后清空草稿，保留手动拖拽高度不回滚', async () => {
+    window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    const dock = wrapper.find('.xiaoxi-chat--docked')
+    const input = wrapper.find('.xiaoxi-chat__input')
+    await input.setValue('我想调整对话区高度')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 560px')
+
+    const handle = wrapper.find('.xiaoxi-chat__resize')
+    handle.element.dispatchEvent(new MouseEvent('pointerdown', { button: 0, clientY: 300, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 480, bubbles: true }))
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 380px')
+    window.dispatchEvent(new MouseEvent('pointerup', { clientY: 480, bubbles: true }))
+    await nextTick()
+
+    await input.setValue('')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 380px')
+    expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('380')
+    wrapper.unmount()
+  })
+
+  it('输入框仅聚焦未输入时也暂停 30 秒空闲自动收起，失焦后重新计时', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'Date'],
+    })
+    const wrapper = mountAssistant()
+    await vi.advanceTimersByTimeAsync(0)
+    await wrapper.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+
+    const input = wrapper.find('.xiaoxi-chat__input')
+    await input.trigger('focus')
+    await vi.advanceTimersByTimeAsync(60_000)
+    await nextTick()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+
+    await input.trigger('blur')
+    await vi.advanceTimersByTimeAsync(29_999)
+    await nextTick()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+    await vi.advanceTimersByTimeAsync(400)
+    await nextTick()
+    expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('移动端软键盘弹起时用 visualViewport 约束面板到可视区，关闭后恢复原样式', async () => {
+    const listeners: Record<string, Array<() => void>> = {}
+    const vv = {
+      height: 400,
+      offsetTop: 80,
+      addEventListener: vi.fn((type: string, handler: () => void) => {
+        listeners[type] = [...(listeners[type] ?? []), handler]
+      }),
+      removeEventListener: vi.fn((type: string, handler: () => void) => {
+        listeners[type] = (listeners[type] ?? []).filter((item) => item !== handler)
+      }),
+    }
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv })
+    try {
+      const wrapper = mountAssistant()
+      await flushPromises()
+      await wrapper.find('.xiaoxi-fab').trigger('click')
+      await flushPromises()
+      await nextTick()
+      await new Promise((resolve) => window.setTimeout(resolve, 40))
+
+      const panel = wrapper.find('#xiaoxi-panel')
+      expect(panel.attributes('style')).toContain('top: 80px')
+      expect(panel.attributes('style')).toContain('height: 400px')
+      expect(panel.attributes('style')).toContain('max-height: 400px')
+
+      vv.height = 768
+      listeners.resize?.forEach((handler) => handler())
+      await new Promise((resolve) => window.setTimeout(resolve, 40))
+      await nextTick()
+      expect(panel.attributes('style') ?? '').not.toContain('height: 400px')
+      expect(panel.attributes('style') ?? '').not.toContain('top: 80px')
+
+      wrapper.unmount()
+      expect(vv.removeEventListener).toHaveBeenCalled()
+      expect(listeners.resize ?? []).toHaveLength(0)
+      expect(listeners.scroll ?? []).toHaveLength(0)
+    } finally {
+      delete (window as unknown as { visualViewport?: unknown }).visualViewport
+    }
   })
 
   it('快捷摘要可一键送入真实 AI 对话深入回答', async () => {

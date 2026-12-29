@@ -35,6 +35,7 @@ import type {
 } from '@/api/growth'
 import { formatDateTime, formatScore, trimNumber } from '@/utils/format'
 import { GROWTH_STATUS_TONE, WEEKDAY_LABELS, genIdempotencyKey, outcomeLabel, planStatusLabel, todayIso } from '@/utils/growth'
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import {
   PRESCRIPTION_PLAN_ACTIVE_NOTICE,
   PRESCRIPTION_PLAN_DEFAULT_MINUTES,
@@ -232,6 +233,22 @@ const adjustSession = ref<SessionView | null>(null)
 const adjustSubmitting = ref(false)
 const adjustError = ref('')
 const adjustForm = reactive({ type: 'REST', templateCode: '', note: '' })
+const adjustInitial = reactive({ type: 'REST', templateCode: '', note: '' })
+
+// 仅“手动调整”弹窗内存在未提交修改时拦截离开/刷新；保存成功、取消弹窗或打卡不改表单，不触发。
+const adjustDraftDirty = computed(
+  () =>
+    adjustDialog.value &&
+    adjustSession.value !== null &&
+    (adjustForm.type !== adjustInitial.type ||
+      adjustForm.templateCode !== adjustInitial.templateCode ||
+      adjustForm.note !== adjustInitial.note),
+)
+useUnsavedChanges({
+  isDirty: () => adjustDraftDirty.value,
+  title: '有未保存的训练调整',
+  message: '未保存的调整将丢失，是否放弃修改并离开？',
+})
 
 // ---------- 暂停 / 恢复 ----------
 const pauseDialog = ref(false)
@@ -488,6 +505,9 @@ function openAdjust(session: SessionView, type: 'LIGHTER' | 'REST' | 'MANUAL') {
   adjustForm.type = type
   adjustForm.templateCode = session.alternatives.length ? session.alternatives[0].code : ''
   adjustForm.note = ''
+  adjustInitial.type = adjustForm.type
+  adjustInitial.templateCode = adjustForm.templateCode
+  adjustInitial.note = ''
   adjustError.value = ''
   adjustDialog.value = true
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Check, Close, EditPen, RefreshRight, Warning } from '@element-plus/icons-vue'
 import ApprovalTimeline from '@/components/ApprovalTimeline.vue'
@@ -18,6 +19,7 @@ import {
 } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { formatDateTime } from '@/utils/format'
+import { readStringQuery, useRouteQuery } from '@/utils/queryState'
 import { itemLabel, itemNames, loadItemNameMap, rpeLevelLabel } from '@/utils/extLabels'
 import {
   approvalStatusLabel,
@@ -52,9 +54,22 @@ const LEVEL_OPTIONS: { value: LevelFilter; label: string }[] = [
   { value: 'MEDIUM', label: '中风险' },
   { value: 'HIGH', label: '高风险' },
 ]
+const LEVEL_VALUES = ['ALL', 'LOW', 'MEDIUM', 'HIGH'] as const
+// URL 状态值使用显式 ALL 表达“全部状态”，避免空字符串被后端误当作缺省待复核。
+const STATE_QUERY_VALUES = ['PENDING_REVIEW', 'ALL', 'APPROVED', 'REJECTED', 'DRAFT', 'REFERRAL_ONLY'] as const
 
-const stateFilter = ref('PENDING_REVIEW')
-const levelFilter = ref<LevelFilter>('ALL')
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
+
+function readStateQuery(query: Record<string, unknown>): string {
+  const raw = query.state
+  if (typeof raw !== 'string') return 'PENDING_REVIEW'
+  if (!(STATE_QUERY_VALUES as readonly string[]).includes(raw)) return 'PENDING_REVIEW'
+  return raw === 'ALL' ? '' : raw
+}
+
+const stateFilter = ref(readStateQuery(route.query))
+const levelFilter = ref<LevelFilter>(readStringQuery(route.query, 'level', LEVEL_VALUES, 'ALL'))
 const loading = ref(true)
 const loadError = ref('')
 const items = ref<PrescriptionView[]>([])
