@@ -1,5 +1,7 @@
 # FitInsight 登录页 UI/UX 优化浏览器验收证据
 
+> 注：该版登录页已于 2026-12-30 21:07 按用户反馈回退至 18:30 前的旧版；本目录仅作历史对比证据保留，当前版本与前后对比见 [login-revert-20261230](../login-revert-20261230/README.md)。
+
 - 范围：登录页视觉与交互优化（`AuthShell.vue` 的 `login` variant + `LoginView.vue`）；保留原登录、演示账号快捷填充、忘记密码、注册、Caps Lock、密码显隐与退出提示逻辑；未改后端、数据库、迁移、接口、移动端与桌面端。
 - 采集时间：2026-12-30 18:34（Asia/Shanghai）
 - 结果：**35/35 项检查通过**；6 张截图；`pageErrors=0`；非预期 console error=0；非预期 4xx/5xx=0

@@ -1788,3 +1788,10 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 | 无头夹具实测 | 1440×900 默认档 + 巡逻开：pose 仅 `walk_1..walk_4`，步帧间隔约 232ms（220ms 周期 + 采样量化），自然停步约 6460ms，连续位移无反向抖动，页面异常 0；问候头像 `img.xiaoxi-mascot__img` 存在（Q 版 PNG），`svg.xiaoxi-mascot__glyph` 数量 0 |
 
 说明：本轮仅改前端代码、单测与 E2E 断言及文档；未生成/替换图片，未改后端、数据库、权限与 AI 抽屉。
+
+### 2026-12-30 20:57～21:07 登录页回退至 18:30 改版前版本（已上传）
+
+- 回退文件：`LoginView.vue`、`AuthShell.vue`、`LoginView.test.ts` 恢复自 `5204730^`（`d12964d`）；回退后登录页为“左侧深色纯色品牌块 + 右侧白底登录卡”，与项目“去 AI 味”原规范及全站暗侧栏/浅灰白卡片一致。
+- 对比截图：`docs/evidence/login-revert-20261230/`（改版前旧版 21:00 重拍 + 18:34 改版后证据 + 4 组 compare；README 说明）。旧版 1366/1920 无页面滚动、6 个演示账号加载成功、无 pageerror/横向溢出；390 整页 1214px。旧版采样脚本临时放在 `_work/`，不入库。
+- 验证：`npm run typecheck` 退出码 0；`npm test` **88 文件 / 742 项通过**；`npm run build` 退出码 0（10.49s）。
+- 范围：仅登录页回退、截图与文档；并行会话的 `PetCanvasRenderer.vue` / `XiaoXiAssistant.vue` / `XiaoXiPetOverlay.vue` 未提交桌宠改动未纳入。未改后端/数据库/权限/评分/移动端/桌面端。

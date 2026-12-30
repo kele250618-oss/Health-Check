@@ -3810,3 +3810,12 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'
 - **步态节奏与翻转**：`useMascotPet.ts` 步帧 150ms→220ms（4 帧 880ms，约 2.3 步/秒，与 64px/s 步速匹配）；`useXiaoXiPet.ts` `WALK_STEP_INTERVAL_MS` 同步 220；`XiaoXiPet.vue` 兜底层去掉 `.xiaoxi-pet__facing` 的 `scaleX` 补间，翻面同帧硬切，阴影脉动 0.42s→0.44s；`XiaoXiAssistant.vue` 移除默认档 FAB 外层 720ms `xiaoxi-walk-bob` 叠加动画，避免双时钟。
 - **测试同步**：更新 `XiaoXiMascot.test.ts`、`XiaoXiAssistant.test.ts`、`useXiaoXiPet.test.ts`、`renderMath.test.ts` 及 E2E `tests/e2e/xiaoxi_skin_toggle_verify.mjs` 的默认档 Q 版断言；无头 Vite 夹具实测散步仅 `walk_1..walk_4`、方向/位移连续无反向抖动、自然停步约 6.5s、默认档问候头像为 Q 版 PNG 且 SVG 数为 0。
 - **验证**：`vue-tsc --noEmit` exit 0；`vitest run` **88 文件 / 746 项通过**；`vite build` exit 0（22.28s）。未触碰后端接口、评分规则、权限与非挤压 `position: fixed` 浮层。
+
+### 2026-12-30 20:57～21:07 登录页按用户反馈回退至 18:30 前旧版（已上传）
+
+用户反馈 18:30 登录页 UI/UX 改版“不咋地”，要求修回去；先恢复并给出前后对比截图，用户确认保留旧版后上传云端。
+
+- **回退**：`frontend/src/views/LoginView.vue`、`frontend/src/components/AuthShell.vue`、`frontend/src/views/__tests__/LoginView.test.ts` 从 `5204730^`（`d12964d`）恢复至 18:30 改版前版本；18:30 改版提交及 `docs/evidence/login-redesign-20261230/`、`tests/e2e/login_redesign_verify.mjs` 保留为历史记录（原 README 已标注“已回退”）。新版文件备份：`_work/login-redesign-20261230-backup/`（不入库）。
+- **前后对比截图**：`docs/evidence/login-revert-20261230/`。旧版（改版前）于 21:00 通过真实 `5173/18080` + Edge headless 重新采集：6 个演示账号加载成功、无 pageerror、无横向溢出，1366/1920 无页面滚动，390 整页高 1214px；新版取 18:34 改版验收截图（1366/1920 无滚动，390 整页 1108px）；生成 1366×768 浅/深、1920×1080 浅、390×844 浅 4 组 `compare-*.png` 及 before/after 单图，并以 4 格对比确认保留旧版。
+- **验证**：`npm run typecheck` 退出码 0；`npm test` **88 文件 / 742 项通过**（登录测试随文件回退到改版前版本）；`npm run build` 退出码 0（10.49s）。
+- **范围**：本次上传仅含登录页回退、对比截图与相关文档；并行会话在 `PetCanvasRenderer.vue`、`XiaoXiAssistant.vue`、`XiaoXiPetOverlay.vue` 的未提交桌宠修复保留在工作区，未纳入本次提交。未改后端、数据库、权限、评分规则或移动端/桌面端；`LoginView` 的表单字段、演示账号与登录逻辑维持旧版行为。
