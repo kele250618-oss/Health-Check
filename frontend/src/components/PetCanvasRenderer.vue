@@ -1,23 +1,30 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
-import { PetAnimationFSM, type PetStateId, type PetTimelineConfig } from '@/pet/PetAnimationFSM'
+import { PetAnimationFSM, clampPetDeltaMs, type PetStateId, type PetTimelineConfig } from '@/pet/PetAnimationFSM'
 import timeline from '@/pet/pet_timeline_v5.json'
-import { PetRenderer, type BlanketRenderState } from '@/pet/renderer'
+import { PET_VISUAL_SIZE, PetRenderer, type BlanketRenderState } from '@/pet/renderer'
 import { PET_ANIMATION_STATES, type PetAnimationStateId } from '@/pet/animationConfig'
-import { computeBlanketScene, computePoseMotion, easeInOutQuad, lerp } from '@/pet/renderMath'
+import { computeBlanketScene, computePatrolPoseMotion, computePoseMotion, easeInOutQuad, lerp, type PetPoseMotion } from '@/pet/renderMath'
 import type { PetStatePayload, PetStateView } from '@/pet/petStateSync'
 import type { PetEngineEventType } from '@/pet/engine'
 import {
-  XIAO_XI_WARDROBE_OUTFIT_LIST,
   XIAO_XI_WAVE_FRAME_COUNT,
   XIAO_XI_WAVE_FRAME_MS,
   normalizeXiaoXiWardrobeOutfit,
-  preloadXiaoXiWardrobeOutfitAtlas,
   xiaoXiWardrobeOutfitAtlasCandidates,
   xiaoXiWardrobeWaveStripCandidates,
   xiaoXiWavePose,
 } from '@/config/xiaoxiWardrobe'
+import {
+  isXiaoXiPatrolBumpTurnFrameKey,
+  isXiaoXiPatrolWalkFrameKey,
+  resolveXiaoXiPatrolDraw,
+  xiaoXiPatrolAnchorOffsetX,
+  xiaoXiPatrolBakedFacing,
+  xiaoXiPatrolOutfitSupportsPack,
+  xiaoXiPatrolSheetCandidates,
+} from '@/config/xiaoxiPatrol'
 
 const props = defineProps<{ pet: XiaoXiPetApi; drawerOpen: boolean; debug: boolean }>()
 const emit = defineEmits<{
@@ -54,7 +61,22 @@ let fsm = createFsm()
 let snap = fsm.getSnapshot()
 let blanket: BlanketRenderState = { x: 0, y: 0, mode: 'ground', visible: true, alpha: 1, coverProgress: 0 }
 let raf = 0, frames = 0, fps = 0, sample = 0, previous = 0
+/** 最近一次实际送入 Canvas 的微物理姿态与重心补偿（供调试快照/实机采样）。 */
+let lastMotion: PetPoseMotion = { scaleX: 1, scaleY: 1, rotation: 0, offsetX: 0, offsetY: 0, shadowScale: 1, shadowOpacity: 0.85 }
+let lastAnchorOffsetX = 0
+/** 最近一帧实际送入 Canvas 的原生巡逻绘制快照；与 lastMotion/lastAnchorOffsetX 同帧，避免调试采样把
+ *  useMascotPet 已更新的下一帧 row 与上一帧已绘 motion 混配（一帧错位会被误读成微弹性/朝向异常）。 */
+let lastPatrolPose = ''
+let lastPatrolKey = ''
+let lastPatrolMirror = false
+let lastPatrolStageProgress = 0
+/** 最近一帧巡逻状态与帧键区间是否匹配（WALK_* 只能画 walk_*；BUMP_TURN_* 只能画 bump/turn）。 */
+let lastPatrolFrameGuardOk = true
+/** 画布已因暂停/隐藏/后台而清空；恢复时先重绘，避免残留上一帧（重影）。 */
+let canvasPaused = false
 let touched = false, restored = false, pendingGrab = false, dragging = false, hidden = false
+/** 切换穿搭后等待新图集加载完成；期间清空画布并暂停绘制，绝不沿用旧穿搭图集画出串色帧。 */
+let atlasSwitching = false
 /** 图集就绪前不启动 Canvas 帧循环，避免首屏绘制程序化绿色占位球；由 DOM 精灵无缝兜底。 */
 let disposed = false
 let loopStarted = false
@@ -69,13 +91,23 @@ const progress = () => Math.min(1, snap.stateElapsedMs / (config.states[snap.sta
 const ONE_SHOT_AMBIENT = new Set<PetStateId>(['greet_chat', 'emotions_happy', 'emotions_negative', 'exhausted_hydrate'])
 /** 已播过的一次性环境动作锁存：触发条件不变时不重播（修复“反复触发同一个动作”）。 */
 let ambientLatch: PetStateId | null = null
+function patrolActive(): boolean {
+  if (pet.state.value !== 'walk' || busy()) return false
+  if (pet.dragging.value || pet.hovering.value || (pet.sprintMode?.value && !pet.turnPause.value)) return false
+  const patrol = pet.patrolState?.value
+  return patrol === 'walk' || patrol === 'turn'
+}
+function patrolDraw() {
+  return resolveXiaoXiPatrolDraw(pet.walkFrameKey.value, !!renderer?.hasPatrol && xiaoXiPatrolOutfitSupportsPack(pet.outfit.value),
+    facing(), pet.walkFrameIndex.value)
+}
 const basePose = (): string => {
+  // 运动装独立巡逻帧（walk_r/l、bump、turn）与其余穿搭回退（idle/walk_1..3）统一在这里解析。
+  if (patrolActive()) return patrolDraw().pose
   // 行为大脑自动动作：空闲态优先展示行为帧（动作结束后由 pet.behaviorPose 清空，回归时间线 idle）。
   const behavior = pet.behaviorPose.value
   if (behavior && snap.state === 'idle' && !busy() && !pet.hovering.value && !pet.dragging.value) return behavior
   if (snap.state === 'walk') {
-    // 散步帧直接消费 WalkCycle 的同朝向帧索引，与 DOM 精灵同一套相位；不让 FSM 自己的 fps 另起一套时钟。
-    // 显式开启散步时即使系统开启“减少动态效果”也要切换步帧（由 renderMath 收敛起伏/眨眼）。
     const walkFrames = config.states.walk.frames
     const index = Math.max(0, pet.walkFrameIndex.value) % Math.max(1, walkFrames.length)
     return walkFrames[index] ?? walkFrames[0] ?? 'walk_1'
@@ -114,6 +146,8 @@ const pose = (nowMs = lastNowMs): string => {
   return xiaoXiWavePose(index)
 }
 // 朝向唯一来源是 pet.direction（WalkController 在 turn 缓冲结束后才翻面），不读取 FSM 自己比较边界得到的 facing。
+// 注意：巡逻原生帧（含 turn_l/turn_r/bump_*）自带分阶段预烘焙朝向，renderer.ts 会强制 mirror=false，
+// 此处的 facing 只服务旧图集/招手帧等未预烘焙姿态，不能再对原生巡逻帧生效。
 const facing = () => pet.direction.value < 0 ? 'left' : 'right'
 const signal = (type: PetEngineEventType) => emit('action', { type, payload: { x: Math.round(snap.x), y: Math.round(snap.y) } })
 
@@ -121,7 +155,10 @@ const signal = (type: PetEngineEventType) => emit('action', { type, payload: { x
 function anchor() {
   const { x, y } = pet.visualPosition.value
   const { width, height } = pet.size.value
-  return { x: (pet.canvasMotion.patrolX ?? x) + width / 2, y: Math.min(ground, y + height) }
+  // 脚底锚点跟随命中层当前坐标的底边，支持任意区域悬浮与浮空巡逻；
+  // 仅限制不超过视口底部安全地面线（默认停靠栏/自由落点贴底时仍自动对齐）。
+  const anchorY = Math.min(ground, y + height)
+  return { x: (pet.canvasMotion.patrolX ?? x) + width / 2, y: anchorY }
 }
 function groundBlanket() {
   const scene = computeBlanketScene(anchor(), viewport, { groundOffset: viewport.height - ground })
@@ -191,10 +228,9 @@ function grabFromExternal() {
 function releaseFromExternal() {
   dragging = false
   if (snap.state !== 'grabbed') return
-  // 松手瞬间的悬空位置由 grabbed 期间逐帧跟随命中层的 snap 持有；不能再读 anchor()——
-  // canvasMotion 生效时命中层在 pointerup 会立即回到底部停靠位，若在此时 follow(anchor)
-  // 会把下落起点错误压到地面，导致 falling/impact/recover 整条链路被跳过。
-  fsm.releaseDrag()
+  // 自由悬浮：松手直接回到 idle 并保留当前抓取坐标；不再进入 falling/impact_fall 强制坠回底部。
+  // 下一帧 advance() 会按 anchor()（命中层落点）继续跟随，Canvas 与 DOM 命中区保持一致。
+  fsm.releaseDragInPlace()
   snap = fsm.getSnapshot()
   signal('dragEnd')
 }
@@ -232,14 +268,64 @@ function getSyncPayload(): PetStatePayload {
 function getSnapshot() {
   const state = snap.state
   const metrics = renderer?.canvasMetrics
+  const bounds = pet.patrolBounds?.value ?? { minX: 0, maxX: 0, trackWidth: 0, sidebarRight: 0 }
+  const liveX = pet.canvasMotion?.patrolX ?? pet.x?.value ?? snap.x
+  const patrolDrawInfo = patrolActive() ? patrolDraw() : null
+  const renderDebug = renderer?.renderDebug
   return {
-    ...getSyncPayload(), state, fps, vx: Math.round(snap.vx), vy: Math.round(snap.vy), groundY: ground,
+    ...getSyncPayload(), state, fps, vx: pet.turnPause.value ? 0 : Math.round(snap.vx), vy: Math.round(snap.vy), groundY: ground,
     stateLabel: state in labels ? labels[state as keyof typeof labels] : PET_ANIMATION_STATES[motionKey(state)].label,
     elapsedMs: snap.stateElapsedMs, progress: progress(), pose: pose(), blanket: { ...blanket },
     dpr: metrics?.dpr, canvasWidth: metrics?.width, canvasHeight: metrics?.height, atlasReady: renderer?.hasAtlas,
+    patrolAtlasReady: renderer?.hasPatrol ?? false,
+    patrolState: pet.patrolState?.value ?? 'idle',
+    patrolStateId: pet.patrolStateId?.value ?? 'IDLE',
+    walkElapsedMs: Math.round((pet.walkElapsedMs?.value ?? 0) * 100) / 100,
+    walkFrameElapsedMs: Math.round((pet.patrolWalkFrameElapsedMs?.value ?? 0) * 100) / 100,
+    patrolWalkFrameMs: pet.patrolWalkFrameMs?.value ?? 120,
+    patrolFrameGuardOk: lastPatrolFrameGuardOk,
+    patrolClearRect: renderDebug?.clearRect ?? null,
+    patrolRenderAlpha: renderDebug?.alphaAfter ?? 1,
+    patrolRenderComposite: renderDebug?.compositeAfter ?? 'source-over',
+    patrolDrawRect: renderDebug?.lastDraw ?? null,
+    patrolFrame: pet.walkFrameKey?.value ?? 'idle',
+    patrolDrawPose: patrolDrawInfo?.pose ?? '',
+    patrolMirror: patrolDrawInfo?.mirror ?? false,
+    patrolBakedFacing: patrolDrawInfo ? xiaoXiPatrolBakedFacing(patrolDrawInfo.pose) : null,
+    patrolRenderedPose: lastPatrolPose,
+    patrolRenderedKey: lastPatrolKey,
+    patrolRenderedMirror: lastPatrolMirror,
+    patrolRenderedBakedFacing: lastPatrolPose ? xiaoXiPatrolBakedFacing(lastPatrolPose) : null,
+    patrolRenderedStageProgress: Math.round(lastPatrolStageProgress * 1000) / 1000,
+    patrolBounds: bounds,
+    minX: bounds.minX, maxX: bounds.maxX, patrolX: liveX,
+    distToLeft: Math.max(0, liveX - bounds.minX), distToRight: Math.max(0, bounds.maxX - liveX),
+    targetX: pet.patrolTargetX?.value ?? null, walkPhase: pet.walkPhase?.value ?? 0,
+    turnFrame: pet.turnPause.value ? pet.walkFrameKey.value : null,
+    walkFrameIndex: pet.walkFrameIndex.value, direction: pet.direction.value,
+    patrolMinX: bounds.minX,
+    patrolMaxX: bounds.maxX,
+    patrolTrackWidth: bounds.trackWidth,
+    patrolDistToLeft: Math.max(0, liveX - bounds.minX),
+    patrolDistToRight: Math.max(0, bounds.maxX - liveX),
+    patrolTargetX: pet.patrolTargetX?.value ?? null,
+    patrolVx: Math.round((pet.patrolVx?.value ?? 0) * 10) / 10,
+    patrolDistanceAccumulated: Math.round((pet.patrolDistanceAccumulated?.value ?? 0) * 100) / 100,
+    patrolSpeedFactor: Math.round((pet.patrolSpeedFactor?.value ?? 0) * 1000) / 1000,
+    patrolTurnStageProgress: Math.round((pet.patrolTurnStageProgress?.value ?? 0) * 1000) / 1000,
+    patrolAnchorOffsetX: lastAnchorOffsetX,
+    motionOffsetX: Math.round(lastMotion.offsetX * 100) / 100,
+    motionOffsetY: Math.round(lastMotion.offsetY * 100) / 100,
+    motionScaleX: Math.round(lastMotion.scaleX * 1000) / 1000,
+    motionScaleY: Math.round(lastMotion.scaleY * 1000) / 1000,
+    motionRotation: Math.round(lastMotion.rotation * 1000) / 1000,
+    patrolStep: pet.patrolStep?.value ?? 0,
+    patrolTurnKind: pet.patrolTurnKind?.value ?? null,
+    patrolTurnRemainingMs: pet.patrolTurnRemainingMs?.value ?? 0,
+    patrolIdleRemainingMs: pet.patrolIdleRemainingMs?.value ?? 0,
     blink: renderer?.currentBlinkAmount ?? 0, blinkTotal: renderer?.blinkTotal ?? 0,
     supported: !!renderer, running: !!raf, externalDragging: dragging, restored, hidden, pendingGrab,
-    reducedMotion: pet.reducedMotion.value, chain: sleepPhase(state) ? 'sleep_with_blanket' : fallPhase(state) ? 'drag_and_drop' : 'ambient',
+    reducedMotion: pet.reducedMotion?.value ?? false, chain: sleepPhase(state) ? 'sleep_with_blanket' : fallPhase(state) ? 'drag_and_drop' : 'ambient',
   }
 }
 function ambient(): PetStateId {
@@ -248,8 +334,13 @@ function ambient(): PetStateId {
   if (state === 'happy' || state === 'react') return 'emotions_happy'
   if (pet.hovering.value && !pet.reducedMotion.value) return 'greet_chat'
   if (pet.activityMode.value === 'leisure') return 'exhausted_hydrate'
-  // 边界转向驻留期间回 idle 缓冲；WalkController 翻面完成后再进入 walk，避免视觉上贴边抽动。
-  if (state === 'walk') return pet.turnPause.value ? 'idle' : 'walk'
+  // 仅真正迈步时使用 walk 状态做起伏/步态；碰边转身与非边界静默驻留保持 idle 姿态，但由巡逻帧覆盖。
+  if (state === 'walk') {
+    const patrol = pet.patrolState?.value
+    // 真实组合式函数始终提供 patrolState；旧测试桩缺省时按传统行走回退。
+    if (patrol === undefined) return pet.turnPause?.value ? 'idle' : 'walk'
+    return patrol === 'walk' && !pet.turnPause.value ? 'walk' : 'idle'
+  }
   return 'idle'
 }
 
@@ -309,12 +400,17 @@ function advance(dt: number) {
 function tick(ts: number) {
   if (!renderer || disposed) return
   raf = requestAnimationFrame(tick)
-  // 后台标签页：显式暂停推进与绘制；visibilitychange 时 resetClock，回前台不跳帧。
+  // 后台标签页：显式暂停推进与绘制并清空画布；visibilitychange/回前台时 resetClock，回前台不跳帧/不残影。
   if (typeof document !== 'undefined' && document.hidden) {
+    if (!canvasPaused) {
+      canvasPaused = true
+      renderer.clear()
+    }
     previous = 0
     return
   }
-  const dt = previous ? Math.min(config.renderer.maxDeltaTimeMs, Math.max(0, ts - previous)) : 0
+  // 统一 dt 钳制：最多 50ms（0.05s），与 WalkController/FSM 一致；后台切回或掉帧时不会一步跨多帧。
+  const dt = previous ? clampPetDeltaMs(ts - previous, config.renderer.maxDeltaTimeMs) : 0
   previous = ts
   lastNowMs = ts
   if (!sample) sample = ts
@@ -325,38 +421,78 @@ function tick(ts: number) {
   }
   frames++
   const hide = props.drawerOpen || pet.hidden.value || pet.edgeTab.value
-  if (hidden && hide) {
+  if (hide) {
+    // 抽屉/隐藏/收边/暂停期间：立即清空整幅画布一次，绝不保留上一帧造成“暂停残影/重影”。
+    if (!canvasPaused) {
+      canvasPaused = true
+      renderer.clear()
+    }
+    hidden = true
     waveStartKey = null
     waveStartMs = 0
-    // 抽屉/隐藏/收边期间不绘制；图集已就绪时仍通知外层接管，避免恢复显示后仍停留 DOM 兜底层。
+    // 图集已就绪时仍通知外层接管，避免恢复显示后仍停留 DOM 兜底层。
     if (!visualNotified) {
       visualNotified = true
       emit('visual-ready', true)
     }
     return
   }
-  hidden = hide
-  if (hidden) {
-    waveStartKey = null
-    waveStartMs = 0
-  }
-  if (!hidden) advance(dt)
+  hidden = false
+  canvasPaused = false
+  advance(dt)
+  // 新穿搭图集尚未就绪：画布已在切换瞬间清空，这里保持空白等待原子换肤，避免旧图集串色。
+  if (atlasSwitching) return
   const state = motionKey(snap.state)
   const reducedMotion = pet.reducedMotion.value
   const elapsedMs = snap.stateElapsedMs
   const p = progress()
-  const motion = computePoseMotion({
-    state,
-    elapsedMs,
-    progress: p,
-    verticalSpeed: snap.vy,
-    // 散步起伏使用 WalkController/WalkCycle 同一相位，避免独立正弦与步帧互相拍频造成鬼畜。
-    phase: state === 'walk' ? pet.walkPhase?.value : undefined,
-    reducedMotion,
-  })
+  const isPatrol = patrolActive()
+  const patrolInfo = isPatrol ? patrolDraw() : null
+  const nativePatrol = Boolean(patrolInfo?.nativePatrol)
+  const patrolKey = isPatrol ? pet.walkFrameKey.value : ''
+  // 最小运行时自检：普通散步只能画 walk_*；BUMP_TURN_* 只能画 bump/turn_*；混帧时在 debug 下给出明确告警。
+  const patrolStateId = pet.patrolStateId?.value
+  const walkStateActive = patrolStateId === 'WALK_LEFT' || patrolStateId === 'WALK_RIGHT'
+  const bumpStateActive = patrolStateId === 'BUMP_TURN_LEFT' || patrolStateId === 'BUMP_TURN_RIGHT'
+  const walkFrameGuardOk = !walkStateActive || !isPatrol || isXiaoXiPatrolWalkFrameKey(patrolKey)
+  const bumpFrameGuardOk = !bumpStateActive || !isPatrol || isXiaoXiPatrolBumpTurnFrameKey(patrolKey)
+  lastPatrolFrameGuardOk = walkFrameGuardOk && bumpFrameGuardOk
+  if (props.debug && !lastPatrolFrameGuardOk) {
+    console.warn('[XiaoXi] patrol frame/state mismatch', {
+      patrolStateId, patrolKey, patrolPose: patrolInfo?.pose, facing: facing(),
+    })
+  }
+  // 原生 13 帧运动装巡逻态（walk_2 上浮 -2px / bump_brake 压扁回弹 / bump_pivot 小跳 -5px）走独立纯 transform 微物理；
+  // 非原生回退/非巡逻态沿用通用呼吸/摆动/下落姿态。之前这里把 patrolActive() 并入 reducedMotion 会禁用全部巡逻微弹性。
+  const motion = nativePatrol
+    ? computePatrolPoseMotion({
+        frameKey: patrolKey,
+        stageProgress: pet.patrolTurnStageProgress?.value ?? 0,
+        reducedMotion,
+      })
+    : computePoseMotion({
+        state,
+        elapsedMs,
+        progress: p,
+        verticalSpeed: snap.vy,
+        // 散步起伏使用 WalkController/WalkCycle 同一相位，避免独立正弦与步帧互相拍频造成鬼畜。
+        phase: state === 'walk' ? pet.walkPhase?.value : undefined,
+        // 无原生巡逻帧的回退穿搭：旧行为是巡逻态关闭通用程序化起伏，保持硬切帧（不叠加位移）。
+        reducedMotion: reducedMotion || (isPatrol && !nativePatrol),
+      })
+  lastMotion = motion
+  lastAnchorOffsetX = nativePatrol ? xiaoXiPatrolAnchorOffsetX(patrolKey) : 0
+  lastPatrolPose = nativePatrol ? (patrolInfo?.pose ?? '') : ''
+  lastPatrolKey = nativePatrol ? patrolKey : ''
+  lastPatrolMirror = nativePatrol ? !!patrolInfo?.mirror : false
+  lastPatrolStageProgress = nativePatrol ? (pet.patrolTurnStageProgress?.value ?? 0) : 0
   renderer.render({
-    nowMs: ts, state, pose: pose(ts), poseIndex: snap.frameIndex, motion, elapsedMs, progress: p,
-    x: snap.x, y: snap.y, facing: facing(), scale: pet.scale.value, groundY: ground,
+    nowMs: ts, state, pose: pose(ts), poseIndex: isPatrol ? pet.walkFrameIndex.value : snap.frameIndex, motion, elapsedMs, progress: p,
+    x: snap.x, y: snap.y, facing: facing(), mirror: patrolInfo?.mirror,
+    anchorOffsetX: lastAnchorOffsetX,
+    // Canvas 绘制尺寸以 pet.size（96×scale，与命中区/FAB/轨道完全一致）为准，
+    // 不能直接用 128×scale 让角色比命中区宽度/高度大 1/3 而顶部锚点错位。
+    scale: pet.size.value.width / PET_VISUAL_SIZE, groundY: ground,
     blanket, hidden, reducedMotion, debug: props.debug,
     effect: { dustProgress: state === 'impact_fall' ? p : null, zzz: state === 'sleeping_loop' && !reducedMotion },
   })
@@ -382,10 +518,12 @@ function startRenderLoop(allowProcedural = false): void {
   raf = requestAnimationFrame(tick)
 }
 
-let atlasPreloads: ReturnType<typeof preloadXiaoXiWardrobeOutfitAtlas>[] = []
 let atlasRequest = 0
 let waveRequest = 0
-/** 切换穿搭只替换图集纹理源：不重置当前 FSM 状态、帧进度、位置与缩放，加载完成前保留旧图集。 */
+/**
+ * 切换穿搭只替换图集纹理源：不重置当前 FSM 状态、帧进度、位置与缩放。
+ * 切换开始时会先在 watcher 清空画布并暂停绘制，直到新图集解码完成，避免旧穿搭帧串色。
+ */
 async function applyOutfitAtlas(fallbackToDefault = false): Promise<void> {
   if (!renderer) return
   const request = ++atlasRequest
@@ -414,10 +552,35 @@ async function applyWaveStrip(outfit: string): Promise<void> {
   waveStartKey = null
   waveStartMs = 0
 }
+let patrolRequest = 0
+/** 仅运动装加载 13 帧独立巡逻条图；其他穿搭/全部候选失败时清空，渲染层回退各自 idle/walk_1..3。 */
+async function applyPatrolAtlas(outfit: string): Promise<void> {
+  const current = renderer
+  if (!current || typeof current.loadPatrolAtlas !== 'function') return
+  const request = ++patrolRequest
+  if (!xiaoXiPatrolOutfitSupportsPack(outfit)) {
+    if (typeof current.clearPatrolAtlas === 'function') current.clearPatrolAtlas()
+    return
+  }
+  for (const url of xiaoXiPatrolSheetCandidates(outfit)) {
+    const loaded = await current.loadPatrolAtlas(url)
+    if (!renderer || renderer !== current || request !== patrolRequest) return
+    if (loaded) return
+  }
+  if (!renderer || renderer !== current || request !== patrolRequest) return
+  if (typeof current.clearPatrolAtlas === 'function') current.clearPatrolAtlas()
+}
 watch(pet.outfit, () => {
-  void applyWaveStrip(pet.outfit.value)
+  const switchingOutfit = pet.outfit.value
+  atlasSwitching = true
+  // 先立刻清空旧穿搭画面：图集加载期间绝不继续用上一套衣服（例如运动装绿色帧）冒充当前穿搭。
+  if (renderer && typeof renderer.clear === 'function') renderer.clear()
+  void applyPatrolAtlas(switchingOutfit)
+  void applyWaveStrip(switchingOutfit)
   void applyOutfitAtlas().then(() => {
-    if (renderer?.hasAtlas) startRenderLoop()
+    if (!renderer || pet.outfit.value !== switchingOutfit) return
+    atlasSwitching = false
+    if (renderer.hasAtlas) startRenderLoop()
   })
 })
 watch([pet.scale, pet.patrolMode], () => { if (renderer) resize() })
@@ -476,8 +639,7 @@ onMounted(() => {
   resize()
   pet.canvasMotion.enabled = true
   resetPosition(false)
-  // 预加载 4 套 v6 图集（webp 优先、失败回退 png）；默认运动装沿用既有 v4 图集，保持离线降级路径。
-  atlasPreloads = XIAO_XI_WARDROBE_OUTFIT_LIST.map((outfit) => preloadXiaoXiWardrobeOutfitAtlas(outfit.id))
+  // 只请求当前穿搭，由 PetRenderer 缓存已解码图集。
   window.addEventListener('resize', resize)
   document.addEventListener('visibilitychange', resetClock)
   // Canvas 能力同步就绪（供引擎会话/持久化初始化）；视觉接管等图集首帧绘制完成后再由 visual-ready 通知。
@@ -487,18 +649,18 @@ onMounted(() => {
   void (async () => {
     const currentRenderer = renderer
     if (!currentRenderer || disposed) return
+    const patrolLoad = applyPatrolAtlas(initialOutfit)
     if (initialOutfit === 'sport') {
-      // 运动装沿用默认 /pet/v4/spritesheet_all.png（既有离线降级路径）
+      // 运动装主图集沿用默认 /pet/v4/spritesheet_all.png（旧姿态/回退），另叠加载 13 帧独立巡逻条图
       await currentRenderer.loadAtlas()
     } else {
       // 非运动装：直接按目标穿搭图集候选加载；全部失败才回退默认图集，避免先加载默认再加载目标造成
       // 首屏重复加载与两次 buildPoseCache。
       await applyOutfitAtlas(true)
     }
+    await patrolLoad
     if (disposed || !renderer || renderer !== currentRenderer) return
-    if (currentRenderer.hasAtlas) startRenderLoop()
-    // 非运动装候选与默认 v4 均失败：仍启动循环，由程序化小析兜底，不让 Canvas 永久空白。
-    else startRenderLoop(true)
+    startRenderLoop(!currentRenderer.hasAtlas)
   })()
 })
 onBeforeUnmount(() => {
@@ -507,10 +669,9 @@ onBeforeUnmount(() => {
   pet.canvasMotion.patrolX = undefined
   atlasRequest += 1
   waveRequest += 1
+  patrolRequest += 1
   waveStartKey = null
   waveStartMs = 0
-  for (const handle of atlasPreloads) handle.dispose()
-  atlasPreloads = []
   cancelAnimationFrame(raf)
   window.removeEventListener('resize', resize)
   document.removeEventListener('visibilitychange', resetClock)

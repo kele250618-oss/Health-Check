@@ -1,9 +1,9 @@
 /**
- * 拖拽与指针交互（drag / hover / click / 双击摸摸头 / 重力回弹落栏 / 戳一戳）。
+ * 拖拽与指针交互（drag / hover / click / 双击摸摸头 / 任意位置自由悬浮 / 戳一戳）。
  *
  * 职责边界：
  * - 指针按下/移动/抬起、侧边标签拖出与上下拖动、点击/双击摸摸头、悬停/聚焦与巡逻停顿；
- * - 松手后的重力回弹（settle/landing）与落栏结果提交（位置/停靠锚点/回弹/落地恢复提示）；
+ * - 松手后保留落点并提交位置（巡逻模式按落点重新锚定巡逻高度），不再强制重力落到底部停靠栏；
  * - 戳一戳（2s ≥5 次 → dizzy_spin）与单击问候/摸摸头文案触发；
  * - 不直接读写 localStorage/菜单/闹钟/位置钳制：全部通过 useXiaoXiPet 注入的回调与 placement/bubbles/behavior 完成。
  * 模块间无相互 import；依赖方向 useXiaoXiPet → pet/* → config/utils。
@@ -174,7 +174,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
   function applyDockResult(target: AssistantPosition, dropHeight: number): void {
     position.value = target
     if (base.patrolMode.value) {
-      base.setPatrolAnchor(target.x)
+      base.setPatrolAnchor(target.x, target.y)
       position.value = { x: base.x.value, y: base.y.value }
     } else {
       ctx.savePosition(target)
@@ -398,8 +398,23 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
         )
         ctx.setLastEdgeY(position.value.y)
       } else {
-        // 松手后由重力回弹到底部安全停靠栏（拖拽期间可临时移开以查看被挡住的分数/表格，松手后回到安全轨道）。
-        settleToBottomDock()
+        // 自由悬浮：松手即停在当前落点（不强制下坠回底部停靠栏）。
+        // 巡逻模式下同时把新的横纵坐标作为巡逻锚点，后续在该高度继续水平散步。
+        const dropped = clampAssistantPosition(
+          position.value,
+          ctx.activeBounds(),
+          viewport.value,
+          0,
+        )
+        position.value = dropped
+        if (base.patrolMode.value) {
+          base.setPatrolAnchor(dropped.x, dropped.y)
+          position.value = { x: base.x.value, y: base.y.value }
+        }
+        ctx.savePosition(position.value)
+        ctx.setLastEdgeY(null)
+        base.touch()
+        triggerLandingBounce()
       }
     }
     options.onDragEnd?.()

@@ -261,13 +261,13 @@ describe('XiaoXiPet 4 套穿搭 × 16 动作逐帧渲染', () => {
     expect(root.attributes('data-outfit')).toBe('study')
     expect(root.attributes('data-skin')).toBe('cartoon')
     expect(root.attributes('data-accessories')).toBe('on')
-    expect(root.attributes('data-facing')).toBe('left')
-    expect(root.find('.xiaoxi-pet__facing').classes()).toContain('is-flipped')
+    expect(root.attributes('data-facing')).toBe('right')
+    expect(root.find('.xiaoxi-pet__facing').classes()).not.toContain('is-flipped')
     expect(root.attributes('style')).toContain('--xiaoxi-pet-scale: 1.25')
     expect(root.attributes('style')).toContain('--xiaoxi-outfit-accent')
 
     await wrapper.setProps({ frame: 'run', outfit: 'casual' })
-    expect(root.attributes('data-facing')).toBe('left')
+    expect(root.attributes('data-facing')).toBe('right')
     expect(root.attributes('data-outfit')).toBe('casual')
     expect(root.find('img.xiaoxi-pet__frame').attributes('src')).toContain('wardrobe/casual/f04.webp')
 
@@ -357,5 +357,56 @@ describe('XiaoXiPet 4 套穿搭 × 16 动作逐帧渲染', () => {
     expect(wrapper.attributes('data-wave-index')).toBeUndefined()
     expect(img().attributes('src')).toContain('wardrobe/casual/f10.webp')
     wrapper.unmount()
+  })
+
+  it('原生巡逻预烘焙帧（frameSrc / bakedFacing）禁止叠加 CSS scaleX(-1)：direction=left 也不翻面，非预烘焙旧帧仍按朝向翻转', async () => {
+    const direct = mount(XiaoXiPet, {
+      props: {
+        outfit: 'sport',
+        frame: 'idle',
+        frameSrc: '/pet/patrol/sport/frames/walk_l_1.webp',
+        bakedFacing: 'left',
+        anchorOffsetX: 2.8,
+        direction: 'left',
+      },
+    })
+    expect(direct.find('img.xiaoxi-pet__frame').attributes('src')).toBe('/pet/patrol/sport/frames/walk_l_1.webp')
+    expect(direct.find('.xiaoxi-pet__facing').classes()).not.toContain('is-flipped')
+    expect(direct.attributes('data-facing')).toBe('right')
+    expect(direct.attributes('data-preoriented')).toBe('true')
+    expect(direct.attributes('data-baked-facing')).toBe('left')
+    // 重心补偿独立于朝向翻转层：stage 只做 translateX(anchorOffsetX/200*100%)，不得叠 scaleX(-1)
+    const stage = direct.find('.xiaoxi-pet__stage')
+    expect(stage.attributes('data-anchor-offset-x')).toBe('2.8')
+    expect(stage.attributes('style')).toContain('translateX(1.4%)')
+    expect(stage.attributes('style') ?? '').not.toContain('scaleX')
+    expect(direct.find('.xiaoxi-pet__facing').attributes('style') ?? '').not.toContain('scaleX(-1)')
+    direct.unmount()
+
+    // 仅带 bakedFacing（无 frameSrc，如 bump_* / turn_front）同样不得再翻面
+    const bakedOnly = mount(XiaoXiPet, {
+      props: { outfit: 'sport', frame: 'walk_c', bakedFacing: 'front', direction: 'left' },
+    })
+    expect(bakedOnly.find('.xiaoxi-pet__facing').classes()).not.toContain('is-flipped')
+    expect(bakedOnly.attributes('data-preoriented')).toBe('true')
+    expect(bakedOnly.attributes('data-baked-facing')).toBe('front')
+    bakedOnly.unmount()
+
+    // 无预烘焙标记的旧穿搭行走帧默认朝左：direction=left 不翻转，direction=right 翻转一次
+    const legacyLeft = mount(XiaoXiPet, {
+      props: { outfit: 'sport', frame: 'walk_c', direction: 'left' },
+    })
+    expect(legacyLeft.find('.xiaoxi-pet__facing').classes()).not.toContain('is-flipped')
+    expect(legacyLeft.attributes('data-preoriented')).toBe('false')
+    expect(legacyLeft.attributes('data-facing')).toBe('right')
+    legacyLeft.unmount()
+
+    const legacyRight = mount(XiaoXiPet, {
+      props: { outfit: 'sport', frame: 'walk_c', direction: 'right' },
+    })
+    expect(legacyRight.find('.xiaoxi-pet__facing').classes()).toContain('is-flipped')
+    expect(legacyRight.attributes('data-preoriented')).toBe('false')
+    expect(legacyRight.attributes('data-facing')).toBe('left')
+    legacyRight.unmount()
   })
 })

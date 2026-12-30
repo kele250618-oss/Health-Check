@@ -1,0 +1,232 @@
+{
+  "sport": {
+    "walk": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "outfit": "sport",
+      "state": "walk",
+      "patrolState": "walk",
+      "patrolFrame": "walk_l_3",
+      "direction": "left",
+      "petScale": "1",
+      "visualPosition": {
+        "x": 1172,
+        "y": 616
+      },
+      "size": {
+        "width": 96,
+        "height": 96
+      },
+      "patrolMode": true,
+      "fabRect": {
+        "x": 1142.9,
+        "y": 616,
+        "w": 96,
+        "h": 96,
+        "bottom": 712
+      },
+      "canvasRect": null,
+      "dockTop": 608,
+      "railTop": 712,
+      "livingReady": true
+    },
+    "turn": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "outfit": "sport",
+      "state": "walk",
+      "patrolState": "turn",
+      "patrolFrame": "turn_front",
+      "direction": "left",
+      "petScale": "1",
+      "visualPosition": {
+        "x": 1172,
+        "y": 616
+      },
+      "size": {
+        "width": 96,
+        "height": 96
+      },
+      "patrolMode": true,
+      "fabRect": {
+        "x": 12,
+        "y": 616,
+        "w": 96,
+        "h": 96,
+        "bottom": 712
+      },
+      "canvasRect": null,
+      "dockTop": 608,
+      "railTop": 712,
+      "livingReady": true
+    }
+  },
+  "rest": {
+    "walk": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "outfit": "rest",
+      "state": "walk",
+      "patrolState": "walk",
+      "patrolFrame": "walk_l_3",
+      "direction": "left",
+      "petScale": "1",
+      "visualPosition": {
+        "x": 1172,
+        "y": 616
+      },
+      "size": {
+        "width": 96,
+        "height": 96
+      },
+      "patrolMode": true,
+      "fabRect": {
+        "x": 1146.2,
+        "y": 616,
+        "w": 96,
+        "h": 96,
+        "bottom": 712
+      },
+      "canvasRect": null,
+      "dockTop": 608,
+      "railTop": 712,
+      "livingReady": true
+    },
+    "turn": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "outfit": "rest",
+      "state": "walk",
+      "patrolState": "turn",
+      "patrolFrame": "turn_front",
+      "direction": "left",
+      "petScale": "1",
+      "visualPosition": {
+        "x": 1172,
+        "y": 616
+      },
+      "size": {
+        "width": 96,
+        "height": 96
+      },
+      "patrolMode": true,
+      "fabRect": {
+        "x": 12,
+        "y": 616,
+        "w": 96,
+        "h": 96,
+        "bottom": 712
+      },
+      "canvasRect": null,
+      "dockTop": 608,
+      "railTop": 712,
+      "livingReady": true
+    }
+  },
+  "switch": {
+    "mid": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "outfit": "rest",
+      "state": "walk",
+      "patrolState": "walk",
+      "patrolFrame": "walk_l_3",
+      "direction": "left",
+      "petScale": "1",
+      "visualPosition": {
+        "x": 1172,
+        "y": 616
+      },
+      "size": {
+        "width": 96,
+        "height": 96
+      },
+      "patrolMode": true,
+      "fabRect": {
+        "x": 1142.9,
+        "y": 616,
+        "w": 96,
+        "h": 96,
+        "bottom": 712
+      },
+      "canvasRect": null,
+      "dockTop": 608,
+      "railTop": 712,
+      "livingReady": true
+    },
+    "done": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "outfit": "rest",
+      "state": "walk",
+      "patrolState": "walk",
+      "patrolFrame": "walk_l_2",
+      "direction": "left",
+      "petScale": "1",
+      "visualPosition": {
+        "x": 1172,
+        "y": 616
+      },
+      "size": {
+        "width": 96,
+        "height": 96
+      },
+      "patrolMode": true,
+      "fabRect": {
+        "x": 1047.7,
+        "y": 616,
+        "w": 96,
+        "h": 96,
+        "bottom": 712
+      },
+      "canvasRect": null,
+      "dockTop": 608,
+      "railTop": 712,
+      "livingReady": true
+    }
+  },
+  "freeToPatrol": {
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "outfit": "rest",
+    "state": "walk",
+    "patrolState": "walk",
+    "patrolFrame": "walk_r_1",
+    "direction": "right",
+    "petScale": "1",
+    "visualPosition": {
+      "x": 560,
+      "y": 616
+    },
+    "size": {
+      "width": 96,
+      "height": 96
+    },
+    "patrolMode": true,
+    "fabRect": {
+      "x": 607.4,
+      "y": 616,
+      "w": 96,
+      "h": 96,
+      "bottom": 712
+    },
+    "canvasRect": null,
+    "dockTop": 608,
+    "railTop": 712,
+    "livingReady": true
+  }
+}

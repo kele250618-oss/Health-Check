@@ -33,6 +33,12 @@ const props = withDefaults(
   defineProps<{
     /** 16 动作或旧 64 帧/12 帧语义键：idle / walk_a / greet / analyze / sleep_pillow ... */
     frame?: string | null
+    /** 原生巡逻帧直传 URL（运动装 200×200 独立帧；不依赖 background-position 裁切）。 */
+    frameSrc?: string | null
+    /** 原生巡逻帧已预烘焙的像素朝向（方案 B）：非空时禁止再叠加 CSS scaleX(-1)。 */
+    bakedFacing?: 'left' | 'right' | 'front' | null
+    /** 原生巡逻帧视觉重心补偿（源帧 200×200 像素，正值向右）；与 Canvas anchorOffsetX 同源。 */
+    anchorOffsetX?: number
     /** 当前穿搭：sport / casual / study / rest（兼容旧 default-sport/training/review）。 */
     outfit?: string | null
     /** 显式穿搭覆盖（优先于 outfit）。 */
@@ -61,6 +67,9 @@ const props = withDefaults(
   }>(),
   {
     frame: 'idle',
+    frameSrc: '',
+    bakedFacing: null,
+    anchorOffsetX: 0,
     outfit: 'sport',
     wardrobeOutfit: undefined,
     direction: 'right',
@@ -231,7 +240,7 @@ function overrideFor(key: string): string {
 
 /** 加载失败的图片 URL：跳过失败项，换帧/换穿搭时重新尝试。 */
 const failedUrls = ref<string[]>([])
-watch([activeOutfit, rawAction], () => {
+watch([activeOutfit, rawAction, () => props.frameSrc], () => {
   failedUrls.value = []
 })
 
@@ -287,6 +296,7 @@ const sourceCandidates = computed<DisplayCandidate[]>(() => {
     if (item.src && !list.some((existing) => existing.src === item.src)) list.push(item)
   }
   const requestedRaw = typeof props.frame === 'string' ? props.frame : ''
+  const directFrameSrc = typeof props.frameSrc === 'string' ? props.frameSrc.trim() : ''
   const primaryOverride = overrideFor(rawAction.value) || (requestedRaw ? overrideFor(requestedRaw) : '')
   const idleOverride = overrideFor('idle')
   const built = xiaoXiWardrobeFrameCandidates(activeOutfit.value, rawAction.value)
@@ -298,6 +308,9 @@ const sourceCandidates = computed<DisplayCandidate[]>(() => {
     src: candidate.src,
   }))
 
+  if (directFrameSrc) {
+    push({ key: rawAction.value, outfit: activeOutfit.value, action: rawAction.value, format: 'override', src: directFrameSrc })
+  }
   if (primaryOverride) {
     push({ key: rawAction.value, outfit: activeOutfit.value, action: rawAction.value, format: 'override', src: primaryOverride })
     if (idleOverride) push({ key: 'idle', outfit: activeOutfit.value, action: 'idle', format: 'override', src: idleOverride })
@@ -372,13 +385,15 @@ const LOCOMOTION_ACTIONS = new Set<XiaoXiWardrobeLookupAction>(['walk_a', 'walk_
 const isLocomotionFrame = computed<boolean>(() =>
   Boolean(displayKey.value && LOCOMOTION_ACTIONS.has(displayKey.value)),
 )
-/** 朝向层：只有散步/慢跑等方向性位移才允许翻转；睡眠、正面动作永不翻面。 */
+/** 原生预烘焙帧（含独立巡逻帧）：图片本身已带像素朝向，DOM 层不得再次水平翻转。 */
+const preoriented = computed<boolean>(() => Boolean(props.frameSrc) || props.bakedFacing != null)
+/** 朝向层：只有散步/慢跑等方向性位移且非预烘焙帧才允许翻转；旧素材默认朝左，故右向时翻面。 */
 const facing = computed<1 | -1>(() =>
-  isLocomotionFrame.value && props.direction === 'left' ? -1 : 1,
+  !preoriented.value && isLocomotionFrame.value && props.direction === 'right' ? -1 : 1,
 )
 /** 步态层：与步帧同步的轻微重心倾斜/压缩，不做垂直跳动。 */
 const gaitPose = computed<CSSProperties>(() => {
-  if (props.reducedMotion || props.dragging || isSleeping.value) return { transform: 'none' }
+  if (preoriented.value || props.reducedMotion || props.dragging || isSleeping.value) return { transform: 'none' }
   switch (displayKey.value) {
     case 'walk_a':
       return { transform: 'rotate(-1.1deg) scaleY(0.992)' }
@@ -391,6 +406,17 @@ const gaitPose = computed<CSSProperties>(() => {
     default:
       return { transform: 'none' }
   }
+})
+/**
+ * 原生巡逻帧视觉重心补偿：源帧 200px 宽映射到容器 100% 宽，translateX 百分比 = offset / 200 * 100%。
+ * 只做纯水平静态对齐，不参与朝向翻转（与 CSS scaleX(-1) 完全隔离在独立层级）。
+ */
+const stageStyle = computed<CSSProperties>(() => {
+  const offset = typeof props.anchorOffsetX === 'number' && Number.isFinite(props.anchorOffsetX)
+    ? props.anchorOffsetX
+    : 0
+  if (!offset) return {}
+  return { transform: `translateX(${(offset / 200) * 100}%)` }
 })
 
 // ---------------------------------------------------------------- 多速率呼吸 / 喘气恢复（分层枢轴）
@@ -433,7 +459,7 @@ watch(isPanting, (nowPant, wasPant) => {
 })
 
 const isCalmBreathing = computed<boolean>(() => {
-  if (props.reducedMotion || props.dragging || isSleeping.value || isPanting.value || pantRecovering.value) return false
+  if (preoriented.value || props.reducedMotion || props.dragging || isSleeping.value || isPanting.value || pantRecovering.value) return false
   if (isWaking.value) return false
   return Boolean(displayKey.value && CALM_BREATH_ACTIONS.has(displayKey.value))
 })
@@ -487,6 +513,8 @@ onBeforeUnmount(() => {
     :data-requested-frame="rawAction"
     :data-direction="direction"
     :data-facing="facing === -1 ? 'left' : 'right'"
+    :data-preoriented="preoriented ? 'true' : 'false'"
+    :data-baked-facing="bakedFacing ?? ''"
     :data-skin="skin"
     :data-outfit="outfitMeta.id"
     :data-wardrobe-outfit="outfitMeta.id"
@@ -545,7 +573,7 @@ onBeforeUnmount(() => {
               'is-waking': isWaking && !reducedMotion,
             }"
           >
-            <div class="xiaoxi-pet__stage">
+            <div class="xiaoxi-pet__stage" :data-anchor-offset-x="props.anchorOffsetX" :style="stageStyle">
               <img
                 v-if="displaySrc"
                 :key="displaySrc"

@@ -248,8 +248,8 @@ function onClick(event: MouseEvent): void {
     :data-pet-sprite="pet.overlayState.value"
     :data-activity-mode="pet.activityMode.value ?? 'none'"
   >
-    <!-- 桌面散步专属安全停靠栏：仅桌宠在页面上巡逻时出现；收回侧边栏/隐藏后释放底部占位 -->
-    <div v-if="pet.patrolMode.value && !pet.hidden.value && !pet.edgeTab.value" class="xiaoxi-pet-dock" aria-hidden="true">
+    <!-- 桌面散步专属安全停靠栏：仅桌宠仍在默认底部停靠栏巡逻时出现；被拖到其他高度自由悬浮或收回侧边栏/隐藏后释放 -->
+    <div v-if="pet.patrolMode.value && pet.patrolDockedAtBottom?.value !== false && !pet.hidden.value && !pet.edgeTab.value" class="xiaoxi-pet-dock" aria-hidden="true">
       <span class="xiaoxi-pet-dock__rail"></span>
     </div>
 
@@ -276,6 +276,9 @@ function onClick(event: MouseEvent): void {
       :data-xiaoxi-skin="skin"
       :data-pet-state="pet.state.value"
       :data-pet-frame="pet.frame.value"
+      :data-patrol-state="pet.patrolState.value"
+      :data-patrol-frame="pet.walkFrameKey.value"
+      :data-patrol-baked-facing="pet.patrolDomBakedFacing?.value ?? ''"
       :data-pet-sprite="pet.overlayState.value"
       :data-activity-mode="pet.activityMode.value ?? 'none'"
       :data-behavior-state="pet.behaviorState.value"
@@ -308,7 +311,10 @@ function onClick(event: MouseEvent): void {
       <span v-else class="xiaoxi-fab__mascot">
         <XiaoXiPet
           v-if="!livingReady"
-          :frame="pet.frame.value"
+          :frame="pet.patrolDomFrame.value"
+          :frame-src="pet.patrolDomFrameSrc.value"
+          :baked-facing="pet.patrolDomBakedFacing?.value ?? null"
+          :anchor-offset-x="pet.patrolDomAnchorOffsetX?.value ?? 0"
           :direction="pet.direction.value < 0 ? 'left' : 'right'"
           :dragging="pet.dragging.value"
           :landing="pet.landing.value"
@@ -660,7 +666,14 @@ function onClick(event: MouseEvent): void {
   height: var(--xiaoxi-pet-dock-h);
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(to top, var(--color-bg-page) 0%, var(--color-bg-page) 46%, transparent 100%);
+  /* 停靠栏主体保持与页面同色不透明（仅顶部 10px 轻微过渡），避免滚动内容/表单文字透进停靠栏，
+     让桌宠始终视觉上落在停靠栏内而不是“飘在表单文字上方”。 */
+  background: linear-gradient(
+    to top,
+    var(--color-bg-page) 0%,
+    var(--color-bg-page) calc(100% - 10px),
+    color-mix(in srgb, var(--color-bg-page) 88%, transparent) 100%
+  );
 }
 
 .xiaoxi-pet-dock__rail {

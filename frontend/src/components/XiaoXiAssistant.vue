@@ -1348,11 +1348,11 @@ watch(assistantSkin, (skin, oldSkin) => {
  * 开启时进入底部安全停靠栏并给主内容让出 112px 底部安全区；关闭时停在当前位置恢复自由拖动。
  */
 watch(
-  [() => pet.patrolMode.value, pet.hidden, pet.edgeTab],
-  ([on, hidden, edge]) => {
-    // 仅当桌宠真正在页面上巡逻（未隐藏、未收回侧边标签）时才保留底部安全停靠栏与主内容让位；
-    // 收回侧边栏 / 隐藏后释放 112px 占位，避免收起后底部仍留空白条与轨道。
-    syncPetDockClass(on && !hidden && !edge)
+  [() => pet.patrolMode.value, pet.hidden, pet.edgeTab, () => pet.patrolDockedAtBottom?.value ?? true],
+  ([on, hidden, edge, docked]) => {
+    // 仅当桌宠真正位于默认底部停靠栏巡逻（未隐藏、未收回侧边标签、也未拖到其他高度悬浮）时才保留底部停靠栏与主内容让位；
+    // 收回侧边栏 / 隐藏 / 自由悬浮后释放 112px 占位，避免底部仍留空白条与轨道。
+    syncPetDockClass(on && !hidden && !edge && docked)
     if (on && pet.patrolPreference.value === true) clearAutoCollapseTimer()
     scheduleAutoCollapse()
   },
@@ -1407,7 +1407,9 @@ onMounted(() => {
   window.addEventListener('resize', handleWindowResize)
   document.addEventListener('pointerdown', handleOutsidePanelInteract, true)
   document.addEventListener('click', handleOutsidePanelInteract, true)
-  syncPetDockClass(pet.patrolMode.value && !pet.hidden.value && !pet.edgeTab.value)
+  syncPetDockClass(
+    pet.patrolMode.value && !pet.hidden.value && !pet.edgeTab.value && (pet.patrolDockedAtBottom?.value ?? true),
+  )
   void refreshAll()
   maybeShowGreeting()
   scheduleAutoCollapse()

@@ -1813,3 +1813,17 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 
 - 用户确认只保留 Web 版小析桌宠后，已删除 `desktop/`（Tauri 2 独立桌面端 + 真实置顶桌宠窗口 + `xiaokang-desktop.exe`）、桌面端证据 `docs/evidence/xiaoxi-desktop-pet-20261230/`、桌面需求文档及 `.runtime` 中 desktop/rust/webview 构建缓存（约 19.3 GB）。
 - 保留 Web 端小析桌宠与既有测试基线；`desktop/` 与桌面端专属需求文档已从 git 全部历史中移除（历史重写并强推，原 `ec628f8` 提交不再位于远端历史）；本地仅保留备份分支 `backup/pre-desktop-history-rewrite`（未推送）。
+
+## 2026-12-31 01:35～02:00 小析散步抽搐/重影修复（三帧 + 独立 BUMP_TURN + 清屏/基线/取整）
+
+| 检查 | 结果 |
+| --- | --- |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 全量测试 | **91 文件 / 785 项通过**（新增 `patrolGhosting.test.ts`；更新巡逻/控制器/渲染器/useXiaoXiPet 断言） |
+| 生产构建 | `vite build` exit 0（12.41s） |
+| 素材脚本 | `python -m py_compile frontend/scripts/preprocess_xiaoxi_patrol_pack.py` exit 0 |
+| 浏览器实跑 | `tests/e2e/xiaoxi_patrol_loop.mjs`（Edge headless；1280×720 / 1440×900 / 390×844）：普通散步严格 3 帧循环（双向各 `walk_r/l_1..3`）、转身 4+4 帧顺序正确、`faults=[]`、暂停后 Canvas 非透明像素 0、x 单帧最大跳变 2.21–3.34px、4 套穿搭 0 errors |
+| 新增断言 | 散步不出现 bump/turn 帧；状态切换 elapsed/frameIndex=0；dt 1000ms 仅推进 50ms 且最多 1 帧；帧间隔默认 120ms / 配置限幅 80–200ms；速度不影响切帧时刻；转身 vx=0/x 固定；每帧清屏像素尺寸=逻辑×DPR；alpha=1/composite=source-over；13 帧脚底基线一致且整数对齐；暂停/隐藏清屏一次 |
+| 证据 | `docs/evidence/xiaoxi-walk-ghost-fix-20261231/`（README、edge.json、12 张视口×穿搭截图）；详见 `progress.md` 同节 |
+
+说明：未改后端/数据库/权限/评分/抽屉布局；未新增角色图片；与并行巡逻 WIP 同在工作区，未提交/推送。

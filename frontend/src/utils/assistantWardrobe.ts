@@ -106,7 +106,11 @@ export const DEFAULT_ASSISTANT_OUTFIT: AssistantOutfitId = 'default-sport'
 export const ASSISTANT_PET_DOCK_BREAKPOINT = 1280
 /** 安全停靠栏高度：桌宠 96 + 底部留白 8 + 顶部留白 8；开启散步时由 .main 底部让出。 */
 export const ASSISTANT_PET_DOCK_HEIGHT = 112
-export const ASSISTANT_PET_WALK_SPEED = 64
+/**
+ * 小析运动装巡逻基础速度（px/s）：与 11px/帧 步距和 520ms 转身对齐——
+ * 满速 11px / 100px/s = 110ms/帧，落在 100–120ms/帧目标区间。
+ */
+export const ASSISTANT_PET_WALK_SPEED = 100
 export const ASSISTANT_PET_TRACK_MARGIN = 12
 export const ASSISTANT_PET_TRACK_BOTTOM = 8
 /** 连续摸摸头的冷却（仅限制语音气泡，不影响表情反馈）。 */

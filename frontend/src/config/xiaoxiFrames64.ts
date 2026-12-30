@@ -100,7 +100,7 @@ const ROW_SPECS: readonly (readonly FrameSpec[])[] = [
     { key: 'walk_1', label: '小析散步（迈步 1）', bubble: '散步中，左看看右看看～', ...still(150, 'walk', { shadowScale: 1.05, shadowOpacity: 0.88, minHoldMs: 120 }) },
     { key: 'walk_2', label: '小析散步（迈步 2）', bubble: '巡逻中，发现校园里的小角落。', ...still(150, 'walk', { shadowScale: 1.07, shadowOpacity: 0.86, minHoldMs: 120 }) },
     { key: 'walk_3', label: '小析散步（迈步 3）', bubble: '慢慢走，也算给身体充充电。', ...still(150, 'walk', { shadowScale: 1.05, shadowOpacity: 0.88, minHoldMs: 120 }) },
-    { key: 'walk_4', label: '小析散步（迈步 4）', bubble: '下一站，去窗边透透气。', ...still(150, 'walk', { shadowScale: 1.07, shadowOpacity: 0.86, minHoldMs: 120 }) },
+    { key: 'walk_4', label: '小析转身（过渡）', bubble: '走到边界啦，转身去另一边看看。', ...still(150, 'walk', { shadowScale: 1.07, shadowOpacity: 0.86, minHoldMs: 120 }) },
     { key: 'run_1', label: '小析慢跑（迈步 1）', bubble: '冲刺巡逻中，跟紧我！', ...still(110, 'run', { shadowScale: 1.15, shadowOpacity: 0.82, altitude: 0.18, minHoldMs: 100 }) },
     { key: 'run_2', label: '小析慢跑（腾空）', bubble: '元气慢跑，注意脚下节奏～', ...still(110, 'run', { shadowScale: 1.08, shadowOpacity: 0.7, altitude: 0.42, minHoldMs: 100 }) },
     { key: 'run_3', label: '小析慢跑（落地）', bubble: '跑起来，心率也跟着活跃啦！', ...still(110, 'run', { shadowScale: 1.15, shadowOpacity: 0.82, altitude: 0.16, minHoldMs: 100 }) },
@@ -230,7 +230,7 @@ export const XIAO_XI_64_FRAME_LIST: readonly XiaoXiFrame64Meta[] = XIAO_XI_64_FR
 
 /** 多帧循环组（按顺序循环播放）。 */
 export const XIAO_XI_64_LOOPS = {
-  walk: ['walk_1', 'walk_2', 'walk_3', 'walk_4'],
+  walk: ['walk_1', 'walk_2', 'walk_3'],
   run: ['run_1', 'run_2', 'run_3'],
   sleep: ['sleep_pillow', 'nod_doze'],
   stream: ['memo_chat', 'lens_scan'],
@@ -321,7 +321,7 @@ export interface XiaoXiFramePresetOption {
 export const XIAO_XI_FRAME_PRESETS: readonly XiaoXiFramePresetOption[] = [
   { id: 'auto', label: '跟随状态', description: '按互动与业务事件自动切帧', frames: ['idle'] },
   { id: 'calm', label: '安静陪伴', description: '待机站立 / 平静陪伴', frames: ['idle'] },
-  { id: 'walking', label: '散步循环', description: '4 帧巡逻走路循环', frames: XIAO_XI_64_LOOPS.walk },
+  { id: 'walking', label: '散步循环', description: '3 帧直行巡逻走路循环，边界由 walk_4 转身过渡', frames: XIAO_XI_64_LOOPS.walk },
   { id: 'wave', label: '招手', description: '8 帧正面招手循环', frames: ['wave_happy'] },
   { id: 'focus', label: '专注分析', description: '扫描 / 记录 / 讲图表循环', frames: XIAO_XI_64_LOOPS.presetFocus },
   { id: 'cheer', label: '元气应援', description: '花球 / 点赞 / 挥手循环', frames: XIAO_XI_64_LOOPS.presetCheer },

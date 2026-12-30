@@ -149,7 +149,10 @@ export class PetStateSync {
     this.debounceMs = Math.max(0, options.debounceMs ?? 700)
     this.minRetryIntervalMs = Math.max(0, options.minRetryIntervalMs ?? DEFAULT_MIN_RETRY_INTERVAL_MS)
     this.maxRetryIntervalMs = Math.max(this.minRetryIntervalMs, options.maxRetryIntervalMs ?? DEFAULT_MAX_RETRY_INTERVAL_MS)
-    this.maxPendingInteractions = Math.max(1, Math.floor(options.maxPendingInteractions ?? DEFAULT_MAX_PENDING_INTERACTIONS))
+    const maxPending = options.maxPendingInteractions ?? DEFAULT_MAX_PENDING_INTERACTIONS
+    this.maxPendingInteractions = Number.isFinite(maxPending)
+      ? Math.min(DEFAULT_MAX_PENDING_INTERACTIONS, Math.max(1, Math.floor(maxPending)))
+      : DEFAULT_MAX_PENDING_INTERACTIONS
     this.now = options.now ?? (() => Date.now())
     this.random = options.random ?? (() => Math.random())
     this.onStatus = options.onStatus

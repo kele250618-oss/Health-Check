@@ -83,6 +83,57 @@ export interface PetDebugSnapshot {
   reducedMotion: boolean
   hidden: boolean
   debug: boolean
+  /** 散步巡逻诊断（XiaoXiPetLiving 调试台展示边界/目标/步距/转身阶段）。 */
+  patrolAtlasReady?: boolean
+  patrolState?: 'idle' | 'walk' | 'turn'
+  /** 独立巡逻状态：IDLE / WALK_LEFT / WALK_RIGHT / BUMP_TURN_LEFT / BUMP_TURN_RIGHT。 */
+  patrolStateId?: string
+  /** 当前状态帧累加器 / 帧内已播时长 / 散步帧间隔（ms）。 */
+  walkElapsedMs?: number
+  walkFrameElapsedMs?: number
+  patrolWalkFrameMs?: number
+  /** 巡逻帧区间自检：WALK_* 只能画 walk_*；BUMP_TURN_* 只能画 bump/turn_*。 */
+  patrolFrameGuardOk?: boolean
+  /** 最近一次渲染清屏/上下文复位/取整绘制快照（暂停残影与基线自检）。 */
+  patrolClearRect?: { x: number; y: number; width: number; height: number; logicalWidth: number; logicalHeight: number; dpr: number } | null
+  patrolRenderAlpha?: number
+  patrolRenderComposite?: string
+  patrolDrawRect?: {
+    pose: string; patrol: boolean; left: number; top: number; width: number; height: number;
+    footBaselineY: number; integerAligned: boolean
+  } | null
+  patrolFrame?: string
+  patrolDrawPose?: string
+  patrolMirror?: boolean
+  patrolBakedFacing?: 'left' | 'right' | 'front' | null
+  /** 最近一次实际送入 Canvas 的原生巡逻绘制快照（与 motion / anchorOffsetX 同一帧）。 */
+  patrolRenderedPose?: string
+  patrolRenderedKey?: string
+  patrolRenderedMirror?: boolean
+  patrolRenderedBakedFacing?: 'left' | 'right' | 'front' | null
+  patrolRenderedStageProgress?: number
+  patrolBounds?: { minX: number; maxX: number; trackWidth: number; sidebarRight: number }
+  patrolMinX?: number
+  patrolMaxX?: number
+  patrolTrackWidth?: number
+  patrolDistToLeft?: number
+  patrolDistToRight?: number
+  patrolTargetX?: number | null
+  patrolStep?: number
+  patrolTurnKind?: 'rightToLeft' | 'leftToRight' | null
+  patrolTurnRemainingMs?: number
+  patrolIdleRemainingMs?: number
+  /** 动画质感调优诊断（起步/减速曲线、位移步态相位、转身微弹性与重心补偿）。 */
+  patrolVx?: number
+  patrolDistanceAccumulated?: number
+  patrolSpeedFactor?: number
+  patrolTurnStageProgress?: number
+  patrolAnchorOffsetX?: number
+  motionOffsetX?: number
+  motionOffsetY?: number
+  motionScaleX?: number
+  motionScaleY?: number
+  motionRotation?: number
 }
 
 interface SleepChainState {

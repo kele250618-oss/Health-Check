@@ -214,11 +214,11 @@ export const XIAO_XI_WARDROBE_LEGACY_OUTFIT_MAP: Record<string, XiaoXiWardrobeOu
   rest: 'rest',
 }
 
-/** 小析 v6 Q 版全穿搭资源版本号：统一覆盖历史成女/旧比例图集与帧的浏览器内存/磁盘缓存。 */
-export const XIAO_XI_WARDROBE_ASSET_VERSION = 'q6-20261230'
+/** 小析 v6 Q 版全穿搭资源版本号：统一覆盖历史成女/旧比例图集与帧的浏览器内存/磁盘缓存；q7 调整 walk_3 直行朝向与 walk_4 边界转身方向。 */
+export const XIAO_XI_WARDROBE_ASSET_VERSION = 'q7-walk-dir-20261230'
 
 /** 招手帧/条图独立版本号：已由成女比例条图重建为 Q 版 `greet` 姿态，需覆盖旧缓存。 */
-export const XIAO_XI_WAVE_ASSET_VERSION = 'q7-wave-chibi-20261230'
+export const XIAO_XI_WAVE_ASSET_VERSION = 'q8-wave-training-20261231'
 
 function xiaoXiWardrobePublicAsset(path: string, versioned = true): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')

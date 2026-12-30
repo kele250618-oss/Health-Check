@@ -40,8 +40,7 @@
       "frames": [
         "walk_1",
         "walk_2",
-        "walk_3",
-        "walk_4"
+        "walk_3"
       ],
       "fallbackVideo": "/pet/videos/walk.mp4",
       "nextState": null
@@ -69,8 +68,7 @@
       "frames": [
         "walk_1",
         "walk_2",
-        "walk_3",
-        "walk_4"
+        "walk_3"
       ],
       "fallbackVideo": "/pet/videos/walk.mp4",
       "nextState": "grab_blanket"

@@ -3,6 +3,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useXiaoXiPet, type XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { XIAO_XI_PET_ACTIVITY_MODE_STORAGE_KEY } from '@/config/xiaoxiFrames'
+import { xiaoXiPatrolAnchorOffsetX } from '@/config/xiaoxiPatrol'
 import { ASSISTANT_PET_LAST_X_STORAGE_KEY } from '@/utils/assistantWardrobe'
 
 type PetVm = {
@@ -203,7 +204,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     restored.unmount()
   })
 
-  it('散步巡逻在 walk_1..walk_4 间交替，冲刺切换 run_1..run_3，关闭后回到 idle', async () => {
+  it('散步方向帧跟随控制器三拍（walk_r/l_1→2→3），冲刺切换 run_1..run_3，关闭后回到 idle', async () => {
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
     try {
@@ -212,19 +213,27 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
       await nextTick()
       expect(vm.pet.patrolMode.value).toBe(true)
-      expect(frameOf(wrapper)).toBe('walk_1')
-
-      await vi.advanceTimersByTimeAsync(260)
-      await nextTick()
-      expect(frameOf(wrapper)).toBe('walk_2')
-
-      await vi.advanceTimersByTimeAsync(260)
-      await nextTick()
-      expect(frameOf(wrapper)).toBe('walk_3')
-
-      await vi.advanceTimersByTimeAsync(260)
-      await nextTick()
-      expect(frameOf(wrapper)).toBe('walk_4')
+      await vi.advanceTimersByTimeAsync(64)
+      const side = vm.pet.direction.value === 1 ? 'r' : 'l'
+      // 新步态由独立时间时钟驱动（默认 120ms/帧、3 帧循环）：逐步推进 rAF，按实际切帧收集严格 1→2→3 序列
+      const seen: string[] = [frameOf(wrapper)]
+      const verifyFrame = (key: string) => {
+        expect(vm.pet.patrolDomFrameSrc.value).toContain('/' + key + '.webp')
+        expect(vm.pet.patrolDomBakedFacing.value).toBe(side === 'r' ? 'right' : 'left')
+        expect(vm.pet.patrolDomAnchorOffsetX.value).toBe(xiaoXiPatrolAnchorOffsetX(key))
+      }
+      verifyFrame(seen[0])
+      let previousKey = seen[0]
+      for (let i = 0; i < 120 && seen.length < 3; i += 1) {
+        await vi.advanceTimersByTimeAsync(16)
+        const key = frameOf(wrapper)
+        if (key !== previousKey) {
+          seen.push(key)
+          previousKey = key
+          verifyFrame(key)
+        }
+      }
+      expect(seen).toEqual([1, 2, 3].map((n) => `walk_${side}_${n}`))
 
       vm.pet.setSprintMode(true)
       await nextTick()
@@ -406,8 +415,8 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       expect(stateOf(wrapper)).toBe('walk')
       expect(vm.pet.patrolIdle.value).toBe(false)
 
-      // 走 ~4.2s 后自然停步（idle 呼吸），期间横坐标保持不变并回到 idle 帧
-      await vi.advanceTimersByTimeAsync(4200)
+      // 以实际随机步距的抵达时刻为准，最远 420px，最低速度 60px/s。
+      for (let n = 0; n < 145 && !vm.pet.patrolIdle.value; n++) await vi.advanceTimersByTimeAsync(50)
       await nextTick()
       expect(vm.pet.patrolIdle.value).toBe(true)
       expect(stateOf(wrapper)).toBe('idle')
@@ -419,7 +428,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       expect(vm.pet.patrolIdle.value).toBe(true)
 
       // 自然停步 ~6.5s（PATROL_IDLE_MS=6500，防“刚停下又走”的抽动感）后恢复巡逻
-      await vi.advanceTimersByTimeAsync(5300)
+      await vi.advanceTimersByTimeAsync(5340)
       await nextTick()
       expect(vm.pet.patrolIdle.value).toBe(false)
       expect(stateOf(wrapper)).toBe('walk')

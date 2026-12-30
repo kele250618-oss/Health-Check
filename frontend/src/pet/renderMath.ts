@@ -164,7 +164,7 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
         scaleY: 1 + 0.006 * stepWave,
         rotation: 0,
         offsetX: 0,
-        offsetY: -0.9 * stepWave,
+        offsetY: stepWave === 0 ? 0 : -0.9 * stepWave,
         shadowScale: 1 + 0.012 * stepWave,
         shadowOpacity: 0.85 - 0.02 * stepWave,
       }
@@ -178,7 +178,7 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
         scaleY: 1 + 0.01 * stepWave,
         rotation: 0,
         offsetX: 0,
-        offsetY: -1.2 * stepWave,
+        offsetY: stepWave === 0 ? 0 : -1.2 * stepWave,
         shadowScale: 1 + 0.018 * stepWave,
         shadowOpacity: 0.86 - 0.03 * stepWave,
       }
@@ -269,6 +269,101 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
   }
 }
 
+export interface PetPatrolPoseMotionInput {
+  /** 当前巡逻帧键（walk_r_2 / bump_r_brake / bump_l_pivot / turn_front ...）。 */
+  frameKey: string
+  /** 转身当前阶段内部进度 0..1（bump_brake / bump_pivot）；缺省 0。 */
+  stageProgress?: number
+  /** prefers-reduced-motion：关闭全部微弹性与位移，仅保留静态帧硬切。 */
+  reducedMotion?: boolean
+}
+
+/** 巡逻步态：过渡帧 walk_2 轻微上浮 -2px，跨步帧 walk_1/3 落回 0。 */
+export const PATROL_WALK_PASSING_OFFSET_Y = -2
+/** bump_brake：脚底锚点轻微水平压扁回弹 scaleX 1.06 → 0.96 → 1.0。 */
+export const PATROL_BUMP_BRAKE_SCALE_X = [1.06, 0.96, 1.0] as const
+/** bump_brake：脚底锚点轻微纵向拉伸回弹 scaleY 0.94 → 1.03 → 1.0。 */
+export const PATROL_BUMP_BRAKE_SCALE_Y = [0.94, 1.03, 1.0] as const
+/** bump_pivot：轻盈小跳 offsetY 0 → -5px → 0（ease-out / ease-in）。 */
+export const PATROL_BUMP_PIVOT_OFFSET_Y = -5
+
+/**
+ * 运动装 13 帧巡逻的微物理姿态（纯 transform，围绕脚底锚点 {0.5, 1.0} 应用）：
+ * - walk_2（左右对称）：offsetY = -2px（过渡帧上浮），walk_1/3 回落 0；
+ * - bump_brake：0..0.42 ease-out 压扁（scaleX 1.06→0.96 / scaleY 0.94→1.03），
+ *   0.42..1 ease-in-out 回弹到 1.0；
+ * - bump_pivot：0..0.5 ease-out 上升至 -5px，0.5..1 ease-in 落回 0；
+ * - turn_front / turn_l / turn_r 及 idle：恒等变换；
+ * - reducedMotion：恒等变换。
+ * 所有输出仅为 scale/offset，不产生 opacity/alpha 交叉淡化，帧间保持硬切。
+ */
+export function computePatrolPoseMotion(input: PetPatrolPoseMotionInput): PetPoseMotion {
+  const base: PetPoseMotion = {
+    scaleX: 1,
+    scaleY: 1,
+    rotation: 0,
+    offsetX: 0,
+    offsetY: 0,
+    shadowScale: 1,
+    shadowOpacity: 0.85,
+  }
+  if (input.reducedMotion) return base
+  const frameKey = typeof input.frameKey === 'string' ? input.frameKey : ''
+  const progress = clamp01(input.stageProgress ?? 0)
+
+  if (frameKey.startsWith('walk_')) {
+    if (frameKey.endsWith('_2')) {
+      return {
+        ...base,
+        offsetY: PATROL_WALK_PASSING_OFFSET_Y,
+        shadowScale: 0.985,
+        shadowOpacity: 0.84,
+      }
+    }
+    return base
+  }
+
+  if (frameKey.startsWith('bump_') && frameKey.endsWith('_brake')) {
+    if (progress <= 0.42) {
+      const e = easeOutCubic(progress / 0.42)
+      return {
+        ...base,
+        scaleX: lerp(PATROL_BUMP_BRAKE_SCALE_X[0], PATROL_BUMP_BRAKE_SCALE_X[1], e),
+        scaleY: lerp(PATROL_BUMP_BRAKE_SCALE_Y[0], PATROL_BUMP_BRAKE_SCALE_Y[1], e),
+      }
+    }
+    const e = easeInOutQuad((progress - 0.42) / 0.58)
+    return {
+      ...base,
+      scaleX: lerp(PATROL_BUMP_BRAKE_SCALE_X[1], PATROL_BUMP_BRAKE_SCALE_X[2], e),
+      scaleY: lerp(PATROL_BUMP_BRAKE_SCALE_Y[1], PATROL_BUMP_BRAKE_SCALE_Y[2], e),
+    }
+  }
+
+  if (frameKey.startsWith('bump_') && frameKey.endsWith('_pivot')) {
+    if (progress <= 0.5) {
+      const t = progress / 0.5
+      const rise = 1 - (1 - t) * (1 - t)
+      return {
+        ...base,
+        offsetY: (PATROL_BUMP_PIVOT_OFFSET_Y * rise) || 0,
+        shadowScale: 1 - 0.035 * rise,
+        shadowOpacity: 0.85 - 0.02 * rise,
+      }
+    }
+    const t = (progress - 0.5) / 0.5
+    const fall = 1 - t * t
+    return {
+      ...base,
+      offsetY: (PATROL_BUMP_PIVOT_OFFSET_Y * fall) || 0,
+      shadowScale: 1 - 0.035 * fall,
+      shadowOpacity: 0.85 - 0.02 * fall,
+    }
+  }
+
+  return base
+}
+
 export interface PetScenePoint {
   x: number
   y: number
@@ -307,21 +402,42 @@ export function computeBlanketScene(
   return { rest, blanketHome: { x: blanketX, y: groundY }, groundY }
 }
 
-/** 帧矩形 → 目标屏幕矩形（脚底锚点对齐 bottom-center）。 */
+/** 帧矩形 → 目标屏幕矩形（脚底锚点对齐 bottom-center；可选 anchorOffsetX 为源帧像素，正值向右）。 */
 export function computePoseDrawRect(
   anchor: PetScenePoint,
   visualSize: number,
-  frame: { w: number; h: number; anchor: { x: number; y: number } },
+  frame: { w: number; h: number; anchor: { x: number; y: number }; anchorOffsetX?: number },
 ): { left: number; top: number; width: number; height: number } {
   const scale = visualSize / Math.max(1, frame.w)
   const width = frame.w * scale
   const height = frame.h * scale
   const ax = frame.anchor?.x ?? 0.5
   const ay = frame.anchor?.y ?? 1
+  const rawOffsetX = typeof frame.anchorOffsetX === 'number' && Number.isFinite(frame.anchorOffsetX)
+    ? frame.anchorOffsetX
+    : 0
   return {
-    left: anchor.x - width * ax,
+    left: anchor.x - width * ax + rawOffsetX * scale,
     top: anchor.y - height * ay,
     width,
     height,
+  }
+}
+
+/**
+ * 将绘制目标矩形取整到设备像素边界，避免 Canvas 亚像素采样发虚/横向抖动。
+ * 宽高取整后，脚底基线在画面内仍按 189/200 的固定比例落在同一像素行（同尺寸帧不跳动）。
+ */
+export function roundPoseDrawRect(rect: {
+  left: number
+  top: number
+  width: number
+  height: number
+}): { left: number; top: number; width: number; height: number } {
+  return {
+    left: Math.round(Number.isFinite(rect.left) ? rect.left : 0),
+    top: Math.round(Number.isFinite(rect.top) ? rect.top : 0),
+    width: Math.max(1, Math.round(Number.isFinite(rect.width) ? rect.width : 1)),
+    height: Math.max(1, Math.round(Number.isFinite(rect.height) ? rect.height : 1)),
   }
 }

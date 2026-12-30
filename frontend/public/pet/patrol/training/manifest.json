@@ -1,0 +1,177 @@
+{
+  "version": "4.0.0",
+  "source": "generated_training_patrol_pack",
+  "outfit": "training",
+  "cellSize": 200,
+  "columns": 13,
+  "rows": 1,
+  "frameKeys": [
+    "walk_r_1",
+    "walk_r_2",
+    "walk_r_3",
+    "walk_l_1",
+    "walk_l_2",
+    "walk_l_3",
+    "bump_r_brake",
+    "bump_r_pivot",
+    "bump_l_brake",
+    "bump_l_pivot",
+    "turn_front",
+    "turn_l",
+    "turn_r"
+  ],
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "baselineY": 189,
+  "sequence": {
+    "walkRightLoop": [
+      {
+        "frame": "walk_r_1",
+        "ms": 120
+      },
+      {
+        "frame": "walk_r_2",
+        "ms": 120
+      },
+      {
+        "frame": "walk_r_3",
+        "ms": 120
+      }
+    ],
+    "turnRightToLeft": [
+      {
+        "frame": "bump_r_brake",
+        "ms": 160
+      },
+      {
+        "frame": "bump_r_pivot",
+        "ms": 130
+      },
+      {
+        "frame": "turn_front",
+        "ms": 110
+      },
+      {
+        "frame": "turn_l",
+        "ms": 120
+      }
+    ],
+    "walkLeftLoop": [
+      {
+        "frame": "walk_l_1",
+        "ms": 120
+      },
+      {
+        "frame": "walk_l_2",
+        "ms": 120
+      },
+      {
+        "frame": "walk_l_3",
+        "ms": 120
+      }
+    ],
+    "turnLeftToRight": [
+      {
+        "frame": "bump_l_brake",
+        "ms": 160
+      },
+      {
+        "frame": "bump_l_pivot",
+        "ms": 130
+      },
+      {
+        "frame": "turn_front",
+        "ms": 110
+      },
+      {
+        "frame": "turn_r",
+        "ms": 120
+      }
+    ]
+  },
+  "walkFrameMs": 120,
+  "states": {
+    "IDLE": {
+      "loop": false,
+      "frames": []
+    },
+    "WALK_RIGHT": {
+      "loop": true,
+      "frames": [
+        {
+          "frame": "walk_r_1",
+          "ms": 120
+        },
+        {
+          "frame": "walk_r_2",
+          "ms": 120
+        },
+        {
+          "frame": "walk_r_3",
+          "ms": 120
+        }
+      ]
+    },
+    "WALK_LEFT": {
+      "loop": true,
+      "frames": [
+        {
+          "frame": "walk_l_1",
+          "ms": 120
+        },
+        {
+          "frame": "walk_l_2",
+          "ms": 120
+        },
+        {
+          "frame": "walk_l_3",
+          "ms": 120
+        }
+      ]
+    },
+    "BUMP_TURN_RIGHT": {
+      "loop": false,
+      "frames": [
+        {
+          "frame": "bump_r_brake",
+          "ms": 160
+        },
+        {
+          "frame": "bump_r_pivot",
+          "ms": 130
+        },
+        {
+          "frame": "turn_front",
+          "ms": 110
+        },
+        {
+          "frame": "turn_l",
+          "ms": 120
+        }
+      ]
+    },
+    "BUMP_TURN_LEFT": {
+      "loop": false,
+      "frames": [
+        {
+          "frame": "bump_l_brake",
+          "ms": 160
+        },
+        {
+          "frame": "bump_l_pivot",
+          "ms": 130
+        },
+        {
+          "frame": "turn_front",
+          "ms": 110
+        },
+        {
+          "frame": "turn_r",
+          "ms": 120
+        }
+      ]
+    }
+  }
+}

@@ -225,7 +225,7 @@ export const PET_ANIMATION_STATES: Record<PetAnimationStateId, PetAnimationState
     loop: true,
     interruptible: true,
     chain: 'ambient',
-    poses: ['walk_1', 'walk_2', 'walk_3', 'walk_4'],
+    poses: ['walk_1', 'walk_2', 'walk_3'],
     events: {
       ...AMBIENT_RETURN,
       run: 'run',

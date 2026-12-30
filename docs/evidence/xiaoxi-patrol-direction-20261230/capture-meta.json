@@ -1,0 +1,89 @@
+{
+  "viewport": "1280x720",
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "attempts": 1087,
+  "results": [
+    {
+      "id": "03-walk-left",
+      "title": "向左走 direction=-1",
+      "frozen": {
+        "patrolState": "walk",
+        "frame": "walk_l_2",
+        "drawPose": "walk_l_2",
+        "mirror": false,
+        "bakedFacing": "left",
+        "direction": -1,
+        "patrolX": 957.6099999999965,
+        "minX": 268,
+        "maxX": 1172,
+        "turnKind": null,
+        "atlasReady": true,
+        "domDirection": "left",
+        "domFrame": "walk_l_2"
+      },
+      "url": "http://127.0.0.1:5173"
+    },
+    {
+      "id": "04-bump-left-brake",
+      "title": "触左边界 minX 刹停（手朝左←）",
+      "frozen": {
+        "patrolState": "turn",
+        "frame": "bump_l_brake",
+        "drawPose": "bump_l_brake",
+        "mirror": false,
+        "bakedFacing": "left",
+        "direction": -1,
+        "patrolX": 268,
+        "minX": 268,
+        "maxX": 1172,
+        "turnKind": "leftToRight",
+        "atlasReady": true,
+        "domDirection": "left",
+        "domFrame": "bump_l_brake"
+      },
+      "url": "http://127.0.0.1:5173"
+    },
+    {
+      "id": "01-walk-right",
+      "title": "向右走 direction=+1",
+      "frozen": {
+        "patrolState": "walk",
+        "frame": "walk_r_1",
+        "drawPose": "walk_r_1",
+        "mirror": false,
+        "bakedFacing": "right",
+        "direction": 1,
+        "patrolX": 268.15014726028807,
+        "minX": 268,
+        "maxX": 1172,
+        "turnKind": null,
+        "atlasReady": true,
+        "domDirection": "right",
+        "domFrame": "walk_r_1"
+      },
+      "url": "http://127.0.0.1:5173"
+    },
+    {
+      "id": "02-bump-right-brake",
+      "title": "触右边界 maxX 刹停（手朝右→）",
+      "frozen": {
+        "patrolState": "turn",
+        "frame": "bump_r_brake",
+        "drawPose": "bump_r_brake",
+        "mirror": false,
+        "bakedFacing": "right",
+        "direction": 1,
+        "patrolX": 1172,
+        "minX": 268,
+        "maxX": 1172,
+        "turnKind": "rightToLeft",
+        "atlasReady": true,
+        "domDirection": "right",
+        "domFrame": "bump_r_brake"
+      },
+      "url": "http://127.0.0.1:5173"
+    }
+  ]
+}

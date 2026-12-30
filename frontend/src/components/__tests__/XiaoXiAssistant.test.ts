@@ -690,7 +690,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('收起态小气泡可拖动，松手重力回到底部停靠栏并记忆位置，不误弹面板，点击仍可展开', async () => {
+  it('收起态小气泡可拖动，松手停在页面任意落点并记忆位置，不误弹面板，点击仍可展开', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 200 }))
     const wrapper = mountAssistant()
@@ -709,10 +709,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
 
-    // 重力回弹完成后落到底部停靠栏（x 保持拖动偏移 240，y 为停靠基线 664）并持久化。
+    // 自由悬浮：松手后留在拖放落点（x=240, y=220）并持久化，不再强制坠回底部停靠栏。
     await vi.advanceTimersByTimeAsync(1200)
     await nextTick()
-    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) ?? '{}')).toEqual({ x: 240, y: 664 })
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) ?? '{}')).toEqual({ x: 240, y: 220 })
     expect(fab.attributes('style') ?? '').toContain('240px')
 
     await fab.trigger('click')
@@ -920,7 +920,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，松手重力落到底部停靠栏并重新参与空闲归边', async () => {
+  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，松手自由悬浮在落点并重新参与空闲归边', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
     const wrapper = mountAssistant()
@@ -950,11 +950,11 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.classes()).not.toContain('xiaoxi-fab--dragging')
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
 
-    // 松手后重力回弹约 0.7s 落到底部停靠栏：x 保持被拖出的位置，y 落在底部基线。
+    // 自由悬浮：松手停在拖出的落点（x 保持，y=280），不再强制坠到底部停靠栏。
     await vi.advanceTimersByTimeAsync(800)
     await nextTick()
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 96 - 160, y: 664 })
+      .toEqual({ x: window.innerWidth - 96 - 160, y: 280 })
 
     // 归边空闲计时从松手时重新起算：总计 10 秒时刻才收成侧边箭头。
     await vi.advanceTimersByTimeAsync(9_199)
@@ -994,7 +994,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('拖动时不会自动归边，松手重力落到底部停靠栏并重新计时归边，归边不覆盖已记忆的站位', async () => {
+  it('拖动时不会自动归边，松手自由悬浮在落点并重新计时归边，归边不覆盖已记忆的站位', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 200 }))
     const wrapper = mountAssistant()
@@ -1007,11 +1007,11 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
 
-    // 重力回弹完成：x 保持 300，y 停到底部停靠基线 664，并写入站位记忆。
+    // 自由悬浮：松手停在落点（x=300, y=250）并写入站位记忆，不再强制落到底部。
     await vi.advanceTimersByTimeAsync(800)
     await nextTick()
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: 300, y: 664 })
+      .toEqual({ x: 300, y: 250 })
 
     // 归边倒计时从松手时重新计算：再过 9.2 秒仍未归边，满 10 秒后贴上右侧箭头，且不改写已记忆的站位。
     await vi.advanceTimersByTimeAsync(9_199)
@@ -1019,7 +1019,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: 300, y: 664 })
+      .toEqual({ x: 300, y: 250 })
     wrapper.unmount()
   })
 

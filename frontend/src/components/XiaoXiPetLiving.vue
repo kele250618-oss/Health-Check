@@ -42,6 +42,8 @@ const debugVisible = ref<boolean>(
 )
 
 interface DebugStats extends Omit<PetDebugSnapshot, 'state'> {
+  walkPhase?: number
+  turnFrame?: string | null
   state: PetStateId
   intimacy: number
   syncStatus: PetStateSyncStatus
@@ -80,6 +82,22 @@ function emptyStats(): DebugStats {
     reducedMotion: false,
     hidden: false,
     debug: false,
+    patrolAtlasReady: false,
+    patrolState: 'idle',
+    patrolFrame: 'idle',
+    patrolDrawPose: 'idle',
+    patrolMirror: false,
+    patrolBounds: { minX: 0, maxX: 0, trackWidth: 0, sidebarRight: 0 },
+    patrolMinX: 0,
+    patrolMaxX: 0,
+    patrolTrackWidth: 0,
+    patrolDistToLeft: 0,
+    patrolDistToRight: 0,
+    patrolTargetX: null,
+    patrolStep: 0,
+    patrolTurnKind: null,
+    patrolTurnRemainingMs: 0,
+    patrolIdleRemainingMs: 0,
     intimacy: 0,
     syncStatus: 'idle',
     syncErrors: 0,
@@ -201,6 +219,13 @@ function exposeDebugGlobal(): void {
     get sync() {
       return sync
     },
+    get minX() { return props.pet.patrolBounds.value.minX },
+    get maxX() { return props.pet.patrolBounds.value.maxX },
+    get distToLeft() { return engine?.getSnapshot().distToLeft },
+    get distToRight() { return engine?.getSnapshot().distToRight },
+    get targetX() { return props.pet.patrolTargetX.value },
+    get walkPhase() { return props.pet.walkPhase.value },
+    get turnFrame() { return props.pet.turnPause.value ? props.pet.walkFrameKey.value : null },
     triggerSleep: debugSleep,
     triggerWake: debugWake,
     triggerFall: debugFall,
@@ -369,6 +394,25 @@ const blanketSummary = computed(() => {
   const b = stats.blanket
   return `${b.mode}${b.visible ? '' : '（隐藏）'} · ${Math.round(b.x)},${Math.round(b.y)} · 盖 ${Math.round(b.coverProgress * 100)}%`
 })
+const patrolSummary = computed(() => {
+  const state = stats.patrolState ?? 'idle'
+  const frame = stats.patrolFrame || 'idle'
+  const drawn = stats.patrolDrawPose || 'idle'
+  return `${state} · ${frame} → ${drawn}${stats.patrolMirror ? '（镜像）' : ''}`
+})
+const patrolTrackSummary = computed(() => {
+  const round = (v: number | undefined) => Math.round(Number(v) || 0)
+  return `轨道 [${round(stats.patrolMinX)}, ${round(stats.patrolMaxX)}] · 宽 ${round(stats.patrolTrackWidth)} · 左剩 ${round(stats.patrolDistToLeft)} / 右剩 ${round(stats.patrolDistToRight)}`
+})
+const patrolPlanSummary = computed(() => {
+  const round = (v: number | undefined) => Math.round(Number(v) || 0)
+  const target = stats.patrolTargetX == null ? '—' : String(round(stats.patrolTargetX))
+  const turn = stats.patrolTurnKind
+    ? `${stats.patrolTurnKind} ${round(stats.patrolTurnRemainingMs)}ms`
+    : `—`
+  const atlas = stats.patrolAtlasReady ? '就绪' : '回退'
+  return `目标 ${target} · 步距 ${round(stats.patrolStep)} · 转身 ${turn} · 驻留 ${round(stats.patrolIdleRemainingMs)}ms · 图集 ${atlas}`
+})
 </script>
 
 <template>
@@ -404,6 +448,34 @@ const blanketSummary = computed(() => {
           <small data-testid="pet-debug-velocity" :data-vx="stats.vx" :data-vy="stats.vy">
             vx {{ stats.vx }} px/s · vy {{ stats.vy }} px/s · 朝向 {{ stats.facing }}
           </small>
+        </div>
+        <div class="xiaoxi-pet-debug__cell xiaoxi-pet-debug__cell--wide">
+          <label>散步巡逻</label>
+          <b
+            data-testid="pet-debug-patrol"
+            :data-patrol-state="stats.patrolState"
+            :data-walk-phase="stats.walkPhase"
+            :data-turn-frame="stats.turnFrame ?? ''"
+            :data-patrol-frame="stats.patrolFrame"
+            :data-patrol-draw="stats.patrolDrawPose"
+            :data-patrol-atlas="stats.patrolAtlasReady ? 'true' : 'false'"
+          >{{ patrolSummary }} · 相位 {{ (stats.walkPhase ?? 0).toFixed(2) }}</b>
+          <small
+            data-testid="pet-debug-patrol-bounds"
+            :data-min-x="stats.patrolMinX"
+            :data-max-x="stats.patrolMaxX"
+            :data-track-width="stats.patrolTrackWidth"
+            :data-dist-left="stats.patrolDistToLeft"
+            :data-dist-right="stats.patrolDistToRight"
+          >{{ patrolTrackSummary }}</small>
+          <small
+            data-testid="pet-debug-patrol-plan"
+            :data-target-x="stats.patrolTargetX ?? ''"
+            :data-step="stats.patrolStep"
+            :data-turn-kind="stats.patrolTurnKind ?? ''"
+            :data-turn-remaining="stats.patrolTurnRemainingMs"
+            :data-idle-remaining="stats.patrolIdleRemainingMs"
+          >{{ patrolPlanSummary }}</small>
         </div>
         <div class="xiaoxi-pet-debug__cell xiaoxi-pet-debug__cell--wide">
           <label>被子场景</label>

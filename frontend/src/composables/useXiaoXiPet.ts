@@ -33,6 +33,16 @@ import {
   type XiaoXiWardrobeOutfitMeta,
   type XiaoXiWardrobeSuggestionContext,
 } from '@/config/xiaoxiWardrobe'
+import {
+  XIAOXI_PATROL_FALLBACK_WALK_POSES,
+  isXiaoXiPatrolFrameKey,
+  xiaoXiPatrolAnchorOffsetX,
+  xiaoXiPatrolBakedFacing,
+  xiaoXiPatrolFallbackWalkPoseByIndex,
+  xiaoXiPatrolFrameUrl,
+  xiaoXiPatrolOutfitSupportsPack,
+  type XiaoxiPatrolBakedFacing,
+} from '@/config/xiaoxiPatrol'
 
 export type XiaoXiPetFrame = XiaoXiFrame64Key
 export type {
@@ -50,7 +60,6 @@ import {
   ASSISTANT_PAT_BUBBLE_MS,
   ASSISTANT_PAT_COOLDOWN_MS,
   ASSISTANT_PET_BASE_SIZE,
-  ASSISTANT_PET_TRACK_MARGIN,
   ASSISTANT_PET_COMPACT_SIZE,
   ASSISTANT_PET_SLEEP_AFTER_MS,
   ASSISTANT_PET_WALK_SPEED,
@@ -147,6 +156,8 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   patrolIdle: Ref<boolean>
   fabStyle: Ref<Record<string, string>>
   fabDocked: Ref<boolean>
+  /** 当前巡逻是否位于默认底部停靠栏（拖到任意高度悬浮巡逻时为 false）。 */
+  patrolDockedAtBottom: ComputedRef<boolean>
   fabClassNames: Ref<Record<string, boolean>>
   blushing: Ref<boolean>
   overlayState: Ref<MascotPetState>
@@ -190,6 +201,16 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   wardrobeAction: ComputedRef<XiaoXiWardrobeLookupAction>
   /** 当前对外穿搭帧元数据（webp/png 路径、脚底基线画布、时长、阴影/离地档位、桥接帧等）。 */
   wardrobeFrame: ComputedRef<XiaoXiWardrobeFrameMeta>
+  /** 当前实际巡逻帧键（walk_r_* / walk_l_* / bump_* / turn_*；非巡逻态为空串）。 */
+  patrolFrameKey: ComputedRef<string>
+  /** DOM 回退层专用：运动装 200×200 原生巡逻帧 URL（其他穿搭/非巡逻态为空串）。 */
+  patrolDomFrameSrc: ComputedRef<string>
+  /** DOM 回退层专用：原生巡逻帧已预烘焙的像素朝向；非原生帧为 null。 */
+  patrolDomBakedFacing: ComputedRef<XiaoxiPatrolBakedFacing | null>
+  /** DOM 回退层专用：原生巡逻帧视觉重心补偿（源帧 200×200 像素，正值向右）；无补偿为 0。 */
+  patrolDomAnchorOffsetX: ComputedRef<number>
+  /** DOM 回退层专用：无独立素材时映射到旧 Q 版 walk_a/b/c 或 idle 的动作键。 */
+  patrolDomFrame: ComputedRef<XiaoXiPetFrame>
   /** 「穿搭与帧预设」当前选择（auto/calm/walking/focus/cheer/rest），持久化到 localStorage。 */
   framePreset: Ref<XiaoXiFramePresetId>
   setFramePreset: (preset: XiaoXiFramePresetId | string) => void
@@ -378,7 +399,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     }, durationMs)
   }
   /** 散步节奏：短巡逻后自然停步（idle 呼吸），再继续巡逻；交互/菜单/抽屉期间不推进。 */
-  const patrolIdle = ref(false)
   /** 交互/外部浮层造成的暂停（不含自然停步）。 */
   const interactionPaused = computed(
     () =>
@@ -395,14 +415,19 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       framePreset.value !== 'auto',
   )
 
-  const paused = computed(() => interactionPaused.value || patrolIdle.value)
 
+  /**
+   * 主内容区 `.main` 的原始 left 坐标（无侧栏/窄屏 <768 返回 0）。
+   * 仅由 placement 的 ResizeObserver / resize 事件调用并缓存，rAF 内不测 DOM。
+   */
   function petTrackLeft(): number {
-    if (typeof document === 'undefined') return ASSISTANT_PET_TRACK_MARGIN
+    if (typeof document === 'undefined' || typeof window === 'undefined') return 0
+    const viewportWidth = window.innerWidth || document.documentElement?.clientWidth || 0
+    if (viewportWidth < 768) return 0
     const main = document.querySelector('.main') as HTMLElement | null
     const rect = main?.getBoundingClientRect()
-    if (rect && Number.isFinite(rect.left) && rect.left > 0) return Math.ceil(rect.left) + ASSISTANT_PET_TRACK_MARGIN
-    return ASSISTANT_PET_TRACK_MARGIN
+    if (rect && Number.isFinite(rect.left) && rect.left > 0) return rect.left
+    return 0
   }
 
   // ---------------------------------------------------------------- 桌宠基础状态机 / 巡逻 / 换装
@@ -415,9 +440,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     },
     viewport,
     size,
-    paused: () => paused.value,
+    paused: () => interactionPaused.value,
     thinking: options.thinking,
-    trackLeft: petTrackLeft,
+    sidebarRight: petTrackLeft,
     speed: ASSISTANT_PET_WALK_SPEED,
     speedMultiplier: () => (sprintMode.value ? 1.45 : 1),
     sleepAfterMs: ASSISTANT_PET_SLEEP_AFTER_MS,
@@ -514,13 +539,10 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     hovering,
     hoverPatrolHold,
     waking,
-    patrolIdle,
     activityMode,
     menuOpen,
     alarmDialogOpen,
     alwaysOnTop,
-    pageHidden,
-    interactionPaused,
     canvasMotion,
     base,
     options,
@@ -544,6 +566,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     visualPosition,
     visualSize,
     fabDocked,
+    patrolDockedAtBottom,
     fabStyle,
     fabClassNames,
     activeBounds,
@@ -826,7 +849,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     activeBounds,
     restoreHomeStaging,
     setLastEdgeY,
-    savePosition: saveAssistantPosition,
+    savePosition: (next) => {
+      // 拖放到任意位置后同步本体站位记忆，避免侧边收起再展开时跳回旧位置。
+      homePosition.value = { ...next }
+      saveAssistantPosition(next)
+    },
     behavior: behaviorMachine,
     bubbles,
     playCues,
@@ -907,7 +934,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     }
     return XIAO_XI_FAST_LOOPS[name]
   }
-  /** 散步 220ms 步进（walk_1..walk_4，与 useMascotPet 的 WalkCycle 同步）；慢跑 110ms 步进（run_1..run_3）；其余按帧时长节流。 */
+  /** 散步 220ms 步进（walk_1..walk_3 直行，walk_4 仅在边界转身缓冲显示）；慢跑 110ms 步进（run_1..run_3）；其余按帧时长节流。 */
   const WALK_STEP_INTERVAL_MS = 220
   const RUN_STEP_INTERVAL_MS = 110
   watch(
@@ -987,14 +1014,16 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (clickHappy.value) return 'heart_hands'
     if (hovering.value) return 'wave_happy'
     if (state === 'walk') {
-      if (base.turnPause.value) return 'idle'
       if (sprintMode.value) {
         const runFrames = resolveLoopFrames('run')
         return runFrames[loopIndex.value % runFrames.length] ?? 'run_1'
       }
-      const walkFrames = resolveLoopFrames('walk')
-      // 显式按 WalkCycle 同朝向帧索引取样；相位由 rAF 累加器推进，不由 Vue 渲染重置。
-      return walkFrames[base.walkFrameIndex.value % walkFrames.length] ?? 'walk_1'
+      // 散步/转身帧由 WalkController 唯一驱动：直接消费其 frameKey（含新运动装巡逻帧与 440ms 转身四段）。
+      // 非边界静默驻留时控制器 state=idle，此时回落到 idle，而不是反复播放 walk 首帧。
+      if (base.patrolState.value === 'walk' || base.patrolState.value === 'turn') {
+        return base.walkFrameKey.value as unknown as XiaoXiPetFrame
+      }
+      return 'idle'
     }
     if (state === 'sleep') {
       const sleepFrames = resolveLoopFrames('sleep')
@@ -1006,7 +1035,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     return 'idle'
   })
   const frame = computed<XiaoXiPetFrame>(() => rawFrame.value)
-  const frameMeta = computed<XiaoXiFrame64Meta>(() => XIAO_XI_64_FRAME_MAP[rawFrame.value])
+  const frameMeta = computed<XiaoXiFrame64Meta>(
+    () => XIAO_XI_64_FRAME_MAP[rawFrame.value] ?? XIAO_XI_64_FRAME_MAP.idle,
+  )
   /** 新 16 动作语义键：把内部旧 64 帧键收敛到 4 套穿搭切图的动作列（sleep → rest/f15）。 */
   const wardrobeAction = computed<XiaoXiWardrobeLookupAction>(() =>
     normalizeXiaoXiWardrobeAction(rawFrame.value),
@@ -1014,6 +1045,47 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const wardrobeFrame = computed<XiaoXiWardrobeFrameMeta>(() =>
     xiaoXiWardrobeFrame(wardrobeOutfit.value, wardrobeAction.value),
   )
+
+  /** 当前是否处于由 WalkController 驱动的实际巡逻（行走或转身，不含非边界静默驻留）。 */
+  const patrolFrameActive = computed<boolean>(() => {
+    if (base.state.value !== 'walk' || (sprintMode.value && !base.turnPause.value)) return false
+    if (dragging.value || settling.value || chatSubmitActive.value) return false
+    if (framePreset.value !== 'auto' || activityMode.value !== null) return false
+    return base.patrolState.value === 'walk' || base.patrolState.value === 'turn'
+  })
+  /**
+   * DOM 回退层：运动装直接走 200×200 独立巡逻帧 URL（无需 background-position）；
+   * 其余穿搭在转身阶段回退各自 idle 正面帧，行走回退既有 Q 版 walk_a/b/c。
+   */
+  const patrolFrameKey = computed<string>(() => (patrolFrameActive.value ? base.walkFrameKey.value : ''))
+  const patrolDomFrameSrc = computed<string>(() => {
+    if (!patrolFrameActive.value) return ''
+    const key = base.walkFrameKey.value
+    if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return ''
+    return xiaoXiPatrolFrameUrl(wardrobeOutfit.value, key, 'webp')
+  })
+  const patrolDomBakedFacing = computed<XiaoxiPatrolBakedFacing | null>(() => {
+    if (!patrolFrameActive.value) return null
+    if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return null
+    return xiaoXiPatrolBakedFacing(base.walkFrameKey.value)
+  })
+  const patrolDomAnchorOffsetX = computed<number>(() => {
+    if (!patrolFrameActive.value) return 0
+    if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return 0
+    return xiaoXiPatrolAnchorOffsetX(base.walkFrameKey.value)
+  })
+  const patrolDomFrame = computed<XiaoXiPetFrame>(() => {
+    if (!patrolFrameActive.value) return rawFrame.value
+    const key = base.walkFrameKey.value
+    if (xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value) && isXiaoXiPatrolFrameKey(key)) {
+      return 'idle'
+    }
+    if (base.patrolState.value === 'walk' && key.startsWith('walk_')) {
+      return (xiaoXiPatrolFallbackWalkPoseByIndex(base.walkFrameIndex.value, key) ??
+        XIAOXI_PATROL_FALLBACK_WALK_POSES[0]) as XiaoXiPetFrame
+    }
+    return 'idle'
+  })
 
   function clearWakeTimer(): void {
     if (wakeTimer !== undefined) {
@@ -1505,6 +1577,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     suggestWardrobeOutfit,
     wardrobeAction,
     wardrobeFrame,
+    patrolFrameKey,
+    patrolDomFrameSrc,
+    patrolDomBakedFacing,
+    patrolDomAnchorOffsetX,
+    patrolDomFrame,
     scale,
     size,
     baseSize,
@@ -1515,9 +1592,10 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     edgeTab,
     dragging,
     hovering,
-    patrolIdle,
+    patrolIdle: computed(() => base.patrolIdleRemainingMs.value > 0),
     fabStyle,
     fabDocked,
+    patrolDockedAtBottom,
     fabClassNames,
     blushing,
     overlayState,

@@ -67,7 +67,7 @@ describe('xiaoxiFrames64 64 帧动作图配置', () => {
   })
 
   it('多帧循环组、表情最短停留与桥接链配置正确', () => {
-    expect([...XIAO_XI_64_LOOPS.walk]).toEqual(['walk_1', 'walk_2', 'walk_3', 'walk_4'])
+    expect([...XIAO_XI_64_LOOPS.walk]).toEqual(['walk_1', 'walk_2', 'walk_3'])
     expect([...XIAO_XI_64_LOOPS.run]).toEqual(['run_1', 'run_2', 'run_3'])
     expect([...XIAO_XI_64_LOOPS.sleep]).toEqual(['sleep_pillow', 'nod_doze'])
     expect(getXiaoXiFrame64Meta('pom_cheer').minHoldMs).toBeGreaterThanOrEqual(600)

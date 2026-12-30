@@ -23,8 +23,8 @@ function setup(options: SetupOptions = {}) {
     paused: () => paused.value,
     thinking: () => thinking.value,
     reducedMotion: () => reduced.value,
-    trackLeft: () => 12,
-    speed: 100,
+    sidebarRight: () => 0,
+    speed: 64,
     sleepAfterMs: 5000,
     patCooldownMs: 4000,
     patBubbleMs: 2600,
@@ -55,14 +55,15 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     window.localStorage.clear()
   })
 
-  it('宽屏默认在安全停靠栏内散步，到达边界自动反向且不越界', async () => {
-    active = setup({ width: 1440, height: 900 })
+  it('宽屏默认在安全停靠栏内散步，帧/坐标始终在轨道内且脚底基线不跳动', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet } = active
-    // 轨道：left=12，right=1440-96-12=1332，y=900-96-8=796
+    // 轨道：minX=max(12, 0+12)=12，maxX=1440-96-12=1332，y=900-96-8=796
     expect(pet.patrolMode.value).toBe(true)
     expect(pet.walking.value).toBe(true)
     expect(pet.state.value).toBe('walk')
     expect(pet.track.value).toEqual({ left: 12, right: 1332, y: 796 })
+    expect(pet.patrolBounds.value).toEqual({ minX: 12, maxX: 1332, trackWidth: 1320, sidebarRight: 0 })
     expect(pet.x.value).toBe(1332)
     expect(pet.y.value).toBe(796)
     expect(pet.direction.value).toBe(-1)
@@ -70,18 +71,16 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     await vi.advanceTimersByTimeAsync(600)
     expect(pet.x.value).toBeLessThan(1332)
     expect(pet.x.value).toBeGreaterThanOrEqual(12)
-
-    // 走到左边界：1320px / 100px/s ≈ 13.2s；继续走会反向向右
-    await vi.advanceTimersByTimeAsync(13_500)
-    expect(pet.x.value).toBeGreaterThanOrEqual(12)
-    expect(pet.x.value).toBeLessThanOrEqual(1332)
-    expect(pet.direction.value).toBe(1)
-    const flippedAt = pet.x.value
-
-    await vi.advanceTimersByTimeAsync(800)
-    expect(pet.x.value).toBeGreaterThan(flippedAt)
     expect(pet.y.value).toBe(796)
     expect(pet.state.value).toBe('walk')
+    expect(pet.patrolState.value).toBe('walk')
+    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[123]$/)
+    expect(pet.walkFrameKey.value).not.toMatch(/bump_|turn_/)
+
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(pet.x.value).toBeGreaterThanOrEqual(12)
+    expect(pet.x.value).toBeLessThanOrEqual(1332)
+    expect(pet.y.value).toBe(796)
   })
 
   it('窄屏默认安全停靠（不自动散步）；显式开启后仍受安全停靠栏约束', async () => {
@@ -137,8 +136,8 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.state.value).toBe('walk')
   })
 
-  it('prefers-reduced-motion 下默认不散步，但用户显式点开散步仍可移动且不抑制归边', async () => {
-    active = setup({ width: 1440, height: 900 })
+  it('prefers-reduced-motion 下即使显式开启散步也保持 idle 不主动位移；恢复后可继续', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet, reduced } = active
     reduced.value = true
     await vi.advanceTimersByTimeAsync(0)
@@ -153,19 +152,22 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.patrolPreference.value).toBe(true)
     expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
     expect(pet.patrolMode.value).toBe(true)
-    expect(pet.walking.value).toBe(true)
     expect(pet.autoCollapseSuppressed.value).toBe(true)
+    // 减少动态效果：不主动位移，也不播放转身/步态
+    expect(pet.walking.value).toBe(false)
+    expect(pet.patrolState.value).toBe('idle')
     await vi.advanceTimersByTimeAsync(2000)
+    expect(pet.x.value).toBe(x)
+
+    reduced.value = false
+    await vi.advanceTimersByTimeAsync(500)
+    expect(pet.walking.value).toBe(true)
     expect(pet.x.value).not.toBe(x)
 
     pet.togglePatrol()
     expect(pet.patrolPreference.value).toBe(false)
     expect(pet.patrolMode.value).toBe(false)
     expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('off')
-
-    reduced.value = false
-    await vi.advanceTimersByTimeAsync(200)
-    expect(pet.patrolMode.value).toBe(false)
   })
 
   it('换装与配饰开关持久化，非法套装回退运动装', async () => {
@@ -293,71 +295,115 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.state.value).toBe('idle')
 
     active.pet.dispose()
-    active = setup({ width: 1440, height: 900, sleepAfterMs: 5000 })
+    active = setup({ width: 1440, height: 900, sleepAfterMs: 5000, random: () => 0.1 })
+    // t≈8s 处于单次散步后的 6500ms 静默驻留（patrolState=idle），但散步模式仍激活，不得误入 sleep。
     await vi.advanceTimersByTimeAsync(8000)
+    expect(active.pet.patrolMode.value).toBe(true)
+    expect(active.pet.patrolState.value).toBe('idle')
+    expect(active.pet.state.value).toBe('idle')
+    // 驻留结束（≈8.84s）后重新出发继续散步，仍未进入 sleep。
+    await vi.advanceTimersByTimeAsync(1500)
     expect(active.pet.state.value).toBe('walk')
+    expect(active.pet.patrolState.value).toBe('walk')
   })
 
-  it('到达边界先驻留 240ms 再翻面，且两次转向间隔受 800ms 冷却约束不来回摆头', async () => {
-    active = setup({ width: 150, height: 900 })
+  it('触边立即停步：520ms 四段碰边转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
+    // 轨道宽 120（minX=12, maxX=132）：x=55 朝右、random=1 → 步距 78 被钳到边界 132（剩余 77px）
+    active = setup({ width: 240, height: 900, speed: 64, random: () => 1 })
     const { pet } = active
     pet.togglePatrol()
-    // 轨道：left=12，right=150-96-12=42，初始在右边界向左走 30px 约 300ms。
     expect(pet.patrolMode.value).toBe(true)
-    expect(pet.track.value).toEqual({ left: 12, right: 42, y: 796 })
-    expect(pet.x.value).toBe(42)
-    expect(pet.direction.value).toBe(-1)
+    expect(pet.patrolBounds.value).toEqual({ minX: 12, maxX: 132, trackWidth: 120, sidebarRight: 0 })
+    pet.setPatrolAnchor(55)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(pet.x.value).toBe(55)
+    expect(pet.direction.value).toBe(1)
 
-    await vi.advanceTimersByTimeAsync(320)
-    expect(pet.x.value).toBe(12)
+    // 77px 经 180ms ease-out 起步 + 近边界 36px 减速至 35% 后触右边界
+    let elapsedToTurn = 0
+    while (!pet.turnPause.value && elapsedToTurn < 4000) {
+      await vi.advanceTimersByTimeAsync(16)
+      elapsedToTurn += 16
+    }
     expect(pet.turnPause.value).toBe(true)
-    expect(pet.direction.value).toBe(-1)
+    expect(pet.x.value).toBe(132)
+    expect(pet.direction.value).toBe(1)
+    expect(pet.patrolState.value).toBe('turn')
+    expect(pet.walkFrameKey.value).toBe('bump_r_brake')
+    expect(pet.y.value).toBe(796)
+    const xDuringTurn = pet.x.value
 
-    await vi.advanceTimersByTimeAsync(160)
-    // t≈480ms：仍在 240ms 转向驻留内，不移动、不翻面。
+    // 约 +170ms（turn≈170..186ms）：进入 130ms 的 bump_r_pivot 段，期间 x 不变、不翻面
+    await vi.advanceTimersByTimeAsync(170)
     expect(pet.turnPause.value).toBe(true)
-    expect(pet.direction.value).toBe(-1)
-    expect(pet.x.value).toBe(12)
+    expect(pet.x.value).toBe(xDuringTurn)
+    expect(pet.direction.value).toBe(1)
+    expect(pet.walkFrameKey.value).toBe('bump_r_pivot')
 
-    await vi.advanceTimersByTimeAsync(160)
-    // t≈640ms：驻留满 240ms 后翻转朝向为右并开始向右移动。
+    // 继续 140ms（turn≈310..326ms）：进入 110ms 的 turn_front 段，仍不位移
+    await vi.advanceTimersByTimeAsync(140)
+    expect(pet.patrolState.value).toBe('turn')
+    expect(pet.walkFrameKey.value).toBe('turn_front')
+    expect(pet.x.value).toBe(xDuringTurn)
+
+    // 再 250ms（转身总时长 520ms 已满）：翻面朝左开始行走，脚底基线不变
+    await vi.advanceTimersByTimeAsync(250)
     expect(pet.turnPause.value).toBe(false)
-    expect(pet.direction.value).toBe(1)
-    expect(pet.x.value).toBeGreaterThan(12)
-
-    await vi.advanceTimersByTimeAsync(220)
-    // 再次到达右边界，进入第二次驻留。
-    expect(pet.x.value).toBe(42)
-    expect(pet.turnPause.value).toBe(true)
-    expect(pet.direction.value).toBe(1)
-
-    await vi.advanceTimersByTimeAsync(400)
-    // 驻留 240ms 已过，但距上次翻面仍不足 800ms 冷却：保持驻留不抽动。
-    expect(pet.turnPause.value).toBe(true)
-    expect(pet.direction.value).toBe(1)
-    expect(pet.x.value).toBe(42)
-
-    await vi.advanceTimersByTimeAsync(280)
-    // 冷却满 800ms 后才翻回朝左，离开边界。
-    expect(pet.turnPause.value).toBe(false)
     expect(pet.direction.value).toBe(-1)
-    expect(pet.x.value).toBeLessThan(42)
+    expect(pet.patrolState.value).toBe('walk')
+    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[123]$/)
+    expect(pet.x.value).toBeLessThan(132)
+    expect(pet.y.value).toBe(796)
   })
 
-  it('安全停靠栏左边界可随侧栏宽度更新并重新钳制位置', async () => {
-    active = setup({ width: 1440, height: 900 })
+  it('安全停靠栏左边界随侧栏宽度更新并按公式留 12px 安全边距；窄屏忽略侧栏', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet } = active
     pet.refreshBounds(260)
-    expect(pet.track.value.left).toBe(260)
+    // minX = max(12, 260 + 12) = 272
+    expect(pet.track.value.left).toBe(272)
+    expect(pet.patrolBounds.value).toEqual({ minX: 272, maxX: 1332, trackWidth: 1060, sidebarRight: 260 })
     await vi.advanceTimersByTimeAsync(100)
-    expect(pet.x.value).toBeGreaterThanOrEqual(260)
+    expect(pet.x.value).toBeGreaterThanOrEqual(272)
     // 缩小窗口：位置被钳制回新轨道内
     active.viewport.value = { width: 1000, height: 700 }
     pet.refreshBounds(260)
     await vi.advanceTimersByTimeAsync(0)
     expect(pet.track.value.right).toBe(1000 - 96 - 12)
     expect(pet.x.value).toBeLessThanOrEqual(1000 - 96 - 12)
-    expect(pet.x.value).toBeGreaterThanOrEqual(260)
+    expect(pet.x.value).toBeGreaterThanOrEqual(272)
     expect(pet.y.value).toBe(700 - 96 - 8)
+    // 窄屏 <768：即使缓存过侧栏宽度，sidebarRight 也按 0 处理 → minX=12
+    active.viewport.value = { width: 720, height: 700 }
+    pet.refreshBounds(260)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(pet.patrolBounds.value.sidebarRight).toBe(0)
+    expect(pet.track.value.left).toBe(12)
+    expect(pet.track.value.right).toBe(720 - 96 - 12)
+    expect(pet.y.value).toBe(700 - 96 - 8)
+  })
+
+  it('巡逻支持被拖到任意高度悬浮：保留落点高度继续水平散步，贴底时仍吸附回默认停靠栏', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
+    const { pet } = active
+    const bottomY = 900 - 96 - 8
+    expect(pet.patrolAtBottom?.value).toBe(true)
+    expect(pet.y.value).toBe(bottomY)
+
+    pet.setPatrolAnchor(400, 220)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(pet.y.value).toBe(220)
+    expect(pet.track.value.y).toBe(220)
+    expect(pet.patrolAtBottom?.value).toBe(false)
+    await vi.advanceTimersByTimeAsync(1200)
+    expect(pet.y.value).toBe(220)
+    expect(pet.x.value).not.toBe(400)
+
+    // 落在默认底部停靠线附近（±24px 内）→ 重新吸附到底部停靠栏
+    pet.setPatrolAnchor(400, bottomY - 10)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(pet.y.value).toBe(bottomY)
+    expect(pet.track.value.y).toBe(bottomY)
+    expect(pet.patrolAtBottom?.value).toBe(true)
   })
 })

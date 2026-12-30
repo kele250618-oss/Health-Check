@@ -5,6 +5,7 @@ import PetCanvasRenderer from '@/components/PetCanvasRenderer.vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { PET_ATLAS_META } from '@/pet/animationConfig'
 import { XIAO_XI_WAVE_ASSET_VERSION, xiaoXiWardrobeOutfitAtlasCandidates } from '@/config/xiaoxiWardrobe'
+import { xiaoXiPatrolAnchorOffsetX } from '@/config/xiaoxiPatrol'
 import type { PetStateView } from '@/pet/petStateSync'
 
 interface FakeRendererInstance {
@@ -16,6 +17,7 @@ interface FakeRendererInstance {
   hasWave: boolean
   frames: Array<Record<string, unknown>>
   destroyed: boolean
+  clearCalls: number
   canvasMetrics: { width: number; height: number; dpr: number; scaleX: number; scaleY: number }
   currentBlinkAmount: number
   blinkTotal: number
@@ -35,6 +37,9 @@ vi.mock('@/pet/renderer', () => {
   class FakePetRenderer {
     isSupported = true
     hasAtlas = false
+    hasPatrol = false
+    async loadPatrolAtlas() { this.hasPatrol = true; return true }
+    clearPatrolAtlas() { this.hasPatrol = false }
     hasWave = false
     canvasMetrics = { width: 0, height: 0, dpr: 1, scaleX: 1, scaleY: 1 }
     currentBlinkAmount = 0
@@ -45,6 +50,7 @@ vi.mock('@/pet/renderer', () => {
     waveApplied: string[] = []
     frames: Array<Record<string, unknown>> = []
     destroyed = false
+    clearCalls = 0
 
     constructor(_canvas: HTMLCanvasElement) {
       rendererMock.instances.push(this)
@@ -75,6 +81,11 @@ vi.mock('@/pet/renderer', () => {
       this.canvasMetrics = { width: width * dpr, height: height * dpr, dpr, scaleX: dpr, scaleY: dpr }
     }
 
+    clear(): void {
+      // 穿搭切换/暂停/隐藏时清空旧画面，防止旧图集串色或残留上一帧重影。
+      this.clearCalls += 1
+    }
+
     render(frame: Record<string, unknown>): void {
       this.frames.push(frame)
     }
@@ -87,7 +98,7 @@ vi.mock('@/pet/renderer', () => {
       this.destroyed = true
     }
   }
-  return { PetRenderer: FakePetRenderer }
+  return { PetRenderer: FakePetRenderer, PET_VISUAL_SIZE: 128 }
 })
 
 interface TestPet {
@@ -98,6 +109,13 @@ interface TestPet {
   blinkSignal: ReturnType<typeof ref<number>>
   reducedMotion: ReturnType<typeof ref<boolean>>
   behaviorPose: ReturnType<typeof ref<string | null>>
+  patrolState: ReturnType<typeof ref<string>>
+  patrolStateId?: ReturnType<typeof ref<string>>
+  walkElapsedMs?: ReturnType<typeof ref<number>>
+  patrolWalkFrameElapsedMs?: ReturnType<typeof ref<number>>
+  patrolWalkFrameMs?: ReturnType<typeof ref<number>>
+  patrolTurnStageProgress: ReturnType<typeof ref<number>>
+  walkFrameKey: ReturnType<typeof ref<string>>
   walkFrameIndex: ReturnType<typeof ref<number>>
   direction: ReturnType<typeof ref<number>>
   dragging: ReturnType<typeof ref<boolean>>
@@ -123,6 +141,13 @@ function makePet(options: { outfit?: string; dragging?: boolean; edgeTab?: boole
     blinkSignal: ref(0),
     reducedMotion: ref(false),
     behaviorPose: ref<string | null>(null),
+    walkFrameKey: ref('idle'),
+    patrolState: ref('idle'),
+    patrolStateId: ref('IDLE'),
+    walkElapsedMs: ref(0),
+    patrolWalkFrameElapsedMs: ref(0),
+    patrolWalkFrameMs: ref(120),
+    patrolTurnStageProgress: ref(0),
     walkFrameIndex: ref(0),
     direction: ref(1),
     dragging: ref(options.dragging ?? false),
@@ -298,7 +323,7 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     wrapper.unmount()
   })
 
-  it('falling 期间抓起且保持按住：recover 时衔接 grabbed，只发一次 dragStart、不发 dragEnd', async () => {
+  it('falling 期间抓起且保持按住：recover 时衔接 grabbed，只发一次 dragStart；松手自由悬浮停在原地不再下坠', async () => {
     const { wrapper, pet, vm } = await mountRenderer()
     vm.triggerFall()
     pet.dragging.value = true
@@ -323,17 +348,19 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     expect(wrapper.emitted('action')?.filter((args) => (args[0] as { type: string }).type === 'dragStart')).toHaveLength(1)
     expect(wrapper.emitted('action')?.filter((args) => (args[0] as { type: string }).type === 'dragEnd')).toHaveLength(0)
 
-    // 真正松手后才进入 falling 并上报一次 dragEnd
+    // 真正松手后上报一次 dragEnd，并直接停在当前悬空位置（自由悬浮），不再进入 falling/impact_fall。
     pet.dragging.value = false
     await nextTick()
     snap = vm.getSnapshot()
-    expect(snap.state).toBe('falling')
+    expect(snap.state).toBe('idle')
     expect(snap.externalDragging).toBe(false)
     expect(actionTypes(wrapper)).toEqual(['debugFall', 'dragStart', 'dragEnd'])
-    const untilDone = await advanceUntil(vm, (state) => state === 'idle' || state === 'walk')
-    expect(untilDone.reached).toBe(true)
-    // 真正松手后的落地恢复：仅一次 dragEnd，随后一次 fallRecovered
-    expect(actionTypes(wrapper)).toEqual(['debugFall', 'dragStart', 'dragEnd', 'fallRecovered'])
+    for (let i = 0; i < 4; i += 1) await advanceFrame()
+    snap = vm.getSnapshot()
+    expect(['idle', 'walk']).toContain(snap.state)
+    // 仍停留在抓取松手时的高度（visualPosition.y + pet.size.height），不回到底部地面 712。
+    expect(snap.y).toBeCloseTo(360 + (pet.size.value?.height ?? 96), 0)
+    expect(actionTypes(wrapper)).toEqual(['debugFall', 'dragStart', 'dragEnd'])
     wrapper.unmount()
   })
 
@@ -525,6 +552,136 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     expect(instance.applied).toEqual([PET_ATLAS_META.atlasUrl, restCandidates[0]])
   })
 
+  it.each(['sport', 'training', 'review', 'rest'])('%s 遵循巡逻控制器的步帧和转身帧，不二次翻面', async outfit => {
+    const pet = makePet({ outfit, patrolMode: true })
+    pet.walking.value = true
+    pet.state.value = 'walk'
+    const { wrapper, instance } = await mountRenderer(pet)
+    await flushPromises()
+    for (const side of ['r', 'l']) {
+      pet.direction.value = side === 'r' ? 1 : -1
+      for (const turning of [false, true]) {
+        pet.patrolState.value = turning ? 'turn' : 'walk'
+        pet.turnPause.value = turning
+        const keys = turning
+          ? ['bump_' + side + '_brake', 'bump_' + side + '_pivot', 'turn_front', side === 'r' ? 'turn_l' : 'turn_r']
+          : [1, 2, 3].map(n => 'walk_' + side + '_' + n)
+        for (const [i, key] of keys.entries()) {
+          pet.walkFrameIndex.value = i
+          pet.walkFrameKey.value = key
+          await advanceFrame(50)
+          const expectedOffsetY = outfit === 'sport' && !turning && key.endsWith('_2') ? -2 : 0
+          expect(instance.frames.at(-1)).toMatchObject({
+            // 非运动装无独立巡逻条图：直行按 3 拍索引 1→2→1 回退当前穿搭 walk_1/walk_2（避开偏正面的旧 walk_3 与转身帧 walk_4），
+            // 触边刹停/转身阶段统一回退当前穿搭自己的 idle 正面帧，不引用 sport 绿色巡逻帧。
+            // 旧图集行走帧像素本身朝左，因此非运动装仅向右走时镜像一次；原生巡逻帧（含 sport）恒不镜像。
+            pose: outfit === 'sport' ? key : turning ? 'idle' : ['walk_1', 'walk_2', 'walk_1'][i],
+            mirror: outfit !== 'sport' && !turning && side === 'r',
+            motion: { offsetY: expectedOffsetY, rotation: 0 },
+          })
+          if (outfit === 'sport') {
+            expect(instance.frames.at(-1)?.anchorOffsetX, key).toBe(xiaoXiPatrolAnchorOffsetX(key))
+          } else {
+            expect(instance.frames.at(-1)?.anchorOffsetX ?? 0, key).toBe(0)
+          }
+        }
+      }
+    }
+    wrapper.unmount()
+  })
+
+  it('运动装巡逻微弹性按真实帧键/阶段进度送入 renderer；reduced-motion 关闭但锚点补偿保留', async () => {
+    const pet = makePet({ outfit: 'sport', patrolMode: true })
+    pet.walking.value = true
+    pet.state.value = 'walk'
+    pet.patrolState.value = 'turn'
+    pet.turnPause.value = true
+    pet.direction.value = 1
+    const { wrapper, instance, vm } = await mountRenderer(pet)
+    await flushPromises()
+
+    pet.walkFrameKey.value = 'bump_r_brake'
+    pet.patrolTurnStageProgress.value = 0
+    await advanceFrame(50)
+    let last = instance.frames.at(-1) as { motion: { scaleX: number; scaleY: number; offsetY: number }; anchorOffsetX: number }
+    expect(last.motion.scaleX).toBeCloseTo(1.06, 6)
+    expect(last.motion.scaleY).toBeCloseTo(0.94, 6)
+    expect(last.anchorOffsetX).toBeCloseTo(0.5, 6)
+
+    pet.patrolTurnStageProgress.value = 0.42
+    await advanceFrame(50)
+    last = instance.frames.at(-1) as typeof last
+    expect(last.motion.scaleX).toBeCloseTo(0.96, 6)
+    expect(last.motion.scaleY).toBeCloseTo(1.03, 6)
+
+    pet.walkFrameKey.value = 'bump_r_pivot'
+    pet.patrolTurnStageProgress.value = 0.5
+    await advanceFrame(50)
+    last = instance.frames.at(-1) as typeof last
+    expect(last.motion.offsetY).toBeCloseTo(-5, 6)
+    expect(last.anchorOffsetX).toBeCloseTo(-2.1, 6)
+
+    pet.patrolState.value = 'walk'
+    pet.turnPause.value = false
+    pet.walkFrameKey.value = 'walk_r_2'
+    pet.patrolTurnStageProgress.value = 0
+    await advanceFrame(50)
+    last = instance.frames.at(-1) as typeof last
+    expect(last.motion.offsetY).toBe(-2)
+    expect(last.anchorOffsetX).toBeCloseTo(-1.1, 6)
+
+    // prefers-reduced-motion：微弹性关闭（硬切静态帧），但静态重心对齐补偿不参与动画、仍用于避免切换闪跳
+    pet.reducedMotion.value = true
+    await advanceFrame(50)
+    last = instance.frames.at(-1) as typeof last
+    expect(last.motion.scaleX).toBe(1)
+    expect(last.motion.scaleY).toBe(1)
+    expect(last.motion.offsetY).toBe(0)
+    expect(last.anchorOffsetX).toBeCloseTo(-1.1, 6)
+
+    const snap = vm.getSnapshot() as unknown as {
+      motionOffsetY?: number; motionScaleX?: number; patrolAnchorOffsetX?: number
+      patrolRenderedPose?: string; patrolRenderedKey?: string; patrolRenderedMirror?: boolean; patrolRenderedStageProgress?: number
+    }
+    expect(snap.motionOffsetY).toBe(0)
+    expect(snap.motionScaleX).toBe(1)
+    expect(snap.patrolAnchorOffsetX).toBeCloseTo(-1.1, 6)
+    // 渲染快照与实际送入 Canvas 的 motion/anchor 同帧：walk_r_2 即使 reducedMotion 也标注真实已绘姿态与朝向。
+    expect(snap.patrolRenderedPose).toBe('walk_r_2')
+    expect(snap.patrolRenderedKey).toBe('walk_r_2')
+    expect(snap.patrolRenderedMirror).toBe(false)
+    expect(snap.patrolRenderedStageProgress).toBe(0)
+    wrapper.unmount()
+  })
+
+  it('巡逻模式按当前落点高度悬浮绘制（不再锁死底部地面线）；Canvas scale 与 pet.size 一致（128 * scale = size）', async () => {
+    const pet = makePet({ patrolMode: true, outfit: 'rest' })
+    pet.size.value = { width: 144, height: 144 }
+    pet.scale.value = 1.5
+    pet.visualPosition.value = { x: 520, y: 240 }
+    pet.canvasMotion.patrolX = 600
+    pet.state.value = 'walk'
+    pet.walking.value = true
+    pet.patrolState.value = 'walk'
+    pet.direction.value = -1
+    pet.walkFrameKey.value = 'walk_l_2'
+    pet.walkFrameIndex.value = 1
+    const { wrapper, instance } = await mountRenderer(pet)
+    await flushPromises()
+    // 巡逻模式也尊重被拖放到任意高度的落点：visualPosition.y=240 + 144 = 384，而不是旧底部地面线 712。
+    pet.visualPosition.value = { x: 520, y: 240 }
+    await advanceFrame(50)
+    const frame = instance.frames.at(-1) as { y: number; x: number; scale: number; pose: string; mirror: boolean }
+    expect(frame.y).toBeCloseTo(384, 1)
+    expect(frame.x).toBeCloseTo(600 + 144 / 2, 1)
+    // Canvas 绘制尺寸 = 128 * scale = 144 = pet.size.height，与命中区/FAB 完全一致。
+    expect(frame.scale).toBeCloseTo(144 / 128, 5)
+    expect(frame.pose).toBe('walk_2')
+    // 非运动装回退旧 Atlas 的 walk_2 像素朝左，向左走不得再镜像（仅向右走镜像一次）。
+    expect(frame.mirror).toBe(false)
+    wrapper.unmount()
+  })
+
   it('悬停问候播放 8 帧招手（140ms/帧），退出问候后恢复常规姿态', async () => {
     const pet = makePet({ outfit: 'sport' })
     const { wrapper, instance, vm } = await mountRenderer(pet)
@@ -599,6 +756,60 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     const pose = String(instance.frames[instance.frames.length - 1]?.pose ?? '')
     expect(pose).not.toMatch(/^wave_/)
     expect(['greet', 'happy_wave', 'ok_sparkle', 'star_eyes']).toContain(pose)
+    wrapper.unmount()
+  })
+
+  it('巡逻帧区间自检 + 暂停清屏：WALK_* 只画 walk_*，BUMP_TURN_* 只画 bump/turn；隐藏/暂停立即清屏一次且不残留', async () => {
+    const pet = makePet({ outfit: 'sport', patrolMode: true })
+    pet.state.value = 'walk'
+    pet.walking.value = true
+    pet.patrolState.value = 'walk'
+    pet.patrolStateId!.value = 'WALK_RIGHT'
+    pet.direction.value = 1
+    pet.walkFrameKey.value = 'walk_r_2'
+    pet.walkFrameIndex.value = 1
+    const { wrapper, instance, vm } = await mountRenderer(pet)
+    await flushPromises()
+    await advanceFrame(50)
+    let snap = vm.getSnapshot() as unknown as {
+      patrolStateId?: string; patrolFrameGuardOk?: boolean; patrolWalkFrameMs?: number;
+      patrolRenderAlpha?: number; patrolRenderComposite?: string
+    }
+    expect(snap.patrolStateId).toBe('WALK_RIGHT')
+    expect(snap.patrolFrameGuardOk).toBe(true)
+    expect(snap.patrolWalkFrameMs).toBe(120)
+    expect(snap.patrolRenderAlpha).toBe(1)
+    expect(snap.patrolRenderComposite).toBe('source-over')
+
+    // 故意在 WALK_RIGHT 状态塞入 bump 帧 → 最小自检必须报 false（debug 下同时 console.warn）。
+    pet.walkFrameKey.value = 'bump_r_brake'
+    await advanceFrame(50)
+    snap = vm.getSnapshot() as unknown as typeof snap
+    expect(snap.patrolFrameGuardOk).toBe(false)
+
+    // 进入独立 BUMP_TURN_RIGHT 并画 bump 帧 → 守卫恢复 true。
+    pet.patrolState.value = 'turn'
+    pet.turnPause.value = true
+    pet.patrolStateId!.value = 'BUMP_TURN_RIGHT'
+    await advanceFrame(50)
+    snap = vm.getSnapshot() as unknown as typeof snap
+    expect(snap.patrolFrameGuardOk).toBe(true)
+
+    // 收起/隐藏（暂停）→ 立即 clear 一次；持续隐藏期间不重复清屏，也不残留上一帧。
+    const clearsBefore = instance.clearCalls
+    pet.hidden.value = true
+    await nextTick()
+    await advanceFrame(50)
+    expect(instance.clearCalls).toBe(clearsBefore + 1)
+    await advanceFrame(50)
+    expect(instance.clearCalls).toBe(clearsBefore + 1)
+
+    // 恢复显示 → 清屏标记复位并恢复正常绘制。
+    pet.hidden.value = false
+    await nextTick()
+    await advanceFrame(50)
+    expect(instance.frames.length).toBeGreaterThan(0)
+    expect(instance.clearCalls).toBe(clearsBefore + 1)
     wrapper.unmount()
   })
 })

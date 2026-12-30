@@ -55,13 +55,10 @@ export interface PetPlacementContext {
   hovering: Ref<boolean>
   hoverPatrolHold: Ref<boolean>
   waking: Ref<boolean>
-  patrolIdle: Ref<boolean>
   activityMode: Ref<XiaoXiPetActivityMode>
   menuOpen: Ref<boolean>
   alarmDialogOpen: Ref<boolean>
   alwaysOnTop: Ref<boolean>
-  pageHidden: Ref<boolean>
-  interactionPaused: ComputedRef<boolean>
   canvasMotion: { enabled: boolean; patrolX?: number; align: (x: number, y: number) => void }
   base: MascotPetApi
   options: {
@@ -92,6 +89,8 @@ export interface PetPlacementApi {
   visualPosition: ComputedRef<AssistantPosition>
   visualSize: ComputedRef<AssistantSize>
   fabDocked: ComputedRef<boolean>
+  /** 当前巡逻是否处于默认底部停靠栏（拖到页面其他高度悬浮巡逻时为 false）。 */
+  patrolDockedAtBottom: ComputedRef<boolean>
   fabStyle: ComputedRef<Record<string, string>>
   fabClassNames: ComputedRef<Record<string, boolean>>
   petTrackLeft: () => number
@@ -113,8 +112,7 @@ export interface PetPlacementApi {
 export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   const {
     viewport, scale, baseSize, size, position, homePosition, edgeTab, dragging, settling, pressed, hovering,
-    waking, patrolIdle, activityMode, menuOpen, alwaysOnTop, pageHidden,
-    interactionPaused, base, options,
+    waking, activityMode, menuOpen, alwaysOnTop, base, options,
   } = ctx
 
   /** 非巡逻模式下用户给小析选定的原始站位；贴边箭头/打开面板都不能覆盖它。 */
@@ -122,10 +120,6 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   let lastEdgeY: number | null = null
   let lastXSaveTimer: number | undefined
   let mainObserver: ResizeObserver | null = null
-  const PATROL_WALK_MS = 4200
-  const PATROL_IDLE_MS = 6500
-  let patrolWalkTimer: number | undefined
-  let patrolIdleTimer: number | undefined
 
   function setLastEdgeY(y: number | null): void {
     lastEdgeY = y
@@ -135,60 +129,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     return edgeTab.value ? { width: baseSize.value, height: EDGE_TAB.height } : size.value
   }
 
-  // ---------------------------------------------------------------- 巡逻节奏（短走 → 自然停步 → 继续）
-  function clearPatrolCycleTimers(): void {
-    if (patrolWalkTimer !== undefined) {
-      window.clearTimeout(patrolWalkTimer)
-      patrolWalkTimer = undefined
-    }
-    if (patrolIdleTimer !== undefined) {
-      window.clearTimeout(patrolIdleTimer)
-      patrolIdleTimer = undefined
-    }
-  }
-  /** 走一小段 → 自然停步 idle 呼吸 → 继续走；暂停/隐藏/休息/减少动态效果时不推进。 */
-  function schedulePatrolWalk(): void {
-    if (patrolWalkTimer !== undefined || patrolIdle.value) return
-    patrolWalkTimer = window.setTimeout(() => {
-      patrolWalkTimer = undefined
-      if (patrolIdle.value || interactionPaused.value) return
-      if (!base.patrolMode.value || base.hidden.value || base.reducedMotion.value || activityMode.value !== null) return
-      patrolIdle.value = true
-      base.touch()
-      patrolIdleTimer = window.setTimeout(() => {
-        patrolIdleTimer = undefined
-        if (interactionPaused.value || !base.patrolMode.value || base.hidden.value || base.reducedMotion.value || activityMode.value !== null) return
-        patrolIdle.value = false
-        base.touch()
-        schedulePatrolWalk()
-      }, PATROL_IDLE_MS)
-    }, PATROL_WALK_MS)
-  }
-  const patrolCycleEligible = computed(
-    () =>
-      base.patrolMode.value &&
-      !base.reducedMotion.value &&
-      !base.hidden.value &&
-      !pageHidden.value &&
-      activityMode.value === null &&
-      !edgeTab.value &&
-      !settling.value &&
-      !waking.value,
-  )
-  watch(
-    [patrolCycleEligible, interactionPaused],
-    ([eligible, blocked]) => {
-      if (!eligible || blocked) {
-        clearPatrolCycleTimers()
-        // 任何交互打断都结束当前停步；交互结束后重新走一小段再停。
-        patrolIdle.value = false
-        return
-      }
-      schedulePatrolWalk()
-    },
-    { immediate: true },
-  )
-
+  const patrolAtBottom = computed(() => base.patrolAtBottom?.value ?? true)
   const patrolStyleActive = computed(
     () => base.patrolMode.value && !dragging.value && !settling.value && !edgeTab.value && !base.hidden.value,
   )
@@ -256,7 +197,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   // 初始若处于巡逻模式：以当前位置为锚点进入安全停靠栏
   if (base.patrolMode.value) {
     base.refreshBounds(ctx.petTrackLeft())
-    base.setPatrolAnchor(position.value.x)
+    base.setPatrolAnchor(position.value.x, position.value.y)
     position.value = { x: base.x.value, y: base.y.value }
   }
   // 隐藏态（含刷新恢复）统一收进右侧侧边栏边缘标签，不再渲染独立的右下恢复胶囊。
@@ -315,7 +256,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     // 尺寸变化后：巡逻轨道由 useMascotPet 监听 size 自动重算；自由位置重新钳制，保证不裁切。
     if (base.patrolMode.value && !edgeTab.value) {
       base.refreshBounds(ctx.petTrackLeft())
-      base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x)
+      base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x, base.y.value)
       position.value = { x: base.x.value, y: base.y.value }
     } else if (edgeTab.value) {
       homePosition.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
@@ -341,9 +282,11 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       const keepPatrolling = base.patrolMode.value
       ctx.setActivityMode(null, { silent: true })
       if (keepPatrolling) {
+        ctx.getPointer()?.cancelSettle()
         edgeTab.value = false
         base.refreshBounds(ctx.petTrackLeft())
-        base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x)
+        base.setPatrolAnchor(position.value.x, position.value.y)
+        position.value = { x: base.x.value, y: base.y.value }
         options.onInteract?.()
         return
       }
@@ -363,10 +306,13 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       saveAssistantPosition(position.value)
       options.onInteract?.()
     } else if (nowPatrolling) {
+      // 进入巡逻：先取消自由模式可能仍在进行的落体残余，再立刻吸附回停靠栏地面线并刷新巡逻锚点。
+      ctx.getPointer()?.cancelSettle()
       edgeTab.value = false
       ctx.suggestWardrobeOutfit('patrol', { silent: true })
       base.refreshBounds(ctx.petTrackLeft())
-      base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x)
+      base.setPatrolAnchor(position.value.x, position.value.y)
+      position.value = { x: base.x.value, y: base.y.value }
       options.onInteract?.()
     } else {
       options.onInteract?.()
@@ -465,7 +411,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
         0,
       )
       homePosition.value = { ...position.value }
-      base.setPatrolAnchor(position.value.x)
+      base.setPatrolAnchor(position.value.x, position.value.y)
     } else {
       position.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
       homePosition.value = { ...position.value }
@@ -529,9 +475,10 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     () => base.patrolMode.value,
     (on, wasOn) => {
       if (on) {
+        ctx.getPointer()?.cancelSettle()
         edgeTab.value = false
         base.refreshBounds(ctx.petTrackLeft())
-        base.setPatrolAnchor(position.value.x)
+        base.setPatrolAnchor(position.value.x, position.value.y)
         position.value = { x: base.x.value, y: base.y.value }
       } else if (wasOn && !base.hidden.value && !edgeTab.value) {
         position.value = clampAssistantPosition(
@@ -600,7 +547,6 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     } catch {
       // 忽略卸载时的存储异常
     }
-    clearPatrolCycleTimers()
     mainObserver?.disconnect()
     mainObserver = null
     if (typeof window !== 'undefined') window.removeEventListener('resize', handleWindowResize)
@@ -611,6 +557,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     visualPosition,
     visualSize,
     fabDocked,
+    patrolDockedAtBottom: patrolAtBottom,
     fabStyle,
     fabClassNames,
     petTrackLeft: ctx.petTrackLeft,

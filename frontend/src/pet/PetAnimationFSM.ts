@@ -53,6 +53,176 @@ export interface PetRuntimeSnapshot {
   frameIndex: number;
 }
 
+/**
+ * 全局帧步进上限（秒）：后台标签页切回、掉帧或主线程卡顿时，单次 update 最多推进 50ms，
+ * 避免“一步跨多帧 + 位移瞬移”。FSM、巡逻控制器与渲染 rAF 共用同一上限。
+ */
+export const PET_DT_MAX_SECONDS = 0.05
+
+/** 将原始毫秒间隔钳制到 [0, maxDeltaMs]（默认 50ms = 0.05s）；NaN/负数按 0 处理。 */
+export function clampPetDeltaMs(rawDeltaMs: number, maxDeltaMs = PET_DT_MAX_SECONDS * 1000): number {
+  if (!Number.isFinite(rawDeltaMs) || rawDeltaMs <= 0) return 0
+  const safeMax = Number.isFinite(maxDeltaMs) && maxDeltaMs > 0 ? maxDeltaMs : PET_DT_MAX_SECONDS * 1000
+  return Math.min(safeMax, rawDeltaMs)
+}
+
+/** 秒制版本：等价于 `Math.min(dt, 0.05)`，用于只接受秒的帧步进逻辑。 */
+export function clampPetDeltaSeconds(rawDeltaSeconds: number, maxDeltaSeconds = PET_DT_MAX_SECONDS): number {
+  if (!Number.isFinite(rawDeltaSeconds) || rawDeltaSeconds <= 0) return 0
+  const safeMax = Number.isFinite(maxDeltaSeconds) && maxDeltaSeconds > 0 ? maxDeltaSeconds : PET_DT_MAX_SECONDS
+  return Math.min(safeMax, rawDeltaSeconds)
+}
+
+/**
+ * 小析散步/碰边转身的独立状态。
+ *
+ * 与普通行走帧区间严格拆分：
+ * - WALK_LEFT / WALK_RIGHT：只允许 walk_l_1..3 / walk_r_1..3 三帧循环，绝不混入 bump/turn；
+ * - BUMP_TURN_LEFT / BUMP_TURN_RIGHT：只允许 bump_*_brake / bump_*_pivot / turn_front / turn_* 帧；
+ * - IDLE：不播放行走帧。
+ *
+ * 约定按“碰哪一侧边界”命名：BUMP_TURN_RIGHT = 右边界碰边后向左转，BUMP_TURN_LEFT = 左边界碰边后向右转。
+ * 进入任一状态时 elapsed 与 frameIndex 必须归零，防止把上一状态的帧相位带入新状态造成跳帧。
+ */
+export const PET_PATROL_STATES = {
+  IDLE: 'IDLE',
+  WALK_LEFT: 'WALK_LEFT',
+  WALK_RIGHT: 'WALK_RIGHT',
+  BUMP_TURN_LEFT: 'BUMP_TURN_LEFT',
+  BUMP_TURN_RIGHT: 'BUMP_TURN_RIGHT',
+} as const
+
+export type PetPatrolStateId = (typeof PET_PATROL_STATES)[keyof typeof PET_PATROL_STATES]
+/** 独立转身状态直接常量（供状态机/控制器/测试按名引用）。 */
+export const BUMP_TURN_LEFT = PET_PATROL_STATES.BUMP_TURN_LEFT
+export const BUMP_TURN_RIGHT = PET_PATROL_STATES.BUMP_TURN_RIGHT
+export const WALK_LEFT = PET_PATROL_STATES.WALK_LEFT
+export const WALK_RIGHT = PET_PATROL_STATES.WALK_RIGHT
+export const PET_PATROL_WALK_STATES: readonly PetPatrolStateId[] = [
+  PET_PATROL_STATES.WALK_LEFT,
+  PET_PATROL_STATES.WALK_RIGHT,
+]
+export const PET_PATROL_BUMP_TURN_STATES: readonly PetPatrolStateId[] = [
+  PET_PATROL_STATES.BUMP_TURN_LEFT,
+  PET_PATROL_STATES.BUMP_TURN_RIGHT,
+]
+
+export function isPetPatrolWalkState(state: PetPatrolStateId | null | undefined): boolean {
+  return state === PET_PATROL_STATES.WALK_LEFT || state === PET_PATROL_STATES.WALK_RIGHT
+}
+
+export function isPetPatrolBumpTurnState(state: PetPatrolStateId | null | undefined): boolean {
+  return state === PET_PATROL_STATES.BUMP_TURN_LEFT || state === PET_PATROL_STATES.BUMP_TURN_RIGHT
+}
+
+export function petPatrolStateForFacing(facing: 1 | -1): 'WALK_LEFT' | 'WALK_RIGHT' {
+  return facing < 0 ? PET_PATROL_STATES.WALK_LEFT : PET_PATROL_STATES.WALK_RIGHT
+}
+
+/** 边界碰边 → 独立转身状态：右边界（rightToLeft）→ BUMP_TURN_RIGHT，左边界（leftToRight）→ BUMP_TURN_LEFT。 */
+export function petPatrolBumpTurnStateForKind(kind: 'rightToLeft' | 'leftToRight'): 'BUMP_TURN_LEFT' | 'BUMP_TURN_RIGHT' {
+  return kind === 'rightToLeft' ? PET_PATROL_STATES.BUMP_TURN_RIGHT : PET_PATROL_STATES.BUMP_TURN_LEFT
+}
+
+export function petPatrolTurnKindForState(state: PetPatrolStateId): 'rightToLeft' | 'leftToRight' | null {
+  if (state === PET_PATROL_STATES.BUMP_TURN_RIGHT) return 'rightToLeft'
+  if (state === PET_PATROL_STATES.BUMP_TURN_LEFT) return 'leftToRight'
+  return null
+}
+
+/** 散步单帧间隔默认 120ms（约 8.33fps）；允许配置，但限制在安全区间 [80, 200]ms，防止过快抽搐/过慢拖影。 */
+export const PET_PATROL_WALK_FRAME_MIN_MS = 80
+export const PET_PATROL_WALK_FRAME_MAX_MS = 200
+export const PET_PATROL_WALK_FRAME_MS = 120
+
+export function clampPetPatrolWalkFrameMs(value: number | undefined | null): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return PET_PATROL_WALK_FRAME_MS
+  return Math.min(PET_PATROL_WALK_FRAME_MAX_MS, Math.max(PET_PATROL_WALK_FRAME_MIN_MS, value))
+}
+
+export interface PetPatrolClockSnapshot {
+  state: PetPatrolStateId
+  elapsedMs: number
+  frameIndex: number
+  frameElapsedMs: number
+  frameMs: number
+}
+
+/**
+ * 巡逻动画时钟：只负责状态、帧累加器与帧索引，不参与位移积分（x 始终由 dt 连续推进）。
+ * - 状态切换 `enter(next)`：若状态不同，强制 elapsed=0、frameIndex=0；
+ * - 散步帧切换按钳制后的 dt 累加，默认 120ms/帧，dt ≤ 50ms，因此单步最多前进 1 帧、不会跨多帧；
+ * - 转身状态的帧区间由 XIAOXI_PATROL_SEQUENCE 的逐帧时长独立采样。
+ */
+export class PetPatrolStateMachine {
+  private current: PetPatrolStateId = PET_PATROL_STATES.IDLE
+  private elapsed = 0
+  private index = 0
+  private walkFrameMsValue: number
+
+  constructor(options: { walkFrameMs?: number } = {}) {
+    this.walkFrameMsValue = clampPetPatrolWalkFrameMs(options.walkFrameMs)
+  }
+
+  get state(): PetPatrolStateId {
+    return this.current
+  }
+
+  get frameMs(): number {
+    return this.walkFrameMsValue
+  }
+
+  get elapsedMs(): number {
+    return this.elapsed
+  }
+
+  get frameIndex(): number {
+    return this.index
+  }
+
+  setWalkFrameMs(value: number): void {
+    this.walkFrameMsValue = clampPetPatrolWalkFrameMs(value)
+  }
+
+  /** 切换状态；状态真正变化时重置 elapsed 与 frameIndex。 */
+  enter(next: PetPatrolStateId): void {
+    if (next === this.current) return
+    this.current = next
+    this.elapsed = 0
+    this.index = 0
+  }
+
+  /** 清空帧累加器（暂停/拖拽/重新起步时使用），不改变当前状态。 */
+  reset(): void {
+    this.elapsed = 0
+    this.index = 0
+  }
+
+  /**
+   * 推进散步时钟；返回当前帧索引与拍内进度。dt 已钳制到 50ms，interval 已钳制到 [80,200]ms。
+   * 仅 WALK_LEFT / WALK_RIGHT 状态会推进散步帧；BUMP_TURN_* 的帧区间由转身时序单独采样。
+   */
+  advanceWalk(rawDeltaMs: number, frameCount: number): PetPatrolClockSnapshot {
+    if (!isPetPatrolWalkState(this.current)) return this.snapshot()
+    const dtMs = clampPetDeltaMs(rawDeltaMs)
+    const count = Math.max(1, Math.trunc(Number.isFinite(frameCount) ? frameCount : 1))
+    if (dtMs > 0) this.elapsed += dtMs
+    const frameMs = this.walkFrameMsValue
+    this.index = Math.floor(this.elapsed / frameMs) % count
+    return this.snapshot()
+  }
+
+  snapshot(): PetPatrolClockSnapshot {
+    return {
+      state: this.current,
+      elapsedMs: this.elapsed,
+      frameIndex: this.index,
+      frameElapsedMs: this.elapsed % this.walkFrameMsValue,
+      frameMs: this.walkFrameMsValue,
+    }
+  }
+}
+
 export class PetAnimationFSM {
   private readonly config: PetTimelineConfig;
   private snapshot: PetRuntimeSnapshot;
@@ -148,7 +318,7 @@ export class PetAnimationFSM {
   }
 
   public releaseDrag(): void {
-    if (this.snapshot.state !== 'grabbed') return;
+    if (this.snapshot.state !== 'grabbed') return
     if (this.snapshot.y < this.groundY - 4) {
       this.enter('falling');
     } else {
@@ -157,12 +327,24 @@ export class PetAnimationFSM {
     }
   }
 
+  /**
+   * 自由悬浮松手：保持当前抓取坐标直接回到 idle，不进入 falling/impact_fall。
+   * 用于网页桌宠被放到页面任意位置后原地停留（而非强制坠回底部地面）。
+   */
+  public releaseDragInPlace(): void {
+    if (this.snapshot.state !== 'grabbed') return;
+    this.snapshot.vx = 0;
+    this.snapshot.vy = 0;
+    this.enter('idle');
+  }
+
   public triggerSleepWithBlanket(blanketX: number): boolean {
     return this.requestState('seek_blanket', this.clampX(blanketX));
   }
 
   public update(rawDeltaMs: number): PetRuntimeSnapshot {
-    const dtMs = Number.isFinite(rawDeltaMs) ? Math.max(0, Math.min(rawDeltaMs, this.config.renderer.maxDeltaTimeMs)) : 0;
+    // 统一 dt 钳制（默认 0.05s）：后台切回/掉帧时单步最多 50ms，绝不一次跨多帧或瞬移。
+    const dtMs = clampPetDeltaMs(rawDeltaMs, Math.min(PET_DT_MAX_SECONDS * 1000, this.config.renderer.maxDeltaTimeMs));
     const dtSec = dtMs / 1000;
     const cfg = this.config.states[this.snapshot.state];
 

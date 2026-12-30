@@ -1,0 +1,226 @@
+[
+  {
+    "x": 12,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_1",
+    "state": "walk",
+    "clip": {
+      "x": 0,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_00.png"
+  },
+  {
+    "x": 17.948476791381836,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 0,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_01.png"
+  },
+  {
+    "x": 27.700000762939453,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 8,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_02.png"
+  },
+  {
+    "x": 39.38999938964844,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 19,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_03.png"
+  },
+  {
+    "x": 47.7400016784668,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 28,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_04.png"
+  },
+  {
+    "x": 59.43000030517578,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_1",
+    "state": "walk",
+    "clip": {
+      "x": 39,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_05.png"
+  },
+  {
+    "x": 67.79000091552734,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 48,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_06.png"
+  },
+  {
+    "x": 79.45999908447266,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_3",
+    "state": "walk",
+    "clip": {
+      "x": 59,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_07.png"
+  },
+  {
+    "x": 87.80999755859375,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 68,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_08.png"
+  },
+  {
+    "x": 99.5,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_1",
+    "state": "walk",
+    "clip": {
+      "x": 80,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_09.png"
+  },
+  {
+    "x": 109.52999877929688,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 90,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_10.png"
+  },
+  {
+    "x": 117.87000274658203,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_3",
+    "state": "walk",
+    "clip": {
+      "x": 98,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_11.png"
+  },
+  {
+    "x": 127.88999938964844,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 108,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_12.png"
+  },
+  {
+    "x": 136.25,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 116,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_13.png"
+  },
+  {
+    "x": 147.92999267578125,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_1",
+    "state": "walk",
+    "clip": {
+      "x": 128,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_14.png"
+  },
+  {
+    "x": 156.27999877929688,
+    "y": 616,
+    "dir": 1,
+    "frame": "walk_r_2",
+    "state": "walk",
+    "clip": {
+      "x": 136,
+      "y": 604,
+      "width": 150,
+      "height": 120
+    },
+    "path": "C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-patrol-motion-20261231/_seq_rest_right_15.png"
+  }
+]

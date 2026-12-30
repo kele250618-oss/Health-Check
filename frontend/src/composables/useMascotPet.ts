@@ -1,6 +1,13 @@
-import { computed, effectScope, getCurrentInstance, onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import { computed, effectScope, getCurrentInstance, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { AssistantSize, AssistantViewport } from '@/utils/assistant'
-import { WalkController, WalkCycle } from '@/pet/walkController'
+import {
+  WalkController,
+  PATROL_TRACK_MIN_WIDTH,
+  computePatrolTrack,
+  type WalkMotionState,
+} from '@/pet/walkController'
+import type { XiaoxiPatrolTurnKind } from '@/config/xiaoxiPatrol'
+import { PET_PATROL_STATES, type PetPatrolStateId } from '@/pet/PetAnimationFSM'
 import {
   ASSISTANT_PAT_BUBBLE_MS,
   ASSISTANT_PAT_COOLDOWN_MS,
@@ -39,7 +46,12 @@ export interface MascotPetOptions {
   thinking?: () => boolean
   /** 测试可注入减少动态效果；真实环境读取 prefers-reduced-motion。 */
   reducedMotion?: () => boolean
-  /** 安全停靠栏左边界（避开侧边栏）；默认 12px。 */
+  /**
+   * 主内容区 `.main` 原始 left 坐标（由 useXiaoXiPet 在挂载/resize/侧栏变化时事件式读取并缓存）。
+   * 控制器只用缓存值计算安全轨道，不在 rAF 内测 DOM。
+   */
+  sidebarRight?: () => number
+  /** @deprecated 兼容别名；语义与 sidebarRight 相同（原始 .main.left，不含安全边距）。 */
   trackLeft?: () => number
   now?: () => number
   speed?: number
@@ -50,6 +62,12 @@ export interface MascotPetOptions {
   sleepAfterMs?: number
   patCooldownMs?: number
   patBubbleMs?: number
+  /** 非边界到达 targetX 后的静默驻留时长（ms）；默认 6500ms。 */
+  patrolIdleMs?: number
+  /** 散步单帧间隔（ms），默认 120；控制器会钳制在 [80, 200]ms。 */
+  patrolWalkFrameMs?: number
+  /** 可注入随机数（单测控制步距与驻留后的同向/反向选择）。 */
+  random?: () => number
 }
 
 export interface MascotPetApi {
@@ -68,15 +86,42 @@ export interface MascotPetApi {
   x: Ref<number>
   y: Ref<number>
   direction: Ref<-1 | 1>
-  /** 到达轨道边界后的转向停顿（240ms 驻留，随后在 800ms 冷却允许时翻转朝向）；期间位置保持不变。 */
+  /** 控制器是否处于 turn（边界四段 520ms 或驻留后 2 帧温和转身，期间 vx=0、x 不动）。 */
   turnPause: Ref<boolean>
+  /** 控制器实时速度（px/s，带符号；起步加速/近边界减速时为非满速小数）。 */
+  patrolVx: Ref<number>
+  /** 当前一次 walk 状态内累计真实位移（px，仅诊断；动画帧切换已与位移解耦）。 */
+  patrolDistanceAccumulated: Ref<number>
+  /** 当前实际速度 / 基础速度（0..1，用于诊断起步与近边界减速曲线）。 */
+  patrolSpeedFactor: Ref<number>
+  /** 当前转身阶段内部进度 0..1（驱动 bump_brake 压扁 / bump_pivot 小跳微弹性）。 */
+  patrolTurnStageProgress: Ref<number>
+  /** 控制器真实巡逻阶段（兼容旧值）：idle（含非边界静默驻留）/ walk / turn。 */
+  patrolState: Ref<WalkMotionState>
+  /** 独立巡逻状态：IDLE / WALK_LEFT / WALK_RIGHT / BUMP_TURN_LEFT / BUMP_TURN_RIGHT（行走与碰边转身严格拆分）。 */
+  patrolStateId: Ref<PetPatrolStateId>
+  /** 当前巡逻状态的帧累加器（ms）；状态切换时归零。 */
+  walkElapsedMs: Ref<number>
+  /** 当前散步帧在帧间隔内已播放时长（ms）。 */
+  patrolWalkFrameElapsedMs: Ref<number>
+  /** 当前散步帧间隔（ms，默认 120，已钳制到 [80, 200]）。 */
+  patrolWalkFrameMs: Ref<number>
   /** WalkCycle 当前相位 [0, 1)；独立于组件渲染，暂停/拖拽/聊天/思考时归零。 */
   walkPhase: Ref<number>
-  /** 当前行走循环帧索引（显式同朝向帧数组取模，不混入转向正面帧）。 */
+  /** 当前行走循环帧索引（显式同朝向帧数组取模，不混入转向帧）。 */
   walkFrameIndex: Ref<number>
-  /** 当前行走循环帧键（如 walk_1..walk_4）。 */
+  /** 当前巡逻帧键（walk_r_* / walk_l_* / bump_* / turn_*；idle 时为 idle）。 */
   walkFrameKey: Ref<string>
   track: Ref<{ left: number; right: number; y: number }>
+  /** 当前巡逻高度是否仍位于默认底部安全停靠栏（被拖到页面其他高度悬浮时为 false）。 */
+  patrolAtBottom?: ComputedRef<boolean>
+  /** 当前缓存边界：minX/maxX/trackWidth/sidebarRight（供调试台与测试读取）。 */
+  patrolBounds: Ref<{ minX: number; maxX: number; trackWidth: number; sidebarRight: number }>
+  patrolTargetX: Ref<number | null>
+  patrolStep: Ref<number>
+  patrolTurnKind: Ref<XiaoxiPatrolTurnKind | null>
+  patrolTurnRemainingMs: Ref<number>
+  patrolIdleRemainingMs: Ref<number>
   patBubbleVisible: Ref<boolean>
   patBubbleText: Ref<string>
   react: () => void
@@ -86,7 +131,7 @@ export interface MascotPetApi {
   togglePatrol: () => void
   setPatrolPreference: (preference: AssistantPatrolPreference) => void
   refreshBounds: (left?: number) => void
-  setPatrolAnchor: (anchorX?: number) => void
+  setPatrolAnchor: (anchorX?: number, anchorY?: number) => void
   hide: () => void
   show: () => void
   pat: () => { shown: boolean; text: string }
@@ -143,48 +188,98 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     }
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibilityChange)
 
-    // ---- 安全停靠栏轨道与位置 ----
-    const trackLeft = ref(ASSISTANT_PET_TRACK_MARGIN)
-    const track = computed(() => {
+    // ---- 安全停靠栏轨道与位置（sidebarRight 仅在挂载/resize/侧栏变化时刷新并缓存） ----
+    const readSidebarRight = (): number => {
+      const source = options.sidebarRight ?? options.trackLeft
+      if (!source) return 0
+      const value = source()
+      return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0
+    }
+    const sidebarRightValue = ref(readSidebarRight())
+    const patrolBounds = computed(() => {
       const width = Math.max(1, options.size.value.width)
       const viewportWidth = Math.max(1, options.viewport.value.width)
-      const maxLeft = Math.max(ASSISTANT_PET_TRACK_MARGIN, viewportWidth - width - ASSISTANT_PET_TRACK_MARGIN)
-      const left = Math.min(Math.max(trackLeft.value, ASSISTANT_PET_TRACK_MARGIN), maxLeft)
-      const right = Math.max(left, maxLeft)
-      const viewportHeight = Math.max(1, options.viewport.value.height)
-      const y = Math.max(ASSISTANT_PET_TRACK_MARGIN, viewportHeight - options.size.value.height - ASSISTANT_PET_TRACK_BOTTOM)
-      return { left, right, y }
+      return computePatrolTrack({
+        viewportWidth,
+        petWidth: width,
+        sidebarRight: sidebarRightValue.value,
+      })
     })
+    const bottomTrackY = computed(() => {
+      const viewportHeight = Math.max(1, options.viewport.value.height)
+      return Math.max(ASSISTANT_PET_TRACK_MARGIN, viewportHeight - options.size.value.height - ASSISTANT_PET_TRACK_BOTTOM)
+    })
+    /** 用户拖放后的自由巡逻高度；null 表示沿用默认底部安全停靠栏。 */
+    const patrolY = ref<number | null>(null)
+    const PATROL_DOCK_SNAP_PX = 24
+    const clampPatrolY = (value: number): number =>
+      Math.min(bottomTrackY.value, Math.max(ASSISTANT_PET_TRACK_MARGIN, value))
+    const track = computed(() => {
+      const bottomY = bottomTrackY.value
+      const y = patrolY.value === null ? bottomY : clampPatrolY(patrolY.value)
+      return { left: patrolBounds.value.minX, right: patrolBounds.value.maxX, y }
+    })
+    const patrolAtBottom = computed(() => track.value.y >= bottomTrackY.value - 0.5)
     const x = ref(track.value.right)
     const y = ref(track.value.y)
     const direction = ref<-1 | 1>(-1)
-    const TURN_PAUSE_MS = 240
-    const TURN_COOLDOWN_MS = 800
-    const DIRECTION_SUSTAIN_MS = 150
     const turnPause = ref(false)
+    const patrolVx = ref(0)
+    const patrolDistanceAccumulated = ref(0)
+    const patrolSpeedFactor = ref(0)
+    const patrolTurnStageProgress = ref(0)
+    const patrolState = ref<WalkMotionState>('idle')
+    const patrolStateId = ref<PetPatrolStateId>(PET_PATROL_STATES.IDLE)
+    const walkElapsedMs = ref(0)
+    const patrolWalkFrameElapsedMs = ref(0)
+    const patrolWalkFrameMs = ref(120)
     const walkPhase = ref(0)
     const walkFrameIndex = ref(0)
-    const walkFrameKey = ref('walk_1')
+    const walkFrameKey = ref('idle')
+    const patrolTargetX = ref<number | null>(null)
+    const patrolStep = ref(0)
+    const patrolTurnKind = ref<XiaoxiPatrolTurnKind | null>(null)
+    const patrolTurnRemainingMs = ref(0)
+    const patrolIdleRemainingMs = ref(0)
     const walkController = new WalkController({
       x: x.value,
       y: y.value,
       facing: direction.value,
-      // 220ms/帧 × 4 帧 = 880ms 一个完整步态周期（约 2.3 步/秒），与 64px/s 的桌面步速匹配，
-      // 避免 150ms 高频切帧在小尺寸 Q 版上呈现“原地急促鬼畜”的观感。
-      cycle: new WalkCycle({ frameIntervalMs: 220 }),
-      turnHoldMs: TURN_PAUSE_MS,
-      turnCooldownMs: TURN_COOLDOWN_MS,
-      directionSustainMs: DIRECTION_SUSTAIN_MS,
+      bounds: { left: track.value.left, right: track.value.right, y: track.value.y },
+      speed,
+      patrolIdleMs: options.patrolIdleMs,
+      walkFrameMs: options.patrolWalkFrameMs,
+      random: options.random,
     })
     /** 将纯控制器状态同步到 Vue ref（仅在值变化时写入，避免每帧无意义触发渲染）。 */
-    function syncWalkView(): void {
-      const snap = walkController.snapshot()
+    function syncWalkView(snap = walkController.snapshot()): void {
       if (direction.value !== snap.facing) direction.value = snap.facing
       if (turnPause.value !== snap.turning) turnPause.value = snap.turning
+      if (patrolState.value !== snap.state) patrolState.value = snap.state
+      if (patrolStateId.value !== snap.patrolStateId) patrolStateId.value = snap.patrolStateId
+      if (Math.abs(walkElapsedMs.value - snap.walkElapsedMs) > 1e-3) walkElapsedMs.value = snap.walkElapsedMs
+      if (Math.abs(patrolWalkFrameElapsedMs.value - snap.walkFrameElapsedMs) > 1e-3) {
+        patrolWalkFrameElapsedMs.value = snap.walkFrameElapsedMs
+      }
+      if (patrolWalkFrameMs.value !== snap.walkFrameMs) patrolWalkFrameMs.value = snap.walkFrameMs
+      if (Math.abs(patrolVx.value - snap.vx) > 1e-3) patrolVx.value = snap.vx
+      if (Math.abs(patrolDistanceAccumulated.value - snap.distanceAccumulated) > 1e-3) {
+        patrolDistanceAccumulated.value = snap.distanceAccumulated
+      }
+      if (Math.abs(patrolSpeedFactor.value - snap.speedFactor) > 1e-3) patrolSpeedFactor.value = snap.speedFactor
+      if (Math.abs(patrolTurnStageProgress.value - snap.turnStageProgress) > 1e-4) {
+        patrolTurnStageProgress.value = snap.turnStageProgress
+      }
       if (walkPhase.value !== snap.phase) walkPhase.value = snap.phase
       if (walkFrameIndex.value !== snap.frameIndex) walkFrameIndex.value = snap.frameIndex
       if (walkFrameKey.value !== snap.frameKey) walkFrameKey.value = snap.frameKey
+      if (patrolTargetX.value !== snap.targetX) patrolTargetX.value = snap.targetX
+      if (patrolStep.value !== snap.stepDistance) patrolStep.value = snap.stepDistance
+      if (patrolTurnKind.value !== snap.turnKind) patrolTurnKind.value = snap.turnKind
+      if (patrolTurnRemainingMs.value !== snap.turnRemainingMs) patrolTurnRemainingMs.value = snap.turnRemainingMs
+      if (patrolIdleRemainingMs.value !== snap.idleRemainingMs) patrolIdleRemainingMs.value = snap.idleRemainingMs
     }
+    syncWalkView()
 
     const patrolMode = computed(() =>
       !hidden.value && isAssistantPatrolEnabled(patrolPreference.value, options.viewport.value.width, reducedMotion.value),
@@ -192,7 +287,12 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     const thinkingActive = computed(() => Boolean(options.thinking?.()))
     const externalPaused = computed(() => Boolean(options.paused?.()))
     const walking = computed(
-      () => patrolMode.value && !pageHidden.value && !thinkingActive.value && !externalPaused.value,
+      () =>
+        patrolMode.value
+        && !reducedMotion.value
+        && !pageHidden.value
+        && !thinkingActive.value
+        && !externalPaused.value,
     )
     /** 用户显式开启散步时不再 10 秒自动归边；自动/关闭/小屏默认仍保持既有空闲归边行为。 */
     const autoCollapseSuppressed = computed(
@@ -208,7 +308,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     const state = computed<MascotPetState>(() => {
       if (override.value) return override.value
       if (thinkingActive.value) return 'thinking'
-      if (walking.value) return 'walk'
+      if (walking.value && patrolIdleRemainingMs.value <= 0 && patrolBounds.value.trackWidth >= PATROL_TRACK_MIN_WIDTH) return 'walk'
       if (sleeping.value) return 'sleep'
       return 'idle'
     })
@@ -279,17 +379,17 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     }
     function advance(deltaSeconds: number) {
       if (deltaSeconds <= 0) return
-      const { left, right, y: railY } = track.value
       const multiplier = Math.min(2, Math.max(0.25, options.speedMultiplier?.() ?? 1))
       // 所有朝向、边缘缓冲、冷却、步态相位均由 WalkController 统一闭环处理；
       // 这里不再根据 next >= right / next <= left 比较直接翻转 facing。
       const result = walkController.step(deltaSeconds * 1000, {
-        bounds: { left, right, y: railY },
+        fullPatrol: patrolPreference.value === true,
         speed,
         speedMultiplier: multiplier,
         active: walking.value,
+        reducedMotion: reducedMotion.value,
       })
-      syncWalkView()
+      syncWalkView(result)
       y.value = result.y
       if (options.paintPatrol?.(result.x, result.y)) {
         paintedX = result.x
@@ -300,9 +400,10 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     }
     function clampToTrack() {
       const { left, right, y: railY } = track.value
-      // 刷新边界只钳位，不根据边缘比较翻转朝向；贴边由下一步的 turn 缓冲接管。
+      // 刷新边界立即钳位；若轨道过窄控制器自动退回 idle；贴边由下一步碰边转身接管。
       const snap = walkController.setBounds({ left, right, y: railY })
-      x.value = snap.x
+      if (patrolMode.value && !externalPaused.value) options.paintPatrol?.(snap.x, railY)
+      if (snap.x !== x.value) x.value = snap.x
       y.value = railY
       syncWalkView()
     }
@@ -332,15 +433,26 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
 
     function refreshBounds(left?: number) {
       commitPatrol()
-      if (typeof left === 'number' && Number.isFinite(left)) trackLeft.value = left
-      else if (options.trackLeft) trackLeft.value = options.trackLeft()
+      // 事件式刷新：参数优先（placement 在 resize/侧栏 ResizeObserver 中传入原始 .main.left），
+      // 否则调用 options.sidebarRight() 读取一次并缓存；rAF 内只读 computed 缓存。
+      const nextSidebarRight = typeof left === 'number' && Number.isFinite(left) ? Math.max(0, left) : readSidebarRight()
+      if (sidebarRightValue.value !== nextSidebarRight) sidebarRightValue.value = nextSidebarRight
       clampToTrack()
       if (walking.value) scheduleFrame()
     }
 
-    /** 以给定横坐标进入/恢复停靠栏（纵向固定在安全停靠栏内）。 */
-    function setPatrolAnchor(anchorX?: number) {
-      refreshBounds()
+    /**
+     * 以给定坐标进入/恢复巡逻：
+     * - anchorY 省略或贴近底部停靠线 → 回到默认底部安全停靠栏；
+     * - anchorY 远离底部 → 保持用户拖放后的自由悬浮高度，在该高度继续水平散步。
+     */
+    function setPatrolAnchor(anchorX?: number, anchorY?: number) {
+      commitPatrol()
+      if (typeof anchorY === 'number' && Number.isFinite(anchorY)) {
+        patrolY.value = Math.abs(anchorY - bottomTrackY.value) <= PATROL_DOCK_SNAP_PX
+          ? null
+          : clampPatrolY(anchorY)
+      }
       const nextX = typeof anchorX === 'number' && Number.isFinite(anchorX) ? anchorX : x.value
       const { left, right, y: railY } = track.value
       const clamped = Math.min(Math.max(nextX, left), right)
@@ -350,6 +462,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       else facing = clamped > (left + right) / 2 ? -1 : 1
       paintedX = undefined
       const snap = walkController.setPosition(clamped, railY, facing)
+      if (patrolMode.value) options.paintPatrol?.(snap.x, railY)
       x.value = snap.x
       y.value = snap.y
       syncWalkView()
@@ -495,10 +608,26 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       y,
       direction,
       turnPause,
+      patrolVx,
+      patrolDistanceAccumulated,
+      patrolSpeedFactor,
+      patrolTurnStageProgress,
+      patrolState,
+      patrolStateId,
+      walkElapsedMs,
+      patrolWalkFrameElapsedMs,
+      patrolWalkFrameMs,
       walkPhase,
       walkFrameIndex,
       walkFrameKey,
       track,
+      patrolBounds,
+      patrolAtBottom,
+      patrolTargetX,
+      patrolStep,
+      patrolTurnKind,
+      patrolTurnRemainingMs,
+      patrolIdleRemainingMs,
       patBubbleVisible,
       patBubbleText,
       react,

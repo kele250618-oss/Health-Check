@@ -1,0 +1,122 @@
+[
+  {
+    "width": 1280,
+    "height": 720,
+    "trace": {
+      "min": 268,
+      "max": 1172,
+      "left": 256,
+      "minX": 268,
+      "maxX": 1172,
+      "top": 712,
+      "jump": 3.3399658203125,
+      "samples": 1183,
+      "steps": [
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3"
+      ],
+      "turns": [
+        "bump_l_brake",
+        "bump_l_pivot",
+        "turn_front",
+        "turn_r",
+        "bump_r_brake",
+        "bump_r_pivot",
+        "turn_front",
+        "turn_l"
+      ],
+      "faults": []
+    },
+    "outfits": [
+      "casual",
+      "study",
+      "rest",
+      "sport"
+    ],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "trace": {
+      "min": 268,
+      "max": 1332,
+      "left": 256,
+      "minX": 268,
+      "maxX": 1332,
+      "top": 892,
+      "jump": 2.40203857421875,
+      "samples": 1379,
+      "steps": [
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3"
+      ],
+      "turns": [
+        "bump_l_brake",
+        "bump_l_pivot",
+        "turn_front",
+        "turn_r",
+        "bump_r_brake",
+        "bump_r_pivot",
+        "turn_front",
+        "turn_l"
+      ],
+      "faults": []
+    },
+    "outfits": [
+      "casual",
+      "study",
+      "rest",
+      "sport"
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "trace": {
+      "min": 12,
+      "max": 294,
+      "left": 0,
+      "minX": 12,
+      "maxX": 294,
+      "top": 836,
+      "jump": 2.209218978881836,
+      "samples": 443,
+      "steps": [
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3"
+      ],
+      "turns": [
+        "bump_l_brake",
+        "bump_l_pivot",
+        "turn_front",
+        "turn_r",
+        "bump_r_brake",
+        "bump_r_pivot",
+        "turn_front",
+        "turn_l"
+      ],
+      "faults": []
+    },
+    "outfits": [
+      "casual",
+      "study",
+      "rest",
+      "sport"
+    ],
+    "errors": []
+  }
+]
