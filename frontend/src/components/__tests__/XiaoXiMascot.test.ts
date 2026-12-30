@@ -4,8 +4,10 @@ import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
 import {
   ASSISTANT_MASCOT_ASSET_VERSION,
   ASSISTANT_MASCOT_ASSETS,
+  ASSISTANT_PET_ASSETS,
   preloadAssistantMascots,
 } from '@/utils/assistant'
+import { assistantOutfit } from '@/utils/assistantWardrobe'
 
 const asset = (state: 'idle' | 'happy' | 'remind' | 'rest') =>
   `/static/assistant/xiaoxi-${state}.png?v=${ASSISTANT_MASCOT_ASSET_VERSION}`
@@ -139,5 +141,108 @@ describe('XiaoXiMascot 小析双形态吉祥物', () => {
     expect(wrapper.find('.xiaoxi-mascot').attributes('data-skin')).toBe('default')
     expect(wrapper.find('.xiaoxi-mascot__status--rest').exists()).toBe(true)
     expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+  })
+
+  it('不再叠加圆形套装徽标/帽子配饰贴片：状态完全由立绘帧表达，仅保留数据标记', async () => {
+    const wrapper = mount(XiaoXiMascot, {
+      props: { skin: 'cartoon', state: 'idle', outfit: 'training' },
+    })
+    const root = wrapper.find('.xiaoxi-mascot')
+    expect(root.attributes('data-outfit')).toBe('training')
+    expect(root.attributes('data-accessories')).toBe('on')
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('idle'))
+    // 不再渲染圆形徽标、帽子/月亮/哑铃等叠层 SVG
+    expect(wrapper.find('.xiaoxi-mascot__badge').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__accessory').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__prop--headband').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__prop--dumbbell').exists()).toBe(false)
+
+    await wrapper.setProps({ outfit: 'review' })
+    expect(root.attributes('data-outfit')).toBe('review')
+    expect(wrapper.find('.xiaoxi-mascot__prop--glasses').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__prop--clipboard').exists()).toBe(false)
+
+    await wrapper.setProps({ accessories: false })
+    expect(root.attributes('data-accessories')).toBe('off')
+
+    await wrapper.setProps({ outfit: 'rest', accessories: true })
+    expect(wrapper.find('.xiaoxi-mascot__prop--nightcap').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__prop--moon').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__badge').exists()).toBe(false)
+  })
+
+  it('桌宠形态使用全身四态立绘：散步切换两帧行走帧并按朝向翻转，不再只有半身贴图', async () => {
+    const wrapper = mount(XiaoXiMascot, {
+      props: {
+        skin: 'cartoon',
+        variant: 'pet',
+        state: 'idle',
+        petState: 'walk',
+        walking: true,
+        direction: 'left',
+      },
+    })
+    const root = wrapper.find('.xiaoxi-mascot')
+    expect(root.classes()).toContain('xiaoxi-mascot--pet')
+    expect(root.classes()).toContain('xiaoxi-mascot--pet-walking')
+    expect(root.attributes('data-pet-state')).toBe('walk')
+    expect(wrapper.find('img.xiaoxi-mascot__img--idle').attributes('src')).toBe(ASSISTANT_PET_ASSETS.idle)
+    expect(wrapper.find('img.xiaoxi-mascot__img--walk-a').attributes('src')).toBe(ASSISTANT_PET_ASSETS.walkA)
+    expect(wrapper.find('img.xiaoxi-mascot__img--walk-b').attributes('src')).toBe(ASSISTANT_PET_ASSETS.walkB)
+    expect(wrapper.find('.xiaoxi-mascot__pet-flip').attributes('data-direction')).toBe('left')
+    expect(wrapper.find('.xiaoxi-mascot__pet-badge').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__badge').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__img').attributes('src')).not.toBe(ASSISTANT_MASCOT_ASSETS.idle)
+
+    await wrapper.setProps({ direction: 'right' })
+    expect(wrapper.find('.xiaoxi-mascot__pet-flip').attributes('data-direction')).toBe('right')
+
+    await wrapper.setProps({ dragging: true })
+    expect(root.classes()).toContain('xiaoxi-mascot--pet-dragging')
+
+    await wrapper.setProps({ state: 'rest', petState: 'sleep', walking: false, dragging: false })
+    expect(wrapper.find('img.xiaoxi-mascot__img--walk-a').exists()).toBe(false)
+    expect(wrapper.find('img.xiaoxi-mascot__img--idle').attributes('src')).toBe(ASSISTANT_PET_ASSETS.rest)
+    expect(root.classes()).toContain('xiaoxi-mascot--pet-sleeping')
+    expect(wrapper.find('.xiaoxi-mascot__pet-zzz').exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-mascot__pet-shadow').exists()).toBe(true)
+  })
+
+  it('桌宠形态不渲染圆形徽标/配饰叠层，仅保留全身帧与套装数据标记', async () => {
+    const wrapper = mount(XiaoXiMascot, {
+      props: { skin: 'cartoon', variant: 'pet', state: 'idle', outfit: 'review' },
+    })
+    expect(wrapper.find('.xiaoxi-mascot').attributes('data-outfit')).toBe('review')
+    expect(wrapper.find('.xiaoxi-mascot__pet-badge').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__prop--glasses').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-mascot__prop--clipboard').exists()).toBe(false)
+    await wrapper.setProps({ accessories: false })
+    expect(wrapper.find('.xiaoxi-mascot').attributes('data-accessories')).toBe('off')
+    expect(wrapper.find('.xiaoxi-mascot__pet-badge').exists()).toBe(false)
+  })
+
+  it('套装专属立绘加载失败时先回退默认套装对应状态图，再回退 idle 与文字徽章', async () => {
+    const training = assistantOutfit('training')
+    training.assets = { happy: '/static/assistant/outfits/training-happy.png' }
+    try {
+      const wrapper = mount(XiaoXiMascot, {
+        props: { skin: 'cartoon', state: 'happy', outfit: 'training' },
+      })
+      expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(
+        '/static/assistant/outfits/training-happy.png',
+      )
+      await wrapper.find('img.xiaoxi-mascot__img').trigger('error')
+      expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('happy'))
+      expect(wrapper.find('.xiaoxi-mascot__fallback').exists()).toBe(false)
+
+      await wrapper.find('img.xiaoxi-mascot__img').trigger('error')
+      expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('idle'))
+
+      await wrapper.find('img.xiaoxi-mascot__img').trigger('error')
+      expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+      expect(wrapper.find('.xiaoxi-mascot__fallback').text()).toBe('小析')
+    } finally {
+      delete training.assets
+    }
   })
 })

@@ -1,5 +1,6 @@
 import { computed, effectScope, getCurrentInstance, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { AssistantSize, AssistantViewport } from '@/utils/assistant'
+import { WalkController, WalkCycle } from '@/pet/walkController'
 import {
   ASSISTANT_PAT_BUBBLE_MS,
   ASSISTANT_PAT_COOLDOWN_MS,
@@ -42,6 +43,10 @@ export interface MascotPetOptions {
   trackLeft?: () => number
   now?: () => number
   speed?: number
+  /** 可选速度倍率（如慢跑/冲刺巡逻）：在基础速度上动态乘以倍率，用于 12 帧桌宠的 run 状态。 */
+  speedMultiplier?: () => number
+  /** Canvas 接管巡逻时只提交停步/转向坐标，帧间位移交给合成层。 */
+  paintPatrol?: (x: number, y: number) => boolean
   sleepAfterMs?: number
   patCooldownMs?: number
   patBubbleMs?: number
@@ -63,6 +68,14 @@ export interface MascotPetApi {
   x: Ref<number>
   y: Ref<number>
   direction: Ref<-1 | 1>
+  /** 到达轨道边界后的转向停顿（240ms 驻留，随后在 800ms 冷却允许时翻转朝向）；期间位置保持不变。 */
+  turnPause: Ref<boolean>
+  /** WalkCycle 当前相位 [0, 1)；独立于组件渲染，暂停/拖拽/聊天/思考时归零。 */
+  walkPhase: Ref<number>
+  /** 当前行走循环帧索引（显式同朝向帧数组取模，不混入转向正面帧）。 */
+  walkFrameIndex: Ref<number>
+  /** 当前行走循环帧键（如 walk_1..walk_4）。 */
+  walkFrameKey: Ref<string>
   track: Ref<{ left: number; right: number; y: number }>
   patBubbleVisible: Ref<boolean>
   patBubbleText: Ref<string>
@@ -145,6 +158,31 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     const x = ref(track.value.right)
     const y = ref(track.value.y)
     const direction = ref<-1 | 1>(-1)
+    const TURN_PAUSE_MS = 240
+    const TURN_COOLDOWN_MS = 800
+    const DIRECTION_SUSTAIN_MS = 150
+    const turnPause = ref(false)
+    const walkPhase = ref(0)
+    const walkFrameIndex = ref(0)
+    const walkFrameKey = ref('walk_1')
+    const walkController = new WalkController({
+      x: x.value,
+      y: y.value,
+      facing: direction.value,
+      cycle: new WalkCycle({ frameIntervalMs: 150 }),
+      turnHoldMs: TURN_PAUSE_MS,
+      turnCooldownMs: TURN_COOLDOWN_MS,
+      directionSustainMs: DIRECTION_SUSTAIN_MS,
+    })
+    /** 将纯控制器状态同步到 Vue ref（仅在值变化时写入，避免每帧无意义触发渲染）。 */
+    function syncWalkView(): void {
+      const snap = walkController.snapshot()
+      if (direction.value !== snap.facing) direction.value = snap.facing
+      if (turnPause.value !== snap.turning) turnPause.value = snap.turning
+      if (walkPhase.value !== snap.phase) walkPhase.value = snap.phase
+      if (walkFrameIndex.value !== snap.frameIndex) walkFrameIndex.value = snap.frameIndex
+      if (walkFrameKey.value !== snap.frameKey) walkFrameKey.value = snap.frameKey
+    }
 
     const patrolMode = computed(() =>
       !hidden.value && isAssistantPatrolEnabled(patrolPreference.value, options.viewport.value.width, reducedMotion.value),
@@ -154,7 +192,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     const walking = computed(
       () => patrolMode.value && !pageHidden.value && !thinkingActive.value && !externalPaused.value,
     )
-    /** 用户显式开启散步时不再 30 秒自动归边；自动/关闭/小屏默认仍保持既有空闲归边行为。 */
+    /** 用户显式开启散步时不再 10 秒自动归边；自动/关闭/小屏默认仍保持既有空闲归边行为。 */
     const autoCollapseSuppressed = computed(
       () => patrolPreference.value === true && patrolMode.value && !hidden.value,
     )
@@ -202,12 +240,23 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     // ---- 约束巡逻 rAF 循环 ----
     let rafId: number | undefined
     let lastFrame = 0
+    let paintedX: number | undefined
+    function commitPatrol() {
+      if (paintedX === undefined) return
+      x.value = paintedX
+      paintedX = undefined
+    }
     function cancelFrame() {
+      commitPatrol()
       if (rafId !== undefined) {
         cancelAnimationFrame(rafId)
         rafId = undefined
       }
       lastFrame = 0
+      // 进入暂停/悬停/拖拽/聊天/思考/隐藏时：立刻停步并清空步态累加器与转向候选，
+      // 恢复时从 Contact 首帧重新开始，不残留半拍步频。
+      walkController.pause()
+      syncWalkView()
     }
     function frame(timestamp: number) {
       rafId = undefined
@@ -215,9 +264,11 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
         lastFrame = 0
         return
       }
-      if (!lastFrame) lastFrame = timestamp
-      const deltaSeconds = Math.min(0.05, Math.max(0, (timestamp - lastFrame) / 1000))
-      lastFrame = timestamp
+      // 某些测试/旧环境 rAF 时间戳从 0 开始或缺失，回退到可注入时钟，保证位移可推进。
+      const stamp = Number.isFinite(timestamp) && timestamp > 0 ? timestamp : now()
+      if (!lastFrame) lastFrame = stamp
+      const deltaSeconds = Math.min(0.05, Math.max(0, (stamp - lastFrame) / 1000))
+      lastFrame = stamp
       advance(deltaSeconds)
       scheduleFrame()
     }
@@ -227,23 +278,31 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     function advance(deltaSeconds: number) {
       if (deltaSeconds <= 0) return
       const { left, right, y: railY } = track.value
-      let next = x.value + direction.value * speed * deltaSeconds
-      if (next >= right) {
-        next = right
-        direction.value = -1
-      } else if (next <= left) {
-        next = left
-        direction.value = 1
+      const multiplier = Math.min(2, Math.max(0.25, options.speedMultiplier?.() ?? 1))
+      // 所有朝向、边缘缓冲、冷却、步态相位均由 WalkController 统一闭环处理；
+      // 这里不再根据 next >= right / next <= left 比较直接翻转 facing。
+      const result = walkController.step(deltaSeconds * 1000, {
+        bounds: { left, right, y: railY },
+        speed,
+        speedMultiplier: multiplier,
+        active: walking.value,
+      })
+      syncWalkView()
+      y.value = result.y
+      if (options.paintPatrol?.(result.x, result.y)) {
+        paintedX = result.x
+        return
       }
-      x.value = next
-      y.value = railY
+      paintedX = undefined
+      x.value = result.x
     }
     function clampToTrack() {
       const { left, right, y: railY } = track.value
-      x.value = Math.min(Math.max(x.value, left), right)
+      // 刷新边界只钳位，不根据边缘比较翻转朝向；贴边由下一步的 turn 缓冲接管。
+      const snap = walkController.setBounds({ left, right, y: railY })
+      x.value = snap.x
       y.value = railY
-      if (x.value >= right - 0.5 && direction.value > 0) direction.value = -1
-      else if (x.value <= left + 0.5 && direction.value < 0) direction.value = 1
+      syncWalkView()
     }
     watch(
       walking,
@@ -270,6 +329,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     )
 
     function refreshBounds(left?: number) {
+      commitPatrol()
       if (typeof left === 'number' && Number.isFinite(left)) trackLeft.value = left
       else if (options.trackLeft) trackLeft.value = options.trackLeft()
       clampToTrack()
@@ -279,13 +339,18 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     /** 以给定横坐标进入/恢复停靠栏（纵向固定在安全停靠栏内）。 */
     function setPatrolAnchor(anchorX?: number) {
       refreshBounds()
-      if (typeof anchorX === 'number' && Number.isFinite(anchorX)) x.value = anchorX
+      const nextX = typeof anchorX === 'number' && Number.isFinite(anchorX) ? anchorX : x.value
       const { left, right, y: railY } = track.value
-      x.value = Math.min(Math.max(x.value, left), right)
-      y.value = railY
-      if (x.value >= right - 0.5) direction.value = -1
-      else if (x.value <= left + 0.5) direction.value = 1
-      else direction.value = x.value > (left + right) / 2 ? -1 : 1
+      const clamped = Math.min(Math.max(nextX, left), right)
+      let facing: -1 | 1
+      if (clamped >= right - 0.5) facing = -1
+      else if (clamped <= left + 0.5) facing = 1
+      else facing = clamped > (left + right) / 2 ? -1 : 1
+      paintedX = undefined
+      const snap = walkController.setPosition(clamped, railY, facing)
+      x.value = snap.x
+      y.value = snap.y
+      syncWalkView()
       if (walking.value) scheduleFrame()
     }
 
@@ -427,6 +492,10 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       x,
       y,
       direction,
+      turnPause,
+      walkPhase,
+      walkFrameIndex,
+      walkFrameKey,
       track,
       patBubbleVisible,
       patBubbleText,

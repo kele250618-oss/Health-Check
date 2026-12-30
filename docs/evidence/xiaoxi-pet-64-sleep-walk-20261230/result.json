@@ -1,0 +1,291 @@
+{
+  "viewports": {
+    "1280x720": {
+      "framesSeen": [
+        "walk_3",
+        "walk_4",
+        "walk_1",
+        "walk_2"
+      ],
+      "walkSeen": [
+        "walk_3",
+        "walk_4",
+        "walk_1",
+        "walk_2"
+      ],
+      "sampleCount": 35,
+      "reversals": 0,
+      "holdDurations": [
+        47.6,
+        203,
+        151.9,
+        196.4,
+        194,
+        160.1,
+        193.7,
+        206.3,
+        151.5,
+        198.9
+      ],
+      "avgHoldMs": 170.3,
+      "facingOrigin": "42px 84px",
+      "rootHeight": 84,
+      "shadowDrift": 0,
+      "shadowScaleSeen": [
+        "0.9",
+        "1.02"
+      ],
+      "gaitPoseSeen": [
+        "rotate(-1.1deg) scaleY(0.992)",
+        "rotate(1.1deg) scaleY(0.992)"
+      ],
+      "bounds": {
+        "x": 1034.14404296875,
+        "y": 616,
+        "width": 96,
+        "height": 96
+      },
+      "squeezeMain": 0,
+      "squeezeContent": 0,
+      "beforeRects": {
+        "main": {
+          "w": 1024,
+          "h": 2468.03125
+        },
+        "content": {
+          "w": 1024,
+          "h": 2300.03125
+        }
+      },
+      "afterRects": {
+        "main": {
+          "w": 1024,
+          "h": 2468.03125
+        },
+        "content": {
+          "w": 1024,
+          "h": 2300.03125
+        }
+      }
+    },
+    "1920x1080": {
+      "framesSeen": [
+        "walk_3",
+        "walk_4",
+        "walk_1",
+        "walk_2"
+      ],
+      "walkSeen": [
+        "walk_3",
+        "walk_4",
+        "walk_1",
+        "walk_2"
+      ],
+      "sampleCount": 35,
+      "reversals": 0,
+      "holdDurations": [
+        54.9,
+        194.6,
+        156.6,
+        200,
+        201.4,
+        149.7,
+        195.3,
+        204.3,
+        200.4,
+        151
+      ],
+      "avgHoldMs": 170.8,
+      "facingOrigin": "42px 84px",
+      "rootHeight": 84,
+      "shadowDrift": 0,
+      "shadowScaleSeen": [
+        "0.9",
+        "1.02"
+      ],
+      "gaitPoseSeen": [
+        "rotate(-1.1deg) scaleY(0.992)",
+        "rotate(1.1deg) scaleY(0.992)"
+      ],
+      "bounds": {
+        "x": 1669.8624267578125,
+        "y": 976,
+        "width": 96,
+        "height": 96
+      },
+      "squeezeMain": 0,
+      "squeezeContent": 0,
+      "beforeRects": {
+        "main": {
+          "w": 1664,
+          "h": 2339.828125
+        },
+        "content": {
+          "w": 1328,
+          "h": 2171.828125
+        }
+      },
+      "afterRects": {
+        "main": {
+          "w": 1664,
+          "h": 2339.828125
+        },
+        "content": {
+          "w": 1328,
+          "h": 2171.828125
+        }
+      }
+    }
+  },
+  "sleep": {
+    "timeline": [
+      {
+        "t": 2221,
+        "stage": "deploy_prop",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-deploying",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2455,
+        "stage": "deploy_prop",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-deploying",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2511,
+        "stage": "deploy_prop",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-deploying",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2570,
+        "stage": "deploy_prop",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-deploying",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2624,
+        "stage": "tuck_in",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-tucking",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2789,
+        "stage": "tuck_in",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-tucking",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2854,
+        "stage": "tuck_in",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-tucking",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2921,
+        "stage": "tuck_in",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-tucking",
+        "pillow": true,
+        "zzz": false
+      },
+      {
+        "t": 2988,
+        "stage": "sleeping",
+        "frame": "sleep_pillow",
+        "sleeping": "true",
+        "blanket": true,
+        "blanketClass": "xiaoxi-pet__blanket xiaoxi-pet__prop is-sleeping",
+        "pillow": true,
+        "zzz": true
+      }
+    ],
+    "stagesSeen": [
+      "deploy_prop",
+      "tuck_in",
+      "sleeping"
+    ],
+    "sleepInfo": {
+      "frame": "sleep_pillow",
+      "sleeping": "true",
+      "stage": "sleeping",
+      "breathClasses": "xiaoxi-pet__breath is-breathing is-breathing-sleep",
+      "breathAnimation": "xiaoxi-pet-breathe-sleep-754b9b1e",
+      "breathDuration": "4.8s",
+      "blanketVisible": true,
+      "zzzExists": true,
+      "glyphs": [
+        {
+          "text": "z",
+          "animationName": "xiaoxi-sleep-z-754b9b1e",
+          "animationDuration": "4.2s",
+          "animationDelay": "0s"
+        },
+        {
+          "text": "Zz",
+          "animationName": "xiaoxi-sleep-z-754b9b1e",
+          "animationDuration": "4.2s",
+          "animationDelay": "1.25s"
+        },
+        {
+          "text": "Zzz",
+          "animationName": "xiaoxi-sleep-z-754b9b1e",
+          "animationDuration": "4.2s",
+          "animationDelay": "2.5s"
+        }
+      ]
+    },
+    "wakeInfo": {
+      "waking": "true",
+      "frame": "yawn_stretch",
+      "stage": "wake",
+      "breathClasses": "xiaoxi-pet__breath is-waking",
+      "blanketDismissing": true,
+      "yawnVisible": true,
+      "zzzGone": true
+    },
+    "afterDismiss": {
+      "blanketGone": true
+    },
+    "afterWake": {
+      "waking": "false",
+      "frame": "walk_3",
+      "stage": "awake",
+      "breathClasses": "xiaoxi-pet__breath",
+      "yawnGone": true,
+      "zzzGone": true
+    },
+    "restMenuText": "🌙\n休息模式\n拿出被子睡觉 · 呼吸与 zzZ"
+  },
+  "errors": []
+}

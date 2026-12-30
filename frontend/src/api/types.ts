@@ -639,7 +639,7 @@ export interface StudentTestDetailResponse {
   results: ScoreItemView[]
   breakdown: BreakdownView
   report: ReportResponse | null
-  /** 当前规则版本的等级契约（RuleLevelInfo）；DEMO/无等级配置时 levelsEnabled=false。 */
+  /** 当前规则版本的等级契约（RuleLevelInfo）；未配置等级时 levelsEnabled=false。 */
   levelInfo: RuleLevelInfo
 }
 
@@ -707,7 +707,7 @@ export interface TrendResponse {
   levelInfo?: RuleLevelInfo | null
 }
 
-/** 规则版本等级契约（RuleLevelInfo）：DEMO 无等级配置时 levelsEnabled=false、gradeBands=[]。 */
+/** 规则版本等级契约（RuleLevelInfo）：未配置 grades 时 levelsEnabled=false、gradeBands=[]。 */
 export interface GradeBand {
   name: string
   minTotal: number
@@ -717,6 +717,8 @@ export interface RuleLevelInfo {
   levelsEnabled: boolean
   maxTotal: number
   gradeBands: GradeBand[]
+  /** 来自规则版本 formal_config.policyNotes 的等级用途/补测/毕业等说明。 */
+  policyNotes?: string[]
 }
 
 /** 比例（0~1 四位小数），同时携带原始分子/分母；无法计算时为 null。 */

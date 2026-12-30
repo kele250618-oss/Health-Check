@@ -1,0 +1,1068 @@
+{
+  "ranAt": "2026-12-30T11:05:11.970Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "account": "student_a"
+  },
+  "checks": [
+    {
+      "name": "1280 全身逐帧 PNG：<img> 加载成功且 object-fit: contain + bottom 对齐",
+      "ok": false,
+      "detail": "{\"img\":null}"
+    },
+    {
+      "name": "1280 帧资源来自 64 帧全身动作图（非半身贴图）",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "1280 底边锚定地面基线：FAB bottom = 720 - 8（巡逻安全停靠带偏移）",
+      "ok": true,
+      "detail": "{\"fab\":{\"x\":1172,\"y\":616,\"w\":96,\"h\":96,\"right\":1268,\"bottom\":712}}"
+    },
+    {
+      "name": "1280 无圆形“休/运”徽标与帽子/月亮等配饰叠层",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "1280 页面无半身贴图混入桌宠（仅 64 帧 img）",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "1280 关闭问候后进入 walk：translate3d 定位 + 行走帧",
+      "ok": false,
+      "detail": "{\"style\":\"left: 0px; top: 0px; transform: translate3d(1121.78px, 616px, 0px) scale(1); transform-origin: left top;\",\"state\":\"walk\"}"
+    },
+    {
+      "name": "1280 行走时地面阴影随步态脉动（animationName 含 xiaoxi-shadow-step）",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "name": "1280 阴影位于角色脚底（在 FAB 底部区域）",
+      "ok": false,
+      "detail": "{\"shadow\":null,\"fab\":{\"x\":1121.8,\"y\":616,\"w\":96,\"h\":96,\"right\":1217.8,\"bottom\":712}}"
+    },
+    {
+      "name": "1280 朝左行走：data-direction=left 且 facing 翻转（scaleX(-1)）",
+      "ok": false,
+      "detail": "{\"dir\":\"left\",\"facing\":null}"
+    },
+    {
+      "name": "1280 行走交替多帧（walk_1/walk_2/walk_3/walk_4）",
+      "ok": false,
+      "detail": "[null]"
+    },
+    {
+      "name": "1280 行走时横坐标持续变化（translate3d 生效）",
+      "ok": false,
+      "detail": "{\"min\":1172,\"max\":1172}"
+    },
+    {
+      "name": "1280 短巡逻后自然停步 idle（呼吸帧，位置保持）",
+      "ok": false,
+      "detail": "{\"sawIdle\":true,\"idleStable\":false,\"resumed\":false,\"pauseSamples\":0,\"pauseX\":903.7503999999983}"
+    },
+    {
+      "name": "1280 自然停步后自动恢复巡逻",
+      "ok": false,
+      "detail": "{\"sawIdle\":true,\"idleStable\":false,\"resumed\":false,\"pauseSamples\":0,\"pauseX\":903.7503999999983}"
+    },
+    {
+      "name": "1280 悬停暂停巡逻并显示 happy 挥手帧",
+      "ok": false,
+      "detail": "{\"state\":\"idle\"}"
+    },
+    {
+      "name": "1280 悬停显示短语气泡（hover，自动收起）",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "name": "1280 气泡在视口内且不裁切",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "name": "1280 悬停期间横坐标保持不动",
+      "ok": true,
+      "detail": "{\"before\":1184,\"after\":1184}"
+    },
+    {
+      "name": "1280 移开后恢复散步且悬停气泡已自动收起",
+      "ok": true,
+      "detail": "{\"bubble\":null,\"state\":\"idle\"}"
+    },
+    {
+      "name": "1280 右键菜单首屏包含：打开对话 / 散步模式 / 休息模式 / 重设大小 / 隐藏",
+      "ok": true,
+      "detail": "[\"打开对话\",\"闹钟设定\",\"重设大小\",\"散步模式\",\"切换穿搭\",\"运动休闲\",\"休息模式\",\"最上层显示\",\"穿搭与帧预设\",\"互动与换装\",\"停靠到角落\",\"隐藏\"]"
+    },
+    {
+      "name": "1280 右键菜单必需项数据动作齐全",
+      "ok": true,
+      "detail": "[\"main\",\"alarm\",\"size\",\"patrol\",\"outfit\",\"leisure\",\"rest\",\"top\",\"preset\",\"companion\",\"dock\",\"hide\"]"
+    },
+    {
+      "name": "1280 菜单在视口内（贴右下角不裁切）",
+      "ok": true,
+      "detail": "{\"x\":1000,\"y\":279,\"w\":272,\"h\":433,\"right\":1272,\"bottom\":712,\"labels\":[\"打开对话\",\"闹钟设定\",\"重设大小\",\"散步模式\",\"切换穿搭\",\"运动休闲\",\"休息模式\",\"最上层显示\",\"穿搭与帧预设\",\"互动与换装\",\"停靠到角落\",\"隐藏\"],\"actions\":[\"main\",\"alarm\",\"size\",\"patrol\",\"outfit\",\"leisure\",\"rest\",\"top\",\"preset\",\"companion\",\"dock\",\"hide\"]}"
+    },
+    {
+      "name": "1280 右键菜单打开时暂停巡逻",
+      "ok": true,
+      "detail": "{\"before\":1184,\"after\":1184}"
+    },
+    {
+      "name": "1280 点击菜单外部关闭菜单",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1280 Esc 关闭菜单",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1280 页面滚动关闭菜单",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1280 重设大小子菜单为 0.75× / 1.0× / 1.25× 三档",
+      "ok": true,
+      "detail": "[\"0.75\",\"1\",\"1.25\"]"
+    },
+    {
+      "name": "1280 选 1.25×：尺寸 120px、scale(1.25)、localStorage 持久化",
+      "ok": false,
+      "detail": "{\"w\":30,\"style\":\"top: 656px; transform: translate3d(0px, 0px, 0px); transform-origin: right top; right: 0px;\",\"storage\":\"1.25\"}"
+    },
+    {
+      "name": "1280 缩放后底边仍锚定地面基线、横坐标在安全轨道内",
+      "ok": true,
+      "detail": "{\"x\":1250,\"y\":656,\"w\":30,\"h\":56,\"right\":1280,\"bottom\":712}"
+    },
+    {
+      "name": "1280 刷新后缩放 1.25× 保持",
+      "ok": true,
+      "detail": "{\"scale\":\"1.25\",\"w\":120}"
+    },
+    {
+      "name": "1280 菜单“打开对话”打开 AI 抽屉（fixed 浮层）",
+      "ok": true,
+      "detail": "{\"x\":880,\"y\":152,\"w\":388,\"h\":556,\"right\":1268,\"bottom\":708,\"position\":\"fixed\"}"
+    },
+    {
+      "name": "1280 抽屉打开不挤压主内容（1024→1024）且为单滚动容器",
+      "ok": true,
+      "detail": "{\"mainBefore\":1024,\"mainAfter\":1024,\"panel\":{\"x\":880,\"y\":152,\"w\":388,\"h\":556,\"right\":1268,\"bottom\":708,\"position\":\"fixed\"},\"scrollables\":[{\"cls\":\"xiaoxi-panel__body\",\"sh\":829,\"ch\":206}],\"fabDisplay\":\"none\"}"
+    },
+    {
+      "name": "1280 抽屉打开时桌宠隐藏",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "1280 关闭抽屉后桌宠重新显示并恢复散步",
+      "ok": true,
+      "detail": "{\"display\":\"flex\",\"state\":\"walk\"}"
+    },
+    {
+      "name": "1280 单击桌宠：短问候气泡（chat）自动展示，且气泡不被抽屉裁切",
+      "ok": true,
+      "detail": "{\"x\":828,\"y\":626,\"w\":232,\"h\":36.6,\"right\":1060,\"bottom\":662.6,\"text\":\"✦嗨，我是小析～今天也要一起加油！\",\"kind\":\"chat\",\"z\":\"39\"}"
+    },
+    {
+      "name": "1280 单击同时打开对话抽屉、桌宠隐藏",
+      "ok": true,
+      "detail": "{\"bubble\":{\"x\":828,\"y\":626,\"w\":232,\"h\":36.6,\"right\":1060,\"bottom\":662.6,\"text\":\"✦嗨，我是小析～今天也要一起加油！\",\"kind\":\"chat\",\"z\":\"39\"},\"panel\":true,\"fabDisplay\":\"none\"}"
+    },
+    {
+      "name": "1280 点击问候气泡自动收起（不常驻）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1280 双击摸摸头：收回刚开抽屉、摸摸头动作帧 + 腮红 + 气泡",
+      "ok": true,
+      "detail": "{\"panel\":false,\"state\":\"react\",\"bubble\":{\"x\":828,\"y\":626,\"w\":232,\"h\":55.2,\"right\":1060,\"bottom\":681.2,\"text\":\"✦嘿嘿，摸摸头～今天也一起把小目标完成吧！\",\"kind\":\"pat\",\"z\":\"39\"}}"
+    },
+    {
+      "name": "1280 摸摸头气泡在视口内",
+      "ok": true,
+      "detail": "{\"x\":828,\"y\":626,\"w\":232,\"h\":55.2,\"right\":1060,\"bottom\":681.2,\"text\":\"✦嘿嘿，摸摸头～今天也一起把小目标完成吧！\",\"kind\":\"pat\",\"z\":\"39\"}"
+    },
+    {
+      "name": "1280 摸摸头气泡自动收起",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1280 休息模式：睡眠帧 + zzZ 气泡（自动收起，不常驻徽标）",
+      "ok": false,
+      "detail": "{\"bubble\":{\"x\":828,\"y\":626,\"w\":232,\"h\":55.2,\"right\":1060,\"bottom\":681.2,\"text\":\"✦zzZ… 小析先眯一会儿，你也记得好好休息～\",\"kind\":\"info\",\"z\":\"39\"},\"badge\":0}"
+    },
+    {
+      "name": "1280 休息时阴影保持呼吸脉动（减少动态效果时除外）",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "name": "1280 休息 zzZ 气泡自动收起",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1280 再次点击休息模式：唤醒并回到非睡眠状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280 拖拽中：坐标钳制在视口内且桌宠跟随光标",
+      "ok": true,
+      "detail": "{\"x\":992,\"y\":592,\"w\":120,\"h\":120,\"right\":1112,\"bottom\":712}"
+    },
+    {
+      "name": "1280 松手平滑落地：底边回到地面基线、横坐标在安全轨道内",
+      "ok": true,
+      "detail": "{\"x\":914,\"y\":592,\"w\":120,\"h\":120,\"right\":1034,\"bottom\":712}"
+    },
+    {
+      "name": "1280 落地后位置持久化（localStorage 可用）",
+      "ok": true,
+      "detail": "{\"x\":1070,\"y\":592}"
+    },
+    {
+      "name": "1280 关闭散步模式：移除停靠栏与底部占位、隐藏状态标记为 off",
+      "ok": true,
+      "detail": "{\"dock\":null,\"pad\":\"0px\",\"patrol\":\"off\"}"
+    },
+    {
+      "name": "1280 开启散步模式：停靠栏 112 / 底部让出 112px / 恢复行走",
+      "ok": true,
+      "detail": "{\"dock\":112,\"pad\":\"112px\",\"state\":\"walk\"}"
+    },
+    {
+      "name": "1280 隐藏：桌宠隐藏、右下恢复入口出现、持久化 hidden=1",
+      "ok": true,
+      "detail": "{\"display\":\"none\",\"hidden\":\"1\"}"
+    },
+    {
+      "name": "1280 刷新后保持隐藏，仅显示恢复入口",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "1280 点击恢复入口：桌宠重新出现并清除 hidden",
+      "ok": true,
+      "detail": "{\"display\":\"flex\",\"hidden\":null}"
+    },
+    {
+      "name": "1280 页尾核心内容不被停靠栏/桌宠遮挡（contentBottom ≤ dockTop，重叠 0）",
+      "ok": true,
+      "detail": "{\"contentBottom\":608,\"dockTop\":608,\"overlap\":0}"
+    },
+    {
+      "name": "1280 页面无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1920 全身落地：object-fit contain、底边 1080-8、停靠栏 112 / 主内容让出 112",
+      "ok": false,
+      "detail": "{\"fab\":{\"x\":1812,\"y\":976,\"w\":96,\"h\":96,\"right\":1908,\"bottom\":1072},\"dock\":112,\"pad\":\"112px\"}"
+    },
+    {
+      "name": "1920 无徽标/帽子叠层",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "1920 页尾零遮挡（contentBottom ≤ dockTop，核心重叠 0）",
+      "ok": true,
+      "detail": "{\"contentBottom\":967.8,\"dockTop\":968,\"overlap\":0}"
+    },
+    {
+      "name": "1920 1.25× 缩放：尺寸 120、持久化、底边仍锚定地面基线",
+      "ok": true,
+      "detail": "{\"fab\":{\"x\":1619.6,\"y\":952,\"w\":120,\"h\":120,\"right\":1739.6,\"bottom\":1072},\"storage\":\"1.25\"}"
+    },
+    {
+      "name": "1920 拖拽越界后平滑落回地面基线（不裁出视口）",
+      "ok": true,
+      "detail": "{\"x\":1788,\"y\":952,\"w\":120,\"h\":120,\"right\":1908,\"bottom\":1072}"
+    },
+    {
+      "name": "1920 贴右下角右键菜单仍在视口内",
+      "ok": true,
+      "detail": "{\"x\":1640,\"y\":639,\"w\":272,\"h\":433,\"right\":1912,\"bottom\":1072,\"labels\":[\"打开对话\",\"闹钟设定\",\"重设大小\",\"散步模式\",\"切换穿搭\",\"运动休闲\",\"休息模式\",\"最上层显示\",\"穿搭与帧预设\",\"互动与换装\",\"停靠到角落\",\"隐藏\"],\"actions\":[\"main\",\"alarm\",\"size\",\"patrol\",\"outfit\",\"leisure\",\"rest\",\"top\",\"preset\",\"companion\",\"dock\",\"hide\"]}"
+    },
+    {
+      "name": "1920 抽屉打开：fixed 浮层、主内容宽度不变、单滚动、桌宠隐藏",
+      "ok": true,
+      "detail": "{\"before\":1664,\"after\":1664,\"scrollables\":[{\"cls\":\"xiaoxi-panel__body\",\"sh\":829,\"ch\":566}]}"
+    },
+    {
+      "name": "1920 恢复 1× 后进入停靠栏/行走且无横向溢出",
+      "ok": true,
+      "detail": "{\"scale\":\"1\",\"state\":\"walk\",\"overflowX\":false}"
+    },
+    {
+      "name": "1920 页面无脚本错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "500 小屏默认右下安全角（无停靠栏、底边距 12）",
+      "ok": true,
+      "detail": "{\"fab\":{\"x\":404,\"y\":692,\"w\":96,\"h\":96,\"right\":500,\"bottom\":788},\"dock\":null}"
+    },
+    {
+      "name": "500 显式开启散步：停靠栏 112 / 底部让出 112 / 朝左行走并翻面",
+      "ok": false,
+      "detail": "{\"dock\":112,\"dir\":\"left\"}"
+    },
+    {
+      "name": "500 行走中横坐标减少（translate3d 有效）",
+      "ok": false,
+      "detail": "{\"startX\":392,\"x\":392}"
+    },
+    {
+      "name": "500 左边界落地后自动翻面朝右（scaleX 取消、data-direction=right）",
+      "ok": true,
+      "detail": "{\"dir\":\"right\"}"
+    },
+    {
+      "name": "500 翻面后向右继续行走（x 增大）",
+      "ok": false,
+      "detail": "{\"before\":12,\"after\":12}"
+    },
+    {
+      "name": "500 行走全程不越界、底边锚定 800-8",
+      "ok": true,
+      "detail": "{\"fab\":{\"x\":141.3,\"y\":696,\"w\":96,\"h\":96,\"right\":237.3,\"bottom\":792}}"
+    },
+    {
+      "name": "reduced-motion：不自动散步、无停靠栏/底部占位",
+      "ok": true,
+      "detail": "{\"dock\":null,\"body\":\"\",\"pad\":\"0px\"}"
+    },
+    {
+      "name": "reduced-motion：地面阴影不播放脉动动画",
+      "ok": false,
+      "detail": "null"
+    },
+    {
+      "name": "reduced-motion：桌宠位置保持静止",
+      "ok": true,
+      "detail": "{\"before\":1344,\"after\":1344}"
+    },
+    {
+      "name": "reduced-motion：显式开启散步仅记录偏好，不产生位移",
+      "ok": true,
+      "detail": "{\"patrol\":\"on\",\"before\":1344,\"after\":1344,\"state\":\"idle\"}"
+    },
+    {
+      "name": "帧加载失败：回退默认 idle 帧（r0c0）且无破图",
+      "ok": false,
+      "detail": "{\"pet\":null,\"img\":null}"
+    },
+    {
+      "name": "全部帧加载失败：回退文字占位「小析」且无破图图标",
+      "ok": false,
+      "detail": "{\"pet\":null,\"imgs\":[]}"
+    }
+  ],
+  "scenarios": {
+    "1280x720": {
+      "initial": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "fab": {
+          "x": 1172,
+          "y": 616,
+          "w": 96,
+          "h": 96,
+          "right": 1268,
+          "bottom": 712
+        },
+        "fabStyle": "left: 0px; top: 0px; transform: translate3d(1172px, 616px, 0px) scale(1); transform-origin: left top;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "idle",
+          "frame": "idle",
+          "sprite": "idle",
+          "direction": "left",
+          "scale": "1",
+          "patrolIdle": "false",
+          "x": 1172,
+          "y": 616
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "assistant-patrol-on",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2468,
+          "right": 1280,
+          "bottom": 2468,
+          "paddingBottom": "112px",
+          "width": 1024
+        },
+        "contentBottom": 2356,
+        "dockTop": 608,
+        "dockH": 112,
+        "panel": null,
+        "menu": null,
+        "submenu": [],
+        "bubble": null,
+        "greeting": true,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 1,
+        "overflowX": false,
+        "storage": {
+          "scale": null,
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": null,
+          "outfit": "default-sport",
+          "accessories": null
+        }
+      },
+      "walking": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "fab": {
+          "x": 1121.8,
+          "y": 616,
+          "w": 96,
+          "h": 96,
+          "right": 1217.8,
+          "bottom": 712
+        },
+        "fabStyle": "left: 0px; top: 0px; transform: translate3d(1121.78px, 616px, 0px) scale(1); transform-origin: left top;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "walk",
+          "frame": "walk_1",
+          "sprite": "walk",
+          "direction": "left",
+          "scale": "1",
+          "patrolIdle": "false",
+          "x": 1172,
+          "y": 616
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "assistant-patrol-on",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2468,
+          "right": 1280,
+          "bottom": 2468,
+          "paddingBottom": "112px",
+          "width": 1024
+        },
+        "contentBottom": 2356,
+        "dockTop": 608,
+        "dockH": 112,
+        "panel": null,
+        "menu": null,
+        "submenu": [],
+        "bubble": null,
+        "greeting": false,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 1,
+        "overflowX": false,
+        "storage": {
+          "scale": null,
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": null,
+          "outfit": "default-sport",
+          "accessories": null
+        }
+      },
+      "walkFrames": [
+        null
+      ],
+      "walkXs": [
+        1172,
+        1172,
+        1172,
+        1172,
+        1172,
+        1172,
+        1172,
+        1172,
+        1172,
+        1172
+      ],
+      "idlePause": {
+        "sawIdle": true,
+        "idleStable": false,
+        "resumed": false,
+        "pauseSamples": 0,
+        "pauseX": 903.7503999999983
+      },
+      "hover": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "fab": {
+          "x": 1250,
+          "y": 656,
+          "w": 30,
+          "h": 56,
+          "right": 1280,
+          "bottom": 712
+        },
+        "fabStyle": "top: 656px; transform: translate3d(0px, 0px, 0px); transform-origin: right top; right: 0px;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "idle",
+          "frame": "idle",
+          "sprite": "idle",
+          "direction": "left",
+          "scale": "1",
+          "patrolIdle": "false",
+          "x": 1184,
+          "y": 656
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2356,
+          "right": 1280,
+          "bottom": 2356,
+          "paddingBottom": "0px",
+          "width": 1024
+        },
+        "contentBottom": 2356,
+        "dockTop": null,
+        "dockH": null,
+        "panel": null,
+        "menu": null,
+        "submenu": [],
+        "bubble": null,
+        "greeting": false,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 1,
+        "overflowX": false,
+        "storage": {
+          "scale": null,
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": null,
+          "outfit": "default-sport",
+          "accessories": null
+        }
+      },
+      "menu": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "fab": {
+          "x": 1250,
+          "y": 656,
+          "w": 30,
+          "h": 56,
+          "right": 1280,
+          "bottom": 712
+        },
+        "fabStyle": "top: 656px; transform: translate3d(0px, 0px, 0px); transform-origin: right top; right: 0px;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "idle",
+          "frame": "idle",
+          "sprite": "idle",
+          "direction": "left",
+          "scale": "1",
+          "patrolIdle": "false",
+          "x": 1184,
+          "y": 656
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2356,
+          "right": 1280,
+          "bottom": 2356,
+          "paddingBottom": "0px",
+          "width": 1024
+        },
+        "contentBottom": 2356,
+        "dockTop": null,
+        "dockH": null,
+        "panel": null,
+        "menu": {
+          "x": 1000,
+          "y": 279,
+          "w": 272,
+          "h": 433,
+          "right": 1272,
+          "bottom": 712,
+          "labels": [
+            "打开对话",
+            "闹钟设定",
+            "重设大小",
+            "散步模式",
+            "切换穿搭",
+            "运动休闲",
+            "休息模式",
+            "最上层显示",
+            "穿搭与帧预设",
+            "互动与换装",
+            "停靠到角落",
+            "隐藏"
+          ],
+          "actions": [
+            "main",
+            "alarm",
+            "size",
+            "patrol",
+            "outfit",
+            "leisure",
+            "rest",
+            "top",
+            "preset",
+            "companion",
+            "dock",
+            "hide"
+          ]
+        },
+        "submenu": [],
+        "bubble": null,
+        "greeting": false,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 1,
+        "overflowX": false,
+        "storage": {
+          "scale": null,
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": null,
+          "outfit": "default-sport",
+          "accessories": null
+        }
+      },
+      "submenu": [
+        "0.75",
+        "1",
+        "1.25"
+      ],
+      "drawer": {
+        "mainBefore": 1024,
+        "mainAfter": 1024,
+        "panel": {
+          "x": 880,
+          "y": 152,
+          "w": 388,
+          "h": 556,
+          "right": 1268,
+          "bottom": 708,
+          "position": "fixed"
+        },
+        "scrollables": [
+          {
+            "cls": "xiaoxi-panel__body",
+            "sh": 829,
+            "ch": 206
+          }
+        ],
+        "fabDisplay": "none"
+      },
+      "clickGreet": {
+        "bubble": {
+          "x": 828,
+          "y": 626,
+          "w": 232,
+          "h": 36.6,
+          "right": 1060,
+          "bottom": 662.6,
+          "text": "✦嗨，我是小析～今天也要一起加油！",
+          "kind": "chat",
+          "z": "39"
+        },
+        "panel": true,
+        "fabDisplay": "none"
+      },
+      "pat": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "fab": {
+          "x": 1070,
+          "y": 592,
+          "w": 120,
+          "h": 120,
+          "right": 1190,
+          "bottom": 712
+        },
+        "fabStyle": "left: 0px; top: 0px; transform: translate3d(1069.99px, 592px, 0px) scale(1.25); transform-origin: left top;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "react",
+          "frame": "wave_happy",
+          "sprite": "happy",
+          "direction": "left",
+          "scale": "1.25",
+          "patrolIdle": "false",
+          "x": 1069.9903999999992,
+          "y": 592
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "assistant-patrol-on",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2468,
+          "right": 1280,
+          "bottom": 2468,
+          "paddingBottom": "112px",
+          "width": 1024
+        },
+        "contentBottom": 2356,
+        "dockTop": 608,
+        "dockH": 112,
+        "panel": null,
+        "menu": null,
+        "submenu": [],
+        "bubble": {
+          "x": 828,
+          "y": 626,
+          "w": 232,
+          "h": 55.2,
+          "right": 1060,
+          "bottom": 681.2,
+          "text": "✦嘿嘿，摸摸头～今天也一起把小目标完成吧！",
+          "kind": "pat",
+          "z": "39"
+        },
+        "greeting": false,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 1,
+        "overflowX": false,
+        "storage": {
+          "scale": "1.25",
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": "{\"x\":1070,\"y\":592}",
+          "outfit": "default-sport",
+          "accessories": null
+        }
+      },
+      "rest": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "fab": {
+          "x": 1011.1,
+          "y": 592,
+          "w": 120,
+          "h": 120,
+          "right": 1131.1,
+          "bottom": 712
+        },
+        "fabStyle": "left: 0px; top: 0px; transform: translate3d(1011.14px, 592px, 0px) scale(1.25); transform-origin: left top;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "idle",
+          "frame": "sleep_pillow",
+          "sprite": "idle",
+          "direction": "left",
+          "scale": "1.25",
+          "patrolIdle": "false",
+          "x": 1069.9903999999992,
+          "y": 592
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "assistant-patrol-on",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2468,
+          "right": 1280,
+          "bottom": 2468,
+          "paddingBottom": "112px",
+          "width": 1024
+        },
+        "contentBottom": 2356,
+        "dockTop": 608,
+        "dockH": 112,
+        "panel": null,
+        "menu": null,
+        "submenu": [],
+        "bubble": {
+          "x": 828,
+          "y": 626,
+          "w": 232,
+          "h": 55.2,
+          "right": 1060,
+          "bottom": 681.2,
+          "text": "✦zzZ… 小析先眯一会儿，你也记得好好休息～",
+          "kind": "info",
+          "z": "39"
+        },
+        "greeting": false,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 1,
+        "overflowX": false,
+        "storage": {
+          "scale": "1.25",
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": "{\"x\":1070,\"y\":592}",
+          "outfit": "rest",
+          "accessories": null
+        }
+      }
+    },
+    "1920x1080": {
+      "base": {
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "fab": {
+          "x": 1812,
+          "y": 976,
+          "w": 96,
+          "h": 96,
+          "right": 1908,
+          "bottom": 1072
+        },
+        "fabStyle": "left: 0px; top: 0px; transform: translate3d(1812px, 976px, 0px) scale(1); transform-origin: left top;",
+        "fabDisplay": "flex",
+        "fabData": {
+          "state": "idle",
+          "frame": "idle",
+          "sprite": "idle",
+          "direction": "left",
+          "scale": "1",
+          "patrolIdle": "false",
+          "x": 1812,
+          "y": 976
+        },
+        "rootClass": "xiaoxi-root",
+        "rootZ": "36",
+        "bodyClass": "assistant-patrol-on",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1664,
+          "h": 2339.8,
+          "right": 1920,
+          "bottom": 2339.8,
+          "paddingBottom": "112px",
+          "width": 1664
+        },
+        "contentBottom": 2227.8,
+        "dockTop": 968,
+        "dockH": 112,
+        "panel": null,
+        "menu": null,
+        "submenu": [],
+        "bubble": null,
+        "greeting": true,
+        "pet": null,
+        "img": null,
+        "facing": null,
+        "shadow": null,
+        "badgeCount": 0,
+        "imgs": [],
+        "scrollables": [],
+        "overlapAtFab": 0,
+        "overflowX": false,
+        "storage": {
+          "scale": null,
+          "top": null,
+          "patrol": null,
+          "hidden": null,
+          "position": null,
+          "outfit": "default-sport",
+          "accessories": null
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "name": "1280 全身逐帧 PNG：<img> 加载成功且 object-fit: contain + bottom 对齐",
+      "detail": "{\"img\":null}"
+    },
+    {
+      "name": "1280 帧资源来自 64 帧全身动作图（非半身贴图）",
+      "detail": ""
+    },
+    {
+      "name": "1280 页面无半身贴图混入桌宠（仅 64 帧 img）",
+      "detail": "[]"
+    },
+    {
+      "name": "1280 关闭问候后进入 walk：translate3d 定位 + 行走帧",
+      "detail": "{\"style\":\"left: 0px; top: 0px; transform: translate3d(1121.78px, 616px, 0px) scale(1); transform-origin: left top;\",\"state\":\"walk\"}"
+    },
+    {
+      "name": "1280 行走时地面阴影随步态脉动（animationName 含 xiaoxi-shadow-step）",
+      "detail": "null"
+    },
+    {
+      "name": "1280 阴影位于角色脚底（在 FAB 底部区域）",
+      "detail": "{\"shadow\":null,\"fab\":{\"x\":1121.8,\"y\":616,\"w\":96,\"h\":96,\"right\":1217.8,\"bottom\":712}}"
+    },
+    {
+      "name": "1280 朝左行走：data-direction=left 且 facing 翻转（scaleX(-1)）",
+      "detail": "{\"dir\":\"left\",\"facing\":null}"
+    },
+    {
+      "name": "1280 行走交替多帧（walk_1/walk_2/walk_3/walk_4）",
+      "detail": "[null]"
+    },
+    {
+      "name": "1280 行走时横坐标持续变化（translate3d 生效）",
+      "detail": "{\"min\":1172,\"max\":1172}"
+    },
+    {
+      "name": "1280 短巡逻后自然停步 idle（呼吸帧，位置保持）",
+      "detail": "{\"sawIdle\":true,\"idleStable\":false,\"resumed\":false,\"pauseSamples\":0,\"pauseX\":903.7503999999983}"
+    },
+    {
+      "name": "1280 自然停步后自动恢复巡逻",
+      "detail": "{\"sawIdle\":true,\"idleStable\":false,\"resumed\":false,\"pauseSamples\":0,\"pauseX\":903.7503999999983}"
+    },
+    {
+      "name": "1280 悬停暂停巡逻并显示 happy 挥手帧",
+      "detail": "{\"state\":\"idle\"}"
+    },
+    {
+      "name": "1280 悬停显示短语气泡（hover，自动收起）",
+      "detail": "null"
+    },
+    {
+      "name": "1280 气泡在视口内且不裁切",
+      "detail": "null"
+    },
+    {
+      "name": "1280 选 1.25×：尺寸 120px、scale(1.25)、localStorage 持久化",
+      "detail": "{\"w\":30,\"style\":\"top: 656px; transform: translate3d(0px, 0px, 0px); transform-origin: right top; right: 0px;\",\"storage\":\"1.25\"}"
+    },
+    {
+      "name": "1280 休息模式：睡眠帧 + zzZ 气泡（自动收起，不常驻徽标）",
+      "detail": "{\"bubble\":{\"x\":828,\"y\":626,\"w\":232,\"h\":55.2,\"right\":1060,\"bottom\":681.2,\"text\":\"✦zzZ… 小析先眯一会儿，你也记得好好休息～\",\"kind\":\"info\",\"z\":\"39\"},\"badge\":0}"
+    },
+    {
+      "name": "1280 休息时阴影保持呼吸脉动（减少动态效果时除外）",
+      "detail": "null"
+    },
+    {
+      "name": "1920 全身落地：object-fit contain、底边 1080-8、停靠栏 112 / 主内容让出 112",
+      "detail": "{\"fab\":{\"x\":1812,\"y\":976,\"w\":96,\"h\":96,\"right\":1908,\"bottom\":1072},\"dock\":112,\"pad\":\"112px\"}"
+    },
+    {
+      "name": "500 显式开启散步：停靠栏 112 / 底部让出 112 / 朝左行走并翻面",
+      "detail": "{\"dock\":112,\"dir\":\"left\"}"
+    },
+    {
+      "name": "500 行走中横坐标减少（translate3d 有效）",
+      "detail": "{\"startX\":392,\"x\":392}"
+    },
+    {
+      "name": "500 翻面后向右继续行走（x 增大）",
+      "detail": "{\"before\":12,\"after\":12}"
+    },
+    {
+      "name": "reduced-motion：地面阴影不播放脉动动画",
+      "detail": "null"
+    },
+    {
+      "name": "帧加载失败：回退默认 idle 帧（r0c0）且无破图",
+      "detail": "{\"pet\":null,\"img\":null}"
+    },
+    {
+      "name": "全部帧加载失败：回退文字占位「小析」且无破图图标",
+      "detail": "{\"pet\":null,\"imgs\":[]}"
+    },
+    {
+      "name": "FATAL",
+      "detail": "page.waitForSelector: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.xiaoxi-fab')\u001b[22m\n\n    at openPage (C:\\Users\\ASUS\\Desktop\\Health Check\\tests\\e2e\\xiaoxi_pet_grounded_verify.mjs:80:14)\n    at async scenarioFallbackAndBadges (C:\\Users\\ASUS\\Desktop\\Health Check\\tests\\e2e\\xiaoxi_pet_grounded_verify.mjs:660:13)\n    at async file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pet_grounded_verify.mjs:686:37"
+    }
+  ],
+  "finishedAt": "2026-12-30T11:07:01.555Z",
+  "summary": {
+    "total": 74,
+    "passed": 50,
+    "failed": 24,
+    "errors": 25
+  }
+}

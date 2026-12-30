@@ -169,7 +169,7 @@ public class RuleSetService {
         copy.setRoundingMode(source.getRoundingMode());
         copy.setStatus("DRAFT");
         copy.setIsDemo(source.getIsDemo());
-        copy.setFormalConfig(Boolean.TRUE.equals(source.getIsDemo()) ? null : source.getFormalConfig());
+        copy.setFormalConfig(source.getFormalConfig());
         copy.setNotes(source.getNotes());
         copy.setCreatedBy(actor.getId());
         ruleSetMapper.insert(copy);
@@ -197,10 +197,12 @@ public class RuleSetService {
             throw ApiException.unprocessable("VALIDATION_ERROR", "舍入方式不受支持",
                     List.of(new FieldErrorItem("roundingMode", "当前仅支持 " + ROUNDING_MODE + "（汇总后四舍五入到一位小数）")));
         }
-        if (Boolean.TRUE.equals(request.isDemo())) {
-            target.setFormalConfig(null);
-        } else if (request.formalConfig() == null || request.formalConfig().isBlank()) {
-            target.setFormalConfig(null);
+        if (request.formalConfig() == null || request.formalConfig().isBlank()) {
+            // DEMO 编辑时保留其已有 formal_config（如演示等级带），正式规则留空则清空；
+            // 新建 DEMO 时 target 尚无配置，仍保持为空。
+            if (!Boolean.TRUE.equals(request.isDemo())) {
+                target.setFormalConfig(null);
+            }
         } else {
             try {
                 objectMapper.readTree(request.formalConfig());

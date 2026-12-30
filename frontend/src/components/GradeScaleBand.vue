@@ -13,8 +13,9 @@ import {
 } from '@/utils/analytics'
 
 /**
- * 总分等级带：阈值与满分全部取自规则版本的 levelInfo（RuleLevelInfo），不硬编码 60/80/90。
- * 仅 levelsEnabled=true 时展示等级带；DEMO/无等级配置时明确显示“该规则版本未配置等级”。
+ * 总分等级带：阈值、满分与等级说明全部取自规则版本的 levelInfo（RuleLevelInfo），不硬编码 60/80/90。
+ * 仅 levelsEnabled=true 时展示等级带；未配置等级时明确显示“该规则版本未配置等级”。
+ * DEMO 可配置演示等级带，此时当前等级追加“（演示）”并展示演示说明，避免与正式等级混淆。
  * 视觉色带 aria-hidden，等级名称、阈值、当前分数与差距均以文字和图例呈现，不依赖颜色。
  */
 const props = withDefaults(
@@ -32,6 +33,23 @@ const enabled = computed(() => scale.value.levelsEnabled && scale.value.ranges.s
 const totalValue = computed(() => toNumber(props.total))
 const currentRange = computed<GradeRange | null>(() => findCurrentGrade(scale.value.ranges, totalValue.value))
 const position = computed(() => nextGradeInfo(scale.value.ranges, totalValue.value))
+
+/** DEMO 规则的当前等级名称显式追加“（演示）”，防止被误读为正式等级。 */
+const currentGradeText = computed(() => {
+  const name = currentRange.value?.name || '—'
+  return props.isDemo && currentRange.value ? `${name}（演示）` : name
+})
+
+/** 等级说明取规则版本 policyNotes；DEMO 未配置说明时给兜底提示，确保模拟标识不丢失。 */
+const policyNotes = computed<string[]>(() => {
+  const notes = (props.levelInfo?.policyNotes || [])
+    .map((note) => (typeof note === 'string' ? note.trim() : ''))
+    .filter(Boolean)
+  if (props.isDemo && notes.length === 0) {
+    return ['演示等级仅按国标总分区间模拟，不作为正式体测评定依据，不进入优秀率等统计。']
+  }
+  return notes
+})
 
 const gapText = computed(() => {
   if (totalValue.value === null || !position.value.current) return ''
@@ -115,7 +133,7 @@ function isCurrent(range: GradeRange): boolean {
       <p class="grade-band__summary">
         <template v-if="totalValue !== null">
           当前总分 <strong class="num">{{ formatScore(totalValue) }}</strong> 分，等级
-          <strong>{{ currentRange?.name || '—' }}</strong>
+          <strong>{{ currentGradeText }}</strong>
           <template v-if="gapText">，{{ gapText }}</template>。
         </template>
         <template v-else>当前尚无总分，暂无法定位等级。</template>
@@ -182,6 +200,10 @@ function isCurrent(range: GradeRange): boolean {
           <span class="grade-band__legend-range">{{ gradeRangeLabel(range) }}</span>
           <span v-if="isCurrent(range)" class="grade-band__current-chip">当前</span>
         </li>
+      </ul>
+
+      <ul v-if="policyNotes.length" class="grade-band__policy" aria-label="等级评定说明">
+        <li v-for="note in policyNotes" :key="note">{{ note }}</li>
       </ul>
     </template>
   </section>
@@ -468,6 +490,37 @@ function isCurrent(range: GradeRange): boolean {
   border-radius: var(--radius-sm);
   background: var(--color-primary);
   color: var(--color-bg-surface);
+}
+
+.grade-band__policy {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-muted);
+  font-size: var(--text-2xs);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.grade-band__policy li {
+  position: relative;
+  padding-left: 11px;
+}
+
+.grade-band__policy li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
 }
 
 @media (max-width: 640px) {

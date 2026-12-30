@@ -1,0 +1,70 @@
+{
+  "ranAt": "2026-12-30T05:36:22.089Z",
+  "base": "http://127.0.0.1:5173",
+  "account": "student_a",
+  "scenarios": [
+    {
+      "name": "student-home-1440-light",
+      "heroText": "等级定位模拟数据86.0 / 100 分良好（演示）距「优秀」还差 4.0 分",
+      "bandText": "总分等级定位等级带与当前分数位置规则 演示规则（程序联调模拟数据） v1满分 100 分模拟数据 当前总分 86.0 分，等级 良好（演示），距「优秀」还差 4.0 分。 等级带按满分 100 分展示，阈值取自当前规则版本。86.0 分 不及格及格优秀0608090100不及格≥ 0 分及格≥ 60 分良好≥ 80 分当前优秀≥ 90 分演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。",
+      "hasUnconfigured": false,
+      "hasPolicy": true,
+      "policyItems": [
+        "演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。"
+      ],
+      "viewportW": 1440,
+      "scrollW": 1440,
+      "bodyScrollW": 1440
+    },
+    {
+      "name": "grade-band-1440-light",
+      "heroText": "等级定位模拟数据86.0 / 100 分良好（演示）距「优秀」还差 4.0 分",
+      "bandText": "总分等级定位等级带与当前分数位置规则 演示规则（程序联调模拟数据） v1满分 100 分模拟数据 当前总分 86.0 分，等级 良好（演示），距「优秀」还差 4.0 分。 等级带按满分 100 分展示，阈值取自当前规则版本。86.0 分 不及格及格优秀0608090100不及格≥ 0 分及格≥ 60 分良好≥ 80 分当前优秀≥ 90 分演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。",
+      "hasUnconfigured": false,
+      "hasPolicy": true,
+      "policyItems": [
+        "演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。"
+      ],
+      "viewportW": 1440,
+      "scrollW": 1440,
+      "bodyScrollW": 1440
+    },
+    {
+      "name": "student-home-390-light",
+      "heroText": "等级定位模拟数据86.0 / 100 分良好（演示）距「优秀」还差 4.0 分",
+      "bandText": "总分等级定位等级带与当前分数位置规则 演示规则（程序联调模拟数据） v1满分 100 分模拟数据 当前总分 86.0 分，等级 良好（演示），距「优秀」还差 4.0 分。 等级带按满分 100 分展示，阈值取自当前规则版本。86.0 分 不及格及格优秀0608090100不及格≥ 0 分及格≥ 60 分良好≥ 80 分当前优秀≥ 90 分演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。",
+      "hasUnconfigured": false,
+      "hasPolicy": true,
+      "policyItems": [
+        "演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。"
+      ],
+      "viewportW": 390,
+      "scrollW": 390,
+      "bodyScrollW": 390
+    },
+    {
+      "name": "grade-band-390-light",
+      "heroText": "等级定位模拟数据86.0 / 100 分良好（演示）距「优秀」还差 4.0 分",
+      "bandText": "总分等级定位等级带与当前分数位置规则 演示规则（程序联调模拟数据） v1满分 100 分模拟数据 当前总分 86.0 分，等级 良好（演示），距「优秀」还差 4.0 分。 等级带按满分 100 分展示，阈值取自当前规则版本。86.0 分 不及格及格优秀0608090100不及格≥ 0 分及格≥ 60 分良好≥ 80 分当前优秀≥ 90 分演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。",
+      "hasUnconfigured": false,
+      "hasPolicy": true,
+      "policyItems": [
+        "演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。"
+      ],
+      "viewportW": 390,
+      "scrollW": 390,
+      "bodyScrollW": 390
+    }
+  ],
+  "consoleErrors": [],
+  "assertions": {
+    "heroHasGrade": true,
+    "heroHasGap": true,
+    "heroHasDemoBadge": true,
+    "noUnconfigured": true,
+    "hasPolicy": true,
+    "policyMentionsDemo": true,
+    "noHorizontalOverflow": true
+  },
+  "passed": true
+}

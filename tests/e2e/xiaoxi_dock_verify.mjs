@@ -1,4 +1,4 @@
-// 小析面板右侧停靠 + 30 秒空闲自动收起验证（真实 5173 前端 + 本地后端）
+// 小析面板右侧停靠 + 10 秒无交互自动收起验证（真实 5173 前端 + 本地后端）
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
@@ -72,27 +72,25 @@ try {
   report.expanded = { panel, main, content, layout }
   await page.screenshot({ path: `${OUT}/02-docked-1440.png` })
 
-  // 3. 空闲 30 秒自动收起（期间不触碰面板）
-  await page.waitForTimeout(29_000)
+  // 3. 无交互 10 秒自动收回侧边栏（期间不触碰面板）
+  await page.waitForTimeout(8_000)
   const stillOpen = await page.locator('#xiaoxi-panel').count()
-  await page.waitForTimeout(2_500)
+  await page.waitForTimeout(3_000)
   const afterIdle = await page.evaluate(() => ({
     panelCount: document.querySelectorAll('#xiaoxi-panel').length,
     bodyClass: document.body.classList.contains('assistant-docked-open'),
     fabDisplay: getComputedStyle(document.querySelector('.xiaoxi-fab')).display,
     fabOpacity: getComputedStyle(document.querySelector('.xiaoxi-fab')).opacity,
   }))
-  report.autoCollapse = { stillOpenAt29s: stillOpen, afterIdle }
+  report.autoCollapse = { stillOpenAt8s: stillOpen, afterIdle }
   await page.screenshot({ path: `${OUT}/03-collapsed-1440.png` })
 
-  // 4. 重新展开并保留会话状态（输入草稿后不会立刻消失）
+  // 4. 重新展开并保留会话草稿：留草稿但不继续输入，10 秒无交互后仍会收起
   await page.locator('.xiaoxi-fab').click()
   await page.waitForSelector('#xiaoxi-panel')
   await page.locator('.xiaoxi-chat__input').fill('晚上练什么？')
-  await page.waitForTimeout(31_500)
-  report.draftPause = { panelCountWhileDraft: await page.locator('#xiaoxi-panel').count() }
-  await page.locator('.xiaoxi-panel__actions .xiaoxi-icon-btn').last().click()
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(11_500)
+  report.draftCollapse = { panelCountAfterIdle: await page.locator('#xiaoxi-panel').count() }
   await context.close()
 
   // 5. 1280 宽屏：仍让出空间、无横向滚动

@@ -21,7 +21,8 @@ public record FormalConfig(
         @JsonProperty("cap") BigDecimal cap,
         @JsonProperty("grades") List<GradeBand> grades,
         @JsonProperty("bonus") List<BonusRule> bonus,
-        @JsonProperty("derived") List<DerivedMetric> derived) {
+        @JsonProperty("derived") List<DerivedMetric> derived,
+        @JsonProperty("policyNotes") List<String> policyNotes) {
 
     @JsonIgnoreProperties(ignoreUnknown = false)
     public record GradeBand(

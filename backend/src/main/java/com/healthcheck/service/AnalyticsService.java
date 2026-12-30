@@ -60,7 +60,7 @@ public class AnalyticsService {
         Batch batch = accessService.requireStaffBatchAccess(batchId);
         ClassEntity classEntity = classMapper.findById(batch.getClassId());
         RuleSet ruleSet = ruleSetMapper.findById(batch.getRuleSetId());
-        RuleLevelInfo levelInfo = ruleLevelService.describe(ruleSet);
+        RuleLevelInfo levelInfo = ruleLevelService.describeForAnalytics(ruleSet);
         Thresholds thresholds = thresholds(levelInfo);
         List<AnalyticsGroupStat> rows = analyticsMapper.findGroupStats(List.of(batchId), DIMENSION_CLASS,
                 thresholds.pass(), thresholds.good(), thresholds.excellent());
@@ -129,7 +129,7 @@ public class AnalyticsService {
         }
 
         RuleSet selected = selectRuleSet(ruleSetId, allRuleSets, coverageById);
-        RuleLevelInfo levelInfo = ruleLevelService.describe(selected);
+        RuleLevelInfo levelInfo = ruleLevelService.describeForAnalytics(selected);
         Thresholds thresholds = thresholds(levelInfo);
         List<AnalyticsBatchRef> selectedBatches = selected == null ? List.of()
                 : analyticsMapper.findLatestBatches(selected.getId(), safeTerm, classId);
@@ -474,7 +474,7 @@ public class AnalyticsService {
         List<AdminAnalyticsResponse.RuleSetCoverage> result = new ArrayList<>();
         for (RuleSet rs : allRuleSets) {
             AnalyticsRuleSetCoverage c = coverageById.get(rs.getId());
-            RuleLevelInfo info = ruleLevelService.describe(rs);
+            RuleLevelInfo info = ruleLevelService.describeForAnalytics(rs);
             result.add(new AdminAnalyticsResponse.RuleSetCoverage(
                     rs.getId(), rs.getCode(), rs.getName(), rs.getVersion(),
                     "ENABLED".equals(rs.getStatus()), Boolean.TRUE.equals(rs.getIsDemo()),

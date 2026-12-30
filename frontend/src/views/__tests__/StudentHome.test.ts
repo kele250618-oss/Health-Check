@@ -70,6 +70,18 @@ const summary = {
 
 const demoLevelInfo: RuleLevelInfo = { levelsEnabled: false, maxTotal: 100, gradeBands: [] }
 
+const demoBandsLevelInfo: RuleLevelInfo = {
+  levelsEnabled: true,
+  maxTotal: 100,
+  gradeBands: [
+    { name: '优秀', minTotal: 90 },
+    { name: '良好', minTotal: 80 },
+    { name: '及格', minTotal: 60 },
+    { name: '不及格', minTotal: 0 },
+  ],
+  policyNotes: ['演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。'],
+}
+
 const gbLevelInfo: RuleLevelInfo = {
   levelsEnabled: true,
   maxTotal: 120,
@@ -366,6 +378,31 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(heroLevel.findAll('.hero-card__level-seg')).toHaveLength(4)
     // 图表仍正常渲染
     expect(wrapper.findComponent({ name: 'EChartStub' }).exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('DEMO 配置演示等级带：主卡与等级带展示“良好（演示）”及差距，不出现未配置占位', async () => {
+    mocks.getMyTest.mockResolvedValue(makeDetail(demoBandsLevelInfo))
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const text = flat(wrapper)
+    expect(text).not.toContain('该规则版本未配置等级')
+    expect(text).toContain('当前总分 86.0 分')
+    expect(text).toContain('等级 良好（演示）')
+    expect(text).toContain('距「优秀」还差 4.0 分')
+    expect(text).toContain('演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。')
+
+    const heroLevel = wrapper.find('.hero-card__level')
+    expect(heroLevel.exists()).toBe(true)
+    expect(heroLevel.text()).toContain('86.0 / 100 分')
+    expect(heroLevel.text()).toContain('良好（演示）')
+    expect(heroLevel.text()).toContain('距「优秀」还差 4.0 分')
+    expect(heroLevel.text()).toContain('模拟数据')
+    expect(heroLevel.findAll('.hero-card__level-seg')).toHaveLength(4)
+    expect(wrapper.findAll('.grade-band__legend-item')).toHaveLength(4)
+    expect(wrapper.find('.grade-band__policy').exists()).toBe(true)
     wrapper.unmount()
   })
 

@@ -1,0 +1,344 @@
+{
+  "ranAt": "2026-12-30T05:46:57.074Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "account": "student_a"
+  },
+  "scenarios": {
+    "1280x720": {
+      "checks": {
+        "dock-reserved-112": true,
+        "pet-visible-in-dock-band": true,
+        "patrol-walking": true,
+        "outfit-default": true,
+        "moving": true,
+        "within-track-bounds": true,
+        "same-rail-y": true,
+        "page-end-no-overlap": true,
+        "drawer-fixed-overlay": true,
+        "drawer-no-squeeze-main": true,
+        "drawer-panel-in-viewport": true,
+        "pet-hidden-while-drawer-open": true,
+        "pet-resumes-after-close": true,
+        "pet-in-dock-band-after-close": true,
+        "outfit-switch-training": true,
+        "outfit-persisted-after-reload": true,
+        "pet-visible-after-reload": true
+      },
+      "fails": [],
+      "base": {
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        },
+        "overflow": false,
+        "patrolOn": true,
+        "dock": {
+          "x": 0,
+          "y": 608,
+          "w": 1280,
+          "h": 112,
+          "right": 1280,
+          "bottom": 720
+        },
+        "fab": {
+          "x": 1112.1,
+          "y": 616,
+          "w": 96,
+          "h": 96,
+          "right": 1208.1,
+          "bottom": 712
+        },
+        "fabDisplay": "flex",
+        "fabState": "walk",
+        "fabOutfit": "default-sport",
+        "mascotOutfit": "default-sport",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2468,
+          "right": 1280,
+          "bottom": 2468
+        },
+        "mainPaddingBottom": "112px",
+        "content": {
+          "x": 256,
+          "y": 56,
+          "w": 1024,
+          "h": 2300,
+          "right": 1280,
+          "bottom": 2356
+        },
+        "panel": null,
+        "panelPosition": null,
+        "greeting": null,
+        "storage": {
+          "outfit": null,
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "samples": [
+        {
+          "x": 1107.9,
+          "y": 616,
+          "state": "walk"
+        },
+        {
+          "x": 1087.5,
+          "y": 616,
+          "state": "walk"
+        },
+        {
+          "x": 1067.3,
+          "y": 616,
+          "state": "walk"
+        },
+        {
+          "x": 1047,
+          "y": 616,
+          "state": "walk"
+        },
+        {
+          "x": 1026.6,
+          "y": 616,
+          "state": "walk"
+        },
+        {
+          "x": 1006.3,
+          "y": 616,
+          "state": "walk"
+        }
+      ],
+      "open": {
+        "panel": {
+          "x": 880,
+          "y": 152,
+          "w": 388,
+          "h": 556,
+          "right": 1268,
+          "bottom": 708
+        },
+        "panelPosition": "fixed",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1024,
+          "h": 2468,
+          "right": 1280,
+          "bottom": 2468
+        },
+        "content": {
+          "x": 256,
+          "y": 56,
+          "w": 1024,
+          "h": 2300,
+          "right": 1280,
+          "bottom": 2356
+        },
+        "fabDisplay": "none",
+        "state": "idle"
+      },
+      "closed": {
+        "fab": {
+          "x": 877,
+          "y": 616,
+          "w": 96,
+          "h": 96,
+          "right": 973,
+          "bottom": 712
+        },
+        "state": "walk",
+        "display": "flex"
+      },
+      "wardrobe": {
+        "fabOutfit": "training",
+        "mascotOutfit": "training",
+        "storage": {
+          "outfit": "training",
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "reloaded": {
+        "fabOutfit": "training",
+        "mascotOutfit": "training",
+        "storage": {
+          "outfit": "training",
+          "patrol": null,
+          "hidden": null
+        }
+      }
+    },
+    "1920x1080": {
+      "checks": {
+        "dock-reserved-112": true,
+        "pet-visible-in-dock-band": true,
+        "patrol-walking": true,
+        "outfit-default": true,
+        "moving": true,
+        "within-track-bounds": true,
+        "same-rail-y": true,
+        "page-end-no-overlap": true,
+        "drawer-fixed-overlay": true,
+        "drawer-no-squeeze-main": true,
+        "drawer-panel-in-viewport": true,
+        "pet-hidden-while-drawer-open": true,
+        "pet-resumes-after-close": true,
+        "pet-in-dock-band-after-close": true,
+        "outfit-switch-training": true,
+        "outfit-persisted-after-reload": true,
+        "pet-visible-after-reload": true
+      },
+      "fails": [],
+      "base": {
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "overflow": false,
+        "patrolOn": true,
+        "dock": {
+          "x": 0,
+          "y": 968,
+          "w": 1920,
+          "h": 112,
+          "right": 1920,
+          "bottom": 1080
+        },
+        "fab": {
+          "x": 1752.2,
+          "y": 976,
+          "w": 96,
+          "h": 96,
+          "right": 1848.2,
+          "bottom": 1072
+        },
+        "fabDisplay": "flex",
+        "fabState": "walk",
+        "fabOutfit": "default-sport",
+        "mascotOutfit": "default-sport",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1664,
+          "h": 2339.8,
+          "right": 1920,
+          "bottom": 2339.8
+        },
+        "mainPaddingBottom": "112px",
+        "content": {
+          "x": 424,
+          "y": 56,
+          "w": 1328,
+          "h": 2171.8,
+          "right": 1752,
+          "bottom": 2227.8
+        },
+        "panel": null,
+        "panelPosition": null,
+        "greeting": null,
+        "storage": {
+          "outfit": null,
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "samples": [
+        {
+          "x": 1744.7,
+          "y": 976,
+          "state": "walk"
+        },
+        {
+          "x": 1724.4,
+          "y": 976,
+          "state": "walk"
+        },
+        {
+          "x": 1704,
+          "y": 976,
+          "state": "walk"
+        },
+        {
+          "x": 1684.8,
+          "y": 976,
+          "state": "walk"
+        },
+        {
+          "x": 1665.6,
+          "y": 976,
+          "state": "walk"
+        },
+        {
+          "x": 1645.3,
+          "y": 976,
+          "state": "walk"
+        }
+      ],
+      "open": {
+        "panel": {
+          "x": 1520,
+          "y": 152,
+          "w": 388,
+          "h": 916,
+          "right": 1908,
+          "bottom": 1068
+        },
+        "panelPosition": "fixed",
+        "main": {
+          "x": 256,
+          "y": 0,
+          "w": 1664,
+          "h": 2339.8,
+          "right": 1920,
+          "bottom": 2339.8
+        },
+        "content": {
+          "x": 424,
+          "y": 56,
+          "w": 1328,
+          "h": 2171.8,
+          "right": 1752,
+          "bottom": 2227.8
+        },
+        "fabDisplay": "none",
+        "state": "idle"
+      },
+      "closed": {
+        "fab": {
+          "x": 1518.1,
+          "y": 976,
+          "w": 96,
+          "h": 96,
+          "right": 1614.1,
+          "bottom": 1072
+        },
+        "state": "walk",
+        "display": "flex"
+      },
+      "wardrobe": {
+        "fabOutfit": "training",
+        "mascotOutfit": "training",
+        "storage": {
+          "outfit": "training",
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "reloaded": {
+        "fabOutfit": "training",
+        "mascotOutfit": "training",
+        "storage": {
+          "outfit": "training",
+          "patrol": null,
+          "hidden": null
+        }
+      }
+    }
+  },
+  "errors": [],
+  "pass": true
+}

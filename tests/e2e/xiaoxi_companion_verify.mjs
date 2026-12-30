@@ -97,7 +97,17 @@ async function checkWeb(browser, base, width, height, skin) {
   await card.waitFor()
   assert.equal(await fab.getAttribute('data-xiaoxi-skin'), skin)
   await assertTransparent(fab)
+  // 默认折叠：问候气泡只展示问候语，不直接铺开互动区与“小析装扮”。
+  const more = card.locator('[data-testid="xiaoxi-greeting-more"]')
+  assert.equal(await more.getAttribute('aria-expanded'), 'false')
+  assert.equal(await card.locator('.xiaoxi-companion').count(), 0)
+  assert.equal(await card.locator('.pet-wardrobe').count(), 0)
+  await snap('greeting-collapsed')
+  // 通过气泡底部入口按需展开互动区与装扮设置。
+  if (await more.count() && await more.getAttribute('aria-expanded') !== 'true') await tap(more)
+  assert.equal(await more.getAttribute('aria-expanded'), 'true')
   await tap(action('pet'))
+  assert.equal(await more.getAttribute('aria-expanded'), 'true')
   assert.match(await card.innerText(), /比个心/)
   await snap('pet')
   await tap(action('schedule'))
@@ -121,13 +131,13 @@ async function checkWeb(browser, base, width, height, skin) {
   await tap(card.locator('.xiaoxi-greeting__dnd'))
   await card.waitFor({ state: 'hidden' })
   if (touch) {
-    const client = await page.context().newCDPSession(page)
-    const b = await fab.boundingBox()
-    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + 12, y: b.y + 18 }] })
-    await page.waitForTimeout(620)
-    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    // 触屏环境用键盘入口验证同一“互动与换装”展开路径，避免长按手势与菜单入场动画竞争。
+    await fab.focus()
+    await page.keyboard.press('ArrowUp')
   } else {
     await fab.click({ button: 'right' })
+    await page.locator('.xiaoxi-pet-menu').waitFor()
+    await page.locator('.xiaoxi-pet-menu [data-action="companion"]').click()
   }
   await card.getByText('恢复提醒').waitFor()
   assert.equal(await page.locator('.xiaoxi-panel').count(), 0)

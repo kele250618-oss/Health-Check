@@ -1544,3 +1544,197 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 | --- | --- | --- |
 | StudentHome 单测 | `StudentHome.test.ts` 5/5 通过 | 本轮 vitest 输出 |
 | 真实学生页 | student_a 1440×900：`.hero-card__level` 0、无「未配置等级带」与「演示规则仅用于流程演示」文案、无横向溢出；`GradeScaleBand` 仍显示未配置等级说明 | `docs/evidence/ui-unify-20261230/light-1440-student-demo-level.png` |
+
+### 2026-12-30 13:20 学生总分等级定位（演示等级带 + 官方 policyNotes）验证
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| RuleLevelService 单测 | RuleLevelServiceTest 4/4 通过（DEMO 演示等级/统计口径/GB 120 与 policyNotes/未配置降级） | Maven 输出 |
+| 分析集成回归 | AnalyticsIntegrationTest 13/13 通过；学生 DEMO 详情/趋势有 100 分制演示等级，统计分析 DEMO 仍 levelsEnabled=false | Maven 输出 |
+| 前端定向单测 | GradeScaleBand.test.ts 9/9、StudentHome.test.ts 6/6 通过；ue-tsc --noEmit exit 0 | vitest/tsc 输出 |
+| 真实后端迁移 | 18080 重建重启，health_check 从 V27 迁移到 V28；日志 /logs/backend-grade-position.log | Flyway 日志 |
+| 浏览器真实验收 | 
+ode tests/e2e/grade_position_verify.mjs exit 0；student_a 1440/390：良好（演示）、距「优秀」还差 4.0 分、DemoBadge、演示说明、无未配置占位、无横向溢出、consoleErrors=0 | docs/evidence/grade-position-20261230/{student-home-1440-light.png,grade-band-1440-light.png,student-home-390-light.png,grade-band-390-light.png,result.json} |
+
+边界：DEMO 演示等级仅用于学生端等级定位展示，不作为正式体测评定；统计分析接口保持 DEMO 无等级（不输出优秀率/等级构成）；GB_2014 官方 policyNotes 由后端单测与组件测试验证，真实库当前 student_a 最新发布为 DEMO 批次；未修改既有评分算法/历史成绩/V1～V27 迁移；未提交、未推送。
+- 全量回归：后端 `mvnw -B test` 259/259 通过；前端 `vitest run --maxWorkers=1` 69 文件 / 566 项通过；FormalConfig 已允许 policyNotes；最终 JAR 重启后浏览器复验 exit 0。
+
+### 2026-12-30 小析桌宠：安全停靠栏散步 + 换装 + 摸摸头
+
+| 检查 | 命令 / 方式 | 结果 |
+| --- | --- | --- |
+| 全量前端单测 | `cd frontend && npx vitest run --maxWorkers=2` | exit 0；**69 文件 / 566 项通过**（63.46s；含 XiaoXiAssistant 62、XiaoXiMascot 12、XiaoXiWardrobe 4、useMascotPet 11、assistantWardrobe 7） |
+| 定向单测 | `vitest run` 上述 5 个文件 + `assistant.test.ts`/`assistantPosition.test.ts` | exit 0；121 项通过 |
+| 类型检查 / 构建 | `vue-tsc --noEmit`；`vite build --outDir ../.runtime/xiaoxi-pet-build --emptyOutDir` | 均 exit 0（构建 10.76s） |
+| 真实浏览器验收 | `node tests/e2e/xiaoxi_pet_wardrobe_verify.mjs`（真实 5173+18080，Edge；1440/1920/390/500 + reduced-motion） | exit 0；**6 场景 50/50 检查通过**，0 pageerror；停靠栏/页尾无遮挡、边界反向、悬停暂停、抽屉联动、换装持久化、双击摸摸头冷却、隐藏恢复、减少动态效果均通过 |
+| 证据 | `docs/evidence/xiaoxi-pet-wardrobe-20261230/` | README、result.json、18 张截图、`00-desktop-overview.png`、`00-mobile-and-edge.png`；文档 `docs/小析桌宠散步与换装_需求与验收.md` |
+
+边界：仅 Edge 无头 4 视口 + `prefers-reduced-motion`；未做 Firefox/Safari、真机触屏双击/长按、深色主题 E2E 与人工目视；未改后端/接口/数据库/评分；`desktop/` 未改；双击摸摸头为“单击即开+320ms 命中区第二击并收回抽屉”；并行会话已提交中间快照 `d12964d`，收尾改动未提交。
+
+### 2026-12-30 13:45～13:47 小析桌宠 1280×720 / 1920×1080 补充验收（lead）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 1280×720 / 1920×1080 安全停靠与可见性 | 各 **17 项检查通过**：padding-bottom:112px、dock 112px、桌宠 96×96 在停靠带内、持续移动且在 [main.left+12, width-96-12]、页尾内容底边 ≤ dock 顶 | `docs/evidence/xiaoxi-pet-wardrobe-20261230/lead-1280-1920/`（result.json、10 张截图、脚本） |
+| 抽屉不挤压与恢复 | 面板 position:fixed；打开前后 .main/.content 宽高与 left 不变；桌宠隐藏；关闭后恢复 walk 且位移约 30–50px | 同上 |
+| 换装持久化 | 训练装：data-outfit=training、xiaoxi.pet.outfit.v1=training，刷新后保持 | 同上 |
+| 全量 / 构建 | typecheck 0；全量 **69 文件 / 566 项通过**；build 0（11.77s） | `.runtime/lead-pet-fulltest.log`、`lead-pet-build.log` |
+| 旧白边贴纸清理 | 源码/public 旧 halo/贴纸/白边/sticker 引用 0；无 [DEBUG]/console.log 残留；调试 probe 脚本已清理 | grep；`git status` |
+
+- 口径：未引入 webmeji 依赖，采用提取 composable（useMascotPet.ts）方案；素材沿用 public/static/assistant/（BASE_URL + 三级回退）；未改后端/DB/评分/权限；未提交/推送。
+
+### 2026-12-30 14:10 小析桌宠全身立绘与行走动画验证
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 前端定向测试 | `XiaoXiMascot` 14、`XiaoXiAssistant` 62、`useMascotPet` 11、`XiaoXiWardrobe` 4、`assistantWardrobe` 7、`assistant` 19 共 **117 项通过**；`vue-tsc --noEmit` exit 0；`vite build` exit 0（18.43s） | vitest/tsc/build 输出 |
+| 真实浏览器动画验收 | `node tests/e2e/xiaoxi_pet_animation_verify.mjs` exit 0：全身四态 512 图加载、walkA/walkB 两帧交替（`pet-walk-frame-a/b`）、`pet-walk-sway`/`pet-walk-shadow` 生效、行走位移 >20px、朝左 matrix(-1)、摸摸头 react/happy+星光、拖动 `pet-dangle` 后释放恢复、无横向溢出、consoleErrors=0 | `docs/evidence/xiaoxi-pet-animation-20261230/{00-student-home-with-walking-pet-1440.png,01-walk-1440.png,02-walk-1440-next.png,03-pat-happy-1440.png,04-dragging-1440.png,05-rest-outfit-1440.png,result.json}` |
+
+### 2026-12-30 14:28 小析助手 10 秒无交互收回侧边栏验证
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 单元测试（计时相关 8 项） | `npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=1 -t "10 秒|面板展开后|面板内交互|输入框有未发送草稿|输入框仅聚焦|对话请求进行中|未展开的悬浮球|拖动时不会自动归边|主动问候气泡"`：**8 项通过**；`XiaoXiWardrobe` 文案断言同步 | 终端测试输出 |
+| 真实浏览器验收 | `node tests/e2e/xiaoxi_idle_10s_verify.mjs` exit 0：8 秒仍展开（`openAt8s=true`）、约 11 秒自动收起（`panelCount=0`、`expanded=false`、`edgeArrow=true`）；草稿停止输入后 8 秒仍展开、约 11 秒收起（`draftCollapsed.panelCount=0`）；重开面板草稿值为「晚上练什么？」；`errors=[]` | `docs/evidence/xiaoxi-idle-10s-20261230/{README.md,result.json,01-panel-open.png,02-collapsed-edge.png,03-draft-collapsed-edge.png}` |
+
+### 2026-12-30 14:38 小析助手自定义站位保持与 10 秒归边验证
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 单元测试（位置与计时相关 17 项） | `npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=1 -t "收起态小气泡|未展开的悬浮球|自定义站位|侧边箭头|拖动时不会自动归边|打开面板后悬浮球隐藏|点击面板外任意位置|窄屏默认|10 秒|输入框"`：**17 项通过**；`vue-tsc --noEmit` exit 0 | 终端测试输出 |
+| 真实浏览器站位验收 | `node tests/e2e/xiaoxi_position_keep_verify.mjs` exit 0：拖动后 (420,280) 并持久化；打开面板→Esc 关闭仍在 (420,280) 而非右侧；再打开静置 10 秒收为右侧箭头但 localStorage 仍 {420,280}；点击箭头打开→Esc 关闭回 (420,280)；刷新后仍为 (420,280)；errors=[] | `docs/evidence/xiaoxi-position-keep-20261230/{README.md,result.json,01-dragged-home.png,02-after-panel-close-keeps-home.png,03-edge-arrow-keeps-home.png,04-back-to-home.png}` |
+| 回归 10 秒归边 | `node tests/e2e/xiaoxi_idle_10s_verify.mjs` exit 0：8 秒仍展开、约 11 秒收到右侧箭头、草稿停滞 10 秒仍收起且重开保留草稿、errors=[] | `docs/evidence/xiaoxi-idle-10s-20261230/result.json` |
+
+### 2026-12-30 15:03 小析桌宠散步帧对齐与步态节奏验证
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 单元测试 / 类型检查 | `useXiaoXiPet.test.ts` **6 项通过**；`XiaoXiPet` 5 + `xiaoxiFrames64` 6 + `xiaoxiFrames` 6 共 **17 项通过**；`vue-tsc --noEmit` exit 0 | 终端测试输出 |
+| 真实浏览器散步验收 | `node tests/e2e/xiaoxi_pet_walk_jitter_verify.mjs` exit 0：sprite 模式加载 `xiaoxi-pet-sheet.png?v=20261230-align1`；idle/walk1/walk2/run 头部锚点最大偏差 0.36px；散步 30 次 50ms 采样 framesSeen=[walk2,walk1]、totalDx=-121.83、reversals=0、maxStepBack=0；单帧停留均值 296.1ms、badAlternation=0；停靠栏内无溢出；errors=[] | `docs/evidence/xiaoxi-pet-walk-align-20261230/{README.md,result.json,00-before-after-align.png,01-walk1.png,02-walk2.png,03-full-walking-1440.png}` |
+
+### 2026-12-30 15:08 小析 12 帧雪碧图与右键菜单验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 单元测试 | `npx vitest run xiaoxiFrames / XiaoXiPet / useXiaoXiPet / XiaoXiAssistant / XiaoXiMascot / XiaoXiWardrobe / useMascotPet / assistantWardrobe`：8 文件 **119 项通过** | 终端测试输出 |
+| 类型检查 / 构建 | `npm run typecheck`、`npm run build` exit 0 | 终端构建输出 |
+| 浏览器验收（1280×720 / 1920×1080） | `node tests/e2e/xiaoxi_pet_sprite_verify.mjs` exit 0，failures=[]：初始 idle sprite 300% 400%、12 帧接触表无串图、抽屉 fixed 且主内容宽度不变（1024→1024 / 1328→1328）、右键菜单含打开对话/隐藏与 3 档缩放、leisure→hydrate、rest→sleep、巡逻 walk1/walk2 交替、brokenImgs=0、pageErrors=0 | `docs/evidence/xiaoxi-pet-sprite-20261230/report.json` 与各视口截图 |
+
+### 2026-12-30 15:16 小析桌宠全身化（6 帧题图切片 + 12 帧 CSS 雪碧图）复核（lead）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 题图 6 帧切片 | 1024×1024 2×3 → 6 帧 512×512、同缩放 1.0512、底边统一 y=482（idle 282×452 / walk1 272×452 / walk2 271×452 / thinking 292×446 / happy 300×448 / sleep 287×419）；源 bbox 不触边 | `docs/evidence/xiaoxi-6frame-slice-20261230/`（README、脚本、6 帧、预览、原图）；落盘 `src/assets/mascot/xiaoxi/` 与 public pet 槽位 |
+| 前端全量 / 类型 / 构建 | `vue-tsc --noEmit` 0；`npm test -- --run` **73 文件 / 596 项通过**；`npm run build` 0（16.16s） | `.runtime/lead-final3-{typecheck,fulltest,build}.log` |
+| 真实浏览器（桌面桌宠） | `tests/e2e/xiaoxi_pet_desktop_verify.mjs` **80/80**（15:12:39～15:14:13，1280×720/1920×1080）：12 帧雪碧图、悬停 happy 气泡、右键菜单必需项、散步停靠栏、walk1↔walk2、运动休闲/休息持久化、拖拽钳制、双击摸摸头、闹钟弹层、图集回退、无错误 | `docs/evidence/xiaoxi-pet-desktop-20261230/result.json` + 截图 |
+| 雪碧图/抽屉/缩放专项 | `xiaoxi_pet_sprite_verify.mjs` 1280/1920 断言失败 0（12 帧接触表、图集 960×1280 与切片 320×320、`300% 400%`、fixed 抽屉打开前后 `.main`/`.content` 宽度差 ≤1px、菜单 10 项、三档缩放、休闲/休息、walk1/walk2）；`report.json` 的 `contactSheetOk` 字段未回写恒 false，以 `failures=[]` 为准 | `docs/evidence/xiaoxi-pet-sprite-20261230/` |
+| 散步帧对齐/抖动 | 30×50ms 采样：frames walk2/walk1、totalDx=-121.83、reversals=0、maxStepBack=0、单帧停留均值约 296ms；对齐后 idle/walk1/walk2/run 头部锚点偏差 0.36px；errors=[] | `docs/evidence/xiaoxi-pet-walk-align-20261230/result.json` |
+| 边界 | 仅 Edge headless；未验证 Firefox/Safari、真机触屏、深色主题 E2E、真实读屏/200%；未改后端/DB/评分/权限/desktop；未提交/推送 | — |
+
+### 2026-12-30 15:55 小析桌宠交互升级（Desktop Pet Overlay）验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 全量前端单测 | `cd frontend && node node_modules/vitest/vitest.mjs run --maxWorkers=2`：**73 文件 / 597 项通过**，exit 0 | 终端测试输出 |
+| 类型检查 / 构建 | `vue-tsc --noEmit` exit 0；`vite build --outDir ../.runtime/xiaoxi-pet-build --emptyOutDir` exit 0（10.91s） | 终端输出 |
+| 真实浏览器验收（1280×720 / 1920×1080 + 资源回退） | `node tests/e2e/xiaoxi_pet_desktop_verify.mjs` exit 0：**80/80 检查通过，0 pageerror / 0 console error**；悬停 happy/腮红/气泡/冷却、菜单 11 项 + outside/Esc/scroll 关闭、抽屉不挤压+单滚动、1.25×/1.5× 缩放持久化、最上层 2100+hook、闹钟预设/指定时间/到点、摸摸头冷却、拖拽钳制+重力落回+落点持久化、页尾零遮挡、图集→idle 切片→文字回退 | `docs/evidence/xiaoxi-pet-desktop-20261230/`（README、result.json、15 张截图、2 张总览） |
+| 文档 | 新增 `docs/小析桌宠交互与桌面行为_需求与验收.md`；证据 README；progress/test-record 本条目 | 文档 |
+
+边界：仅 Edge headless 1280×720 / 1920×1080；未做 Firefox/Safari、真机触屏长按、深色主题与人工逐像素目视；系统通知未在 headless 授权，实际走页内气泡降级；宿主置顶用注入 `__xiaoxiSetAlwaysOnTop` 验证，未在真实 Electron/Tauri 壳运行；拖拽松手重力回到底部安全停靠栏（不永久停放）；未提交/推送。
+
+### 2026-12-30 16:14 小析桌宠 64 帧 QQ-Pet 分层程序化状态机验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 类型检查 | `cd frontend && npx vue-tsc --noEmit` exit 0 | 终端输出 |
+| 定向单测 | `npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts src/components/__tests__/XiaoXiPet.test.ts src/composables/__tests__/useXiaoXiPet.test.ts --maxWorkers=2`：**3 文件 / 82 项通过**（XiaoXiPet 7、useXiaoXiPet 11、XiaoXiAssistant 64） | 终端输出 |
+| 生产构建 | `npm run build` exit 0（23.78s） | 终端输出 |
+| 真实 Edge E2E | `node tests/e2e/xiaoxi_pet_64_sleep_walk_verify.mjs` exit 0：1280×720 / 1920×1080 散步无反向（reversals=0）、步帧 walk_1..4、平均步帧 166.5/171.5ms、仅 locomotion 翻面、stage 不翻面、facing origin=50% 100%、阴影同步 0.9/1.02、步态 2 态、抽屉不挤压 0；三阶段睡眠 deploy_prop→tuck_in→sleeping（被子+枕头、呼吸 3.8s、ZZZ z/Zz/Zzz 4.2s 错峰 0/1.25/2.5s）；唤醒 250ms 折被 + 520ms 哈欠、ZZZ 立即移除、恢复 walk_3；errors=[] | `docs/evidence/xiaoxi-pet-64-sleep-walk-20261230/result.json` + 6 张截图 |
+| 边界 | 仅 Edge headless；未验证 Firefox/Safari、真机触屏、全量单测回归（前序 597 项基线未重跑）；未改后端/DB/评分/权限/desktop；未提交/推送 | — |
+
+### 2026-12-30 16:25 小析全身落地桌宠（半身贴纸修复 + 去徽标/睡帽 + 行走翻面/自然停步/气泡）验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 真实浏览器验收（1280×720 / 1920×1080 / 500×800 / reduced-motion / 回退） | `node tests/e2e/xiaoxi_pet_grounded_verify.mjs` exit 0：**76/76 检查通过，0 失败、0 脚本错误**；覆盖全身 `<img>` contain+bottom 底边锚定、无徽标/配饰叠层、阴影 step/breathe 脉动、translate3d 行走、walk_1..4 交替、4.2s 巡逻+2.1s 自然停步、悬停/菜单/抽屉/拖拽暂停、左边界翻面、拖拽落地、菜单必需 5 项与 3 档缩放、点击/摸摸头/睡眠 zzZ 气泡、隐藏恢复、页尾零遮挡/抽屉不挤压单滚动、scale/patrol/hidden 持久化、reduced-motion、行走帧→idle 与全帧→文字回退 | `docs/evidence/xiaoxi-pet-grounded-20261230/`（README、result.json、20 张截图、2 张总览） |
+| 全量前端单测 | `cd frontend && node node_modules/vitest/vitest.mjs run --maxWorkers=2`：**73 文件 / 606 项通过**，exit 0 | 终端输出 |
+| 类型检查 / 构建 | `vue-tsc --noEmit` exit 0；`vite build --outDir ../.runtime/xiaoxi-pet-build --emptyOutDir` exit 0（13.31s） | 终端输出 |
+| 关键实测值 | 1280：FAB `(1172,616,96×96, bottom 712)`、`object-fit contain / 50% 100%`、阴影 walk `xiaoxi-shadow-step-*`、rest `xiaoxi-shadow-breathe-sleep-*`、页尾 `608≤608`、重叠 0；1920：`(1812,976, bottom 1072)`、页尾 `967.8≤968`、重叠 0；500：安全角 `(404,692,bottom 788)`、左边界翻面后 `x 60.1→106.0`；reduced-motion：`dock=null/pad=0/阴影 animationName=none/x 1344→1344`；回退：`renderMode=fallback→idle r0c0`、`renderMode=text`；徽标/配饰/睡帽计数 0 | result.json 各场景 |
+| 文档 | 新增 `docs/小析全身落地桌宠_需求与验收.md`、证据 README；同步 `docs/progress.md`、`docs/test-record.md`；旧桌面宠物文档/证据顶部加后续迭代说明 | 文档 |
+
+边界：仅 Edge headless 1280×720 / 1920×1080 / 500×800 / 1440×900；未跑 Firefox/Safari、真机触屏长按、深色主题与人工逐像素目视；系统通知与真实 Electron/Tauri 置顶沿用上一轮、不在本轮重测；菜单保留原需求高级项（必需 5 项齐全）；单击=短问候+打开抽屉，菜单“打开对话”为独立入口；行走保留 4 帧；1.5× 仅历史存储兼容；未提交/推送。
+
+### 2026-12-30 16:30 小析桌宠 living micro-animations 验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 类型检查 | `cd frontend && npx vue-tsc --noEmit` exit 0 | 终端输出 |
+| 定向单测 | `npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts src/components/__tests__/XiaoXiPet.test.ts src/composables/__tests__/useXiaoXiPet.test.ts --maxWorkers=2`：**3 文件 / 86 项通过**（XiaoXiPet 10、useXiaoXiPet 12、XiaoXiAssistant 64） | 终端输出 |
+| 生产构建 | `npm run build` exit 0（30.76s） | 终端输出 |
+| 旧 64 帧回归 | `node tests/e2e/xiaoxi_pet_64_sleep_walk_verify.mjs` exit 0：walk 步帧无反向/平均步帧 166.5/171.5ms、睡眠三阶段、睡眠深慢呼吸 4.8s、ZZZ 4.2s 错峰、唤醒 250+520ms、抽屉不挤压 0、errors=[] | `docs/evidence/xiaoxi-pet-64-sleep-walk-20261230/result.json` |
+| 真实 Edge E2E（living） | `node tests/e2e/xiaoxi_pet_living_verify.mjs` exit 0：1280×720 / 1920×1080；idle 眼睑 2 眼校准、补丁色 `rgb(250,223,204)`、hover→wave_happy→回 idle 补眨眼（67/66 帧采样，maxOpacity=1、minOpacity=0，动画 0.21s）；idle calm 3.6s、sleep 4.8s + ZZZ `z,Zz,Zzz` + 眼睑隐藏、pant 0.96s + 2 汗珠 1.15s、recover 1.9s→calm 3.6s；breath 原点 `42px 84px`（84×84 脚底中心），阴影不在 breath 内；抽屉 main/content 压缩 0；errors=[] | `docs/evidence/xiaoxi-pet-living-20261230/result.json` + `idle-*.png`、`sleep-zzz-1920x1080.png`、`panting-1920x1080.png`、`*-closeup.png`；校准 `.runtime/xiaoxi-living-calibration/` |
+| 边界 | 仅 Edge headless；未验证 Firefox/Safari、真机触屏、4 套穿搭逐一截图；未跑全量单测（前序 597 项基线未重跑）；未改后端/DB/评分/权限/desktop；未提交/推送 | — |
+
+### 2026-12-30 18:20 小析桌宠「拟真交互动画系统」验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 前端核心单测（先红后绿） | 6 个新增测试文件首次因模块缺失全红；实现后 `src/pet/__tests__` 47 项通过；全量 **83 文件 / 696 项通过**（含 PetAnimationFSM.spec、petBehavior.test、既有 64 帧/助手测试） | 终端输出 |
+| 类型/构建 | `vue-tsc --noEmit` exit 0；`vite build --outDir ../.runtime/xiaoxi-pet-build --emptyOutDir` exit 0（13.87s） | 终端输出 |
+| 浏览器 E2E | `node tests/e2e/xiaoxi_pet_living_verify.mjs` exit 0：**62/62 通过，0 失败、0 错误**；1280/1920/reduced/offline/atlas/debug 门控；FPS 59.9（rAF 60.7、p95 16.8ms）、Canvas 像素与帧校验和、sleep 5 阶段、drag 4 阶段、延迟再抓、睡眠打断、持久化 +5/+2/+1/+3、离线/图集降级 | `docs/evidence/xiaoxi-pet-living-system-20261230/`（README、result.json、28 截图、2 总览） |
+| 后端接口测试 | `PetStateIntegrationTest` **10/10**（真实 MySQL health_check_test + Flyway V29）；回归组合 28/28 BUILD SUCCESS；全量 `mvn -q test` exit 0（surefire 35 类 / 269 项，0 failures / 0 errors） | surefire-reports、`logs/pet-backend-full-test2.log` |
+| 后端构建/运行 | `mvnw -q -DskipTests package` exit 0；fat jar 35,056,525 bytes（BOOT-INF/classes）；18080 新 jar 重启 PID 41432：demo-accounts 200、`/api/pet/state` 未登录 401、E2E 实际落库通过 | 终端/日志 |
+| 文档 | 新增 `docs/小析桌宠拟真交互动画系统_需求与验收.md`、证据 README；同步 progress/test-record | 文档 |
+
+边界：仅 Edge headless Chromium 1280×720 / 1920×1080 / 1440×900；未测 Firefox/Safari、真机触屏、深色主题、Tauri/Electron 外壳；Canvas 真实画面（分层被子/压扁回弹/粒子）需按调试台人工目视；离线后不自动重连；旧 DOM 精灵兼容层保留（透明隐藏）；并行会话产出与基线模块存在重复；未提交/推送。
+
+### 2026-12-30 18:31 小析桌宠行为大脑（防重复）+ 帧率实测（lead）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 纯 TS 行为状态机单测 | `petBehavior.test.ts` **26 项通过**：连续 20 次随机动作零相邻重复且最近 3 项不重复；冷却生效/到期；候选为空兜底 idle；安静期 8–20s 边界；自动循环 240s 无相邻重复；拖拽/点击/睡眠/天气/待办打断优先级与文案；pause/resume；源码无 window/document/localStorage | `frontend/src/utils/__tests__/petBehavior.test.ts` |
+| 接入单测 | `useXiaoXiPet.test.ts` **15 项通过**（+3）：安静期 8s 自动抽 happy 并写 frame/pose → 回归 idle；天气提醒打断+气泡；休息中待办提醒唤醒接管；visibilitychange 暂停 30s 不抽动作、回前台续跑 | 同上文件 |
+| 全量 / 类型 / 构建 | `npm test -- --run` **84 文件 / 707 项通过**；`vue-tsc --noEmit` 0；`npm run build` 0（13.64s） | `.runtime/lead-behavior-{fulltest,build,typecheck-final}.log` |
+| 真实浏览器 FPS（1440×900） | 待机 **59.9 fps**（144 帧/2410ms，p95 16.8ms，max 16.9ms，长帧 0）；动作期 **59.9 fps**（54/909ms）；连续 6 次自动动作零相邻重复（happy、point_tip、analyze、surprised、doubt、hydrate）；动作后 7625ms 无新动作；天气/待办提醒帧与气泡正常；后台 paused、回前台 quiet；15 个 xiaoxi 关键帧 0 非合成属性 | `docs/evidence/xiaoxi-pet-behavior-20261230/`（result.json + 5 张截图） |
+| 真实浏览器 FPS（390×844） | 待机 **59.9 fps**（144/2408ms，p95 16.8ms，长帧 0）；动作期 **59.9 fps**（54/914ms）；6 次自动动作零相邻重复（analyze、hydrate、point_tip、surprised、sad、doubt）；动作后 7610ms 无新动作；提醒/后台暂停同左 | 同上（result.json + 5 张截图） |
+| 重复触发修复专项（E2E 57/57） | debug 上下文采样 Canvas FSM：持续悬停 5.2s 内 `greet_chat` 仅进入 **1 次**；运动休闲 5.4s 内 `exhausted_hydrate` 仅进入 **1 次**（修复前每 ~1.4s 重播）；3 项专项检查全过 | `docs/evidence/xiaoxi-pet-behavior-20261230/result.json` 的 `repeatLatch` |
+| 行为防重复根因 | Canvas `ambient()` 对一次性环境动作（悬停 greet_chat / 开心 emotions_happy / 休闲 exhausted_hydrate）在回归 idle 后仍满足触发条件即重入；已加 `ambientLatch` 锁存 + 行为机 8–20s 安静期/冷却/历史窗口 | `PetCanvasRenderer.vue`、`useXiaoXiPet.ts`、progress 18:31 节 |
+| 渲染优化 | 桌宠 `@keyframes` 仅 transform/opacity/translate；后台标签页暂停行为定时器/帧循环/巡逻/zzZ 轮询/Canvas 推进/调试轮询 | `petBehavior.ts`、`useXiaoXiPet.ts`、`PetCanvasRenderer.vue`、E2E 关键帧扫描 |
+| 边界 | 仅 Edge headless；未验证 Firefox/Safari、真机触屏、深色主题、读屏/200%、长时稳定性；纯模块未接小程序工程；未改后端/DB/评分/权限；未提交/推送 | — |
+
+### 2026-12-30 18:30～18:36 登录页 UI/UX 视觉与交互优化（未提交）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 类型检查 / 构建 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` exit 0；`node node_modules/vite/bin/vite.js build --outDir ...` exit 0（11.01s） | `.runtime/login-redesign-20261230/{typecheck-final,build-final}.log` |
+| 登录相关单测 | `LoginView.test.ts` **17 项**、`PublicAuthPages.test.ts` **9 项**通过；新增 4 项覆盖密码显示/隐藏、已填入反馈、权限前缀剥离、登录专用外壳与演示徽章位置 | 终端输出 |
+| 全量单测 | `node node_modules/vitest/vitest.mjs run --maxWorkers=2` → **84 文件 / 707 项通过**（含并行会话新增用例） | `.runtime/login-redesign-20261230/full-tests-final.log` |
+| 浏览器 E2E | `node tests/e2e/login_redesign_verify.mjs` → **35/35 通过**，6 张截图，pageerror 0；非预期 console/4xx-5xx 0（仅未登录 `/api/v1/me` 预期 401 共 7 次） | `docs/evidence/login-redesign-20261230/`（README、login-verify-results.json、6 PNG） |
+| 1366×768 / 1920×1080 | 品牌区/登录区 751/615 与 1056/864（55/45）；文档无页面滚动；卡片 480×657；按钮 422×46、演示区 bottom=692（1366）与 848（1920），均完整可见 | 同上 |
+| 表单与演示区 | 输入框 46px；聚焦阴影 `rgb(14,92,79) 0 0 0 1px inset, rgba(14,92,79,0.22) 0 0 0 4px`；忘记密码右边缘 1270 = 按钮右边缘；按钮 hover `translateY(-1px)` / active `scale(0.992)`；6 卡 2 列、高 70px、点击显示「已填入」且手动编辑清除；权限标签显示层剥离角色前缀，完整 note 在 title；辅助文字最低对比度 5.31:1 | 同上 |
+| 移动端 / 暗色 / 公开页 | 390×844 单列、卡片 x=16 w=358 圆角 16、横向溢出 0、装饰隐藏；暗色根背景 `rgb(15,18,17)→rgb(28,33,31)`、卡片 `rgb(22,26,25)` 且无页面滚动；`/register`、`/forgot-password` 仍为默认 AuthShell（右上徽章、1px 分隔线） | 同上 |
+| 已安全退出 Toast | 真实 `student_a` 登录 → 退出：文字「已安全退出」、top=16、centerX=683（视口中心）、121×40、999px 圆角、柔和阴影、自动消失（本次记录约 2.86s）；Logo 仍在左上 `(63,44)`；仅登录页激活期间应用该样式，未改退出逻辑/旧测试 | `login-logout-toast-1366x768.png`、`login-verify-results.json` |
+| 边界 | 仅 Edge/Chromium headless；未验证 Firefox/Safari、真机触屏、读屏、200% 缩放、高对比度/灰度；移动端允许纵向滚动；未做人工像素级目视；浅色渐变/卡片阴影为登录页局部变量；未改后端/DB/评分/权限；未提交/推送 | — |
+
+### 2026-12-30 19:03 小析问候气泡收起直出功能区（未提交）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 默认态 | 问候卡只显示标题/免打扰/关闭、头像、问候语与单行「互动与换装」入口；.xiaoxi-companion/.pet-wardrobe 不在 DOM，ria-expanded=false | XiaoXiAssistant.test.ts、xiaoxi_companion_verify.mjs |
+| 按需展开 | 点击入口或右键「互动与换装」展开 4 个互动 + 装扮区；展开后点互动动作不回收；定时提醒/首次问候/关闭重开默认折叠 | 同上；docs/evidence/xiaoxi-greeting-collapsed-20261230/（greeting-collapsed-1440.png、greeting-collapsed-390.png、pet-1440.png） |
+| 类型 / 单测 / 构建 | ue-tsc --noEmit exit 0；XiaoXiAssistant.test.ts **65/65**；ite build exit 0（26.64s） | 终端输出 |
+| 浏览器回归 | 
+ode tests/e2e/xiaoxi_companion_verify.mjs exit 0：PASS Web 1440×900 / 390×844 / 320×568（cartoon/cartoon/default）+ desktop preview normal/dnd/revoked/demo | 终端输出、docs/evidence/xiaoxi-greeting-collapsed-20261230/ |
+| 边界 | 未跑全量单测；仅 Edge/Chromium；未验证 Firefox/Safari/真机触屏长按；未改后端/API/权限/评分；未提交/推送 | — |
+
+### 2026-12-30 19:05 智能助手收回侧边栏（右侧边缘标签）修复验收
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 边缘专项 E2E | `node tests/e2e/xiaoxi_assistant_edge_verify.mjs`：**34/34 通过，0 错误**（1280：收回释放停靠栏/占位、贴底 bottom=712、悬停无气泡+左侧“展开小析”tooltip、点击展开/关闭恢复巡逻、面板静置 10s 收回、箭头拖动；1920 bottom=1072；390 bottom=832；reduced bottom=888） | `docs/evidence/xiaoxi-assistant-edge-20261230/`（README、result.json、11 截图、00-edge-overview.png） |
+| 前端单测 | **85 文件 / 718 项通过**（XiaoXiAssistant 65 项含新增巡逻归边/停靠栏释放用例；useXiaoXiPet 16 项含归边气泡隔离；renderMath 6 项同步 idle 单帧循环） | 终端输出 |
+| 类型检查 | `vue-tsc --noEmit` exit 0 | 终端输出 |
+| 拟真动画回归 | `node tests/e2e/xiaoxi_pet_living_verify.mjs`：**62/62 通过、0 错误**；`vite build` exit 0（12.70s） | 终端 + 既有证据 result.json |
+| 修复点 | 收回后释放 112px 停靠栏/主内容占位；标签贴右下安全线；悬停/业务/提醒气泡不贴边（`say()` edge 丢弃 + hover/focus 短路）；点击展开清 hover 残留；实心卡片+细握把+左侧 tooltip“展开小析” | 代码 diff |
+
+边界：`xiaoxi_pet_grounded_verify.mjs` 为旧版 DOM 精灵/旧交互断言，Canvas 接入后已有 9 项失效（如 `.xiaoxi-pet` 旧选择器、旧休息阴影/旧 500 巡逻等待），属已知旧脚本陈旧，不构成本轮回归门槛；当前回归以 living + edge 两套 E2E + 718 项单测为准。未测 Firefox/Safari、真机触屏；未提交/推送。

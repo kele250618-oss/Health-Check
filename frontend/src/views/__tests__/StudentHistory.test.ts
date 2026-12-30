@@ -243,6 +243,19 @@ describe('StudentHistory 可比趋势与不可比提示', () => {
     document.body.innerHTML = ''
   })
 
+  it('?tab=trend 直达“可比趋势”页签，tab 白名单包含 trend 且不会被回退为成绩对比', async () => {
+    mocks.routeQuery = { tab: 'trend' }
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+    const trendTab = wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('可比趋势'))
+    expect(trendTab).toBeTruthy()
+    expect(trendTab!.classes()).toContain('is-active')
+    expect(wrapper.find('.el-tabs__item.is-active').text()).toContain('可比趋势')
+    expect(wrapper.findAllComponents({ name: 'EChartStub' }).length).toBeGreaterThan(0)
+    wrapper.unmount()
+  })
+
   it('趋势图提供数据表与长描述，等级参考线来自规则版本，并保留不可比记录说明', async () => {
     const wrapper = mountPage()
     await flushPromises()

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDown, ArrowLeft, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { ArrowDown, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
 import { useAssistantCompanion } from '@/composables/useAssistantCompanion'
 import { useAssistantSkin } from '@/composables/useAssistantSkin'
-import { useMascotPet } from '@/composables/useMascotPet'
+import { useXiaoXiPet } from '@/composables/useXiaoXiPet'
 import type { CompanionTopic } from '@/utils/assistantCompanion'
 import {
   ASSISTANT_PET_DOCK_HEIGHT,
@@ -27,33 +28,30 @@ import {
   type AssistantWeatherView,
 } from '@/api/assistant'
 import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
+import XiaoXiPet from '@/components/XiaoXiPet.vue'
 import XiaoXiWardrobe from '@/components/XiaoXiWardrobe.vue'
+import XiaoXiPetOverlay from '@/components/XiaoXiPetOverlay.vue'
+import { XIAO_XI_PET_HEAVY_LOAD_THRESHOLD } from '@/config/xiaoxiFrames'
+import type { XiaoXiPetFrame } from '@/config/xiaoxiFrames64'
+import { onXiaoXiPetEvent, type XiaoXiPetExternalEvent } from '@/utils/xiaoXiPetBus'
 import {
   ASSISTANT_AUTO_COLLAPSE_MS,
-  ASSISTANT_DRAG_THRESHOLD,
-  ASSISTANT_EDGE_SNAP,
   ASSISTANT_GREETING_DND_STORAGE_KEY,
   ASSISTANT_GREETING_DURATION,
   assistantSourceLabel,
   buildAssistantAdvice,
   buildAssistantGreeting,
   buildAssistantProactiveGreeting,
-  clampAssistantPosition,
   completionPercent,
   currentDateKey,
   formatAssistantTime,
   isAssistantGreetingMutedToday,
-  loadAssistantPosition,
   muteAssistantGreetingToday,
   preloadAssistantMascots,
+  preloadAssistantPetMascots,
   resolveAssistantMascotState,
-  saveAssistantPosition,
-  snapAssistantPosition,
   type AssistantMascotState,
-  type AssistantPosition,
-  type AssistantSize,
   type AssistantSummaryStatus,
-  type AssistantViewport,
   type AssistantWeatherStatus,
 } from '@/utils/assistant'
 
@@ -77,7 +75,6 @@ interface ChatMessage {
 const CHAT_HISTORY_MESSAGES = 16
 
 const visible = ref(false)
-const edgeTab = ref(false)
 const weather = ref<AssistantWeatherView | null>(null)
 const weatherLoading = ref(false)
 const weatherError = ref('')
@@ -132,7 +129,7 @@ function readChatDockHeight(): number {
 const chatDockHeight = ref(readChatDockHeight())
 const chatDockMaxHeight = ref(CHAT_DOCK_MAX_HEIGHT)
 const chatDockResizing = ref(false)
-/** 输入框/对话容器是否持有焦点：聚焦思考期间暂停 30 秒空闲收起。 */
+/** 输入框/对话容器是否持有焦点：用于对话高度与软键盘约束（不暂停空闲收起）。 */
 const chatInputFocused = ref(false)
 /** 自动展开过程中用户手动拖拽/键盘调高度：结束输入或清空会话时保留用户高度。 */
 let chatDockManualHeight = false
@@ -167,7 +164,6 @@ const lastAssistantMessageId = computed(() => {
 const copiedMessageId = ref<number | null>(null)
 const copyFeedback = ref<'copied' | 'failed' | null>(null)
 let copyFeedbackTimer: number | undefined
-const fabHovered = ref(false)
 const reactionState = ref<AssistantMascotState | null>(null)
 const reactionText = ref('')
 const pokeTick = ref(0)
@@ -175,40 +171,8 @@ const greetingNow = ref(new Date())
 const greetingVisible = ref(false)
 const greetingRef = ref<HTMLElement | null>(null)
 const greetingPaused = ref(false)
-const initialViewport: AssistantViewport = {
-  width: window.innerWidth || 1024,
-  height: window.innerHeight || 768,
-}
-const viewport = ref<AssistantViewport>(initialViewport)
-const fabSize = ref<AssistantSize>({ width: 96, height: 96 })
-const position = ref<AssistantPosition>(
-  clampAssistantPosition(
-    loadAssistantPosition() ?? {
-      x: initialViewport.width - 56,
-      y: (initialViewport.height - 56) / 2,
-    },
-    fabSize.value,
-    initialViewport,
-    0,
-  ),
-)
-const fabRef = ref<HTMLButtonElement | null>(null)
-/** 侧边收纳箭头保持原始尺寸（宽 30px × 高 56px），不随角色精灵放大。 */
-const EDGE_TAB_SIZE: AssistantSize = { width: 30, height: 56 }
-/** 侧边箭头向左拖出超过该距离（且以横向位移为主）时，恢复为可拖拽、可互动的动画角色精灵。 */
-const ASSISTANT_EDGE_PULL_OUT = 18
-const dragging = ref(false)
-/** 指针按下期间即暂停散步，避免拖动阈值生效前多走一步。 */
-const fabPressed = ref(false)
-let suppressClickTimer: number | undefined
-let dragState: {
-  pointerId: number
-  startX: number
-  startY: number
-  originX: number
-  originY: number
-  moved: boolean
-} | null = null
+/** 互动与换装功能区默认折叠，仅从气泡底部入口或右键菜单“互动与换装”按需展开。 */
+const companionExpanded = ref(false)
 let reactionTimer: number | undefined
 let pokeIndex = 0
 let greetingTimer: number | undefined
@@ -217,9 +181,6 @@ let greetingRemaining = ASSISTANT_GREETING_DURATION
 let autoCollapseTimer: number | undefined
 let loadingAll: Promise<void> | null = null
 let lastLoadedAt = 0
-let hoverTimer: number | undefined
-let holdTimer: number | undefined
-let held = false
 const muted = ref(isAssistantGreetingMutedToday())
 let mutedInMemory = ''
 function remindersMuted(): boolean {
@@ -236,9 +197,23 @@ const companion = useAssistantCompanion({
   weather: () => weatherError.value ? null : weather.value,
   refresh: () => refreshAll(),
   lastRefresh: () => lastLoadedAt,
-  busy: () => visible.value || greetingVisible.value || !!dragState || !!loadingAll
-    || autoCollapsePaused.value || remindersMuted(),
+  busy: () => visible.value || greetingVisible.value || pet.dragging.value || pet.menuOpen.value
+    || pet.alarmDialogOpen.value || !!loadingAll || autoCollapsePaused.value || remindersMuted(),
   show: () => showCompanion(),
+  // 定时天气 / 待办（训练）提醒：在互动卡片弹出前先打断桌宠当前自动动作，播报提醒气泡与提醒帧。
+  onReminder: (note, source) => {
+    if (source !== 'timed') return
+    if (note.topic === 'weather') {
+      pet.interruptReminder({ kind: 'reminder-weather', weather: weather.value?.weather ?? null })
+    } else if (note.topic === 'schedule') {
+      const count = summary.value?.todaySessions?.length ?? 0
+      pet.interruptReminder({
+        kind: 'reminder-todo',
+        todoCount: count,
+        message: note.title === '训练提醒' ? note.text : null,
+      })
+    }
+  },
 })
 const companionNote = companion.note
 const pokeReactions: Array<{ state: AssistantMascotState; text: string }> = [
@@ -248,36 +223,45 @@ const pokeReactions: Array<{ state: AssistantMascotState; text: string }> = [
   { state: 'idle', text: '我在这里陪你，随时可以让我帮你看看今天的状态。' },
 ]
 
-/* --------------------------- 小析桌宠：散步 + 换装 --------------------------- */
-/** 散步安全停靠栏左边界：避开侧栏（.main 的 margin-left），移动端自然为 12px。 */
-function petTrackLeft(): number {
-  if (typeof document === 'undefined') return 12
-  const main = document.querySelector('.main') as HTMLElement | null
-  const rect = main?.getBoundingClientRect()
-  if (rect && Number.isFinite(rect.left) && rect.left > 0) return Math.ceil(rect.left) + 12
-  return 12
-}
-
-/** 抽屉打开、拖动、悬停、互动弹层、归边箭头、指针按下时暂停散步。 */
-const petPaused = computed(
-  () => visible.value || dragging.value || fabPressed.value || fabHovered.value || greetingVisible.value || edgeTab.value,
-)
-const pet = useMascotPet({
-  viewport,
-  size: fabSize,
-  paused: () => petPaused.value,
+/* --------------------------- 小析桌宠：散步 + 换装 + 右键交互 --------------------------- */
+/**
+ * 桌宠状态/巡逻/拖拽/缩放/闹钟/右键菜单统一由 useXiaoXiPet 管理；
+ * 抽屉（主菜单）、互动与换装弹层仍由本组件承载，通过回调保持最小接线。
+ */
+const pet = useXiaoXiPet({
+  drawerOpen: () => visible.value || greetingVisible.value,
+  panelOpen: () => visible.value,
   thinking: () => chatLoading.value || moodLoading.value,
-  trackLeft: petTrackLeft,
+  onOpenMain: () => openPanel(),
+  onCloseMain: () => closePanel(),
+  onPointerDown: () => {
+    clearAutoCollapseTimer()
+    cancelCompanionTimers()
+  },
+  onDragStart: () => {
+    cancelCompanionTimers()
+    dismissGreeting()
+  },
+  onDragEnd: () => scheduleAutoCollapse(),
+  onMenuOpen: () => {
+    clearAutoCollapseTimer()
+    cancelCompanionTimers()
+  },
+  onMenuClose: () => scheduleAutoCollapse(),
+  onAlarmOpen: () => clearAutoCollapseTimer(),
+  onAlarmClose: () => scheduleAutoCollapse(),
+  onInteract: () => scheduleAutoCollapse(),
+  onDock: () => {
+    dismissGreeting()
+    clearAutoCollapseTimer()
+    scheduleAutoCollapse()
+  },
+  onHide: () => {
+    dismissGreeting()
+    clearAutoCollapseTimer()
+  },
+  onRestored: () => scheduleAutoCollapse(),
 })
-/** 散步中且未拖动/未归边时，桌宠位置完全由安全停靠栏轨道决定。 */
-const patrolStyleActive = computed(
-  () => pet.patrolMode.value && !dragging.value && !edgeTab.value && !pet.hidden.value,
-)
-const petVisualPosition = computed(() =>
-  patrolStyleActive.value ? { x: pet.x.value, y: pet.y.value } : { x: position.value.x, y: position.value.y },
-)
-const PET_DOUBLE_CLICK_MS = 320
-const PET_DOUBLE_CLICK_RADIUS = 26
 
 /**
  * 统一的「示例问题」入口：仅保留 AI 对话能补充的分析型问题。
@@ -310,12 +294,12 @@ const moodPreviewState = computed<AssistantMascotState | null>(() => {
 })
 /** 动态头像状态：统一由 resolveAssistantMascotState 映射，空值回退 idle。 */
 const mascotState = computed<AssistantMascotState>(() => resolveAssistantMascotState({
-  reactionState: dragging.value ? 'remind' : companionNote.value?.state ?? reactionState.value,
+  reactionState: pet.dragging.value ? 'remind' : companionNote.value?.state ?? reactionState.value,
   moodPreviewState: moodPreviewState.value,
   weather: weather.value,
   summary: summary.value,
   moodHint: moodHint.value,
-  fabHovered: fabHovered.value,
+  fabHovered: pet.hovering.value,
   panelVisible: visible.value,
 }))
 /** 四态立绘状态：数据语义优先；桌宠摸摸头/思考/睡眠在数据为 idle 时接管画面。 */
@@ -325,73 +309,35 @@ const displayMascotState = computed<AssistantMascotState>(() =>
 const proactiveGreeting = computed(() =>
   buildAssistantProactiveGreeting({ weather: weather.value, summary: summary.value }),
 )
-const fabDocked = computed(
-  () => (patrolStyleActive.value ? pet.x.value : position.value.x) + fabSize.value.width >= viewport.value.width - 1,
-)
-const fabStyle = computed(() => {
-  if (patrolStyleActive.value) {
-    return { left: `${pet.x.value}px`, top: `${pet.y.value}px` }
-  }
-  return {
-    ...(edgeTab.value ? { right: '0px' } : { left: `${position.value.x}px` }),
-    top: `${position.value.y}px`,
-  }
-})
+/** 互动/提醒弹层锚定在桌宠当前位置（含安全停靠栏与归边箭头），并钳制在视口内。 */
 const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
-  const width = Math.min(292, Math.max(160, viewport.value.width - 24))
-  const visual = petVisualPosition.value
-  const visualSize = edgeTab.value ? { width: 30, height: 56 } : fabSize.value
+  const viewport = pet.viewport.value
+  const width = Math.min(292, Math.max(160, viewport.width - 12))
+  const visual = pet.visualPosition.value
+  const visualSize = pet.visualSize.value
   const left = Math.min(
-    Math.max(visual.x + visualSize.width - width, 12),
-    Math.max(12, viewport.value.width - width - 12),
+    Math.max(visual.x + visualSize.width - width, 8),
+    Math.max(8, viewport.width - width - 8),
   )
   const above = visual.y
-  const below = viewport.value.height - above - visualSize.height
+  const below = viewport.height - above - visualSize.height
   if (above >= below) {
     return {
       left: `${left}px`,
-      bottom: `${viewport.value.height - visual.y + 10}px`,
-      maxHeight: `${Math.max(0, above - 18)}px`,
+      bottom: `${viewport.height - visual.y + 10}px`,
+      maxHeight: `${Math.max(0, above - 14)}px`,
       width: `${width}px`,
     }
   }
   return {
     left: `${left}px`,
     top: `${visual.y + visualSize.height + 10}px`,
-    maxHeight: `${Math.max(0, below - 18)}px`,
+    maxHeight: `${Math.max(0, below - 14)}px`,
     width: `${width}px`,
   }
 })
-
-/**
- * 摸摸头气泡：优先放在桌宠左侧/右侧（与桌宠同处安全停靠带，避免压住正文），
- * 空间不足时才放到桌宠上方/下方，并始终钳制在视口内。
- */
-const petBubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
-  const width = Math.min(232, Math.max(150, viewport.value.width - 24))
-  const visual = petVisualPosition.value
-  const visualSize = edgeTab.value ? { width: 30, height: 56 } : fabSize.value
-  const centerY = visual.y + visualSize.height / 2
-  const top = Math.max(8, Math.min(viewport.value.height - 62, centerY - 24))
-  const leftCandidate = visual.x - width - 10
-  if (leftCandidate >= 12) {
-    return { left: `${leftCandidate}px`, top: `${top}px`, width: `${width}px` }
-  }
-  const rightCandidate = visual.x + visualSize.width + 10
-  if (rightCandidate + width <= viewport.value.width - 12) {
-    return { left: `${rightCandidate}px`, top: `${top}px`, width: `${width}px` }
-  }
-  const left = Math.min(
-    Math.max(visual.x + visualSize.width / 2 - width / 2, 12),
-    Math.max(12, viewport.value.width - width - 12),
-  )
-  if (visual.y >= 110) {
-    return { left: `${left}px`, bottom: `${viewport.value.height - visual.y + 10}px`, width: `${width}px` }
-  }
-  return { left: `${left}px`, top: `${visual.y + visualSize.height + 10}px`, width: `${width}px` }
-})
-/** 输入框聚焦、有未发送草稿或问答请求进行中时暂停空闲倒计时，避免打断用户。 */
-const autoCollapsePaused = computed(() => chatLoading.value || chatDraft.value.trim().length > 0 || chatInputFocused.value)
+/** 仅问答请求进行中暂停空闲倒计时，避免思考过程被收起打断；仅聚焦或留有未发送草稿时，无交互满 10 秒仍会收回侧边栏。 */
+const autoCollapsePaused = computed(() => chatLoading.value)
 const percent = computed(() => completionPercent(summary.value))
 const temperatureText = computed(() => (weather.value?.temperature ? `${weather.value.temperature}°` : '—'))
 
@@ -404,16 +350,17 @@ function clearAutoCollapseTimer(): void {
 
 function scheduleAutoCollapse(): void {
   clearAutoCollapseTimer()
-  // 显式开启桌面散步（持续巡逻）或主动隐藏时不自动归边；自动散步/未开启时保持原有 30 秒归边。
-  if (pet.autoCollapseSuppressed.value || pet.hidden.value) {
+  // 显式开启桌面散步（持续巡逻）、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
+  if (pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
     return
   }
-  if (edgeTab.value || dragState || (visible.value && autoCollapsePaused.value)) {
+  // 悬停/聚焦问候气泡也属于互动，暂停 10 秒归边倒计时。
+  if (pet.edgeTab.value || pet.dragging.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
     return
   }
   autoCollapseTimer = window.setTimeout(() => {
     autoCollapseTimer = undefined
-    if (dragState || (visible.value && autoCollapsePaused.value)) {
+    if (pet.dragging.value || pet.menuOpen.value || pet.alarmDialogOpen.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
       return
     }
     collapseToEdge()
@@ -429,6 +376,13 @@ function syncDockedBodyClass(open: boolean): void {
     return
   }
   document.body.classList.toggle('assistant-docked-open', open)
+}
+/** 散步模式：给主内容底部让出安全停靠栏高度，避免桌宠与分数/表格/主按钮重叠。 */
+function syncPetDockClass(active: boolean): void {
+  if (typeof document === 'undefined') {
+    return
+  }
+  document.body.classList.toggle('assistant-patrol-on', active)
 }
 const weekText = computed(() => summary.value?.weekProgress?.completionRateText || '暂无到期任务')
 const trainingLoadText = computed(() => {
@@ -464,11 +418,30 @@ async function loadSummary(): Promise<void> {
   summaryError.value = ''
   try {
     summary.value = await fetchAssistantDailySummary()
+    maybeTriggerSummaryCare(summary.value)
   } catch (error) {
     summaryError.value = errorMessage(error, '今日概览加载失败，请稍后重试')
   } finally {
     summaryLoading.value = false
   }
+}
+
+let lastSummaryCareKey = ''
+/** 近 3 天高负荷或打卡不适 → 桌宠 exhausted + 鼓励/恢复气泡；同一摘要只提醒一次，避免刷新刷屏。 */
+function maybeTriggerSummaryCare(data: AssistantDailySummaryView | null): void {
+  const training = data?.training3d
+  if (!training?.authorized) return
+  const load = training.loadSum ?? 0
+  const discomfort = training.discomfortCount ?? 0
+  if (discomfort <= 0 && load < XIAO_XI_PET_HEAVY_LOAD_THRESHOLD) return
+  const key = `${load}:${discomfort}`
+  if (key === lastSummaryCareKey) return
+  lastSummaryCareKey = key
+  pet.triggerHeavyLoad(
+    discomfort > 0
+      ? '近 3 天打卡有身体不适，先暂停高强度训练，好好休息～'
+      : undefined,
+  )
 }
 
 async function refreshAll(force = false): Promise<void> {
@@ -494,16 +467,37 @@ function showReaction(state: AssistantMascotState, text: string, duration = 2400
   }, duration)
 }
 
+const POKE_PET_CUE_MAP: Record<AssistantMascotState, XiaoXiPetFrame> = {
+  happy: 'pom_cheer',
+  remind: 'memo_chat',
+  rest: 'drink_bottle',
+  idle: 'greet_talk',
+}
+
 function pokeMascot(): void {
   const reaction = pokeReactions[pokeIndex % pokeReactions.length]
   pokeIndex += 1
   pokeTick.value += 1
   showReaction(reaction.state, reaction.text)
+  // 2 秒内连戳 >= 5 次交给 useXiaoXiPet 触发 dizzy + 桥接帧与提示气泡。
+  if (pet.registerPoke()) return
+  // 用户主动戳一戳属于强反馈，立即切到对应表情帧（不等待开场问候的最短停留）。
+  pet.playCues([{ frame: POKE_PET_CUE_MAP[reaction.state], durationMs: 1320 }], { interrupt: true })
 }
 
 function manualRefresh(): void {
   showReaction('remind', '收到，小析马上重新整理今天的天气和待办。', 1800)
-  void refreshAll(true)
+  void refreshAll(true).then(() => {
+    if (/补水|水分|饮水|喝水/.test(advice.value)) {
+      pet.triggerHydrate('天气建议里提到补水：少量多次喝水，运动后记得拉伸放松～')
+    }
+  })
+}
+
+/** 打开主抽屉（右键“主菜单”与桌宠单击共用；幂等，不因已打开而关闭）。 */
+function openPanel(): void {
+  pet.touch()
+  if (!visible.value) visible.value = true
 }
 
 function togglePanel(): void {
@@ -515,37 +509,20 @@ function togglePanel(): void {
 function collapseToEdge(): void {
   clearAutoCollapseTimer()
   dismissGreeting()
-  fabHovered.value = false
-  const edgeY = pet.patrolMode.value ? pet.y.value : position.value.y
-  position.value = clampAssistantPosition(
-    { x: viewport.value.width - fabSize.value.width, y: edgeY },
-    fabSize.value, viewport.value, 0,
-  )
-  saveAssistantPosition(position.value)
-  edgeTab.value = true
+  pet.collapseToEdge()
   visible.value = false
 }
 
 /**
  * 手动关闭（关闭按钮 / 点击面板外 / Esc / 路由跳转）：
- * 普通模式下退回右侧；开启散步时回到安全停靠栏原横坐标继续散步；
- * 关闭后保留可拖动、可互动的动画角色精灵并重新开始 30 秒空闲计时（显式散步时不归边）。
+ * 普通模式下回到用户放置的原始站位；开启散步时回到安全停靠栏原横坐标继续散步；
+ * 关闭后保留可拖动、可互动的动画角色精灵并重新开始 10 秒空闲计时（显式散步时不归边）。
  */
 function closePanel(): void {
   clearAutoCollapseTimer()
   dismissGreeting()
-  fabHovered.value = false
   pet.touch()
-  if (pet.patrolMode.value) {
-    position.value = { x: pet.x.value, y: pet.y.value }
-  } else {
-    position.value = clampAssistantPosition(
-      { x: viewport.value.width - fabSize.value.width, y: position.value.y },
-      fabSize.value, viewport.value, 0,
-    )
-  }
-  saveAssistantPosition(position.value)
-  edgeTab.value = false
+  pet.returnFromEdge()
   visible.value = false
 }
 
@@ -618,6 +595,7 @@ async function generateMood(silent: boolean): Promise<void> {
   moodError.value = ''
   try {
     moodHint.value = await generateAssistantMoodHint(selectedMood.value)
+    pet.triggerHappy()
     if (!silent) {
       showReaction('happy', '状态参考生成好啦，小析陪你按自己的节奏来。', 2200)
     }
@@ -628,6 +606,7 @@ async function generateMood(silent: boolean): Promise<void> {
     }
     moodHint.value = buildLocalMoodFallback()
     moodError.value = '状态参考服务暂不可用，已先使用本地温和模板。'
+    pet.triggerHappy()
   } finally {
     moodLoading.value = false
   }
@@ -790,6 +769,7 @@ async function sendChatMessage(rawText: string): Promise<void> {
   chatError.value = ''
   chatRetryText.value = ''
   chatPendingText.value = text
+  pet.triggerChatSubmit(text)
   void nextTick(scrollChatToBottom)
   try {
     const response = await sendAssistantChat({ message: text, history })
@@ -812,6 +792,7 @@ async function sendChatMessage(rawText: string): Promise<void> {
         safetyGuidance: response.safetyGuidance,
       },
     )
+    pet.triggerChatResponse(response.reply, { source: response.source })
     if (chatDraft.value.trim() === text) {
       chatDraft.value = ''
     }
@@ -819,6 +800,7 @@ async function sendChatMessage(rawText: string): Promise<void> {
     if (seq !== chatRequestSeq) {
       return
     }
+    pet.finishChatRequest()
     if (error instanceof ApiError && error.code === 'ASSISTANT_DISABLED') {
       emit('assistant-disabled')
       return
@@ -1071,6 +1053,7 @@ function retryChat(): void {
 
 function clearChat(): void {
   chatRequestSeq += 1
+  pet.finishChatRequest()
   resetChatCopyFeedback()
   chatMessages.value = []
   chatDraft.value = ''
@@ -1127,9 +1110,21 @@ function resumeGreetingCountdown(): void {
   startGreetingCountdown(greetingRemaining)
 }
 
+/** 悬停/聚焦问候气泡时暂停问候倒计时与 10 秒归边倒计时；移出/失焦后恢复。 */
+function onGreetingInteractStart(): void {
+  pauseGreetingCountdown()
+  clearAutoCollapseTimer()
+}
+
+function onGreetingInteractEnd(): void {
+  resumeGreetingCountdown()
+  scheduleAutoCollapse()
+}
+
 function dismissGreeting(): void {
   companion.clear()
   greetingVisible.value = false
+  companionExpanded.value = false
   greetingPaused.value = false
   clearGreetingTimer()
   greetingRemaining = ASSISTANT_GREETING_DURATION
@@ -1150,15 +1145,25 @@ function dismissGreetingToday(): void {
   dismissGreeting()
 }
 
-function showCompanion(): void {
-  if (visible.value || dragging.value) return
+function showCompanion(expand = false, forceExpanded = false): void {
+  if (visible.value || pet.dragging.value || pet.hidden.value) return
+  pet.closeMenu()
   pet.touch()
   muted.value = remindersMuted()
   const paused = greetingPaused.value
+  const wasVisible = greetingVisible.value
+  // 定时提醒/首次打开默认折叠；卡片已展开时更新互动结果不把功能去收回，避免点一次动作就被折叠。
+  if (!wasVisible || forceExpanded) companionExpanded.value = expand
   greetingVisible.value = true
   startGreetingCountdown(12_000)
   if (paused) pauseGreetingCountdown()
   scheduleAutoCollapse()
+}
+
+/** 气泡默认只展示问候；点击底部入口时才展开“摸摸头/日程/天气/达标 + 小析装扮”。 */
+function toggleCompanionFeatures(): void {
+  pet.touch()
+  companionExpanded.value = !companionExpanded.value
 }
 
 function interact(topic: CompanionTopic): void {
@@ -1174,43 +1179,15 @@ function interact(topic: CompanionTopic): void {
 }
 
 function cancelCompanionTimers(): void {
-  window.clearTimeout(hoverTimer)
-  window.clearTimeout(holdTimer)
+  // 悬停/长按计时已迁移到 useXiaoXiPet；这里保留为互动弹层/拖拽前的统一清理钩子。
 }
 
-function onFabEnter(): void {
-  fabHovered.value = true
-  pet.touch()
-  scheduleAutoCollapse()
-  window.clearTimeout(hoverTimer)
-  if (greetingVisible.value || remindersMuted()) return
-  hoverTimer = window.setTimeout(() => {
-    if (!visible.value && !dragState && !greetingVisible.value) showCompanion()
-  }, 550)
-}
-
-function onFabLeave(): void {
-  fabHovered.value = false
-  pet.touch()
-  window.clearTimeout(hoverTimer)
-}
-
-function onFabFocus(): void {
-  fabHovered.value = true
-  pet.touch()
-  scheduleAutoCollapse()
-}
-
-function openCompanionMenu(): void {
-  if (dragging.value) return
-  cancelCompanionTimers()
-  pet.touch()
-  if (dragState) held = true
-  showCompanion()
-}
-
+/** 键盘 Shift+F10 / ↑ 或右键菜单“互动与换装”：展开互动与换装功能区并聚焦首个互动按钮。 */
 function focusCompanionMenu(): void {
-  openCompanionMenu()
+  if (pet.dragging.value) return
+  cancelCompanionTimers()
+  pet.closeMenu()
+  showCompanion(true, true)
   void nextTick(() => greetingRef.value?.querySelector<HTMLButtonElement>('.xiaoxi-companion__action')?.focus())
 }
 
@@ -1225,187 +1202,39 @@ function followCompanionLink(): void {
 }
 
 function maybeShowGreeting(): void {
-  if (visible.value || remindersMuted()) {
+  if (visible.value || pet.hidden.value || remindersMuted()) {
     return
   }
+  companionExpanded.value = false
   greetingVisible.value = true
   startGreetingCountdown(ASSISTANT_GREETING_DURATION)
 }
 
 function openFromGreeting(): void {
+  pet.touch()
   dismissGreeting()
   if (!visible.value) {
     visible.value = true
   }
 }
 
-function measureFabSize(): void {
-  const element = fabRef.value
-  if (!element || edgeTab.value) {
-    return
+/* --------------------------- 桌宠交互：摸头 / 散步 / 停靠 / 隐藏 --------------------------- */
+function patPet(options: { inline?: boolean; closePanel?: boolean } = {}): { shown: boolean; text: string } {
+  if (options.closePanel && visible.value) {
+    closePanel()
   }
-  const rect = element.getBoundingClientRect()
-  if (rect.width > 0 && rect.height > 0) {
-    fabSize.value = { width: Math.round(rect.width), height: Math.round(rect.height) }
+  const result = pet.pat()
+  if (options.inline && result.shown) {
+    // 抽屉打开时复用品牌戳一戳气泡（固定层气泡会被抽屉遮挡），冷却内不重复弹文案
+    showReaction('happy', result.text, 2200)
+    pokeTick.value += 1
   }
-}
-
-function restorePosition(): void {
-  const width = window.innerWidth || 1024
-  const height = window.innerHeight || 768
-  viewport.value = { width, height }
-  measureFabSize()
-  const saved = loadAssistantPosition()
-  const fallback = {
-    x: width - fabSize.value.width,
-    y: (height - fabSize.value.height) / 2,
-  }
-  position.value = clampAssistantPosition(saved ?? fallback, fabSize.value, viewport.value, 0)
-}
-
-function activeFabBounds(): AssistantSize {
-  // 侧边箭头按原始高度 56 约束上下边界；横向坐标仍按角色精灵宽度保存，便于拖出后贴右。
-  return edgeTab.value
-    ? { width: fabSize.value.width, height: EDGE_TAB_SIZE.height }
-    : fabSize.value
-}
-
-function handleWindowResize(): void {
-  const keepRight = edgeTab.value || fabDocked.value
-  viewport.value = {
-    width: window.innerWidth || 1024,
-    height: window.innerHeight || 768,
-  }
-  measureFabSize()
-  const next = keepRight ? { x: viewport.value.width - fabSize.value.width, y: position.value.y } : position.value
-  position.value = clampAssistantPosition(next, activeFabBounds(), viewport.value, 0)
-  if (visible.value) {
-    syncChatDockHeightBounds()
-    void nextTick(autoResizeChatInput)
-  }
-}
-
-function cleanupDragListeners(): void {
-  window.removeEventListener('pointermove', onFabPointerMove)
-  window.removeEventListener('pointerup', onFabPointerUp)
-  window.removeEventListener('pointercancel', onFabPointerUp)
-}
-
-function clearDragClickGuard(): void {
-  if (suppressClickTimer !== undefined) {
-    window.clearTimeout(suppressClickTimer)
-    suppressClickTimer = undefined
-  }
-}
-
-function onFabPointerDown(event: PointerEvent): void {
-  if (event.button > 0 || dragState) {
-    return
-  }
-  // 触屏拖动结束可能不产生 click，新一次轻点应立即生效。
-  clearDragClickGuard()
-  clearAutoCollapseTimer()
-  cancelCompanionTimers()
-  held = false
-  if (event.pointerType === 'touch') {
-    holdTimer = window.setTimeout(openCompanionMenu, 520)
-  }
-  if (edgeTab.value && event.isTrusted) {
-    fabRef.value?.setPointerCapture?.(event.pointerId)
-  }
-  dragState = {
-    pointerId: event.pointerId ?? 0,
-    startX: event.clientX,
-    startY: event.clientY,
-    originX: position.value.x,
-    originY: position.value.y,
-    moved: false,
-  }
-  window.addEventListener('pointermove', onFabPointerMove)
-  window.addEventListener('pointerup', onFabPointerUp)
-  window.addEventListener('pointercancel', onFabPointerUp)
-}
-
-function onFabPointerMove(event: PointerEvent): void {
-  const state = dragState
-  if (!state || (event.pointerId ?? 0) !== state.pointerId) {
-    return
-  }
-  const dx = event.clientX - state.startX
-  const dy = event.clientY - state.startY
-  if (!state.moved) {
-    if (Math.hypot(dx, dy) < ASSISTANT_DRAG_THRESHOLD) {
-      return
-    }
-    state.moved = true
-    cancelCompanionTimers()
-    dragging.value = true
-    dismissGreeting()
-  }
-  if (event.cancelable) {
-    event.preventDefault()
-  }
-  // 从侧边箭头向左拖出：恢复动画角色精灵，并继续跟随指针自由拖动。
-  if (
-    edgeTab.value
-    && dx <= -ASSISTANT_EDGE_PULL_OUT
-    && Math.abs(dx) > Math.abs(dy) * 1.2
-  ) {
-    edgeTab.value = false
-    fabHovered.value = false
-  }
-  // 箭头仅沿右侧上下滑动，位置按展开后的悬浮球宽度保存；拖出后按普通悬浮球自由拖动。
-  const x = edgeTab.value ? viewport.value.width - fabSize.value.width : state.originX + dx
-  position.value = clampAssistantPosition(
-    { x, y: state.originY + dy },
-    activeFabBounds(),
-    viewport.value,
-    0,
-  )
-}
-
-function onFabPointerUp(event: PointerEvent): void {
-  const state = dragState
-  if (!state || (event.pointerId ?? 0) !== state.pointerId) {
-    return
-  }
-  cancelCompanionTimers()
-  const moved = state.moved
-  cleanupDragListeners()
-  dragState = null
-  dragging.value = false
-  scheduleAutoCollapse()
-  if (moved) {
-    position.value = snapAssistantPosition(
-      position.value, activeFabBounds(), viewport.value, 0, edgeTab.value ? 0 : ASSISTANT_EDGE_SNAP,
-    )
-    saveAssistantPosition(position.value)
-  }
-  if ((moved || held) && event.type === 'pointerup') {
-    suppressClickTimer = window.setTimeout(clearDragClickGuard, 400)
-  }
-}
-
-function onFabClick(): void {
-  if (suppressClickTimer !== undefined) {
-    clearDragClickGuard()
-    return
-  }
-  togglePanel()
-}
-
-function onFabTouchEnd(event: TouchEvent): void {
-  // 快速滑动后的下一次轻触可能不产生 click。只接管箭头上的轻触，并避免重复触发。
-  if (!edgeTab.value || held || !event.cancelable || event.touches.length || dragState || suppressClickTimer !== undefined) {
-    return
-  }
-  event.preventDefault()
-  togglePanel()
+  return result
 }
 
 function handleKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && greetingVisible.value) {
-    if (greetingRef.value?.contains(document.activeElement)) fabRef.value?.focus()
+    if (greetingRef.value?.contains(document.activeElement)) pet.focusPet()
     dismissGreeting()
     return
   }
@@ -1417,9 +1246,9 @@ function handleKeydown(event: KeyboardEvent): void {
 
 watch(visible, (open) => {
   syncDockedBodyClass(open)
+  pet.touch()
   if (open) {
     cancelCompanionTimers()
-    edgeTab.value = false
     dismissGreeting()
     greetingNow.value = new Date()
     chatDockManualHeight = false
@@ -1510,24 +1339,83 @@ watch(() => route.fullPath, () => {
 watch(assistantSkin, (skin, oldSkin) => {
   if (skin === 'cartoon' && oldSkin !== 'cartoon') {
     preloadAssistantMascots()
+    preloadAssistantPetMascots()
   }
 })
+
+/**
+ * 散步开关/自动切换（宽屏默认开、窄屏默认关、减少动态效果强制关）：
+ * 开启时进入底部安全停靠栏并给主内容让出 112px 底部安全区；关闭时停在当前位置恢复自由拖动。
+ */
+watch(
+  [() => pet.patrolMode.value, pet.hidden, pet.edgeTab],
+  ([on, hidden, edge]) => {
+    // 仅当桌宠真正在页面上巡逻（未隐藏、未收回侧边标签）时才保留底部安全停靠栏与主内容让位；
+    // 收回侧边栏 / 隐藏后释放 112px 占位，避免收起后底部仍留空白条与轨道。
+    syncPetDockClass(on && !hidden && !edge)
+    if (on && pet.patrolPreference.value === true) clearAutoCollapseTimer()
+    scheduleAutoCollapse()
+  },
+  { immediate: true },
+)
+
+/** 窗口缩放时仅同步问答区高度约束；桌宠坐标/缩放由 useXiaoXiPet 统一钳制。 */
+let stopPetEventBridge: (() => void) | undefined
+/** 看板/打卡/报告页面的最小事件钩子 → 桌宠表情与气泡反馈。 */
+function handleExternalPetEvent(event: XiaoXiPetExternalEvent): void {
+  switch (event.type) {
+    case 'check-in-done':
+      pet.triggerCheckInDone(event.message)
+      break
+    case 'report-ready':
+      pet.triggerReportReady(event.message)
+      break
+    case 'low-score':
+      pet.triggerLowScore(event.message)
+      break
+    case 'heavy-load':
+      pet.triggerHeavyLoad(event.message)
+      break
+    case 'hydrate':
+      pet.triggerHydrate(event.message)
+      break
+    case 'happy':
+      pet.triggerHappy(event.message)
+      break
+    case 'point-tip':
+      pet.triggerPointTip(event.message)
+      break
+    case 'sprint-mode':
+      pet.setSprintMode(event.on)
+      break
+  }
+}
+
+function handleWindowResize(): void {
+  if (!visible.value) return
+  syncChatDockHeightBounds()
+  void nextTick(autoResizeChatInput)
+}
 
 onMounted(() => {
   if (assistantSkin.value === 'cartoon') {
     preloadAssistantMascots()
+    preloadAssistantPetMascots()
   }
+  stopPetEventBridge = onXiaoXiPetEvent(handleExternalPetEvent)
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleWindowResize)
   document.addEventListener('pointerdown', handleOutsidePanelInteract, true)
   document.addEventListener('click', handleOutsidePanelInteract, true)
-  restorePosition()
+  syncPetDockClass(pet.patrolMode.value && !pet.hidden.value && !pet.edgeTab.value)
   void refreshAll()
   maybeShowGreeting()
   scheduleAutoCollapse()
 })
 
 onBeforeUnmount(() => {
+  stopPetEventBridge?.()
+  stopPetEventBridge = undefined
   cancelCompanionTimers()
   resetChatCopyFeedback()
   chatRequestSeq += 1
@@ -1535,19 +1423,39 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', handleWindowResize)
   document.removeEventListener('pointerdown', handleOutsidePanelInteract, true)
   document.removeEventListener('click', handleOutsidePanelInteract, true)
-  cleanupDragListeners()
   cleanupChatDockResize()
   unbindChatViewport()
   clearGreetingTimer()
   clearAutoCollapseTimer()
-  clearDragClickGuard()
   syncDockedBodyClass(false)
+  syncPetDockClass(false)
   if (reactionTimer) window.clearTimeout(reactionTimer)
 })
 </script>
 
 <template>
-  <div class="xiaoxi-root">
+  <div
+    class="xiaoxi-root"
+    :class="{ 'xiaoxi-root--top': pet.alwaysOnTop.value }"
+    :style="{ '--xiaoxi-pet-dock-h': `${ASSISTANT_PET_DOCK_HEIGHT}px` }"
+    :data-pet-state="pet.state.value"
+    :data-pet-frame="pet.frame.value"
+    :data-pet-outfit="pet.outfit.value"
+    :data-pet-patrol="pet.patrolMode.value ? 'on' : 'off'"
+    :data-pet-scale="pet.scale.value"
+    :data-pet-top-tier="pet.alwaysOnTop.value ? 'on' : 'off'"
+  >
+    <!-- 桌宠悬浮层：无边框桌宠 + 安全停靠栏 + 悬停/摸摸头气泡 + 自定义右键菜单 + 闹钟 + 恢复入口。 -->
+    <XiaoXiPetOverlay
+      :pet="pet"
+      :drawer-open="visible"
+      :greeting-open="greetingVisible"
+      :skin="assistantSkin"
+      :mascot-state="mascotState"
+      @open-main="openPanel"
+      @open-companion="focusCompanionMenu"
+    />
+
     <Transition name="xiaoxi-panel">
       <section
         v-if="visible"
@@ -1572,11 +1480,21 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="xiaoxi-brand__mascot"
-              aria-label="戳一戳小析"
-              title="戳一戳小析"
+              aria-label="戳一戳小析；双击摸摸头"
+              title="戳一戳小析；双击摸摸头"
               @click="pokeMascot"
+              @dblclick.stop="patPet({ inline: true })"
             >
-              <XiaoXiMascot :key="pokeTick" :state="mascotState" :skin="assistantSkin" />
+              <XiaoXiPet
+                :frame="pet.frame.value"
+                direction="right"
+                :landing="pet.landing.value"
+                :reduced-motion="pet.reducedMotion.value"
+                :skin="assistantSkin"
+                :outfit="pet.outfit.value"
+                :accessories="pet.accessoriesEnabled.value"
+                alt="小析当前状态"
+              />
             </button>
             <div class="xiaoxi-brand__text">
               <strong>小析</strong>
@@ -1618,7 +1536,12 @@ onBeforeUnmount(() => {
           <Transition name="xiaoxi-bubble">
             <div v-if="reactionText" class="xiaoxi-poke-bubble" role="status" aria-live="polite">
               <span class="xiaoxi-poke-bubble__avatar" aria-hidden="true">
-                <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+                <XiaoXiMascot
+                  :state="displayMascotState"
+                  :skin="assistantSkin"
+                  :outfit="pet.outfit.value"
+                  :accessories="pet.accessoriesEnabled.value"
+                />
               </span>
               <span class="xiaoxi-poke-bubble__text">{{ reactionText }}</span>
             </div>
@@ -1957,7 +1880,12 @@ onBeforeUnmount(() => {
                   :class="message.role === 'user' ? 'xiaoxi-chat__message--user' : 'xiaoxi-chat__message--assistant'"
                 >
                   <span v-if="message.role === 'assistant'" class="xiaoxi-chat__avatar" aria-hidden="true">
-                    <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+                    <XiaoXiMascot
+                  :state="displayMascotState"
+                  :skin="assistantSkin"
+                  :outfit="pet.outfit.value"
+                  :accessories="pet.accessoriesEnabled.value"
+                />
                   </span>
                   <div
                     class="xiaoxi-chat__bubble"
@@ -2002,7 +1930,12 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="xiaoxi-chat__loading" role="status">
                   <span class="xiaoxi-chat__avatar" aria-hidden="true">
-                    <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+                    <XiaoXiMascot
+                  :state="displayMascotState"
+                  :skin="assistantSkin"
+                  :outfit="pet.outfit.value"
+                  :accessories="pet.accessoriesEnabled.value"
+                />
                   </span>
                   <span>小析正在思考…</span>
                 </div>
@@ -2062,10 +1995,10 @@ onBeforeUnmount(() => {
         :style="greetingBubbleStyle"
         aria-label="小析互动与提醒"
         @click="openFromGreeting"
-        @mouseenter="pauseGreetingCountdown"
-        @mouseleave="resumeGreetingCountdown"
-        @focusin="pauseGreetingCountdown"
-        @focusout="resumeGreetingCountdown"
+        @mouseenter="onGreetingInteractStart"
+        @mouseleave="onGreetingInteractEnd"
+        @focusin="onGreetingInteractStart"
+        @focusout="onGreetingInteractEnd"
         @pointerdown="scheduleAutoCollapse"
       >
         <div class="xiaoxi-greeting__actions">
@@ -2082,7 +2015,13 @@ onBeforeUnmount(() => {
         </div>
         <div class="xiaoxi-greeting__body">
           <span class="xiaoxi-greeting__avatar" aria-hidden="true">
-            <XiaoXiMascot :key="pokeTick" :state="mascotState" :skin="assistantSkin" />
+            <XiaoXiMascot
+              :key="pokeTick"
+              :state="displayMascotState"
+              :skin="assistantSkin"
+              :outfit="pet.outfit.value"
+              :accessories="pet.accessoriesEnabled.value"
+            />
           </span>
           <button type="button" class="xiaoxi-greeting__text" @click.stop="followCompanionLink">
             <span aria-live="polite">{{ companionNote?.text ?? proactiveGreeting.text }}</span>
@@ -2091,73 +2030,194 @@ onBeforeUnmount(() => {
             </span>
           </button>
         </div>
-        <div class="xiaoxi-companion" role="group" aria-label="和小析互动" @click.stop>
-          <button
-            v-for="item in companionActions" :key="item.topic" type="button"
-            class="xiaoxi-companion__action" :data-topic="item.topic"
-            :aria-pressed="companionNote?.topic === item.topic"
-            @click="interact(item.topic)"
+        <button
+          type="button"
+          class="xiaoxi-greeting__features-toggle"
+          data-testid="xiaoxi-greeting-more"
+          :aria-expanded="companionExpanded"
+          aria-controls="xiaoxi-greeting-features"
+          :title="companionExpanded ? '收起互动与换装' : '展开互动与换装'"
+          @click.stop="toggleCompanionFeatures"
+        >
+          <span>{{ companionExpanded ? '收起互动与换装' : '互动与换装' }}</span>
+          <el-icon
+            class="xiaoxi-greeting__features-chevron"
+            :class="{ 'is-open': companionExpanded }"
+            aria-hidden="true"
           >
-            <el-icon aria-hidden="true"><component :is="item.icon" /></el-icon>
-            {{ item.label }}
-          </button>
+            <ArrowDown />
+          </el-icon>
+        </button>
+        <div
+          v-if="companionExpanded"
+          id="xiaoxi-greeting-features"
+          class="xiaoxi-greeting__features"
+          @click.stop
+          @pointerdown.stop
+        >
+          <div class="xiaoxi-companion" role="group" aria-label="和小析互动">
+            <button
+              v-for="item in companionActions" :key="item.topic" type="button"
+              class="xiaoxi-companion__action" :data-topic="item.topic"
+              :aria-pressed="companionNote?.topic === item.topic"
+              @click="interact(item.topic)"
+            >
+              <el-icon aria-hidden="true"><component :is="item.icon" /></el-icon>
+              {{ item.label }}
+            </button>
+          </div>
+          <XiaoXiWardrobe
+            :outfit="pet.outfit.value"
+            :accessories="pet.accessoriesEnabled.value"
+            :patrol="pet.patrolMode.value"
+            :patrol-preference="pet.patrolPreference.value"
+            :reduced-motion="pet.reducedMotion.value"
+            :hidden="pet.hidden.value"
+            @update:outfit="pet.setOutfit"
+            @update:accessories="pet.setAccessoriesEnabled"
+            @toggle-patrol="pet.togglePatrolMode"
+            @dock="pet.dockToCorner"
+            @hide="pet.hidePet"
+          />
         </div>
       </aside>
     </Transition>
 
-    <button
-      v-show="!visible"
-      ref="fabRef"
-      type="button"
-      class="xiaoxi-fab"
-      :class="[
-        {
-          'xiaoxi-fab--open': visible,
-          'xiaoxi-fab--docked': fabDocked,
-          'xiaoxi-fab--edge': edgeTab,
-          'xiaoxi-fab--dragging': dragging,
-        },
-        `xiaoxi-skin--${assistantSkin}`,
-      ]"
-      :data-xiaoxi-skin="assistantSkin"
-      :style="fabStyle"
-      :aria-expanded="visible"
-      aria-controls="xiaoxi-panel"
-      :aria-label="edgeTab ? '向左拖出小析精灵，或点击打开小析助手' : '打开小析助手'"
-      :title="edgeTab ? '小析 · 上下拖动调整位置，向左拖出展开角色，点击打开' : '小析 · 点击打开，拖动移动，右键或长按互动'"
-      aria-keyshortcuts="Shift+F10 ArrowUp"
-      @contextmenu.prevent="openCompanionMenu"
-      @keydown.shift.f10.prevent="focusCompanionMenu"
-      @keydown.up.prevent="focusCompanionMenu"
-      @click="onFabClick"
-      @pointerdown="onFabPointerDown"
-      @touchend="onFabTouchEnd"
-      @mouseenter="onFabEnter"
-      @mouseleave="onFabLeave"
-      @focus="fabHovered = true; scheduleAutoCollapse()"
-      @blur="fabHovered = false"
-    >
-      <el-icon v-if="edgeTab" class="xiaoxi-fab__arrow" aria-hidden="true"><ArrowLeft /></el-icon>
-      <span v-else class="xiaoxi-fab__mascot" aria-hidden="true">
-        <XiaoXiMascot :key="pokeTick" :state="mascotState" :skin="assistantSkin" />
-      </span>
-      <span class="xiaoxi-fab__label">小析</span>
-    </button>
   </div>
 </template>
 
 <style scoped>
 .xiaoxi-root {
+  --xiaoxi-pet-dock-h: 112px;
   position: fixed;
   inset: 0;
   z-index: 36;
   pointer-events: none;
 }
 
+/* 最上层显示：桌宠/气泡/右键菜单/闹钟与主抽屉一起提升到高层级；同时通过 useXiaoXiPet 通知宿主置顶。 */
+.xiaoxi-root--top {
+  z-index: 2100;
+}
+
 .xiaoxi-fab,
 .xiaoxi-panel,
-.xiaoxi-greeting {
+.xiaoxi-greeting,
+.xiaoxi-pet-restore {
   pointer-events: auto;
+}
+
+/*
+ * 桌面散步安全停靠栏：固定底部 112px 的专属轨道，主内容通过 body.assistant-patrol-on
+ * 让出同等底部空间；桌宠只在栏内水平移动，不覆盖分数卡、表格与主按钮。
+ */
+.xiaoxi-pet-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--xiaoxi-pet-dock-h);
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-bg-page) 0%, var(--color-bg-page) 46%, transparent 100%);
+}
+
+.xiaoxi-pet-dock__rail {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 7px;
+  height: 1px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-border) 8%,
+    var(--color-border) 92%,
+    transparent 100%
+  );
+  opacity: 0.9;
+}
+
+/* 摸摸头气泡：同停靠带侧边 → 视口内钳制；不与正文抢位置。 */
+.xiaoxi-pet-bubble {
+  position: fixed;
+  z-index: 38;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(232px, calc(100vw - 24px));
+  padding: 8px 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.xiaoxi-pet-bubble__mark {
+  flex: none;
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+
+.xiaoxi-pet-bubble__text {
+  min-width: 0;
+}
+
+/* 隐藏后的恢复入口：右下角紧凑胶囊，随时可找回。 */
+.xiaoxi-pet-restore {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 6px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.xiaoxi-pet-restore:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.xiaoxi-pet-restore:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.xiaoxi-pet-restore__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-2xs);
+  font-weight: 700;
 }
 
 /* 仅保留透明的拖动热区，角色本身没有球形底板。 */
@@ -2224,6 +2284,54 @@ onBeforeUnmount(() => {
   transition: none;
 }
 
+/* 散步模式：桌面端默认进入底部安全停靠栏；纵向落位用 top 过渡，横向由 rAF 连续更新。 */
+.xiaoxi-fab--patrol:not(.xiaoxi-fab--dragging):not(.xiaoxi-fab--edge) {
+  transition:
+    top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
+  will-change: left;
+}
+
+/* 散步时轻微上下起伏；使用独立 translate 属性，不覆盖卡通立绘既有 transform。全身桌宠由组件内部播放走路帧。 */
+.xiaoxi-fab--walking:not(.xiaoxi-fab--edge):not(.xiaoxi-fab--pet) .xiaoxi-fab__mascot {
+  animation: xiaoxi-walk-bob 720ms ease-in-out infinite;
+}
+
+/* 摸摸头：react/happy 时轻跳一下；默认档 SVG 也有反馈。全身桌宠由组件内部播放摸摸头动作。 */
+.xiaoxi-fab--reacting:not(.xiaoxi-fab--edge):not(.xiaoxi-fab--pet) .xiaoxi-fab__mascot {
+  animation: xiaoxi-pat-hop 640ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.xiaoxi-fab--pet-sleep:not(.xiaoxi-fab--edge) .xiaoxi-fab__mascot {
+  opacity: 0.86;
+}
+
+@keyframes xiaoxi-walk-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -2.5px;
+  }
+}
+
+@keyframes xiaoxi-pat-hop {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -7px;
+  }
+  65% {
+    translate: 0 1px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
 .xiaoxi-fab--edge:hover,
 .xiaoxi-fab--edge:focus-visible {
   opacity: 1;
@@ -2242,7 +2350,7 @@ onBeforeUnmount(() => {
 
 /* 短暂悬停显示名字，互动卡展开时让出位置。 */
 .xiaoxi-fab::after {
-  content: '小析';
+  content: '小析 · ' attr(data-outfit-label);
   position: absolute;
   left: 50%;
   bottom: calc(100% + 8px);
@@ -2285,6 +2393,11 @@ onBeforeUnmount(() => {
 
 .xiaoxi-fab.xiaoxi-skin--cartoon.xiaoxi-fab--dragging .xiaoxi-fab__mascot {
   transform: translateY(-6%) rotate(7deg) scale(1.08);
+}
+
+/* 全身桌宠拖动时由角色内部做被拎起的摇摆，外层保持正向，避免叠加双倍旋转。 */
+.xiaoxi-fab.xiaoxi-skin--cartoon.xiaoxi-fab--pet.xiaoxi-fab--dragging .xiaoxi-fab__mascot {
+  transform: translateY(-4%) scale(1.1);
 }
 
 .xiaoxi-fab__mascot {
@@ -2432,6 +2545,59 @@ onBeforeUnmount(() => {
   margin-top: 3px;
   color: var(--color-primary);
   font-weight: 500;
+}
+
+.xiaoxi-greeting__features-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 2px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-light);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color var(--motion-fast);
+}
+
+.xiaoxi-greeting__features-toggle:hover {
+  color: var(--color-primary);
+}
+
+.xiaoxi-greeting__features-toggle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.xiaoxi-greeting__features-chevron {
+  flex: none;
+  font-size: 11px;
+  transition: transform var(--motion-fast);
+}
+
+.xiaoxi-greeting__features-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.xiaoxi-greeting__features {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: default;
+}
+
+.xiaoxi-greeting__features .xiaoxi-companion {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .xiaoxi-companion {
@@ -4329,6 +4495,12 @@ onBeforeUnmount(() => {
     animation: none;
   }
 
+  /* 桌宠：系统减少动态效果时不播放走路/摸摸头动画，配合 useMascotPet 停止位移。 */
+  .xiaoxi-fab--walking .xiaoxi-fab__mascot,
+  .xiaoxi-fab--reacting .xiaoxi-fab__mascot {
+    animation: none;
+  }
+
   .xiaoxi-spin {
     animation: none;
   }
@@ -4361,3 +4533,4 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+

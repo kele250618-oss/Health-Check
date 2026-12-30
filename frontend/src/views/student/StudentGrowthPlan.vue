@@ -34,6 +34,7 @@ import type {
   SessionView,
 } from '@/api/growth'
 import { formatDateTime, formatScore, trimNumber } from '@/utils/format'
+import { emitXiaoXiPetEvent } from '@/utils/xiaoXiPetBus'
 import { GROWTH_STATUS_TONE, WEEKDAY_LABELS, genIdempotencyKey, outcomeLabel, planStatusLabel, todayIso } from '@/utils/growth'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import {
@@ -418,6 +419,17 @@ async function submitLog() {
       discomfort: logForm.discomfort,
       expectedVersion: logSession.value.log ? logSession.value.log.version : null,
     })
+    // 最小桌宠反馈钩子：完成/部分完成打卡 → happy；高负荷或不适 → exhausted 恢复提醒。
+    const singleLoad = (logForm.actualMinutes || 0) * (logForm.rpe ?? 0)
+    if (logForm.discomfort) {
+      emitXiaoXiPetEvent({
+        type: 'heavy-load',
+        message: '这次打卡记录了身体不适，先暂停高强度训练，好好休息～',
+      })
+    } else if (logForm.outcome === 'DONE' || logForm.outcome === 'PARTIAL') {
+      if (singleLoad >= 600) emitXiaoXiPetEvent({ type: 'heavy-load' })
+      else emitXiaoXiPetEvent({ type: 'check-in-done' })
+    }
     await refreshPlanData()
   } catch (e) {
     logError.value = e instanceof ApiError ? e.message : '提交反馈失败，请稍后重试'

@@ -336,13 +336,17 @@
     { "name": "良好", "minTotal": 80 },
     { "name": "及格", "minTotal": 60 },
     { "name": "不及格", "minTotal": 0 }
+  ],
+  "policyNotes": [
+    "测试成绩评定达到良好及以上者，方可参加评优与评奖；达到优秀者，方可获体育奖学分。"
   ]
 }
 ```
 
-- `levelsEnabled` 仅当规则版本 `formalConfig.grades` 非空时为 true；`gradeBands` 按 `minTotal` 降序返回，阈值完全从规则配置读取，不在代码中写死 60/80/90；`maxTotal` 取 `formalConfig.cap`，无配置时 100。
-- `DEMO_2024` 无等级配置：`levelsEnabled=false`、`gradeBands=[]`、`maxTotal=100`；学生端不得显示等级带或优秀率，只显示总分并注明“该规则版本未配置等级”。
-- `GB_2014`：`levelsEnabled=true`、`maxTotal=120`、四级 `gradeBands`（优秀 90 / 良好 80 / 及格 60 / 不及格 0）。
+- `levelsEnabled` 仅当规则版本 `formalConfig.grades` 非空时为 true；`gradeBands` 按 `minTotal` 降序返回，阈值完全从规则配置读取，不在代码中写死 60/80/90；`maxTotal` 取 `formalConfig.cap`，无配置时 100；`policyNotes` 取 `formalConfig.policyNotes` 非空字符串，未配置时返回 `[]`。
+- `DEMO_2024`：V28 起配置**演示等级带**（`cap=100`、优秀 90 / 良好 80 / 及格 60 / 不及格 0、`policyNotes` 含演示说明），学生详情/趋势接口 `levelsEnabled=true`，前端当前等级追加“（演示）”并展示说明；**统计分析接口仍按 `describeForAnalytics` 返回 `levelsEnabled=false`、`gradeBands=[]`，不输出优秀率/等级构成**。
+- `GB_2014`：`levelsEnabled=true`、`maxTotal=120`、四级 `gradeBands`（优秀 90 / 良好 80 / 及格 60 / 不及格 0），`policyNotes` 含评优评奖/体育奖学分、补测一次、毕业 50 分要求三条官方说明。
+- 规则未配置 `grades`（或配置为空/非法）时：`levelsEnabled=false`、`gradeBands=[]`，学生端显示“该规则版本未配置等级”。
 - JSON 中的 `120` 与 `120.0`、`90` 与 `90.0` 数值等价；前端按数值读取即可。
 
 ## 9. 免测审核
@@ -673,8 +677,8 @@ GET  /growth/me/reviews?weekStart=...                 -> explanationVisible=true
   - `validPublished`：当前发布版中总分非空且未批准免测的学生数，作为所有比例的分母；
   - `pendingMakeup = expected - tested`（待补测/待录入）。
 - **小样本抑制**：`validPublished < 5`（含 0 人）时 `suppressed=true`，`metrics=null`、`distributions.grades=[]`、`distributions.scoreBands=[]`、`items=[]`；`suppressionReason` 区分空态（0 人：“当前暂无有效的已发布成绩，无法生成统计。”）与小样本（1~4 人：“有效已发布样本不足 5 人，已隐藏汇总指标与图表。”）；`sample` 与 `dataQuality` 仍返回，不得用 0% 代替无数据。
-- **等级**：`ruleSet.levelInfo.levelsEnabled` 仅当规则版本 `formalConfig.grades` 非空时为 true；`maxTotal` 取 `formalConfig.cap`，无配置时 100；`gradeBands` 为规则配置的等级下限（按 `minTotal` 降序）。
-  - `DEMO_2024`：`levelsEnabled=false`、`gradeBands=[]`、`maxTotal=100`；`passRate/goodRate/excellentRate/failRate=null`，`distributions.grades=[]`，`metrics.note` 说明未配置等级；`scoreBands` 仍按 0~100 展示。
+- **等级**：统计分析侧 `ruleSet.levelInfo.levelsEnabled` 仅在规则版本**非 DEMO** 且 `formalConfig.grades` 非空时为 true；`maxTotal` 取 `formalConfig.cap`，无配置时 100；`gradeBands` 为规则配置的等级下限（按 `minTotal` 降序）。
+  - `DEMO_2024`：统计口径强制 `levelsEnabled=false`、`gradeBands=[]`、`maxTotal=100`；`passRate/goodRate/excellentRate/failRate=null`，`distributions.grades=[]`，`metrics.note` 说明未配置等级；`scoreBands` 仍按 0~100 展示。注意：学生端 `me/tests`、`me/trend` 的 DEMO `levelInfo` 返回演示等级带（见第 8 节），两者口径刻意不同。
   - `GB_2014`：`levelsEnabled=true`、`maxTotal=120`、四级 `gradeBands`；`passRate`/`goodRate`/`excellentRate`/`failRate` 的阈值分别取规则中 `及格`（或 `合格`）/`良好`/`优秀` 的 `minTotal`（GB 为 60/80/90），由总分计算分子；`metrics.note=null`。
 - **等级构成** `distributions.grades[]`：`{name, count, ratio}`；按 `gradeBands` 顺序输出（含 0 人等级），`ratio=count/validPublished`（0~1，四位小数）；无等级配置时为空数组。
 - **分数段** `distributions.scoreBands[]`：`{name, count, ratio}`；区间随 `maxTotal` 动态生成：

@@ -1,0 +1,654 @@
+{
+  "canvas": 320,
+  "baselineY": 306,
+  "frames": [
+    {
+      "row": 0,
+      "col": 0,
+      "cx": 95.75385226852613,
+      "bbox": [
+        37,
+        26,
+        156,
+        213
+      ],
+      "bottom": 213,
+      "id": "idle",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/idle.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.39,
+      "after_bbox": [
+        67,
+        12,
+        255,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "cx": 96.00516596746732,
+      "bbox": [
+        40,
+        26,
+        155,
+        213
+      ],
+      "bottom": 213,
+      "id": "walk_a",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/walk_a.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.79,
+      "after_bbox": [
+        72,
+        12,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "cx": 96.39117121714723,
+      "bbox": [
+        40,
+        26,
+        155,
+        213
+      ],
+      "bottom": 213,
+      "id": "walk_b",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/walk_b.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.41,
+      "after_bbox": [
+        72,
+        12,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "cx": 95.76648599575545,
+      "bbox": [
+        38,
+        26,
+        153,
+        213
+      ],
+      "bottom": 213,
+      "id": "walk_c",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/walk_c.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.4,
+      "after_bbox": [
+        69,
+        12,
+        249,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "cx": 95.37361190328448,
+      "bbox": [
+        39,
+        26,
+        160,
+        213
+      ],
+      "bottom": 213,
+      "id": "run_a",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/run_a.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.84,
+      "after_bbox": [
+        71,
+        12,
+        262,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 0,
+      "col": 5,
+      "cx": 95.10284476911646,
+      "bbox": [
+        38,
+        26,
+        161,
+        213
+      ],
+      "bottom": 213,
+      "id": "run_b",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/run_b.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.44,
+      "after_bbox": [
+        71,
+        12,
+        263,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "cx": 96.97454764858335,
+      "bbox": [
+        37,
+        21,
+        165,
+        209
+      ],
+      "bottom": 209,
+      "id": "happy",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/happy.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.31,
+      "after_bbox": [
+        66,
+        12,
+        267,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "cx": 98.79883570435908,
+      "bbox": [
+        42,
+        22,
+        158,
+        209
+      ],
+      "bottom": 209,
+      "id": "angry",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/angry.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.15,
+      "after_bbox": [
+        70,
+        13,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "cx": 96.18106608755615,
+      "bbox": [
+        39,
+        42,
+        157,
+        208
+      ],
+      "bottom": 208,
+      "id": "sad_kneel",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/sad_kneel.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.05,
+      "after_bbox": [
+        70,
+        46,
+        255,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "cx": 89.81750043227206,
+      "bbox": [
+        32,
+        23,
+        160,
+        209
+      ],
+      "bottom": 209,
+      "id": "surprised",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/surprised.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.11,
+      "after_bbox": [
+        69,
+        14,
+        271,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "cx": 96.07221227604913,
+      "bbox": [
+        38,
+        21,
+        158,
+        209
+      ],
+      "bottom": 209,
+      "id": "doubt",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/doubt.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.93,
+      "after_bbox": [
+        69,
+        11,
+        258,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 1,
+      "col": 5,
+      "cx": 99.13392726105671,
+      "bbox": [
+        28,
+        22,
+        158,
+        209
+      ],
+      "bottom": 209,
+      "id": "point_cheer",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/point_cheer.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.68,
+      "after_bbox": [
+        48,
+        12,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "cx": 90.62600112391844,
+      "bbox": [
+        33,
+        20,
+        163,
+        209
+      ],
+      "bottom": 209,
+      "id": "greet",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/greet.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.33,
+      "after_bbox": [
+        69,
+        10,
+        274,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "cx": 91.06060591348516,
+      "bbox": [
+        33,
+        21,
+        156,
+        208
+      ],
+      "bottom": 208,
+      "id": "note_taking",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/note_taking.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.06,
+      "after_bbox": [
+        69,
+        13,
+        263,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "cx": 99.55581926505893,
+      "bbox": [
+        43,
+        21,
+        158,
+        208
+      ],
+      "bottom": 208,
+      "id": "report_board",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/report_board.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.35,
+      "after_bbox": [
+        72,
+        12,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "cx": 92.32835687020999,
+      "bbox": [
+        33,
+        21,
+        182,
+        208
+      ],
+      "bottom": 208,
+      "id": "inspect_lens",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/inspect_lens.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.2,
+      "after_bbox": [
+        66,
+        13,
+        300,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "cx": 99.83881841477462,
+      "bbox": [
+        38,
+        21,
+        159,
+        208
+      ],
+      "bottom": 208,
+      "id": "alert_card",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/alert_card.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.79,
+      "after_bbox": [
+        63,
+        12,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 2,
+      "col": 5,
+      "cx": 99.07052817739869,
+      "bbox": [
+        43,
+        20,
+        158,
+        208
+      ],
+      "bottom": 208,
+      "id": "read_book",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/read_book.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.6,
+      "after_bbox": [
+        72,
+        12,
+        253,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "cx": 93.64948367986865,
+      "bbox": [
+        36,
+        16,
+        151,
+        203
+      ],
+      "bottom": 203,
+      "id": "hydrate",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/hydrate.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.12,
+      "after_bbox": [
+        69,
+        13,
+        249,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "cx": 101.49965218245951,
+      "bbox": [
+        42,
+        17,
+        160,
+        203
+      ],
+      "bottom": 203,
+      "id": "celebrate",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/celebrate.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.43,
+      "after_bbox": [
+        66,
+        14,
+        252,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "cx": 90.28517289191932,
+      "bbox": [
+        33,
+        24,
+        150,
+        203
+      ],
+      "bottom": 203,
+      "id": "exhausted",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/exhausted.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.84,
+      "after_bbox": [
+        71,
+        25,
+        254,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "cx": 82.5885593130798,
+      "bbox": [
+        23,
+        23,
+        168,
+        203
+      ],
+      "bottom": 203,
+      "id": "fall_air",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/fall_air.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.83,
+      "after_bbox": [
+        68,
+        24,
+        295,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "cx": 94.32943353358672,
+      "bbox": [
+        27,
+        17,
+        156,
+        203
+      ],
+      "bottom": 203,
+      "id": "dizzy",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/dizzy.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.0,
+      "after_bbox": [
+        54,
+        14,
+        256,
+        306
+      ],
+      "after_bottom": 306
+    },
+    {
+      "row": 3,
+      "col": 5,
+      "cx": 94.23214077551269,
+      "bbox": [
+        34,
+        26,
+        156,
+        203
+      ],
+      "bottom": 203,
+      "id": "sleep",
+      "file": "frontend/src/assets/mascot/xiaoxi/frames/sleep.png",
+      "canvas": [
+        320,
+        320
+      ],
+      "scale": 1.5661,
+      "after_cx": 160.1,
+      "after_bbox": [
+        65,
+        28,
+        257,
+        306
+      ],
+      "after_bottom": 306
+    }
+  ]
+}

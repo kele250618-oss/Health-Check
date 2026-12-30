@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import {
   assistantOutfits,
+  normalizeAssistantOutfit,
   type AssistantOutfitId,
   type AssistantPatrolPreference,
 } from '@/utils/assistantWardrobe'
@@ -16,7 +17,7 @@ import {
  */
 const props = withDefaults(
   defineProps<{
-    outfit: AssistantOutfitId
+    outfit: AssistantOutfitId | string
     accessories: boolean
     /** 当前是否处于散步模式（宽屏自动 / 用户显式开启）。 */
     patrol: boolean
@@ -33,19 +34,24 @@ const props = withDefaults(
 )
 
 defineEmits<{
-  (e: 'update:outfit', outfit: AssistantOutfitId): void
+  (e: 'update:outfit', outfit: AssistantOutfitId | string): void
   (e: 'update:accessories', enabled: boolean): void
   (e: 'toggle-patrol'): void
   (e: 'dock'): void
   (e: 'hide'): void
 }>()
 
-const activeOutfit = computed(() => assistantOutfits.find((item) => item.id === props.outfit) ?? assistantOutfits[0])
+const activeOutfit = computed(() => {
+  const resolved = normalizeAssistantOutfit(props.outfit)
+  return assistantOutfits.find((item) => item.id === resolved) ?? assistantOutfits[0]
+})
+/** 归一化后的当前套装 id；兼容 xiaoxiWardrobe 新 id（sport/casual/study/rest）与旧 legacy id。 */
+const activeOutfitId = computed(() => activeOutfit.value.id)
 
 const patrolNote = computed(() => {
   if (props.reducedMotion) return '已遵循系统“减少动态效果”，不移动'
   if (props.patrol) {
-    return props.patrolPreference === true ? '底部安全停靠栏内散步' : '自动散步 · 30 秒无操作归边'
+    return props.patrolPreference === true ? '底部安全停靠栏内散步' : '自动散步 · 10 秒无操作归边'
   }
   if (props.patrolPreference === false) return '已关闭 · 停在右下角安全区'
   return '小屏默认停在右下角安全区'
@@ -70,8 +76,8 @@ const patrolNote = computed(() => {
         :key="item.id"
         type="button"
         class="pet-wardrobe__outfit"
-        :class="{ 'is-active': item.id === outfit }"
-        :aria-pressed="item.id === outfit"
+        :class="{ 'is-active': item.id === activeOutfitId }"
+        :aria-pressed="item.id === activeOutfitId"
         :data-outfit="item.id"
         :title="`${item.label} · ${item.hint}（${item.accessoryText}）`"
         @click="$emit('update:outfit', item.id)"

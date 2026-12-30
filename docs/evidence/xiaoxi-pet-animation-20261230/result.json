@@ -1,0 +1,257 @@
+{
+  "ranAt": "2026-12-30T06:09:04.359Z",
+  "base": "http://127.0.0.1:5173",
+  "scenarios": [
+    {
+      "name": "walk-1440",
+      "walkStart": {
+        "hasPet": true,
+        "petState": "walk",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--idle xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-walking",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-idle.png?v=20261230c",
+        "walkASrc": "/static/assistant/pet/xiaoxi-pet-walk-a.png?v=20261230c",
+        "walkBSrc": "/static/assistant/pet/xiaoxi-pet-walk-b.png?v=20261230c",
+        "walkAAnimation": "pet-walk-frame-a-2f46467d",
+        "walkBAnimation": "pet-walk-frame-b-2f46467d",
+        "bodyAnimation": "pet-walk-sway-2f46467d",
+        "shadowAnimation": "pet-walk-shadow-2f46467d",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1329.86,
+        "zzz": false,
+        "spark": false,
+        "badge": "运",
+        "petRect": {
+          "x": 1326.0194091796875,
+          "y": 788.3200073242188,
+          "width": 103.679931640625,
+          "height": 103.67999267578125,
+          "top": 788.3200073242188,
+          "right": 1429.6993408203125,
+          "bottom": 892,
+          "left": 1326.0194091796875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      },
+      "walkMid": {
+        "hasPet": true,
+        "petState": "walk",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--idle xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-walking",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-idle.png?v=20261230c",
+        "walkASrc": "/static/assistant/pet/xiaoxi-pet-walk-a.png?v=20261230c",
+        "walkBSrc": "/static/assistant/pet/xiaoxi-pet-walk-b.png?v=20261230c",
+        "walkAAnimation": "pet-walk-frame-a-2f46467d",
+        "walkBAnimation": "pet-walk-frame-b-2f46467d",
+        "bodyAnimation": "pet-walk-sway-2f46467d",
+        "shadowAnimation": "pet-walk-shadow-2f46467d",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1291.39,
+        "zzz": false,
+        "spark": false,
+        "badge": "运",
+        "petRect": {
+          "x": 1287.5350341796875,
+          "y": 788.3200073242188,
+          "width": 103.679931640625,
+          "height": 103.67999267578125,
+          "top": 788.3200073242188,
+          "right": 1391.2149658203125,
+          "bottom": 892,
+          "left": 1287.5350341796875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      },
+      "walkLater": {
+        "hasPet": true,
+        "petState": "walk",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--idle xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-walking",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-idle.png?v=20261230c",
+        "walkASrc": "/static/assistant/pet/xiaoxi-pet-walk-a.png?v=20261230c",
+        "walkBSrc": "/static/assistant/pet/xiaoxi-pet-walk-b.png?v=20261230c",
+        "walkAAnimation": "pet-walk-frame-a-2f46467d",
+        "walkBAnimation": "pet-walk-frame-b-2f46467d",
+        "bodyAnimation": "pet-walk-sway-2f46467d",
+        "shadowAnimation": "pet-walk-shadow-2f46467d",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1248.64,
+        "zzz": false,
+        "spark": false,
+        "badge": "运",
+        "petRect": {
+          "x": 1244.7850341796875,
+          "y": 788.3200073242188,
+          "width": 103.679931640625,
+          "height": 103.67999267578125,
+          "top": 788.3200073242188,
+          "right": 1348.4649658203125,
+          "bottom": 892,
+          "left": 1244.7850341796875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      }
+    },
+    {
+      "name": "pat-and-drag",
+      "pat": {
+        "hasPet": true,
+        "petState": "react",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--happy xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-reacting",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-happy.png?v=20261230c",
+        "walkASrc": "",
+        "walkBSrc": "",
+        "walkAAnimation": "",
+        "walkBAnimation": "",
+        "bodyAnimation": "pet-happy-hop-2f46467d",
+        "shadowAnimation": "none",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1241.16,
+        "zzz": false,
+        "spark": true,
+        "badge": "运",
+        "petRect": {
+          "x": 1230.395263671875,
+          "y": 779.4790649414062,
+          "width": 117.52197265625,
+          "height": 117.5218505859375,
+          "top": 779.4790649414062,
+          "right": 1347.917236328125,
+          "bottom": 897.0009155273438,
+          "left": 1230.395263671875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      },
+      "patClass": "xiaoxi-mascot xiaoxi-mascot--happy xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-reacting",
+      "drag": {
+        "hasPet": true,
+        "petState": "idle",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--remind xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-dragging",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-remind.png?v=20261230c",
+        "walkASrc": "",
+        "walkBSrc": "",
+        "walkAAnimation": "",
+        "walkBAnimation": "",
+        "bodyAnimation": "pet-dangle-2f46467d",
+        "shadowAnimation": "none",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1287.16,
+        "zzz": false,
+        "spark": false,
+        "badge": "运",
+        "petRect": {
+          "x": 1284.46826171875,
+          "y": 753.6256103515625,
+          "width": 101.3759765625,
+          "height": 101.3759765625,
+          "top": 753.6256103515625,
+          "right": 1385.84423828125,
+          "bottom": 855.0015869140625,
+          "left": 1284.46826171875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      },
+      "dragClass": "xiaoxi-mascot xiaoxi-mascot--remind xiaoxi-mascot--cartoon xiaoxi-mascot--pet xiaoxi-mascot--pet-dragging",
+      "dragEnd": {
+        "hasPet": true,
+        "petState": "idle",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--happy xiaoxi-mascot--cartoon xiaoxi-mascot--pet",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-happy.png?v=20261230c",
+        "walkASrc": "",
+        "walkBSrc": "",
+        "walkAAnimation": "",
+        "walkBAnimation": "",
+        "bodyAnimation": "pet-happy-hop-2f46467d",
+        "shadowAnimation": "none",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1287.16,
+        "zzz": false,
+        "spark": false,
+        "badge": "运",
+        "petRect": {
+          "x": 1276.395263671875,
+          "y": 779.4790649414062,
+          "width": 117.52197265625,
+          "height": 117.5218505859375,
+          "top": 779.4790649414062,
+          "right": 1393.917236328125,
+          "bottom": 897.0009155273438,
+          "left": 1276.395263671875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      }
+    },
+    {
+      "name": "rest-outfit-1440",
+      "rest": {
+        "hasPet": true,
+        "petState": "idle",
+        "classes": "xiaoxi-mascot xiaoxi-mascot--happy xiaoxi-mascot--cartoon xiaoxi-mascot--pet",
+        "idleSrc": "/static/assistant/pet/xiaoxi-pet-happy.png?v=20261230c",
+        "walkASrc": "",
+        "walkBSrc": "",
+        "walkAAnimation": "",
+        "walkBAnimation": "",
+        "bodyAnimation": "pet-happy-hop-2f46467d",
+        "shadowAnimation": "none",
+        "flipTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+        "direction": "left",
+        "fabLeft": 1332,
+        "zzz": false,
+        "spark": false,
+        "badge": "休",
+        "petRect": {
+          "x": 1321.239013671875,
+          "y": 779.4790649414062,
+          "width": 117.52197265625,
+          "height": 117.5218505859375,
+          "top": 779.4790649414062,
+          "right": 1438.760986328125,
+          "bottom": 897.0009155273438,
+          "left": 1321.239013671875
+        },
+        "natural": {
+          "idleW": 512,
+          "idleH": 512
+        }
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "assertions": {
+    "fullBodyPetActive": true,
+    "idleIsFullBodyAsset": true,
+    "twoWalkFramesPresent": true,
+    "walkFramesAnimated": true,
+    "bodyAndShadowAnimated": true,
+    "imageLoaded": true,
+    "walkingMoves": true,
+    "facingLeftFlipped": true,
+    "patShowsHappyPose": true,
+    "dragShowsDanglingPose": true,
+    "dragReleased": true,
+    "noHorizontalOverflow": true
+  },
+  "passed": true
+}

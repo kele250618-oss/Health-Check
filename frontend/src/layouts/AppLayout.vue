@@ -1785,7 +1785,14 @@ function goAccountCenter() {
  * 小析面板为右侧浮层抽屉（position: fixed），不参与主内容布局：
  * 打开/关闭面板不再改变 .main 的宽度或 padding，避免挤压 5 列事实卡片与表格。
  * 抽屉宽度/层级/单滚动容器样式统一在 XiaoXiAssistant.vue 内维护。
+ *
+ * 桌面散步模式（body.assistant-patrol-on）下，桌宠只走底部 112px 安全停靠栏；
+ * 主内容底部让出同等高度，确保滚动到页尾时分数卡/表格/主按钮不被停靠栏覆盖。
+ * 窄屏默认不开启散步，因此不会默认产生底部留白。
  */
+body.assistant-patrol-on .main {
+  padding-bottom: var(--assistant-pet-dock-h, 112px);
+}
 
 /* ---------- 顶栏：与页面底色融合 + 1px 底边，无毛玻璃 ---------- */
 .topbar {

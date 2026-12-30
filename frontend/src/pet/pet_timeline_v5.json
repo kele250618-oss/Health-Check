@@ -1,0 +1,270 @@
+{
+  "version": "5.0.0",
+  "character": "xiaoxi",
+  "renderer": {
+    "mode": "spritesheet_canvas_with_video_fallback",
+    "atlasUrl": "/pet/v4/spritesheet_all.png",
+    "atlasSize": {
+      "w": 1600,
+      "h": 800
+    },
+    "cellSize": {
+      "w": 200,
+      "h": 200
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.92
+    },
+    "maxDeltaTimeMs": 50,
+    "defaultFps": 12
+  },
+  "states": {
+    "idle": {
+      "priority": 10,
+      "interruptible": true,
+      "loop": true,
+      "fps": 1,
+      "frames": [
+        "idle"
+      ],
+      "fallbackVideo": "/pet/videos/idle.mp4",
+      "nextState": null
+    },
+    "walk": {
+      "priority": 20,
+      "interruptible": true,
+      "loop": true,
+      "fps": 8,
+      "moveSpeedPxPerSec": 65,
+      "frames": [
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4"
+      ],
+      "fallbackVideo": "/pet/videos/walk.mp4",
+      "nextState": null
+    },
+    "run": {
+      "priority": 25,
+      "interruptible": true,
+      "loop": true,
+      "fps": 12,
+      "moveSpeedPxPerSec": 150,
+      "frames": [
+        "run_1",
+        "run_2",
+        "run_3"
+      ],
+      "fallbackVideo": "/pet/videos/run.mp4",
+      "nextState": null
+    },
+    "seek_blanket": {
+      "priority": 35,
+      "interruptible": true,
+      "loop": true,
+      "fps": 8,
+      "moveSpeedPxPerSec": 75,
+      "frames": [
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4"
+      ],
+      "fallbackVideo": "/pet/videos/walk.mp4",
+      "nextState": "grab_blanket"
+    },
+    "grab_blanket": {
+      "priority": 40,
+      "interruptible": true,
+      "loop": false,
+      "fps": 4,
+      "durationMs": 900,
+      "frames": [
+        "yawn_stretch",
+        "blanket_take"
+      ],
+      "fallbackVideo": "/pet/videos/sleep_full_process.mp4",
+      "nextState": "cover_blanket"
+    },
+    "cover_blanket": {
+      "priority": 45,
+      "interruptible": true,
+      "loop": false,
+      "fps": 4,
+      "durationMs": 1400,
+      "frames": [
+        "blanket_spread",
+        "blanket_wrap",
+        "pillow_hug"
+      ],
+      "fallbackVideo": "/pet/videos/sleep_full_process.mp4",
+      "nextState": "sleeping_loop"
+    },
+    "sleeping_loop": {
+      "priority": 30,
+      "interruptible": true,
+      "loop": true,
+      "fps": 2,
+      "frames": [
+        "sleep_1",
+        "sleep_2"
+      ],
+      "fallbackVideo": "/pet/videos/sleep_loop.mp4",
+      "nextState": null
+    },
+    "wake_up": {
+      "priority": 50,
+      "interruptible": false,
+      "loop": false,
+      "fps": 4,
+      "durationMs": 900,
+      "frames": [
+        "yawn_stretch",
+        "ok_sparkle"
+      ],
+      "fallbackVideo": "/pet/videos/sleep_full_process.mp4",
+      "nextState": "idle"
+    },
+    "grabbed": {
+      "priority": 90,
+      "interruptible": false,
+      "loop": true,
+      "fps": 8,
+      "frames": [
+        "shock_scare",
+        "fall_air"
+      ],
+      "fallbackVideo": "/pet/videos/fall_dizzy.mp4",
+      "nextState": null
+    },
+    "falling": {
+      "priority": 95,
+      "interruptible": false,
+      "loop": true,
+      "fps": 10,
+      "gravityPxPerSec2": 980,
+      "frames": [
+        "fall_air",
+        "tumble"
+      ],
+      "fallbackVideo": "/pet/videos/fall_dizzy.mp4",
+      "nextState": "impact_fall"
+    },
+    "impact_fall": {
+      "priority": 100,
+      "interruptible": false,
+      "loop": false,
+      "fps": 6,
+      "durationMs": 1200,
+      "bounceDamping": 0.35,
+      "frames": [
+        "tumble",
+        "dizzy_spin",
+        "exhausted_pant"
+      ],
+      "fallbackVideo": "/pet/videos/fall_dizzy.mp4",
+      "nextState": "recover"
+    },
+    "recover": {
+      "priority": 60,
+      "interruptible": true,
+      "loop": false,
+      "fps": 4,
+      "durationMs": 800,
+      "frames": [
+        "exhausted_pant",
+        "idle"
+      ],
+      "fallbackVideo": "/pet/videos/idle.mp4",
+      "nextState": "idle"
+    },
+    "greet_chat": {
+      "priority": 55,
+      "interruptible": true,
+      "loop": false,
+      "fps": 6,
+      "durationMs": 1400,
+      "frames": [
+        "greet",
+        "happy_wave",
+        "ok_sparkle",
+        "star_eyes"
+      ],
+      "fallbackVideo": "/pet/videos/greet_chat.mp4",
+      "nextState": "idle"
+    },
+    "think_analyze": {
+      "priority": 50,
+      "interruptible": true,
+      "loop": true,
+      "fps": 4,
+      "frames": [
+        "think_q",
+        "note_taking",
+        "lens_scan",
+        "report_board"
+      ],
+      "fallbackVideo": "/pet/videos/think_analyze.mp4",
+      "nextState": null
+    },
+    "emotions_happy": {
+      "priority": 65,
+      "interruptible": true,
+      "loop": false,
+      "fps": 6,
+      "durationMs": 1300,
+      "frames": [
+        "happy_wave",
+        "jump_cheer",
+        "star_eyes",
+        "ok_sparkle"
+      ],
+      "fallbackVideo": "/pet/videos/emotions_happy.mp4",
+      "nextState": "idle"
+    },
+    "emotions_negative": {
+      "priority": 65,
+      "interruptible": true,
+      "loop": false,
+      "fps": 4,
+      "durationMs": 1200,
+      "frames": [
+        "angry_pout",
+        "cry_sad",
+        "shock_scare"
+      ],
+      "fallbackVideo": "/pet/videos/emotions_negative.mp4",
+      "nextState": "idle"
+    },
+    "exhausted_hydrate": {
+      "priority": 55,
+      "interruptible": true,
+      "loop": false,
+      "fps": 4,
+      "durationMs": 1400,
+      "frames": [
+        "exhausted_pant",
+        "hydrate",
+        "yawn_stretch"
+      ],
+      "fallbackVideo": "/pet/videos/exhausted_hydrate.mp4",
+      "nextState": "idle"
+    }
+  },
+  "interactions": {
+    "sleep_with_blanket": [
+      "seek_blanket",
+      "grab_blanket",
+      "cover_blanket",
+      "sleeping_loop"
+    ],
+    "drag_and_drop": [
+      "grabbed",
+      "falling",
+      "impact_fall",
+      "recover"
+    ]
+  }
+}

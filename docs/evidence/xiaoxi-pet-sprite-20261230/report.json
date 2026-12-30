@@ -1,0 +1,602 @@
+{
+  "ranAt": "2026-12-30T07:11:20.679Z",
+  "base": "http://127.0.0.1:5173",
+  "viewports": [
+    {
+      "name": "1280x720",
+      "width": 1280,
+      "height": 720,
+      "errors": [],
+      "badResponses": [],
+      "frames": {},
+      "checks": {
+        "initial": {
+          "frame": "idle",
+          "mode": "sprite",
+          "bgSize": "300% 400%",
+          "bgPos": "0% 0%",
+          "bgImage": "url(\"http://127.0.0.1:5173/static/assistant/pet/xiaoxi-pet-sheet.png?v=20261230-align1\")",
+          "spriteRect": {
+            "w": 103.679931640625,
+            "h": 103.67999267578125,
+            "left": 1180.1600341796875,
+            "top": 604.3200073242188,
+            "bottom": 708
+          },
+          "fabRect": {
+            "w": 96,
+            "h": 96,
+            "left": 1184,
+            "top": 612
+          },
+          "shadowMotion": "still",
+          "legacyMascot": false,
+          "legacyBadge": false,
+          "fill": "rgba(0, 0, 0, 0)",
+          "spriteBgImage": "url(\"http://127.0.0.1:5173/static/assistant/pet/xiaoxi-pet-sheet.png?v=20261230-align1\")"
+        },
+        "contactSheet": {
+          "count": 12,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 562,
+            "height": 426,
+            "top": 0,
+            "right": 562,
+            "bottom": 426,
+            "left": 0
+          }
+        },
+        "drawer": {
+          "beforeOpen": {
+            "main": {
+              "x": 256,
+              "y": 0,
+              "width": 1024,
+              "height": 2356.03125,
+              "top": 0,
+              "right": 1280,
+              "bottom": 2356.03125,
+              "left": 256
+            },
+            "content": {
+              "x": 256,
+              "y": 56,
+              "width": 1024,
+              "height": 2300.03125,
+              "top": 56,
+              "right": 1280,
+              "bottom": 2356.03125,
+              "left": 256
+            },
+            "scrollWidth": 1280,
+            "innerWidth": 1280
+          },
+          "afterOpen": {
+            "main": {
+              "x": 256,
+              "y": 0,
+              "width": 1024,
+              "height": 2356.03125,
+              "top": 0,
+              "right": 1280,
+              "bottom": 2356.03125,
+              "left": 256
+            },
+            "content": {
+              "x": 256,
+              "y": 56,
+              "width": 1024,
+              "height": 2300.03125,
+              "top": 56,
+              "right": 1280,
+              "bottom": 2356.03125,
+              "left": 256
+            },
+            "panel": {
+              "x": 880,
+              "y": 152,
+              "width": 388,
+              "height": 556,
+              "top": 152,
+              "right": 1268,
+              "bottom": 708,
+              "left": 880
+            },
+            "panelPosition": "fixed",
+            "panelZ": "auto",
+            "panelWidth": "388px",
+            "scrollWidth": 1280,
+            "innerWidth": 1280,
+            "brandPet": true,
+            "brandLegacy": false,
+            "panelOverflow": false
+          }
+        },
+        "menu": {
+          "labels": [
+            "打开对话",
+            "闹钟设定",
+            "重设大小",
+            "散步模式",
+            "运动休闲",
+            "休息模式",
+            "最上层显示",
+            "互动与换装",
+            "停靠到角落",
+            "隐藏"
+          ],
+          "actions": [
+            "main",
+            "alarm",
+            "size",
+            "patrol",
+            "leisure",
+            "rest",
+            "top",
+            "companion",
+            "dock",
+            "hide"
+          ],
+          "scaleOptions": [
+            {
+              "scale": "0.75",
+              "text": "0.75×小巧"
+            },
+            {
+              "scale": "1",
+              "text": "1×默认✓"
+            },
+            {
+              "scale": "1.25",
+              "text": "1.25×大号"
+            }
+          ]
+        },
+        "leisure": {
+          "frame": "hydrate",
+          "activity": "leisure",
+          "saved": "leisure",
+          "bubble": "✦运动休闲模式开启：喝口水、拉伸一下，劳逸结合～"
+        },
+        "rest": {
+          "frame": "sleep",
+          "saved": "rest"
+        },
+        "patrol": {
+          "seen": [
+            "walk1",
+            "walk2"
+          ],
+          "sample": [
+            {
+              "state": "walk",
+              "frame": "walk1",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1170.94
+            },
+            {
+              "state": "walk",
+              "frame": "walk2",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1164.53
+            },
+            {
+              "state": "walk",
+              "frame": "walk1",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1154.92
+            },
+            {
+              "state": "walk",
+              "frame": "walk2",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1145.31
+            },
+            {
+              "state": "walk",
+              "frame": "walk2",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1135.69
+            },
+            {
+              "state": "walk",
+              "frame": "walk1",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1126.06
+            }
+          ]
+        },
+        "brokenImgs": []
+      },
+      "assets": {
+        "atlas": {
+          "src": "/static/assistant/pet/xiaoxi-pet-sheet.png?v=20261230",
+          "w": 960,
+          "h": 1280,
+          "ok": true
+        },
+        "slices": [
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-idle.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-walk1.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-walk2.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-run.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-chat_greet.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-ask_doubt.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-analyze.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-point_tip.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-hydrate.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-happy.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-exhausted.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-sleep.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "errors": [],
+      "badResponses": [],
+      "frames": {},
+      "checks": {
+        "initial": {
+          "frame": "idle",
+          "mode": "sprite",
+          "bgSize": "300% 400%",
+          "bgPos": "0% 0%",
+          "bgImage": "url(\"http://127.0.0.1:5173/static/assistant/pet/xiaoxi-pet-sheet.png?v=20261230-align1\")",
+          "spriteRect": {
+            "w": 103.679931640625,
+            "h": 103.67999267578125,
+            "left": 1820.1600341796875,
+            "top": 964.3200073242188,
+            "bottom": 1068
+          },
+          "fabRect": {
+            "w": 96,
+            "h": 96,
+            "left": 1824,
+            "top": 972
+          },
+          "shadowMotion": "still",
+          "legacyMascot": false,
+          "legacyBadge": false,
+          "fill": "rgba(0, 0, 0, 0)",
+          "spriteBgImage": "url(\"http://127.0.0.1:5173/static/assistant/pet/xiaoxi-pet-sheet.png?v=20261230-align1\")"
+        },
+        "contactSheet": {
+          "count": 12,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 562,
+            "height": 426,
+            "top": 0,
+            "right": 562,
+            "bottom": 426,
+            "left": 0
+          }
+        },
+        "drawer": {
+          "beforeOpen": {
+            "main": {
+              "x": 256,
+              "y": 0,
+              "width": 1664,
+              "height": 2227.828125,
+              "top": 0,
+              "right": 1920,
+              "bottom": 2227.828125,
+              "left": 256
+            },
+            "content": {
+              "x": 424,
+              "y": 56,
+              "width": 1328,
+              "height": 2171.828125,
+              "top": 56,
+              "right": 1752,
+              "bottom": 2227.828125,
+              "left": 424
+            },
+            "scrollWidth": 1920,
+            "innerWidth": 1920
+          },
+          "afterOpen": {
+            "main": {
+              "x": 256,
+              "y": 0,
+              "width": 1664,
+              "height": 2227.828125,
+              "top": 0,
+              "right": 1920,
+              "bottom": 2227.828125,
+              "left": 256
+            },
+            "content": {
+              "x": 424,
+              "y": 56,
+              "width": 1328,
+              "height": 2171.828125,
+              "top": 56,
+              "right": 1752,
+              "bottom": 2227.828125,
+              "left": 424
+            },
+            "panel": {
+              "x": 1520,
+              "y": 152,
+              "width": 388,
+              "height": 916,
+              "top": 152,
+              "right": 1908,
+              "bottom": 1068,
+              "left": 1520
+            },
+            "panelPosition": "fixed",
+            "panelZ": "auto",
+            "panelWidth": "388px",
+            "scrollWidth": 1920,
+            "innerWidth": 1920,
+            "brandPet": true,
+            "brandLegacy": false,
+            "panelOverflow": false
+          }
+        },
+        "menu": {
+          "labels": [
+            "打开对话",
+            "闹钟设定",
+            "重设大小",
+            "散步模式",
+            "运动休闲",
+            "休息模式",
+            "最上层显示",
+            "互动与换装",
+            "停靠到角落",
+            "隐藏"
+          ],
+          "actions": [
+            "main",
+            "alarm",
+            "size",
+            "patrol",
+            "leisure",
+            "rest",
+            "top",
+            "companion",
+            "dock",
+            "hide"
+          ],
+          "scaleOptions": [
+            {
+              "scale": "0.75",
+              "text": "0.75×小巧"
+            },
+            {
+              "scale": "1",
+              "text": "1×默认✓"
+            },
+            {
+              "scale": "1.25",
+              "text": "1.25×大号"
+            }
+          ]
+        },
+        "leisure": {
+          "frame": "hydrate",
+          "activity": "leisure",
+          "saved": "leisure",
+          "bubble": "✦运动休闲模式开启：喝口水、拉伸一下，劳逸结合～"
+        },
+        "rest": {
+          "frame": "sleep",
+          "saved": "rest"
+        },
+        "patrol": {
+          "seen": [
+            "walk1",
+            "walk2"
+          ],
+          "sample": [
+            {
+              "state": "walk",
+              "frame": "walk1",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1804.52
+            },
+            {
+              "state": "walk",
+              "frame": "walk2",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1795.97
+            },
+            {
+              "state": "walk",
+              "frame": "walk2",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1787.42
+            },
+            {
+              "state": "walk",
+              "frame": "walk1",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1777.8
+            },
+            {
+              "state": "walk",
+              "frame": "walk2",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1769.25
+            },
+            {
+              "state": "walk",
+              "frame": "walk1",
+              "dir": "left",
+              "shadow": "walk",
+              "left": 1760.7
+            }
+          ]
+        },
+        "brokenImgs": []
+      },
+      "assets": {
+        "atlas": {
+          "src": "/static/assistant/pet/xiaoxi-pet-sheet.png?v=20261230",
+          "w": 960,
+          "h": 1280,
+          "ok": true
+        },
+        "slices": [
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-idle.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-walk1.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-walk2.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-run.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-chat_greet.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-ask_doubt.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-analyze.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-point_tip.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-hydrate.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-happy.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-exhausted.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          },
+          {
+            "src": "/static/assistant/pet/frames/xiaoxi-pet-sleep.png?v=20261230",
+            "w": 320,
+            "h": 320,
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "contactSheetOk": false,
+  "failures": []
+}

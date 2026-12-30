@@ -39,7 +39,7 @@ export function saveAssistantSkin(skin: AssistantSkin): void {
 }
 
 /** 小析四态透明 PNG 版本号：用于覆盖 public 下同名素材后的浏览器缓存刷新。 */
-export const ASSISTANT_MASCOT_ASSET_VERSION = '20261230b'
+export const ASSISTANT_MASCOT_ASSET_VERSION = '20261230c'
 
 function mascotAssetUrl(filename: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
@@ -57,15 +57,47 @@ export const ASSISTANT_MASCOT_ASSETS: Record<AssistantMascotState, string> = {
 
 export const ASSISTANT_MASCOT_STATES: AssistantMascotState[] = ['idle', 'happy', 'remind', 'rest']
 
+/**
+ * 桌宠全身立绘资源：仅用于收起态/散步态小析，和头像用的半身贴图分开，
+ * 避免桌面散步时只有一个头在飘。walkA / walkB 是朝右行走的两帧，向左时由组件水平翻转。
+ */
+export const ASSISTANT_PET_ASSETS: Record<AssistantMascotState, string> & {
+  walkA: string
+  walkB: string
+} = {
+  idle: mascotAssetUrl('pet/xiaoxi-pet-idle.png'),
+  happy: mascotAssetUrl('pet/xiaoxi-pet-happy.png'),
+  remind: mascotAssetUrl('pet/xiaoxi-pet-remind.png'),
+  rest: mascotAssetUrl('pet/xiaoxi-pet-rest.png'),
+  walkA: mascotAssetUrl('pet/xiaoxi-pet-walk-a.png'),
+  walkB: mascotAssetUrl('pet/xiaoxi-pet-walk-b.png'),
+}
+
 const preloadedMascotSources = new Set<string>()
 
-/** 预加载四态 PNG，避免首次切换状态时闪烁；无 DOM 或已加载过时安全跳过。 */
+/** 预加载四态头像 PNG，避免首次切换状态时闪烁；无 DOM 或已加载过时安全跳过。 */
 export function preloadAssistantMascots(): void {
   if (typeof window === 'undefined' || typeof window.Image !== 'function') {
     return
   }
   for (const state of ASSISTANT_MASCOT_STATES) {
     const src = ASSISTANT_MASCOT_ASSETS[state]
+    if (preloadedMascotSources.has(src)) {
+      continue
+    }
+    preloadedMascotSources.add(src)
+    const image = new window.Image()
+    image.decoding = 'async'
+    image.src = src
+  }
+}
+
+/** 预加载桌宠全身四态与两帧行走动画，避免首次散步时出现帧切换闪烁。 */
+export function preloadAssistantPetMascots(): void {
+  if (typeof window === 'undefined' || typeof window.Image !== 'function') {
+    return
+  }
+  for (const src of Object.values(ASSISTANT_PET_ASSETS)) {
     if (preloadedMascotSources.has(src)) {
       continue
     }
@@ -147,8 +179,8 @@ export const ASSISTANT_FAB_MARGIN = 12
 export const ASSISTANT_EDGE_SNAP = 28
 export const ASSISTANT_DRAG_THRESHOLD = 5
 export const ASSISTANT_GREETING_DURATION = 5000
-/** 面板或悬浮球空闲后收为右侧箭头的等待时长（毫秒）。 */
-export const ASSISTANT_AUTO_COLLAPSE_MS = 30_000
+/** 面板或悬浮球无交互后收回右侧边栏箭头的等待时长（毫秒）。 */
+export const ASSISTANT_AUTO_COLLAPSE_MS = 10_000
 /** 视口宽度达到该值时，面板右侧停靠并由主内容区平滑让出空间；以下则贴右缘浮层。 */
 export const ASSISTANT_DOCK_BREAKPOINT = 1280
 

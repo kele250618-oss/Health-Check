@@ -608,7 +608,7 @@ class AnalyticsIntegrationTest {
     // ------------------------------------------------------------------
 
     @Test
-    @DisplayName("A14 学生详情/趋势返回规则等级契约，DEMO 明确无等级")
+    @DisplayName("A14 学生详情/趋势返回规则等级契约，DEMO 返回演示等级、统计口径仍无等级")
     void studentDetailAndTrendExposeRuleLevelContract() throws Exception {
         JsonNode gbDetail = body(mockMvc.perform(get("/api/v1/me/tests/" + gbTestIdForG)
                         .session(studentG.session()))
@@ -630,16 +630,20 @@ class AnalyticsIntegrationTest {
         JsonNode demoDetail = body(mockMvc.perform(get("/api/v1/me/tests/" + demoTestsIdForA)
                         .session(studentA.session()))
                 .andExpect(status().isOk()).andReturn());
-        assertThat(demoDetail.path("levelInfo").path("levelsEnabled").asBoolean()).isFalse();
+        assertThat(demoDetail.path("levelInfo").path("levelsEnabled").asBoolean()).isTrue();
         assertThat(demoDetail.path("levelInfo").path("maxTotal").asDouble()).isCloseTo(100.0, within(0.0001));
-        assertThat(demoDetail.path("levelInfo").path("gradeBands").size()).isZero();
+        assertThat(gradeBandsOf(demoDetail.path("levelInfo")))
+                .containsExactly("优秀:90.0", "良好:80.0", "及格:60.0", "不及格:0.0");
+        assertThat(demoDetail.path("levelInfo").path("policyNotes").size()).isGreaterThan(0);
+        assertThat(demoDetail.path("levelInfo").path("policyNotes").get(0).asText()).contains("演示");
 
         JsonNode demoTrend = body(mockMvc.perform(get("/api/v1/me/trend")
                         .param("baseTestId", String.valueOf(demoTestsIdForA))
                         .session(studentA.session()))
                 .andExpect(status().isOk()).andReturn());
-        assertThat(demoTrend.path("levelInfo").path("levelsEnabled").asBoolean()).isFalse();
-        assertThat(demoTrend.path("levelInfo").path("gradeBands").size()).isZero();
+        assertThat(demoTrend.path("levelInfo").path("levelsEnabled").asBoolean()).isTrue();
+        assertThat(gradeBandsOf(demoTrend.path("levelInfo")))
+                .containsExactly("优秀:90.0", "良好:80.0", "及格:60.0", "不及格:0.0");
     }
 
     // ------------------------------------------------------------------

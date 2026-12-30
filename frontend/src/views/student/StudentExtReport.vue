@@ -19,6 +19,7 @@ import {
 import { ApiError } from '@/api/http'
 import { downloadBlob, formatDateTime, formatScore, fixed } from '@/utils/format'
 import { itemDirectionLabel, itemPrecisionLabel, itemSexLabel, itemStageLabel } from '@/utils/itemMeta'
+import { emitXiaoXiPetEvent } from '@/utils/xiaoXiPetBus'
 
 const loading = ref(true)
 const loadError = ref('')
@@ -77,6 +78,8 @@ async function handleExplain() {
   explaining.value = true
   try {
     report.value = await explainReport({ testId: report.value?.testId ?? null, refresh: true })
+    // 最小桌宠反馈钩子：AI 参考解读/报告更新完成 → happy + point_tip。
+    emitXiaoXiPetEvent({ type: 'report-ready' })
     if (report.value.ai?.status === 'CONFLICT') {
       ElMessage.warning('冲突仅提示，以规则层为准')
     } else if (report.value.ai?.status === 'FALLBACK_RULE') {

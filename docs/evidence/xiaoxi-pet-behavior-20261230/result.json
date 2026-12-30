@@ -1,0 +1,1050 @@
+{
+  "ranAt": "2026-12-30T10:42:17.006Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "account": "student_b"
+  },
+  "checks": [
+    {
+      "name": "1440x900 桌宠可见且 Canvas 主视觉生效",
+      "ok": true,
+      "detail": "{\"living\":true,\"pixels\":686}"
+    },
+    {
+      "name": "1440x900 关闭散步后处于待机、行为机运行",
+      "ok": true,
+      "detail": "{\"state\":\"quiet\",\"attrState\":\"quiet\",\"patrol\":false}"
+    },
+    {
+      "name": "1440x900 行为状态属性与快照一致",
+      "ok": true,
+      "detail": "{\"attr\":\"quiet\",\"state\":\"quiet\"}"
+    },
+    {
+      "name": "1440x900 待机连续动画 FPS ≥ 45（实测 59.9）",
+      "ok": true,
+      "detail": "{\"frames\":144,\"durationMs\":2414,\"avgFps\":59.9,\"p50FrameMs\":16.7,\"p95FrameMs\":16.8,\"maxFrameMs\":16.9,\"longFrames\":0,\"droppedPct\":0}"
+    },
+    {
+      "name": "1440x900 自动动作 #1 意图/属性/帧一致（greet→greet_talk）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"greet\",\"attrFrame\":\"greet_talk\",\"directive\":{\"action\":\"greet\",\"frame\":\"greet_talk\"}}"
+    },
+    {
+      "name": "1440x900 自动动作 #2 意图/属性/帧一致（doubt→think_q）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"doubt\",\"attrFrame\":\"think_q\",\"directive\":{\"action\":\"doubt\",\"frame\":\"think_q\"}}"
+    },
+    {
+      "name": "1440x900 自动动作 #3 意图/属性/帧一致（exhausted→pant_bend）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"exhausted\",\"attrFrame\":\"pant_bend\",\"directive\":{\"action\":\"exhausted\",\"frame\":\"pant_bend\"}}"
+    },
+    {
+      "name": "1440x900 自动动作 #4 意图/属性/帧一致（point_tip→chart_pitch）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"point_tip\",\"attrFrame\":\"chart_pitch\",\"directive\":{\"action\":\"point_tip\",\"frame\":\"chart_pitch\"}}"
+    },
+    {
+      "name": "1440x900 自动动作 #5 意图/属性/帧一致（analyze→lens_scan）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"analyze\",\"attrFrame\":\"lens_scan\",\"directive\":{\"action\":\"analyze\",\"frame\":\"lens_scan\"}}"
+    },
+    {
+      "name": "1440x900 自动动作 #6 意图/属性/帧一致（happy→pom_cheer）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"happy\",\"attrFrame\":\"pom_cheer\",\"directive\":{\"action\":\"happy\",\"frame\":\"pom_cheer\"}}"
+    },
+    {
+      "name": "1440x900 连续 6 次自动动作零相邻重复",
+      "ok": true,
+      "detail": "{\"ids\":[\"greet\",\"doubt\",\"exhausted\",\"point_tip\",\"analyze\",\"happy\"],\"adjacent\":0}"
+    },
+    {
+      "name": "1440x900 自动动作均来自 10 个 One-shot 且帧已切换",
+      "ok": true,
+      "detail": "[\"greet\",\"doubt\",\"exhausted\",\"point_tip\",\"analyze\",\"happy\"]"
+    },
+    {
+      "name": "1440x900 历史窗口最多 3 项且无重复",
+      "ok": true,
+      "detail": "[\"point_tip\",\"analyze\",\"happy\"]"
+    },
+    {
+      "name": "1440x900 冷却表记录已播动作",
+      "ok": true,
+      "detail": "{\"happy\":28838,\"doubt\":26776,\"greet\":15189,\"analyze\":37185,\"point_tip\":35445,\"exhausted\":83509}"
+    },
+    {
+      "name": "1440x900 动作播完回归 quiet / 动作属性清空",
+      "ok": true,
+      "detail": "{\"state\":\"quiet\",\"attrAction\":\"\"}"
+    },
+    {
+      "name": "1440x900 动作播放期连续 FPS ≥ 45（实测 59.9）",
+      "ok": true,
+      "detail": "{\"frames\":54,\"durationMs\":913,\"avgFps\":59.9,\"p50FrameMs\":16.7,\"p95FrameMs\":16.8,\"maxFrameMs\":16.8,\"longFrames\":0,\"droppedPct\":0}"
+    },
+    {
+      "name": "1440x900 安静期 ≥7.5s 内无新自动动作",
+      "ok": true,
+      "detail": "{\"waitedMs\":7626,\"state\":\"quiet\",\"attrAction\":\"\",\"frame\":\"idle\"}"
+    },
+    {
+      "name": "1440x900 天气提醒打断成功且动作/姿态为 point_tip/report_board",
+      "ok": true,
+      "detail": "{\"action\":\"point_tip\",\"frame\":\"chart_pitch\",\"pose\":\"report_board\",\"direction\":\"front\",\"bubble\":{\"kind\":\"weather\",\"text\":\"外面在下雨，出门记得带伞，训练可以改到室内～\"},\"durationMs\":4200,\"source\":\"interrupt\",\"interruptKind\":\"reminder-weather\",\"priority\":75}"
+    },
+    {
+      "name": "1440x900 天气提醒气泡为雨天文案",
+      "ok": true,
+      "detail": "{\"bubble\":{\"text\":\"✦外面在下雨，出门记得带伞，训练可以改到室内～\",\"kind\":\"info\"},\"expected\":{\"kind\":\"weather\",\"text\":\"外面在下雨，出门记得带伞，训练可以改到室内～\"}}"
+    },
+    {
+      "name": "1440x900 天气提醒期间属性/帧切换",
+      "ok": true,
+      "detail": "{\"attrAction\":\"point_tip\",\"frame\":\"chart_pitch\",\"state\":\"interrupted\"}"
+    },
+    {
+      "name": "1440x900 待办提醒（3 项）打断/气泡映射",
+      "ok": true,
+      "detail": "{\"bubble\":{\"text\":\"✦今天还有 3 项训练待办，别忘啦～\",\"kind\":\"info\"},\"expected\":{\"kind\":\"todo\",\"text\":\"今天还有 3 项训练待办，别忘啦～\"}}"
+    },
+    {
+      "name": "1440x900 待办提醒历史记录 point_tip",
+      "ok": true,
+      "detail": "[\"analyze\",\"happy\",\"point_tip\"]"
+    },
+    {
+      "name": "1440x900 后台标签页行为机进入 paused",
+      "ok": true,
+      "detail": "{\"state\":\"paused\",\"attrState\":\"paused\",\"hidden\":true,\"forcedWhileHidden\":null,\"canvasWhileHidden\":{\"w\":1440,\"h\":900}}"
+    },
+    {
+      "name": "1440x900 后台标签页不抽新动作（forceAuto 返回 null）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "1440x900 回到前台后行为机恢复",
+      "ok": true,
+      "detail": "{\"state\":\"quiet\",\"attrState\":\"quiet\",\"hidden\":false}"
+    },
+    {
+      "name": "1440x900 桌宠关键帧仅使用 transform/opacity 等合成属性（15 个）",
+      "ok": true,
+      "detail": "{\"names\":[\"xiaoxi-edge-tab-in-2f4c2056\",\"xiaoxi-edge-tab-in-cc5485c9\",\"xiaoxi-pant-drop-754b9b1e\",\"xiaoxi-pat-hop-2f4c2056\",\"xiaoxi-pat-hop-cc5485c9\",\"xiaoxi-pet-breathe-754b9b1e\",\"xiaoxi-pet-land-754b9b1e\",\"xiaoxi-pet-wake-754b9b1e\",\"xiaoxi-pet-yawn-754b9b1e\",\"xiaoxi-shadow-breathe-754b9b1e\",\"xiaoxi-shadow-step-754b9b1e\",\"xiaoxi-sleep-z-754b9b1e\",\"xiaoxi-spin-2f4c2056\",\"xiaoxi-stream-in-2f4c2056\",\"xiaoxi-walk-bob-2f4c2056\"],\"bad\":[]}"
+    },
+    {
+      "name": "1440x900 无未捕获页面/控制台错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390x844 桌宠可见且 Canvas 主视觉生效",
+      "ok": true,
+      "detail": "{\"living\":true,\"pixels\":673}"
+    },
+    {
+      "name": "390x844 关闭散步后处于待机、行为机运行",
+      "ok": true,
+      "detail": "{\"state\":\"quiet\",\"attrState\":\"quiet\",\"patrol\":false}"
+    },
+    {
+      "name": "390x844 行为状态属性与快照一致",
+      "ok": true,
+      "detail": "{\"attr\":\"quiet\",\"state\":\"quiet\"}"
+    },
+    {
+      "name": "390x844 待机连续动画 FPS ≥ 45（实测 59.9）",
+      "ok": true,
+      "detail": "{\"frames\":144,\"durationMs\":2406,\"avgFps\":59.9,\"p50FrameMs\":16.7,\"p95FrameMs\":16.8,\"maxFrameMs\":16.8,\"longFrames\":0,\"droppedPct\":0}"
+    },
+    {
+      "name": "390x844 自动动作 #1 意图/属性/帧一致（greet→greet_talk）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"greet\",\"attrFrame\":\"greet_talk\",\"directive\":{\"action\":\"greet\",\"frame\":\"greet_talk\"}}"
+    },
+    {
+      "name": "390x844 自动动作 #2 意图/属性/帧一致（hydrate→drink_bottle）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"hydrate\",\"attrFrame\":\"drink_bottle\",\"directive\":{\"action\":\"hydrate\",\"frame\":\"drink_bottle\"}}"
+    },
+    {
+      "name": "390x844 自动动作 #3 意图/属性/帧一致（happy→pom_cheer）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"happy\",\"attrFrame\":\"pom_cheer\",\"directive\":{\"action\":\"happy\",\"frame\":\"pom_cheer\"}}"
+    },
+    {
+      "name": "390x844 自动动作 #4 意图/属性/帧一致（analyze→lens_scan）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"analyze\",\"attrFrame\":\"lens_scan\",\"directive\":{\"action\":\"analyze\",\"frame\":\"lens_scan\"}}"
+    },
+    {
+      "name": "390x844 自动动作 #5 意图/属性/帧一致（surprised→shock_jump）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"surprised\",\"attrFrame\":\"shock_jump\",\"directive\":{\"action\":\"surprised\",\"frame\":\"shock_jump\"}}"
+    },
+    {
+      "name": "390x844 自动动作 #6 意图/属性/帧一致（angry→pout_tap）",
+      "ok": true,
+      "detail": "{\"attrAction\":\"angry\",\"attrFrame\":\"pout_tap\",\"directive\":{\"action\":\"angry\",\"frame\":\"pout_tap\"}}"
+    },
+    {
+      "name": "390x844 连续 6 次自动动作零相邻重复",
+      "ok": true,
+      "detail": "{\"ids\":[\"greet\",\"hydrate\",\"happy\",\"analyze\",\"surprised\",\"angry\"],\"adjacent\":0}"
+    },
+    {
+      "name": "390x844 自动动作均来自 10 个 One-shot 且帧已切换",
+      "ok": true,
+      "detail": "[\"greet\",\"hydrate\",\"happy\",\"analyze\",\"surprised\",\"angry\"]"
+    },
+    {
+      "name": "390x844 历史窗口最多 3 项且无重复",
+      "ok": true,
+      "detail": "[\"analyze\",\"surprised\",\"angry\"]"
+    },
+    {
+      "name": "390x844 冷却表记录已播动作",
+      "ok": true,
+      "detail": "{\"happy\":24159,\"angry\":58951,\"surprised\":42477,\"greet\":15756,\"analyze\":35843,\"hydrate\":37327}"
+    },
+    {
+      "name": "390x844 动作播完回归 quiet / 动作属性清空",
+      "ok": true,
+      "detail": "{\"state\":\"quiet\",\"attrAction\":\"\"}"
+    },
+    {
+      "name": "390x844 动作播放期连续 FPS ≥ 45（实测 59.9）",
+      "ok": true,
+      "detail": "{\"frames\":54,\"durationMs\":905,\"avgFps\":59.9,\"p50FrameMs\":16.7,\"p95FrameMs\":16.8,\"maxFrameMs\":16.9,\"longFrames\":0,\"droppedPct\":0}"
+    },
+    {
+      "name": "390x844 安静期 ≥7.5s 内无新自动动作",
+      "ok": true,
+      "detail": "{\"waitedMs\":7609,\"state\":\"quiet\",\"attrAction\":\"\",\"frame\":\"idle\"}"
+    },
+    {
+      "name": "390x844 天气提醒打断成功且动作/姿态为 point_tip/report_board",
+      "ok": true,
+      "detail": "{\"action\":\"point_tip\",\"frame\":\"chart_pitch\",\"pose\":\"report_board\",\"direction\":\"front\",\"bubble\":{\"kind\":\"weather\",\"text\":\"外面在下雨，出门记得带伞，训练可以改到室内～\"},\"durationMs\":4200,\"source\":\"interrupt\",\"interruptKind\":\"reminder-weather\",\"priority\":75}"
+    },
+    {
+      "name": "390x844 天气提醒气泡为雨天文案",
+      "ok": true,
+      "detail": "{\"bubble\":{\"text\":\"✦外面在下雨，出门记得带伞，训练可以改到室内～\",\"kind\":\"info\"},\"expected\":{\"kind\":\"weather\",\"text\":\"外面在下雨，出门记得带伞，训练可以改到室内～\"}}"
+    },
+    {
+      "name": "390x844 天气提醒期间属性/帧切换",
+      "ok": true,
+      "detail": "{\"attrAction\":\"point_tip\",\"frame\":\"chart_pitch\",\"state\":\"interrupted\"}"
+    },
+    {
+      "name": "390x844 待办提醒（3 项）打断/气泡映射",
+      "ok": true,
+      "detail": "{\"bubble\":{\"text\":\"✦待办清单里还有 3 项，小析提醒你一下～\",\"kind\":\"info\"},\"expected\":{\"kind\":\"todo\",\"text\":\"待办清单里还有 3 项，小析提醒你一下～\"}}"
+    },
+    {
+      "name": "390x844 待办提醒历史记录 point_tip",
+      "ok": true,
+      "detail": "[\"surprised\",\"angry\",\"point_tip\"]"
+    },
+    {
+      "name": "390x844 后台标签页行为机进入 paused",
+      "ok": true,
+      "detail": "{\"state\":\"paused\",\"attrState\":\"paused\",\"hidden\":true,\"forcedWhileHidden\":null,\"canvasWhileHidden\":{\"w\":390,\"h\":844}}"
+    },
+    {
+      "name": "390x844 后台标签页不抽新动作（forceAuto 返回 null）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "390x844 回到前台后行为机恢复",
+      "ok": true,
+      "detail": "{\"state\":\"quiet\",\"attrState\":\"quiet\",\"hidden\":false}"
+    },
+    {
+      "name": "390x844 桌宠关键帧仅使用 transform/opacity 等合成属性（15 个）",
+      "ok": true,
+      "detail": "{\"names\":[\"xiaoxi-edge-tab-in-2f4c2056\",\"xiaoxi-edge-tab-in-cc5485c9\",\"xiaoxi-pant-drop-754b9b1e\",\"xiaoxi-pat-hop-2f4c2056\",\"xiaoxi-pat-hop-cc5485c9\",\"xiaoxi-pet-breathe-754b9b1e\",\"xiaoxi-pet-land-754b9b1e\",\"xiaoxi-pet-wake-754b9b1e\",\"xiaoxi-pet-yawn-754b9b1e\",\"xiaoxi-shadow-breathe-754b9b1e\",\"xiaoxi-shadow-step-754b9b1e\",\"xiaoxi-sleep-z-754b9b1e\",\"xiaoxi-spin-2f4c2056\",\"xiaoxi-stream-in-2f4c2056\",\"xiaoxi-walk-bob-2f4c2056\"],\"bad\":[]}"
+    },
+    {
+      "name": "390x844 无未捕获页面/控制台错误",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "重复触发修复：持续悬停 5.2s 内 greet_chat 仅进入 1 次",
+      "ok": true,
+      "detail": "{\"greetRuns\":1,\"hoverStates\":[\"greet_chat\",\"greet_chat\",\"greet_chat\",\"greet_chat\",\"greet_chat\",\"greet_chat\",\"greet_chat\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\"]}"
+    },
+    {
+      "name": "重复触发修复：运动休闲 5.4s 内 exhausted_hydrate 仅进入 1 次",
+      "ok": true,
+      "detail": "{\"hydrateRuns\":1,\"leisureStates\":[\"exhausted_hydrate\",\"exhausted_hydrate\",\"exhausted_hydrate\",\"exhausted_hydrate\",\"exhausted_hydrate\",\"exhausted_hydrate\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\",\"idle\"]}"
+    },
+    {
+      "name": "重复触发修复采样无未捕获错误",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "viewports": {
+    "1440x900": {
+      "name": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "scenarios": {
+        "initial": {
+          "behavior": {
+            "state": "quiet",
+            "directive": null,
+            "interruptKind": null,
+            "quietRemainingMs": 7266,
+            "actionRemainingMs": 0,
+            "history": [],
+            "cooldowns": {}
+          },
+          "attrState": "quiet",
+          "attrAction": "",
+          "frame": "idle",
+          "petState": "idle",
+          "activity": "none",
+          "patrol": false,
+          "living": true,
+          "edge": false,
+          "fabClass": "xiaoxi-fab xiaoxi-fab--docked xiaoxi-fab--pet xiaoxi-fab--living xiaoxi-skin--cartoon",
+          "greetingOpen": false,
+          "canvasPixels": 686,
+          "bubble": null,
+          "rect": {
+            "x": 1344,
+            "y": 792,
+            "w": 96,
+            "h": 96,
+            "bottom": 888
+          },
+          "hidden": false
+        },
+        "fpsIdle": {
+          "frames": 144,
+          "durationMs": 2414,
+          "avgFps": 59.9,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 16.9,
+          "longFrames": 0,
+          "droppedPct": 0
+        },
+        "autoActions": [
+          {
+            "action": "greet",
+            "frame": "greet_talk",
+            "pose": "greet",
+            "attrFrame": "greet_talk",
+            "attrAction": "greet",
+            "petState": "idle",
+            "durationMs": 950,
+            "behaviorState": "action",
+            "history": [
+              "greet"
+            ],
+            "cooldowns": {
+              "greet": 24843
+            }
+          },
+          {
+            "action": "doubt",
+            "frame": "think_q",
+            "pose": "think_q",
+            "attrFrame": "think_q",
+            "attrAction": "doubt",
+            "petState": "idle",
+            "durationMs": 1100,
+            "behaviorState": "action",
+            "history": [
+              "greet",
+              "doubt"
+            ],
+            "cooldowns": {
+              "doubt": 34846,
+              "greet": 23259
+            }
+          },
+          {
+            "action": "exhausted",
+            "frame": "pant_bend",
+            "pose": "exhausted_pant",
+            "attrFrame": "pant_bend",
+            "attrAction": "exhausted",
+            "petState": "idle",
+            "durationMs": 1300,
+            "behaviorState": "action",
+            "history": [
+              "greet",
+              "doubt",
+              "exhausted"
+            ],
+            "cooldowns": {
+              "doubt": 33103,
+              "greet": 21516,
+              "exhausted": 89836
+            }
+          },
+          {
+            "action": "point_tip",
+            "frame": "chart_pitch",
+            "pose": "report_board",
+            "attrFrame": "chart_pitch",
+            "attrAction": "point_tip",
+            "petState": "idle",
+            "durationMs": 1100,
+            "behaviorState": "action",
+            "history": [
+              "doubt",
+              "exhausted",
+              "point_tip"
+            ],
+            "cooldowns": {
+              "doubt": 31173,
+              "greet": 19586,
+              "point_tip": 39842,
+              "exhausted": 87906
+            }
+          },
+          {
+            "action": "analyze",
+            "frame": "lens_scan",
+            "pose": "lens_scan",
+            "attrFrame": "lens_scan",
+            "attrAction": "analyze",
+            "petState": "idle",
+            "durationMs": 1000,
+            "behaviorState": "action",
+            "history": [
+              "exhausted",
+              "point_tip",
+              "analyze"
+            ],
+            "cooldowns": {
+              "doubt": 29428,
+              "greet": 17841,
+              "analyze": 39837,
+              "point_tip": 38097,
+              "exhausted": 86161
+            }
+          },
+          {
+            "action": "happy",
+            "frame": "pom_cheer",
+            "pose": "happy_wave",
+            "attrFrame": "pom_cheer",
+            "attrAction": "happy",
+            "petState": "idle",
+            "durationMs": 1000,
+            "behaviorState": "action",
+            "history": [
+              "point_tip",
+              "analyze",
+              "happy"
+            ],
+            "cooldowns": {
+              "happy": 29840,
+              "doubt": 27778,
+              "greet": 16191,
+              "analyze": 38187,
+              "point_tip": 36447,
+              "exhausted": 84511
+            }
+          }
+        ],
+        "afterActions": {
+          "behavior": {
+            "state": "quiet",
+            "directive": null,
+            "interruptKind": null,
+            "quietRemainingMs": 15642,
+            "actionRemainingMs": 0,
+            "history": [
+              "point_tip",
+              "analyze",
+              "happy"
+            ],
+            "cooldowns": {
+              "happy": 28838,
+              "doubt": 26776,
+              "greet": 15189,
+              "analyze": 37185,
+              "point_tip": 35445,
+              "exhausted": 83509
+            }
+          },
+          "attrState": "quiet",
+          "attrAction": "",
+          "frame": "idle",
+          "petState": "idle",
+          "activity": "none",
+          "patrol": false,
+          "living": true,
+          "edge": false,
+          "fabClass": "xiaoxi-fab xiaoxi-fab--docked xiaoxi-fab--pet xiaoxi-fab--living xiaoxi-skin--cartoon",
+          "greetingOpen": false,
+          "canvasPixels": 699,
+          "bubble": null,
+          "rect": {
+            "x": 1344,
+            "y": 792,
+            "w": 96,
+            "h": 96,
+            "bottom": 888
+          },
+          "hidden": false
+        },
+        "fpsAction": {
+          "frames": 54,
+          "durationMs": 913,
+          "avgFps": 59.9,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 16.8,
+          "longFrames": 0,
+          "droppedPct": 0
+        },
+        "quietWatch": {
+          "waitedMs": 7626,
+          "state": "quiet",
+          "attrAction": "",
+          "frame": "idle"
+        },
+        "weatherReminder": {
+          "directive": {
+            "action": "point_tip",
+            "frame": "chart_pitch",
+            "pose": "report_board",
+            "direction": "front",
+            "bubble": {
+              "kind": "weather",
+              "text": "外面在下雨，出门记得带伞，训练可以改到室内～"
+            },
+            "durationMs": 4200,
+            "source": "interrupt",
+            "interruptKind": "reminder-weather",
+            "priority": 75
+          },
+          "bubble": {
+            "text": "✦外面在下雨，出门记得带伞，训练可以改到室内～",
+            "kind": "info"
+          },
+          "attrAction": "point_tip",
+          "frame": "chart_pitch",
+          "behaviorState": "interrupted"
+        },
+        "todoReminder": {
+          "directive": {
+            "action": "point_tip",
+            "frame": "chart_pitch",
+            "pose": "report_board",
+            "direction": "front",
+            "bubble": {
+              "kind": "todo",
+              "text": "今天还有 3 项训练待办，别忘啦～"
+            },
+            "durationMs": 4200,
+            "source": "interrupt",
+            "interruptKind": "reminder-todo",
+            "priority": 80
+          },
+          "bubble": {
+            "text": "✦今天还有 3 项训练待办，别忘啦～",
+            "kind": "info"
+          },
+          "attrAction": "point_tip",
+          "frame": "chart_pitch"
+        },
+        "hidden": {
+          "state": "paused",
+          "attrState": "paused",
+          "hidden": true,
+          "forcedWhileHidden": null,
+          "canvasWhileHidden": {
+            "w": 1440,
+            "h": 900
+          }
+        },
+        "visibleAgain": {
+          "state": "quiet",
+          "attrState": "quiet",
+          "hidden": false
+        },
+        "keyframes": {
+          "names": [
+            "xiaoxi-edge-tab-in-2f4c2056",
+            "xiaoxi-edge-tab-in-cc5485c9",
+            "xiaoxi-pant-drop-754b9b1e",
+            "xiaoxi-pat-hop-2f4c2056",
+            "xiaoxi-pat-hop-cc5485c9",
+            "xiaoxi-pet-breathe-754b9b1e",
+            "xiaoxi-pet-land-754b9b1e",
+            "xiaoxi-pet-wake-754b9b1e",
+            "xiaoxi-pet-yawn-754b9b1e",
+            "xiaoxi-shadow-breathe-754b9b1e",
+            "xiaoxi-shadow-step-754b9b1e",
+            "xiaoxi-sleep-z-754b9b1e",
+            "xiaoxi-spin-2f4c2056",
+            "xiaoxi-stream-in-2f4c2056",
+            "xiaoxi-walk-bob-2f4c2056"
+          ],
+          "bad": []
+        }
+      }
+    },
+    "390x844": {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "scenarios": {
+        "initial": {
+          "behavior": {
+            "state": "quiet",
+            "directive": null,
+            "interruptKind": null,
+            "quietRemainingMs": 15816,
+            "actionRemainingMs": 0,
+            "history": [],
+            "cooldowns": {}
+          },
+          "attrState": "quiet",
+          "attrAction": "",
+          "frame": "idle",
+          "petState": "idle",
+          "activity": "none",
+          "patrol": false,
+          "living": true,
+          "edge": false,
+          "fabClass": "xiaoxi-fab xiaoxi-fab--docked xiaoxi-fab--pet xiaoxi-fab--living xiaoxi-skin--cartoon",
+          "greetingOpen": false,
+          "canvasPixels": 673,
+          "bubble": null,
+          "rect": {
+            "x": 306,
+            "y": 748,
+            "w": 84,
+            "h": 84,
+            "bottom": 832
+          },
+          "hidden": false
+        },
+        "fpsIdle": {
+          "frames": 144,
+          "durationMs": 2406,
+          "avgFps": 59.9,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 16.8,
+          "longFrames": 0,
+          "droppedPct": 0
+        },
+        "autoActions": [
+          {
+            "action": "greet",
+            "frame": "greet_talk",
+            "pose": "greet",
+            "attrFrame": "greet_talk",
+            "attrAction": "greet",
+            "petState": "idle",
+            "durationMs": 950,
+            "behaviorState": "action",
+            "history": [
+              "greet"
+            ],
+            "cooldowns": {
+              "greet": 24849
+            }
+          },
+          {
+            "action": "hydrate",
+            "frame": "drink_bottle",
+            "pose": "hydrate",
+            "attrFrame": "drink_bottle",
+            "attrAction": "hydrate",
+            "petState": "idle",
+            "durationMs": 1200,
+            "behaviorState": "action",
+            "history": [
+              "greet",
+              "hydrate"
+            ],
+            "cooldowns": {
+              "greet": 23278,
+              "hydrate": 44849
+            }
+          },
+          {
+            "action": "happy",
+            "frame": "pom_cheer",
+            "pose": "happy_wave",
+            "attrFrame": "pom_cheer",
+            "attrAction": "happy",
+            "petState": "idle",
+            "durationMs": 1000,
+            "behaviorState": "action",
+            "history": [
+              "greet",
+              "hydrate",
+              "happy"
+            ],
+            "cooldowns": {
+              "happy": 29843,
+              "greet": 21440,
+              "hydrate": 43011
+            }
+          },
+          {
+            "action": "analyze",
+            "frame": "lens_scan",
+            "pose": "lens_scan",
+            "attrFrame": "lens_scan",
+            "attrAction": "analyze",
+            "petState": "idle",
+            "durationMs": 1000,
+            "behaviorState": "action",
+            "history": [
+              "hydrate",
+              "happy",
+              "analyze"
+            ],
+            "cooldowns": {
+              "happy": 28158,
+              "greet": 19755,
+              "analyze": 39842,
+              "hydrate": 41326
+            }
+          },
+          {
+            "action": "surprised",
+            "frame": "shock_jump",
+            "pose": "shock_scare",
+            "attrFrame": "shock_jump",
+            "attrAction": "surprised",
+            "petState": "idle",
+            "durationMs": 850,
+            "behaviorState": "action",
+            "history": [
+              "happy",
+              "analyze",
+              "surprised"
+            ],
+            "cooldowns": {
+              "happy": 26492,
+              "surprised": 44810,
+              "greet": 18089,
+              "analyze": 38176,
+              "hydrate": 39660
+            }
+          },
+          {
+            "action": "angry",
+            "frame": "pout_tap",
+            "pose": "angry_pout",
+            "attrFrame": "pout_tap",
+            "attrAction": "angry",
+            "petState": "idle",
+            "durationMs": 900,
+            "behaviorState": "action",
+            "history": [
+              "analyze",
+              "surprised",
+              "angry"
+            ],
+            "cooldowns": {
+              "happy": 25056,
+              "angry": 59848,
+              "surprised": 43374,
+              "greet": 16653,
+              "analyze": 36740,
+              "hydrate": 38224
+            }
+          }
+        ],
+        "afterActions": {
+          "behavior": {
+            "state": "quiet",
+            "directive": null,
+            "interruptKind": null,
+            "quietRemainingMs": 13429,
+            "actionRemainingMs": 0,
+            "history": [
+              "analyze",
+              "surprised",
+              "angry"
+            ],
+            "cooldowns": {
+              "happy": 24159,
+              "angry": 58951,
+              "surprised": 42477,
+              "greet": 15756,
+              "analyze": 35843,
+              "hydrate": 37327
+            }
+          },
+          "attrState": "quiet",
+          "attrAction": "",
+          "frame": "idle",
+          "petState": "idle",
+          "activity": "none",
+          "patrol": false,
+          "living": true,
+          "edge": false,
+          "fabClass": "xiaoxi-fab xiaoxi-fab--docked xiaoxi-fab--pet xiaoxi-fab--living xiaoxi-skin--cartoon",
+          "greetingOpen": false,
+          "canvasPixels": 672,
+          "bubble": null,
+          "rect": {
+            "x": 306,
+            "y": 748,
+            "w": 84,
+            "h": 84,
+            "bottom": 832
+          },
+          "hidden": false
+        },
+        "fpsAction": {
+          "frames": 54,
+          "durationMs": 905,
+          "avgFps": 59.9,
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 16.9,
+          "longFrames": 0,
+          "droppedPct": 0
+        },
+        "quietWatch": {
+          "waitedMs": 7609,
+          "state": "quiet",
+          "attrAction": "",
+          "frame": "idle"
+        },
+        "weatherReminder": {
+          "directive": {
+            "action": "point_tip",
+            "frame": "chart_pitch",
+            "pose": "report_board",
+            "direction": "front",
+            "bubble": {
+              "kind": "weather",
+              "text": "外面在下雨，出门记得带伞，训练可以改到室内～"
+            },
+            "durationMs": 4200,
+            "source": "interrupt",
+            "interruptKind": "reminder-weather",
+            "priority": 75
+          },
+          "bubble": {
+            "text": "✦外面在下雨，出门记得带伞，训练可以改到室内～",
+            "kind": "info"
+          },
+          "attrAction": "point_tip",
+          "frame": "chart_pitch",
+          "behaviorState": "interrupted"
+        },
+        "todoReminder": {
+          "directive": {
+            "action": "point_tip",
+            "frame": "chart_pitch",
+            "pose": "report_board",
+            "direction": "front",
+            "bubble": {
+              "kind": "todo",
+              "text": "待办清单里还有 3 项，小析提醒你一下～"
+            },
+            "durationMs": 4200,
+            "source": "interrupt",
+            "interruptKind": "reminder-todo",
+            "priority": 80
+          },
+          "bubble": {
+            "text": "✦待办清单里还有 3 项，小析提醒你一下～",
+            "kind": "info"
+          },
+          "attrAction": "point_tip",
+          "frame": "chart_pitch"
+        },
+        "hidden": {
+          "state": "paused",
+          "attrState": "paused",
+          "hidden": true,
+          "forcedWhileHidden": null,
+          "canvasWhileHidden": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "visibleAgain": {
+          "state": "quiet",
+          "attrState": "quiet",
+          "hidden": false
+        },
+        "keyframes": {
+          "names": [
+            "xiaoxi-edge-tab-in-2f4c2056",
+            "xiaoxi-edge-tab-in-cc5485c9",
+            "xiaoxi-pant-drop-754b9b1e",
+            "xiaoxi-pat-hop-2f4c2056",
+            "xiaoxi-pat-hop-cc5485c9",
+            "xiaoxi-pet-breathe-754b9b1e",
+            "xiaoxi-pet-land-754b9b1e",
+            "xiaoxi-pet-wake-754b9b1e",
+            "xiaoxi-pet-yawn-754b9b1e",
+            "xiaoxi-shadow-breathe-754b9b1e",
+            "xiaoxi-shadow-step-754b9b1e",
+            "xiaoxi-sleep-z-754b9b1e",
+            "xiaoxi-spin-2f4c2056",
+            "xiaoxi-stream-in-2f4c2056",
+            "xiaoxi-walk-bob-2f4c2056"
+          ],
+          "bad": []
+        }
+      }
+    }
+  },
+  "repeatLatch": {
+    "initial": {
+      "state": "idle",
+      "pose": "ok_sparkle",
+      "fps": 59.9
+    },
+    "hoverStates": [
+      "greet_chat",
+      "greet_chat",
+      "greet_chat",
+      "greet_chat",
+      "greet_chat",
+      "greet_chat",
+      "greet_chat",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle"
+    ],
+    "hoverPoses": [
+      "happy_wave",
+      "ok_sparkle",
+      "star_eyes",
+      "star_eyes",
+      "star_eyes",
+      "star_eyes",
+      "star_eyes",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "ok_sparkle"
+    ],
+    "greetRuns": 1,
+    "leisureStates": [
+      "exhausted_hydrate",
+      "exhausted_hydrate",
+      "exhausted_hydrate",
+      "exhausted_hydrate",
+      "exhausted_hydrate",
+      "exhausted_hydrate",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle",
+      "idle"
+    ],
+    "leisurePoses": [
+      "hydrate",
+      "yawn_stretch",
+      "yawn_stretch",
+      "yawn_stretch",
+      "yawn_stretch",
+      "yawn_stretch",
+      "idle",
+      "ok_sparkle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "ok_sparkle",
+      "idle",
+      "ok_sparkle",
+      "idle",
+      "idle",
+      "ok_sparkle",
+      "idle"
+    ],
+    "hydrateRuns": 1
+  },
+  "errors": [],
+  "finishedAt": "2026-12-30T10:43:46.497Z",
+  "summary": {
+    "total": 57,
+    "passed": 57,
+    "failed": 0,
+    "errors": 0
+  }
+}

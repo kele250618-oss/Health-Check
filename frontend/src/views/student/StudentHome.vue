@@ -23,6 +23,7 @@ import { useAuthStore } from '@/stores/auth'
 import { fixed, formatDate, formatDateTime, formatRaw, formatScore, formatWeightPercent, intervalLabel, toNumber, trimNumber } from '@/utils/format'
 import { buildGradeScale, findCurrentGrade, gradeToneIndex, nextGradeInfo } from '@/utils/analytics'
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
+import { emitXiaoXiPetEvent } from '@/utils/xiaoXiPetBus'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -39,8 +40,8 @@ const latestTest = computed(() => tests.value[0] || null)
 
 /**
  * 主卡内的紧凑等级定位：等级名称 + 距下一等级差距 + 分数在等级带上的位置。
- * 阈值/满分全部来自规则版本的 levelInfo（不硬编码）；仅在规则配置了等级带时展示，
- * DEMO 或未配置等级带的说明统一由下方「等级带与当前分数位置」卡片承担，避免首屏重复占位。
+ * 阈值/满分全部来自规则版本的 levelInfo（不硬编码）；规则配置了等级带（含 DEMO 演示等级带）时展示，
+ * DEMO 当前等级追加“（演示）”并配合 DemoBadge 与下方等级带的演示说明，避免与正式等级混淆。
  */
 const heroLevel = computed(() => {
   const info = detail.value?.levelInfo
@@ -65,11 +66,13 @@ const heroLevel = computed(() => {
       tone: gradeToneIndex(scale.ranges, range),
       flex: Math.max(0.2, range.max - range.min),
     }))
+  const isDemo = Boolean(detail.value?.isDemo)
   return {
+    isDemo,
     totalText: total === null ? '—' : formatScore(total),
     maxText: trimNumber(scale.maxTotal, 2),
     percent: total === null ? 0 : Math.max(0, Math.min(100, (total / (scale.maxTotal || 100)) * 100)),
-    currentName: current?.name || '—',
+    currentName: current ? `${current.name}${isDemo ? '（演示）' : ''}` : '—',
     gapText,
     segments,
   }
@@ -228,6 +231,7 @@ async function loadAll() {
       detailLoading.value = true
       try {
         detail.value = await getMyTest(latestTest.value.id)
+        maybeEmitLowScorePetEvent()
       } catch (error) {
         detailError.value = error instanceof ApiError ? error.message : '成绩详情加载失败'
       } finally {
@@ -239,6 +243,22 @@ async function loadAll() {
   } finally {
     loading.value = false
   }
+}
+
+let lowScorePetAlertKey = ''
+/** 最小桌宠反馈钩子：仅当规则等级名显示不及格/待提高等偏低档位时提示 exhausted 鼓励；同一条记录只触发一次。 */
+function maybeEmitLowScorePetEvent() {
+  const level = heroLevel.value
+  const levelName = level?.currentName || ''
+  if (!level || level.isDemo || !levelName) return
+  if (!/不及格|待提高|较差|薄弱|未达标|需努力/.test(levelName)) return
+  const key = `${latestTest.value?.id ?? 'latest'}:${levelName}`
+  if (key === lowScorePetAlertKey) return
+  lowScorePetAlertKey = key
+  emitXiaoXiPetEvent({
+    type: 'low-score',
+    message: `这次等级为「${levelName.replace(/（演示）$/, '')}」，别灰心，小析陪你按计划一点点补上来～`,
+  })
 }
 
 async function loadDetailOnly() {
@@ -489,7 +509,10 @@ async function loadGrowthEntry() {
 
               <div v-if="heroLevel" class="hero-card__level" aria-label="等级定位">
                 <div class="hero-card__level-head">
-                  <span class="hero-card__level-title">等级定位</span>
+                  <span class="hero-card__level-heading">
+                    <span class="hero-card__level-title">等级定位</span>
+                    <DemoBadge v-if="heroLevel.isDemo" small />
+                  </span>
                   <span class="hero-card__level-score">{{ heroLevel.totalText }} / {{ heroLevel.maxText }} 分</span>
                 </div>
                 <div class="hero-card__level-body">
@@ -924,6 +947,13 @@ async function loadGrowthEntry() {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.hero-card__level-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .hero-card__level-title {

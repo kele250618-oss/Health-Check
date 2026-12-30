@@ -15,6 +15,8 @@ interface CompanionOptions {
   lastRefresh: () => number
   busy: () => boolean
   show: () => void
+  /** 提醒触发前回调（天气/待办提醒）：供桌宠行为大脑做高优先级打断；在互动卡片打开前调用。 */
+  onReminder?: (note: CompanionNote, source: 'timed' | 'manual') => void
 }
 
 export function useAssistantCompanion(options: CompanionOptions) {
@@ -31,7 +33,9 @@ export function useAssistantCompanion(options: CompanionOptions) {
     note.value = null
   }
 
-  function say(message: CompanionNote) {
+  function say(message: CompanionNote, source: 'timed' | 'manual' = 'manual') {
+    // 先通知行为大脑（此时互动卡片尚未打开，桌面宠物仍处于可打断状态），再展示卡片。
+    options.onReminder?.(message, source)
     clear()
     note.value = message
     options.show()
@@ -48,9 +52,11 @@ export function useAssistantCompanion(options: CompanionOptions) {
     ])
     if (seq !== request) return
     const now = new Date()
-    note.value = topic === 'schedule' ? scheduleNote(options.summary(), now)
+    const result = topic === 'schedule' ? scheduleNote(options.summary(), now)
       : topic === 'weather' ? weatherNote(options.weather(), now)
         : progressNote(options.summary(), test, now)
+    note.value = result
+    if (topic !== 'progress') options.onReminder?.(result, 'manual')
   }
 
   function quiet() {
@@ -72,7 +78,7 @@ export function useAssistantCompanion(options: CompanionOptions) {
       if (!candidate) return
       shown.add(candidate.key)
       lastNotice = Date.now()
-      say(candidate.note)
+      say(candidate.note, 'timed')
     } finally {
       polling = false
     }

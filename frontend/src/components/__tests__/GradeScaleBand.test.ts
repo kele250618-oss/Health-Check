@@ -17,6 +17,18 @@ const gbLevelInfo: RuleLevelInfo = {
 
 const demoLevelInfo: RuleLevelInfo = { levelsEnabled: false, maxTotal: 100, gradeBands: [] }
 
+const demoBandsLevelInfo: RuleLevelInfo = {
+  levelsEnabled: true,
+  maxTotal: 100,
+  gradeBands: [
+    { name: '优秀', minTotal: 90 },
+    { name: '良好', minTotal: 80 },
+    { name: '及格', minTotal: 60 },
+    { name: '不及格', minTotal: 0 },
+  ],
+  policyNotes: ['演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。'],
+}
+
 function mountBand(props: Record<string, unknown>) {
   return mount(GradeScaleBand, {
     props: props as never,
@@ -37,6 +49,34 @@ describe('GradeScaleBand 学生总分等级带', () => {
     expect(wrapper.find('.grade-band__track').exists()).toBe(false)
     expect(wrapper.findAll('.grade-band__legend-item')).toHaveLength(0)
     expect(flat(wrapper)).not.toContain('等级 良好')
+  })
+
+  it('DEMO 配置演示等级带：当前等级标注“（演示）”，并展示演示说明而不冒充正式等级', () => {
+    const wrapper = mountBand({
+      levelInfo: demoBandsLevelInfo,
+      total: 86,
+      isDemo: true,
+      ruleLabel: 'DEMO_2024 v1',
+    })
+    const text = flat(wrapper)
+    expect(text).toContain('满分 100 分')
+    expect(text).toContain('当前总分 86.0 分，等级 良好（演示），距「优秀」还差 4.0 分')
+    expect(text).toContain('演示等级仅用于界面流程演示，不作为正式体测评定依据，不进入优秀率等统计。')
+    expect(wrapper.find('.grade-band__policy').exists()).toBe(true)
+    expect(wrapper.findAll('.grade-band__tick').map((tick) => tick.text())).toEqual(['0', '60', '80', '90', '100'])
+    expect(wrapper.findAll('.grade-band__legend-item')).toHaveLength(4)
+    expect(flat(wrapper)).not.toContain('该规则版本未配置等级')
+  })
+
+  it('正式规则展示 policyNotes 等级说明（评优/补测/毕业要求）', () => {
+    const withPolicy: RuleLevelInfo = {
+      ...gbLevelInfo,
+      policyNotes: ['良好及以上方可参加评优与评奖。', '不及格在本学年度准予补测一次。'],
+    }
+    const wrapper = mountBand({ levelInfo: withPolicy, total: 86 })
+    const items = wrapper.findAll('.grade-band__policy li').map((li) => li.text())
+    expect(items).toEqual(['良好及以上方可参加评优与评奖。', '不及格在本学年度准予补测一次。'])
+    expect(flat(wrapper)).not.toContain('（演示）')
   })
 
   it('非 DEMO 但规则未配置等级时同样不显示等级带', () => {

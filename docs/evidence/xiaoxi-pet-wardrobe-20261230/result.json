@@ -1,0 +1,797 @@
+{
+  "ranAt": "2026-12-30T05:37:31.687Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "account": "student_a"
+  },
+  "scenarios": {
+    "1440x900": {
+      "checks": {
+        "dockReserved": true,
+        "petInDockBand": true,
+        "walking": true,
+        "tooltipLabel": true,
+        "moving": true,
+        "bounds": true,
+        "stateWalk": true,
+        "hoverTooltip": true,
+        "hoverPausesWalk": true,
+        "resumeAfterHover": true,
+        "drawerHidesPet": true,
+        "resumeAfterDrawer": true,
+        "movesAfterDrawer": true,
+        "wardrobeVisible": true,
+        "outfitTraining": true,
+        "accessoriesOff": true,
+        "persistedOutfit": true,
+        "dockCorner": true,
+        "hidden": true,
+        "restored": true
+      },
+      "steps": [],
+      "base": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "overflow": false,
+        "bodyClass": "assistant-patrol-on",
+        "patrolOn": true,
+        "dock": {
+          "x": 0,
+          "y": 788,
+          "w": 1440,
+          "h": 112,
+          "right": 1440,
+          "bottom": 900
+        },
+        "dockTop": 788,
+        "main": {
+          "left": 256,
+          "paddingBottom": "112px"
+        },
+        "contentBottom": 2355.3,
+        "fab": {
+          "x": 1278.6,
+          "y": 796,
+          "w": 96,
+          "h": 96,
+          "right": 1374.6,
+          "bottom": 892,
+          "display": "flex"
+        },
+        "fabClasses": [
+          "xiaoxi-fab",
+          "xiaoxi-fab--patrol",
+          "xiaoxi-fab--walking",
+          "xiaoxi-skin--default"
+        ],
+        "petState": "walk",
+        "petOutfit": "default-sport",
+        "outfitLabel": "运动装",
+        "direction": "left",
+        "mascotOutfit": "default-sport",
+        "mascotAccessories": "on",
+        "tooltip": {
+          "content": "\"小析 · 运动装\"",
+          "opacity": "0"
+        },
+        "bubble": null,
+        "bubbleText": null,
+        "panel": null,
+        "greeting": null,
+        "wardrobe": null,
+        "restore": null,
+        "lastAnnouncement": null,
+        "overlapAtBottom": 1,
+        "focus": "assistant-patrol-on",
+        "storage": {
+          "outfit": null,
+          "accessories": null,
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "samples": [
+        {
+          "left": 1241.2,
+          "top": 796,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "left": 1217.7,
+          "top": 796,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "left": 1195.2,
+          "top": 796,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "left": 1171.7,
+          "top": 796,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "left": 1149.3,
+          "top": 796,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "left": 1125.7,
+          "top": 796,
+          "dir": "left",
+          "state": "walk"
+        }
+      ],
+      "hover": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "overflow": false,
+        "bodyClass": "assistant-patrol-on",
+        "patrolOn": true,
+        "dock": {
+          "x": 0,
+          "y": 788,
+          "w": 1440,
+          "h": 112,
+          "right": 1440,
+          "bottom": 900
+        },
+        "dockTop": 788,
+        "main": {
+          "left": 256,
+          "paddingBottom": "112px"
+        },
+        "contentBottom": 2355.3,
+        "fab": {
+          "x": 1102.2,
+          "y": 796,
+          "w": 96,
+          "h": 96,
+          "right": 1198.2,
+          "bottom": 892,
+          "display": "flex"
+        },
+        "fabClasses": [
+          "xiaoxi-fab",
+          "xiaoxi-fab--patrol",
+          "xiaoxi-skin--default"
+        ],
+        "petState": "idle",
+        "petOutfit": "default-sport",
+        "outfitLabel": "运动装",
+        "direction": "left",
+        "mascotOutfit": "default-sport",
+        "mascotAccessories": "on",
+        "tooltip": {
+          "content": "\"小析 · 运动装\"",
+          "opacity": "1"
+        },
+        "bubble": null,
+        "bubbleText": null,
+        "panel": null,
+        "greeting": null,
+        "wardrobe": null,
+        "restore": null,
+        "lastAnnouncement": null,
+        "overlapAtBottom": 1,
+        "focus": "assistant-patrol-on",
+        "storage": {
+          "outfit": null,
+          "accessories": null,
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "beforeOpen": 1073.3,
+      "open": {
+        "fabDisplay": "none",
+        "panel": true,
+        "patrolOn": true,
+        "state": "idle"
+      },
+      "afterDrawerClose": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "overflow": false,
+        "bodyClass": "assistant-patrol-on",
+        "patrolOn": true,
+        "dock": {
+          "x": 0,
+          "y": 788,
+          "w": 1440,
+          "h": 112,
+          "right": 1440,
+          "bottom": 900
+        },
+        "dockTop": 788,
+        "main": {
+          "left": 256,
+          "paddingBottom": "112px"
+        },
+        "contentBottom": 2355.3,
+        "fab": {
+          "x": 1025.3,
+          "y": 796,
+          "w": 96,
+          "h": 96,
+          "right": 1121.3,
+          "bottom": 892,
+          "display": "flex"
+        },
+        "fabClasses": [
+          "xiaoxi-fab",
+          "xiaoxi-fab--patrol",
+          "xiaoxi-fab--walking",
+          "xiaoxi-skin--default"
+        ],
+        "petState": "walk",
+        "petOutfit": "default-sport",
+        "outfitLabel": "运动装",
+        "direction": "left",
+        "mascotOutfit": "default-sport",
+        "mascotAccessories": "on",
+        "tooltip": {
+          "content": "\"小析 · 运动装\"",
+          "opacity": "0"
+        },
+        "bubble": null,
+        "bubbleText": null,
+        "panel": null,
+        "greeting": null,
+        "wardrobe": null,
+        "restore": null,
+        "lastAnnouncement": null,
+        "overlapAtBottom": 1,
+        "focus": "assistant-patrol-on",
+        "storage": {
+          "outfit": null,
+          "accessories": null,
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "wardrobe": {
+        "greeting": {
+          "x": 799.3,
+          "y": 381.1,
+          "w": 292,
+          "h": 404.9,
+          "right": 1091.3,
+          "bottom": 786
+        },
+        "panel": {
+          "x": 812.3,
+          "y": 544.1,
+          "w": 266,
+          "h": 232.9,
+          "right": 1078.3,
+          "bottom": 777
+        }
+      },
+      "trained": {
+        "petOutfit": "training",
+        "mascotOutfit": "training",
+        "accessories": "on",
+        "storage": {
+          "outfit": "training",
+          "accessories": null,
+          "patrol": null,
+          "hidden": null
+        },
+        "label": "训练装"
+      },
+      "noAcc": {
+        "accessories": "off",
+        "storage": "off"
+      },
+      "reloaded": {
+        "petOutfit": "training",
+        "mascotOutfit": "training",
+        "accessories": "on",
+        "storage": {
+          "outfit": "training",
+          "accessories": "on",
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "docked": {
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888,
+          "display": "flex"
+        },
+        "patrolOn": false,
+        "paddingBottom": "0px",
+        "storage": {
+          "outfit": "training",
+          "accessories": "on",
+          "patrol": "off",
+          "hidden": null
+        },
+        "state": "idle"
+      },
+      "hidden": {
+        "fabDisplay": "none",
+        "restore": {
+          "x": 1354,
+          "y": 852,
+          "w": 74,
+          "h": 36,
+          "right": 1428,
+          "bottom": 888
+        },
+        "hiddenStorage": "1",
+        "patrolOn": false
+      },
+      "restored": {
+        "fabDisplay": "flex",
+        "restore": null,
+        "hiddenStorage": null
+      },
+      "errors": []
+    },
+    "1920x1080": {
+      "checks": {
+        "dockReserved": true,
+        "petInDockBand": true,
+        "walking": true,
+        "pageEndClear": true,
+        "noOverlapAtPageEnd": true
+      },
+      "base": {
+        "fab": {
+          "x": 1761.8,
+          "y": 976,
+          "w": 96,
+          "h": 96,
+          "right": 1857.8,
+          "bottom": 1072,
+          "display": "flex"
+        },
+        "dockTop": 968,
+        "main": {
+          "left": 256,
+          "paddingBottom": "112px"
+        },
+        "patrolOn": true,
+        "state": "walk"
+      },
+      "bottom": {
+        "contentBottom": 967.8,
+        "dockTop": 968,
+        "fab": {
+          "x": 1723.3,
+          "y": 976,
+          "w": 96,
+          "h": 96,
+          "right": 1819.3,
+          "bottom": 1072,
+          "display": "flex"
+        },
+        "overlap": 0
+      },
+      "errors": []
+    },
+    "390x844": {
+      "checks": {
+        "noPatrolByDefault": true,
+        "safeCorner": true,
+        "noHorizontalOverflow": true,
+        "popoverInViewport": true,
+        "outfitReview": true,
+        "mobileExplicitPatrol": true,
+        "mobileNoOverflowInPatrol": true
+      },
+      "base": {
+        "fab": {
+          "x": 306,
+          "y": 748,
+          "w": 84,
+          "h": 84,
+          "right": 390,
+          "bottom": 832,
+          "display": "flex"
+        },
+        "patrolOn": false,
+        "dock": null,
+        "paddingBottom": "0px",
+        "state": "idle",
+        "overflow": false
+      },
+      "wardrobe": {
+        "greeting": {
+          "x": 86,
+          "y": 333.1,
+          "w": 292,
+          "h": 404.9,
+          "right": 378,
+          "bottom": 738
+        },
+        "panel": {
+          "x": 99,
+          "y": 496.1,
+          "w": 266,
+          "h": 232.9,
+          "right": 365,
+          "bottom": 729
+        }
+      },
+      "review": {
+        "outfit": "review",
+        "mascot": "review",
+        "storage": {
+          "outfit": "review",
+          "accessories": null,
+          "patrol": null,
+          "hidden": null
+        }
+      },
+      "walking": {
+        "patrolOn": true,
+        "dock": {
+          "x": 0,
+          "y": 732,
+          "w": 390,
+          "h": 112,
+          "right": 390,
+          "bottom": 844
+        },
+        "dockTop": 732,
+        "fab": {
+          "x": 258.7,
+          "y": 752,
+          "w": 84,
+          "h": 84,
+          "right": 342.7,
+          "bottom": 836,
+          "display": "flex"
+        },
+        "state": "walk",
+        "paddingBottom": "112px"
+      },
+      "errors": []
+    },
+    "500x800-flip": {
+      "checks": {
+        "startedWalkingLeft": true,
+        "flippedAtLeftEdge": true,
+        "movesRightAfterFlip": true,
+        "staysInBounds": true
+      },
+      "samples": [
+        {
+          "t": 251,
+          "left": 334.3,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 497,
+          "left": 319.3,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 750,
+          "left": 303.3,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 1002,
+          "left": 286.2,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 1252,
+          "left": 270.2,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 1502,
+          "left": 254.1,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 1753,
+          "left": 238.1,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 2003,
+          "left": 222.1,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 2254,
+          "left": 206,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 2500,
+          "left": 191.1,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 2755,
+          "left": 174,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 3006,
+          "left": 158,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 3252,
+          "left": 143,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 3502,
+          "left": 127,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 3753,
+          "left": 110.9,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 4007,
+          "left": 93.8,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 4257,
+          "left": 77.8,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 4500,
+          "left": 62.8,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 4744,
+          "left": 46.8,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 4988,
+          "left": 31.8,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 5243,
+          "left": 14.8,
+          "dir": "left",
+          "state": "walk"
+        },
+        {
+          "t": 5496,
+          "left": 24.8,
+          "dir": "right",
+          "state": "walk"
+        }
+      ],
+      "start": {
+        "fab": {
+          "x": 350.3,
+          "y": 696,
+          "w": 96,
+          "h": 96,
+          "right": 446.3,
+          "bottom": 792,
+          "display": "flex"
+        },
+        "direction": "left",
+        "dock": {
+          "x": 0,
+          "y": 688,
+          "w": 500,
+          "h": 112,
+          "right": 500,
+          "bottom": 800
+        },
+        "state": "walk",
+        "patrolOn": true
+      },
+      "end": {
+        "fab": {
+          "x": 24.8,
+          "y": 696,
+          "w": 96,
+          "h": 96,
+          "right": 120.8,
+          "bottom": 792,
+          "display": "flex"
+        },
+        "direction": "right",
+        "dockTop": 688,
+        "state": "walk"
+      },
+      "afterFlip": {
+        "fab": {
+          "x": 70.8,
+          "y": 696,
+          "w": 96,
+          "h": 96,
+          "right": 166.8,
+          "bottom": 792,
+          "display": "flex"
+        },
+        "direction": "right"
+      },
+      "errors": []
+    },
+    "1440x900-pat": {
+      "checks": {
+        "doubleClickPat": true,
+        "patBubbleShown": true,
+        "patBubbleInsideDockBand": true,
+        "patClosesDrawer": true,
+        "bubbleAutoHidden": true,
+        "cooldownSuppressesBubble": true,
+        "bubbleAfterCooldown": true
+      },
+      "first": {
+        "bubble": {
+          "x": 1005.6,
+          "y": 820,
+          "w": 232,
+          "h": 55.2,
+          "right": 1237.6,
+          "bottom": 875.2
+        },
+        "bubbleText": "✦ 嘿嘿，摸摸头～今天也一起把小目标完成吧！",
+        "state": "react",
+        "panel": false,
+        "dockTop": 788,
+        "fab": {
+          "x": 1247.6,
+          "y": 796,
+          "w": 96,
+          "h": 96,
+          "right": 1343.6,
+          "bottom": 892,
+          "display": "flex"
+        },
+        "classes": [
+          "xiaoxi-fab",
+          "xiaoxi-fab--patrol",
+          "xiaoxi-fab--reacting",
+          "xiaoxi-skin--default"
+        ]
+      },
+      "mid": {
+        "bubble": null,
+        "state": "walk"
+      },
+      "second": {
+        "bubble": null,
+        "state": "react",
+        "panel": false
+      },
+      "third": {
+        "bubble": {
+          "x": 764,
+          "y": 820,
+          "w": 232,
+          "h": 55.2,
+          "right": 996,
+          "bottom": 875.2
+        },
+        "state": "react",
+        "panel": false
+      },
+      "errors": []
+    },
+    "1440x900-reduced": {
+      "checks": {
+        "noPatrol": true,
+        "safeCorner": true,
+        "noWalkAnimationClass": true,
+        "noMovement": true,
+        "noteExplainsReducedMotion": true,
+        "explicitPatrolStillStatic": true,
+        "prefPersistedButStatic": true
+      },
+      "base": {
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888,
+          "display": "flex"
+        },
+        "patrolOn": false,
+        "dock": null,
+        "paddingBottom": "0px",
+        "state": "idle",
+        "classes": [
+          "xiaoxi-fab",
+          "xiaoxi-fab--docked",
+          "xiaoxi-skin--default"
+        ],
+        "tooltip": {
+          "content": "\"小析 · 运动装\"",
+          "opacity": "0"
+        }
+      },
+      "later": {
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888,
+          "display": "flex"
+        },
+        "state": "idle"
+      },
+      "note": "已遵循系统“减少动态效果”，不移动",
+      "toggled": {
+        "patrolOn": false,
+        "dock": null,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888,
+          "display": "flex"
+        },
+        "state": "idle",
+        "storage": {
+          "outfit": null,
+          "accessories": null,
+          "patrol": "on",
+          "hidden": null
+        },
+        "announcement": "已开启桌面散步偏好；系统“减少动态效果”开启期间不会移动"
+      },
+      "errors": []
+    }
+  },
+  "errors": []
+}

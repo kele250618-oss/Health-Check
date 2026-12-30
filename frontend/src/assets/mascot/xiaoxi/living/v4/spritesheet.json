@@ -1,0 +1,710 @@
+{
+  "meta": {
+    "name": "xiaoxi_pet_spritesheet_v4",
+    "version": "4.0",
+    "atlasImage": "spritesheet_all.png",
+    "atlasSize": {
+      "w": 1600,
+      "h": 800
+    },
+    "cellSize": {
+      "w": 200,
+      "h": 200
+    },
+    "columns": 8,
+    "rows": 4,
+    "totalUniqueFrames": 32,
+    "background": "transparent RGBA PNG",
+    "notes": "Excluded broken run_mirror.png; supports dynamic FPS, horizontal flip, hit-flash, and frame-by-frame control."
+  },
+  "frames": {
+    "angry_pout": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "blanket_spread": {
+      "frame": {
+        "x": 200,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "blanket_take": {
+      "frame": {
+        "x": 400,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "blanket_wrap": {
+      "frame": {
+        "x": 600,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "cry_sad": {
+      "frame": {
+        "x": 800,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "dizzy_spin": {
+      "frame": {
+        "x": 1000,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "exhausted_pant": {
+      "frame": {
+        "x": 1200,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "fall_air": {
+      "frame": {
+        "x": 1400,
+        "y": 0,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "greet": {
+      "frame": {
+        "x": 0,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "happy_wave": {
+      "frame": {
+        "x": 200,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "hydrate": {
+      "frame": {
+        "x": 400,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "idle": {
+      "frame": {
+        "x": 600,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "jump_cheer": {
+      "frame": {
+        "x": 800,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "lens_scan": {
+      "frame": {
+        "x": 1000,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "note_taking": {
+      "frame": {
+        "x": 1200,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "ok_sparkle": {
+      "frame": {
+        "x": 1400,
+        "y": 200,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "pillow_hug": {
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "report_board": {
+      "frame": {
+        "x": 200,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "run_1": {
+      "frame": {
+        "x": 400,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "run_2": {
+      "frame": {
+        "x": 600,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "run_3": {
+      "frame": {
+        "x": 800,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "shock_scare": {
+      "frame": {
+        "x": 1000,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "sleep_1": {
+      "frame": {
+        "x": 1200,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "sleep_2": {
+      "frame": {
+        "x": 1400,
+        "y": 400,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "star_eyes": {
+      "frame": {
+        "x": 0,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "think_q": {
+      "frame": {
+        "x": 200,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "tumble": {
+      "frame": {
+        "x": 400,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_1": {
+      "frame": {
+        "x": 600,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_2": {
+      "frame": {
+        "x": 800,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_3": {
+      "frame": {
+        "x": 1000,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "walk_4": {
+      "frame": {
+        "x": 1200,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "yawn_stretch": {
+      "frame": {
+        "x": 1400,
+        "y": 600,
+        "w": 200,
+        "h": 200
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    }
+  },
+  "sheets": {
+    "idle": {
+      "image": "sheets/idle.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 2,
+      "fps": 2,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "idle",
+        "ok_sparkle"
+      ]
+    },
+    "walk": {
+      "image": "sheets/walk.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 4,
+      "fps": 6,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4"
+      ]
+    },
+    "run": {
+      "image": "sheets/run.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 3,
+      "fps": 8,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "run_1",
+        "run_2",
+        "run_3"
+      ]
+    },
+    "greet_chat": {
+      "image": "sheets/greet_chat.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "greet",
+        "happy_wave",
+        "ok_sparkle",
+        "star_eyes"
+      ]
+    },
+    "think_analyze": {
+      "image": "sheets/think_analyze.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 4,
+      "fps": 3,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "think_q",
+        "note_taking",
+        "lens_scan",
+        "report_board"
+      ]
+    },
+    "emotions_happy": {
+      "image": "sheets/emotions_happy.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 4,
+      "fps": 5,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "happy_wave",
+        "jump_cheer",
+        "star_eyes",
+        "ok_sparkle"
+      ]
+    },
+    "emotions_negative": {
+      "image": "sheets/emotions_negative.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 3,
+      "fps": 3,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "angry_pout",
+        "cry_sad",
+        "shock_scare"
+      ]
+    },
+    "fall_dizzy": {
+      "image": "sheets/fall_dizzy.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 4,
+      "fps": 5,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "fall_air",
+        "tumble",
+        "dizzy_spin",
+        "exhausted_pant"
+      ]
+    },
+    "exhausted_hydrate": {
+      "image": "sheets/exhausted_hydrate.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 3,
+      "fps": 3,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "exhausted_pant",
+        "hydrate",
+        "yawn_stretch"
+      ]
+    },
+    "sleep_full_process": {
+      "image": "sheets/sleep_full_process.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 7,
+      "fps": 3,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "yawn_stretch",
+        "blanket_take",
+        "blanket_spread",
+        "blanket_wrap",
+        "pillow_hug",
+        "sleep_1",
+        "sleep_2"
+      ]
+    },
+    "sleep_loop": {
+      "image": "sheets/sleep_loop.png",
+      "frameWidth": 200,
+      "frameHeight": 200,
+      "frameCount": 2,
+      "fps": 2,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "poses": [
+        "sleep_1",
+        "sleep_2"
+      ]
+    }
+  },
+  "animations": {
+    "idle": {
+      "poses": [
+        "idle",
+        "ok_sparkle"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk": {
+      "poses": [
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4"
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "poses": [
+        "run_1",
+        "run_2",
+        "run_3"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "greet_chat": {
+      "poses": [
+        "greet",
+        "happy_wave",
+        "ok_sparkle",
+        "star_eyes"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "think_analyze": {
+      "poses": [
+        "think_q",
+        "note_taking",
+        "lens_scan",
+        "report_board"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "emotions_happy": {
+      "poses": [
+        "happy_wave",
+        "jump_cheer",
+        "star_eyes",
+        "ok_sparkle"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "emotions_negative": {
+      "poses": [
+        "angry_pout",
+        "cry_sad",
+        "shock_scare"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "fall_dizzy": {
+      "poses": [
+        "fall_air",
+        "tumble",
+        "dizzy_spin",
+        "exhausted_pant"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "exhausted_hydrate": {
+      "poses": [
+        "exhausted_pant",
+        "hydrate",
+        "yawn_stretch"
+      ],
+      "fps": 3,
+      "loop": true
+    },
+    "sleep_full_process": {
+      "poses": [
+        "yawn_stretch",
+        "blanket_take",
+        "blanket_spread",
+        "blanket_wrap",
+        "pillow_hug",
+        "sleep_1",
+        "sleep_2"
+      ],
+      "fps": 3,
+      "loop": false
+    },
+    "sleep_loop": {
+      "poses": [
+        "sleep_1",
+        "sleep_2"
+      ],
+      "fps": 2,
+      "loop": true
+    }
+  }
+}

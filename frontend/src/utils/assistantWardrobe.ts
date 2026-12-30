@@ -1,5 +1,6 @@
 import {
   ASSISTANT_MASCOT_ASSETS,
+  ASSISTANT_PET_ASSETS,
   normalizeAssistantMascotState,
   type AssistantMascotState,
 } from './assistant'
@@ -43,6 +44,61 @@ export const ASSISTANT_OUTFIT_STORAGE_KEY = 'xiaoxi.pet.outfit.v1'
 export const ASSISTANT_ACCESSORIES_STORAGE_KEY = 'xiaoxi.pet.accessories.v1'
 export const ASSISTANT_PATROL_STORAGE_KEY = 'xiaoxi.pet.patrol.v1'
 export const ASSISTANT_HIDDEN_STORAGE_KEY = 'xiaoxi.pet.hidden.v1'
+export const ASSISTANT_PET_SCALE_STORAGE_KEY = 'xiaoxi.pet.scale.v1'
+export const ASSISTANT_PET_LAST_X_STORAGE_KEY = 'xiaoxi.pet.lastX.v1'
+export const ASSISTANT_PET_ALARM_STORAGE_KEY = 'xiaoxi.pet.alarm.v1'
+export const ASSISTANT_PET_TOP_TIER_STORAGE_KEY = 'xiaoxi.pet.topTier.v1'
+
+/** 桌宠可调尺寸档位（0.75x / 1.0x / 1.25x / 1.5x），持久化在 localStorage。 */
+export const ASSISTANT_PET_SCALE_OPTIONS = [0.75, 1, 1.25, 1.5] as const
+export type AssistantPetScale = (typeof ASSISTANT_PET_SCALE_OPTIONS)[number]
+export const DEFAULT_ASSISTANT_PET_SCALE: AssistantPetScale = 1
+
+/** 桌宠基础尺寸（宽屏 96；≤480px 视觉上为 84，与既有 CSS 一致）。 */
+export const ASSISTANT_PET_BASE_SIZE = 96
+export const ASSISTANT_PET_COMPACT_SIZE = 84
+export const ASSISTANT_EDGE_TAB_SIZE = { width: 30, height: 56 } as const
+
+/** 悬停/轻触时的小析短句（完整问答与分析仍在 AI 抽屉内）。 */
+export const MASCOT_HOVER_LINES = [
+  '嗨，我是小析～今天也要记得补水哦。',
+  '训练前先热身，小析在这儿陪你。',
+  '不用着急，一点点来，我陪你慢慢练。',
+  '久坐啦？起来活动一下肩颈吧。',
+  '今天也辛苦啦，记得好好吃饭、早点休息。',
+] as const
+
+/** 点击/轻拍时的短问候（自动收起；完整对话仍在抽屉）。 */
+export const MASCOT_CLICK_GREETINGS = [
+  '嗨，我是小析～今天也要一起加油！',
+  '在呢在呢，有什么想聊的随时叫我。',
+  '小析来啦～记得喝水、活动一下肩颈哦。',
+  '嗨！点我一下，小析就出来陪你啦。',
+] as const
+
+/** 睡眠/休息模式的轻量状态气泡文案。 */
+export const MASCOT_SLEEP_BUBBLE_TEXT = 'zzZ… 小析先眯一会儿，你也记得好好休息～'
+
+/** 悬停气泡冷却 7s、停留 2.4s；摸摸头气泡冷却 4s、停留 2.6s。 */
+export const ASSISTANT_HOVER_BUBBLE_COOLDOWN_MS = 7000
+export const ASSISTANT_HOVER_BUBBLE_MS = 2400
+export const ASSISTANT_ALARM_BUBBLE_MS = 6000
+
+/**
+ * 桌宠状态立绘映射（idle / happy / walk / thinking / sleep）：
+ * - idle → 全身待机；happy → 全身开心；walk → 行走帧（walkA/walkB 交替 + 待机底图）；
+ * - thinking → 全身提醒/思考姿态；sleep → 全身休息姿态（+ zzz 特效）。
+ * 任意状态加载失败回退到默认 idle 立绘，再失败显示文字徽章（XiaoXiMascot onerror 链）。
+ */
+export const XIAOXI_PET_SPRITES: Record<MascotPetState, string> = {
+  idle: ASSISTANT_PET_ASSETS.idle,
+  happy: ASSISTANT_PET_ASSETS.happy,
+  react: ASSISTANT_PET_ASSETS.happy,
+  walk: ASSISTANT_PET_ASSETS.walkA,
+  thinking: ASSISTANT_PET_ASSETS.remind,
+  sleep: ASSISTANT_PET_ASSETS.rest,
+}
+export const XIAOXI_PET_DEFAULT_SPRITE = ASSISTANT_PET_ASSETS.idle
 
 export const DEFAULT_ASSISTANT_OUTFIT: AssistantOutfitId = 'default-sport'
 
@@ -65,7 +121,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     label: '运动装',
     shortLabel: '运',
     hint: '轻便运动',
-    accent: '#2F7D6B',
+    accent: '#2E7D6B',
     accessories: ['headband', 'whistle'],
     accessoryText: '头带 · 哨子',
   },
@@ -74,7 +130,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     label: '训练装',
     shortLabel: '训',
     hint: '打卡训练',
-    accent: '#C4772E',
+    accent: '#C87A2B',
     accessories: ['headband', 'dumbbell'],
     accessoryText: '发带 · 哑铃',
   },
@@ -83,7 +139,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     label: '复习装',
     shortLabel: '复',
     hint: '复盘复习',
-    accent: '#3E6FA8',
+    accent: '#4A78A8',
     accessories: ['glasses', 'clipboard'],
     accessoryText: '眼镜 · 记录板',
   },
@@ -92,7 +148,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     label: '休息装',
     shortLabel: '休',
     hint: '休息恢复',
-    accent: '#6B5BA8',
+    accent: '#7D68B0',
     accessories: ['nightcap', 'moon'],
     accessoryText: '睡帽 · 月亮',
   },
@@ -121,8 +177,16 @@ export const MASCOT_PAT_LINES = [
 ] as const
 
 export function normalizeAssistantOutfit(value?: string | null): AssistantOutfitId {
-  return value === 'default-sport' || value === 'training' || value === 'review' || value === 'rest'
-    ? value
+  // 兼容新 4 套穿搭 id（sport/casual/study/rest）与旧 id（default-sport/training/review/rest）。
+  const mapped = value === 'sport'
+    ? 'default-sport'
+    : value === 'casual'
+      ? 'training'
+      : value === 'study'
+        ? 'review'
+        : value
+  return mapped === 'default-sport' || mapped === 'training' || mapped === 'review' || mapped === 'rest'
+    ? mapped
     : DEFAULT_ASSISTANT_OUTFIT
 }
 
@@ -233,6 +297,133 @@ export function resolvePetMascotState(
 
 export function assistantPatBubbleText(index: number): string {
   return MASCOT_PAT_LINES[Math.abs(index) % MASCOT_PAT_LINES.length]
+}
+
+export function assistantHoverBubbleText(index: number): string {
+  return MASCOT_HOVER_LINES[Math.abs(index) % MASCOT_HOVER_LINES.length]
+}
+
+export function assistantClickGreetingText(index: number): string {
+  return MASCOT_CLICK_GREETINGS[Math.abs(index) % MASCOT_CLICK_GREETINGS.length]
+}
+
+export function normalizeAssistantPetScale(value: unknown): AssistantPetScale {
+  const n = Number(value)
+  return (ASSISTANT_PET_SCALE_OPTIONS as readonly number[]).includes(n) ? (n as AssistantPetScale) : DEFAULT_ASSISTANT_PET_SCALE
+}
+
+export function loadAssistantPetScale(): AssistantPetScale {
+  try {
+    const raw = window.localStorage.getItem(ASSISTANT_PET_SCALE_STORAGE_KEY)
+    return raw === null ? DEFAULT_ASSISTANT_PET_SCALE : normalizeAssistantPetScale(raw)
+  } catch {
+    return DEFAULT_ASSISTANT_PET_SCALE
+  }
+}
+
+export function saveAssistantPetScale(scale: AssistantPetScale): void {
+  try {
+    window.localStorage.setItem(ASSISTANT_PET_SCALE_STORAGE_KEY, String(normalizeAssistantPetScale(scale)))
+  } catch {
+    // 受限存储下仅本次会话生效
+  }
+}
+
+/** 桌宠最后一次安全横坐标（巡逻/拖拽后），用于刷新后恢复站位。 */
+export function loadAssistantPetLastX(): number | null {
+  try {
+    const stored = window.localStorage.getItem(ASSISTANT_PET_LAST_X_STORAGE_KEY)
+    if (stored === null || stored === '') return null
+    const raw = Number(stored)
+    return Number.isFinite(raw) ? raw : null
+  } catch {
+    return null
+  }
+}
+
+export function saveAssistantPetLastX(x: number): void {
+  if (!Number.isFinite(x)) return
+  try {
+    window.localStorage.setItem(ASSISTANT_PET_LAST_X_STORAGE_KEY, String(Math.round(x)))
+  } catch {
+    // 受限存储下仅本次会话生效
+  }
+}
+
+export function loadAssistantAlwaysOnTop(): boolean {
+  try {
+    return window.localStorage.getItem(ASSISTANT_PET_TOP_TIER_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function saveAssistantAlwaysOnTop(on: boolean): void {
+  try {
+    if (on) window.localStorage.setItem(ASSISTANT_PET_TOP_TIER_STORAGE_KEY, '1')
+    else window.localStorage.removeItem(ASSISTANT_PET_TOP_TIER_STORAGE_KEY)
+  } catch {
+    // 受限存储下仅本次会话生效
+  }
+}
+
+/** 轻量闹钟：单次提醒（倒计时或指定时间），到点后浏览器通知 + 小析气泡。 */
+export interface AssistantPetAlarm {
+  at: number
+  label: string
+  time: string
+  /** 若由“N 分钟后”预设创建，记录分钟数便于再次选择。 */
+  minutes?: number
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+export function formatAssistantPetAlarmTime(at: number): string {
+  const d = new Date(at)
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+}
+
+/** 解析 HH:mm 为“今天或明天”的最近一次时间；非法返回 null。 */
+export function nextAssistantAlarmAt(hhmm: string, nowMs = Date.now()): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(hhmm || '').trim())
+  if (!match) return null
+  const now = new Date(nowMs)
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(match[1]), Number(match[2]), 0, 0)
+  let at = target.getTime()
+  if (at <= nowMs) at += 24 * 60 * 60 * 1000
+  return at
+}
+
+export function normalizeAssistantPetAlarm(raw: unknown, nowMs = Date.now()): AssistantPetAlarm | null {
+  if (!raw || typeof raw !== 'object') return null
+  const item = raw as Partial<AssistantPetAlarm>
+  const at = Number(item.at)
+  if (!Number.isFinite(at) || at <= nowMs) return null
+  const label = typeof item.label === 'string' ? item.label.trim().slice(0, 40) : ''
+  const time = typeof item.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(item.time) ? item.time : formatAssistantPetAlarmTime(at)
+  const minutes = Number.isFinite(Number(item.minutes)) ? Number(item.minutes) : undefined
+  return { at, label, time, ...(minutes && minutes > 0 ? { minutes } : {}) }
+}
+
+export function loadAssistantPetAlarm(nowMs = Date.now()): AssistantPetAlarm | null {
+  try {
+    const raw = window.localStorage.getItem(ASSISTANT_PET_ALARM_STORAGE_KEY)
+    if (!raw) return null
+    return normalizeAssistantPetAlarm(JSON.parse(raw), nowMs)
+  } catch {
+    return null
+  }
+}
+
+export function saveAssistantPetAlarm(alarm: AssistantPetAlarm | null): void {
+  try {
+    if (alarm) window.localStorage.setItem(ASSISTANT_PET_ALARM_STORAGE_KEY, JSON.stringify(alarm))
+    else window.localStorage.removeItem(ASSISTANT_PET_ALARM_STORAGE_KEY)
+  } catch {
+    // 受限存储下仅本次会话生效
+  }
 }
 
 export function isAssistantPatrolEnabled(

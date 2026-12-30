@@ -145,6 +145,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/sessions", "/api/v1/auth/register",
                                 "/api/v1/auth/password-reset/request", "/api/v1/auth/password-reset/confirm").permitAll()
                         .requestMatchers("/api/v1/**").authenticated()
+                        // 小析桌宠：登录用户可读写自身状态与交互；CSRF 保持开启，其它路径仍 denyAll
+                        .requestMatchers("/api/pet/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint)

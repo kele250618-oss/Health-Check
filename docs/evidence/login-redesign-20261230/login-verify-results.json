@@ -1,0 +1,268 @@
+{
+  "generatedAt": "2026-12-30T10:34:57.910Z",
+  "frontend": "http://127.0.0.1:5173",
+  "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "total": 35,
+  "passed": 35,
+  "failed": 0,
+  "screenshots": [
+    "login-1366x768-light.png",
+    "login-1366x768-light-filled.png",
+    "login-1920x1080-light.png",
+    "login-1366x768-dark.png",
+    "login-390x844-light.png",
+    "login-logout-toast-1366x768.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": {
+    "expected401": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "unexpected": []
+  },
+  "responses": {
+    "expected401": [
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      }
+    ],
+    "bad": [
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      },
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:5173/api/v1/me"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "1366×768 无页面级滚动，登录按钮与演示账号区完整可见",
+      "ok": true,
+      "detail": "{\"doc\":{\"scrollH\":768,\"clientH\":768,\"scrollW\":1366,\"clientW\":1366,\"overflowX\":0},\"button\":{\"x\":848,\"y\":336,\"w\":422,\"h\":46,\"bottom\":382,\"right\":1270},\"demo\":{\"x\":848,\"y\":443,\"w\":422,\"h\":249,\"bottom\":692,\"right\":1270},\"card\":{\"x\":819,\"y\":55,\"w\":480,\"h\":657,\"bottom\":713,\"right\":1299}}"
+    },
+    {
+      "name": "1366×768 左右分栏 55% / 45%",
+      "ok": true,
+      "detail": "{\"story\":{\"x\":0,\"y\":0,\"w\":751,\"h\":768,\"bottom\":768,\"right\":751},\"panel\":{\"x\":751,\"y\":0,\"w\":615,\"h\":768,\"bottom\":768,\"right\":1366}}"
+    },
+    {
+      "name": "整体为 #F4F6F5 → #EEF2F0 浅灰绿渐变且无死板竖分割线",
+      "ok": true,
+      "detail": "{\"bg\":\"linear-gradient(140deg, rgb(244, 246, 245) 0%, rgb(238, 242, 240) 100%)\",\"story\":{\"borderRightWidth\":\"0px\",\"backgroundColor\":\"rgba(0, 0, 0, 0)\",\"display\":\"flex\"},\"panel\":{\"backgroundColor\":\"rgba(0, 0, 0, 0)\"}}"
+    },
+    {
+      "name": "登录卡片 20px 圆角、细边框与弥散阴影",
+      "ok": true,
+      "detail": "{\"radius\":\"20px\",\"border\":\"rgba(15, 23, 42, 0.08)\",\"shadow\":\"rgba(15, 23, 42, 0.26) 0px 30px 72px -42px, rgba(15, 23, 42, 0.08) 0px 10px 24px -16px\"}"
+    },
+    {
+      "name": "品牌 Logo 在左上角，演示规则徽章位于登录卡片顶部而不在品牌顶栏",
+      "ok": true,
+      "detail": "{\"logo\":{\"x\":63,\"y\":44,\"w\":153,\"h\":39,\"bottom\":83,\"right\":216},\"badgeInCard\":true,\"topBadge\":false}"
+    },
+    {
+      "name": "左侧 3 条核心卖点均带图标",
+      "ok": true,
+      "detail": "{\"featureCount\":3,\"featureIconCount\":3}"
+    },
+    {
+      "name": "左侧装饰层透明度在 4%–8% 区间且已渲染",
+      "ok": true,
+      "detail": "{\"gridOpacity\":\"0.045\",\"pulseOpacity\":\"0.065\",\"display\":\"block\",\"gridPresent\":true,\"pulsePresent\":true}"
+    },
+    {
+      "name": "主标题放大并增加字距，面包屑保持小字号",
+      "ok": true,
+      "detail": "{\"eyebrowFontSize\":\"12px\",\"eyebrowColor\":\"rgb(89, 102, 98)\",\"h1FontSize\":\"62.836px\",\"h1LetterSpacing\":\"1.25672px\",\"h1Color\":\"rgb(26, 29, 28)\",\"leadFontSize\":\"17.075px\",\"h2FontSize\":\"24px\"}"
+    },
+    {
+      "name": "账号/密码输入框高度统一为 46px",
+      "ok": true,
+      "detail": "[46,46]"
+    },
+    {
+      "name": "辅助说明、权限标签与占位符文字对比度均不低于 WCAG AA 4.5:1",
+      "ok": true,
+      "detail": "[{\"name\":\"guide\",\"ratio\":6.16,\"fg\":\"rgb(92, 99, 96)\",\"bg\":\"rgb(255, 255, 255)\"},{\"name\":\"hint\",\"ratio\":6,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"rgb(255, 255, 255)\"},{\"name\":\"aux\",\"ratio\":6,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"rgb(255, 255, 255)\"},{\"name\":\"divider\",\"ratio\":6,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"rgb(255, 255, 255)\"},{\"name\":\"accountNote\",\"ratio\":5.47,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"rgb(242, 245, 244)\"},{\"name\":\"accountLogin\",\"ratio\":7.19,\"fg\":\"rgb(14, 92, 79)\",\"bg\":\"rgb(242, 245, 244)\"},{\"name\":\"forgot\",\"ratio\":7.89,\"fg\":\"rgb(14, 92, 79)\",\"bg\":\"rgb(255, 255, 255)\"},{\"name\":\"role\",\"ratio\":6.87,\"fg\":\"rgb(14, 92, 79)\",\"bg\":\"rgb(233, 241, 239)\"},{\"name\":\"placeholder\",\"ratio\":6,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"rgb(255, 255, 255)\"},{\"name\":\"eyebrowOnStart\",\"ratio\":5.53,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"#F4F6F5\"},{\"name\":\"eyebrowOnEnd\",\"ratio\":5.31,\"fg\":\"rgb(89, 102, 98)\",\"bg\":\"#EEF2F0\"},{\"name\":\"leadOnStart\",\"ratio\":5.68,\"fg\":\"rgb(92, 99, 96)\",\"bg\":\"#F4F6F5\"},{\"name\":\"leadOnEnd\",\"ratio\":5.46,\"fg\":\"rgb(92, 99, 96)\",\"bg\":\"#EEF2F0\"},{\"name\":\"pointDescOnStart\",\"ratio\":5.68,\"fg\":\"rgb(92, 99, 96)\",\"bg\":\"#F4F6F5\"},{\"name\":\"pointDescOnEnd\",\"ratio\":5.46,\"fg\":\"rgb(92, 99, 96)\",\"bg\":\"#EEF2F0\"}]"
+    },
+    {
+      "name": "输入框聚焦显示深绿描边 + 4px 柔和外发光，图标同步变绿",
+      "ok": true,
+      "detail": "{\"wrapperClass\":\"el-input__wrapper is-focus\",\"shadow\":\"rgb(14, 92, 79) 0px 0px 0px 1px inset, rgba(14, 92, 79, 0.22) 0px 0px 0px 4px\",\"prefixColor\":\"rgb(14, 92, 79)\"}"
+    },
+    {
+      "name": "密码框显示/隐藏图标可见且可切换输入类型与 aria 状态",
+      "ok": true,
+      "detail": "{\"toggleVisible\":true,\"beforeToggle\":\"password\",\"afterShow\":{\"type\":\"text\",\"label\":\"隐藏密码\",\"pressed\":\"true\"},\"afterHide\":{\"type\":\"password\",\"label\":\"显示密码\"}}"
+    },
+    {
+      "name": "「忘记密码？」右边缘与登录按钮右边缘对齐",
+      "ok": true,
+      "detail": "{\"forgot\":{\"left\":1210,\"right\":1270,\"top\":238,\"bottom\":255},\"buttonRight\":1270,\"alignDelta\":0,\"text\":\"忘记密码？\"}"
+    },
+    {
+      "name": "登录按钮悬停微抬升并改变阴影/底色",
+      "ok": true,
+      "detail": "{\"baseButton\":{\"transform\":\"none\",\"shadow\":\"none\",\"bg\":\"rgb(14, 92, 79)\"},\"hoverButton\":{\"transform\":\"matrix(1, 0, 0, 1, 0, -1)\",\"shadow\":\"rgb(14, 92, 79) 0px 12px 24px -16px\",\"bg\":\"rgb(11, 74, 64)\"}}"
+    },
+    {
+      "name": "登录按钮按压有缩放反馈",
+      "ok": true,
+      "detail": "{\"transform\":\"matrix(0.992, 0, 0, 0.992, 0, 0)\",\"shadow\":\"rgb(14, 92, 79) 0px 6px 14px -12px\"}"
+    },
+    {
+      "name": "演示账号为 2 列 6 卡紧凑网格，仅含角色/姓名/账号/一句话权限",
+      "ok": true,
+      "detail": "{\"columns\":\"207px 207px\",\"cards\":[{\"role\":\"管理员\",\"name\":\"系统管理员\",\"login\":\"admin\",\"note\":\"账号、班级、项目与评分规则\",\"noteTitle\":\"系统管理员：账号、班级、项目与评分规则\",\"filled\":false,\"pressed\":\"false\",\"height\":70,\"filledDisplay\":\"none\"},{\"role\":\"教师\",\"name\":\"王老师\",\"login\":\"teacher1\",\"note\":\"已授权 1 个班级\",\"noteTitle\":\"演示教师：已授权 1 个班级\",\"filled\":false,\"pressed\":\"false\",\"height\":70,\"filledDisplay\":\"none\"},{\"role\":\"教师\",\"name\":\"李老师（未授权演示）\",\"login\":\"teacher2\",\"note\":\"未授权任何班级，用于验证 403\",\"noteTitle\":\"对照教师：未授权任何班级，用于验证 403\",\"filled\":false,\"pressed\":\"false\",\"height\":70,\"filledDisplay\":\"none\"},{\"role\":\"学生\",\"name\":\"学生甲\",\"login\":\"student_a\",\"note\":\"主演示学生\",\"noteTitle\":\"学生甲：主演示学生\",\"filled\":false,\"pressed\":\"false\",\"height\":70,\"filledDisplay\":\"none\"},{\"role\":\"学生\",\"name\":\"学生乙\",\"login\":\"student_b\",\"note\":\"越权与对比演示\",\"noteTitle\":\"学生乙：越权与对比演示\",\"filled\":false,\"pressed\":\"false\",\"height\":70,\"filledDisplay\":\"none\"},{\"role\":\"学生\",\"name\":\"学生丙\",\"login\":\"student_c\",\"note\":\"免测与待补测演示\",\"noteTitle\":\"学生丙：免测与待补测演示\",\"filled\":false,\"pressed\":\"false\",\"height\":70,\"filledDisplay\":\"none\"}]}"
+    },
+    {
+      "name": "演示区底部一行小字包含默认密码 Demo@1234 与虚构数据声明",
+      "ok": true,
+      "detail": "{\"text\":\"点击卡片自动填入默认密码 Demo@1234；所有姓名与成绩均为虚构数据。\",\"height\":18}"
+    },
+    {
+      "name": "点击演示账号卡片填入账号/密码并显示「已填入」反馈",
+      "ok": true,
+      "detail": "{\"inputValues\":{\"login\":\"admin\",\"password\":\"Demo@1234\",\"passwordType\":\"password\"},\"firstCard\":{\"role\":\"管理员\",\"name\":\"系统管理员\",\"login\":\"admin\",\"note\":\"账号、班级、项目与评分规则\",\"noteTitle\":\"系统管理员：账号、班级、项目与评分规则\",\"filled\":true,\"pressed\":\"true\",\"height\":70,\"filledDisplay\":\"flex\"}}"
+    },
+    {
+      "name": "手动修改账号后「已填入」反馈清除",
+      "ok": true,
+      "detail": "{\"filled\":false,\"pressed\":\"false\",\"display\":\"none\"}"
+    },
+    {
+      "name": "点击「忘记密码？」跳转到 /forgot-password",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/forgot-password"
+    },
+    {
+      "name": "1920×1080 无页面级滚动，登录按钮与演示账号区完整可见",
+      "ok": true,
+      "detail": "{\"doc\":{\"scrollH\":1080,\"clientH\":1080,\"scrollW\":1920,\"clientW\":1920,\"overflowX\":0},\"button\":{\"x\":1277,\"y\":492,\"w\":422,\"h\":46,\"bottom\":538,\"right\":1699},\"demo\":{\"x\":1277,\"y\":599,\"w\":422,\"h\":249,\"bottom\":848,\"right\":1699}}"
+    },
+    {
+      "name": "1920×1080 左右分栏 55% / 45% 且卡片圆角 20px",
+      "ok": true,
+      "detail": "{\"story\":{\"x\":0,\"y\":0,\"w\":1056,\"h\":1080,\"bottom\":1080,\"right\":1056},\"panel\":{\"x\":1056,\"y\":0,\"w\":864,\"h\":1080,\"bottom\":1080,\"right\":1920},\"card\":{\"x\":1248,\"y\":211,\"w\":480,\"h\":657,\"bottom\":869,\"right\":1728}}"
+    },
+    {
+      "name": "暗色主题登录页使用暗色渐变、卡片与文字（不发白）",
+      "ok": true,
+      "detail": "{\"htmlClass\":\"dark\",\"bg\":\"linear-gradient(140deg, rgb(15, 18, 17) 0%, rgb(28, 33, 31) 100%)\",\"cardBg\":\"rgb(22, 26, 25)\",\"cardShadow\":\"rgba(0, 0, 0, 0.62) 0px 30px 72px -38px, rgba(0, 0, 0, 0.34) 0px 8px 20px -12px\",\"guideColor\":\"rgb(167, 176, 173)\",\"buttonBg\":\"rgb(95, 183, 165)\",\"buttonColor\":\"rgb(22, 26, 25)\",\"accountBg\":\"rgb(28, 33, 31)\",\"inputBg\":\"rgb(22, 26, 25)\"}"
+    },
+    {
+      "name": "暗色主题下 1366×768 无页面级滚动且按钮/演示区完整可见",
+      "ok": true,
+      "detail": "{\"doc\":{\"scrollH\":768,\"clientH\":768,\"scrollW\":1366,\"clientW\":1366,\"overflowX\":0},\"button\":{\"x\":848,\"y\":336,\"w\":422,\"h\":46,\"bottom\":382,\"right\":1270},\"demo\":{\"x\":848,\"y\":443,\"w\":422,\"h\":249,\"bottom\":692,\"right\":1270}}"
+    },
+    {
+      "name": "390×844 单列堆叠、无横向溢出，Logo 仍在左上角且隐藏装饰层",
+      "ok": true,
+      "detail": "{\"overflowX\":0,\"card\":{\"x\":16,\"w\":358,\"radius\":\"16px\"},\"story\":{\"x\":0,\"w\":390,\"y\":0},\"panel\":{\"x\":0,\"w\":390,\"y\":392},\"lock\":\"none\",\"logo\":{\"x\":20,\"y\":22},\"gridColumns\":\"159px 159px\"}"
+    },
+    {
+      "name": "390×844 登录卡片单列居中、16px 圆角，演示账号仍为 2 列",
+      "ok": true,
+      "detail": "{\"card\":{\"x\":16,\"w\":358,\"radius\":\"16px\"},\"story\":{\"x\":0,\"w\":390,\"y\":0},\"panel\":{\"x\":0,\"w\":390,\"y\":392},\"lock\":\"none\",\"logo\":{\"x\":20,\"y\":22},\"gridColumns\":\"159px 159px\"}"
+    },
+    {
+      "name": "/register 仍使用默认公开认证外壳（不套用登录专用样式）",
+      "ok": true,
+      "detail": "{\"path\":\"/register\",\"loginVariant\":false,\"storyDisplay\":\"flex\",\"storyBorderRight\":\"1px\",\"badgeInTop\":true}"
+    },
+    {
+      "name": "/forgot-password 仍使用默认公开认证外壳（不套用登录专用样式）",
+      "ok": true,
+      "detail": "{\"path\":\"/forgot-password\",\"loginVariant\":false,\"storyDisplay\":\"flex\",\"storyBorderRight\":\"1px\",\"badgeInTop\":true}"
+    },
+    {
+      "name": "真实 student_a 登录/退出成功，登录页出现「已安全退出」Toast",
+      "ok": true,
+      "detail": "{\"text\":\"已安全退出\",\"rect\":{\"x\":623,\"y\":16,\"w\":121,\"h\":40,\"centerX\":683,\"top\":16},\"viewportCenterX\":683,\"borderRadius\":\"999px\",\"boxShadow\":\"rgba(12, 20, 18, 0.45) 0px 18px 44px -22px, rgba(12, 20, 18, 0.45) 0px 4px 12px -8px\",\"background\":\"rgb(255, 255, 255)\",\"bodyHasLoginClass\":true,\"logo\":{\"x\":63,\"y\":44},\"path\":\"/login\"}"
+    },
+    {
+      "name": "「已安全退出」Toast 顶部居中偏上、轻量圆角并带柔和阴影",
+      "ok": true,
+      "detail": "{\"text\":\"已安全退出\",\"rect\":{\"x\":623,\"y\":16,\"w\":121,\"h\":40,\"centerX\":683,\"top\":16},\"viewportCenterX\":683,\"borderRadius\":\"999px\",\"boxShadow\":\"rgba(12, 20, 18, 0.45) 0px 18px 44px -22px, rgba(12, 20, 18, 0.45) 0px 4px 12px -8px\",\"background\":\"rgb(255, 255, 255)\",\"bodyHasLoginClass\":true,\"logo\":{\"x\":63,\"y\":44},\"path\":\"/login\"}"
+    },
+    {
+      "name": "退出 Toast 与左上角 Logo 分离（Logo 仍位于左上角）",
+      "ok": true,
+      "detail": "{\"toast\":{\"x\":623,\"y\":16,\"w\":121,\"h\":40,\"centerX\":683,\"top\":16},\"logo\":{\"x\":63,\"y\":44}}"
+    },
+    {
+      "name": "「已安全退出」Toast 自动消失",
+      "ok": true,
+      "detail": "dismissedAfter=2857ms"
+    },
+    {
+      "name": "全程无页面脚本异常（pageerror）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "非预期控制台错误为 0（登录页未登录探测的 401 除外）",
+      "ok": true,
+      "detail": "{\"unexpectedConsole\":[],\"expected401Count\":7}"
+    },
+    {
+      "name": "无非预期 4xx/5xx 响应（未登录 /api/v1/me 401 除外）",
+      "ok": true,
+      "detail": "{\"unexpectedBadResponses\":[],\"badResponses\":[{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"},{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"},{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"},{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"},{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"},{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"},{\"status\":401,\"url\":\"http://127.0.0.1:5173/api/v1/me\"}]}"
+    }
+  ]
+}

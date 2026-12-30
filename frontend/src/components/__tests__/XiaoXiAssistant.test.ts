@@ -12,11 +12,30 @@ import type {
 import {
   ASSISTANT_GREETING_DND_STORAGE_KEY,
   ASSISTANT_MASCOT_ASSETS,
+  ASSISTANT_PET_ASSETS,
   ASSISTANT_POSITION_STORAGE_KEY,
   ASSISTANT_SKIN_STORAGE_KEY,
 } from '@/utils/assistant'
 import { initializeAssistantSkin } from '@/composables/useAssistantSkin'
+import {
+  ASSISTANT_ACCESSORIES_STORAGE_KEY,
+  ASSISTANT_HIDDEN_STORAGE_KEY,
+  ASSISTANT_OUTFIT_STORAGE_KEY,
+  ASSISTANT_PATROL_STORAGE_KEY,
+} from '@/utils/assistantWardrobe'
+import {
+  XIAO_XI_WARDROBE_ACTIONS,
+  XIAO_XI_WARDROBE_STORAGE_KEY,
+  xiaoXiWardrobeFrame,
+} from '@/config/xiaoxiWardrobe'
 import { pendingNote, scheduleNote, weatherNote } from '@/utils/assistantCompanion'
+
+function petX(node: { attributes: (name: string) => string | undefined }): number {
+  return Number(node.attributes('data-pet-x'))
+}
+function petY(node: { attributes: (name: string) => string | undefined }): number {
+  return Number(node.attributes('data-pet-y'))
+}
 
 const mocks = vi.hoisted(() => ({
   listMyTests: vi.fn(),
@@ -280,7 +299,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('默认档不预加载吉祥物 PNG；首次切到卡通档才预加载四张图片', async () => {
+  it('挂载即预加载 64 帧独立动作资源；首次切到卡通档再预加载头像四态与桌宠配饰资源', async () => {
     const sources: string[] = []
     class FakeImage {
       decoding = ''
@@ -291,39 +310,49 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     vi.stubGlobal('Image', FakeImage)
     const wrapper = mountAssistant()
     await flushPromises()
-    expect(sources).toEqual([])
+    // setup 阶段仅预加载当前穿搭 sport 的 16 帧（多组件共享同一预加载缓存，不重复 new Image）；
+    // 默认档不额外预加载全部穿搭/雪碧图/半身/配饰 PNG。
+    const activePreload = XIAO_XI_WARDROBE_ACTIONS.map((action) => xiaoXiWardrobeFrame('sport', action).webp)
+    expect(sources).toEqual(activePreload)
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
     await wrapper.find('.xiaoxi-skin-toggle').trigger('click')
     await flushPromises()
-    expect(sources).toEqual(Object.values(ASSISTANT_MASCOT_ASSETS))
+    // 打开主抽屉后品牌头像复用同一份当前穿搭预加载缓存；切到卡通档再追加半身四态与旧全身资源。
+    expect(sources).toEqual([
+      ...activePreload,
+      ...Object.values(ASSISTANT_MASCOT_ASSETS),
+      ...Object.values(ASSISTANT_PET_ASSETS),
+    ])
 
     wrapper.unmount()
     vi.unstubAllGlobals()
   })
 
-  it('动态吉祥物随数据切换状态：待办提醒、模型反馈开心、雨天休息', async () => {
+  it('桌宠 64 帧与问候头像数据态：打开抽屉播 greet_talk，模型反馈与雨天休息正确映射', async () => {
     useCartoonSkin()
     const wrapper = mountAssistant()
-    expect(wrapper.find('.xiaoxi-mascot').attributes('data-state')).toBe('idle')
+    await flushPromises()
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('idle')
+    expect(wrapper.find('.xiaoxi-greeting__avatar .xiaoxi-mascot').attributes('data-state')).toBe('remind')
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-mascot').attributes('data-state')).toBe('remind')
+    // 主抽屉由关闭 → 打开：播欢迎问候动作帧（greet_talk 归一化为 16 动作 greet）。
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('greet')
 
     await wrapper.findAll('.xiaoxi-mood-chip')[0].trigger('click')
     await wrapper.find('.xiaoxi-primary-btn').trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-mascot').attributes('data-state')).toBe('happy')
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
     wrapper.unmount()
 
     mocks.fetchWeather.mockResolvedValue({ ...weather, weather: '小雨', advice: '有雨，建议室内运动。' })
     const rainyWrapper = mountAssistant()
-    await rainyWrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
-    expect(rainyWrapper.find('.xiaoxi-mascot').attributes('data-state')).toBe('rest')
-    expect(rainyWrapper.find('.xiaoxi-mascot img').attributes('src')).toBe(ASSISTANT_MASCOT_ASSETS.rest)
+    expect(rainyWrapper.find('.xiaoxi-greeting__avatar .xiaoxi-mascot').attributes('data-state')).toBe('rest')
+    expect(rainyWrapper.find('.xiaoxi-greeting__avatar .xiaoxi-mascot img').attributes('src')).toBe(ASSISTANT_MASCOT_ASSETS.rest)
     rainyWrapper.unmount()
   })
 
@@ -339,24 +368,26 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await avatar.trigger('click')
     await flushPromises()
     expect(wrapper.find('.xiaoxi-poke-bubble').text()).toContain('比个心')
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('happy')
+    // 品牌头像为 4 套穿搭 16 动作桌宠：戳一戳按反应态映射（happy→happy / remind→analyze / rest→hydrate / idle→greet）。
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
 
     await avatar.trigger('click')
     await flushPromises()
     expect(wrapper.find('.xiaoxi-poke-bubble').text()).toContain('待办')
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('remind')
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('analyze')
 
     const chips = wrapper.findAll('.xiaoxi-mood-chip')
     await chips[2].trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('rest')
+    // 选择心情后生成状态参考会触发桌宠欢呼反馈，气泡随后清除。
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
     await new Promise((resolve) => setTimeout(resolve, 260))
     await flushPromises()
     expect(wrapper.find('.xiaoxi-poke-bubble').exists()).toBe(false)
 
     await chips[0].trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('happy')
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
     wrapper.unmount()
   })
 
@@ -659,7 +690,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('收起态小气泡可拖动并记忆位置，松手不误弹面板，点击仍可展开', async () => {
+  it('收起态小气泡可拖动，松手重力回到底部停靠栏并记忆位置，不误弹面板，点击仍可展开', async () => {
+    useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 200 }))
     const wrapper = mountAssistant()
     await flushPromises()
@@ -672,14 +704,17 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     window.dispatchEvent(new MouseEvent('pointerup', { clientX: 340, clientY: 320, bubbles: true }))
     await nextTick()
 
-    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) ?? '{}')).toEqual({ x: 240, y: 220 })
-    expect(fab.attributes('style') ?? '').toContain('240px')
-
+    // 拖拽松手后的合成 click 被守卫吞掉，不误弹面板。
     await fab.trigger('click')
     await flushPromises()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
 
-    await new Promise((resolve) => window.setTimeout(resolve, 450))
+    // 重力回弹完成后落到底部停靠栏（x 保持拖动偏移 240，y 为停靠基线 664）并持久化。
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) ?? '{}')).toEqual({ x: 240, y: 664 })
+    expect(fab.attributes('style') ?? '').toContain('240px')
+
     await fab.trigger('click')
     await flushPromises()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
@@ -717,8 +752,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
       const top = Number((style.match(/top:\s*(\d+(?:\.\d+)?)px/) ?? [])[1])
       expect(left).toBeGreaterThanOrEqual(0)
       expect(top).toBeGreaterThanOrEqual(0)
-      expect(left).toBeLessThanOrEqual(390 - 96)
-      expect(top).toBeLessThanOrEqual(844 - 96)
+      expect(left).toBeLessThanOrEqual(390 - 84)
+      expect(top).toBeLessThanOrEqual(844 - 84)
       wrapper.unmount()
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
@@ -726,19 +761,20 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     }
   })
 
-  it('未展开的悬浮球空闲满 30 秒变为右侧箭头，点击打开，关闭后回到右侧动画精灵并重新计时', async () => {
+  it('未展开的悬浮球空闲满 10 秒变为右侧箭头，点击打开，关闭后回到原站位动画精灵并重新计时', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
     const wrapper = mountAssistant()
     const fab = wrapper.get('.xiaoxi-fab')
-    await vi.advanceTimersByTimeAsync(29_999)
+    await vi.advanceTimersByTimeAsync(9_999)
     expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(true)
     expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(false)
     expect((fab.element as HTMLElement).style.right).toBe('0px')
-    expect((fab.element as HTMLElement).style.top).toBe('180px')
+    // 收起箭头与桌宠脚底（底部地面线）对齐：180 + 96 - 56 = 220
+    expect((fab.element as HTMLElement).style.top).toBe('220px')
     await fab.trigger('click')
     await flushPromises()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
@@ -747,29 +783,125 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
     expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
-    expect((fab.element as HTMLElement).style.left).toBe(`${window.innerWidth - 96}px`)
-    expect((fab.element as HTMLElement).style.top).toBe('180px')
+    expect(petX(fab)).toBe(150)
+    expect(petY(fab)).toBe(180)
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) || '{}'))
-      .toEqual({ x: window.innerWidth - 96, y: 180 })
-    await vi.advanceTimersByTimeAsync(29_999)
+      .toEqual({ x: 150, y: 180 })
+    await vi.advanceTimersByTimeAsync(9_999)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     wrapper.unmount()
   })
 
-  it('侧边箭头可直接上下拖动，松手仍贴右侧并记住高度，拖动后的 click 不打开面板', async () => {
+  it('巡逻中空闲归边：释放底部停靠栏并贴底，悬停不再弹气泡；点击箭头展开后恢复巡逻停靠', async () => {
+    const originalWidth = window.innerWidth
+    const originalHeight = window.innerHeight
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 })
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+      const wrapper = mountAssistant()
+      await flushPromises()
+      await nextTick()
+      const greetingClose = wrapper.find('.xiaoxi-greeting__close')
+      if (greetingClose.exists()) {
+        await greetingClose.trigger('click')
+        await nextTick()
+        await vi.advanceTimersByTimeAsync(0)
+      }
+      expect(wrapper.get('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--patrol')
+      expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
+      expect(wrapper.find('.xiaoxi-pet-dock').exists()).toBe(true)
+
+      await vi.advanceTimersByTimeAsync(10_000)
+      await nextTick()
+      const edge = wrapper.get('.xiaoxi-fab--edge')
+      expect(edge.find('.xiaoxi-fab__arrow').exists()).toBe(true)
+      // 收回后释放 112px 底部停靠栏/主内容占位；箭头贴右下底部安全线 (900 - 56 - 8 = 836)
+      expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
+      expect(wrapper.find('.xiaoxi-pet-dock').exists()).toBe(false)
+      expect((edge.element as HTMLElement).style.top).toBe('836px')
+      expect((edge.element as HTMLElement).style.right).toBe('0px')
+
+      // 悬停收起箭头：只保留标签高亮/tooltip，不弹桌宠 hover 气泡、不进入悬停态
+      await edge.trigger('mouseenter')
+      await nextTick()
+      expect(wrapper.find('.xiaoxi-pet-bubble').exists()).toBe(false)
+      expect(edge.classes()).not.toContain('xiaoxi-fab--hovering')
+      await edge.trigger('mouseleave')
+      await nextTick()
+
+      // 点击箭头 → 抽屉；关闭 → 回到巡逻并恢复底部停靠栏占位
+      await edge.trigger('click')
+      await flushPromises()
+      expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+      expect((wrapper.get('.xiaoxi-fab').element as HTMLElement).style.display).toBe('none')
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(350)
+      await nextTick()
+      expect(wrapper.get('.xiaoxi-fab').classes()).not.toContain('xiaoxi-fab--edge')
+      expect(wrapper.get('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--patrol')
+      expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
+      expect(wrapper.find('.xiaoxi-pet-dock').exists()).toBe(true)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight })
+    }
+  })
+
+  it('自定义站位点击打开/关闭面板后保持原位，10 秒归边箭头与再次开关面板都不覆盖原站位', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 320, y: 260 }))
+    const wrapper = mountAssistant()
+    await flushPromises()
+    const fab = wrapper.get('.xiaoxi-fab')
+    expect(petX(fab)).toBe(320)
+    expect(petY(fab)).toBe(260)
+
+    // 点击打开面板 → Esc 关闭：应回到用户拖到的 (320, 260)，而不是右侧边栏
+    await fab.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(petX(wrapper.get('.xiaoxi-fab'))).toBe(320)
+    expect(petY(wrapper.get('.xiaoxi-fab'))).toBe(260)
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({ x: 320, y: 260 })
+
+    // 再打开并静置 10 秒：收回侧边箭头，但不得覆盖已保存的站位
+    await wrapper.get('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(10_000)
+    await nextTick()
+    expect(wrapper.get('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--edge')
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({ x: 320, y: 260 })
+
+    // 点击箭头打开再关闭：回到原站位
+    await wrapper.get('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(petX(wrapper.get('.xiaoxi-fab'))).toBe(320)
+    expect(petY(wrapper.get('.xiaoxi-fab'))).toBe(260)
+    wrapper.unmount()
+  })
+
+  it('侧边箭头可直接上下拖动，松手仍贴右侧并记住高度，不改写本体站位，拖动后的 click 不打开面板', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 100, y: 180 }))
     const wrapper = mountAssistant()
-    await vi.advanceTimersByTimeAsync(30_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     const tab = wrapper.get('.xiaoxi-fab--edge')
     const style = (tab.element as HTMLElement).style
     await tab.trigger('pointerdown', { button: 0, clientX: window.innerWidth - 10, clientY: 200 })
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: window.innerWidth - 10, clientY: 320 }))
     await nextTick()
     expect(tab.classes()).toContain('xiaoxi-fab--dragging')
-    expect(style.top).toBe('300px')
+    expect(style.top).toBe('340px')
     expect(style.right).toBe('0px')
     window.dispatchEvent(new MouseEvent('pointerup'))
     await tab.trigger('click')
@@ -777,22 +909,22 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(tab.classes()).not.toContain('xiaoxi-fab--dragging')
     expect(tab.find('.xiaoxi-fab__arrow').exists()).toBe(true)
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 96, y: 300 })
+      .toEqual({ x: 100, y: 180 })
 
     await tab.trigger('click')
     await flushPromises()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await vi.advanceTimersByTimeAsync(30_000)
-    expect(wrapper.get('.xiaoxi-fab--edge').attributes('style')).toContain('top: 300px')
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(wrapper.get('.xiaoxi-fab--edge').attributes('style')).toContain('top: 340px')
     wrapper.unmount()
   })
 
-  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，继续自由拖动并重新参与空闲计时', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，松手重力落到底部停靠栏并重新参与空闲归边', async () => {
+    useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
     const wrapper = mountAssistant()
-    await vi.advanceTimersByTimeAsync(30_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     const fab = wrapper.get('.xiaoxi-fab')
     const style = (fab.element as HTMLElement).style
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
@@ -806,21 +938,26 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.classes()).toContain('xiaoxi-fab--dragging')
     expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
     expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
-    expect(style.left).toBe(`${window.innerWidth - 96 - 40}px`)
-    expect(style.top).toBe('210px')
+    expect(petX(fab)).toBe(window.innerWidth - 96 - 40)
+    expect(petY(fab)).toBe(250)
 
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: startX - 160, clientY: 260 }))
     await nextTick()
-    expect(style.left).toBe(`${window.innerWidth - 96 - 160}px`)
-    expect(style.top).toBe('240px')
+    expect(petX(fab)).toBe(window.innerWidth - 96 - 160)
+    expect(petY(fab)).toBe(280)
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
     expect(fab.classes()).not.toContain('xiaoxi-fab--dragging')
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
-    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 96 - 160, y: 240 })
 
-    await vi.advanceTimersByTimeAsync(29_999)
+    // 松手后重力回弹约 0.7s 落到底部停靠栏：x 保持被拖出的位置，y 落在底部基线。
+    await vi.advanceTimersByTimeAsync(800)
+    await nextTick()
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
+      .toEqual({ x: window.innerWidth - 96 - 160, y: 664 })
+
+    // 归边空闲计时从松手时重新起算：总计 10 秒时刻才收成侧边箭头。
+    await vi.advanceTimersByTimeAsync(9_199)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
@@ -829,8 +966,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
   it('箭头上下不越界，手势没有合成 click 时也能立即轻点打开', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    // 该用例验证箭头上下钳制，固定一个已知位置，避免依赖默认安全角落位置。
+    window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
     const wrapper = mountAssistant()
-    await vi.advanceTimersByTimeAsync(30_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     const tab = wrapper.get('.xiaoxi-fab--edge')
     const x = window.innerWidth - 12
     const drag = async (from: number, to: number) => {
@@ -855,27 +994,36 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('拖动时不会自动归边，松手后重新计时并按当前高度贴右侧', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  it('拖动时不会自动归边，松手重力落到底部停靠栏并重新计时归边，归边不覆盖已记忆的站位', async () => {
+    useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 200 }))
     const wrapper = mountAssistant()
     const fab = wrapper.get('.xiaoxi-fab')
-    await vi.advanceTimersByTimeAsync(25_000)
+    await vi.advanceTimersByTimeAsync(9_000)
     fab.element.dispatchEvent(new MouseEvent('pointerdown', { clientX: 200, clientY: 200, bubbles: true }))
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: 300, clientY: 250, bubbles: true }))
-    await vi.advanceTimersByTimeAsync(35_000)
+    await vi.advanceTimersByTimeAsync(15_000)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     window.dispatchEvent(new MouseEvent('pointerup'))
-    await vi.advanceTimersByTimeAsync(29_999)
+    await nextTick()
+
+    // 重力回弹完成：x 保持 300，y 停到底部停靠基线 664，并写入站位记忆。
+    await vi.advanceTimersByTimeAsync(800)
+    await nextTick()
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
+      .toEqual({ x: 300, y: 664 })
+
+    // 归边倒计时从松手时重新计算：再过 9.2 秒仍未归边，满 10 秒后贴上右侧箭头，且不改写已记忆的站位。
+    await vi.advanceTimersByTimeAsync(9_199)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 96, y: 250 })
+      .toEqual({ x: 300, y: 664 })
     wrapper.unmount()
   })
 
-  it('面板展开后空闲 30 秒自动收起为侧边箭头，再次打开保留对话记录', async () => {
+  it('面板展开后无交互满 10 秒自动收回侧边箭头，再次打开保留对话记录', async () => {
     vi.useFakeTimers({
       toFake: ['setTimeout', 'clearTimeout', 'Date'],
     })
@@ -887,7 +1035,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
     expect(wrapper.findAll('.xiaoxi-chat__message')).toHaveLength(2)
 
-    await vi.advanceTimersByTimeAsync(29_999)
+    await vi.advanceTimersByTimeAsync(9_999)
     await nextTick()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
 
@@ -904,7 +1052,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('面板内交互会重置 30 秒空闲计时', async () => {
+  it('面板内交互会重置 10 秒空闲计时', async () => {
     vi.useFakeTimers({
       toFake: ['setTimeout', 'clearTimeout', 'Date'],
     })
@@ -913,19 +1061,19 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
 
-    await vi.advanceTimersByTimeAsync(20_000)
+    await vi.advanceTimersByTimeAsync(6_000)
     await wrapper.find('#xiaoxi-panel').trigger('pointerdown')
-    await vi.advanceTimersByTimeAsync(20_000)
+    await vi.advanceTimersByTimeAsync(6_000)
     await nextTick()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
 
-    await vi.advanceTimersByTimeAsync(10_000)
+    await vi.advanceTimersByTimeAsync(4_000)
     await nextTick()
     expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
     wrapper.unmount()
   })
 
-  it('输入框有未发送草稿时暂停倒计时，清空后重新计时', async () => {
+  it('输入框有未发送草稿但停止输入后，无交互满 10 秒仍收回侧边栏，重新打开保留草稿', async () => {
     vi.useFakeTimers({
       toFake: ['setTimeout', 'clearTimeout', 'Date'],
     })
@@ -935,17 +1083,18 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
 
     await wrapper.find('.xiaoxi-chat__input').setValue('我今晚适合练什么？')
-    await vi.advanceTimersByTimeAsync(60_000)
+    await vi.advanceTimersByTimeAsync(9_999)
     await nextTick()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
-
-    await wrapper.find('.xiaoxi-chat__input').setValue('')
-    await vi.advanceTimersByTimeAsync(29_999)
-    await nextTick()
-    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
     await vi.advanceTimersByTimeAsync(400)
     await nextTick()
     expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('.xiaoxi-fab--edge').exists()).toBe(true)
+
+    await wrapper.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    expect((wrapper.find('.xiaoxi-chat__input').element as HTMLTextAreaElement).value).toBe('我今晚适合练什么？')
     wrapper.unmount()
   })
 
@@ -973,21 +1122,33 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     resolveChat!(chatReply)
     await flushPromises()
-    await vi.advanceTimersByTimeAsync(29_999)
+    await vi.advanceTimersByTimeAsync(9_999)
     await nextTick()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
-    await vi.advanceTimersByTimeAsync(400)
+    await vi.advanceTimersByTimeAsync(1)
     await nextTick()
     expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
     wrapper.unmount()
   })
 
-  it('互动气泡可摸头、按需查询日程、天气与已发布等级，日程链接直达计划', async () => {
+  it('问候气泡默认只展示问候语，互动与换装按需展开；可摸头、查询日程/天气/等级，日程链接直达计划', async () => {
     useCompanionClock('18:30:00')
     mocks.listMyTests.mockResolvedValue([{ batchMode: 'FORMAL', ruleSetDemo: false, grade: '良好' }])
     const wrapper = mountAssistant()
     await flushPromises()
     const bubble = wrapper.get('.xiaoxi-greeting')
+    const more = bubble.get('[data-testid="xiaoxi-greeting-more"]')
+    // 默认折叠：不直接展示互动区与“小析装扮”
+    expect(more.attributes('aria-expanded')).toBe('false')
+    expect(bubble.find('.xiaoxi-companion').exists()).toBe(false)
+    expect(bubble.find('.pet-wardrobe').exists()).toBe(false)
+    await more.trigger('click')
+    expect(bubble.get('[data-testid="xiaoxi-greeting-more"]').attributes('aria-expanded')).toBe('true')
+    expect(bubble.findAll('.xiaoxi-companion__action')).toHaveLength(4)
+    expect(bubble.find('.pet-wardrobe').exists()).toBe(true)
+    await bubble.get('[data-testid="xiaoxi-greeting-more"]').trigger('click')
+    expect(bubble.find('.xiaoxi-companion').exists()).toBe(false)
+    await bubble.get('[data-testid="xiaoxi-greeting-more"]').trigger('click')
     await bubble.get('[data-topic="pet"]').trigger('click')
     expect(bubble.text()).toContain('比个心')
     await bubble.get('[data-topic="weather"]').trigger('click')
@@ -1046,6 +1207,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
     const fab = wrapper.get('.xiaoxi-fab')
     await fab.trigger('contextmenu')
+    await nextTick()
+    expect(wrapper.find('.xiaoxi-pet-menu').exists()).toBe(true)
+    await wrapper.get('.xiaoxi-pet-menu [data-action="companion"]').trigger('click')
+    await nextTick()
     expect(wrapper.get('.xiaoxi-greeting__dnd').text()).toBe('恢复提醒')
     await wrapper.get('.xiaoxi-greeting__dnd').trigger('click')
     expect(window.localStorage.getItem(ASSISTANT_GREETING_DND_STORAGE_KEY)).toBeNull()
@@ -1067,6 +1232,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     const wrapper = mountAssistant()
     await flushPromises()
     const view = wrapper.get('.xiaoxi-greeting')
+    await view.get('[data-testid="xiaoxi-greeting-more"]').trigger('click')
     await view.get('[data-topic="progress"]').trigger('click')
     await view.get('[data-topic="pet"]').trigger('click')
     finish([{ grade: '良好' }])
@@ -1206,11 +1372,11 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
     expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
-    expect(fabElement.style.left).toBe(`${window.innerWidth - 96}px`)
+    expect(petX(wrapper.get('.xiaoxi-fab'))).toBe(window.innerWidth - 96)
     wrapper.unmount()
   })
 
-  it('点击面板外任意位置即可关闭并收回到右侧小析精灵，面板内点击不会误关', async () => {
+  it('点击面板外任意位置即可关闭并回到原站位小析精灵，面板内点击不会误关', async () => {
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 120, y: 200 }))
     const wrapper = mountAssistant()
     const waitLeave = () => new Promise((resolve) => window.setTimeout(resolve, 300))
@@ -1241,8 +1407,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
     expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
-    expect((fab.element as HTMLElement).style.left).toBe(`${window.innerWidth - 96}px`)
-    expect((fab.element as HTMLElement).style.top).toBe('200px')
+    expect(petX(fab)).toBe(120)
+    expect(petY(fab)).toBe(200)
 
     // 键盘触发的外部 click（无 pointerdown）同样可关闭
     await fab.trigger('click')
@@ -1277,19 +1443,32 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('悬浮球、问候气泡、面板标题与对话头像统一使用四态透明 PNG', async () => {
+  it('桌宠使用 64 帧逐帧 PNG，问候与对话头像继续使用半身四态透明 PNG', async () => {
     useCartoonSkin()
     const wrapper = mountAssistant()
     await flushPromises()
 
     const expectedRemind = ASSISTANT_MASCOT_ASSETS.remind
-    expect(wrapper.find('.xiaoxi-fab__mascot img').attributes('src')).toBe(expectedRemind)
+    const pet = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet')
+    expect(pet.exists()).toBe(true)
+    expect(pet.attributes('data-frame')).toBe('idle')
+    expect(pet.attributes('data-render-mode')).toBe('frame')
+    const fabFrame = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame')
+    expect(fabFrame.exists()).toBe(true)
+    expect(fabFrame.attributes('src')).toBe(xiaoXiWardrobeFrame('sport', 'idle').webp)
+    expect(fabFrame.attributes('draggable')).toBe('false')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet__sprite').exists()).toBe(false)
     expect(wrapper.find('.xiaoxi-greeting__avatar img').attributes('src')).toBe(expectedRemind)
     expect(wrapper.find('.xiaoxi-greeting__avatar img').attributes('draggable')).toBe('false')
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-brand__mascot img').attributes('src')).toBe(expectedRemind)
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').exists()).toBe(true)
+    const brandFrame = wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet__frame')
+    expect(brandFrame.exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('greet')
+    expect(brandFrame.attributes('src')).toBe(xiaoXiWardrobeFrame('sport', 'greet').webp)
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet__sprite').exists()).toBe(false)
 
     await wrapper.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
@@ -1575,7 +1754,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('输入框仅聚焦未输入时也暂停 30 秒空闲自动收起，失焦后重新计时', async () => {
+  it('输入框仅聚焦未输入、无其他交互满 10 秒也自动收回侧边栏', async () => {
     vi.useFakeTimers({
       toFake: ['setTimeout', 'clearTimeout', 'Date'],
     })
@@ -1586,17 +1765,14 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     const input = wrapper.find('.xiaoxi-chat__input')
     await input.trigger('focus')
-    await vi.advanceTimersByTimeAsync(60_000)
+    await vi.advanceTimersByTimeAsync(9_999)
     await nextTick()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
-
-    await input.trigger('blur')
-    await vi.advanceTimersByTimeAsync(29_999)
-    await nextTick()
-    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
     await vi.advanceTimersByTimeAsync(400)
     await nextTick()
     expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('.xiaoxi-fab--edge .xiaoxi-fab__arrow').exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -1736,8 +1912,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     expect(wrapper.find('.xiaoxi-fab').attributes('data-xiaoxi-skin')).toBe('default')
     expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-skin--default')
-    expect(wrapper.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(true)
-    expect(wrapper.find('.xiaoxi-fab__mascot img').exists()).toBe(false)
+    // 收起态/品牌位统一使用 64 帧逐帧桌宠；默认档的 SVG 标识保留在问候与对话头像。
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame').exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
 
     const greeting = wrapper.find('.xiaoxi-greeting')
     expect(greeting.exists()).toBe(true)
@@ -1751,8 +1929,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     const panel = wrapper.find('#xiaoxi-panel')
     expect(panel.attributes('data-xiaoxi-skin')).toBe('default')
     expect(panel.classes()).toContain('xiaoxi-skin--default')
-    expect(panel.find('.xiaoxi-brand__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(true)
-    expect(panel.find('.xiaoxi-brand__mascot img').exists()).toBe(false)
+    expect(panel.find('.xiaoxi-brand__mascot .xiaoxi-pet').exists()).toBe(true)
+    expect(panel.find('.xiaoxi-brand__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
+    expect(panel.find('.xiaoxi-brand__mascot .xiaoxi-pet__frame').exists()).toBe(true)
 
     await wrapper.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
@@ -1814,8 +1993,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
     expect(cartoon.find('.xiaoxi-fab').attributes('data-xiaoxi-skin')).toBe('cartoon')
     expect(cartoon.find('.xiaoxi-fab').classes()).toContain('xiaoxi-skin--cartoon')
-    expect(cartoon.find('.xiaoxi-fab__mascot img').exists()).toBe(true)
-    expect(cartoon.find('.xiaoxi-fab__mascot svg').exists()).toBe(false)
+    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(true)
+    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame').exists()).toBe(true)
+    // 卡通档不渲染默认 SVG 标识；配饰/徽标叠加层为独立 SVG，不计入默认标识。
+    expect(cartoon.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
     cartoon.unmount()
 
     window.localStorage.setItem(ASSISTANT_SKIN_STORAGE_KEY, 'skins')
@@ -1823,8 +2004,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     const fallback = mountAssistant()
     await flushPromises()
     expect(fallback.find('.xiaoxi-fab').attributes('data-xiaoxi-skin')).toBe('default')
-    expect(fallback.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(true)
-    expect(fallback.find('.xiaoxi-fab__mascot img').exists()).toBe(false)
+    expect(fallback.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(true)
+    expect(fallback.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
+    expect(fallback.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame').exists()).toBe(true)
     fallback.unmount()
   })
 
@@ -1841,3 +2023,349 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 })
+
+describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () => {
+  const fakeTimers = () =>
+    vi.useFakeTimers({
+      now: new Date('2026-12-30T10:00:00'),
+      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    window.localStorage.clear()
+    initializeAssistantSkin(true)
+    mocks.fetchWeather.mockResolvedValue(weather)
+    mocks.listMyTests.mockResolvedValue([])
+    mocks.fetchSummary.mockResolvedValue(summary)
+    mocks.generateMoodHint.mockResolvedValue(moodHint)
+    mocks.sendChat.mockResolvedValue(chatReply)
+    mocks.push.mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    document.body.innerHTML = ''
+    document.body.className = ''
+    vi.restoreAllMocks()
+  })
+
+  it('窄屏默认安全停靠右下角；右键弹层可换装/配饰/散步/停靠/隐藏恢复', async () => {
+    fakeTimers()
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await nextTick()
+
+    const fabW = wrapper.find('.xiaoxi-fab')
+    expect(petX(fabW)).toBe(window.innerWidth - 96)
+    expect(petY(fabW)).toBe(window.innerHeight - 96 - 12)
+    expect(wrapper.find('.xiaoxi-fab').classes()).not.toContain('xiaoxi-fab--patrol')
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
+    expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
+
+    await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+    await nextTick()
+    await wrapper.find('.xiaoxi-pet-menu [data-action="companion"]').trigger('click')
+    await nextTick()
+    expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="xiaoxi-greeting-more"]').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('.pet-wardrobe').exists()).toBe(true)
+    expect(wrapper.findAll('.pet-wardrobe__outfit')).toHaveLength(4)
+
+    // 换装 + 配饰开关实时生效并持久化：抽屉旧选项 training 归一化为新穿搭 casual。
+    await wrapper.find('.pet-wardrobe__outfit[data-outfit="training"]').trigger('click')
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-outfit')).toBe('casual')
+    expect(window.localStorage.getItem(XIAO_XI_WARDROBE_STORAGE_KEY)).toBe('casual')
+    expect(window.localStorage.getItem(ASSISTANT_OUTFIT_STORAGE_KEY)).toBe('training')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('casual')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-accessories')).toBe('on')
+
+    await wrapper.find('[aria-label="显示配饰"]').trigger('click')
+    expect(window.localStorage.getItem(ASSISTANT_ACCESSORIES_STORAGE_KEY)).toBe('off')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-accessories')).toBe('off')
+
+    // 显式开启散步：进入底部安全停靠栏并让主内容让出空间；关闭互动弹层后开始水平移动
+    await wrapper.find('[aria-label="桌面散步模式"]').trigger('click')
+    await nextTick()
+    expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
+    expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--patrol')
+    expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
+    // 互动弹层打开时桌宠暂停；关闭弹层后恢复散步
+    await wrapper.find('.xiaoxi-greeting__close').trigger('click')
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--walking')
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('walk')
+    const startLeft = petX(wrapper.find('.xiaoxi-fab'))
+    await vi.advanceTimersByTimeAsync(500)
+    const walkedLeft = petX(wrapper.find('.xiaoxi-fab'))
+    expect(walkedLeft).toBeLessThan(startLeft)
+    expect(walkedLeft).toBeGreaterThanOrEqual(12)
+
+    // 停靠到角落：右键菜单直接停靠，退出散步、回到右下安全区、移除底部占位
+    await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+    await nextTick()
+    await wrapper.find('.xiaoxi-pet-menu [data-action="dock"]').trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('off')
+    expect(wrapper.find('.xiaoxi-fab').classes()).not.toContain('xiaoxi-fab--patrol')
+    expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
+    expect(petX(wrapper.find('.xiaoxi-fab'))).toBe(window.innerWidth - 96)
+    expect(petY(wrapper.find('.xiaoxi-fab'))).toBe(window.innerHeight - 96 - 12)
+
+    // 隐藏 → 恢复入口 → 恢复显示
+    await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+    await nextTick()
+    await wrapper.find('.xiaoxi-pet-menu [data-action="hide"]').trigger('click')
+    await nextTick()
+    expect((wrapper.find('.xiaoxi-fab').element as HTMLElement).style.display).toBe('none')
+    expect(wrapper.find('.xiaoxi-pet-restore').exists()).toBe(true)
+    expect(window.localStorage.getItem(ASSISTANT_HIDDEN_STORAGE_KEY)).toBe('1')
+    expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
+
+    await wrapper.find('.xiaoxi-pet-restore').trigger('click')
+    await nextTick()
+    expect(window.localStorage.getItem(ASSISTANT_HIDDEN_STORAGE_KEY)).toBeNull()
+    expect(wrapper.find('.xiaoxi-pet-restore').exists()).toBe(false)
+    expect((wrapper.find('.xiaoxi-fab').element as HTMLElement).style.display).not.toBe('none')
+
+    wrapper.unmount()
+    expect(document.body.className).not.toContain('assistant-patrol-on')
+  })
+
+  it('宽屏默认进入底部安全停靠栏散步；悬停暂停，打开抽屉暂停并隐藏，关闭后恢复', async () => {
+    const originalWidth = window.innerWidth
+    const originalHeight = window.innerHeight
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 })
+      fakeTimers()
+      const wrapper = mountAssistant()
+      await flushPromises()
+      await nextTick()
+      // 关闭挂载时的主动问候，避免弹层暂停散步影响默认散步断言。
+      if (wrapper.find('.xiaoxi-greeting__close').exists()) {
+        await wrapper.find('.xiaoxi-greeting__close').trigger('click')
+        await nextTick()
+        await vi.advanceTimersByTimeAsync(0)
+      }
+
+      const readStyle = () => {
+        const el = wrapper.find('.xiaoxi-fab')
+        return { left: petX(el), top: petY(el) }
+      }
+      expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--patrol')
+      expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--walking')
+      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('walk')
+      expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
+      const initial = readStyle()
+      // 轨道：left=12，right=1440-96-12=1332，y=900-96-8=796
+      expect(initial.top).toBe(900 - 96 - 8)
+      expect(initial.left).toBeGreaterThanOrEqual(12)
+      expect(initial.left).toBeLessThanOrEqual(1440 - 96 - 12)
+
+      await vi.advanceTimersByTimeAsync(500)
+      const walked = readStyle()
+      expect(walked.left).toBeLessThan(initial.left)
+      expect(walked.left).toBeGreaterThanOrEqual(12)
+
+      // 悬停：暂停 + 名称 tooltip 数据；不足 550ms 不弹互动卡
+      await wrapper.find('.xiaoxi-fab').trigger('mouseenter')
+      await nextTick()
+      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).not.toBe('walk')
+      expect(wrapper.find('.xiaoxi-fab').attributes('data-outfit-label')).toBe('运动装')
+      const hovered = readStyle()
+      await vi.advanceTimersByTimeAsync(300)
+      expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
+      expect(readStyle().left).toBe(hovered.left)
+
+      await wrapper.find('.xiaoxi-fab').trigger('mouseleave')
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(300)
+      expect(readStyle().left).toBeLessThan(hovered.left)
+      const beforeOpen = readStyle().left
+
+      // 打开抽屉：桌宠隐藏、散步暂停；等待 900ms 不移动
+      await wrapper.find('.xiaoxi-fab').trigger('click')
+      await flushPromises()
+      await nextTick()
+      expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+      expect((wrapper.find('.xiaoxi-fab').element as HTMLElement).style.display).toBe('none')
+      await vi.advanceTimersByTimeAsync(900)
+      await wrapper.find('.xiaoxi-panel__actions .xiaoxi-icon-btn:last-child').trigger('click')
+      await flushPromises()
+      await nextTick()
+      const restored = readStyle()
+      expect(restored.top).toBe(900 - 96 - 8)
+      expect(Math.abs(restored.left - beforeOpen)).toBeLessThanOrEqual(1)
+      // Transition 离场动画结束后面板从 DOM 移除；桌宠在关闭后立即恢复散步
+      await vi.advanceTimersByTimeAsync(350)
+      expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
+      expect(readStyle().left).toBeLessThan(restored.left)
+      wrapper.unmount()
+      expect(document.body.className).not.toContain('assistant-patrol-on')
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight })
+    }
+  })
+
+  it('双击桌宠摸摸头：第二击收回刚打开的抽屉并显示 react/气泡，气泡自动收起且冷却内不再弹', async () => {
+    fakeTimers()
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await nextTick()
+    const fab = wrapper.find('.xiaoxi-fab')
+    const cx = window.innerWidth - 96 + 48
+    const cy = window.innerHeight - 96 - 12 + 48
+
+    await fab.trigger('click', { clientX: cx, clientY: cy })
+    await nextTick()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+
+    // 320ms 内第二击落在桌宠附近 → 摸摸头并收回抽屉
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy }))
+    await nextTick()
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(350)
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('react')
+    const bubble = wrapper.find('.xiaoxi-pet-bubble')
+    expect(bubble.exists()).toBe(true)
+    expect(bubble.text().trim().length).toBeGreaterThan(2)
+
+    await vi.advanceTimersByTimeAsync(900)
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('happy')
+    await vi.advanceTimersByTimeAsync(1700)
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
+    expect(wrapper.find('.xiaoxi-pet-bubble').exists()).toBe(false)
+
+    // 冷却内（<4s）再次双击：仍反馈 react，但不再弹气泡
+    await fab.trigger('click', { clientX: cx, clientY: cy })
+    await nextTick()
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy }))
+    await nextTick()
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(350)
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('react')
+    expect(wrapper.find('.xiaoxi-pet-bubble').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('prefers-reduced-motion：宽屏默认不散步、不占底部空间，仍可换装并显示说明', async () => {
+    const originalWidth = window.innerWidth
+    const originalHeight = window.innerHeight
+    const originalMatchMedia = window.matchMedia
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 })
+      window.matchMedia = ((query: string) => ({
+        matches: String(query).includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      })) as unknown as typeof window.matchMedia
+      fakeTimers()
+      const wrapper = mountAssistant()
+      await flushPromises()
+      await nextTick()
+
+      const left = (wrapper.find('.xiaoxi-fab').element as HTMLElement).style.left
+      expect(wrapper.find('.xiaoxi-fab').classes()).not.toContain('xiaoxi-fab--patrol')
+      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
+      expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
+      await vi.advanceTimersByTimeAsync(1200)
+      expect((wrapper.find('.xiaoxi-fab').element as HTMLElement).style.left).toBe(left)
+
+      await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+      await nextTick()
+      await wrapper.find('.xiaoxi-pet-menu [data-action="companion"]').trigger('click')
+      await nextTick()
+      expect(wrapper.find('[aria-label="桌面散步模式"] small').text()).toContain('减少动态效果')
+      await wrapper.find('.pet-wardrobe__outfit[data-outfit="rest"]').trigger('click')
+      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-outfit')).toBe('rest')
+      expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('rest')
+      wrapper.unmount()
+    } finally {
+      window.matchMedia = originalMatchMedia
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight })
+    }
+  })
+
+  it('右键菜单「穿搭与帧预设」可切换固定帧组并持久化，切回自动跟随恢复状态驱动', async () => {
+    fakeTimers()
+    window.localStorage.removeItem('xiaoxi.pet.framePreset.v1')
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await nextTick()
+
+    await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+    await nextTick()
+    // 顶层「切换穿搭」子菜单：四套服装 id 为 sport/casual/study/rest，手动选择即时生效并持久化。
+    const outfitTrigger = wrapper.find('.xiaoxi-pet-menu [data-action="outfit"]')
+    expect(outfitTrigger.exists()).toBe(true)
+    expect(outfitTrigger.text()).toContain('切换穿搭')
+    await outfitTrigger.trigger('click')
+    await nextTick()
+    const outfitButtons = wrapper.findAll('.xiaoxi-pet-menu__sub--presets [data-outfit]')
+    expect(outfitButtons.map((node) => node.attributes('data-outfit'))).toEqual(['sport', 'casual', 'study', 'rest'])
+    expect(outfitButtons.map((node) => node.text())).toEqual([
+      expect.stringContaining('运动装'),
+      expect.stringContaining('训练装'),
+      expect.stringContaining('复习装'),
+      expect.stringContaining('休息装'),
+    ])
+    await wrapper.find('.xiaoxi-pet-menu [data-outfit="study"]').trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(window.localStorage.getItem(XIAO_XI_WARDROBE_STORAGE_KEY)).toBe('study')
+    expect(window.localStorage.getItem(ASSISTANT_OUTFIT_STORAGE_KEY)).toBe('review')
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-outfit')).toBe('study')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('study')
+
+    await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+    await nextTick()
+    const trigger = wrapper.find('.xiaoxi-pet-menu [data-action="preset"]')
+    expect(trigger.exists()).toBe(true)
+    expect(trigger.text()).toContain('穿搭与帧预设')
+    await trigger.trigger('click')
+    await nextTick()
+    const presets = wrapper.findAll('.xiaoxi-pet-menu__sub--presets [data-preset]')
+    expect(presets.map((node) => node.attributes('data-preset'))).toEqual(['auto', 'calm', 'walking', 'focus', 'cheer', 'rest'])
+    expect(wrapper.findAll('.xiaoxi-pet-menu__sub--presets [data-outfit]')).toHaveLength(0)
+
+    await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="cheer"]').trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe('cheer')
+    await vi.advanceTimersByTimeAsync(300)
+    await nextTick()
+    expect(wrapper.find('.xiaoxi-pet-menu').exists()).toBe(false)
+    // 固定帧组里的 pom_cheer → 新 16 动作 happy；同时手动选择的 study 穿搭不被覆盖。
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('study')
+
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+
+    await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
+    await nextTick()
+    await wrapper.find('.xiaoxi-pet-menu [data-action="preset"]').trigger('click')
+    await nextTick()
+    await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="auto"]').trigger('click')
+    await nextTick()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('idle')
+    wrapper.unmount()
+  })
+})
+
+
