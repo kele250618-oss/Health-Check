@@ -3827,9 +3827,10 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'
 - **散步点击失效修复**：`XiaoXiPetOverlay.vue` 与 `XiaoXiAssistant.vue` 的 `:active` 缩放不再作用于带内联 `translate3d` 的命中按钮，改为只缩放内部 `.xiaoxi-fab__mascot`；`PetCanvasRenderer.vue` 仅在开始拖拽/关闭巡逻/收进侧边时清空 `patrolX`，避免悬停/按压暂停步态导致 Canvas 锚点与命中框脱节。
 - **验证**：`vue-tsc --noEmit` exit 0；`vitest run` **88 文件 / 742 项通过**；`vite build` exit 0（25.55s）。无头夹具 1440×900：散步 Q 版 → 悬停/按下均为同一 Q 版圆头短身比例（招手条第 0 帧），散步中 mousedown 命中按钮矩形稳定、click 后 `greet_chat` 且面板成功打开。未生成新图片（仅复用现有 Q 版图集重建招手帧），未改后端、评分规则、权限与 `position: fixed` 非挤压抽屉。
 
-### 2026-12-30 21:28～21:45 小析桌面端独立桌宠窗口（随本轮修复一并上传）
+## 2026-12-30 22:40 桌面端（真实桌面宠物）已移除，仅保留 Web 版小析桌宠
 
-- **实现**：`desktop/` 新增独立透明置顶桌宠窗口：`tauri.conf.json` 增加 `pet` 窗口（150×170、透明、无边框、置顶、跳过任务栏、`pet.html`），主窗口改为 380×640 面板且启动隐藏；`DesktopPetWindow.vue` + `pet-main.ts` + `pet.html` 使用 v6 Q 版 32 姿态图集绘制、桌宠在桌面坐标系内散步/拖拽/重力回落/睡眠/点击打开主面板；`lib.rs` 增加托盘“显示 / 隐藏桌面桌宠”与 `desktop_pet_show_panel` / `desktop_pet_hide_panel` 命令；`App.vue` 面板收起时隐藏主窗口；`desktop/public/pet/outfits/` 同步 v6 四套图集；`vite.config.ts` 输出 `main` + `pet` 双入口。
-- **同时纳入**：21:15 小析 Q 版招手帧/点击命中修复的工作区版本（`frontend/public/pet/wave` 全量 Q 版重建、`preprocess_xiaoxi_wave_q.py`、`xiaoxiWardrobe.ts` 缓存版本、`PetCanvasRenderer`/`XiaoXiPetOverlay`/`XiaoXiAssistant`/`renderMath` 等）、`docs/小析桌宠散步模式_分动作帧生成与接入需求.md` 等文档登记（仅文档，未实施新散步帧）。
-- **验证**：frontend `npm run typecheck` exit 0、`npm test` **88 文件 / 742 项通过**、`npm run build` exit 0（14.72s）；desktop `npm run typecheck` exit 0、`npm run build` exit 0（1.91s，产出 `dist/pet.html`）；Tauri 配置 JSON 有效。本机 `cargo check` 因环境缺少可用 MSVC linker（`link.exe` exit 1104）未能完成，未实际启动 Tauri 打包后的新桌宠窗口。
-- **边界**：未改后端接口、数据库、评分规则、权限与 AI 抽屉布局；桌面端 Web 构建通过，但 Tauri Rust 窗口的打包/实机运行需在具备 MSVC 工具链的环境补验。
+- 按用户确认：「只想把网页端 AI 助手做成桌宠样式，不需要真实桌面宠物」。
+- 已移除：`desktop/` 整个 Tauri 2 独立桌面端工程（含 `pet.html`、`DesktopPetWindow.vue`、双窗口 `main`/`pet`、托盘、`xiaokang-desktop.exe` 及桌面端专属素材）；`docs/evidence/xiaoxi-desktop-pet-20261230/`；`docs/桌面AI小助手_小康_需求分析与实现提示词.md`；`scripts/process_xiaoxi_sprites.py` 中 desktop 输出分支；近期 desktop 验收记录（21:28～22:19）。
+- 已清理：`.runtime/desktop-target*`、`rust-extract`、`rust-home`、`cargo-home`、`cargo`、`xiaoxi-native`、`webview2-data*`、`tmp-link`、Rust 安装包/日志及桌面截图等，共释放约 **19.3 GB**；`.runtime` 由约 19.3 GB 降至约 1.56 GB。
+- 保留：`frontend/` Web 版小析桌宠（AI 抽屉 + 悬浮小析 + Canvas/64 帧/动作机/侧边栏归边/调试台/持久化）；`backend/`（含 `/api/v1/ext/assistant/*` 接口，Web AI 助手仍可能使用，未改）；`mobile/` 小程序；`frontend/` 全部测试与构建基线。
+- 说明：`desktop/` 源码曾进入提交 `ec628f8`（2026-12-30 21:46），当前仅从工作区删除，未提交/未推送；历史提交仍可在 git 中追溯。`git status` 中相关删除待用户统一提交。历史需求/验收文档中涉及桌面端的段落保留为历史归档，不再代表当前交付范围。

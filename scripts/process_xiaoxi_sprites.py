@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""小析立绘切图工具：2×2 四态源图 → 512×512 透明 PNG（Web + 桌面端）。
+"""小析立绘切图工具：2×2 四态源图 → 512×512 透明 PNG（Web）。
 
 设计目标：
 - 支持 2×2 四态合图（左上/右上/左下/右下）或 4 张独立 1:1 图；
 - 默认适配浅灰渐变背景 + 贴纸白边源图：从四边自适应泛洪去背，清理旧白边/细线后
   重新生成统一的圆润白色贴纸描边；仍保留 --bg white 纯白底反解模式；
 - 同一套缩放系数 + 统一脚底基线，保证四态角色比例一致（道具允许向外扩展）；
-- 输出 512×512 RGBA PNG 到 frontend/public/static/assistant 与 desktop/public/assistant；
+- 输出 512×512 RGBA PNG 到 frontend/public/static/assistant；
 - 输出深/浅底预览与 metrics.json 供验收。
 
 依赖：Python 3.10+、Pillow、numpy。
@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from collections import deque
 from pathlib import Path
@@ -35,7 +34,6 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FRONTEND_OUT = ROOT / "frontend" / "public" / "static" / "assistant"
-DEFAULT_DESKTOP_OUT = ROOT / "desktop" / "public" / "assistant"
 DEFAULT_PREVIEW_DIR = ROOT / ".runtime" / "xiaoxi-sprites-preview"
 DEFAULT_NAMES = ["idle", "happy", "remind", "rest"]
 
@@ -401,7 +399,6 @@ def main() -> int:
     parser.add_argument("--names", default=",".join(DEFAULT_NAMES), help="状态名顺序，逗号分隔")
     parser.add_argument("--out-dir", help="仅输出到该目录（自检/预览用，不写正式素材）")
     parser.add_argument("--frontend-out", default=str(DEFAULT_FRONTEND_OUT))
-    parser.add_argument("--desktop-out", default=str(DEFAULT_DESKTOP_OUT))
     parser.add_argument("--preview-dir", default=str(DEFAULT_PREVIEW_DIR))
     parser.add_argument("--no-preview", action="store_true", help="不生成黑白底预览图")
     parser.add_argument("--metrics", help="输出 metrics JSON 路径")
@@ -449,12 +446,10 @@ def main() -> int:
     if out_dir_override is not None and not out_dir_override.is_absolute():
         out_dir_override = ROOT / out_dir_override
     frontend_out = Path(args.frontend_out)
-    desktop_out = Path(args.desktop_out)
     if out_dir_override is not None:
         out_dir_override.mkdir(parents=True, exist_ok=True)
     else:
         frontend_out.mkdir(parents=True, exist_ok=True)
-        desktop_out.mkdir(parents=True, exist_ok=True)
 
     preview_dir = Path(args.preview_dir)
     if not preview_dir.is_absolute():
@@ -489,9 +484,6 @@ def main() -> int:
         else:
             out_path = frontend_out / f"xiaoxi-{name}.png"
         canvas.save(out_path, format="PNG", optimize=True, compress_level=9)
-        if out_dir_override is None:
-            shutil.copy2(out_path, desktop_out / out_path.name)
-
         final_alpha = np.asarray(canvas.getchannel("A"))
         transparent = float((final_alpha == 0).mean())
         opaque = float((final_alpha == 255).mean())
@@ -527,7 +519,7 @@ def main() -> int:
         light.save(preview_dir / "xiaoxi-cutout-light-preview.png", optimize=True)
         metrics["preview_dir"] = str(preview_dir)
 
-    metrics["outputs"] = [str(p) for p in ([out_dir_override] if out_dir_override else [frontend_out, desktop_out])]
+    metrics["outputs"] = [str(p) for p in ([out_dir_override] if out_dir_override else [frontend_out])]
     if args.metrics:
         metrics_path = Path(args.metrics)
         if not metrics_path.is_absolute():
