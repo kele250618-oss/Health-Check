@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import AuthShell from '@/components/AuthShell.vue'
 import { fetchPublicAuthConfig, registerAccount } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import type { PublicAuthConfig, RegisterPayload, Role } from '@/api/types'
@@ -158,26 +159,23 @@ async function submitRegister() {
 </script>
 
 <template>
-  <main class="register-page" aria-labelledby="register-title">
-    <section class="register-intro">
-      <span class="register-eyebrow">FitInsight · 公开账号</span>
-      <h1 id="register-title">注册账号</h1>
-      <p>
-        本系统已开放公开自助注册。填写账号与联系方式后即可登录，用于后续通过邮箱或短信验证码自助找回密码。
-      </p>
+  <AuthShell
+    card-size="lg"
+    title-id="register-title"
+    eyebrow="FitInsight · 公开账号"
+    title="注册账号"
+    lead="本系统已开放公开自助注册。填写账号与联系方式后即可登录，用于后续通过邮箱或短信验证码自助找回密码。"
+  >
+    <template #intro>
       <ul class="register-points">
         <li>管理员账号不开放公开注册，避免治理权限外泄。</li>
         <li>学生账号需补充性别与年级，用于按国标规则分组。</li>
         <li>普通用户 / 院系教务仅开放对应首页、个人中心与站内通知。</li>
         <li>邮箱或手机号至少填写一项，作为找回密码联系方式。</li>
       </ul>
-      <div class="register-links">
-        <router-link :to="{ name: 'login' }">已有账号？返回登录</router-link>
-        <router-link :to="{ name: 'forgot-password' }">忘记密码？</router-link>
-      </div>
-    </section>
+    </template>
 
-    <section class="register-card">
+    <div class="register-card">
       <header class="register-card__head">
         <div>
           <h2>填写注册信息</h2>
@@ -403,99 +401,64 @@ async function submitRegister() {
         <router-link :to="{ name: 'login' }">返回登录</router-link>
         <router-link :to="{ name: 'forgot-password' }">忘记密码？</router-link>
       </footer>
-    </section>
-  </main>
+    </div>
+  </AuthShell>
 </template>
 
 <style scoped>
-.register-page {
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(420px, 1fr);
-  gap: clamp(24px, 5vw, 72px);
-  align-items: center;
-  padding: clamp(24px, 5vw, 56px);
-  background:
-    radial-gradient(circle at 12% 18%, rgba(45, 183, 169, 0.16), transparent 38%),
-    radial-gradient(circle at 88% 86%, rgba(49, 95, 189, 0.14), transparent 42%),
-    var(--el-bg-color-page);
-}
-
-.register-intro {
-  max-width: 520px;
-  justify-self: end;
-}
-
-.register-eyebrow {
-  display: inline-block;
-  margin-bottom: 14px;
-  color: var(--el-color-primary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.register-intro h1 {
-  margin: 0 0 14px;
-  font-size: clamp(30px, 4vw, 44px);
-  letter-spacing: -0.03em;
-}
-
-.register-intro p {
-  margin: 0 0 20px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.8;
-}
-
 .register-points {
-  margin: 0 0 24px;
+  margin: 0;
   padding-left: 18px;
   display: grid;
-  gap: 8px;
-  color: var(--el-text-color-regular);
-  line-height: 1.65;
+  gap: var(--space-2);
+  color: var(--color-sidebar-text);
+  font-size: var(--text-sm);
+  line-height: 1.7;
 }
 
-.register-links,
+.register-points li::marker {
+  color: var(--color-sidebar-text-muted);
+}
+
+.register-card {
+  min-width: 0;
+}
+
 .register-card__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  font-size: 14px;
+  gap: var(--space-4);
+  font-size: var(--text-base);
 }
 
-.register-links a,
 .register-card__foot a {
-  color: var(--el-color-primary);
+  color: var(--color-primary);
+  font-weight: 500;
   text-decoration: none;
 }
 
-.register-links a:hover,
 .register-card__foot a:hover {
   text-decoration: underline;
 }
 
-.register-card {
-  width: min(100%, 640px);
-  justify-self: start;
-  padding: clamp(24px, 4vw, 36px);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 20px;
-  background: var(--el-bg-color);
-  box-shadow: 0 24px 60px rgba(31, 45, 61, 0.1);
+.register-card__foot a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .register-card__head h2 {
   margin: 0 0 4px;
-  font-size: 22px;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -0.02em;
+  color: var(--color-text-primary);
 }
 
 .register-card__head p {
   margin: 0 0 20px;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
 }
 
 .register-card__head p span,
@@ -508,20 +471,21 @@ async function submitRegister() {
 .register-error {
   margin: 0 0 16px;
   padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
 .register-alert {
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid var(--color-warning-border);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
 }
 
 .register-error {
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--el-color-danger);
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .register-form {
@@ -552,17 +516,17 @@ async function submitRegister() {
   min-height: 42px;
   padding: 9px 12px;
   border: 1px solid var(--el-border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--el-fill-color-blank);
   color: var(--el-text-color-primary);
   font: inherit;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 
 .register-input:focus {
-  border-color: var(--el-color-primary);
-  box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.16);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .register-input:disabled {
@@ -571,8 +535,8 @@ async function submitRegister() {
 }
 
 .register-input[aria-invalid='true'] {
-  border-color: var(--el-color-danger);
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-border);
 }
 
 .register-field-error {
@@ -588,7 +552,7 @@ async function submitRegister() {
   margin: -4px 0 0;
   padding: 10px 12px;
   border: 1px dashed var(--el-border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--el-fill-color-light);
 }
 
@@ -642,20 +606,20 @@ async function submitRegister() {
 
 .register-submit {
   width: 100%;
-  min-height: 44px;
+  min-height: 42px;
   border: 0;
-  border-radius: 10px;
-  background: var(--el-color-primary);
-  color: #fff;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-bg-surface);
   font: inherit;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: 500;
   cursor: pointer;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .register-submit:hover:not(:disabled) {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+  background: var(--color-primary-hover);
 }
 
 .register-submit:disabled {
@@ -668,20 +632,6 @@ async function submitRegister() {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--el-border-color-lighter);
-}
-
-@media (max-width: 900px) {
-  .register-page {
-    grid-template-columns: 1fr;
-    align-content: start;
-  }
-
-  .register-intro,
-  .register-card {
-    justify-self: stretch;
-    max-width: none;
-    width: 100%;
-  }
 }
 
 @media (max-width: 560px) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowLeft, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
 import { useAssistantCompanion } from '@/composables/useAssistantCompanion'
 import { useAssistantSkin } from '@/composables/useAssistantSkin'
 import type { CompanionTopic } from '@/utils/assistantCompanion'
@@ -1704,54 +1704,65 @@ onBeforeUnmount(() => {
             <p v-else class="xiaoxi-empty">暂无概览数据，点击刷新重试。</p>
           </section>
 
-          <section class="xiaoxi-section" aria-label="状态参考提示">
-            <div class="xiaoxi-section__head">
-              <h3>状态参考</h3>
-              <span class="xiaoxi-chip">相关性参考</span>
-            </div>
-            <p class="xiaoxi-mood-intro">
-              选一个此刻的心情标签（可选），小析会结合已授权摘要生成 1–2 句状态参考。
-            </p>
-            <div class="xiaoxi-mood-chips" role="group" aria-label="心情标签">
-              <button
-                v-for="tag in ASSISTANT_MOOD_TAGS"
-                :key="tag"
-                type="button"
-                class="xiaoxi-mood-chip"
-                :class="{ 'xiaoxi-mood-chip--active': selectedMood === tag }"
-                :aria-pressed="selectedMood === tag"
-                @click="toggleMood(tag)"
-              >
-                {{ tag }}
-              </button>
-            </div>
-            <button
-              type="button"
-              class="xiaoxi-primary-btn"
-              :disabled="moodLoading"
-              @click="handleGenerateMood"
-            >
-              {{ moodLoading ? '正在生成参考提示…' : '生成状态参考提示' }}
-            </button>
-            <div v-if="moodError" class="xiaoxi-error" role="alert">
-              <span>{{ moodError }}</span>
-              <button type="button" class="xiaoxi-link-btn" :disabled="moodLoading" @click="handleGenerateMood">重试</button>
-            </div>
-            <div v-if="moodHint" class="xiaoxi-mood-result" aria-live="polite">
-              <div class="xiaoxi-disclaimer" role="note">
-                <strong>{{ moodHint.disclaimer || ASSISTANT_DISCLAIMER_FALLBACK }}</strong>
+          <section class="xiaoxi-section xiaoxi-mood" aria-label="状态参考提示">
+            <details class="xiaoxi-mood__details">
+              <summary class="xiaoxi-mood__summary">
+                <span class="xiaoxi-mood__title">
+                  <h3>状态参考</h3>
+                  <span class="xiaoxi-chip">相关性参考</span>
+                </span>
+                <span class="xiaoxi-mood__toggle" aria-hidden="true">
+                  <span class="xiaoxi-mood__toggle-open">展开</span>
+                  <span class="xiaoxi-mood__toggle-close">收起</span>
+                  <el-icon class="xiaoxi-mood__chevron"><ArrowDown /></el-icon>
+                </span>
+              </summary>
+              <div class="xiaoxi-mood__body">
+                <p class="xiaoxi-mood-intro">
+                  选一个此刻的心情标签（可选），小析会结合已授权摘要生成 1–2 句状态参考。
+                </p>
+                <div class="xiaoxi-mood-chips" role="group" aria-label="心情标签">
+                  <button
+                    v-for="tag in ASSISTANT_MOOD_TAGS"
+                    :key="tag"
+                    type="button"
+                    class="xiaoxi-mood-chip"
+                    :class="{ 'xiaoxi-mood-chip--active': selectedMood === tag }"
+                    :aria-pressed="selectedMood === tag"
+                    @click="toggleMood(tag)"
+                  >
+                    {{ tag }}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="xiaoxi-primary-btn"
+                  :disabled="moodLoading"
+                  @click="handleGenerateMood"
+                >
+                  {{ moodLoading ? '正在生成参考提示…' : '生成状态参考提示' }}
+                </button>
+                <div v-if="moodError" class="xiaoxi-error" role="alert">
+                  <span>{{ moodError }}</span>
+                  <button type="button" class="xiaoxi-link-btn" :disabled="moodLoading" @click="handleGenerateMood">重试</button>
+                </div>
+                <div v-if="moodHint" class="xiaoxi-mood-result" aria-live="polite">
+                  <div class="xiaoxi-disclaimer" role="note">
+                    <strong>{{ moodHint.disclaimer || ASSISTANT_DISCLAIMER_FALLBACK }}</strong>
+                  </div>
+                  <p class="xiaoxi-mood-result__text">{{ moodHint.hint }}</p>
+                  <div v-if="moodHint.safetyGuidance" class="xiaoxi-safety" role="note">
+                    <strong>安全提示</strong>
+                    <span>{{ moodHint.safetyGuidance }}</span>
+                  </div>
+                  <footer class="xiaoxi-mood-result__meta">
+                    <span>{{ assistantSourceLabel(moodHint.source, moodHint.aiGenerated) }}</span>
+                    <span v-if="moodHint.modelName"> · {{ moodHint.modelName }}</span>
+                    <span> · {{ formatAssistantTime(moodHint.generatedAt) }}</span>
+                  </footer>
+                </div>
               </div>
-              <p class="xiaoxi-mood-result__text">{{ moodHint.hint }}</p>
-              <div v-if="moodHint.safetyGuidance" class="xiaoxi-safety" role="note">
-                <strong>安全提示</strong>
-                <span>{{ moodHint.safetyGuidance }}</span>
-              </div>
-              <footer class="xiaoxi-mood-result__meta">
-                <span>{{ assistantSourceLabel(moodHint.source, moodHint.aiGenerated) }}</span>
-                <span v-if="moodHint.modelName"> · {{ moodHint.modelName }}</span>
-                <span> · {{ formatAssistantTime(moodHint.generatedAt) }}</span>
-              </footer>
-            </div>
+            </details>
           </section>
 
           <!-- 单滚动容器：仅放问候/天气/概览/状态等差异化信息卡片；页面入口已就近并入各卡片，不再重复单列快捷入口。 -->
@@ -2195,27 +2206,35 @@ onBeforeUnmount(() => {
  * 高度锁定为视口剩余高度（顶栏以下），内部采用“header + 单滚动区 + 固定输入区 + footer”的纵向 flex 结构。
  */
 .xiaoxi-panel {
-  --header-offset: var(--topbar-h, 0px);
+  --drawer-top: calc(var(--topbar-h, 0px) + 12px);
+  --drawer-bottom: 12px;
   position: fixed;
-  top: var(--header-offset);
-  right: 0;
-  bottom: 0;
+  top: var(--drawer-top);
+  right: 12px;
+  bottom: var(--drawer-bottom);
   display: flex;
   flex-direction: column;
-  width: min(400px, 92vw);
-  height: calc(100vh - var(--header-offset));
-  height: calc(100dvh - var(--header-offset));
-  max-width: 92vw;
-  max-height: calc(100vh - var(--header-offset));
-  max-height: calc(100dvh - var(--header-offset));
-  border: 1px solid var(--color-border);
-  border-right: 0;
-  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  width: min(388px, calc(100vw - 24px));
+  height: calc(100vh - var(--drawer-top) - var(--drawer-bottom));
+  height: calc(100dvh - var(--drawer-top) - var(--drawer-bottom));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - var(--drawer-top) - var(--drawer-bottom));
+  max-height: calc(100dvh - var(--drawer-top) - var(--drawer-bottom));
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
-  box-shadow:
-    -18px 0 42px -24px rgba(0, 0, 0, 0.35),
-    var(--shadow-popover);
+  background: var(--color-bg-glass-strong);
+  box-shadow: var(--shadow-popover);
+  backdrop-filter: blur(22px) saturate(1.16);
+  -webkit-backdrop-filter: blur(22px) saturate(1.16);
   overflow: hidden;
+}
+
+/* 宽屏且高度充足时，抽屉从页面标题操作区下方开始，避免压住右上角主操作按钮 */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .xiaoxi-panel {
+    --drawer-top: calc(var(--topbar-h, 0px) + 84px);
+  }
 }
 
 .xiaoxi-greeting {
@@ -2410,7 +2429,8 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: 14px 16px;
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--color-hairline-soft);
+  background: var(--color-bg-glass);
 }
 
 .xiaoxi-brand {
@@ -2584,11 +2604,11 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  background: var(--color-bg-page);
+  gap: 14px;
+  background: color-mix(in srgb, var(--color-bg-page) 82%, var(--color-bg-surface));
 }
 
 .xiaoxi-panel__body > * {
@@ -2812,9 +2832,9 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-section {
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 14px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-card);
 }
@@ -2828,7 +2848,7 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-section__head {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .xiaoxi-section__tools {
@@ -3022,8 +3042,8 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-block {
-  padding-top: 10px;
-  margin-top: 10px;
+  padding-top: 12px;
+  margin-top: 12px;
   border-top: 1px solid var(--color-border-light);
 }
 
@@ -3034,7 +3054,7 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-block__head {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .xiaoxi-list {
@@ -3241,6 +3261,76 @@ onBeforeUnmount(() => {
   line-height: 1.6;
 }
 
+.xiaoxi-mood__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.xiaoxi-mood__summary::-webkit-details-marker {
+  display: none;
+}
+
+.xiaoxi-mood__summary:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.xiaoxi-mood__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.xiaoxi-mood__title h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.xiaoxi-mood__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-2xs);
+}
+
+.xiaoxi-mood__toggle-close {
+  display: none;
+}
+
+.xiaoxi-mood__details[open] .xiaoxi-mood__toggle-open {
+  display: none;
+}
+
+.xiaoxi-mood__details[open] .xiaoxi-mood__toggle-close {
+  display: inline;
+}
+
+.xiaoxi-mood__chevron {
+  font-size: 12px;
+  transition: transform 180ms ease;
+}
+
+.xiaoxi-mood__details[open] .xiaoxi-mood__chevron {
+  transform: rotate(180deg);
+}
+
+.xiaoxi-mood__body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+}
+
 .xiaoxi-mood-intro {
   margin: 0 0 8px;
   color: var(--color-text-tertiary);
@@ -3414,44 +3504,41 @@ onBeforeUnmount(() => {
 .xiaoxi-chat-samples {
   flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   min-width: 0;
-  padding: 5px 12px;
-  border-top: 1px solid var(--color-border-light);
+  padding: 7px 12px 8px;
+  border-top: 1px solid var(--color-hairline-soft);
   background: var(--color-bg-surface);
 }
 
 .xiaoxi-chat-samples__label {
   flex: none;
+  margin-top: 5px;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
-  line-height: 1;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
 .xiaoxi-chat-samples__list {
   flex: 1 1 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.xiaoxi-chat-samples__list::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
 }
 
 .xiaoxi-chat-samples .xiaoxi-chat__quick-item {
-  flex: none;
+  flex: 0 1 auto;
   width: auto;
-  min-height: 24px;
-  padding: 2px 8px;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 3px 9px;
   font-size: var(--text-2xs);
-  line-height: 1.4;
+  line-height: 1.45;
   white-space: nowrap;
 }
 
@@ -3973,6 +4060,11 @@ onBeforeUnmount(() => {
 }
 
 @media (max-height: 660px), (max-width: 360px) {
+  .xiaoxi-panel {
+    --drawer-top: calc(var(--topbar-h, 0px) + 8px);
+    --drawer-bottom: 8px;
+  }
+
   .xiaoxi-panel__head {
     padding: 7px 10px;
     gap: 6px;
@@ -3985,6 +4077,17 @@ onBeforeUnmount(() => {
 
   .xiaoxi-panel__foot {
     padding: 4px 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .xiaoxi-panel {
+    --drawer-top: calc(var(--topbar-h, 0px) + 8px);
+    --drawer-bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
   }
 }
 

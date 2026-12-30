@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AuthShell from '@/components/AuthShell.vue'
 import { confirmPasswordReset, fetchPublicAuthConfig, requestPasswordReset } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import type { PasswordResetChannel, PublicAuthConfig } from '@/api/types'
@@ -174,13 +175,14 @@ function changeAccount() {
 </script>
 
 <template>
-  <main class="reset-page" aria-labelledby="reset-title">
-    <section class="reset-intro">
-      <span class="reset-eyebrow">FitInsight · 账号安全</span>
-      <h1 id="reset-title">忘记密码</h1>
-      <p>
-        输入注册时填写的账号、邮箱或手机号，选择已绑定的联系方式接收 6 位验证码，验证后设置新密码。
-      </p>
+  <AuthShell
+    card-size="md"
+    title-id="reset-title"
+    eyebrow="FitInsight · 账号安全"
+    title="忘记密码"
+    lead="输入注册时填写的账号、邮箱或手机号，选择已绑定的联系方式接收 6 位验证码，验证后设置新密码。"
+  >
+    <template #intro>
       <ul class="reset-points">
         <li>验证码 {{ ttlMinutes }} 分钟内有效，只能使用一次。</li>
         <li>重置成功后，该账号其他已登录会话会自动失效。</li>
@@ -200,14 +202,9 @@ function changeAccount() {
           </ul>
         </div>
       </details>
+    </template>
 
-      <div class="reset-links">
-        <router-link :to="{ name: 'login' }">返回登录</router-link>
-        <router-link :to="{ name: 'register' }">没有账号？立即注册</router-link>
-      </div>
-    </section>
-
-    <section class="reset-card">
+    <div class="reset-card">
       <header class="reset-card__head">
         <div>
           <h2>{{ step === 1 ? '获取验证码' : '验证并重置密码' }}</h2>
@@ -335,66 +332,33 @@ function changeAccount() {
         <router-link :to="{ name: 'login' }">返回登录</router-link>
         <router-link :to="{ name: 'register' }">注册新账号</router-link>
       </footer>
-    </section>
-  </main>
+    </div>
+  </AuthShell>
 </template>
 
 <style scoped>
-.reset-page {
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(400px, 1fr);
-  gap: clamp(24px, 5vw, 72px);
-  align-items: center;
-  padding: clamp(24px, 5vw, 56px);
-  background:
-    radial-gradient(circle at 14% 20%, rgba(45, 183, 169, 0.15), transparent 38%),
-    radial-gradient(circle at 86% 84%, rgba(49, 95, 189, 0.14), transparent 42%),
-    var(--el-bg-color-page);
-}
-
-.reset-intro {
-  max-width: 540px;
-  justify-self: end;
-}
-
-.reset-eyebrow {
-  display: inline-block;
-  margin-bottom: 14px;
-  color: var(--el-color-primary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
-
-.reset-intro h1 {
-  margin: 0 0 14px;
-  font-size: clamp(30px, 4vw, 44px);
-  letter-spacing: -0.03em;
-}
-
-.reset-intro p {
-  margin: 0 0 18px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.8;
-}
-
 .reset-points {
-  margin: 0 0 18px;
+  margin: 0 0 var(--space-4);
   padding-left: 18px;
   display: grid;
-  gap: 7px;
-  color: var(--el-text-color-regular);
-  line-height: 1.65;
+  gap: var(--space-2);
+  color: var(--color-sidebar-text);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.reset-points li::marker {
+  color: var(--color-sidebar-text-muted);
 }
 
 .reset-guide {
-  margin-bottom: 20px;
+  margin-bottom: 0;
   padding: 12px 14px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 12px;
-  background: var(--el-bg-color);
-  font-size: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
 }
 
 .reset-guide summary {
@@ -404,7 +368,7 @@ function changeAccount() {
 
 .reset-guide__body {
   margin-top: 10px;
-  color: var(--el-text-color-secondary);
+  color: var(--color-text-secondary);
   line-height: 1.7;
 }
 
@@ -416,46 +380,46 @@ function changeAccount() {
 }
 
 .reset-guide__body a,
-.reset-links a,
 .reset-card__foot a {
-  color: var(--el-color-primary);
+  color: var(--color-primary);
+  font-weight: 500;
   text-decoration: none;
 }
 
 .reset-guide__body a:hover,
-.reset-links a:hover,
 .reset-card__foot a:hover {
   text-decoration: underline;
 }
 
-.reset-links,
+.reset-guide__body a:focus-visible,
+.reset-card__foot a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .reset-card__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  font-size: 14px;
+  gap: var(--space-4);
+  font-size: var(--text-base);
 }
 
 .reset-card {
-  width: min(100%, 520px);
-  justify-self: start;
-  padding: clamp(24px, 4vw, 36px);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 20px;
-  background: var(--el-bg-color);
-  box-shadow: 0 24px 60px rgba(31, 45, 61, 0.1);
+  min-width: 0;
 }
 
 .reset-card__head h2 {
   margin: 0 0 4px;
-  font-size: 22px;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -0.02em;
+  color: var(--color-text-primary);
 }
 
 .reset-card__head p {
   margin: 0 0 20px;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
@@ -463,21 +427,21 @@ function changeAccount() {
 .reset-error {
   margin: 0 0 16px;
   padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
 .reset-info {
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  background: rgba(34, 197, 94, 0.08);
-  color: var(--el-text-color-primary);
+  border: 1px solid var(--color-success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .reset-error {
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--el-color-danger);
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .reset-form {
@@ -502,17 +466,17 @@ function changeAccount() {
   min-height: 42px;
   padding: 9px 12px;
   border: 1px solid var(--el-border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--el-fill-color-blank);
   color: var(--el-text-color-primary);
   font: inherit;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 
 .reset-input:focus {
-  border-color: var(--el-color-primary);
-  box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.16);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .reset-input--code {
@@ -534,7 +498,7 @@ function changeAccount() {
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--el-border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -576,20 +540,20 @@ function changeAccount() {
 
 .reset-submit {
   width: 100%;
-  min-height: 44px;
+  min-height: 42px;
   border: 0;
-  border-radius: 10px;
-  background: var(--el-color-primary);
-  color: #fff;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-bg-surface);
   font: inherit;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: 500;
   cursor: pointer;
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition: background-color var(--motion-fast);
 }
 
 .reset-submit:hover:not(:disabled) {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+  background: var(--color-primary-hover);
 }
 
 .reset-submit:disabled {
@@ -602,19 +566,5 @@ function changeAccount() {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--el-border-color-lighter);
-}
-
-@media (max-width: 900px) {
-  .reset-page {
-    grid-template-columns: 1fr;
-    align-content: start;
-  }
-
-  .reset-intro,
-  .reset-card {
-    justify-self: stretch;
-    max-width: none;
-    width: 100%;
-  }
 }
 </style>

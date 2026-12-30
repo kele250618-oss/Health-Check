@@ -1077,7 +1077,7 @@ function goAccountCenter() {
       <div class="sidebar__bottom">
         <div class="sidebar__note">
           <DemoBadge small text="演示环境" />
-          <p><strong>DEMO_2024</strong> 仅供模拟演示。评分规则以批次绑定的版本为准。</p>
+          <p><strong>DEMO_2024</strong> 仅供模拟演示，规则以批次绑定版本为准。</p>
         </div>
 
         <div class="sidebar__foot">
@@ -1328,7 +1328,7 @@ function goAccountCenter() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 6px 20px;
+  padding: 2px 6px 18px;
 }
 
 .sidebar__brand :deep(.brand) {
@@ -1440,7 +1440,7 @@ function goAccountCenter() {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  gap: 2px;
+  gap: 4px;
   /* 唯一滚动区：品牌/角色固定在顶部、说明/版本固定在底部，只有菜单区滚动；
      滚动条完整落在菜单区高度内，不会被底部说明遮挡 */
   overflow-y: auto;
@@ -1517,7 +1517,7 @@ function goAccountCenter() {
 }
 
 .menu-group + .menu-group {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 /* 分组标题：整行 40px 可点击行，浅底胶囊 hover，展开时显示箭头 */
@@ -1637,12 +1637,24 @@ function goAccountCenter() {
   color: var(--color-sidebar-text-strong);
 }
 
-/* 激活态：整行圆角胶囊底色 + 加粗文字，不使用左侧色条 */
+/* 激活态：柔和翡翠底色 + 左侧细指示条，文字与图标使用主色，不使用厚重色块 */
 .menu-item--active,
 .menu-item--active:hover {
   background: var(--color-sidebar-active);
-  color: var(--color-sidebar-text-strong);
+  color: var(--color-primary);
   font-weight: 600;
+}
+
+.menu-item--active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-sidebar-accent);
+  transform: translateY(-50%);
 }
 
 .menu-item:focus-visible {
@@ -1704,7 +1716,7 @@ function goAccountCenter() {
 /* 侧栏底部说明：低对比度纯文本，模拟数据徽章保持清晰 */
 .sidebar__note {
   flex: none;
-  max-height: 160px;
+  max-height: 84px;
   margin-top: 0;
   padding: 0 8px;
   overflow: hidden;
@@ -1717,22 +1729,24 @@ function goAccountCenter() {
 }
 
 .sidebar__note p {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  line-height: 1.6;
+  margin-top: 5px;
+  font-size: var(--text-2xs);
+  line-height: 1.5;
   color: var(--color-sidebar-text-muted);
 }
 
 .sidebar__note strong {
+  margin-right: 4px;
   color: var(--color-sidebar-text);
   font-family: var(--font-mono);
+  font-size: var(--text-2xs);
   font-weight: 500;
 }
 
 .sidebar__foot {
   flex: none;
-  max-height: 80px;
-  padding: 20px 8px 2px;
+  max-height: 64px;
+  padding: 10px 8px 0;
   display: flex;
   flex-wrap: nowrap;
   justify-content: space-between;
@@ -1741,6 +1755,7 @@ function goAccountCenter() {
   white-space: nowrap;
   font-size: var(--text-2xs);
   color: var(--color-sidebar-text-muted);
+  opacity: 0.82;
   transition:
     max-height 220ms cubic-bezier(0.2, 0, 0, 1),
     padding 220ms cubic-bezier(0.2, 0, 0, 1),
@@ -2236,6 +2251,10 @@ function goAccountCenter() {
   gap: 0;
   padding-left: 0;
   padding-right: 0;
+}
+
+.shell--collapsed .menu-item--active::before {
+  display: none;
 }
 
 .shell--collapsed .menu-item__label {

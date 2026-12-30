@@ -845,12 +845,12 @@ onBeforeUnmount(() => {
   font-size: var(--text-xs);
   line-height: 1.6;
   color: var(--color-text-secondary);
-  border-color: var(--color-warning-border, #f3d19e);
-  background: var(--color-warning-soft, #fff7e6);
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-soft);
 }
 
 .confirm-banner strong {
-  color: var(--color-warning, #b45309);
+  color: var(--color-warning);
 }
 
 .stale-tag {

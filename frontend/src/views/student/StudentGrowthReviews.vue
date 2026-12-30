@@ -10,7 +10,7 @@ import { ApiError } from '@/api/http'
 import { generateWeeklyReview, getWeeklyReview, listReviewHistory, revokeReview } from '@/api/growth'
 import type { ReviewView, WeeklyResponse } from '@/api/growth'
 import { formatDateTime, formatSigned } from '@/utils/format'
-import { GROWTH_STATUS_TONE, mondayOf, outcomeLabel, todayIso, toneToTagType } from '@/utils/growth'
+import { GROWTH_STATUS_TONE, mondayOf, outcomeLabel, todayIso } from '@/utils/growth'
 
 const router = useRouter()
 const pickedDate = ref(todayIso())
@@ -121,7 +121,7 @@ onMounted(load)
     >
       <template #actions>
         <el-button plain :icon="ArrowLeft" @click="router.push('/student/growth')">返回工作台</el-button>
-        <el-button :icon="RefreshRight" :loading="loading" @click="load">刷新</el-button>
+        <el-button plain :icon="RefreshRight" :loading="loading" @click="load">刷新</el-button>
       </template>
     </PageHeader>
 
@@ -188,7 +188,7 @@ onMounted(load)
           <article v-for="c in weekly.cards" :key="c.code" class="fact-card hc-card" :class="`fact-card--${c.tone}`">
             <div class="fact-card__head">
               <h3>{{ c.title }}</h3>
-              <el-tag size="small" :type="toneToTagType(c.tone)" effect="light">{{ c.code }}</el-tag>
+              <code class="fact-card__code" title="事实卡片编号（供周报引用与排查）">{{ c.code }}</code>
             </div>
             <p>{{ c.body }}</p>
           </article>
@@ -279,7 +279,7 @@ onMounted(load)
         </div>
         <el-tabs v-model="archiveTab" class="archive-tabs">
           <el-tab-pane label="本周课次明细" name="sessions">
-            <div v-if="weekly.sessions.length" class="hc-card table-shell">
+            <div v-if="weekly.sessions.length" class="hc-card table-shell archive-card">
               <el-table :data="weekly.sessions" stripe>
                 <el-table-column prop="date" label="日期" min-width="110" />
                 <el-table-column prop="name" label="课次" min-width="150" />
@@ -319,7 +319,7 @@ onMounted(load)
             <StatePanel v-else type="empty" compact title="暂无可对比的复测成绩" description="存在最近两份已发布成绩后，生成周报时会自动按「较早 → 较新」比较。" />
           </el-tab-pane>
           <el-tab-pane label="历史周报" name="history">
-            <div v-if="history.length" class="hc-card table-shell">
+            <div v-if="history.length" class="hc-card table-shell archive-card">
               <el-table :data="history" stripe>
                 <el-table-column prop="weekStart" label="周起始" min-width="110" />
                 <el-table-column label="状态" min-width="110">
@@ -447,10 +447,47 @@ onMounted(load)
   gap: 8px;
 }
 .fact-card h3 {
+  min-width: 0;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
+}
+.fact-card__code {
+  flex: none;
+  max-width: 52%;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.78;
+}
+.archive-card.hc-card {
+  padding: 4px;
+  border-radius: var(--radius-xl);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.archive-card :deep(.el-table) {
+  --el-table-header-bg-color: var(--color-bg-muted);
+  background: transparent;
+  border-radius: calc(var(--radius-xl) - 4px);
+}
+.archive-card :deep(.el-table__inner-wrapper::before) {
+  display: none;
+}
+.archive-card :deep(.el-table th.el-table__cell:first-child) {
+  border-top-left-radius: calc(var(--radius-xl) - 4px);
+  border-bottom-left-radius: calc(var(--radius-xl) - 4px);
+}
+.archive-card :deep(.el-table th.el-table__cell:last-child) {
+  border-top-right-radius: calc(var(--radius-xl) - 4px);
+  border-bottom-right-radius: calc(var(--radius-xl) - 4px);
 }
 .fact-card p {
   font-size: var(--text-sm);

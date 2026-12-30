@@ -3,13 +3,11 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Lock, Right, User } from '@element-plus/icons-vue'
-import AppLogo from '@/components/AppLogo.vue'
-import DemoBadge from '@/components/DemoBadge.vue'
+import AuthShell from '@/components/AuthShell.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { fetchDemoAccounts } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import type { DemoAccount } from '@/api/types'
-import { useTheme } from '@/composables/useTheme'
 import { resolvePostLoginTarget } from '@/router/postLoginTarget'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS } from '@/utils/format'
@@ -17,7 +15,6 @@ import { ROLE_LABELS } from '@/utils/format'
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
-const { resolvedTheme } = useTheme()
 const switchedFromAccount = computed(() => route.query.switched === '1')
 const loginNotice = computed(() => {
   if (switchedFromAccount.value) return '已退出当前账号，请登录其他账号'
@@ -170,26 +167,25 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="login">
-    <section class="login__story">
-      <header class="story__top">
-        <AppLogo :light="resolvedTheme === 'dark'" />
-        <DemoBadge small text="演示规则 · 模拟数据" />
-      </header>
-      <div class="story__main">
-        <h1>FitInsight</h1>
-        <p class="story__lead">高校体质健康测试成绩记录、评分与解读</p>
-      </div>
-    </section>
+  <AuthShell
+    eyebrow="FitInsight · 账号登录"
+    title="FitInsight"
+    lead="高校体质健康测试成绩记录、评分与解读"
+    card-size="sm"
+  >
+    <template #intro>
+      <ul class="login-points">
+        <li>按《国家学生体质健康标准》评分，历史规则版本可追溯。</li>
+        <li>成绩录入、复核与发布全程留痕，教师复核后展示。</li>
+        <li>训练、饮食参考与小析问答按需开启，不影响体测主流程。</li>
+      </ul>
+    </template>
 
-    <section class="login__panel">
-      <div class="login-card">
-        <div class="login-card__mobile-brand"><AppLogo /></div>
-        <div class="login-card__head">
-          <h2>账号登录</h2>
-          <p>高校体质健康测试成绩记录、评分与解读</p>
-          <p class="login-card__guide">支持管理员分配账号或自助注册账号登录；忘记密码可通过邮箱/短信验证码自助找回；管理员重置后的首次登录须修改临时密码</p>
-        </div>
+    <div class="login-card">
+      <div class="login-card__head">
+        <h2>账号登录</h2>
+        <p class="login-card__guide">支持管理员分配账号或自助注册账号登录；忘记密码可通过邮箱/短信验证码自助找回；管理员重置后的首次登录须修改临时密码</p>
+      </div>
 
         <div v-if="loginNotice" class="login-notice" role="status">
           <span>{{ loginNotice }}</span>
@@ -298,88 +294,26 @@ onMounted(() => {
           </div>
         </template>
       </div>
-    </section>
-  </div>
+  </AuthShell>
 </template>
 
 <style scoped>
-/* 登录页：纯色分隔的两栏，左品牌信息、右登录表单；无渐变、无光斑、无插画 */
-.login {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  overflow: hidden;
-  grid-template-rows: minmax(0, 1fr);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(460px, 1fr);
-  background: var(--color-bg-page);
-}
-
-.login__story {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-6) 48px;
-  color: var(--color-sidebar-text);
-  background: var(--color-sidebar-bg);
-}
-
-.story__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.story__main {
-  margin: auto 0;
-  padding: 40px 0;
-  max-width: 480px;
-}
-
-.story__main h1 {
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-sidebar-text-strong);
-}
-
-.story__lead {
-  margin-top: var(--space-3);
-  font-size: var(--text-md);
-  line-height: 1.7;
-  color: var(--color-sidebar-text);
-}
-
-.login__panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  padding: var(--space-6) 40px;
-}
-
 .login-card {
-  flex: none;
-  margin-block: auto;
-  width: 100%;
-  max-width: 440px;
-  padding: 28px 32px;
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+  min-width: 0;
 }
 
-.login-card__mobile-brand {
-  display: none;
-  margin-bottom: var(--space-5);
+.login-points {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-sidebar-text);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.login-points li::marker {
+  color: var(--color-sidebar-text-muted);
 }
 
 .login-card__head h2 {
@@ -618,33 +552,7 @@ onMounted(() => {
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 1080px) {
-  .login {
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-    grid-template-rows: auto;
-    grid-template-columns: 1fr;
-  }
-  .login__story {
-    display: none;
-  }
-  .login-card { margin: 0 auto; }
-  .login__panel {
-    display: block;
-    overflow: visible;
-    scrollbar-gutter: auto;
-    padding: var(--space-5) var(--space-4);
-  }
-  .login-card__mobile-brand {
-    display: block;
-  }
-}
-
 @media (max-width: 520px) {
-  .login-card {
-    padding: var(--space-5) 18px;
-  }
   .account-grid {
     grid-template-columns: 1fr;
   }

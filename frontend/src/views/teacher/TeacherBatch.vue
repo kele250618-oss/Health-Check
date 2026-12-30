@@ -3116,7 +3116,7 @@ onMounted(() => {
 
 .batch-flow__step.is-active {
   border-color: var(--color-primary);
-  background: var(--color-primary-soft, rgba(15, 76, 129, 0.06));
+  background: var(--color-primary-soft);
 }
 
 .batch-flow__index {
@@ -3127,7 +3127,7 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg-muted, #f2f4f7);
+  background: var(--color-bg-muted);
   color: var(--color-text-secondary);
   font-size: 12px;
   font-weight: 600;

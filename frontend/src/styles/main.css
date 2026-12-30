@@ -21,18 +21,22 @@
   --text-xl: 24px;
   --text-2xl: 28px;
 
-  /* ---- 颜色：中性 ---- */
-  --color-bg-page: #F6F7F7;
+  /* ---- 颜色：中性（清爽浅色画布 + 1px 细线 + 克制层级） ---- */
+  --color-bg-page: #F6F8F7;
   --color-bg-surface: #FFFFFF;
-  --color-bg-muted: #F3F4F4;
-  --color-bg-hover: #EEF0EF;
-  --color-border: #E5E7E6;
-  --color-border-strong: #D2D6D4;
-  --color-border-light: #EFF1F0;
+  --color-bg-muted: #F2F5F4;
+  --color-bg-hover: #ECF1EF;
+  --color-border: rgba(15, 23, 42, 0.08);
+  --color-border-strong: rgba(15, 23, 42, 0.14);
+  --color-border-light: rgba(15, 23, 42, 0.05);
   --color-text-primary: #1A1D1C;
   --color-text-secondary: #5C6360;
   --color-text-tertiary: #596662;
   --color-text-placeholder: #A9AFAC;
+  --color-bg-glass: rgba(255, 255, 255, 0.88);
+  --color-bg-glass-strong: rgba(255, 255, 255, 0.94);
+  --color-hairline: rgba(15, 23, 42, 0.08);
+  --color-hairline-soft: rgba(15, 23, 42, 0.055);
 
   /* 兼容既有页面中少量旧别名 */
   --color-text: var(--color-text-primary);
@@ -64,15 +68,15 @@
   --color-demo-bg: #FBF0DE;
   --color-demo-border: #E6C79B;
 
-  /* ---- 侧栏：浅色模式为浅灰白底 + 右分隔线，深色模式近黑 ---- */
-  --color-sidebar-bg: #F8F9F9;
-  --color-sidebar-hover: #EFF1F1;
-  --color-sidebar-active: #E7EBEA;
-  --color-sidebar-border: #E6E9E8;
-  --color-sidebar-accent: #0E5C4F;
-  --color-sidebar-text: #303835;
-  --color-sidebar-text-muted: #7D8682;
-  --color-sidebar-text-strong: #141817;
+  /* ---- 侧栏：浅色模式为薄荷白底 + 右分隔线，激活态使用柔和翡翠色 ---- */
+  --color-sidebar-bg: #F7F9F8;
+  --color-sidebar-hover: #EFF4F2;
+  --color-sidebar-active: #E6F0ED;
+  --color-sidebar-border: rgba(15, 23, 42, 0.07);
+  --color-sidebar-accent: #0D5C4E;
+  --color-sidebar-text: #34413D;
+  --color-sidebar-text-muted: #7B8A85;
+  --color-sidebar-text-strong: #131C1A;
 
   /* ---- 遮罩、焦点与滚动条 ---- */
   --color-overlay: rgba(12, 20, 18, 0.45);
@@ -89,16 +93,28 @@
   --chart-surface: #FFFFFF;
   --chart-hover-band: rgba(20, 32, 30, 0.06);
 
-  /* ---- 圆角：菜单项 10px；卡片/弹窗/抽屉 12px；按钮/输入 8px；胶囊 999px ---- */
+  /* ---- 圆角：菜单项 10px；卡片/弹窗/抽屉 14px；按钮/输入 8px；胶囊 999px ---- */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 10px;
-  --radius-xl: 12px;
+  --radius-xl: 14px;
   --radius-pill: 999px;
 
-  /* ---- 阴影：只有两档，浅色下极轻 ---- */
-  --shadow-card: 0 1px 2px rgba(20, 32, 30, 0.04);
-  --shadow-popover: 0 8px 24px rgba(20, 32, 30, 0.10);
+  /* ---- 阴影：柔和大范围环境阴影，不喧宾夺主 ---- */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -24px rgba(15, 23, 42, 0.16);
+  --shadow-popover: 0 28px 72px -28px rgba(15, 23, 42, 0.26), 0 12px 30px -18px rgba(15, 23, 42, 0.14);
+
+  /* ---- 学生首页主成绩卡：深翡翠到鼠尾草绿的编辑感表面 ---- */
+  --hero-surface: linear-gradient(135deg, #0B473E 0%, #125C4F 56%, #3A7D6C 100%);
+  --hero-surface-glow: rgba(196, 234, 221, 0.22);
+  --hero-border: rgba(255, 255, 255, 0.16);
+  --hero-text: #F4FAF8;
+  --hero-text-muted: rgba(244, 250, 248, 0.72);
+  --hero-panel-bg: rgba(255, 255, 255, 0.09);
+  --hero-chip-bg: rgba(255, 255, 255, 0.13);
+  --hero-action-bg: rgba(255, 255, 255, 0.96);
+  --hero-action-text: #0B473E;
+  --hero-shadow: 0 24px 60px -32px rgba(11, 71, 62, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 
   /* ---- 动效：交互统一 150ms，克制不生硬 ---- */
   --motion-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
@@ -116,18 +132,18 @@
   --sidebar-w-collapsed: 64px;
   --topbar-h: 56px;
   --content-max: 1280px;
-  --menu-row-height: 40px;
-  --menu-child-height: 38px;
+  --menu-row-height: 42px;
+  --menu-child-height: 40px;
   --menu-icon-size: 18px;
   --menu-child-icon-size: 16px;
   --menu-arrow-size: 14px;
   --menu-child-indent: var(--space-5);
   --menu-guide-offset: 6px;
   --menu-guide-inset: 6px;
-  --menu-gap: 10px;
+  --menu-gap: 11px;
   --menu-inline-padding: 10px;
   --menu-top-indent: 12px;
-  --menu-item-gap: 2px;
+  --menu-item-gap: 3px;
 
   /* ---- Element Plus 变量同步：浅色 ---- */
   --el-color-primary: var(--color-primary);
@@ -217,17 +233,21 @@
 html.dark {
   color-scheme: dark;
 
-  --color-bg-page: #101211;
-  --color-bg-surface: #171A19;
-  --color-bg-muted: #1D2120;
-  --color-bg-hover: #242928;
-  --color-border: #2A302E;
-  --color-border-strong: #3A423F;
-  --color-border-light: #232827;
+  --color-bg-page: #0F1211;
+  --color-bg-surface: #161A19;
+  --color-bg-muted: #1C211F;
+  --color-bg-hover: #232A27;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-border-light: rgba(255, 255, 255, 0.06);
   --color-text-primary: #E8ECEA;
   --color-text-secondary: #A7B0AD;
   --color-text-tertiary: #ABB9B4;
   --color-text-placeholder: #5F6966;
+  --color-bg-glass: rgba(22, 26, 25, 0.88);
+  --color-bg-glass-strong: rgba(22, 26, 25, 0.94);
+  --color-hairline: rgba(255, 255, 255, 0.09);
+  --color-hairline-soft: rgba(255, 255, 255, 0.06);
   --color-text: var(--color-text-primary);
   --color-surface: var(--color-bg-surface);
   --color-bg-subtle: var(--color-bg-muted);
@@ -252,11 +272,11 @@ html.dark {
   --color-demo-bg: rgba(217, 160, 91, 0.16);
   --color-demo-border: rgba(217, 160, 91, 0.36);
 
-  --color-sidebar-bg: #131615;
-  --color-sidebar-hover: #1D2220;
-  --color-sidebar-active: #232B28;
-  --color-sidebar-border: #262B29;
-  --color-sidebar-accent: #5FB7A5;
+  --color-sidebar-bg: #121615;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.05);
+  --color-sidebar-active: rgba(95, 183, 165, 0.16);
+  --color-sidebar-border: rgba(255, 255, 255, 0.07);
+  --color-sidebar-accent: #63BFA9;
   --color-sidebar-text: #B7C0BD;
   --color-sidebar-text-muted: #7D8683;
   --color-sidebar-text-strong: #F2F5F4;
@@ -274,8 +294,19 @@ html.dark {
   --chart-surface: #171A19;
   --chart-hover-band: rgba(232, 236, 234, 0.08);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.36), 0 16px 36px -26px rgba(0, 0, 0, 0.65);
+  --shadow-popover: 0 28px 72px -28px rgba(0, 0, 0, 0.72), 0 12px 30px -18px rgba(0, 0, 0, 0.48);
+
+  --hero-surface: linear-gradient(135deg, #0B3E37 0%, #115247 56%, #2C6A5B 100%);
+  --hero-surface-glow: rgba(160, 220, 200, 0.18);
+  --hero-border: rgba(255, 255, 255, 0.14);
+  --hero-text: #F2F8F6;
+  --hero-text-muted: rgba(242, 248, 246, 0.72);
+  --hero-panel-bg: rgba(255, 255, 255, 0.07);
+  --hero-chip-bg: rgba(255, 255, 255, 0.11);
+  --hero-action-bg: #F2F8F6;
+  --hero-action-text: #0B3E37;
+  --hero-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   /* ---- Element Plus 变量同步：深色 ---- */
   --el-color-primary: var(--color-primary);
@@ -1009,6 +1040,16 @@ html.dark .el-date-table td.end-date .el-date-table-cell {
     --color-scrollbar: #999999;
     --shadow-card: none;
     --shadow-popover: none;
+    --hero-surface: #FFFFFF;
+    --hero-surface-glow: transparent;
+    --hero-border: #999999;
+    --hero-text: #000000;
+    --hero-text-muted: #333333;
+    --hero-panel-bg: #F7F7F7;
+    --hero-chip-bg: #F0F0F0;
+    --hero-action-bg: #FFFFFF;
+    --hero-action-text: #000000;
+    --hero-shadow: none;
   }
 
   .sidebar,
