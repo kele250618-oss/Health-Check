@@ -258,7 +258,7 @@ function onClick(event: MouseEvent): void {
 
     <!-- 无边框悬浮桌宠：透明命中层（position: fixed + translate3d + 持久化缩放）；Canvas 可用时旧 DOM 精灵隐藏为降级层 -->
     <button
-      v-show="!drawerOpen && !pet.hidden.value"
+      v-show="!drawerOpen && (!pet.hidden.value || pet.edgeTab.value)"
       :ref="bindFab"
       type="button"
       class="xiaoxi-fab"
@@ -542,7 +542,7 @@ function onClick(event: MouseEvent): void {
         <button type="button" class="xiaoxi-pet-menu__item" role="menuitem" data-action="hide" @click="runAction('hide')">
           <span class="xiaoxi-pet-menu__icon" aria-hidden="true">—</span>
           <span class="xiaoxi-pet-menu__label">隐藏</span>
-          <span class="xiaoxi-pet-menu__hint">保留恢复入口</span>
+          <span class="xiaoxi-pet-menu__hint">收进右侧边栏</span>
         </button>
       </div>
     </Transition>
@@ -627,19 +627,6 @@ function onClick(event: MouseEvent): void {
         </section>
       </div>
     </Transition>
-
-    <!-- 隐藏后的紧凑恢复入口 -->
-    <button
-      v-if="pet.hidden.value && !drawerOpen"
-      type="button"
-      class="xiaoxi-pet-restore"
-      aria-label="显示小析"
-      title="显示小析"
-      @click="pet.restorePet"
-    >
-      <span class="xiaoxi-pet-restore__mark" aria-hidden="true">析</span>
-      <span>小析</span>
-    </button>
   </div>
 </template>
 
@@ -652,7 +639,6 @@ function onClick(event: MouseEvent): void {
 }
 
 .xiaoxi-fab,
-.xiaoxi-pet-restore,
 .xiaoxi-pet-menu,
 .xiaoxi-pet-alarm-backdrop {
   pointer-events: auto;
@@ -968,55 +954,6 @@ function onClick(event: MouseEvent): void {
 
 .xiaoxi-pet-bubble__text {
   min-width: 0;
-}
-
-/* 隐藏后的恢复入口 */
-.xiaoxi-pet-restore {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 38;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px 0 6px;
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-popover);
-  color: var(--color-primary);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-fast),
-    border-color var(--motion-fast),
-    transform var(--motion-fast);
-}
-
-.xiaoxi-pet-restore:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
-
-.xiaoxi-pet-restore:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.xiaoxi-pet-restore__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: var(--text-2xs);
-  font-weight: 700;
 }
 
 /* ------------------------------- 自定义右键菜单 ------------------------------- */
@@ -1475,7 +1412,6 @@ function onClick(event: MouseEvent): void {
   }
 
   .xiaoxi-fab,
-  .xiaoxi-pet-restore,
   .xiaoxi-pet-menu__item,
   .xiaoxi-pet-menu__sub-item,
   .xiaoxi-pet-alarm__preset,

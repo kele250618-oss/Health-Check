@@ -2102,8 +2102,7 @@ onBeforeUnmount(() => {
 
 .xiaoxi-fab,
 .xiaoxi-panel,
-.xiaoxi-greeting,
-.xiaoxi-pet-restore {
+.xiaoxi-greeting {
   pointer-events: auto;
 }
 
@@ -2169,55 +2168,6 @@ onBeforeUnmount(() => {
 
 .xiaoxi-pet-bubble__text {
   min-width: 0;
-}
-
-/* 隐藏后的恢复入口：右下角紧凑胶囊，随时可找回。 */
-.xiaoxi-pet-restore {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 38;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px 0 6px;
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-popover);
-  color: var(--color-primary);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-fast),
-    border-color var(--motion-fast),
-    transform var(--motion-fast);
-}
-
-.xiaoxi-pet-restore:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
-
-.xiaoxi-pet-restore:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.xiaoxi-pet-restore__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: var(--text-2xs);
-  font-weight: 700;
 }
 
 /* 仅保留透明的拖动热区，角色本身没有球形底板。 */

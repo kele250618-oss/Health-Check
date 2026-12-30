@@ -185,6 +185,7 @@ async function read(page) {
     return {
       viewport: { w: innerWidth, h: innerHeight },
       fab: rect(fab),
+      fabEdge: Boolean(fab?.classList.contains('xiaoxi-fab--edge')),
       fabStyle: fab?.getAttribute('style') || '',
       fabDisplay: fab ? getComputedStyle(fab).display : null,
       fabData: fab ? {
@@ -468,19 +469,25 @@ async function scenarioDesktop1280() {
   const patrolOn = await read(page)
   check('1280 开启散步模式：停靠栏 112 / 底部让出 112px / 恢复行走', patrolOn.dockH === 112 && patrolOn.main.paddingBottom === '112px' && patrolOn.storage.patrol === 'on' && (patrolOn.fabData.state === 'walk' || patrolOn.fabData.state === 'idle'), { dock: patrolOn.dockH, pad: patrolOn.main.paddingBottom, state: patrolOn.fabData.state })
 
-  // ---- 隐藏 / 恢复 + 持久化
+  // ---- 隐藏（收进右侧侧边栏边缘标签）/ 恢复 + 持久化
   await menuAction(page, 'hide')
-  await sleep(360)
+  await sleep(480)
   const hidden = await read(page)
-  check('1280 隐藏：桌宠隐藏、右下恢复入口出现、持久化 hidden=1', hidden.fabDisplay === 'none' && (await page.locator('.xiaoxi-pet-restore').count()) === 1 && hidden.storage.hidden === '1', { display: hidden.fabDisplay, hidden: hidden.storage.hidden })
-  await sh(page, '1280-hidden-restore.png')
+  check('1280 隐藏：收进右侧边缘标签、无恢复胶囊、释放停靠栏/占位、持久化 hidden=1', hidden.fabDisplay !== 'none' && hidden.fabEdge && (await page.locator('.xiaoxi-pet-restore').count()) === 0 && hidden.storage.hidden === '1' && hidden.dockH === null && hidden.main.paddingBottom === '0px', { display: hidden.fabDisplay, edge: hidden.fabEdge, hidden: hidden.storage.hidden, dockH: hidden.dockH, pad: hidden.main.paddingBottom })
+  await sh(page, '1280-hidden-edge-tab.png')
   await reloadPage(page)
   const hiddenReload = await read(page)
-  check('1280 刷新后保持隐藏，仅显示恢复入口', hiddenReload.fabDisplay === 'none' && (await page.locator('.xiaoxi-pet-restore').count()) === 1, hiddenReload.fabDisplay)
-  await page.locator('.xiaoxi-pet-restore').click()
-  await sleep(480)
+  check('1280 刷新后保持隐藏：仍为右侧边缘标签、无恢复胶囊', hiddenReload.fabDisplay !== 'none' && hiddenReload.fabEdge && (await page.locator('.xiaoxi-pet-restore').count()) === 0 && hiddenReload.storage.hidden === '1', { display: hiddenReload.fabDisplay, edge: hiddenReload.fabEdge, hidden: hiddenReload.storage.hidden })
+  await page.locator('.xiaoxi-fab--edge').click()
+  await sleep(600)
+  const restoredPanel = await read(page)
+  check('1280 点击边缘标签：清除 hidden 并展开问答面板', restoredPanel.panel !== null && restoredPanel.storage.hidden === null && !restoredPanel.fabEdge, { panel: !!restoredPanel.panel, hidden: restoredPanel.storage.hidden, edge: restoredPanel.fabEdge })
+  if (restoredPanel.panel) {
+    await page.locator('.xiaoxi-panel__actions .xiaoxi-icon-btn').last().click()
+    await sleep(600)
+  }
   const restored = await read(page)
-  check('1280 点击恢复入口：桌宠重新出现并清除 hidden', restored.fabDisplay !== 'none' && restored.storage.hidden === null, { display: restored.fabDisplay, hidden: restored.storage.hidden })
+  check('1280 关闭面板后：桌宠重新出现且保持 hidden 清除', restored.fabDisplay !== 'none' && !restored.fabEdge && restored.storage.hidden === null, { display: restored.fabDisplay, edge: restored.fabEdge, hidden: restored.storage.hidden })
 
   // 页尾零遮挡
   await closeGreeting(page)

@@ -81,6 +81,7 @@ import {
   assistantPatBubbleText,
   MASCOT_SLEEP_BUBBLE_TEXT,
   formatAssistantPetAlarmTime,
+  isAssistantPatrolEnabled,
   loadAssistantAlwaysOnTop,
   loadAssistantPetAlarm,
   loadAssistantPetLastX,
@@ -670,6 +671,25 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     base.refreshBounds(petTrackLeft())
     base.setPatrolAnchor(position.value.x)
     position.value = { x: base.x.value, y: base.y.value }
+  }
+  // 隐藏态（含刷新恢复）统一收进右侧侧边栏边缘标签，不再渲染独立的右下恢复胶囊。
+  if (base.hidden.value) {
+    const hiddenPatrolLike = isAssistantPatrolEnabled(
+      base.patrolPreference.value,
+      viewport.value.width,
+      base.reducedMotion.value,
+    )
+    const hiddenEdgeY = hiddenPatrolLike
+      ? Math.max(0, viewport.value.height - EDGE_TAB.height - 8)
+      : homePosition.value.y + size.value.height - EDGE_TAB.height
+    edgeTab.value = true
+    position.value = clampAssistantPosition(
+      { x: viewport.value.width - baseSize.value, y: hiddenEdgeY },
+      { width: baseSize.value, height: EDGE_TAB.height },
+      viewport.value,
+      0,
+    )
+    lastEdgeY = position.value.y
   }
 
   // ---------------------------------------------------------------- 语音气泡（悬停 / 摸摸头 / 闹钟）
@@ -1872,8 +1892,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       options.onDragStart?.()
     }
     if (event.cancelable) event.preventDefault()
-    // 从侧边箭头向左拖出：恢复动画角色精灵并继续自由拖动
+    // 从侧边箭头向左拖出：恢复动画角色精灵并继续自由拖动（隐藏态一并清除）
     if (edgeTab.value && dx <= -18 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (base.hidden.value) base.show()
       edgeTab.value = false
       hovering.value = false
     }
@@ -1922,6 +1943,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
 
   /** 从侧边箭头打开抽屉，或关闭抽屉回到本体时：恢复小析原本站位（巡逻时回到当前巡逻点）。 */
   function restoreHomeStaging(): void {
+    // 隐藏态点击侧边箭头/拖出即视为恢复，清除 hidden 持久化，避免关闭抽屉后又只剩边缘标签。
+    if (base.hidden.value) base.show()
     edgeTab.value = false
     if (base.patrolMode.value) {
       position.value = { x: base.x.value, y: base.y.value }
@@ -2470,8 +2493,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   }
   function hidePet(): void {
     cancelSettle()
+    // 隐藏=收进右侧侧边栏：复用空闲归边路径（边缘标签即恢复入口），不再切到独立恢复胶囊。
+    collapseToEdge()
     base.hide()
-    edgeTab.value = false
     closeMenu()
     closeAlarmDialog()
     dismissBubble()
@@ -2492,8 +2516,14 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     closeMenu()
     base.refreshBounds(petTrackLeft())
     if (base.patrolMode.value) {
+      position.value = clampAssistantPosition(
+        { x: base.x.value, y: base.y.value },
+        size.value,
+        viewport.value,
+        0,
+      )
+      homePosition.value = { ...position.value }
       base.setPatrolAnchor(position.value.x)
-      position.value = { x: base.x.value, y: base.y.value }
     } else {
       position.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
       homePosition.value = { ...position.value }
@@ -2575,7 +2605,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
         base.refreshBounds(petTrackLeft())
         base.setPatrolAnchor(position.value.x)
         position.value = { x: base.x.value, y: base.y.value }
-      } else if (wasOn) {
+      } else if (wasOn && !base.hidden.value && !edgeTab.value) {
         position.value = clampAssistantPosition(
           { x: base.x.value, y: base.y.value },
           size.value,
@@ -2590,7 +2620,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   watch(base.hidden, (hidden) => {
     if (hidden) {
       cancelSettle()
-      edgeTab.value = false
+      // 隐藏统一保留右侧边缘标签；不再把 edgeTab 关掉露出旧恢复胶囊。
+      edgeTab.value = true
       closeMenu()
       closeAlarmDialog()
       dismissBubble()
