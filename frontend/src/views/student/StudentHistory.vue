@@ -49,7 +49,7 @@ import { readStringQuery, useRouteQuery } from '@/utils/queryState'
 const route = useRoute()
 const router = useRouter()
 const routeQuery = useRouteQuery(route)
-const HISTORY_TABS = ['compare', 'records', 'appeals'] as const
+const HISTORY_TABS = ['compare', 'trend', 'records', 'appeals'] as const
 type HistoryTab = (typeof HISTORY_TABS)[number]
 
 // 页签默认「成绩对比」；只有一条记录时仅剩「全部记录」页签；支持 /student/history?tab=appeals 直达

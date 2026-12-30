@@ -278,6 +278,11 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(text).toContain('该规则版本未配置等级')
     expect(text).toContain('DEMO 模拟规则')
     expect(wrapper.find('.grade-band__track').exists()).toBe(false)
+
+    // 主卡内的紧凑等级定位：DEMO 未配置等级带时不在首屏重复显示空占位，统一由下方等级带卡片说明
+    expect(wrapper.find('.hero-card__level').exists()).toBe(false)
+    expect(text).not.toContain('未配置等级带')
+    expect(text).not.toContain('演示规则仅用于流程演示，不映射正式等级')
     wrapper.unmount()
   })
 
@@ -352,6 +357,13 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(text).not.toContain('该规则版本未配置等级')
     expect(wrapper.find('.grade-band__legend-item.is-current').text()).toContain('良好')
     expect(wrapper.findAll('.grade-band__legend-item')).toHaveLength(4)
+    // 主卡紧凑等级定位：当前等级 + 距下一等级差距 + 4 段等级带 + 分数位置
+    const heroLevel = wrapper.find('.hero-card__level')
+    expect(heroLevel.exists()).toBe(true)
+    expect(heroLevel.text()).toContain('良好')
+    expect(heroLevel.text()).toContain('距「优秀」还差 4.0 分')
+    expect(heroLevel.text()).toContain('86.0 / 120 分')
+    expect(heroLevel.findAll('.hero-card__level-seg')).toHaveLength(4)
     // 图表仍正常渲染
     expect(wrapper.findComponent({ name: 'EChartStub' }).exists()).toBe(true)
     wrapper.unmount()

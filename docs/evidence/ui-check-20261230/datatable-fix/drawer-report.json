@@ -1,0 +1,651 @@
+{
+  "checks": [
+    {
+      "label": "student-home-1920-light",
+      "before": {
+        "grid": {
+          "align": "start",
+          "y": 281,
+          "h": 449,
+          "bottom": 731,
+          "w": 1280
+        },
+        "hero": {
+          "y": 281,
+          "h": 445,
+          "bottom": 726,
+          "w": 756
+        },
+        "chart": {
+          "y": 281,
+          "h": 449,
+          "bottom": 731,
+          "w": 506
+        },
+        "level": {
+          "y": 543,
+          "h": 93,
+          "bottom": 636,
+          "w": 698
+        },
+        "foot": {
+          "y": 654,
+          "h": 50,
+          "bottom": 703,
+          "w": 698
+        },
+        "footToBottom": 23,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": 445,
+        "chartH": 449,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 1360,
+          "y": 0,
+          "w": 560,
+          "h": 1080,
+          "right": 1920,
+          "bottom": 1080
+        },
+        "vw": 1920,
+        "vh": 1080,
+        "head": "数据表 各评分项目得分条形图 单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "caption": "单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "rowCount": 2,
+        "cols": [
+          "项目",
+          "原始值",
+          "规则区间",
+          "得分",
+          "权重",
+          "贡献分"
+        ],
+        "wrap": {
+          "w": 520,
+          "sw": 518,
+          "cw": 518,
+          "sh": 92,
+          "ch": 92
+        },
+        "body": {
+          "sh": 982,
+          "ch": 982,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "student-home-1440-light",
+      "before": {
+        "grid": {
+          "align": "start",
+          "y": 281,
+          "h": 464,
+          "bottom": 745,
+          "w": 1136
+        },
+        "hero": {
+          "y": 281,
+          "h": 464,
+          "bottom": 745,
+          "w": 670
+        },
+        "chart": {
+          "y": 281,
+          "h": 449,
+          "bottom": 731,
+          "w": 448
+        },
+        "level": {
+          "y": 562,
+          "h": 93,
+          "bottom": 655,
+          "w": 612
+        },
+        "foot": {
+          "y": 673,
+          "h": 50,
+          "bottom": 722,
+          "w": 612
+        },
+        "footToBottom": 23,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": 464,
+        "chartH": 449,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "vw": 1440,
+        "vh": 900,
+        "head": "数据表 各评分项目得分条形图 单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "caption": "单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "rowCount": 2,
+        "cols": [
+          "项目",
+          "原始值",
+          "规则区间",
+          "得分",
+          "权重",
+          "贡献分"
+        ],
+        "wrap": {
+          "w": 520,
+          "sw": 518,
+          "cw": 518,
+          "sh": 92,
+          "ch": 92
+        },
+        "body": {
+          "sh": 802,
+          "ch": 802,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "student-home-1280-light",
+      "before": {
+        "grid": {
+          "align": "start",
+          "y": 281,
+          "h": 497,
+          "bottom": 778,
+          "w": 976
+        },
+        "hero": {
+          "y": 281,
+          "h": 497,
+          "bottom": 778,
+          "w": 574
+        },
+        "chart": {
+          "y": 281,
+          "h": 469,
+          "bottom": 750,
+          "w": 384
+        },
+        "level": {
+          "y": 562,
+          "h": 93,
+          "bottom": 655,
+          "w": 516
+        },
+        "foot": {
+          "y": 673,
+          "h": 83,
+          "bottom": 755,
+          "w": 516
+        },
+        "footToBottom": 23,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": 497,
+        "chartH": 469,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 720,
+          "y": 0,
+          "w": 560,
+          "h": 720,
+          "right": 1280,
+          "bottom": 720
+        },
+        "vw": 1280,
+        "vh": 720,
+        "head": "数据表 各评分项目得分条形图 单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "caption": "单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "rowCount": 2,
+        "cols": [
+          "项目",
+          "原始值",
+          "规则区间",
+          "得分",
+          "权重",
+          "贡献分"
+        ],
+        "wrap": {
+          "w": 520,
+          "sw": 518,
+          "cw": 518,
+          "sh": 92,
+          "ch": 92
+        },
+        "body": {
+          "sh": 622,
+          "ch": 622,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "student-home-390-light",
+      "before": {
+        "grid": {
+          "align": "start",
+          "y": 443,
+          "h": 1194,
+          "bottom": 1637,
+          "w": 358
+        },
+        "hero": {
+          "y": 443,
+          "h": 673,
+          "bottom": 1116,
+          "w": 358
+        },
+        "chart": {
+          "y": 1134,
+          "h": 503,
+          "bottom": 1637,
+          "w": 358
+        },
+        "level": {
+          "y": 864,
+          "h": 115,
+          "bottom": 979,
+          "w": 320
+        },
+        "foot": {
+          "y": 997,
+          "h": 102,
+          "bottom": 1099,
+          "w": 320
+        },
+        "footToBottom": 17,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": 673,
+        "chartH": 503,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 16,
+          "y": 0,
+          "w": 374,
+          "h": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "vw": 390,
+        "vh": 844,
+        "head": "数据表 各评分项目得分条形图 单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "caption": "单项得分数据表（共 2 项，已评分 2 项；缺测不补 0）",
+        "rowCount": 2,
+        "cols": [
+          "项目",
+          "原始值",
+          "规则区间",
+          "得分",
+          "权重",
+          "贡献分"
+        ],
+        "wrap": {
+          "w": 334,
+          "sw": 332,
+          "cw": 332,
+          "sh": 146,
+          "ch": 146
+        },
+        "body": {
+          "sh": 746,
+          "ch": 746,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "student-home-10rows-1440-light",
+      "before": {
+        "grid": {
+          "align": "start",
+          "y": 281,
+          "h": 791,
+          "bottom": 1073,
+          "w": 1136
+        },
+        "hero": {
+          "y": 281,
+          "h": 464,
+          "bottom": 745,
+          "w": 670
+        },
+        "chart": {
+          "y": 281,
+          "h": 791,
+          "bottom": 1073,
+          "w": 448
+        },
+        "level": {
+          "y": 562,
+          "h": 93,
+          "bottom": 655,
+          "w": 612
+        },
+        "foot": {
+          "y": 673,
+          "h": 50,
+          "bottom": 722,
+          "w": 612
+        },
+        "footToBottom": 23,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": 464,
+        "chartH": 791,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "vw": 1440,
+        "vh": 900,
+        "head": "数据表 各评分项目得分条形图 单项得分数据表（共 10 项，已评分 10 项；缺测不补 0）",
+        "caption": "单项得分数据表（共 10 项，已评分 10 项；缺测不补 0）",
+        "rowCount": 10,
+        "cols": [
+          "项目",
+          "原始值",
+          "规则区间",
+          "得分",
+          "权重",
+          "贡献分"
+        ],
+        "wrap": {
+          "w": 520,
+          "sw": 518,
+          "cw": 518,
+          "sh": 340,
+          "ch": 340
+        },
+        "body": {
+          "sh": 802,
+          "ch": 802,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "student-history-1440-light",
+      "before": {
+        "grid": null,
+        "hero": null,
+        "chart": null,
+        "level": null,
+        "foot": null,
+        "footToBottom": null,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": null,
+      "drawer": null
+    },
+    {
+      "label": "student-history-390-light",
+      "before": {
+        "grid": null,
+        "hero": null,
+        "chart": null,
+        "level": null,
+        "foot": null,
+        "footToBottom": null,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": null,
+      "drawer": null
+    },
+    {
+      "label": "admin-analytics-1440-light",
+      "before": {
+        "grid": null,
+        "hero": null,
+        "chart": {
+          "y": 801,
+          "h": 381,
+          "bottom": 1182,
+          "w": 562
+        },
+        "level": null,
+        "foot": null,
+        "footToBottom": null,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": null,
+        "chartH": 381,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "vw": 1440,
+        "vh": 900,
+        "head": "数据表 规则版本覆盖条形图 规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+        "caption": "规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+        "rowCount": 3,
+        "cols": [
+          "规则版本",
+          "状态",
+          "等级配置",
+          "批次数",
+          "班级数",
+          "有效样本"
+        ],
+        "wrap": {
+          "w": 520,
+          "sw": 518,
+          "cw": 518,
+          "sh": 123,
+          "ch": 123
+        },
+        "body": {
+          "sh": 802,
+          "ch": 802,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "admin-analytics-1440-dark",
+      "before": {
+        "grid": null,
+        "hero": null,
+        "chart": {
+          "y": 801,
+          "h": 381,
+          "bottom": 1182,
+          "w": 562
+        },
+        "level": null,
+        "foot": null,
+        "footToBottom": null,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": null,
+        "chartH": 381,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "vw": 1440,
+        "vh": 900,
+        "head": "数据表 规则版本覆盖条形图 规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+        "caption": "规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+        "rowCount": 3,
+        "cols": [
+          "规则版本",
+          "状态",
+          "等级配置",
+          "批次数",
+          "班级数",
+          "有效样本"
+        ],
+        "wrap": {
+          "w": 520,
+          "sw": 518,
+          "cw": 518,
+          "sh": 123,
+          "ch": 123
+        },
+        "body": {
+          "sh": 802,
+          "ch": 802,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "admin-analytics-390-light",
+      "before": {
+        "grid": null,
+        "hero": null,
+        "chart": {
+          "y": 1368,
+          "h": 455,
+          "bottom": 1823,
+          "w": 358
+        },
+        "level": null,
+        "foot": null,
+        "footToBottom": null,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": {
+        "heroH": null,
+        "chartH": 455,
+        "expanded": "true",
+        "bodyLocked": "hidden"
+      },
+      "drawer": {
+        "rect": {
+          "x": 16,
+          "y": 0,
+          "w": 374,
+          "h": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "vw": 390,
+        "vh": 844,
+        "head": "数据表 规则版本覆盖条形图 规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+        "caption": "规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+        "rowCount": 3,
+        "cols": [
+          "规则版本",
+          "状态",
+          "等级配置",
+          "批次数",
+          "班级数",
+          "有效样本"
+        ],
+        "wrap": {
+          "w": 334,
+          "sw": 332,
+          "cw": 332,
+          "sh": 195,
+          "ch": 195
+        },
+        "body": {
+          "sh": 727,
+          "ch": 727,
+          "overflowY": "auto"
+        },
+        "outOfBox": 0,
+        "clipped": 0,
+        "hScroll": false
+      }
+    },
+    {
+      "label": "teacher-analytics-1440-light",
+      "before": {
+        "grid": null,
+        "hero": null,
+        "chart": null,
+        "level": null,
+        "foot": null,
+        "footToBottom": null,
+        "inlineTable": false,
+        "pageOverflow": false
+      },
+      "after": null,
+      "drawer": null
+    }
+  ],
+  "issues": []
+}

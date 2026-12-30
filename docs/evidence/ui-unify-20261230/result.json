@@ -1,0 +1,119 @@
+[
+  {
+    "name": "light-1440-login",
+    "title": "登录 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "FitInsight",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "light-390-login",
+    "title": "登录 · FitInsight",
+    "bodyScrollW": 390,
+    "innerW": 390,
+    "h1": "FitInsight",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "light-1440-register",
+    "title": "注册账号 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "注册账号",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "light-390-register",
+    "title": "注册账号 · FitInsight",
+    "bodyScrollW": 390,
+    "innerW": 390,
+    "h1": "注册账号",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "light-1440-forgot",
+    "title": "忘记密码 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "忘记密码",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "light-390-forgot",
+    "title": "忘记密码 · FitInsight",
+    "bodyScrollW": 390,
+    "innerW": 390,
+    "h1": "忘记密码",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "dark-1440-login",
+    "title": "登录 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "FitInsight",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "dark-1440-register",
+    "title": "注册账号 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "注册账号",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "dark-1440-forgot",
+    "title": "忘记密码 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "忘记密码",
+    "hasVisibleAuthShell": true,
+    "pageHeader": ""
+  },
+  {
+    "name": "light-1440-role-general",
+    "title": "普通用户首页 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "欢迎，巡检普通用户",
+    "hasVisibleAuthShell": false,
+    "pageHeader": "欢迎，巡检普通用户"
+  },
+  {
+    "name": "light-390-role-general",
+    "title": "普通用户首页 · FitInsight",
+    "bodyScrollW": 390,
+    "innerW": 390,
+    "h1": "欢迎，巡检普通用户",
+    "hasVisibleAuthShell": false,
+    "pageHeader": "欢迎，巡检普通用户"
+  },
+  {
+    "name": "light-1440-role-academic",
+    "title": "院系教务首页 · FitInsight",
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "h1": "欢迎，巡检院系教务",
+    "hasVisibleAuthShell": false,
+    "pageHeader": "欢迎，巡检院系教务"
+  },
+  {
+    "name": "light-390-role-academic",
+    "title": "院系教务首页 · FitInsight",
+    "bodyScrollW": 390,
+    "innerW": 390,
+    "h1": "欢迎，巡检院系教务",
+    "hasVisibleAuthShell": false,
+    "pageHeader": "欢迎，巡检院系教务"
+  }
+]

@@ -808,6 +808,9 @@ function buildAdminRoutes(env) {
         const tableText = await table.innerText()
         expectText(tableText, '规则版本', '图表数据表')
         expectAnyText(tableText, ['GB_2014', 'DEMO_2024'], '图表数据表')
+        // 数据表在侧边抽屉中展示：读取后关闭抽屉，避免遮罩拦截后续筛选与截图
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(700)
         if (first.suppressed) {
           expect((await page.locator('.echart__toggle', { hasText: '导出 PNG' }).count()) === 0, '小样本抑制时不应提供图表 PNG 导出按钮')
         } else {

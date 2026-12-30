@@ -405,7 +405,7 @@ describe('AdminAnalytics PNG/CSV 导出与打印/无障碍收尾', () => {
       expect(table.rows.length).toBeGreaterThan(0)
     }
     expect(wrapper.findAll('.echart__description').length).toBe(5)
-    expect(wrapper.findAll('.echart__table-wrap').length).toBe(5)
+    expect(wrapper.findAll('.echart__print-only .echart__table').length).toBe(5)
 
     const groupChart = charts[3]
     expect(groupChart.props('ariaLabel')).toBe('各分组及格率条形图')
@@ -441,19 +441,13 @@ describe('AdminAnalytics PNG/CSV 导出与打印/无障碍收尾', () => {
     wrapper.unmount()
   })
 
-  it('打印前自动展开全部图表数据表、打印后恢复；页头操作与筛选区为 no-print，图表卡片保留打印', async () => {
+  it('打印专用数据表覆盖全部图表；页头操作与筛选区为 no-print，图表卡片保留打印', async () => {
     const wrapper = await mountPage()
-    const regions = () => wrapper.findAll('.echart__table-wrap')
-    expect(regions()).toHaveLength(5)
-    expect(regions().every((region) => (region.element as HTMLElement).style.display === 'none')).toBe(true)
-
-    window.dispatchEvent(new Event('beforeprint'))
-    await nextTick()
-    expect(regions().every((region) => (region.element as HTMLElement).style.display !== 'none')).toBe(true)
-
-    window.dispatchEvent(new Event('afterprint'))
-    await nextTick()
-    expect(regions().every((region) => (region.element as HTMLElement).style.display === 'none')).toBe(true)
+    const printTables = () => wrapper.findAll('.echart__print-only .echart__table')
+    expect(printTables()).toHaveLength(5)
+    expect(printTables().every((table) => table.findAll('thead th').length > 0 && table.findAll('tbody tr').length > 0)).toBe(true)
+    // 屏幕上的数据表改在侧边抽屉中展示，未打开抽屉时不渲染
+    expect(wrapper.findAll('.echart__table-wrap')).toHaveLength(0)
 
     expect(wrapper.find('.analytics-toolbar').classes()).toContain('no-print')
     expect(wrapper.findAll('.page-head__actions .no-print').length).toBe(4)

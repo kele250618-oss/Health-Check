@@ -5,7 +5,7 @@ import { BarChart, LineChart } from 'echarts/charts'
 import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
-import { ArrowDown, ArrowRight, Download } from '@element-plus/icons-vue'
+import { ArrowRight, Download } from '@element-plus/icons-vue'
 import { useTheme } from '@/composables/useTheme'
 import { chartPalette, chartTheme, type ChartDataTable } from '@/utils/chart'
 
@@ -18,9 +18,9 @@ echarts.use([AriaComponent, BarChart, LineChart, GridComponent, LegendComponent,
  * 图表统一封装：
  * - 短描述：ariaLabel（图表容器可访问名称）
  * - 长描述：ariaDescription（aria-describedby 目标，同时以文本展示，便于读屏与低视力用户）
- * - 数据表回退：dataTable（可展开/收起，等价数据入口，避免只靠颜色或 Canvas 传达信息）
+ * - 数据表回退：dataTable（点击打开右侧抽屉查看，等价数据入口，避免只靠颜色或 Canvas 传达信息；打印时输出打印专用表）
  * - PNG 导出：exportName（逐图下载文件名，建议带规则版本/范围/时间）；defineExpose 暴露 getDataURL/exportPng
- * - 打印：beforeprint 自动展开数据表，打印样式隐藏导出/展开按钮并强制显示数据表
+ * - 打印：打印样式隐藏导出/查看按钮，输出打印专用数据表（不依赖抽屉状态）
  * 现有调用（只传 option/height/aria-label）保持兼容；不传 exportName 时不渲染导出按钮。
  */
 const props = withDefaults(
@@ -102,8 +102,9 @@ function alignClass(align?: 'left' | 'right' | 'center'): string {
   return align === 'right' ? 'is-right' : align === 'center' ? 'is-center' : ''
 }
 
-function toggleTable() {
-  tableOpen.value = !tableOpen.value
+/** 打开数据表侧边抽屉；评分项增多时在抽屉内纵向滚动查看，避免把图表卡片撑开或挤压列宽。 */
+function openTable() {
+  tableOpen.value = true
 }
 
 /**
@@ -147,17 +148,6 @@ function exportPng() {
 // 供页面/测试按需调用：getDataURL() 取 PNG DataURL，exportPng() 触发下载；不改变既有调用方式。
 defineExpose({ getDataURL: getPngDataURL, exportPng })
 
-let tableOpenBeforePrint = false
-function handleBeforePrint() {
-  if (!hasDataTable.value) return
-  tableOpenBeforePrint = tableOpen.value
-  tableOpen.value = true
-}
-function handleAfterPrint() {
-  if (!hasDataTable.value) return
-  tableOpen.value = tableOpenBeforePrint
-}
-
 onMounted(() => {
   motion?.addEventListener?.('change', render)
   render()
@@ -166,8 +156,6 @@ onMounted(() => {
     observer.observe(el.value)
   }
   window.addEventListener('resize', scheduleResize)
-  window.addEventListener('beforeprint', handleBeforePrint)
-  window.addEventListener('afterprint', handleAfterPrint)
 })
 
 watch(
@@ -188,8 +176,6 @@ onBeforeUnmount(() => {
     resizeFrame = null
   }
   window.removeEventListener('resize', scheduleResize)
-  window.removeEventListener('beforeprint', handleBeforePrint)
-  window.removeEventListener('afterprint', handleAfterPrint)
   chart?.dispose()
   chart = null
 })
@@ -220,19 +206,57 @@ onBeforeUnmount(() => {
         v-if="hasDataTable"
         type="button"
         class="echart__toggle"
+        aria-haspopup="dialog"
         :aria-expanded="tableOpen"
         :aria-controls="tableId"
-        @click="toggleTable"
+        @click="openTable"
       >
-        <el-icon class="echart__toggle-icon" aria-hidden="true">
-          <component :is="tableOpen ? ArrowDown : ArrowRight" />
-        </el-icon>
-        <span>{{ tableOpen ? '收起数据表' : tableToggleLabel }}</span>
+        <el-icon class="echart__toggle-icon" aria-hidden="true"><ArrowRight /></el-icon>
+        <span>{{ tableToggleLabel }}</span>
         <span class="echart__sr-only">：{{ ariaLabel }}</span>
       </button>
+    </div>
 
+    <!-- 打印专用数据表：屏幕隐藏，打印/导出 PDF 时随图表输出，不依赖抽屉是否打开 -->
+    <div v-if="hasDataTable" class="echart__print-only">
+      <p class="echart__print-caption">{{ tableCaption }}</p>
+      <table class="echart__table">
+        <thead>
+          <tr>
+            <th v-for="col in tableColumns" :key="col.key" scope="col" :class="alignClass(col.align)">
+              {{ col.label }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, rowIndex) in tableRows" :key="rowIndex">
+            <td v-for="col in tableColumns" :key="col.key" :class="alignClass(col.align)">
+              {{ cellText(row[col.key]) }}
+            </td>
+          </tr>
+          <tr v-if="tableRows.length === 0">
+            <td :colspan="tableColumns.length" class="echart__empty">暂无数据</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 数据表侧边抽屉：评分项增多时在抽屉内纵向滚动查看，不挤压图表卡片 -->
+    <el-drawer
+      v-if="hasDataTable"
+      v-model="tableOpen"
+      size="min(560px, 96vw)"
+      class="echart-drawer"
+      :title="`${ariaLabel}数据表`"
+    >
+      <template #header>
+        <div class="echart-drawer__head">
+          <span class="echart-drawer__eyebrow">数据表</span>
+          <h3>{{ ariaLabel }}</h3>
+          <p>{{ tableCaption }}</p>
+        </div>
+      </template>
       <div
-        v-show="tableOpen"
         :id="tableId"
         class="echart__table-wrap"
         role="region"
@@ -240,7 +264,6 @@ onBeforeUnmount(() => {
         tabindex="0"
       >
         <table class="echart__table">
-          <caption>{{ tableCaption }}</caption>
           <thead>
             <tr>
               <th v-for="col in tableColumns" :key="col.key" scope="col" :class="alignClass(col.align)">
@@ -260,7 +283,7 @@ onBeforeUnmount(() => {
           </tbody>
         </table>
       </div>
-    </div>
+    </el-drawer>
   </figure>
 </template>
 
@@ -319,6 +342,49 @@ onBeforeUnmount(() => {
   font-size: var(--text-xs);
 }
 
+/* 打印专用数据表：屏幕上不占位，仅在打印媒体中显示 */
+.echart__print-only {
+  display: none;
+}
+
+.echart__print-caption {
+  margin: 0 0 4px;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+/* 抽屉头部：数据表名称、图表名称与口径说明 */
+.echart-drawer__head {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.echart-drawer__eyebrow {
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+}
+
+.echart-drawer__head h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.echart-drawer__head p {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--color-text-tertiary);
+}
+
 .echart__table-wrap {
   width: 100%;
   max-width: 100%;
@@ -341,7 +407,7 @@ onBeforeUnmount(() => {
 }
 
 .echart__table caption {
-  padding: 8px 10px 6px;
+  padding: 8px 8px 6px;
   text-align: left;
   font-size: var(--text-2xs);
   font-weight: 500;
@@ -349,13 +415,17 @@ onBeforeUnmount(() => {
   white-space: normal;
 }
 
+/* 数据表需在窄卡片/多列场景下完整可见：表头与单元格按列宽换行，不强制单行撑宽。
+   若仍使用 white-space: nowrap，列宽总和会超过卡片宽度，触发 .echart__table-wrap 横向滚动并裁掉末列。 */
 .echart__table th,
 .echart__table td {
-  padding: 7px 10px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--color-border-light);
   text-align: left;
-  white-space: nowrap;
-  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  vertical-align: top;
 }
 
 .echart__table th {
@@ -395,25 +465,25 @@ onBeforeUnmount(() => {
   border: 0;
 }
 
-/* 打印：隐藏导出/展开按钮，强制展开数据表；配合 beforeprint 事件（不支持事件时也能打印表格）。 */
+/* 打印：隐藏导出/查看按钮，输出打印专用数据表（不依赖抽屉状态）。 */
 @media print {
   .echart__actions,
   .echart__toggle {
     display: none !important;
   }
 
-  .echart__table-wrap {
+  .echart__print-only {
     display: block !important;
-    overflow: visible !important;
-    border-color: var(--color-border-strong);
   }
 
-  .echart__table {
+  .echart__print-only .echart__table {
+    width: 100%;
+    border-collapse: collapse;
     font-size: 10px;
   }
 
-  .echart__table th,
-  .echart__table td {
+  .echart__print-only .echart__table th,
+  .echart__print-only .echart__table td {
     white-space: normal;
     padding: 4px 6px;
   }

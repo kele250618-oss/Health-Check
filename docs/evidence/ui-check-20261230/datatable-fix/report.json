@@ -1,0 +1,55 @@
+{
+  "checks": [],
+  "issues": [
+    {
+      "label": "student_a/student1440",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "student_a/student1440",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "student_a/student390",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "student_a/student/history1440",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "student_a/student/history390",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "teacher1/teacher/batches/2/analytics1440",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "teacher1/teacher/batches/2/analytics390",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "admin/admin/analytics1440",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "admin/admin/analytics1440",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    },
+    {
+      "label": "admin/admin/analytics390",
+      "issue": "exception",
+      "error": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n=============================================="
+    }
+  ]
+}

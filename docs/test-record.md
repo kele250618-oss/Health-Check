@@ -1512,3 +1512,35 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 - 改动：AccountOpenView.vue、ForgotPasswordView.vue、LoginView.vue 及 2 个测试文件；未改后端/接口/迁移/视觉结构；未提交/推送。
 - 边界：未做真实读屏、200% 缩放、高对比度、axe、Firefox/Safari、真机；未走真实 422 字段映射的浏览器路径；批次其余项按复核结论保留（不将无独立单测项写成组件级已测）。
+
+### 2026-12-30 13:00 全系统 UI 统一验证（lead）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 前端 typecheck | `npx vue-tsc --noEmit` 退出 0 | 本轮命令输出 |
+| 前端全量单测 | **66 文件 / 535 项通过**（登录/注册/忘记密码/错误页 3 文件 26 项通过） | 本轮 `npm test -- --maxWorkers=1` 输出 |
+| 前端构建 | `npx vite build --outDir .tmp-build/ui-unify --emptyOutDir` 退出 0（22.34s） | `.tmp-build/ui-unify/` |
+| 公开认证页真实浏览器 | `/login`、`/register`、`/forgot-password`：1440×900 浅色、1440×900 深色、390×844 浅色共 9 张；`AuthShell` 可见、`scrollWidth === innerWidth` 无横向溢出 | `docs/evidence/ui-unify-20261230/`、`tests/e2e/ui_unify_verify.mjs` |
+| 角色首页真实浏览器 | 管理员会话 + `/api/v1/me` 角色夹具：`/general`、`/academic-affairs` 在 1440×900 与 390×844 显示统一 `PageHeader` 标题与等高卡片，无横向溢出 | `docs/evidence/ui-unify-20261230/light-*-role-*.png`、`result.json` |
+
+- 改动：新增 `AuthShell.vue`、`RoleHomeLayout.vue`；修改 `LoginView.vue`、`AccountOpenView.vue`、`ForgotPasswordView.vue`、`GeneralHome.vue`、`AcademicAffairsHome.vue`、`StudentHome.vue`、`TeacherBatch.vue`、`AdminGrowthCanteen.vue`；未改后端/接口/迁移/桌面端；未提交/推送。
+- 边界：角色首页截图仅对 `/api/v1/me` 使用角色夹具，未新建/清理真实普通用户或院系教务账号；未做真实读屏、跨浏览器与真机人工回归。旧脚本 `_public_auth_pages_verify.mjs` 仍按早期「注册未开放」口径断言，未纳入本轮回归。
+
+### 2026-12-30 学生首页“成绩总览”两列布局修复验收
+
+| 检查 | 命令 / 方式 | 结果 |
+| --- | --- | --- |
+| 定向单测 | `node node_modules/vitest/vitest.mjs run src/views/__tests__/StudentHome.test.ts src/components/__tests__/EChart.test.ts` | exit 0；**14 项通过**（StudentHome 5、EChart 9） |
+| 关联单测 | `node node_modules/vitest/vitest.mjs run src/components/__tests__/GradeScaleBand.test.ts src/components/__tests__/ScoreBreakdown.test.ts` | exit 0；**9 项通过** |
+| 类型检查 / 构建 | `vue-tsc --noEmit`；`vite build --outDir ../.runtime/score-overview-build --emptyOutDir` | 均 exit 0（构建 13.27s） |
+| 浏览器布局验收 | `node tests/e2e/student_score_overview_verify.mjs`（真实 5173+18080，Edge；1920/1440/1280/390 + 8 项压力 + 正式等级） | exit 0；7 场景 0 错误；主卡底部空白 1920 **114.1→1.0px**、1440 **114.1→1.0px**、1280 **81.9→1.0px**；主卡自然高度 445.2/464/497.2，8 项压力下不变；数据表抽屉 560px 表宽 518/518，贡献分表头/单元格完整可见、0 越界；下钻表加权贡献分可见；无横向溢出 |
+| 证据 | `docs/evidence/score-overview-fix-20261230/` | README、result.json、20 张截图、`00-hero-overview.png`、`00-datatable-drawer.png` |
+
+边界：8 项明细与正式等级（GB）为 route mock，仅验证布局/等级样式；真实开发库为 DEMO 2 项；仅 Edge 无头浅色、未人工目视；`EChart.vue` 数据表侧边抽屉/打印表为并行会话改动，已合并验证；未改后端/评分/接口/数据库；未提交/推送。
+
+### 2026-12-30 13:10 学生首页 DEMO 等级定位去重验证
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| StudentHome 单测 | `StudentHome.test.ts` 5/5 通过 | 本轮 vitest 输出 |
+| 真实学生页 | student_a 1440×900：`.hero-card__level` 0、无「未配置等级带」与「演示规则仅用于流程演示」文案、无横向溢出；`GradeScaleBand` 仍显示未配置等级说明 | `docs/evidence/ui-unify-20261230/light-1440-student-demo-level.png` |

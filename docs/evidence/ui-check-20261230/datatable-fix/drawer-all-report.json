@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "label": "history-trend",
+      "tabState": {
+        "active": "可比趋势",
+        "url": "/student/history?tab=trend",
+        "toggles": [
+          "查看数据表：可比批次体测总分趋势折线图"
+        ]
+      },
+      "drawer": {
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "bottom": 900,
+          "right": 1440
+        },
+        "vw": 1440,
+        "vh": 900,
+        "head": "数据表 可比批次体测总分趋势折线图 可比批次总分趋势数据表（n=2 条同版本记录，规则版本 DEMO_2024 v1；不可比记录不纳入）",
+        "cols": [
+          "批次",
+          "发布日期",
+          "总分",
+          "等级",
+          "类型"
+        ],
+        "rows": 2,
+        "hScroll": false,
+        "wrap": {
+          "sw": 518,
+          "cw": 518
+        },
+        "bodyScrollable": {
+          "sh": 783,
+          "ch": 783,
+          "overflowY": "auto"
+        },
+        "filled": true,
+        "aria": {
+          "role": "dialog",
+          "label": "可比批次体测总分趋势折线图数据表"
+        }
+      },
+      "closed": true
+    },
+    {
+      "label": "admin-analytics-drawers",
+      "count": 1,
+      "list": [
+        {
+          "index": 0,
+          "title": "规则版本覆盖 覆盖说明",
+          "drawer": {
+            "rect": {
+              "x": 880,
+              "y": 0,
+              "w": 560,
+              "h": 900,
+              "bottom": 900,
+              "right": 1440
+            },
+            "vw": 1440,
+            "vh": 900,
+            "head": "数据表 规则版本覆盖条形图 规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）",
+            "cols": [
+              "规则版本",
+              "状态",
+              "等级配置",
+              "批次数",
+              "班级数",
+              "有效样本"
+            ],
+            "rows": 3,
+            "hScroll": false,
+            "wrap": {
+              "sw": 518,
+              "cw": 518
+            },
+            "bodyScrollable": {
+              "sh": 802,
+              "ch": 802,
+              "overflowY": "auto"
+            },
+            "filled": true,
+            "aria": {
+              "role": "dialog",
+              "label": "规则版本覆盖条形图数据表"
+            }
+          },
+          "closed": true
+        }
+      ],
+      "printState": {
+        "printTables": [
+          {
+            "display": "block",
+            "rows": 3,
+            "caption": "规则版本覆盖数据表（有效样本只计当前已发布且未批准免测的记录）"
+          }
+        ],
+        "toggleDisplays": [
+          "none"
+        ]
+      }
+    }
+  ],
+  "issues": []
+}

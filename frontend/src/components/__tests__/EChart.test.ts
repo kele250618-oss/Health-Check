@@ -94,7 +94,7 @@ describe('EChart 无障碍短/长描述与数据表回退', () => {
     wrapper.unmount()
   })
 
-  it('数据表默认收起，可通过按钮展开/收起，含 caption、表头、数据与空值占位', async () => {
+  it('数据表按钮打开右侧抽屉，抽屉内展示 caption、表头、数据与空值占位，关闭后收起', async () => {
     const dataTable: ChartDataTable = {
       caption: '单项得分数据表（n=2）',
       columns: [
@@ -111,45 +111,49 @@ describe('EChart 无障碍短/长描述与数据表回退', () => {
     const toggle = wrapper.find('.echart__toggle')
     expect(toggle.exists()).toBe(true)
     expect(toggle.attributes('type')).toBe('button')
+    expect(toggle.attributes('aria-haspopup')).toBe('dialog')
     expect(toggle.attributes('aria-expanded')).toBe('false')
     expect(toggle.text()).toContain('查看数据表')
     expect(toggle.text()).toContain('各评分项目得分条形图')
 
     const regionId = toggle.attributes('aria-controls')
     expect(regionId).toBeTruthy()
-    const region = wrapper.find(`[id="${regionId}"]`)
+    // 抽屉未打开时不渲染数据表，也不会把表格撑在图表卡片内
+    expect(wrapper.find('.echart__table-wrap').exists()).toBe(false)
+
+    await toggle.trigger('click')
+    await flushPromises()
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    const drawer = wrapper.find('.el-drawer')
+    expect(drawer.exists()).toBe(true)
+    expect(drawer.text()).toContain('各评分项目得分条形图')
+    expect(drawer.text()).toContain('单项得分数据表（n=2）')
+    const region = drawer.find(`[id="${regionId}"]`)
     expect(region.exists()).toBe(true)
     expect(region.attributes('role')).toBe('region')
     expect(region.attributes('aria-label')).toBe('各评分项目得分条形图数据表')
     expect(region.attributes('tabindex')).toBe('0')
-    expect((region.element as HTMLElement).style.display).toBe('none')
-
-    await toggle.trigger('click')
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(toggle.text()).toContain('收起数据表')
-    const openRegion = wrapper.find(`[id="${regionId}"]`)
-    expect((openRegion.element as HTMLElement).style.display).not.toBe('none')
-    expect(openRegion.find('caption').text()).toBe('单项得分数据表（n=2）')
-    expect(openRegion.findAll('thead th').map((th) => th.text())).toEqual(['项目', '得分'])
-    expect(openRegion.findAll('thead th')[1].classes()).toContain('is-right')
-    expect(openRegion.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
+    expect(region.findAll('thead th').map((th) => th.text())).toEqual(['项目', '得分'])
+    expect(region.findAll('thead th')[1].classes()).toContain('is-right')
+    expect(region.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
       ['50 米跑', '80.0'],
       ['肺活量', '—'],
     ])
 
-    await toggle.trigger('click')
+    // 抽屉关闭由组件 v-model 驱动（关闭按钮的真实过渡在 jsdom 中不会触发 afterLeave）
+    await wrapper.findComponent({ name: 'ElDrawer' }).vm.$emit('update:modelValue', false)
+    await nextTick()
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.text()).toContain('查看数据表')
-    expect((wrapper.find(`[id="${regionId}"]`).element as HTMLElement).style.display).toBe('none')
     wrapper.unmount()
   })
 
-  it('数据表为空时展开显示“暂无数据”，并在卸载时释放 ECharts 实例', async () => {
+  it('数据表为空时抽屉显示“暂无数据”，并在卸载时释放 ECharts 实例', async () => {
     const wrapper = mountChart({
       dataTable: { columns: [{ key: 'name', label: '项目' }], rows: [] },
     })
     await wrapper.find('.echart__toggle').trigger('click')
-    expect(wrapper.find('tbody').text()).toContain('暂无数据')
+    await flushPromises()
+    expect(wrapper.find('.el-drawer tbody').text()).toContain('暂无数据')
     wrapper.unmount()
     expect(mocks.dispose).toHaveBeenCalledTimes(1)
   })
@@ -207,25 +211,24 @@ describe('EChart 无障碍短/长描述与数据表回退', () => {
     setMode('light')
   })
 
-  it('打印前自动展开数据表、打印后恢复原状态', async () => {
+  it('打印专用数据表包含完整 caption、表头与数据行，且不依赖抽屉是否打开', () => {
     const wrapper = mountChart({
       ariaLabel: '等级构成条形图',
-      exportName: '等级构成.png',
       dataTable: {
-        columns: [{ key: 'name', label: '等级' }],
-        rows: [{ name: '优秀' }],
+        caption: '等级构成数据表（n=1）',
+        columns: [{ key: 'name', label: '等级' }, { key: 'count', label: '人数', align: 'right' }],
+        rows: [{ name: '优秀', count: 2 }],
       },
     })
-    const region = () => wrapper.find('.echart__table-wrap').element as HTMLElement
-    expect(region().style.display).toBe('none')
-
-    window.dispatchEvent(new Event('beforeprint'))
-    await nextTick()
-    expect(region().style.display).not.toBe('none')
-
-    window.dispatchEvent(new Event('afterprint'))
-    await nextTick()
-    expect(region().style.display).toBe('none')
+    const printTable = wrapper.find('.echart__print-only')
+    expect(printTable.exists()).toBe(true)
+    expect(printTable.find('.echart__print-caption').text()).toBe('等级构成数据表（n=1）')
+    expect(printTable.findAll('thead th').map((th) => th.text())).toEqual(['等级', '人数'])
+    expect(printTable.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
+      ['优秀', '2'],
+    ])
+    // 屏幕上的数据表在抽屉里，抽屉未打开时不渲染
+    expect(wrapper.find('.echart__table-wrap').exists()).toBe(false)
     wrapper.unmount()
   })
 })

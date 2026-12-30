@@ -4,7 +4,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown, ArrowLeft, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
 import { useAssistantCompanion } from '@/composables/useAssistantCompanion'
 import { useAssistantSkin } from '@/composables/useAssistantSkin'
+import { useMascotPet } from '@/composables/useMascotPet'
 import type { CompanionTopic } from '@/utils/assistantCompanion'
+import {
+  ASSISTANT_PET_DOCK_HEIGHT,
+  resolvePetMascotState,
+} from '@/utils/assistantWardrobe'
 import { ApiError } from '@/api/http'
 import {
   ASSISTANT_CHAT_DISCLAIMER,
@@ -22,6 +27,7 @@ import {
   type AssistantWeatherView,
 } from '@/api/assistant'
 import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
+import XiaoXiWardrobe from '@/components/XiaoXiWardrobe.vue'
 import {
   ASSISTANT_AUTO_COLLAPSE_MS,
   ASSISTANT_DRAG_THRESHOLD,
@@ -174,7 +180,7 @@ const initialViewport: AssistantViewport = {
   height: window.innerHeight || 768,
 }
 const viewport = ref<AssistantViewport>(initialViewport)
-const fabSize = ref<AssistantSize>({ width: 72, height: 72 })
+const fabSize = ref<AssistantSize>({ width: 96, height: 96 })
 const position = ref<AssistantPosition>(
   clampAssistantPosition(
     loadAssistantPosition() ?? {
@@ -187,9 +193,13 @@ const position = ref<AssistantPosition>(
   ),
 )
 const fabRef = ref<HTMLButtonElement | null>(null)
+/** 侧边收纳箭头保持原始尺寸（宽 30px × 高 56px），不随角色精灵放大。 */
+const EDGE_TAB_SIZE: AssistantSize = { width: 30, height: 56 }
 /** 侧边箭头向左拖出超过该距离（且以横向位移为主）时，恢复为可拖拽、可互动的动画角色精灵。 */
 const ASSISTANT_EDGE_PULL_OUT = 18
 const dragging = ref(false)
+/** 指针按下期间即暂停散步，避免拖动阈值生效前多走一步。 */
+const fabPressed = ref(false)
 let suppressClickTimer: number | undefined
 let dragState: {
   pointerId: number
@@ -238,6 +248,37 @@ const pokeReactions: Array<{ state: AssistantMascotState; text: string }> = [
   { state: 'idle', text: '我在这里陪你，随时可以让我帮你看看今天的状态。' },
 ]
 
+/* --------------------------- 小析桌宠：散步 + 换装 --------------------------- */
+/** 散步安全停靠栏左边界：避开侧栏（.main 的 margin-left），移动端自然为 12px。 */
+function petTrackLeft(): number {
+  if (typeof document === 'undefined') return 12
+  const main = document.querySelector('.main') as HTMLElement | null
+  const rect = main?.getBoundingClientRect()
+  if (rect && Number.isFinite(rect.left) && rect.left > 0) return Math.ceil(rect.left) + 12
+  return 12
+}
+
+/** 抽屉打开、拖动、悬停、互动弹层、归边箭头、指针按下时暂停散步。 */
+const petPaused = computed(
+  () => visible.value || dragging.value || fabPressed.value || fabHovered.value || greetingVisible.value || edgeTab.value,
+)
+const pet = useMascotPet({
+  viewport,
+  size: fabSize,
+  paused: () => petPaused.value,
+  thinking: () => chatLoading.value || moodLoading.value,
+  trackLeft: petTrackLeft,
+})
+/** 散步中且未拖动/未归边时，桌宠位置完全由安全停靠栏轨道决定。 */
+const patrolStyleActive = computed(
+  () => pet.patrolMode.value && !dragging.value && !edgeTab.value && !pet.hidden.value,
+)
+const petVisualPosition = computed(() =>
+  patrolStyleActive.value ? { x: pet.x.value, y: pet.y.value } : { x: position.value.x, y: position.value.y },
+)
+const PET_DOUBLE_CLICK_MS = 320
+const PET_DOUBLE_CLICK_RADIUS = 26
+
 /**
  * 统一的「示例问题」入口：仅保留 AI 对话能补充的分析型问题。
  * 今日课次/天气/周报/各页面入口已在对应卡片内就近展示，不再重复占位。
@@ -277,38 +318,77 @@ const mascotState = computed<AssistantMascotState>(() => resolveAssistantMascotS
   fabHovered: fabHovered.value,
   panelVisible: visible.value,
 }))
+/** 四态立绘状态：数据语义优先；桌宠摸摸头/思考/睡眠在数据为 idle 时接管画面。 */
+const displayMascotState = computed<AssistantMascotState>(() =>
+  resolvePetMascotState(pet.state.value, mascotState.value),
+)
 const proactiveGreeting = computed(() =>
   buildAssistantProactiveGreeting({ weather: weather.value, summary: summary.value }),
 )
 const fabDocked = computed(
-  () => position.value.x + fabSize.value.width >= viewport.value.width - 1,
+  () => (patrolStyleActive.value ? pet.x.value : position.value.x) + fabSize.value.width >= viewport.value.width - 1,
 )
-const fabStyle = computed(() => ({
-  ...(edgeTab.value ? { right: '0px' } : { left: `${position.value.x}px` }),
-  top: `${position.value.y}px`,
-}))
+const fabStyle = computed(() => {
+  if (patrolStyleActive.value) {
+    return { left: `${pet.x.value}px`, top: `${pet.y.value}px` }
+  }
+  return {
+    ...(edgeTab.value ? { right: '0px' } : { left: `${position.value.x}px` }),
+    top: `${position.value.y}px`,
+  }
+})
 const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
   const width = Math.min(292, Math.max(160, viewport.value.width - 24))
+  const visual = petVisualPosition.value
+  const visualSize = edgeTab.value ? { width: 30, height: 56 } : fabSize.value
   const left = Math.min(
-    Math.max(position.value.x + fabSize.value.width - width, 12),
+    Math.max(visual.x + visualSize.width - width, 12),
     Math.max(12, viewport.value.width - width - 12),
   )
-  const above = position.value.y
-  const below = viewport.value.height - above - fabSize.value.height
+  const above = visual.y
+  const below = viewport.value.height - above - visualSize.height
   if (above >= below) {
     return {
       left: `${left}px`,
-      bottom: `${viewport.value.height - position.value.y + 10}px`,
+      bottom: `${viewport.value.height - visual.y + 10}px`,
       maxHeight: `${Math.max(0, above - 18)}px`,
       width: `${width}px`,
     }
   }
   return {
     left: `${left}px`,
-    top: `${position.value.y + fabSize.value.height + 10}px`,
+    top: `${visual.y + visualSize.height + 10}px`,
     maxHeight: `${Math.max(0, below - 18)}px`,
     width: `${width}px`,
   }
+})
+
+/**
+ * 摸摸头气泡：优先放在桌宠左侧/右侧（与桌宠同处安全停靠带，避免压住正文），
+ * 空间不足时才放到桌宠上方/下方，并始终钳制在视口内。
+ */
+const petBubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
+  const width = Math.min(232, Math.max(150, viewport.value.width - 24))
+  const visual = petVisualPosition.value
+  const visualSize = edgeTab.value ? { width: 30, height: 56 } : fabSize.value
+  const centerY = visual.y + visualSize.height / 2
+  const top = Math.max(8, Math.min(viewport.value.height - 62, centerY - 24))
+  const leftCandidate = visual.x - width - 10
+  if (leftCandidate >= 12) {
+    return { left: `${leftCandidate}px`, top: `${top}px`, width: `${width}px` }
+  }
+  const rightCandidate = visual.x + visualSize.width + 10
+  if (rightCandidate + width <= viewport.value.width - 12) {
+    return { left: `${rightCandidate}px`, top: `${top}px`, width: `${width}px` }
+  }
+  const left = Math.min(
+    Math.max(visual.x + visualSize.width / 2 - width / 2, 12),
+    Math.max(12, viewport.value.width - width - 12),
+  )
+  if (visual.y >= 110) {
+    return { left: `${left}px`, bottom: `${viewport.value.height - visual.y + 10}px`, width: `${width}px` }
+  }
+  return { left: `${left}px`, top: `${visual.y + visualSize.height + 10}px`, width: `${width}px` }
 })
 /** 输入框聚焦、有未发送草稿或问答请求进行中时暂停空闲倒计时，避免打断用户。 */
 const autoCollapsePaused = computed(() => chatLoading.value || chatDraft.value.trim().length > 0 || chatInputFocused.value)
@@ -324,6 +404,10 @@ function clearAutoCollapseTimer(): void {
 
 function scheduleAutoCollapse(): void {
   clearAutoCollapseTimer()
+  // 显式开启桌面散步（持续巡逻）或主动隐藏时不自动归边；自动散步/未开启时保持原有 30 秒归边。
+  if (pet.autoCollapseSuppressed.value || pet.hidden.value) {
+    return
+  }
   if (edgeTab.value || dragState || (visible.value && autoCollapsePaused.value)) {
     return
   }
@@ -423,16 +507,18 @@ function manualRefresh(): void {
 }
 
 function togglePanel(): void {
+  pet.touch()
   visible.value = !visible.value
 }
 
-/** 空闲倒计时结束或需要彻底贴边时：收为右侧边缘箭头。 */
+/** 空闲倒计时结束或需要彻底贴边时：收为右侧边缘箭头（散步时停在当前停靠带高度）。 */
 function collapseToEdge(): void {
   clearAutoCollapseTimer()
   dismissGreeting()
   fabHovered.value = false
+  const edgeY = pet.patrolMode.value ? pet.y.value : position.value.y
   position.value = clampAssistantPosition(
-    { x: viewport.value.width - fabSize.value.width, y: position.value.y },
+    { x: viewport.value.width - fabSize.value.width, y: edgeY },
     fabSize.value, viewport.value, 0,
   )
   saveAssistantPosition(position.value)
@@ -442,17 +528,22 @@ function collapseToEdge(): void {
 
 /**
  * 手动关闭（关闭按钮 / 点击面板外 / Esc / 路由跳转）：
- * 面板平滑退回右侧后保留可拖动、可互动的动画角色精灵并开始 30 秒空闲计时；
- * 仅空闲超时后才收为侧边箭头（原有小析精灵逻辑不变）。
+ * 普通模式下退回右侧；开启散步时回到安全停靠栏原横坐标继续散步；
+ * 关闭后保留可拖动、可互动的动画角色精灵并重新开始 30 秒空闲计时（显式散步时不归边）。
  */
 function closePanel(): void {
   clearAutoCollapseTimer()
   dismissGreeting()
   fabHovered.value = false
-  position.value = clampAssistantPosition(
-    { x: viewport.value.width - fabSize.value.width, y: position.value.y },
-    fabSize.value, viewport.value, 0,
-  )
+  pet.touch()
+  if (pet.patrolMode.value) {
+    position.value = { x: pet.x.value, y: pet.y.value }
+  } else {
+    position.value = clampAssistantPosition(
+      { x: viewport.value.width - fabSize.value.width, y: position.value.y },
+      fabSize.value, viewport.value, 0,
+    )
+  }
   saveAssistantPosition(position.value)
   edgeTab.value = false
   visible.value = false
@@ -1061,6 +1152,7 @@ function dismissGreetingToday(): void {
 
 function showCompanion(): void {
   if (visible.value || dragging.value) return
+  pet.touch()
   muted.value = remindersMuted()
   const paused = greetingPaused.value
   greetingVisible.value = true
@@ -1070,9 +1162,11 @@ function showCompanion(): void {
 }
 
 function interact(topic: CompanionTopic): void {
+  pet.touch()
   if (topic === 'pet') {
     const reaction = pokeReactions[pokeIndex++ % pokeReactions.length]
     pokeTick.value++
+    pet.react()
     companion.say({ topic, title: '小析', ...reaction })
     return
   }
@@ -1086,6 +1180,7 @@ function cancelCompanionTimers(): void {
 
 function onFabEnter(): void {
   fabHovered.value = true
+  pet.touch()
   scheduleAutoCollapse()
   window.clearTimeout(hoverTimer)
   if (greetingVisible.value || remindersMuted()) return
@@ -1096,12 +1191,20 @@ function onFabEnter(): void {
 
 function onFabLeave(): void {
   fabHovered.value = false
+  pet.touch()
   window.clearTimeout(hoverTimer)
+}
+
+function onFabFocus(): void {
+  fabHovered.value = true
+  pet.touch()
+  scheduleAutoCollapse()
 }
 
 function openCompanionMenu(): void {
   if (dragging.value) return
   cancelCompanionTimers()
+  pet.touch()
   if (dragState) held = true
   showCompanion()
 }
@@ -1160,6 +1263,13 @@ function restorePosition(): void {
   position.value = clampAssistantPosition(saved ?? fallback, fabSize.value, viewport.value, 0)
 }
 
+function activeFabBounds(): AssistantSize {
+  // 侧边箭头按原始高度 56 约束上下边界；横向坐标仍按角色精灵宽度保存，便于拖出后贴右。
+  return edgeTab.value
+    ? { width: fabSize.value.width, height: EDGE_TAB_SIZE.height }
+    : fabSize.value
+}
+
 function handleWindowResize(): void {
   const keepRight = edgeTab.value || fabDocked.value
   viewport.value = {
@@ -1168,7 +1278,7 @@ function handleWindowResize(): void {
   }
   measureFabSize()
   const next = keepRight ? { x: viewport.value.width - fabSize.value.width, y: position.value.y } : position.value
-  position.value = clampAssistantPosition(next, fabSize.value, viewport.value, 0)
+  position.value = clampAssistantPosition(next, activeFabBounds(), viewport.value, 0)
   if (visible.value) {
     syncChatDockHeightBounds()
     void nextTick(autoResizeChatInput)
@@ -1248,7 +1358,7 @@ function onFabPointerMove(event: PointerEvent): void {
   const x = edgeTab.value ? viewport.value.width - fabSize.value.width : state.originX + dx
   position.value = clampAssistantPosition(
     { x, y: state.originY + dy },
-    fabSize.value,
+    activeFabBounds(),
     viewport.value,
     0,
   )
@@ -1267,7 +1377,7 @@ function onFabPointerUp(event: PointerEvent): void {
   scheduleAutoCollapse()
   if (moved) {
     position.value = snapAssistantPosition(
-      position.value, fabSize.value, viewport.value, 0, edgeTab.value ? 0 : ASSISTANT_EDGE_SNAP,
+      position.value, activeFabBounds(), viewport.value, 0, edgeTab.value ? 0 : ASSISTANT_EDGE_SNAP,
     )
     saveAssistantPosition(position.value)
   }
@@ -2056,8 +2166,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
   padding: 0;
   box-sizing: border-box;
   border: 0;
@@ -2079,6 +2189,7 @@ onBeforeUnmount(() => {
 
 .xiaoxi-fab--edge {
   width: 30px;
+  height: 56px;
   border: 1px solid var(--color-primary-border);
   border-right: 0;
   border-radius: 15px 0 0 15px;
@@ -2164,16 +2275,16 @@ onBeforeUnmount(() => {
 .xiaoxi-fab.xiaoxi-skin--cartoon .xiaoxi-fab__mascot {
   width: 100%;
   height: 100%;
-  transform: translateY(-4%) scale(1.12);
+  transform: translateY(-4%) scale(1.08);
   transition: transform 180ms ease-out;
 }
 
 .xiaoxi-fab.xiaoxi-skin--cartoon:hover .xiaoxi-fab__mascot {
-  transform: translateY(-6%) rotate(-5deg) scale(1.17);
+  transform: translateY(-6%) rotate(-5deg) scale(1.13);
 }
 
 .xiaoxi-fab.xiaoxi-skin--cartoon.xiaoxi-fab--dragging .xiaoxi-fab__mascot {
-  transform: translateY(-6%) rotate(7deg) scale(1.12);
+  transform: translateY(-6%) rotate(7deg) scale(1.08);
 }
 
 .xiaoxi-fab__mascot {
@@ -2181,8 +2292,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
+  width: 84px;
+  height: 84px;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -2233,7 +2344,7 @@ onBeforeUnmount(() => {
 /* 宽屏且高度充足时，抽屉从页面标题操作区下方开始，避免压住右上角主操作按钮 */
 @media (min-width: 1100px) and (min-height: 640px) {
   .xiaoxi-panel {
-    --drawer-top: calc(var(--topbar-h, 0px) + 84px);
+    --drawer-top: calc(var(--topbar-h, 0px) + 96px);
   }
 }
 
@@ -4225,6 +4336,14 @@ onBeforeUnmount(() => {
   .xiaoxi-chat__stream {
     scroll-behavior: auto;
     animation: none;
+  }
+}
+
+/* 触屏/窄屏：角色仍保持较大，但适当收敛避免遮挡主内容；侧边箭头维持原始 30×56 尺寸。 */
+@media (max-width: 480px) {
+  .xiaoxi-fab:not(.xiaoxi-fab--edge) {
+    width: 84px;
+    height: 84px;
   }
 }
 

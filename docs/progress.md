@@ -3364,7 +3364,8 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 **环境**：18080 为 12:02 重建重启的 JAR（Flyway V27）；5173 前端；health_check 开发库；虚构演示账号 dmin / student_a；Edge headless。
 
-**接口层（真实 18080，实跑）**：admin GET /ext/admin/assistant/config 200 → enabled=true、iEnabled=true、modelMode=GLOBAL、providerId=null、effectiveModelLabel="智谱 GLM · glm-5.3-flash"、effectiveSource=GLOBAL_DEFAULT、providers=2，响应与渠道均无 key/secret/baseurl/token 字段；student GET /ext/assistant/status 200（同模型、无敏感字段）；student 读 admin config → **403 FORBIDDEN**；admin PUT enabled=false 200 → student status enabled=false、eason=小析助手已被管理员停用，POST /ext/assistant/chat → **403 ASSISTANT_DISABLED**（未触达模型）；PUT 恢复 enabled=true 200 → status enabled=true。注：登录后会话 CSRF 令牌轮换，沿用登录前令牌的首次 PUT 返回 403 CSRF_INVALID，重新 GET /auth/csrf 后成功（与前端 http.ts 重试逻辑一致）。
+**接口层（真实 18080，实跑）**：admin GET /ext/admin/assistant/config 200 → enabled=true、iEnabled=true、modelMode=GLOBAL、providerId=null、effectiveModelLabel="智谱 GLM · glm-5.3-flash"、effectiveSource=GLOBAL_DEFAULT、providers=2，响应与渠道均无 key/secret/baseurl/token 字段；student GET /ext/assistant/status 200（同模型、无敏感字段）；student 读 admin config → **403 FORBIDDEN**；admin PUT enabled=false 200 → student status enabled=false、
+eason=小析助手已被管理员停用，POST /ext/assistant/chat → **403 ASSISTANT_DISABLED**（未触达模型）；PUT 恢复 enabled=true 200 → status enabled=true。注：登录后会话 CSRF 令牌轮换，沿用登录前令牌的首次 PUT 返回 403 CSRF_INVALID，重新 GET /auth/csrf 后成功（与前端 http.ts 重试逻辑一致）。
 
 **真实浏览器（实跑 19/19 checks PASS）**：admin 登录 → /admin/ext/model-console →「小析助手」页签（URL ?tab=assistant）真实渲染「启用小析 AI 助手」「当前生效模型」「跟随全局默认模型」「指定模型渠道」「保存设置」「已启用」及模型名；1440 与 390 横向溢出均 0；student_a 启用态 .xiaoxi-fab 可见、status 200 enabled=true；管理端真实会话停用后学生刷新：status enabled=false、.xiaoxi-fab 数量 **0**；恢复后重新可见；无 pageerror/console error，仅登录页未登录 /me 探测 401（预期）。
 
@@ -3388,14 +3389,18 @@ ode tests/e2e/xiaoxi_companion_verify.mjs → 7 场景全部 PASS。
 
 **复核结论（以当前源码与测试痕迹为准）**
 - **G-01 URL 状态**：utils/queryState.ts + useRouteQuery/readStringQuery/readPositiveIntQuery 已接入 NotificationCenter、StudentHistory、TeacherBatch、AdminExtModelConsole、AdminAudit、AdminUsers、AdminClasses、AdminItems、AdminAnalytics、AdminOpsOverview、StudentGrowthMeals、StudentExtVenues、StudentGrowthPlan、TeacherExtPrescriptions 等；queryState.test.ts 存在。
-- **G-02 返回与滚动**：outer/index.ts 的 esolveScrollBehavior + outer/__tests__/scrollBehavior.test.ts；详情页返回沿用内部路径，配合 G-01 恢复页签/筛选。
+- **G-02 返回与滚动**：
+outer/index.ts 的 
+esolveScrollBehavior + 
+outer/__tests__/scrollBehavior.test.ts；详情页返回沿用内部路径，配合 G-01 恢复页签/筛选。
 - **G-03 未保存保护**：composables/useUnsavedChanges.ts + useUnsavedChanges.test.ts；已接入 StudentGrowthPlan、TeacherBatch、TeacherTest、AdminRuleEdit；AdminGrowthFoodLibrary 弹窗有 dirty 确认。
 - **G-04 搜索别名**：config/featureSearch.ts 新增成绩公示/申诉、待复核处方/审批时间轴、成长模型路由、临时密码、院系教务等别名，FeatureSearch.test.ts 覆盖。
 - **G-05 错误页**：ForbiddenView/NotFoundView 提供角色恢复出口，ErrorPages.test.ts 4 项。
 - **S-01～S-04**：StudentHome 本期待办直达与静默降级（StudentHome.test.ts）；StudentGrowthMeals ?mode=；StudentExtVenues 脱敏 query；StudentGrowthPlan 未保存保护（均有对应测试）。
 - **T-01～T-04**：TeacherBatch 页签 query/流程阶段导航/CSV 行错误分组/未保存；TeacherTest 未保存保护（无独立单测，由 composable 与其它页面测试覆盖）；小样本时打印/导出禁用已实现，页面仅有批次切换（路由参数）无额外筛选/页签 → T-03 的 URL 同步项不适用；TeacherExtPrescriptions 处方筛选 query（测试 7 项）。
 - **A-01～A-04**：AdminHome 已改五类角色口径且快捷入口覆盖 overview/model-console/announcements/users/rules（浏览器巡检覆盖）；AdminUsers/Classes/Items/Audit/GrowthFoodLibrary 接入 query，AdminRuleEdit 未保存+错误聚焦；AdminAudit 无起止日期字段 → 日期顺序项不适用；AdminGrowthCanteen 按 erifiedAt 区分 24 小时内已确认/超期未确认并支持筛选（不猜创建时间）；AdminAnalytics/AdminOpsOverview 打印/导出摘要含筛选范围与生成时间（相关测试更新）。
-- **R-01**：GeneralHome/AcademicAffairsHome 已补齐“可用能力/边界说明/求助路径”（无独立单测；ui-check-20261230 角色巡检与 ole-pages-pc-20261230 截图覆盖）。
+- **R-01**：GeneralHome/AcademicAffairsHome 已补齐“可用能力/边界说明/求助路径”（无独立单测；ui-check-20261230 角色巡检与 
+ole-pages-pc-20261230 截图覆盖）。
 - **P-01（本轮补齐，见下）**：注册页密码规则清单+ria-live+字段级错误/ria-describedby/聚焦首个错误字段；登录与忘记密码错误关联+焦点复位；三页互链、验证码倒计时/重新发送、密码显示切换、无密钥输出已核对达标。
 
 **P-01 本轮改动**：AccountOpenView.vue（规则清单 #register-password-rules 口径与后端 RegisterRequest @Size(min=8,max=72) 一致；ieldErrors 字段级展示、ria-invalid/ria-describedby、后端 422 ieldErrors 映射并聚焦；输入清除字段错误）、ForgotPasswordView.vue（#reset-error 关联、identifier/code/newPassword/confirmPassword 校验与后端 422 聚焦、发送成功切步后聚焦验证码）、LoginView.vue（#login-error 关联、本地/后端错误聚焦首个错误字段）；新增 3 项组件测试并扩展登录断言。
@@ -3405,7 +3410,8 @@ ode tests/e2e/xiaoxi_companion_verify.mjs → 7 场景全部 PASS。
 - 前端全量：**66 文件 / 534 项全部通过**；	ypecheck 退出 0；uild 退出 0（11.01s）。
 - 真实浏览器（5173 + 18080，Edge headless 1440/390，仅本地校验、未提交注册/未发验证码）：**15/15 checks PASS**（规则可见/ria-live/描述关联、空提交字段错误+聚焦、规则实时状态、登录/忘记密码错误关联+聚焦、390 无溢出、无 pageerror/console error）。
 - 证据：docs/evidence/auth-a11y-20261230/（README、results.json、5 张截图、lead-p01-browser-check.cjs）；日志 .runtime/lead-p01-*。
-- 批次测试基线：ui-check-20261230（01:05～01:40，56 条角色路由状态 × 1440 浅/深、390 浅及全部页签/弹窗/抽屉交互）与 ole-pages-pc-20261230（24 页真实截图）。
+- 批次测试基线：ui-check-20261230（01:05～01:40，56 条角色路由状态 × 1440 浅/深、390 浅及全部页签/弹窗/抽屉交互）与 
+ole-pages-pc-20261230（24 页真实截图）。
 
 **边界**：批次中 A-01、A-03、R-01、T-02 无独立组件单测，依赖浏览器巡检与公共 composable 测试；P-01 未做真实读屏/200% 缩放/高对比度/axe/Firefox/Safari/真机；未验证后端 422 字段映射的真实浏览器路径（代码路径+既有后端测试覆盖）；未提交/推送。
 
@@ -3419,3 +3425,29 @@ ode tests/e2e/xiaoxi_companion_verify.mjs → 7 场景全部 PASS。
 - `frontend/src/components/XiaoXiAssistant.vue`：收起态悬浮精灵按钮由 56×56 放大至 72×72（`fabSize` 初始同步 72×72），卡通档角色图片在 72px 内以 scale 1.12（hover 1.17 / dragging 1.12）呈现，实际可见角色约 81px 画布、视觉较原先放大约 25%；侧边箭头保持 30px 宽、高度随按钮 72px，可继续上下拖动与向左拖出恢复精灵。面板头部主头像 56→64px（窄屏紧凑态 40→46px，气泡提示 `top` 调整至 78px）；问候气泡头像 44→52px、互动气泡头像 34→38px、对话消息头像 30→34px，统一放大“小精灵”露出比例。
 - 测试：`XiaoXiAssistant.test.ts` 同步悬浮球 56→72 边界/记忆/贴右断言，58 项通过；小析相关 3 文件 87 项通过；全量 `npm test` 66 文件 / 535 项通过；`npm run typecheck`、`npm run build`（18.59s）exit 0。
 - Edge headless 实测（1440×900、390×844，卡通皮肤，student_a）：收起精灵 72×72、头部头像 64×64、问候头像 52×52；面板 1440 宽 400 正常，390 面板宽 359、横向溢出 0、面板主体溢出 0；点击面板外关闭回到右侧 72×72 精灵（left 1368px）、右侧贴边无横向滚动；拖出恢复后 72×72 并保留位置；pageerror 0。截图 `.runtime/xiaoxi-big-collapsed-1440.png`、`.runtime/xiaoxi-big-greeting-1440.png`、`.runtime/xiaoxi-big-panel-1440.png`、`.runtime/xiaoxi-big-panel-390.png`、`.runtime/xiaoxi-big-restored-1440.png`、`.runtime/xiaoxi-big-restored-390.png`。未改后端、Flyway 迁移与桌面端；未提交/推送。
+
+### 2026-12-30 12:55 小析模型再放大，侧边收纳箭头恢复原始 30×56（未提交）
+- `frontend/src/components/XiaoXiAssistant.vue`：角色精灵继续放大，悬浮按钮 `72×72→96×96`（`fabSize` 同步 96×96），卡通角色画布约 104×104（较上一版 81px 再放大约 28%）；窄屏 `≤480px` 角色按钮适配为 `84×84`（画布约 91px），避免 390px 视口过度遮挡主内容。
+- 侧边收纳箭头恢复原始初始尺寸：`.xiaoxi-fab--edge` 固定 `width: 30px; height: 56px;`、圆角 15px、箭头字号 18px，不随角色放大；新增 `EDGE_TAB_SIZE={30,56}` 与 `activeFabBounds()`，箭头上下拖动/窗口缩放时按 56px 原始高度钳制（可贴底至 `innerHeight-56`），横向位置仍按角色宽 96px 保存，保证拖出后精灵贴右不越界。
+- 测试：`XiaoXiAssistant.test.ts` 同步精灵 96px 断言与箭头 56px 贴底断言，58 项通过；全量 `npm test` 66 文件 / 535 项通过；`npm run build`（含 vue-tsc，22.26s）退出码 0，小析相关 3 文件 87 项此前定向通过。
+- Edge headless 实测（1440×900 / 390×844，卡通皮肤，student_a）：桌面精灵 96×96（角色画布 104）、移动端精灵 84×84（画布 91）；30 秒空闲后箭头 30×56、字号 18px、贴右；拖到底部 top=844（900-56）；向左拖出过程中恢复 92px（active 缩放）并最终 96×96 精灵，位置 1189px 保留；点击面板外关闭回到 96×96 精灵；移动端 390 面板宽 374、无横向溢出，点击面板外（x=4）关闭回到 84×84 精灵；pageerror 0。截图 `.runtime/xiaoxi-xl-sprite-1440.png`、`.runtime/xiaoxi-original-edge-30x56.png`、`.runtime/xiaoxi-xl-pullout.png`、`.runtime/xiaoxi-xl-sprite-390.png`。未改后端、Flyway 迁移与桌面端；未提交/推送。
+
+### 2026-12-30 13:00 全系统 UI 界面统一（公开认证页外壳、角色首页页面头与色值令牌，未提交）
+- 新增 `frontend/src/components/AuthShell.vue`：公开认证页统一为「左侧品牌说明栏 + 右侧表单卡片」纯色分隔布局，使用全局颜色/圆角/阴影令牌；`LoginView.vue`、`AccountOpenView.vue`、`ForgotPasswordView.vue` 全部接入，移除注册/忘记密码页原有渐变光斑背景、超大 clamp 标题与重复跳转链接，并清理三页全部硬编码色值（含 `#fff`、`rgba(...)` 聚焦环与按钮描边）。
+- 新增 `frontend/src/components/RoleHomeLayout.vue`：普通用户 / 院系教务首页统一使用 `PageHeader`（眉题、标题、页面说明、个人中心与站内通知按钮）及三卡片等高网格；`GeneralHome.vue`、`AcademicAffairsHome.vue` 去掉各自重复的 `role-home` 模板与样式。其余已登录页面继续共用 `PageHeader`，全站只剩 403/404 状态页及嵌入子组件未直接使用页面头。
+- 清理 `StudentHome.vue`、`TeacherBatch.vue`、`AdminGrowthCanteen.vue` 中 `var(--token, #hex/rgba)` 回退值和硬编码阴影，统一回落到全局设计令牌。
+- 验证：`npx vue-tsc --noEmit` 退出 0；前端全量 `npm test` 66 文件 / 535 项通过；`npx vite build --outDir .tmp-build/ui-unify --emptyOutDir` 退出 0（22.34s）。Edge headless 真实页面：1440 浅/深色与 390 浅色截图公开三页，`AuthShell` 可见、横向溢出 0；管理员真实会话 + `/api/v1/me` 角色夹具验证 `/general`、`/academic-affairs` 的 1440/390 统一 `PageHeader` 与三等高卡片、横向溢出 0。证据 `docs/evidence/ui-unify-20261230/`，脚本 `tests/e2e/ui_unify_verify.mjs`。未改后端/接口/Flyway/桌面端，未提交/推送。
+
+### 2026-12-30 12:48～13:05 学生首页“成绩总览”两列布局修复（深绿总分卡空白 + 贡献分列裁切）
+
+**根因**：`.hero-grid` 使用 `align-items: stretch`，右侧图表卡较高把左侧深绿总分卡（86.0 分）拉高，而卡片内容不满，底部出现空白（实测 1920 多出 114.1px、1280 多出 81.9px）；右侧“查看数据表”6 列表格 `nowrap` 总宽 445px，在 425/371/311px 卡片内把“贡献分”列完全挤出可视区。
+**改动（仅前端布局/样式/测试；未改接口、评分计算、权限、数据库）**：
+- `frontend/src/views/student/StudentHome.vue`：`.hero-grid` 改 `align-items: start`（两列自然高度）+ 列宽 `minmax(0,1.42fr) minmax(340px,0.95fr)`；`.chart-card` 去 `min-height:100%`；主卡新增紧凑“等级定位”块（当前等级/距下一等级差距/等级带位置/总分满分，全部取 `detail.levelInfo`，DEMO 如实说明未配置等级带）；`.hero-card__foot` 贴底（`margin-top:auto`，底边距 22px+1px 边框）、`.hero-card__actions` 换行靠右；`itemTable` 标签精简为“原始值/权重”。合并并行会话的 `.hero-card__score` 居中与 ≤700px 微调。
+- `frontend/src/components/EChart.vue`（并行会话改造，合并保留）：数据表改为点击“查看数据表”打开 `el-drawer`（560px，6 列完整展示）；打印专用表；表格允许换行、内边距 6px 8px。
+- `frontend/src/views/__tests__/StudentHome.test.ts`：新增 DEMO 与正式等级（GB）两种等级定位断言；`EChart.test.ts` 由并行会话同步更新。
+**验证**：`StudentHome.test.ts` 5 + `EChart.test.ts` 9 = 14 项通过；`GradeScaleBand` 7 + `ScoreBreakdown` 2 = 9 项通过；`vue-tsc --noEmit` exit 0；`vite build --outDir ../.runtime/score-overview-build --emptyOutDir` exit 0（13.27s）；Edge headless 7 场景（`tests/e2e/student_score_overview_verify.mjs`，exit 0）——主卡底部空白：1920 114.1→1.0px、1280 81.9→1.0px、1440 114.1→1.0px；1920 主卡 445.2 / 图表卡 449.3，1440 464/449.3，1280 497.2/469.1，8 项明细压力下主卡仍 445.2/497.2（不被拉高）；数据表抽屉 560px 内表宽 518/518，“贡献分”表头与单元格完整可见、0 越界单元格；下钻表“加权贡献分”在 1920/1440/1280/390 均可见；正式等级 mock 显示“86.0 / 120 分 · 良好 · 距「优秀」还差 4.0 分”+ 4 段带；无 pageerror、无横向溢出。证据 `docs/evidence/score-overview-fix-20261230/`（README、result.json、20 张截图、2 张拼图）。
+**边界**：8 项明细与 GB 等级为 route mock（仅布局/样式验证），真实开发库为 DEMO 2 项；仅 Edge 无头浅色、未人工目视；数据表抽屉交互为并行会话改动；未提交/推送。
+
+### 2026-12-30 13:10 学生首页 DEMO 等级定位首屏去重（未提交）
+- `frontend/src/views/student/StudentHome.vue`：`heroLevel` 仅在规则确实配置等级带时返回；DEMO_2024 或未配置等级带的规则不再在首屏主卡渲染「等级定位 / 未配置等级带 / 演示规则仅用于流程演示」空占位与假进度条，DEMO 说明统一保留在下方 `GradeScaleBand` 的「该规则版本未配置等级」卡片，符合 FR-06「DEMO 不显示等级带/优秀率、只展示总分并注明未配置等级」口径。
+- `StudentHome.test.ts` 同步断言 DEMO 不显示 `.hero-card__level` 且不出现「未配置等级带」文案；`StudentHome.test.ts` 5/5 通过。Edge 真实学生页（1440×900，student_a）：`.hero-card__level` 0 个、无「未配置等级带/演示规则仅用于流程演示」文案、无横向溢出，等级带卡片仍保留 DEMO 说明；截图 `docs/evidence/ui-unify-20261230/light-1440-student-demo-level.png`。

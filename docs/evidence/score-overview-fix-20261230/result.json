@@ -1,0 +1,1572 @@
+{
+  "ranAt": "2026-12-30T05:04:54.201Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "account": "student_a"
+  },
+  "scenarios": {
+    "1920x1080-real": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "mockItems": 0,
+      "formal": false,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 448,
+          "y": 281.3,
+          "w": 1280,
+          "h": 449.3,
+          "right": 1728,
+          "bottom": 730.6
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 448,
+          "y": 281.3,
+          "w": 756.1,
+          "h": 445.2,
+          "right": 1204.1,
+          "bottom": 726.5
+        },
+        "chart": {
+          "x": 1222.1,
+          "y": 281.3,
+          "w": 505.9,
+          "h": 449.3,
+          "right": 1728,
+          "bottom": 730.6
+        },
+        "heroFoot": {
+          "x": 477,
+          "y": 653.7,
+          "w": 698.1,
+          "h": 49.8,
+          "right": 1175.1,
+          "bottom": 703.5
+        },
+        "heroLevel": {
+          "x": 477,
+          "y": 542.7,
+          "w": 698.1,
+          "h": 93,
+          "right": 1175.1,
+          "bottom": 635.7
+        },
+        "heroScore": {
+          "x": 477,
+          "y": 408,
+          "w": 698.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "heroMeta": {
+          "x": 641,
+          "y": 408,
+          "w": 534.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -4.1,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 1230,
+          "overflowX": "hidden",
+          "scrollW": 1228,
+          "clientW": 1228,
+          "contribRight": 1684,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 448,
+          "y": 281.3,
+          "w": 1280,
+          "h": 449.3,
+          "right": 1728,
+          "bottom": 730.6
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 448,
+          "y": 281.3,
+          "w": 756.1,
+          "h": 445.2,
+          "right": 1204.1,
+          "bottom": 726.5
+        },
+        "chart": {
+          "x": 1222.1,
+          "y": 281.3,
+          "w": 505.9,
+          "h": 449.3,
+          "right": 1728,
+          "bottom": 730.6
+        },
+        "heroFoot": {
+          "x": 477,
+          "y": 653.7,
+          "w": 698.1,
+          "h": 49.8,
+          "right": 1175.1,
+          "bottom": 703.5
+        },
+        "heroLevel": {
+          "x": 477,
+          "y": 542.7,
+          "w": 698.1,
+          "h": 93,
+          "right": 1175.1,
+          "bottom": 635.7
+        },
+        "heroScore": {
+          "x": 477,
+          "y": 408,
+          "w": 698.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "heroMeta": {
+          "x": 641,
+          "y": 408,
+          "w": 534.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -4.1,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 1360,
+          "y": 0,
+          "w": 560,
+          "h": 1080,
+          "right": 1920,
+          "bottom": 1080
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 1380,
+            "w": 520,
+            "right": 1900,
+            "scrollW": 518,
+            "clientW": 518
+          },
+          "tableW": 518,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 1812.4,
+            "y": 119.1,
+            "w": 86.6,
+            "h": 30.5,
+            "right": 1899,
+            "bottom": 149.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 1812.4,
+            "y": 149.6,
+            "w": 86.6,
+            "h": 31,
+            "right": 1899,
+            "bottom": 180.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 2
+        },
+        "breakdown": {
+          "tableW": 1230,
+          "overflowX": "hidden",
+          "scrollW": 1228,
+          "clientW": 1228,
+          "contribRight": 1684,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "errors": []
+    },
+    "1440x900-real": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mockItems": 0,
+      "formal": false,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 281.3,
+          "w": 1136,
+          "h": 464,
+          "right": 1416,
+          "bottom": 745.3
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 281.3,
+          "w": 669.8,
+          "h": 464,
+          "right": 949.8,
+          "bottom": 745.3
+        },
+        "chart": {
+          "x": 967.8,
+          "y": 281.3,
+          "w": 448.2,
+          "h": 449.3,
+          "right": 1416,
+          "bottom": 730.6
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 672.5,
+          "w": 611.8,
+          "h": 49.8,
+          "right": 920.8,
+          "bottom": 722.3
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 561.5,
+          "w": 611.8,
+          "h": 93,
+          "right": 920.8,
+          "bottom": 654.5
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 408,
+          "w": 611.8,
+          "h": 135.5,
+          "right": 920.8,
+          "bottom": 543.5
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 408,
+          "w": 447.8,
+          "h": 135.5,
+          "right": 920.8,
+          "bottom": 543.5
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": 14.7,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 1086,
+          "overflowX": "hidden",
+          "scrollW": 1084,
+          "clientW": 1084,
+          "contribRight": 1372,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 281.3,
+          "w": 1136,
+          "h": 464,
+          "right": 1416,
+          "bottom": 745.3
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 281.3,
+          "w": 669.8,
+          "h": 464,
+          "right": 949.8,
+          "bottom": 745.3
+        },
+        "chart": {
+          "x": 967.8,
+          "y": 281.3,
+          "w": 448.2,
+          "h": 449.3,
+          "right": 1416,
+          "bottom": 730.6
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 672.5,
+          "w": 611.8,
+          "h": 49.8,
+          "right": 920.8,
+          "bottom": 722.3
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 561.5,
+          "w": 611.8,
+          "h": 93,
+          "right": 920.8,
+          "bottom": 654.5
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 408,
+          "w": 611.8,
+          "h": 135.5,
+          "right": 920.8,
+          "bottom": 543.5
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 408,
+          "w": 447.8,
+          "h": 135.5,
+          "right": 920.8,
+          "bottom": 543.5
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": 14.7,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 900,
+            "w": 520,
+            "right": 1420,
+            "scrollW": 518,
+            "clientW": 518
+          },
+          "tableW": 518,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 1332.4,
+            "y": 119.1,
+            "w": 86.6,
+            "h": 30.5,
+            "right": 1419,
+            "bottom": 149.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 1332.4,
+            "y": 149.6,
+            "w": 86.6,
+            "h": 31,
+            "right": 1419,
+            "bottom": 180.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 2
+        },
+        "breakdown": {
+          "tableW": 1086,
+          "overflowX": "hidden",
+          "scrollW": 1084,
+          "clientW": 1084,
+          "contribRight": 1372,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "errors": []
+    },
+    "1280x720-real": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "mockItems": 0,
+      "formal": false,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 281.3,
+          "w": 976,
+          "h": 497.2,
+          "right": 1256,
+          "bottom": 778.5
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 281.3,
+          "w": 574,
+          "h": 497.2,
+          "right": 854,
+          "bottom": 778.5
+        },
+        "chart": {
+          "x": 872,
+          "y": 281.3,
+          "w": 384,
+          "h": 469.1,
+          "right": 1256,
+          "bottom": 750.4
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 672.5,
+          "w": 516,
+          "h": 83,
+          "right": 825,
+          "bottom": 755.5
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 561.5,
+          "w": 516,
+          "h": 93,
+          "right": 825,
+          "bottom": 654.5
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 408,
+          "w": 516,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 543.5
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 408,
+          "w": 352,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 543.5
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": 28.1,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 926,
+          "overflowX": "hidden",
+          "scrollW": 924,
+          "clientW": 924,
+          "contribRight": 1212,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 223.3,
+          "w": 976,
+          "h": 497.2,
+          "right": 1256,
+          "bottom": 720.5
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 223.3,
+          "w": 574,
+          "h": 497.2,
+          "right": 854,
+          "bottom": 720.5
+        },
+        "chart": {
+          "x": 872,
+          "y": 223.3,
+          "w": 384,
+          "h": 469.1,
+          "right": 1256,
+          "bottom": 692.4
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 614.5,
+          "w": 516,
+          "h": 83,
+          "right": 825,
+          "bottom": 697.5
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 503.5,
+          "w": 516,
+          "h": 93,
+          "right": 825,
+          "bottom": 596.5
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 350,
+          "w": 516,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 485.5
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 350,
+          "w": 352,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 485.5
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": 28.1,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 720,
+          "y": 0,
+          "w": 560,
+          "h": 720,
+          "right": 1280,
+          "bottom": 720
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 740,
+            "w": 520,
+            "right": 1260,
+            "scrollW": 518,
+            "clientW": 518
+          },
+          "tableW": 518,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 1172.4,
+            "y": 119.1,
+            "w": 86.6,
+            "h": 30.5,
+            "right": 1259,
+            "bottom": 149.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 1172.4,
+            "y": 149.6,
+            "w": 86.6,
+            "h": 31,
+            "right": 1259,
+            "bottom": 180.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 2
+        },
+        "breakdown": {
+          "tableW": 926,
+          "overflowX": "hidden",
+          "scrollW": 924,
+          "clientW": 924,
+          "contribRight": 1212,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "errors": []
+    },
+    "390x844-real": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mockItems": 0,
+      "formal": false,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 16,
+          "y": 443.4,
+          "w": 358,
+          "h": 1194,
+          "right": 374,
+          "bottom": 1637.3
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 16,
+          "y": 443.4,
+          "w": 358,
+          "h": 672.9,
+          "right": 374,
+          "bottom": 1116.3
+        },
+        "chart": {
+          "x": 16,
+          "y": 1134.3,
+          "w": 358,
+          "h": 503.1,
+          "right": 374,
+          "bottom": 1637.3
+        },
+        "heroFoot": {
+          "x": 35,
+          "y": 997.1,
+          "w": 320,
+          "h": 102.2,
+          "right": 355,
+          "bottom": 1099.3
+        },
+        "heroLevel": {
+          "x": 35,
+          "y": 864.1,
+          "w": 320,
+          "h": 115,
+          "right": 355,
+          "bottom": 979.1
+        },
+        "heroScore": {
+          "x": 35,
+          "y": 623.6,
+          "w": 320,
+          "h": 222.5,
+          "right": 355,
+          "bottom": 846.1
+        },
+        "heroMeta": {
+          "x": 35,
+          "y": 710.6,
+          "w": 320,
+          "h": 135.5,
+          "right": 355,
+          "bottom": 846.1
+        },
+        "footGapToBottom": 17,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": 169.8,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 17,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 324,
+          "overflowX": "hidden",
+          "scrollW": 322,
+          "clientW": 322,
+          "contribRight": 190,
+          "contribVisible": true,
+          "headDisplay": "none"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 16,
+          "y": -685.6,
+          "w": 358,
+          "h": 1194,
+          "right": 374,
+          "bottom": 508.3
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 16,
+          "y": -685.6,
+          "w": 358,
+          "h": 672.9,
+          "right": 374,
+          "bottom": -12.7
+        },
+        "chart": {
+          "x": 16,
+          "y": 5.3,
+          "w": 358,
+          "h": 503.1,
+          "right": 374,
+          "bottom": 508.3
+        },
+        "heroFoot": {
+          "x": 35,
+          "y": -131.9,
+          "w": 320,
+          "h": 102.2,
+          "right": 355,
+          "bottom": -29.7
+        },
+        "heroLevel": {
+          "x": 35,
+          "y": -264.9,
+          "w": 320,
+          "h": 115,
+          "right": 355,
+          "bottom": -149.9
+        },
+        "heroScore": {
+          "x": 35,
+          "y": -505.4,
+          "w": 320,
+          "h": 222.5,
+          "right": 355,
+          "bottom": -282.9
+        },
+        "heroMeta": {
+          "x": 35,
+          "y": -418.4,
+          "w": 320,
+          "h": 135.5,
+          "right": 355,
+          "bottom": -282.9
+        },
+        "footGapToBottom": 17,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": 169.8,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 17,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 15.6,
+          "y": 0,
+          "w": 374.4,
+          "h": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 35.6,
+            "w": 334.4,
+            "right": 370,
+            "scrollW": 332,
+            "clientW": 332
+          },
+          "tableW": 332.4,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 313.4,
+            "y": 119.1,
+            "w": 55.6,
+            "h": 48.5,
+            "right": 369,
+            "bottom": 167.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 313.4,
+            "y": 167.6,
+            "w": 55.6,
+            "h": 49,
+            "right": 369,
+            "bottom": 216.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 2
+        },
+        "breakdown": {
+          "tableW": 324,
+          "overflowX": "hidden",
+          "scrollW": 322,
+          "clientW": 322,
+          "contribRight": 190,
+          "contribVisible": true,
+          "headDisplay": "none"
+        }
+      },
+      "errors": []
+    },
+    "1920x1080-8items": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "mockItems": 8,
+      "formal": false,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 448,
+          "y": 281.3,
+          "w": 1280,
+          "h": 652.1,
+          "right": 1728,
+          "bottom": 933.3
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 448,
+          "y": 281.3,
+          "w": 756.1,
+          "h": 445.2,
+          "right": 1204.1,
+          "bottom": 726.5
+        },
+        "chart": {
+          "x": 1222.1,
+          "y": 281.3,
+          "w": 505.9,
+          "h": 652.1,
+          "right": 1728,
+          "bottom": 933.3
+        },
+        "heroFoot": {
+          "x": 477,
+          "y": 653.7,
+          "w": 698.1,
+          "h": 49.8,
+          "right": 1175.1,
+          "bottom": 703.5
+        },
+        "heroLevel": {
+          "x": 477,
+          "y": 542.7,
+          "w": 698.1,
+          "h": 93,
+          "right": 1175.1,
+          "bottom": 635.7
+        },
+        "heroScore": {
+          "x": 477,
+          "y": 408,
+          "w": 698.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "heroMeta": {
+          "x": 641,
+          "y": 408,
+          "w": 534.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -206.9,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 1230,
+          "overflowX": "hidden",
+          "scrollW": 1228,
+          "clientW": 1228,
+          "contribRight": 1684,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 448,
+          "y": 281.3,
+          "w": 1280,
+          "h": 652.1,
+          "right": 1728,
+          "bottom": 933.3
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 448,
+          "y": 281.3,
+          "w": 756.1,
+          "h": 445.2,
+          "right": 1204.1,
+          "bottom": 726.5
+        },
+        "chart": {
+          "x": 1222.1,
+          "y": 281.3,
+          "w": 505.9,
+          "h": 652.1,
+          "right": 1728,
+          "bottom": 933.3
+        },
+        "heroFoot": {
+          "x": 477,
+          "y": 653.7,
+          "w": 698.1,
+          "h": 49.8,
+          "right": 1175.1,
+          "bottom": 703.5
+        },
+        "heroLevel": {
+          "x": 477,
+          "y": 542.7,
+          "w": 698.1,
+          "h": 93,
+          "right": 1175.1,
+          "bottom": 635.7
+        },
+        "heroScore": {
+          "x": 477,
+          "y": 408,
+          "w": 698.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "heroMeta": {
+          "x": 641,
+          "y": 408,
+          "w": 534.1,
+          "h": 116.7,
+          "right": 1175.1,
+          "bottom": 524.7
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -206.9,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 1360,
+          "y": 0,
+          "w": 560,
+          "h": 1080,
+          "right": 1920,
+          "bottom": 1080
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 1380,
+            "w": 520,
+            "right": 1900,
+            "scrollW": 518,
+            "clientW": 518
+          },
+          "tableW": 518,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 1815.1,
+            "y": 119.1,
+            "w": 83.9,
+            "h": 30.5,
+            "right": 1899,
+            "bottom": 149.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 1815.1,
+            "y": 149.6,
+            "w": 83.9,
+            "h": 31,
+            "right": 1899,
+            "bottom": 180.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 8
+        },
+        "breakdown": {
+          "tableW": 1230,
+          "overflowX": "hidden",
+          "scrollW": 1228,
+          "clientW": 1228,
+          "contribRight": 1684,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "errors": []
+    },
+    "1280x720-8items": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "mockItems": 8,
+      "formal": false,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 281.3,
+          "w": 976,
+          "h": 731.3,
+          "right": 1256,
+          "bottom": 1012.5
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 281.3,
+          "w": 574,
+          "h": 497.2,
+          "right": 854,
+          "bottom": 778.5
+        },
+        "chart": {
+          "x": 872,
+          "y": 281.3,
+          "w": 384,
+          "h": 731.3,
+          "right": 1256,
+          "bottom": 1012.5
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 672.5,
+          "w": 516,
+          "h": 83,
+          "right": 825,
+          "bottom": 755.5
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 561.5,
+          "w": 516,
+          "h": 93,
+          "right": 825,
+          "bottom": 654.5
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 408,
+          "w": 516,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 543.5
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 408,
+          "w": 352,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 543.5
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -234,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 926,
+          "overflowX": "hidden",
+          "scrollW": 924,
+          "clientW": 924,
+          "contribRight": 1212,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 0.3,
+          "w": 976,
+          "h": 731.3,
+          "right": 1256,
+          "bottom": 731.5
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 0.3,
+          "w": 574,
+          "h": 497.2,
+          "right": 854,
+          "bottom": 497.5
+        },
+        "chart": {
+          "x": 872,
+          "y": 0.3,
+          "w": 384,
+          "h": 731.3,
+          "right": 1256,
+          "bottom": 731.5
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 391.5,
+          "w": 516,
+          "h": 83,
+          "right": 825,
+          "bottom": 474.5
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 280.5,
+          "w": 516,
+          "h": 93,
+          "right": 825,
+          "bottom": 373.5
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 127,
+          "w": 516,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 262.5
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 127,
+          "w": 352,
+          "h": 135.5,
+          "right": 825,
+          "bottom": 262.5
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -234,
+        "levelText": "等级定位 86.0 / 100 分 未配置等级带 演示规则仅用于流程演示，不映射正式等级",
+        "levelSegments": 0,
+        "levelMarkerLeft": "left: 86%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 720,
+          "y": 0,
+          "w": 560,
+          "h": 720,
+          "right": 1280,
+          "bottom": 720
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 740,
+            "w": 520,
+            "right": 1260,
+            "scrollW": 518,
+            "clientW": 518
+          },
+          "tableW": 518,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 1175.1,
+            "y": 119.1,
+            "w": 83.9,
+            "h": 30.5,
+            "right": 1259,
+            "bottom": 149.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 1175.1,
+            "y": 149.6,
+            "w": 83.9,
+            "h": 31,
+            "right": 1259,
+            "bottom": 180.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 8
+        },
+        "breakdown": {
+          "tableW": 926,
+          "overflowX": "hidden",
+          "scrollW": 924,
+          "clientW": 924,
+          "contribRight": 1212,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "errors": []
+    },
+    "1440x900-formal": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mockItems": 0,
+      "formal": true,
+      "before": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 281.3,
+          "w": 1136,
+          "h": 449.3,
+          "right": 1416,
+          "bottom": 730.6
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 281.3,
+          "w": 669.8,
+          "h": 445.2,
+          "right": 949.8,
+          "bottom": 726.5
+        },
+        "chart": {
+          "x": 967.8,
+          "y": 281.3,
+          "w": 448.2,
+          "h": 449.3,
+          "right": 1416,
+          "bottom": 730.6
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 653.7,
+          "w": 611.8,
+          "h": 49.8,
+          "right": 920.8,
+          "bottom": 703.5
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 542.7,
+          "w": 611.8,
+          "h": 93,
+          "right": 920.8,
+          "bottom": 635.7
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 408,
+          "w": 611.8,
+          "h": 116.7,
+          "right": 920.8,
+          "bottom": 524.7
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 408,
+          "w": 447.8,
+          "h": 116.7,
+          "right": 920.8,
+          "bottom": 524.7
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -4.1,
+        "levelText": "等级定位 86.0 / 120 分 良好 距「优秀」还差 4.0 分",
+        "levelSegments": 4,
+        "levelMarkerLeft": "left: 71.6667%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": false,
+        "tableHost": "inline",
+        "drawer": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "chartTable": null,
+        "breakdown": {
+          "tableW": 1086,
+          "overflowX": "hidden",
+          "scrollW": 1084,
+          "clientW": 1084,
+          "contribRight": 1372,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "after": {
+        "overflowPage": false,
+        "grid": {
+          "x": 280,
+          "y": 281.3,
+          "w": 1136,
+          "h": 449.3,
+          "right": 1416,
+          "bottom": 730.6
+        },
+        "gridAlign": "start",
+        "hero": {
+          "x": 280,
+          "y": 281.3,
+          "w": 669.8,
+          "h": 445.2,
+          "right": 949.8,
+          "bottom": 726.5
+        },
+        "chart": {
+          "x": 967.8,
+          "y": 281.3,
+          "w": 448.2,
+          "h": 449.3,
+          "right": 1416,
+          "bottom": 730.6
+        },
+        "heroFoot": {
+          "x": 309,
+          "y": 653.7,
+          "w": 611.8,
+          "h": 49.8,
+          "right": 920.8,
+          "bottom": 703.5
+        },
+        "heroLevel": {
+          "x": 309,
+          "y": 542.7,
+          "w": 611.8,
+          "h": 93,
+          "right": 920.8,
+          "bottom": 635.7
+        },
+        "heroScore": {
+          "x": 309,
+          "y": 408,
+          "w": 611.8,
+          "h": 116.7,
+          "right": 920.8,
+          "bottom": 524.7
+        },
+        "heroMeta": {
+          "x": 473,
+          "y": 408,
+          "w": 447.8,
+          "h": 116.7,
+          "right": 920.8,
+          "bottom": 524.7
+        },
+        "footGapToBottom": 23,
+        "voidBeyondPadding": 1,
+        "heroMinusChart": -4.1,
+        "levelText": "等级定位 86.0 / 120 分 良好 距「优秀」还差 4.0 分",
+        "levelSegments": 4,
+        "levelMarkerLeft": "left: 71.6667%;",
+        "actionsInsideHero": true,
+        "actionsBottomGap": 23,
+        "chartTableOpen": true,
+        "tableHost": "drawer",
+        "drawer": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "right": 1440,
+          "bottom": 900
+        },
+        "chartTable": {
+          "wrap": {
+            "x": 900,
+            "w": 520,
+            "right": 1420,
+            "scrollW": 518,
+            "clientW": 518
+          },
+          "tableW": 518,
+          "columns": [
+            "项目",
+            "原始值",
+            "规则区间",
+            "得分",
+            "权重",
+            "贡献分"
+          ],
+          "contributionHeader": {
+            "x": 1332.4,
+            "y": 119.1,
+            "w": 86.6,
+            "h": 30.5,
+            "right": 1419,
+            "bottom": 149.6,
+            "fullyVisible": true
+          },
+          "contributionCell": {
+            "text": "32.0000",
+            "x": 1332.4,
+            "y": 149.6,
+            "w": 86.6,
+            "h": 31,
+            "right": 1419,
+            "bottom": 180.6,
+            "fullyVisible": true
+          },
+          "outOfBoxCells": [],
+          "rowCount": 2
+        },
+        "breakdown": {
+          "tableW": 1086,
+          "overflowX": "hidden",
+          "scrollW": 1084,
+          "clientW": 1084,
+          "contribRight": 1372,
+          "contribVisible": true,
+          "headDisplay": "grid"
+        }
+      },
+      "errors": []
+    }
+  },
+  "errors": []
+}

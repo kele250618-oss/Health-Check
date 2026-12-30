@@ -20,7 +20,8 @@ import type { GrowthStatus, PlanView } from '@/api/growth'
 import { ApiError } from '@/api/http'
 import type { MyTestSummary, ScoreItemView, StudentBatchView, StudentTestDetailResponse } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
-import { fixed, formatDate, formatDateTime, formatRaw, formatScore, formatWeightPercent, intervalLabel, trimNumber } from '@/utils/format'
+import { fixed, formatDate, formatDateTime, formatRaw, formatScore, formatWeightPercent, intervalLabel, toNumber, trimNumber } from '@/utils/format'
+import { buildGradeScale, findCurrentGrade, gradeToneIndex, nextGradeInfo } from '@/utils/analytics'
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
 
 const auth = useAuthStore()
@@ -35,6 +36,44 @@ const detailLoading = ref(false)
 const detailError = ref('')
 
 const latestTest = computed(() => tests.value[0] || null)
+
+/**
+ * 主卡内的紧凑等级定位：等级名称 + 距下一等级差距 + 分数在等级带上的位置。
+ * 阈值/满分全部来自规则版本的 levelInfo（不硬编码）；仅在规则配置了等级带时展示，
+ * DEMO 或未配置等级带的说明统一由下方「等级带与当前分数位置」卡片承担，避免首屏重复占位。
+ */
+const heroLevel = computed(() => {
+  const info = detail.value?.levelInfo
+  if (!info) return null
+  const scale = buildGradeScale(info)
+  const enabled = scale.levelsEnabled && scale.ranges.some((range) => range.configured)
+  if (!enabled) return null
+  const total = toNumber(detail.value?.total ?? latestTest.value?.total)
+  const current = findCurrentGrade(scale.ranges, total)
+  const position = nextGradeInfo(scale.ranges, total)
+  const gapText = position?.current
+    ? position.reachedTop
+      ? '已达最高等级'
+      : position.next && position.gap !== null
+        ? `距「${position.next.name}」还差 ${formatScore(position.gap)} 分`
+        : ''
+    : ''
+  const segments = scale.ranges
+    .filter((range) => range.configured)
+    .map((range) => ({
+      name: range.name,
+      tone: gradeToneIndex(scale.ranges, range),
+      flex: Math.max(0.2, range.max - range.min),
+    }))
+  return {
+    totalText: total === null ? '—' : formatScore(total),
+    maxText: trimNumber(scale.maxTotal, 2),
+    percent: total === null ? 0 : Math.max(0, Math.min(100, (total / (scale.maxTotal || 100)) * 100)),
+    currentName: current?.name || '—',
+    gapText,
+    segments,
+  }
+})
 
 function hasScore(item: ScoreItemView): boolean {
   return item.points !== null && item.points !== undefined
@@ -129,10 +168,10 @@ const itemTable = computed<ChartDataTable | null>(() => {
     }；缺测不补 0）`,
     columns: [
       { key: 'itemName', label: '项目' },
-      { key: 'raw', label: '原始值（单位）', align: 'right' },
+      { key: 'raw', label: '原始值', align: 'right' },
       { key: 'interval', label: '规则区间' },
       { key: 'points', label: '得分', align: 'right' },
-      { key: 'weight', label: '权重占比', align: 'right' },
+      { key: 'weight', label: '权重', align: 'right' },
       { key: 'contribution', label: '贡献分', align: 'right' },
     ],
     rows: results.map((item) => ({
@@ -448,6 +487,29 @@ async function loadGrowthEntry() {
                 </div>
               </div>
 
+              <div v-if="heroLevel" class="hero-card__level" aria-label="等级定位">
+                <div class="hero-card__level-head">
+                  <span class="hero-card__level-title">等级定位</span>
+                  <span class="hero-card__level-score">{{ heroLevel.totalText }} / {{ heroLevel.maxText }} 分</span>
+                </div>
+                <div class="hero-card__level-body">
+                  <div class="hero-card__level-text">
+                    <strong>{{ heroLevel.currentName }}</strong>
+                    <span v-if="heroLevel.gapText">{{ heroLevel.gapText }}</span>
+                  </div>
+                  <div class="hero-card__level-track" aria-hidden="true">
+                    <span
+                      v-for="segment in heroLevel.segments"
+                      :key="segment.name"
+                      class="hero-card__level-seg"
+                      :class="`hero-card__level-seg--tone-${segment.tone}`"
+                      :style="{ flexGrow: segment.flex }"
+                    ></span>
+                    <i class="hero-card__level-marker" :style="{ left: `${heroLevel.percent}%` }"></i>
+                  </div>
+                </div>
+              </div>
+
               <div class="hero-card__foot">
                 <span>依据规则 {{ latestTest.ruleSetCode }} 冻结计算，总分与明细已随发布锁定。</span>
                 <div class="hero-card__actions">
@@ -708,11 +770,15 @@ async function loadGrowthEntry() {
   overflow-wrap: anywhere;
 }
 
+/*
+ * 两列各自按内容取自然高度（align-items: start）：右侧图表随评分项数量变高时，
+ * 左侧深绿总分卡不再被拉伸，避免底部出现大片空白；右列略加宽以容纳数据表 6 列。
+ */
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(310px, 0.9fr);
+  grid-template-columns: minmax(0, 1.42fr) minmax(340px, 0.95fr);
   gap: 18px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .hero-card {
@@ -720,8 +786,8 @@ async function loadGrowthEntry() {
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 26px 28px 20px;
+  gap: 18px;
+  padding: 26px 28px 22px;
   border-radius: var(--radius-xl);
   color: var(--hero-text);
   background:
@@ -785,8 +851,9 @@ async function loadGrowthEntry() {
 }
 
 .hero-card__score {
+  flex: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 24px;
   flex-wrap: wrap;
   position: relative;
@@ -837,6 +904,115 @@ async function loadGrowthEntry() {
   line-height: 1.5;
 }
 
+/* 紧凑等级定位：当前等级 + 距下一等级差距 + 等级带位置；文字承担语义，色带仅作辅助。 */
+.hero-card__level {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--hero-border);
+  border-radius: var(--radius-lg);
+  background: var(--hero-panel-bg);
+  backdrop-filter: blur(8px);
+}
+
+.hero-card__level-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-card__level-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--hero-text);
+}
+
+.hero-card__level-score {
+  font-size: var(--text-2xs);
+  color: var(--hero-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-card__level-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hero-card__level-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.hero-card__level-text strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--hero-text);
+}
+
+.hero-card__level-text span {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--hero-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.hero-card__level-track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hero-card__level-seg {
+  min-width: 0;
+  border-radius: var(--radius-pill);
+}
+
+.hero-card__level-seg--tone-0 {
+  background: rgba(244, 250, 248, 0.28);
+}
+
+.hero-card__level-seg--tone-1 {
+  background: rgba(244, 250, 248, 0.45);
+}
+
+.hero-card__level-seg--tone-2 {
+  background: rgba(196, 234, 221, 0.64);
+}
+
+.hero-card__level-seg--tone-3 {
+  background: var(--hero-action-bg);
+}
+
+.hero-card__level-marker {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--hero-action-text);
+  border-radius: 50%;
+  background: var(--hero-text);
+  box-shadow: 0 0 0 2px rgba(11, 71, 62, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .hero-card__meta {
   flex: 1;
   min-width: 220px;
@@ -875,6 +1051,7 @@ async function loadGrowthEntry() {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
+  margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid var(--hero-border);
   font-size: var(--text-xs);
@@ -888,6 +1065,7 @@ async function loadGrowthEntry() {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .ghost-btn {
@@ -924,7 +1102,7 @@ async function loadGrowthEntry() {
   padding: 22px 22px 16px;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  min-height: 0;
 }
 
 .chart-card .section-head {
@@ -1217,6 +1395,12 @@ async function loadGrowthEntry() {
 @media (max-width: 700px) {
   .hero-card {
     padding: 20px 18px 16px;
+  }
+  .hero-card__score {
+    align-items: flex-start;
+  }
+  .score-display__value {
+    font-size: 38px;
   }
   .welcome-empty {
     flex-direction: column;
