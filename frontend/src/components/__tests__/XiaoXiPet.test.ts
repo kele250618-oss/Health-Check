@@ -309,4 +309,53 @@ describe('XiaoXiPet 4 套穿搭 × 16 动作逐帧渲染', () => {
     expect(sources).toEqual([...casualPreload, ...restPreload])
     wrapper.unmount()
   })
+
+  it('启用 8 帧招手：按当前穿搭加载换色逐帧图、140ms 循环、失败回退静态帧、减少动态回落普通帧', async () => {
+    vi.useFakeTimers()
+    class SilentImage {
+      decoding = ''
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      src = ''
+    }
+    vi.stubGlobal('Image', SilentImage)
+    const wrapper = mount(XiaoXiPet, {
+      props: { outfit: 'casual', frame: 'wave_happy', enableWave: true },
+    })
+    const img = () => wrapper.find('img.xiaoxi-pet__frame')
+    expect(wrapper.attributes('data-frame')).toBe('happy')
+    expect(wrapper.attributes('data-wave-active')).toBe('true')
+    expect(wrapper.attributes('data-wave-index')).toBe('0')
+    expect(img().attributes('src')).toContain('/pet/wave/training/f00.webp')
+
+    vi.advanceTimersByTime(140)
+    await nextTick()
+    expect(wrapper.attributes('data-wave-index')).toBe('1')
+    expect(img().attributes('src')).toContain('/pet/wave/training/f01.webp')
+
+    vi.advanceTimersByTime(140 * 7)
+    await nextTick()
+    expect(wrapper.attributes('data-wave-index')).toBe('0')
+    expect(img().attributes('src')).toContain('/pet/wave/training/f00.webp')
+
+    // webp 失败 → 当前帧 png → 常规静态 happy 帧，不出现破图或卡在空 src。
+    await img().trigger('error')
+    await nextTick()
+    expect(img().attributes('src')).toContain('/pet/wave/training/f00.png')
+    await img().trigger('error')
+    await nextTick()
+    expect(img().attributes('src')).toContain('wardrobe/casual/f05.webp')
+
+    await wrapper.setProps({ frame: 'greet_talk' })
+    await nextTick()
+    expect(wrapper.attributes('data-frame')).toBe('greet')
+    expect(wrapper.attributes('data-wave-index')).toBe('0')
+    expect(img().attributes('src')).toContain('/pet/wave/training/f00.webp')
+    await wrapper.setProps({ reducedMotion: true })
+    await nextTick()
+    expect(wrapper.attributes('data-wave-active')).toBe('false')
+    expect(wrapper.attributes('data-wave-index')).toBeUndefined()
+    expect(img().attributes('src')).toContain('wardrobe/casual/f10.webp')
+    wrapper.unmount()
+  })
 })

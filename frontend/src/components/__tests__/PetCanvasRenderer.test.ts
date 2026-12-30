@@ -5,11 +5,15 @@ import PetCanvasRenderer from '@/components/PetCanvasRenderer.vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { PET_ATLAS_META } from '@/pet/animationConfig'
 import { xiaoXiWardrobeOutfitAtlasCandidates } from '@/config/xiaoxiWardrobe'
+import type { PetStateView } from '@/pet/petStateSync'
 
 interface FakeRendererInstance {
   loadCalls: string[]
   applied: string[]
   hasAtlas: boolean
+  waveCalls: string[]
+  waveApplied: string[]
+  hasWave: boolean
   frames: Array<Record<string, unknown>>
   destroyed: boolean
   canvasMetrics: { width: number; height: number; dpr: number; scaleX: number; scaleY: number }
@@ -22,6 +26,7 @@ const rendererMock = vi.hoisted(() => {
   return {
     instances,
     failUrls: new Set<string>(),
+    failWaveUrls: new Set<string>(),
     defaultUrl: '/pet/v4/spritesheet_all.png',
   }
 })
@@ -30,11 +35,14 @@ vi.mock('@/pet/renderer', () => {
   class FakePetRenderer {
     isSupported = true
     hasAtlas = false
+    hasWave = false
     canvasMetrics = { width: 0, height: 0, dpr: 1, scaleX: 1, scaleY: 1 }
     currentBlinkAmount = 0
     blinkTotal = 0
     loadCalls: string[] = []
     applied: string[] = []
+    waveCalls: string[] = []
+    waveApplied: string[] = []
     frames: Array<Record<string, unknown>> = []
     destroyed = false
 
@@ -48,6 +56,19 @@ vi.mock('@/pet/renderer', () => {
       this.hasAtlas = true
       this.applied.push(url)
       return true
+    }
+
+    async loadWaveAtlas(url: string): Promise<boolean> {
+      this.waveCalls.push(url)
+      if (rendererMock.failWaveUrls.has(url)) return false
+      this.hasWave = true
+      this.waveApplied.push(url)
+      return true
+    }
+
+    clearWaveAtlas(): void {
+      this.hasWave = false
+      this.waveApplied = []
     }
 
     resize(width: number, height: number, dpr: number): void {
@@ -85,6 +106,7 @@ interface TestPet {
   scale: ReturnType<typeof ref<number>>
   patrolMode: ReturnType<typeof ref<boolean>>
   state: ReturnType<typeof ref<string>>
+  framePreset: ReturnType<typeof ref<string>>
   hovering: ReturnType<typeof ref<boolean>>
   activityMode: ReturnType<typeof ref<string | null>>
   turnPause: ReturnType<typeof ref<boolean>>
@@ -109,6 +131,7 @@ function makePet(options: { outfit?: string; dragging?: boolean; edgeTab?: boole
     scale: ref(1),
     patrolMode: ref(options.patrolMode ?? false),
     state: ref('idle'),
+    framePreset: ref('auto'),
     hovering: ref(false),
     activityMode: ref<string | null>(null),
     turnPause: ref(false),
@@ -122,14 +145,17 @@ interface RendererVm {
   grabFromExternal(): void
   releaseFromExternal(): void
   resetPosition(notify?: boolean): void
+  restoreSnapshot(view: PetStateView): void
   getSnapshot(): {
     state: string
     pendingGrab: boolean
     externalDragging: boolean
+    restored: boolean
     x: number
     y: number
     vy: number
     chain: string
+    blanket: { x: number; y: number; visible: boolean }
   }
   readonly fsm: { readonly pendingGrab: boolean }
 }
@@ -209,6 +235,7 @@ async function advanceUntil(
 beforeEach(() => {
   rendererMock.instances.length = 0
   rendererMock.failUrls.clear()
+  rendererMock.failWaveUrls.clear()
   rafCallback = null
   rafSeq = 0
   setupBrowserGlobals()
@@ -370,6 +397,86 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     wrapper.unmount()
   })
 
+  it('edgeTab 收起/展开但 active 未变化：不重新抓起，也不误发 dragEnd', async () => {
+    const { wrapper, pet, vm } = await mountRenderer()
+    pet.dragging.value = true
+    await nextTick()
+    expect(vm.getSnapshot().state).toBe('grabbed')
+
+    pet.edgeTab.value = true
+    await nextTick()
+    expect(vm.getSnapshot().state).not.toBe('grabbed')
+    expect(vm.getSnapshot().externalDragging).toBe(false)
+
+    // active 仍为 true（模拟指针仍按住），但 edgeTab 切换本身不是新的抓取/松开。
+    pet.edgeTab.value = false
+    await nextTick()
+    for (let i = 0; i < 6; i += 1) await advanceFrame()
+    expect(vm.getSnapshot().state).not.toBe('grabbed')
+    expect(vm.getSnapshot().externalDragging).toBe(false)
+    expect(vm.getSnapshot().pendingGrab).toBe(false)
+    expect(actionTypes(wrapper)).toEqual(['dragStart'])
+    wrapper.unmount()
+  })
+
+  it('edgeTab 收起期间 active 真实按下，展开后仍可衔接 grabbed（侧边标签拖出）', async () => {
+    const { wrapper, pet, vm } = await mountRenderer()
+    pet.edgeTab.value = true
+    await nextTick()
+
+    pet.dragging.value = true
+    await nextTick()
+    expect(vm.getSnapshot().externalDragging).toBe(false)
+
+    pet.edgeTab.value = false
+    await nextTick()
+    expect(vm.getSnapshot().state).toBe('grabbed')
+    expect(vm.getSnapshot().externalDragging).toBe(true)
+    expect(actionTypes(wrapper)).toEqual(['dragStart'])
+
+    pet.dragging.value = false
+    await nextTick()
+    expect(actionTypes(wrapper)).toEqual(['dragStart', 'dragEnd'])
+    wrapper.unmount()
+  })
+
+  it('restoreSnapshot 只恢复服务端被子/睡眠状态；本地坐标、朝向、缩放与巡逻轨道优先', async () => {
+    const pet = makePet({ patrolMode: true })
+    pet.visualPosition.value = { x: 860, y: 420 }
+    pet.direction.value = -1
+    pet.scale.value = 1.25
+    pet.canvasMotion.patrolX = 480
+    const { wrapper, vm } = await mountRenderer(pet)
+    const before = vm.getSnapshot()
+
+    vm.restoreSnapshot({
+      x: 5,
+      y: 7,
+      state: 'idle',
+      facing: 'right',
+      sleeping: false,
+      scale: 2,
+      blanket: { x: 9999, y: 20, unlocked: true, visible: false },
+      intimacy: 9,
+      persisted: true,
+      updatedAt: null,
+      recentInteractions: [],
+      interactionCount: 0,
+    })
+    const after = vm.getSnapshot()
+
+    expect(after.restored).toBe(true)
+    expect(after.x).toBe(before.x)
+    expect(after.y).toBe(before.y)
+    // 服务端被子 x 越界时按当前视口宽度钳制；其它坐标/朝向/缩放保持本地优先。
+    expect(after.blanket.x).toBe(1280)
+    expect(pet.visualPosition.value).toEqual({ x: 860, y: 420 })
+    expect(pet.direction.value).toBe(-1)
+    expect(pet.scale.value).toBe(1.25)
+    expect(pet.canvasMotion.patrolX).toBe(480)
+    wrapper.unmount()
+  })
+
   it('首屏非运动装：直接加载目标穿搭图集，不先加载默认图集、不重复应用', async () => {
     const pet = makePet({ outfit: 'casual' })
     const { instance } = await mountRenderer(pet)
@@ -416,5 +523,82 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     const restCandidates = xiaoXiWardrobeOutfitAtlasCandidates('rest')
     expect(instance.loadCalls).toEqual([PET_ATLAS_META.atlasUrl, restCandidates[0]])
     expect(instance.applied).toEqual([PET_ATLAS_META.atlasUrl, restCandidates[0]])
+  })
+
+  it('悬停问候播放 8 帧招手（140ms/帧），退出问候后恢复常规姿态', async () => {
+    const pet = makePet({ outfit: 'sport' })
+    const { wrapper, instance, vm } = await mountRenderer(pet)
+    await flushPromises()
+    expect(instance.waveCalls).toEqual(['/pet/wave/sport/wave-strip.webp'])
+    expect(instance.hasWave).toBe(true)
+
+    pet.hovering.value = true
+    await nextTick()
+    const seen: string[] = []
+    for (let i = 0; i < 32; i += 1) {
+      await advanceFrame(50)
+      const last = instance.frames[instance.frames.length - 1]
+      const renderedPose = last?.pose
+      if (typeof renderedPose === 'string' && renderedPose.startsWith('wave_')) {
+        if (seen[seen.length - 1] !== renderedPose) seen.push(renderedPose)
+      }
+    }
+    expect(seen[0]).toBe('wave_0')
+    expect(seen.slice(0, 8)).toEqual(['wave_0', 'wave_1', 'wave_2', 'wave_3', 'wave_4', 'wave_5', 'wave_6', 'wave_7'])
+    expect(seen.every((pose) => /^wave_[0-7]$/.test(pose))).toBe(true)
+    // 问候一次性动作结束后回到 idle，不残留 wave_* pose。
+    const untilIdle = await advanceUntil(vm, (state) => state === 'idle')
+    expect(untilIdle.reached).toBe(true)
+    await advanceFrame(50)
+    expect(String(instance.frames[instance.frames.length - 1]?.pose ?? '')).not.toMatch(/^wave_/)
+    wrapper.unmount()
+  })
+
+  it('右键帧预设「招手」可独立循环；条图 webp 失败回退 png，切换穿搭加载对应换色条图', async () => {
+    const pet = makePet({ outfit: 'casual' })
+    pet.framePreset.value = 'wave'
+    const { wrapper, instance } = await mountRenderer(pet)
+    await flushPromises()
+    expect(instance.waveCalls).toEqual(['/pet/wave/training/wave-strip.webp'])
+    expect(instance.hasWave).toBe(true)
+
+    await advanceFrame(50)
+    expect(instance.frames[instance.frames.length - 1]?.pose).toBe('wave_0')
+    await advanceFrame(140)
+    expect(instance.frames[instance.frames.length - 1]?.pose).toBe('wave_1')
+
+    pet.framePreset.value = 'auto'
+    pet.outfit.value = 'study'
+    await flushPromises()
+    expect(instance.waveCalls).toEqual([
+      '/pet/wave/training/wave-strip.webp',
+      '/pet/wave/review/wave-strip.webp',
+    ])
+    expect(instance.waveApplied).toEqual([
+      '/pet/wave/training/wave-strip.webp',
+      '/pet/wave/review/wave-strip.webp',
+    ])
+    wrapper.unmount()
+  })
+
+  it('招手条图全部失败时清空旧条图并回退当前穿搭图集姿态（不显示上一套穿搭招手帧）', async () => {
+    rendererMock.failWaveUrls.add('/pet/wave/rest/wave-strip.webp')
+    rendererMock.failWaveUrls.add('/pet/wave/rest/wave-strip.png')
+    const pet = makePet({ outfit: 'rest' })
+    const { wrapper, instance } = await mountRenderer(pet)
+    await flushPromises()
+    expect(instance.waveCalls).toEqual([
+      '/pet/wave/rest/wave-strip.webp',
+      '/pet/wave/rest/wave-strip.png',
+    ])
+    expect(instance.hasWave).toBe(false)
+
+    pet.hovering.value = true
+    await nextTick()
+    for (let i = 0; i < 4; i += 1) await advanceFrame(50)
+    const pose = String(instance.frames[instance.frames.length - 1]?.pose ?? '')
+    expect(pose).not.toMatch(/^wave_/)
+    expect(['greet', 'happy_wave', 'ok_sparkle', 'star_eyes']).toContain(pose)
+    wrapper.unmount()
   })
 })

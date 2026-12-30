@@ -254,7 +254,7 @@ function onClick(event: MouseEvent): void {
     </div>
 
     <!-- 拟真交互动画系统：全视口透明 Canvas 主视觉（pointer-events:none；命中/菜单/气泡仍由下方既有 FAB 与浮层承担） -->
-    <XiaoXiPetLiving :pet="pet" :drawer-open="drawerOpen" @ready="onLivingReady" />
+    <XiaoXiPetLiving :pet="pet" :drawer-open="drawerOpen" @visual-ready="onLivingReady" />
 
     <!-- 无边框悬浮桌宠：透明命中层（position: fixed + translate3d + 持久化缩放）；Canvas 可用时旧 DOM 精灵隐藏为降级层 -->
     <button
@@ -318,6 +318,7 @@ function onClick(event: MouseEvent): void {
           :skin="skin"
           :outfit="pet.outfit.value"
           :accessories="pet.accessoriesEnabled.value"
+          enable-wave
         />
       </span>
       <span class="xiaoxi-fab__label">小析</span>
@@ -799,9 +800,9 @@ function onClick(event: MouseEvent): void {
   scale: 0.96;
 }
 
-/* 悬停/聚焦名字+套装 tooltip；互动弹层或右键菜单打开时让位。 */
+/* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开小析”提示。 */
 .xiaoxi-fab::after {
-  content: '小析 · ' attr(data-outfit-label);
+  content: none;
   position: absolute;
   left: 50%;
   bottom: calc(100% + 8px);

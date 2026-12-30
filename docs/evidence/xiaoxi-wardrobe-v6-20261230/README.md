@@ -70,3 +70,5 @@
 日志：[typecheck.log](typecheck.log)、[test.log](test.log)、[build.log](build.log)。
 
 **边界**：本轮未单独运行“切换四套穿搭”的真实浏览器截图验收（现有小析 living E2E 环境由并行会话维护；Canvas 切换逻辑以上述渲染单测与全量单测覆盖）；未验证微信小程序真机/主包体积；未重新启动共享后端 18080（本轮未改后端）。
+
+**补充验收（2026-12-30 20:30）**：四套穿搭逐套切换截图验收已补齐，见 [`docs/evidence/xiaoxi-pet-v6-outfits-20261230/README.md`](../xiaoxi-pet-v6-outfits-20261230/README.md)（Edge headless 1440×900，自动断言 58/58 通过）；原“未单独运行”边界自此解除，其余边界仍有效。

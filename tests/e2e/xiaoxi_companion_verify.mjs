@@ -97,6 +97,8 @@ async function checkWeb(browser, base, width, height, skin) {
   await card.waitFor()
   assert.equal(await fab.getAttribute('data-xiaoxi-skin'), skin)
   await assertTransparent(fab)
+  // 普通桌宠悬停/聚焦不再生成“小析 · 套装”黑色悬浮标签。
+  assert.equal(await fab.evaluate(el => getComputedStyle(el, '::after').content), 'none')
   // 默认折叠：问候气泡只展示问候语，不直接铺开互动区与“小析装扮”。
   const more = card.locator('[data-testid="xiaoxi-greeting-more"]')
   assert.equal(await more.getAttribute('aria-expanded'), 'false')

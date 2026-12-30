@@ -169,7 +169,9 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       x: x.value,
       y: y.value,
       facing: direction.value,
-      cycle: new WalkCycle({ frameIntervalMs: 150 }),
+      // 220ms/帧 × 4 帧 = 880ms 一个完整步态周期（约 2.3 步/秒），与 64px/s 的桌面步速匹配，
+      // 避免 150ms 高频切帧在小尺寸 Q 版上呈现“原地急促鬼畜”的观感。
+      cycle: new WalkCycle({ frameIntervalMs: 220 }),
       turnHoldMs: TURN_PAUSE_MS,
       turnCooldownMs: TURN_COOLDOWN_MS,
       directionSustainMs: DIRECTION_SUSTAIN_MS,

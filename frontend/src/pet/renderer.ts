@@ -6,6 +6,13 @@ import {
   type PetFrameRect,
 } from '@/pet/animationConfig'
 import {
+  XIAO_XI_WAVE_CELL_SIZE,
+  XIAO_XI_WAVE_FRAME_COUNT,
+  XIAO_XI_WAVE_STRIP_HEIGHT,
+  XIAO_XI_WAVE_STRIP_WIDTH,
+  xiaoXiWavePoseIndex,
+} from '@/config/xiaoxiWardrobe'
+import {
   PET_MAX_DPR,
   computeCanvasMetrics,
   computePoseDrawRect,
@@ -84,6 +91,10 @@ export class PetRenderer {
   private atlasReady = false
   private atlasUrl: string | null = null
   private atlasRequest = 0
+  private waveFrames: HTMLCanvasElement[] = []
+  private waveUrl: string | null = null
+  private waveReady = false
+  private waveRequest = 0
   private disposed = false
   private metrics: CanvasMetrics = { width: 0, height: 0, dpr: 1, scaleX: 1, scaleY: 1 }
   private cssWidth = 0
@@ -109,6 +120,10 @@ export class PetRenderer {
 
   get hasAtlas(): boolean {
     return this.atlasReady
+  }
+
+  get hasWave(): boolean {
+    return this.waveReady && this.waveFrames.length === XIAO_XI_WAVE_FRAME_COUNT
   }
 
   /** 当前帧的闭眼强度（0 睁开 → 1 闭合）；用于调试面板与自动化核对。 */
@@ -182,6 +197,87 @@ export class PetRenderer {
     this.buildPoseCache(img)
   }
 
+  /**
+   * 预加载当前穿搭的 8 帧招手条图（1600×200，8×1，200×200/格）并逐帧缓存。
+   * 与主图集独立：加载完成前保留旧条图；失败不抛错，由调用方回退旧图集姿态或重试 png。
+   */
+  async loadWaveAtlas(url: string): Promise<boolean> {
+    if (this.disposed) return false
+    if (this.waveReady && this.waveUrl === url) return true
+    if (typeof Image === 'undefined' || typeof document === 'undefined') return false
+    const request = ++this.waveRequest
+    try {
+      const img = new Image()
+      img.decoding = 'async'
+      img.draggable = false
+      const loaded = new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve()
+        img.onerror = () => reject(new Error('wave strip load failed'))
+      })
+      img.src = url
+      await loaded
+      if (typeof img.decode === 'function') {
+        try {
+          await img.decode()
+        } catch {
+          // decode 失败但 onload 已成功时仍可绘制
+        }
+      }
+      if (this.disposed || request !== this.waveRequest) return false
+      if (img.naturalWidth !== XIAO_XI_WAVE_STRIP_WIDTH || img.naturalHeight !== XIAO_XI_WAVE_STRIP_HEIGHT) {
+        throw new Error('Unexpected wave strip dimensions')
+      }
+      this.applyWaveAtlas(img, url)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  private applyWaveAtlas(img: HTMLImageElement, url: string): void {
+    const frames: HTMLCanvasElement[] = []
+    for (let i = 0; i < XIAO_XI_WAVE_FRAME_COUNT; i += 1) {
+      const off = document.createElement('canvas')
+      off.width = XIAO_XI_WAVE_CELL_SIZE
+      off.height = XIAO_XI_WAVE_CELL_SIZE
+      const octx = off.getContext('2d')
+      if (!octx) continue
+      try {
+        octx.imageSmoothingEnabled = true
+        octx.imageSmoothingQuality = 'high'
+        octx.drawImage(
+          img,
+          i * XIAO_XI_WAVE_CELL_SIZE,
+          0,
+          XIAO_XI_WAVE_CELL_SIZE,
+          XIAO_XI_WAVE_CELL_SIZE,
+          0,
+          0,
+          XIAO_XI_WAVE_CELL_SIZE,
+          XIAO_XI_WAVE_CELL_SIZE,
+        )
+        frames.push(off)
+      } catch {
+        // 单帧缓存失败时放弃整套条图，避免出现半套招手帧
+      }
+    }
+    if (frames.length !== XIAO_XI_WAVE_FRAME_COUNT) {
+      this.clearWaveAtlas()
+      return
+    }
+    this.waveFrames = frames
+    this.waveUrl = url
+    this.waveReady = true
+  }
+
+  /** 目标穿搭招手条图全部候选加载失败时调用，避免继续显示上一套穿搭的招手帧。 */
+  clearWaveAtlas(): void {
+    this.waveRequest += 1
+    this.waveFrames = []
+    this.waveUrl = null
+    this.waveReady = false
+  }
+
   private buildPoseCache(img: HTMLImageElement): void {
     for (const [pose, rect] of Object.entries(PET_FRAME_RECTS)) {
       const off = document.createElement('canvas')
@@ -241,7 +337,10 @@ export class PetRenderer {
     if (frame.motion.rotation) ctx.rotate(frame.motion.rotation)
     ctx.scale(frame.motion.scaleX, frame.motion.scaleY)
     if (frame.facing === 'left') ctx.scale(-1, 1)
-    const currentRect = PET_FRAME_RECTS[frame.pose] ?? PET_FRAME_RECTS.idle
+    const waveIndex = xiaoXiWavePoseIndex(frame.pose)
+    const currentRect = waveIndex !== null
+      ? (PET_FRAME_RECTS.greet ?? PET_FRAME_RECTS.idle)
+      : (PET_FRAME_RECTS[frame.pose] ?? PET_FRAME_RECTS.idle)
     // 逐帧硬切（与手绘 2D 精灵一致）：不做前后姿态交叉淡化，否则快速切换 walk/run 帧时会叠出两个半透明小析产生鬼畜重影。
     ctx.globalAlpha = 1
     this.drawPose(ctx, frame.pose, currentRect, visualSize)
@@ -379,6 +478,20 @@ export class PetRenderer {
   }
 
   private drawPose(ctx: CanvasRenderingContext2D, pose: string, rect: PetFrameRect, visualSize: number): void {
+    const waveIndex = xiaoXiWavePoseIndex(pose)
+    if (waveIndex !== null) {
+      const waveFrame = this.waveFrames[waveIndex]
+      if (this.waveReady && waveFrame) {
+        const waveDraw = computePoseDrawRect({ x: 0, y: 0 }, visualSize, rect)
+        ctx.drawImage(waveFrame, waveDraw.left, waveDraw.top, waveDraw.width, waveDraw.height)
+        return
+      }
+      // 招手条图缺失时按帧相位回退到同一穿搭图集的 greet / happy_wave 静态姿态，绝不破图。
+      const fallbackPose = waveIndex <= 0 || waveIndex >= XIAO_XI_WAVE_FRAME_COUNT - 1 ? 'greet' : 'happy_wave'
+      const fallbackRect = PET_FRAME_RECTS[fallbackPose] ?? rect
+      this.drawPose(ctx, fallbackPose, fallbackRect, visualSize)
+      return
+    }
     const draw = computePoseDrawRect({ x: 0, y: 0 }, visualSize, rect)
     const source = this.cache.get(pose)
     if (this.atlasReady && source) {
@@ -662,10 +775,14 @@ export class PetRenderer {
   destroy(): void {
     this.disposed = true
     this.atlasRequest += 1
+    this.waveRequest += 1
     this.cache.clear()
     this.atlasCache.clear()
     this.atlas = null
     this.atlasUrl = null
     this.atlasReady = false
+    this.waveFrames = []
+    this.waveUrl = null
+    this.waveReady = false
   }
 }

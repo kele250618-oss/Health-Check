@@ -1738,3 +1738,53 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0：PASS Web 1440×900 / 390×844
 | 修复点 | 收回后释放 112px 停靠栏/主内容占位；标签贴右下安全线；悬停/业务/提醒气泡不贴边（`say()` edge 丢弃 + hover/focus 短路）；点击展开清 hover 残留；实心卡片+细握把+左侧 tooltip“展开小析” | 代码 diff |
 
 边界：`xiaoxi_pet_grounded_verify.mjs` 为旧版 DOM 精灵/旧交互断言，Canvas 接入后已有 9 项失效（如 `.xiaoxi-pet` 旧选择器、旧休息阴影/旧 500 巡逻等待），属已知旧脚本陈旧，不构成本轮回归门槛；当前回归以 living + edge 两套 E2E + 718 项单测为准。未测 Firefox/Safari、真机触屏；未提交/推送。
+
+### 2026-12-30 19:53 隐藏小析桌宠悬停名字/套装黑色气泡（未提交）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 普通桌宠悬停 tooltip | .xiaoxi-fab::after 的 content 设为 
+one，不再生成“小析 · 套装”黑色标签；data-outfit-label 属性保留，侧边箭头“展开小析”保留 | XiaoXiAssistant.vue、XiaoXiPetOverlay.vue |
+| 浏览器回归 | 
+ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === 'none' 断言；Web 1440/390/320 + desktop 四模式通过 | 终端输出 |
+| 边界 | CSS 显示层改动；未改后端/API/权限/桌宠抽屉；未提交/推送 | — |
+
+### 2026-12-30 20:00 前端桌宠 4 Bug 修复（pendingGrab / edgeTab / 离线恢复 / 首屏图集）+ 调试 getter
+
+| 项目 | 实际结果 |
+| --- | --- |
+| 定向 Vitest | `PetCanvasRenderer.test.ts`（11）、`petStateSync.test.ts`（13）、`useXiaoXiPet.test.ts`（16）、`XiaoXiPetLiving.test.ts`（1）、`useMascotPet.test.ts`（12）：**5 文件 / 53 项通过** |
+| 前端全量 | **88 文件 / 740 项通过** |
+| 类型检查 | package `typecheck`（vue-tsc --noEmit）exit 0（环境无 npm CLI，以内置 pnpm 执行同脚本） |
+| 构建 | package `build`（vue-tsc --noEmit && vite build）exit 0（44.78s） |
+| E2E 回归 | `xiaoxi_pet_living_verify.mjs` 62/62；`xiaoxi_assistant_edge_verify.mjs` 34/34 |
+| 范围 | 仅前端小析桌宠模块 + Vitest；未改后端 API/评分/权限/AI 抽屉；未提交/推送 |
+
+修复覆盖：① `falling/impact_fall` 中提前松手到 `recover` 不误发 grab/release（不误报 drag_drop）；② `edgeTab` 进入/退出时安全取消拖拽、未拖拽不误 release；③ 同步失败保留 ≤20 条队列（幂等键去重）+ online 事件/下一次关键交互最小退避恢复，既有 8 条离线测试保持通过并新增 5 条；④ 首屏非运动装直接加载目标图集、失败回退 `/pet/v4/spritesheet_all.png`（只成功应用一次，避免双 buildPoseCache）；⑤ `exposeDebugGlobal` 的 `engine/sync` 改 getter 并新增单测。
+
+### 2026-12-30 20:35 `useXiaoXiPet.ts` 模块拆分回归
+
+| 项目 | 实际结果 |
+| --- | --- |
+| 全量测试（package `test`） | **88 文件 / 746 项通过**（首跑 28.90s / 复跑 66.47s） |
+| 行为/交互核心定向 | `useXiaoXiPet.test.ts` 16 + `XiaoXiAssistant.test.ts` 66 = **82 项通过** |
+| 类型检查（package `typecheck`） | exit 0 |
+| 构建（package `build`） | exit 0（首跑 15.39s / 复跑 14.40s） |
+| 边缘侧边栏 E2E | `xiaoxi_assistant_edge_verify.mjs` 34/34，0 错误 |
+| 拟真动画 E2E | `xiaoxi_pet_living_verify.mjs` 60/62；2 项图集加载失败回退失败源于并行会话未提交的 `PetCanvasRenderer` atlas 门控（`startRenderLoop` 要求 `hasAtlas`），本次拆分未改该文件 |
+| 拆分 | 主文件 2,869→1,619 行 / 109,966→61,325 B（−44.2%）；新增 `composables/pet/{placement,pointer,bubbles,behaviorBridge,reminders,persistence,types}.ts`，无循环依赖；`XiaoXiPetApi`/导出类型/返回字段零改动；详见 `docs/前端桌宠useXiaoXiPet模块拆分说明.md` |
+
+说明：环境无 npm CLI，使用内置 pnpm 执行同一 package.json 脚本；未提交/推送；未改后端/评分/权限/抽屉布局。
+
+## 2026-12-30 20:50 小析全站 Q 版化 + 散步鬼畜修复
+
+| 项目 | 结果 |
+| --- | --- |
+| 目标单测 | `XiaoXiMascot.test.ts` 14 + `useXiaoXiPet.test.ts` 16 通过 |
+| 定向测试集 | `XiaoXiMascot` / `XiaoXiAssistant` / `useXiaoXiPet` / `renderMath` / `PetCanvasRenderer` 5 文件 **116 项通过** |
+| 全量测试 | **88 文件 / 746 项通过** |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 生产构建 | `vite build` exit 0（22.28s） |
+| 无头夹具实测 | 1440×900 默认档 + 巡逻开：pose 仅 `walk_1..walk_4`，步帧间隔约 232ms（220ms 周期 + 采样量化），自然停步约 6460ms，连续位移无反向抖动，页面异常 0；问候头像 `img.xiaoxi-mascot__img` 存在（Q 版 PNG），`svg.xiaoxi-mascot__glyph` 数量 0 |
+
+说明：本轮仅改前端代码、单测与 E2E 断言及文档；未生成/替换图片，未改后端、数据库、权限与 AI 抽屉。

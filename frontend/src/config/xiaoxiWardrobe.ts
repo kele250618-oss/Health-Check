@@ -114,6 +114,43 @@ export const XIAO_XI_WARDROBE_FRAME_SIZE = 320
 /** 脚底接触基线在 320 画布中的 y 坐标（含 20px 底部安全边距）。 */
 export const XIAO_XI_WARDROBE_BASELINE_Y = 300
 
+/** 8 帧「招手」动作：与 4 套穿搭同源换色，Canvas 用 8×1 条图，DOM 降级用逐帧 320 图。 */
+export const XIAO_XI_WAVE_FRAME_COUNT = 8
+export const XIAO_XI_WAVE_FRAME_MS = 140
+export const XIAO_XI_WAVE_CELL_SIZE = 200
+export const XIAO_XI_WAVE_STRIP_WIDTH = XIAO_XI_WAVE_CELL_SIZE * XIAO_XI_WAVE_FRAME_COUNT
+export const XIAO_XI_WAVE_STRIP_HEIGHT = XIAO_XI_WAVE_CELL_SIZE
+export const XIAO_XI_WAVE_PACK_OUTFIT: Record<XiaoXiWardrobeOutfit, XiaoXiWardrobePackOutfit> = {
+  sport: 'sport',
+  casual: 'training',
+  study: 'review',
+  rest: 'rest',
+}
+export const XIAO_XI_WAVE_POSES = [
+  'wave_0',
+  'wave_1',
+  'wave_2',
+  'wave_3',
+  'wave_4',
+  'wave_5',
+  'wave_6',
+  'wave_7',
+] as const
+export type XiaoXiWavePose = (typeof XIAO_XI_WAVE_POSES)[number]
+
+/** 识别 Canvas 8 帧招手 pose（wave_0..wave_7），非招手返回 null。 */
+export function xiaoXiWavePoseIndex(pose: string | null | undefined): number | null {
+  if (typeof pose !== 'string') return null
+  const match = /^wave_([0-7])$/.exec(pose)
+  return match ? Number(match[1]) : null
+}
+
+export function xiaoXiWavePose(index: number): XiaoXiWavePose {
+  const safe = ((Math.trunc(Number.isFinite(index) ? index : 0) % XIAO_XI_WAVE_FRAME_COUNT) + XIAO_XI_WAVE_FRAME_COUNT)
+    % XIAO_XI_WAVE_FRAME_COUNT
+  return XIAO_XI_WAVE_POSES[safe]
+}
+
 export interface XiaoXiWardrobeOutfitMeta {
   id: XiaoXiWardrobeOutfit
   label: string
@@ -177,9 +214,13 @@ export const XIAO_XI_WARDROBE_LEGACY_OUTFIT_MAP: Record<string, XiaoXiWardrobeOu
   rest: 'rest',
 }
 
-function xiaoXiWardrobePublicAsset(path: string): string {
+/** 小析 v6 Q 版全穿搭资源版本号：统一覆盖历史成女/旧比例图集与帧的浏览器内存/磁盘缓存。 */
+export const XIAO_XI_WARDROBE_ASSET_VERSION = 'q6-20261230'
+
+function xiaoXiWardrobePublicAsset(path: string, versioned = true): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
-  return `${base}/${path.replace(/^\/+/, '')}`
+  const url = `${base}/${path.replace(/^\/+/, '')}`
+  return versioned ? `${url}${url.includes('?') ? '&' : '?'}v=${XIAO_XI_WARDROBE_ASSET_VERSION}` : url
 }
 
 export interface XiaoXiWardrobeOutfitAtlasMeta {
@@ -315,7 +356,8 @@ function padCol(col: number): string {
 function urlFor(outfit: XiaoXiWardrobeOutfit, col: number, format: XiaoXiWardrobeFormat): string {
   const key = `${outfit}/${padCol(col)}`
   const table = format === 'webp' ? XIAO_XI_WARDROBE_WEBP_MODULES : XIAO_XI_WARDROBE_PNG_MODULES
-  return table[key] ?? `/src/assets/mascot/xiaoxi/wardrobe/${key}.${format}`
+  const url = table[key] ?? `/src/assets/mascot/xiaoxi/wardrobe/${key}.${format}`
+  return `${url}${url.includes('?') ? '&' : '?'}v=${XIAO_XI_WARDROBE_ASSET_VERSION}`
 }
 
 export function xiaoXiWardrobeOutfitMeta(outfit?: string | null): XiaoXiWardrobeOutfitMeta {
@@ -330,6 +372,45 @@ export function xiaoXiWardrobeOutfitAtlas(outfit?: string | null): XiaoXiWardrob
 export function xiaoXiWardrobeOutfitAtlasCandidates(outfit?: string | null): readonly [string, string] {
   const atlas = xiaoXiWardrobeOutfitAtlas(outfit)
   return [atlas.webp, atlas.png]
+}
+
+/** 8 帧招手逐帧 320 图 URL（与当前穿搭配色一致，pack 目录沿用 v6 命名）。 */
+export function xiaoXiWardrobeWaveFrame(
+  outfit: string | null | undefined,
+  index: number,
+  format: XiaoXiWardrobeFormat = 'webp',
+): string {
+  const pack = XIAO_XI_WAVE_PACK_OUTFIT[normalizeXiaoXiWardrobeOutfit(outfit)]
+  const safe = ((Math.trunc(Number.isFinite(index) ? index : 0) % XIAO_XI_WAVE_FRAME_COUNT)
+    + XIAO_XI_WAVE_FRAME_COUNT) % XIAO_XI_WAVE_FRAME_COUNT
+  return xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/f${String(safe).padStart(2, '0')}.${format}`, false)
+}
+
+/** DOM 降级招手帧加载顺序：webp 优先，失败回退 png。 */
+export function xiaoXiWardrobeWaveFrameCandidates(
+  outfit: string | null | undefined,
+  index: number,
+): readonly [string, string] {
+  return [xiaoXiWardrobeWaveFrame(outfit, index, 'webp'), xiaoXiWardrobeWaveFrame(outfit, index, 'png')]
+}
+
+/** Canvas 8×1 招手条图（1600×200，8 格 200×200）；webp 优先，失败回退 png。 */
+export function xiaoXiWardrobeWaveStripCandidates(outfit?: string | null): readonly [string, string] {
+  const pack = XIAO_XI_WAVE_PACK_OUTFIT[normalizeXiaoXiWardrobeOutfit(outfit)]
+  return [
+    xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/wave-strip.webp`, false),
+    xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/wave-strip.png`, false),
+  ]
+}
+
+/** 按需预热当前穿搭的 8 帧招手 webp（仅 DOM 降级层使用，避免首屏为 4 套穿搭全量预加载）。 */
+export function warmXiaoXiWardrobeWave(outfit: string | null | undefined): void {
+  if (typeof Image === 'undefined') return
+  for (let i = 0; i < XIAO_XI_WAVE_FRAME_COUNT; i += 1) {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = xiaoXiWardrobeWaveFrame(outfit, i, 'webp')
+  }
 }
 
 export function xiaoXiWardrobeFrame(

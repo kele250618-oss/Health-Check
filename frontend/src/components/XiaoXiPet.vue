@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, type CSSProperties } from 'vue'
 import {
+  XIAO_XI_WAVE_FRAME_COUNT,
+  XIAO_XI_WAVE_FRAME_MS,
   normalizeXiaoXiWardrobeAction,
   normalizeXiaoXiWardrobeOutfit,
   preloadXiaoXiWardrobeOutfit,
@@ -8,6 +10,7 @@ import {
   xiaoXiWardrobeFrame,
   xiaoXiWardrobeFrameCandidates,
   xiaoXiWardrobeOutfitMeta,
+  xiaoXiWardrobeWaveFrameCandidates,
   type XiaoXiPreloadHandle,
   type XiaoXiWardrobeFormat,
   type XiaoXiWardrobeLookupAction,
@@ -53,6 +56,8 @@ const props = withDefaults(
     /** 外层缩放入口（默认 1；悬浮按钮已整体缩放时保持 1，避免二次缩放位移基线）。 */
     scale?: number
     alt?: string
+    /** 是否启用 8 帧招手动作（主桌宠悬浮层开启；抽屉品牌头像等紧凑场景保持静态 greet 帧）。 */
+    enableWave?: boolean
   }>(),
   {
     frame: 'idle',
@@ -74,6 +79,7 @@ const props = withDefaults(
     accessories: false,
     scale: 1,
     alt: '',
+    enableWave: false,
   },
 )
 
@@ -229,6 +235,52 @@ watch([activeOutfit, rawAction], () => {
   failedUrls.value = []
 })
 
+// ---------------------------------------------------------------- 8 帧「招手」动作（DOM 降级层）
+// 与 Canvas 共用 140ms 帧时钟与 8 帧序列；触发源为悬停/问候、开心反馈、greet 行为、招手指令或帧预设。
+const WAVE_TRIGGER_FRAMES = new Set([
+  'wave_happy',
+  'happy_wave',
+  'greet_talk',
+  'greet',
+  'chat_greet',
+  'bye_wave',
+  'peek_edge',
+  'wave',
+])
+const waveRawFrame = computed<string>(() => {
+  const raw = typeof props.frame === 'string' ? props.frame.trim() : ''
+  return WAVE_TRIGGER_FRAMES.has(raw) ? raw : ''
+})
+const waveActive = computed<boolean>(() =>
+  props.enableWave
+  && !props.reducedMotion
+  && !props.dragging
+  && !isSleeping.value
+  && Boolean(waveRawFrame.value),
+)
+const waveFrameIndex = ref(0)
+let waveTimer: number | undefined
+function stopWaveClock(): void {
+  if (waveTimer !== undefined && typeof window !== 'undefined') window.clearInterval(waveTimer)
+  waveTimer = undefined
+  waveFrameIndex.value = 0
+}
+function startWaveClock(): void {
+  stopWaveClock()
+  if (typeof window === 'undefined') return
+  waveTimer = window.setInterval(() => {
+    waveFrameIndex.value = (waveFrameIndex.value + 1) % XIAO_XI_WAVE_FRAME_COUNT
+  }, XIAO_XI_WAVE_FRAME_MS)
+}
+watch(
+  [waveRawFrame, waveActive],
+  ([, active]) => {
+    if (active) startWaveClock()
+    else stopWaveClock()
+  },
+  { immediate: true },
+)
+
 const sourceCandidates = computed<DisplayCandidate[]>(() => {
   const list: DisplayCandidate[] = []
   const push = (item: DisplayCandidate) => {
@@ -251,6 +303,19 @@ const sourceCandidates = computed<DisplayCandidate[]>(() => {
     if (idleOverride) push({ key: 'idle', outfit: activeOutfit.value, action: 'idle', format: 'override', src: idleOverride })
     for (const item of builtItems) push(item)
     return list
+  }
+  if (waveActive.value) {
+    // 招手逐帧优先：webp → png；均失败后自动落到下方常规静态帧链，不会出现破图。
+    for (const format of ['webp', 'png'] as const) {
+      const [srcWebp, srcPng] = xiaoXiWardrobeWaveFrameCandidates(activeOutfit.value, waveFrameIndex.value)
+      push({
+        key: rawAction.value,
+        outfit: activeOutfit.value,
+        action: rawAction.value,
+        format,
+        src: format === 'webp' ? srcWebp : srcPng,
+      })
+    }
   }
   if (builtItems[0]) push(builtItems[0])
   if (idleOverride) push({ key: 'idle', outfit: activeOutfit.value, action: 'idle', format: 'override', src: idleOverride })
@@ -392,6 +457,7 @@ function onImageError(): void {
 onBeforeUnmount(() => {
   clearSleepTimers()
   clearPantRecoverTimer()
+  stopWaveClock()
   preloadHandle?.dispose()
   preloadHandle = null
 })
@@ -435,6 +501,8 @@ onBeforeUnmount(() => {
     :data-blink="'unavailable'"
     :data-breath="breathMode"
     :data-panting="isPanting ? 'true' : 'false'"
+    :data-wave-active="waveActive ? 'true' : 'false'"
+    :data-wave-index="waveActive ? String(waveFrameIndex) : undefined"
   >
     <Transition name="xiaoxi-pet-bubble-fade">
       <div
@@ -557,7 +625,8 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 1;
   transform-origin: 50% 100%;
-  transition: transform 140ms ease-out;
+  /* 翻面与步帧同帧硬切：不做 scaleX 补间，避免转身帧横向挤扁再展开的鬼畜感。 */
+  transition: none;
 }
 
 .xiaoxi-pet__facing.is-flipped {
@@ -860,7 +929,8 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-pet__shadow[data-motion='walk'] {
-  animation: xiaoxi-shadow-step 0.42s ease-in-out infinite;
+  /* 与 4 帧 × 220ms 步态周期同步：每 440ms 一次落脚阴影脉动。 */
+  animation: xiaoxi-shadow-step 0.44s ease-in-out infinite;
 }
 
 .xiaoxi-pet__shadow[data-motion='run'] {

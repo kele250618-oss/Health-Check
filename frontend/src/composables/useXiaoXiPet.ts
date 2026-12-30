@@ -2,9 +2,7 @@ import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, ty
 import { useMascotPet, type MascotPetApi } from '@/composables/useMascotPet'
 import {
   isClarifyingQuestion,
-  loadXiaoXiPetActivityMode,
   normalizeXiaoXiPetActivityMode,
-  saveXiaoXiPetActivityMode,
   shouldFollowPointTip,
   type XiaoXiPetActivityMode,
 } from '@/config/xiaoxiFrames'
@@ -13,10 +11,8 @@ import {
   XIAO_XI_64_FRAME_MAP,
   XIAO_XI_64_LOOPS,
   getXiaoXiFramePreset,
-  loadXiaoXiFramePreset,
   normalizeXiaoXi64Frame,
   normalizeXiaoXiFramePreset,
-  saveXiaoXiFramePreset,
   type XiaoXi64LoopName,
   type XiaoXiFrame64Key,
   type XiaoXiFrame64Meta,
@@ -24,13 +20,9 @@ import {
 } from '@/config/xiaoxiFrames64'
 import {
   XIAO_XI_WARDROBE_OUTFIT_LIST,
-  loadXiaoXiWardrobeManual,
-  loadXiaoXiWardrobeOutfit,
   normalizeXiaoXiWardrobeAction,
   normalizeXiaoXiWardrobeOutfit,
   preloadXiaoXiWardrobeOutfit,
-  saveXiaoXiWardrobeManual,
-  saveXiaoXiWardrobeOutfit,
   suggestXiaoXiWardrobeOutfit,
   xiaoXiWardrobeFrame,
   xiaoXiWardrobeOutfitMeta,
@@ -50,66 +42,54 @@ export type {
   XiaoXiWardrobeSuggestionContext,
 }
 import {
-  ASSISTANT_DRAG_THRESHOLD,
-  ASSISTANT_FAB_MARGIN,
-  clampAssistantPosition,
-  loadAssistantPosition,
-  saveAssistantPosition,
-  snapAssistantPosition,
   type AssistantPosition,
   type AssistantSize,
   type AssistantViewport,
 } from '@/utils/assistant'
 import {
-  ASSISTANT_ALARM_BUBBLE_MS,
-  ASSISTANT_EDGE_TAB_SIZE,
-  ASSISTANT_HOVER_BUBBLE_COOLDOWN_MS,
-  ASSISTANT_HOVER_BUBBLE_MS,
   ASSISTANT_PAT_BUBBLE_MS,
   ASSISTANT_PAT_COOLDOWN_MS,
   ASSISTANT_PET_BASE_SIZE,
-  ASSISTANT_PET_COMPACT_SIZE,
-  ASSISTANT_PET_ALARM_STORAGE_KEY,
-  ASSISTANT_PET_SCALE_STORAGE_KEY,
-  ASSISTANT_PET_SLEEP_AFTER_MS,
-  ASSISTANT_PET_TOP_TIER_STORAGE_KEY,
-  ASSISTANT_PET_WALK_SPEED,
-  ASSISTANT_PET_TRACK_BOTTOM,
   ASSISTANT_PET_TRACK_MARGIN,
-  assistantClickGreetingText,
-  assistantHoverBubbleText,
-  assistantPatBubbleText,
+  ASSISTANT_PET_COMPACT_SIZE,
+  ASSISTANT_PET_SLEEP_AFTER_MS,
+  ASSISTANT_PET_WALK_SPEED,
   MASCOT_SLEEP_BUBBLE_TEXT,
-  formatAssistantPetAlarmTime,
-  isAssistantPatrolEnabled,
-  loadAssistantAlwaysOnTop,
-  loadAssistantPetAlarm,
-  loadAssistantPetLastX,
-  loadAssistantPetScale,
-  nextAssistantAlarmAt,
-  normalizeAssistantPetAlarm,
-  normalizeAssistantPetScale,
-  saveAssistantAlwaysOnTop,
-  saveAssistantPetAlarm,
-  saveAssistantPetLastX,
-  saveAssistantPetScale,
   type AssistantOutfitId,
   type AssistantPatrolPreference,
   type AssistantPetAlarm,
   type AssistantPetScale,
   type MascotPetState,
 } from '@/utils/assistantWardrobe'
+import { createPetBubbles } from '@/composables/pet/bubbles'
+import { createPetPlacement } from '@/composables/pet/placement'
+import { createPetReminders } from '@/composables/pet/reminders'
+import { createPetPointer, type PetPointerApi } from '@/composables/pet/pointer'
+import type { PetBubbleKind } from '@/composables/pet/types'
 import {
-  PET_BEHAVIOR_INTERRUPTS,
-  createPetBehaviorMachine,
+  loadAssistantAlwaysOnTop,
+  loadAssistantPetScale,
+  loadXiaoXiFramePreset,
+  loadXiaoXiPetActivityMode,
+  loadXiaoXiWardrobeManual,
+  loadXiaoXiWardrobeOutfit,
+  resolveInitialPetPosition,
+  saveAssistantAlwaysOnTop,
+  saveAssistantPosition,
+  saveXiaoXiFramePreset,
+  saveXiaoXiPetActivityMode,
+  saveXiaoXiWardrobeManual,
+  saveXiaoXiWardrobeOutfit,
+} from '@/composables/pet/persistence'
+import {
   type PetBehaviorActionId,
   type PetBehaviorDirective,
-  type PetBehaviorMachine,
   type PetBehaviorSnapshot,
   type PetBehaviorState,
 } from '@/utils/petBehavior'
+import { createPetBehaviorBridge } from '@/composables/pet/behaviorBridge'
 
-export type XiaoXiPetBubbleKind = 'hover' | 'pat' | 'alarm' | 'info' | 'chat' | 'care' | 'cheer'
+export type XiaoXiPetBubbleKind = PetBubbleKind
 
 export interface XiaoXiTransitionOptions {
   /** 当前帧保持时长（ms）；缺省取该帧默认时长。 */
@@ -305,8 +285,6 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   dispose: () => void
 }
 
-const EDGE_TAB = ASSISTANT_EDGE_TAB_SIZE
-
 /**
  * 小析桌宠交互总控：状态机/巡逻（复用 useMascotPet）+ 悬浮定位与 GPU 缩放 + 拖拽 + 右键菜单
  * + 闹钟 + 悬停/摸摸头气泡 + 最上层显示。全部为前端 UI/偏好，不触达业务接口与数据。
@@ -330,23 +308,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   }))
 
   // ---------------------------------------------------------------- 位置（顶部左缘坐标）与拖拽
-  const initialSize = size.value
-  const initialSaved = loadAssistantPosition()
-  const initialFallback: AssistantPosition = {
-    x: viewport.value.width - initialSize.width,
-    y: viewport.value.height - initialSize.height - 12,
-  }
-  const persistedLastX = loadAssistantPetLastX()
-  const initialPosition: AssistantPosition =
-    initialSaved ?? (persistedLastX !== null ? { x: persistedLastX, y: initialFallback.y } : initialFallback)
-  const position = ref<AssistantPosition>(
-    clampAssistantPosition(initialPosition, initialSize, viewport.value, 0),
-  )
+  const position = ref<AssistantPosition>(resolveInitialPetPosition(viewport.value, size.value))
   const edgeTab = ref(false)
   /** 非巡逻模式下用户给小析选定的原始站位；贴边箭头/打开面板都不能覆盖它。 */
   const homePosition = ref<AssistantPosition>({ ...position.value })
   /** 侧边箭头最近一次停留的高度；独立于小析本体站位记忆。 */
-  let lastEdgeY: number | null = null
   const dragging = ref(false)
   /** 松手后的重力落到底部停靠栏动画中（含回弹）。 */
   const settling = ref(false)
@@ -366,43 +332,23 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     },
   }
   let menuEl: HTMLElement | null = null
-  let alarmDialogEl: HTMLElement | null = null
-
-  function petTrackLeft(): number {
-    if (typeof document === 'undefined') return ASSISTANT_PET_TRACK_MARGIN
-    const main = document.querySelector('.main') as HTMLElement | null
-    const rect = main?.getBoundingClientRect()
-    if (rect && Number.isFinite(rect.left) && rect.left > 0) return Math.ceil(rect.left) + ASSISTANT_PET_TRACK_MARGIN
-    return ASSISTANT_PET_TRACK_MARGIN
-  }
 
   // ---------------------------------------------------------------- 菜单 / 闹钟 / 最上层状态（先声明供 paused 使用）
   const menuOpen = ref(false)
   const menuX = ref(0)
   const menuY = ref(0)
   const alarmDialogOpen = ref(false)
-  const alarm = ref<AssistantPetAlarm | null>(loadAssistantPetAlarm(now()))
-  const alarmNow = ref(now())
   const alwaysOnTop = ref(loadAssistantAlwaysOnTop())
-  const initialNotificationCtor = (globalThis as { Notification?: typeof Notification }).Notification
-  const notificationState = ref<'unsupported' | NotificationPermission>(
-    typeof initialNotificationCtor === 'function' ? initialNotificationCtor.permission : 'unsupported',
-  )
-  let alarmTimer: number | undefined
-  let alarmTickTimer: number | undefined
-  let bubbleTimer: number | undefined
-  let clickFlashTimer: number | undefined
-  let lastXSaveTimer: number | undefined
-  const LAST_X_SAVE_DEBOUNCE_MS = 350
 
   // 手动「运动休闲 / 休息模式」持久偏好（与散步模式互斥，切换散步时自动让位）。
   const activityMode = ref<XiaoXiPetActivityMode>(loadXiaoXiPetActivityMode())
+  // 「穿搭与帧预设」：固定在某个演示帧组；自动模式下跟随交互/业务状态。
+  // 固定预设期间暂停巡逻位移，避免站立/招手/睡眠帧在屏幕上横向滑动。
+  const framePreset = ref<XiaoXiFramePresetId>(loadXiaoXiFramePreset())
   // 慢跑/冲刺巡逻：可由外部事件或测试切换；开启时巡逻速度提升且使用 run 帧。
   const sprintMode = ref(false)
   /** 悬停/聚焦离开后延迟 150ms 才恢复散步，避免鼠标掠过边缘时巡逻抖动闪烁。 */
   const hoverPatrolHold = ref(false)
-  const HOVER_LEAVE_DEBOUNCE_MS = 150
-  let hoverLeaveTimer: number | undefined
   /** 从睡眠/休息唤醒的短暂过渡（哈欠/苏醒），期间暂停巡逻，过渡结束后再恢复 idle/walk。 */
   const waking = ref(false)
   const WAKE_TRANSITION_MS = 520
@@ -422,10 +368,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     }
     pantingTimer = undefined
   }
-  function stopPantingRecovery(): void {
-    clearPantingTimer()
-    panting.value = false
-  }
   function triggerPantingRecovery(durationMs = PANT_RECOVERY_MS): void {
     if (disposed || base.reducedMotion.value || typeof window === 'undefined') return
     clearPantingTimer()
@@ -437,11 +379,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   }
   /** 散步节奏：短巡逻后自然停步（idle 呼吸），再继续巡逻；交互/菜单/抽屉期间不推进。 */
   const patrolIdle = ref(false)
-  const PATROL_WALK_MS = 4200
-  const PATROL_IDLE_MS = 6500
-  let patrolWalkTimer: number | undefined
-  let patrolIdleTimer: number | undefined
-
   /** 交互/外部浮层造成的暂停（不含自然停步）。 */
   const interactionPaused = computed(
     () =>
@@ -454,10 +391,19 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       alarmDialogOpen.value ||
       edgeTab.value ||
       waking.value ||
-      activityMode.value !== null,
+      activityMode.value !== null ||
+      framePreset.value !== 'auto',
   )
 
   const paused = computed(() => interactionPaused.value || patrolIdle.value)
+
+  function petTrackLeft(): number {
+    if (typeof document === 'undefined') return ASSISTANT_PET_TRACK_MARGIN
+    const main = document.querySelector('.main') as HTMLElement | null
+    const rect = main?.getBoundingClientRect()
+    if (rect && Number.isFinite(rect.left) && rect.left > 0) return Math.ceil(rect.left) + ASSISTANT_PET_TRACK_MARGIN
+    return ASSISTANT_PET_TRACK_MARGIN
+  }
 
   // ---------------------------------------------------------------- 桌宠基础状态机 / 巡逻 / 换装
   const base = useMascotPet({
@@ -550,294 +496,113 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     base.touch()
   }
 
-  function clearPatrolCycleTimers(): void {
-    if (patrolWalkTimer !== undefined) {
-      window.clearTimeout(patrolWalkTimer)
-      patrolWalkTimer = undefined
-    }
-    if (patrolIdleTimer !== undefined) {
-      window.clearTimeout(patrolIdleTimer)
-      patrolIdleTimer = undefined
-    }
-  }
-  /** 走一小段 → 自然停步 idle 呼吸 → 继续走；暂停/隐藏/休息/减少动态效果时不推进。 */
-  function schedulePatrolWalk(): void {
-    if (patrolWalkTimer !== undefined || patrolIdle.value) return
-    patrolWalkTimer = window.setTimeout(() => {
-      patrolWalkTimer = undefined
-      if (patrolIdle.value || interactionPaused.value) return
-      if (!base.patrolMode.value || base.hidden.value || base.reducedMotion.value || activityMode.value !== null) return
-      patrolIdle.value = true
-      base.touch()
-      patrolIdleTimer = window.setTimeout(() => {
-        patrolIdleTimer = undefined
-        if (interactionPaused.value || !base.patrolMode.value || base.hidden.value || base.reducedMotion.value || activityMode.value !== null) return
-        patrolIdle.value = false
-        base.touch()
-        schedulePatrolWalk()
-      }, PATROL_IDLE_MS)
-    }, PATROL_WALK_MS)
-  }
-  const patrolCycleEligible = computed(
-    () =>
-      base.patrolMode.value &&
-      !base.reducedMotion.value &&
-      !base.hidden.value &&
-      !pageHidden.value &&
-      activityMode.value === null &&
-      !edgeTab.value &&
-      !settling.value &&
-      !waking.value,
-  )
-  watch(
-    [patrolCycleEligible, interactionPaused],
-    ([eligible, blocked]) => {
-      if (!eligible || blocked) {
-        clearPatrolCycleTimers()
-        // 任何交互打断都结束当前停步；交互结束后重新走一小段再停。
-        patrolIdle.value = false
-        return
-      }
-      schedulePatrolWalk()
-    },
-    { immediate: true },
-  )
-
-  const patrolStyleActive = computed(
-    () => base.patrolMode.value && !dragging.value && !settling.value && !edgeTab.value && !base.hidden.value,
-  )
-  // Canvas 逐帧 align 使用 --xiaoxi-pet-x/y；锚点/停步/拖拽落点等非逐帧位置变化时同步变量，
-  // 保证 var() 模板不会沿用旧坐标，同时重渲染不产生瞬移。
-  watch(
-    [() => base.x.value, () => base.y.value, () => base.patrolMode.value, patrolStyleActive],
-    () => {
-      if (!fabEl || edgeTab.value || !patrolStyleActive.value) return
-      fabEl.style.setProperty('--xiaoxi-pet-x', `${base.x.value}px`)
-      fabEl.style.setProperty('--xiaoxi-pet-y', `${base.y.value}px`)
-    },
-    { flush: 'sync' },
-  )
-  const visualPosition = computed<AssistantPosition>(() =>
-    patrolStyleActive.value ? { x: base.x.value, y: base.y.value } : { x: position.value.x, y: position.value.y },
-  )
-  const visualSize = computed<AssistantSize>(() => (edgeTab.value ? { ...EDGE_TAB } : size.value))
-  const fabDocked = computed(
-    () => visualPosition.value.x + visualSize.value.width >= viewport.value.width - 1,
-  )
-
-  /**
-   * 桌宠定位：普通/巡逻态用 `translate3d(x, y, 0) scale(s)` 做水平位移与缩放（GPU 合成），
-   * 底边始终对齐各模式的地面基线（安全停靠带或安全角）；侧边箭头保留 right/top 贴边定位。
-   * 同时通过 `data-pet-x/y` 暴露坐标，旧测试/验收读取该属性而非 left/top。
-   */
-  const fabStyle = computed<Record<string, string>>((): Record<string, string> => {
-    if (edgeTab.value) {
-      return {
-        right: '0px',
-        top: `${position.value.y}px`,
-        transform: 'translate3d(0, 0, 0)',
-        transformOrigin: 'top right',
-      }
-    }
-    const visual = patrolStyleActive.value ? { x: base.x.value, y: base.y.value } : position.value
-    const transform = patrolStyleActive.value
-      ? `translate3d(var(--xiaoxi-pet-x, ${visual.x}px), var(--xiaoxi-pet-y, ${visual.y}px), 0) scale(${scale.value})`
-      : `translate3d(${visual.x}px, ${visual.y}px, 0) scale(${scale.value})`
-    return {
-      left: '0px',
-      top: '0px',
-      transform,
-      transformOrigin: 'top left',
-    }
+  // ---------------------------------------------------------------- 位置与巡逻停靠（pet/placement.ts）
+  // 巡逻节奏 / 钳制 / 缩放 / 归边 / 停靠 / 隐藏 / 视口联动统一由 placement 持有；
+  // 指针/重力回弹在 pointer 中，通过 forward getPointer 协作，避免模块间循环依赖。
+  let pointerApi: PetPointerApi | null = null
+  const placement = createPetPlacement({
+    viewport,
+    scale,
+    baseSize,
+    size,
+    position,
+    homePosition,
+    edgeTab,
+    dragging,
+    settling,
+    pressed,
+    hovering,
+    hoverPatrolHold,
+    waking,
+    patrolIdle,
+    activityMode,
+    menuOpen,
+    alarmDialogOpen,
+    alwaysOnTop,
+    pageHidden,
+    interactionPaused,
+    canvasMotion,
+    base,
+    options,
+    isDisposed: () => disposed,
+    getFabEl: () => fabEl,
+    petTrackLeft,
+    getPointer: () => pointerApi,
+    wakeFromRestMode,
+    clearCues,
+    suggestWardrobeOutfit,
+    setActivityMode,
+    say: (...args) => say(...args),
+    dismissBubble: () => dismissBubble(),
+    resetHoverCooldown: () => resetHoverCooldown(),
+    resolveBehaviorClick: () => behaviorMachine?.resolveInterrupt('click'),
+    closeMenu: () => closeMenu(),
+    closeAlarmDialog: () => closeAlarmDialog(),
+    clampMenuPosition: () => clampMenuPosition(),
   })
+  const {
+    visualPosition,
+    visualSize,
+    fabDocked,
+    fabStyle,
+    fabClassNames,
+    activeBounds,
+    restoreHomeStaging,
+    setLastEdgeY,
+    setScale,
+    togglePatrolMode,
+    collapseToEdge,
+    returnFromEdge,
+    dockToCorner,
+    hidePet,
+    restorePet,
+  } = placement
 
-  const fabClassNames = computed<Record<string, boolean>>(() => ({
-    'xiaoxi-fab--docked': fabDocked.value,
-    'xiaoxi-fab--edge': edgeTab.value,
-    'xiaoxi-fab--dragging': dragging.value,
-    'xiaoxi-fab--settling': settling.value,
-    'xiaoxi-fab--patrol': base.patrolMode.value,
-    'xiaoxi-fab--walking': base.state.value === 'walk' && !base.turnPause.value,
-    'xiaoxi-fab--turning': base.turnPause.value,
-    'xiaoxi-fab--waking': waking.value,
-    'xiaoxi-fab--pet-sleep': base.state.value === 'sleep',
-    'xiaoxi-fab--reacting': base.state.value === 'react',
-    'xiaoxi-fab--hovering': hovering.value,
-    'xiaoxi-fab--top-tier': alwaysOnTop.value,
-  }))
+  // ---------------------------------------------------------------- 语音气泡（悬停 / 摸摸头 / 闹钟 / 业务提示）
+  // 气泡状态、自动收起、冷却表、文案轮换与定位统一由 pet/bubbles.ts 持有。
+  const bubbles = createPetBubbles({
+    now,
+    isEdge: () => edgeTab.value,
+    viewport,
+    visualPosition,
+    visualSize,
+  })
+  const {
+    bubbleVisible,
+    bubbleText,
+    bubbleKind,
+    bubbleStyle,
+    say,
+    sayWithCooldown,
+    dismissBubble,
+    clearBubbleTimer,
+    resetHoverCooldown,
+  } = bubbles
 
-  // 初始若处于巡逻模式：以当前位置为锚点进入安全停靠栏
-  if (base.patrolMode.value) {
-    base.refreshBounds(petTrackLeft())
-    base.setPatrolAnchor(position.value.x)
-    position.value = { x: base.x.value, y: base.y.value }
-  }
-  // 隐藏态（含刷新恢复）统一收进右侧侧边栏边缘标签，不再渲染独立的右下恢复胶囊。
-  if (base.hidden.value) {
-    const hiddenPatrolLike = isAssistantPatrolEnabled(
-      base.patrolPreference.value,
-      viewport.value.width,
-      base.reducedMotion.value,
-    )
-    const hiddenEdgeY = hiddenPatrolLike
-      ? Math.max(0, viewport.value.height - EDGE_TAB.height - 8)
-      : homePosition.value.y + size.value.height - EDGE_TAB.height
-    edgeTab.value = true
-    position.value = clampAssistantPosition(
-      { x: viewport.value.width - baseSize.value, y: hiddenEdgeY },
-      { width: baseSize.value, height: EDGE_TAB.height },
-      viewport.value,
-      0,
-    )
-    lastEdgeY = position.value.y
-  }
+  // ---------------------------------------------------------------- 提醒队列 / 闹钟（pet/reminders.ts）
+  const reminders = createPetReminders({
+    now,
+    isDisposed: () => disposed,
+    alarmDialogOpen,
+    options,
+    say,
+    closeMenu: () => closeMenu(),
+  })
+  const {
+    alarm,
+    alarmNow,
+    alarmText,
+    notificationState,
+    openAlarmDialog,
+    closeAlarmDialog,
+    setAlarmInMinutes,
+    setAlarmAtTime,
+    clearAlarm,
+    requestNotificationPermission,
+  } = reminders
 
-  // ---------------------------------------------------------------- 语音气泡（悬停 / 摸摸头 / 闹钟）
-  const bubbleVisible = ref(false)
-  const bubbleText = ref('')
-  const bubbleKind = ref<XiaoXiPetBubbleKind>('info')
-  let hoverCooldownUntil = 0
-  let patCooldownUntil = 0
-  let hoverLineIndex = 0
-  let patLineIndex = 0
-
-  function clearBubbleTimer() {
-    if (bubbleTimer !== undefined) {
-      window.clearTimeout(bubbleTimer)
-      bubbleTimer = undefined
-    }
-  }
-  function dismissBubble() {
-    clearBubbleTimer()
-    bubbleVisible.value = false
-  }
-  function say(kind: XiaoXiPetBubbleKind, text: string, duration: number): void {
-    // 收回右侧边缘标签时只保留“展开小析”tooltip，任何业务/悬停/提醒气泡都不能贴边冒出。
-    if (edgeTab.value) return
-    clearBubbleTimer()
-    bubbleKind.value = kind
-    bubbleText.value = text
-    bubbleVisible.value = true
-    bubbleTimer = window.setTimeout(() => {
-      bubbleTimer = undefined
-      bubbleVisible.value = false
-    }, duration)
-  }
-  /** 业务/状态提示气泡统一定时自动收起，并按 key 做冷却，避免连续事件刷屏。 */
-  const bubbleLastShownAt = new Map<string, number>()
-  function sayWithCooldown(
-    key: string,
-    kind: XiaoXiPetBubbleKind,
-    text: string,
-    durationMs: number,
-    cooldownMs: number,
-  ): boolean {
-    const current = now()
-    const last = bubbleLastShownAt.get(key)
-    if (last !== undefined && current - last < cooldownMs) return false
-    bubbleLastShownAt.set(key, current)
-    say(kind, text, durationMs)
-    return true
-  }
-  function pat(): { shown: boolean; text: string } {
-    wakeFromRestMode()
-    behaviorMachine?.interrupt({ kind: 'click' })
-    base.react()
-    if (!base.reducedMotion.value) triggerBlink()
-    const patFrame: XiaoXiPetFrame = patLineIndex % 2 === 0 ? 'wave_happy' : 'heart_hands'
-    playCues([{ frame: patFrame }], { interrupt: true })
-    const text = assistantPatBubbleText(patLineIndex)
-    patLineIndex += 1
-    let shown = false
-    if (now() >= patCooldownUntil) {
-      shown = true
-      patCooldownUntil = now() + ASSISTANT_PAT_COOLDOWN_MS
-      say('pat', text, ASSISTANT_PAT_BUBBLE_MS)
-    }
-    return { shown, text }
-  }
-
-  /** 单击/轻拍：短问候气泡 + happy 挥手（3 秒冷却、2.2 秒自动收起；完整对话仍在抽屉）。 */
-  let clickGreetIndex = 0
-  let clickGreetCooldownUntil = 0
-  function greetOnClick(): void {
-    wakeFromRestMode()
-    behaviorMachine?.interrupt({ kind: 'click' })
-    if (now() < clickGreetCooldownUntil) return
-    clickGreetCooldownUntil = now() + 3000
-    playCues([{ frame: 'wave_happy', durationMs: 900, minHoldMs: 600 }], { interrupt: true })
-    say('chat', assistantClickGreetingText(clickGreetIndex), 2200)
-    clickGreetIndex += 1
-    base.touch()
-  }
-
-  /** 悬停/轻点：happy + 腮红 + 短句气泡（7 秒冷却、2.4 秒自动收起）。 */
+  /** 悬停/轻点开心态（保持 ref 供模板/测试观察；交互触发逻辑在 pet/pointer.ts）。 */
   const clickHappy = ref(false)
-  function startClickHappy(): void {
-    clickHappy.value = true
-    if (clickFlashTimer !== undefined) window.clearTimeout(clickFlashTimer)
-    clickFlashTimer = window.setTimeout(() => {
-      clickFlashTimer = undefined
-      clickHappy.value = false
-    }, 1200)
-  }
-  function clearHoverLeaveTimer(): void {
-    if (hoverLeaveTimer !== undefined) {
-      window.clearTimeout(hoverLeaveTimer)
-      hoverLeaveTimer = undefined
-    }
-  }
-  function holdPatrolForHover(delayLeave: boolean): void {
-    clearHoverLeaveTimer()
-    if (!delayLeave) {
-      hoverPatrolHold.value = true
-      return
-    }
-    hoverLeaveTimer = window.setTimeout(() => {
-      hoverLeaveTimer = undefined
-      hoverPatrolHold.value = false
-    }, HOVER_LEAVE_DEBOUNCE_MS)
-  }
-  function onHoverStart(): void {
-    // 收回为右侧边缘标签时：悬停只做标签高亮/“展开小析”tooltip，不再弹桌宠气泡、不进入悬停态。
-    if (edgeTab.value) {
-      hovering.value = false
-      return
-    }
-    hovering.value = true
-    // 悬停属于「点击互动」级高优先级打断：打断自动闲置动作与安静期，避免悬停期间抽动作。
-    behaviorMachine?.interrupt({ kind: 'click' })
-    holdPatrolForHover(false)
-    base.touch()
-    if (!base.reducedMotion.value) triggerBlink()
-    options.onInteract?.()
-    if (!menuOpen.value && !base.hidden.value && now() >= hoverCooldownUntil) {
-      hoverCooldownUntil = now() + ASSISTANT_HOVER_BUBBLE_COOLDOWN_MS
-      const text = assistantHoverBubbleText(hoverLineIndex)
-      hoverLineIndex += 1
-      say('hover', text, ASSISTANT_HOVER_BUBBLE_MS)
-    }
-  }
-  function onHoverEnd(): void {
-    hovering.value = false
-    if (edgeTab.value) return
-    // 移开后结束互动打断，重新进入 8–20s 安静期。
-    behaviorMachine?.resolveInterrupt('click')
-    holdPatrolForHover(true)
-    base.touch()
-  }
-  function onFocus(): void {
-    if (edgeTab.value) return
-    hovering.value = true
-    holdPatrolForHover(false)
-    base.touch()
-    options.onInteract?.()
-  }
-  function onBlur(): void {
-    hovering.value = false
-    if (edgeTab.value) return
-    holdPatrolForHover(true)
-  }
 
   const blushing = computed(
     () => hovering.value || clickHappy.value || base.state.value === 'react' || base.state.value === 'happy',
@@ -986,14 +751,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     playCues(keys.map((item) => ({ frame: item })), { interrupt: true })
   }
 
-  // ---------------------------------------------------------------- 行为大脑接入（纯 TS utils/petBehavior.ts）
-  // 自动闲置动作 + 提醒打断的统一意图出口；渲染层通过 rawFrame（DOM 逐帧）与 behaviorPose（Canvas）消费。
-  const behaviorDirective = ref<PetBehaviorDirective | null>(null)
-  const behaviorState = ref<PetBehaviorState>('stopped')
-  const behaviorAction = ref<PetBehaviorActionId | null>(null)
-  const behaviorPose = computed<string | null>(() => behaviorDirective.value?.pose ?? null)
-  let behaviorMachine: PetBehaviorMachine | null = null
-
   // 提交问题：先 doubt 反馈，再进入流式帧循环（note_taking / inspect_lens），完成后播报结果帧。
   type ChatSubmitPhase = 'idle' | 'think' | 'stream'
   const chatSubmitActive = ref(false)
@@ -1014,8 +771,87 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     clarifyingQuestion.value = false
   }
 
-  // 「穿搭与帧预设」：固定在某个演示帧组；自动模式下跟随交互/业务状态。
-  const framePreset = ref<XiaoXiFramePresetId>(loadXiaoXiFramePreset())
+  // ---------------------------------------------------------------- 行为大脑接入（PetBehaviorMachine + visibilitychange）
+  // 自动闲置动作 + 提醒打断的统一意图出口；状态/生命周期/页面可见性监听由 pet/behaviorBridge.ts 持有。
+  // 渲染层通过 rawFrame（DOM 逐帧）与 behaviorPose（Canvas）消费。
+  const behavior = createPetBehaviorBridge({
+    isDisposed: () => disposed,
+    now,
+    base,
+    pageHidden,
+    edgeTab,
+    menuOpen,
+    alarmDialogOpen,
+    activityMode: activityMode as unknown as Ref<unknown>,
+    activeCue: activeCue as unknown as Ref<unknown>,
+    chatSubmitActive,
+    framePreset,
+    options,
+    wakeFromRestMode,
+    playCues,
+    say,
+  })
+  const {
+    behaviorDirective,
+    behaviorState,
+    behaviorAction,
+    behaviorPose,
+    behaviorMachine,
+    behaviorForceAuto,
+    behaviorSnapshot,
+    interruptReminder,
+  } = behavior
+  // ---------------------------------------------------------------- 拖拽 / 指针 / 悬停 / 双击 / 落栏回弹（pet/pointer.ts）
+  pointerApi = createPetPointer({
+    now,
+    isDisposed: () => disposed,
+    base,
+    options,
+    viewport,
+    size,
+    baseSize,
+    position,
+    edgeTab,
+    dragging,
+    settling,
+    pressed,
+    hovering,
+    hoverPatrolHold,
+    menuOpen,
+    bubbleKind,
+    canvasMotion,
+    getFabEl: () => fabEl,
+    getVisualPosition: () => visualPosition.value,
+    petTrackLeft,
+    activeBounds,
+    restoreHomeStaging,
+    setLastEdgeY,
+    savePosition: saveAssistantPosition,
+    behavior: behaviorMachine,
+    bubbles,
+    playCues,
+    playBridgeChain,
+    transitionTo,
+    triggerPantingRecovery,
+    triggerBlink,
+    wakeFromRestMode,
+    openMenu: (event) => openMenu(event),
+    closeMenu: () => closeMenu(),
+  })
+  const {
+    landing,
+    onPointerDown,
+    onTouchEnd,
+    onClick,
+    onHoverStart,
+    onHoverEnd,
+    onFocus,
+    onBlur,
+    pat,
+    registerPoke,
+    triggerDizzySpin,
+  } = pointerApi
+
   type FrameLoopName = XiaoXi64LoopName | 'analyze'
   const XIAO_XI_FAST_LOOPS: Record<FrameLoopName, readonly XiaoXiPetFrame[]> = {
     walk: XIAO_XI_64_LOOPS.walk,
@@ -1033,6 +869,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (chatSubmitActive.value) return chatSubmitPhase.value === 'stream' ? 'stream' : null
     const preset = framePreset.value
     if (preset === 'walking') return 'walk'
+    if (preset === 'wave') return null
     if (preset === 'focus') return 'presetFocus'
     if (preset === 'cheer') return 'presetCheer'
     if (preset === 'rest') return 'sleep'
@@ -1069,8 +906,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     }
     return XIAO_XI_FAST_LOOPS[name]
   }
-  /** 散步 150ms 步进（walk_1..walk_4）；慢跑 110ms 步进（run_1..run_3）；其余按帧时长节流。 */
-  const WALK_STEP_INTERVAL_MS = 180
+  /** 散步 220ms 步进（walk_1..walk_4，与 useMascotPet 的 WalkCycle 同步）；慢跑 110ms 步进（run_1..run_3）；其余按帧时长节流。 */
+  const WALK_STEP_INTERVAL_MS = 220
   const RUN_STEP_INTERVAL_MS = 110
   watch(
     () => {
@@ -1128,6 +965,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     const preset = framePreset.value
     if (preset !== 'auto') {
       if (preset === 'calm') return 'idle'
+      // 8 帧招手独立于 64 帧集合：DOM 层识别 wave_happy 播放 8 帧，Canvas 层由 framePreset==='wave' 驱动。
+      if (preset === 'wave') return 'wave_happy'
       const presetFrames = resolveLoopFrames(activeLoopName.value)
       if (presetFrames.length) return presetFrames[loopIndex.value % presetFrames.length]
       return 'idle'
@@ -1242,112 +1081,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     { immediate: true },
   )
 
-  // ---------------------------------------------------------------- 行为大脑：自动闲置动作 + 高优先级打断
-  /**
-   * 仅当小析处于“安静待机、页面可见、无浮层/无活动模式/无外部帧”时，行为机才运行：
-   * 安静期 8–20s → 抽 1 个不重复 One-shot → 播完回归 idle；
-   * 走路/思考/悬停/点击/睡眠/拖拽/弹层/后台标签页期间暂停（保留剩余时长，恢复后续跑）。
-   */
-  const behaviorEligible = computed(
-    () =>
-      !disposed &&
-      !pageHidden.value &&
-      !base.reducedMotion.value &&
-      !base.hidden.value &&
-      !edgeTab.value &&
-      !activeCue.value &&
-      !chatSubmitActive.value &&
-      !menuOpen.value &&
-      !alarmDialogOpen.value &&
-      activityMode.value === null &&
-      framePreset.value === 'auto' &&
-      base.state.value === 'idle' &&
-      !(options.drawerOpen?.() ?? false) &&
-      !(options.panelOpen?.() ?? false),
-  )
-  behaviorMachine = createPetBehaviorMachine({
-    now: () => now(),
-    onStateChange: (state) => {
-      behaviorState.value = state
-    },
-    onQuietScheduled: () => {
-      // 进入 quiet（动作播完 / 打断解除 / 兜底 idle）→ 清除当前动作意图，回归待机帧。
-      behaviorDirective.value = null
-      behaviorAction.value = null
-    },
-    onAction: (directive) => {
-      behaviorDirective.value = directive
-      behaviorAction.value = directive.action
-    },
-    onIdle: () => {
-      behaviorDirective.value = null
-      behaviorAction.value = null
-    },
-  })
-  watch(
-    behaviorEligible,
-    (eligible) => {
-      const machine = behaviorMachine
-      if (!machine) return
-      if (eligible) {
-        // 停止 → 新开安静期；暂停（走路/思考/弹层/后台等）→ 按剩余时长续跑。
-        if (machine.stateValue === 'stopped') machine.start()
-        else if (machine.stateValue === 'paused') machine.resume()
-      } else if (machine.stateValue !== 'stopped' && machine.stateValue !== 'paused') {
-        machine.pause()
-      }
-    },
-    { immediate: true },
-  )
-  /** 调试 / 验收：强制立刻抽取一次自动动作（跳过安静期；暂停或打断中返回 null）。 */
-  function behaviorForceAuto(): PetBehaviorDirective | null {
-    return behaviorMachine?.forceAuto() ?? null
-  }
-  function behaviorSnapshot(): PetBehaviorSnapshot | null {
-    return behaviorMachine?.snapshot() ?? null
-  }
-  /**
-   * 天气 / 待办提醒：高优先级打断当前自动动作或安静期，播报提醒气泡并播放对应提醒帧。
-   * 休息模式会让行为机暂停，先唤醒并恢复后打断，确保提醒能接管画面与气泡。
-   */
-  function interruptReminder(payload: {
-    kind: 'reminder-weather' | 'reminder-todo'
-    weather?: string | null
-    todoCount?: number
-    message?: string | null
-  }): PetBehaviorDirective | null {
-    const machine = behaviorMachine
-    if (!machine) return null
-    wakeFromRestMode()
-    if (machine.stateValue === 'paused') machine.resume()
-    const directive = machine.interrupt({
-      kind: payload.kind,
-      weather: payload.weather ?? null,
-      todoCount: payload.todoCount,
-      message: payload.message ?? null,
-    })
-    if (!directive) return null
-    base.touch()
-    options.onInteract?.()
-    if (directive.bubble) {
-      say('info', directive.bubble.text, PET_BEHAVIOR_INTERRUPTS[payload.kind].bubbleDurationMs || 4200)
-    }
-    return directive
-  }
-  const onPageVisibilityChange = (): void => {
-    pageHidden.value = typeof document !== 'undefined' ? document.hidden : false
-  }
-
-  // 主 AI 抽屉打开 → greet 打招呼（问候气泡/互动弹层不算主抽屉，不抢待机帧）。
-  watch(
-    () => Boolean(options.panelOpen ? options.panelOpen() : options.drawerOpen?.()),
-    (open, wasOpen) => {
-      if (open && !wasOpen) {
-        wakeFromRestMode()
-        playCues([{ frame: 'greet_talk', durationMs: 950, minHoldMs: 650 }], { interrupt: true })
-      }
-    },
-  )
+  // 行为机 watch 在帧/睡眠 watch 之后挂载，保持与拆分前一致的触发顺序。
+  behavior.attach()
 
   function setFramePreset(preset: XiaoXiFramePresetId | string): void {
     const normalized = normalizeXiaoXiFramePreset(preset)
@@ -1363,31 +1098,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     const option = getXiaoXiFramePreset(normalized)
     say('info', `帧预设已切换为「${option.label}」：${option.description}`, 2200)
     options.onInteract?.()
-  }
-
-  // 快速戳一戳（2 秒内 >= 5 次）→ dizzy_spin（并桥接到 pant_bend 缓冲）。
-  const pokeTimestamps: number[] = []
-  function triggerDizzySpin(message?: string): void {
-    playBridgeChain('dizzy_spin')
-    sayWithCooldown(
-      'dizzy-poke',
-      'care',
-      message ?? '别戳啦～小析转圈圈啦，缓一缓再看～',
-      2200,
-      1400,
-    )
-    base.touch()
-  }
-  function registerPoke(): boolean {
-    const current = now()
-    pokeTimestamps.push(current)
-    while (pokeTimestamps.length && current - pokeTimestamps[0] > 2000) pokeTimestamps.shift()
-    if (pokeTimestamps.length >= 5) {
-      pokeTimestamps.length = 0
-      triggerDizzySpin()
-      return true
-    }
-    return false
   }
 
   function setActivityMode(
@@ -1633,473 +1343,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     base.touch()
   }
 
-  const bubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
-    const width = Math.min(232, Math.max(150, viewport.value.width - 24))
-    const visual = visualPosition.value
-    const vSize = visualSize.value
-    const centerY = visual.y + vSize.height / 2
-    const top = Math.max(8, Math.min(viewport.value.height - 72, centerY - 26))
-    const leftCandidate = visual.x - width - 10
-    if (leftCandidate >= 8) return { left: `${leftCandidate}px`, top: `${top}px`, width: `${width}px` }
-    const rightCandidate = visual.x + vSize.width + 10
-    if (rightCandidate + width <= viewport.value.width - 8) {
-      return { left: `${rightCandidate}px`, top: `${top}px`, width: `${width}px` }
-    }
-    const left = Math.min(
-      Math.max(visual.x + vSize.width / 2 - width / 2, 8),
-      Math.max(8, viewport.value.width - width - 8),
-    )
-    if (visual.y >= 110) {
-      return { left: `${left}px`, bottom: `${viewport.value.height - visual.y + 10}px`, width: `${width}px` }
-    }
-    return { left: `${left}px`, top: `${Math.min(viewport.value.height - 72, visual.y + vSize.height + 10)}px`, width: `${width}px` }
-  })
-
-  // ---------------------------------------------------------------- 拖拽重力落回底部停靠栏
-  interface SettleState {
-    startX: number
-    startY: number
-    targetX: number
-    targetY: number
-    startedAt: number | null
-    duration: number
-    bounceHeight: number
-    dropHeight: number
-  }
-  let settleState: SettleState | null = null
-  let settleRaf: number | undefined
-  let settleTimeout: number | undefined
-  /** 松手落地瞬间触发组件 1 次微回弹（与 CSS/状态机 fall_air→dizzy/idle 桥接同步）。 */
-  const landing = ref(false)
-  let landingTimer: number | undefined
-  function clearLandingTimer(): void {
-    if (landingTimer !== undefined) {
-      if (typeof window !== 'undefined') window.clearTimeout(landingTimer)
-      landingTimer = undefined
-    }
-  }
-  function triggerLandingBounce(): void {
-    if (base.reducedMotion.value || typeof window === 'undefined') return
-    clearLandingTimer()
-    landing.value = false
-    void nextTick(() => {
-      if (disposed) return
-      landing.value = true
-      landingTimer = window.setTimeout(() => {
-        landingTimer = undefined
-        landing.value = false
-      }, 460)
-    })
-  }
-
-  function clearSettleHandles(): void {
-    if (settleRaf !== undefined) {
-      const caf = (globalThis as { cancelAnimationFrame?: (id: number) => void }).cancelAnimationFrame
-      if (typeof caf === 'function') caf(settleRaf)
-      settleRaf = undefined
-    }
-    if (settleTimeout !== undefined) {
-      if (typeof window !== 'undefined') window.clearTimeout(settleTimeout)
-      settleTimeout = undefined
-    }
-  }
-  function cancelSettle(): void {
-    clearSettleHandles()
-    settleState = null
-    settling.value = false
-  }
-  function applyDockResult(target: AssistantPosition, dropHeight: number): void {
-    position.value = target
-    if (base.patrolMode.value) {
-      base.setPatrolAnchor(target.x)
-      position.value = { x: base.x.value, y: base.y.value }
-    } else {
-      homePosition.value = { ...target }
-      saveAssistantPosition(target)
-    }
-    lastEdgeY = null
-    base.touch()
-    // 落到底部停靠栏：触发一次柔和回弹；从较高处坠落再桥接 dizzy→idle 缓冲，避免动作硬切。
-    triggerLandingBounce()
-    if (!base.reducedMotion.value && dropHeight >= 60) {
-      // 从高处拖拽落回后触发喘气恢复（配合落地缓冲动作）。
-      triggerPantingRecovery(3000)
-      transitionTo('dizzy_spin', { durationMs: 1100, minHoldMs: 850, bridge: ['pant_bend'], interrupt: true })
-      sayWithCooldown('drag-landing', 'care', '落地啦，小析先缓一缓～', 1800, 4000)
-    }
-  }
-  /**
-   * 松手后重力回到底部停靠栏：先加速下坠，再落地一次柔和回弹；
-   * prefers-reduced-motion 开启时取消动画并直接停靠，不做移动过渡。
-   */
-  function settleToBottomDock(): void {
-    cancelSettle()
-    base.refreshBounds(petTrackLeft())
-    const rail = base.track.value
-    const target: AssistantPosition = {
-      x: Math.min(Math.max(position.value.x, rail.left), rail.right),
-      y: rail.y,
-    }
-    const startX = position.value.x
-    const startY = position.value.y
-    const dropHeight = Math.max(0, target.y - startY)
-    const distance = Math.hypot(target.x - startX, target.y - startY)
-    if (canvasMotion.enabled || base.reducedMotion.value || distance <= 0.5) {
-      applyDockResult(target, dropHeight)
-      return
-    }
-    settling.value = true
-    const duration = Math.min(760, Math.max(360, 280 + Math.sqrt(dropHeight) * 18 + Math.min(220, distance * 0.12)))
-    const state: SettleState = {
-      startX,
-      startY,
-      targetX: target.x,
-      targetY: target.y,
-      startedAt: null,
-      duration,
-      bounceHeight: Math.min(34, 10 + dropHeight * 0.1),
-      dropHeight,
-    }
-    settleState = state
-
-    const finish = () => {
-      if (settleState !== state) return
-      clearSettleHandles()
-      settleState = null
-      settling.value = false
-      applyDockResult(target, dropHeight)
-    }
-    const step = (timestamp: number) => {
-      if (settleState !== state) return
-      if (state.startedAt === null) state.startedAt = timestamp
-      const elapsed = Math.max(0, timestamp - state.startedAt)
-      const t = Math.min(1, elapsed / state.duration)
-      const fallT = Math.min(1, t / 0.72)
-      const fallEase = fallT * fallT
-      const x = state.startX + (state.targetX - state.startX) * (1 - Math.pow(1 - t, 3))
-      let y = state.startY + (state.targetY - state.startY) * fallEase
-      if (t > 0.72) {
-        const u = (t - 0.72) / 0.28
-        y = state.targetY - Math.sin(Math.PI * u) * state.bounceHeight * (1 - 0.35 * u)
-      }
-      position.value = { x, y }
-      if (t >= 1) {
-        finish()
-        return
-      }
-      scheduleNextSettleTick()
-    }
-    const scheduleNextSettleTick = () => {
-      if (settleState !== state) return
-      const raf = (globalThis as { requestAnimationFrame?: (cb: FrameRequestCallback) => number }).requestAnimationFrame
-      if (typeof raf === 'function') {
-        settleRaf = raf(step)
-      } else if (typeof window !== 'undefined') {
-        settleTimeout = window.setTimeout(() => {
-          settleTimeout = undefined
-          step(Date.now())
-        }, 16)
-      } else {
-        finish()
-      }
-    }
-    scheduleNextSettleTick()
-  }
-
-  // ---------------------------------------------------------------- 拖拽 / 归边 / 点击 / 双击摸摸头
-  let dragState: {
-    pointerId: number
-    startX: number
-    startY: number
-    originX: number
-    originY: number
-    moved: boolean
-  } | null = null
-  let suppressClickTimer: number | undefined
-  let holdTimer: number | undefined
-  let held = false
-
-  function activeBounds(): AssistantSize {
-    return edgeTab.value ? { width: baseSize.value, height: EDGE_TAB.height } : size.value
-  }
-  function clearDragClickGuard(): void {
-    if (suppressClickTimer !== undefined) {
-      window.clearTimeout(suppressClickTimer)
-      suppressClickTimer = undefined
-    }
-  }
-  function cleanupDragListeners(): void {
-    window.removeEventListener('pointermove', onPointerMove)
-    window.removeEventListener('pointerup', onPointerUp)
-    window.removeEventListener('pointercancel', onPointerUp)
-  }
-  function clearHoldTimer(): void {
-    if (holdTimer !== undefined) {
-      window.clearTimeout(holdTimer)
-      holdTimer = undefined
-    }
-  }
-
-  function onPointerDown(event: PointerEvent): void {
-    if (event.button > 0 || dragState) return
-    const walkingX = canvasMotion.patrolX
-    wakeFromRestMode()
-    cancelSettle()
-    clearDragClickGuard()
-    options.onPointerDown?.()
-    pressed.value = true
-    base.touch()
-    held = false
-    if (event.pointerType === 'touch') {
-      holdTimer = window.setTimeout(() => {
-        holdTimer = undefined
-        held = true
-        openMenu({ clientX: event.clientX, clientY: event.clientY })
-      }, 520)
-    }
-    if (edgeTab.value && event.isTrusted) {
-      fabEl?.setPointerCapture?.(event.pointerId)
-    }
-    if (base.patrolMode.value && !edgeTab.value) {
-      position.value = { x: walkingX ?? base.x.value, y: base.y.value }
-    }
-    const origin = walkingX !== undefined ? position.value : visualPosition.value
-    dragState = {
-      pointerId: event.pointerId ?? 0,
-      startX: event.clientX,
-      startY: event.clientY,
-      originX: edgeTab.value ? position.value.x : origin.x,
-      originY: edgeTab.value ? position.value.y : origin.y,
-      moved: false,
-    }
-    window.addEventListener('pointermove', onPointerMove)
-    window.addEventListener('pointerup', onPointerUp)
-    window.addEventListener('pointercancel', onPointerUp)
-  }
-
-  function onPointerMove(event: PointerEvent): void {
-    const state = dragState
-    if (!state || (event.pointerId ?? 0) !== state.pointerId) return
-    const dx = event.clientX - state.startX
-    const dy = event.clientY - state.startY
-    if (!state.moved) {
-      if (Math.hypot(dx, dy) < ASSISTANT_DRAG_THRESHOLD) return
-      state.moved = true
-      clearHoldTimer()
-      dragging.value = true
-      // 拖拽为最高优先级打断（100）：接管自动动作与提醒/睡眠打断，松手后重新进入安静期。
-      behaviorMachine?.interrupt({ kind: 'drag' })
-      options.onDragStart?.()
-    }
-    if (event.cancelable) event.preventDefault()
-    // 从侧边箭头向左拖出：恢复动画角色精灵并继续自由拖动（隐藏态一并清除）
-    if (edgeTab.value && dx <= -18 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      if (base.hidden.value) base.show()
-      edgeTab.value = false
-      hovering.value = false
-    }
-    const x = edgeTab.value ? viewport.value.width - baseSize.value : state.originX + dx
-    position.value = clampAssistantPosition(
-      { x, y: state.originY + dy },
-      activeBounds(),
-      viewport.value,
-      0,
-    )
-  }
-
-  function onPointerUp(event: PointerEvent): void {
-    const state = dragState
-    if (!state || (event.pointerId ?? 0) !== state.pointerId) return
-    clearHoldTimer()
-    const moved = state.moved
-    cleanupDragListeners()
-    dragState = null
-    dragging.value = false
-    pressed.value = false
-    // 松手结束拖拽打断；落地回弹期间行为机保持安静期，不会立刻抽动作。
-    behaviorMachine?.resolveInterrupt('drag')
-    base.touch()
-    if (moved) {
-      if (edgeTab.value) {
-        // 只上下拖侧边箭头：记住箭头高度，不改写小析本体的自由站位。
-        position.value = snapAssistantPosition(
-          position.value,
-          activeBounds(),
-          viewport.value,
-          0,
-          0,
-        )
-        lastEdgeY = position.value.y
-      } else {
-        // 松手后由重力回弹到底部安全停靠栏（拖拽期间可临时移开以查看被挡住的分数/表格，松手后回到安全轨道）。
-        settleToBottomDock()
-      }
-    }
-    options.onDragEnd?.()
-    if ((moved || held) && event.type === 'pointerup') {
-      suppressClickTimer = window.setTimeout(clearDragClickGuard, 400)
-    }
-  }
-
-  /** 从侧边箭头打开抽屉，或关闭抽屉回到本体时：恢复小析原本站位（巡逻时回到当前巡逻点）。 */
-  function restoreHomeStaging(): void {
-    // 隐藏态点击侧边箭头/拖出即视为恢复，清除 hidden 持久化，避免关闭抽屉后又只剩边缘标签。
-    if (base.hidden.value) base.show()
-    edgeTab.value = false
-    if (base.patrolMode.value) {
-      position.value = { x: base.x.value, y: base.y.value }
-    } else {
-      position.value = clampAssistantPosition(
-        { ...homePosition.value },
-        size.value,
-        viewport.value,
-        0,
-      )
-    }
-  }
-
-  function onTouchEnd(event: TouchEvent): void {
-    // 侧边箭头轻触打开抽屉；快速滑动后的下一次轻触可能不产生 click，只接管箭头上的轻触。
-    if (!edgeTab.value || held || !event.cancelable || event.touches.length || dragState || suppressClickTimer !== undefined) {
-      return
-    }
-    event.preventDefault()
-    restoreHomeStaging()
-    base.touch()
-    options.onOpenMain?.()
-  }
-
-  /* ------------------------------- 双击摸摸头 ------------------------------- */
-  interface ClickWindow {
-    at: number
-    x: number
-    y: number
-    width: number
-    height: number
-    opened: boolean
-  }
-  let clickWindow: ClickWindow | null = null
-  let clickWindowTimer: number | undefined
-  let clickSuppressUntil = 0
-
-  function currentHitRect(): { x: number; y: number; width: number; height: number } {
-    const rect = fabEl?.getBoundingClientRect()
-    if (rect && rect.width > 0 && rect.height > 0) {
-      return { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
-    }
-    if (edgeTab.value) {
-      return { x: viewport.value.width - EDGE_TAB.width, y: position.value.y, width: EDGE_TAB.width, height: EDGE_TAB.height }
-    }
-    const visual = visualPosition.value
-    return { x: visual.x, y: visual.y, width: size.value.width, height: size.value.height }
-  }
-  function insideClickWindow(event: { clientX?: number; clientY?: number }): boolean {
-    const armed = clickWindow
-    if (!armed) return false
-    if (now() - armed.at > 320) return false
-    const cx = Number(event.clientX) || 0
-    const cy = Number(event.clientY) || 0
-    return (
-      cx >= armed.x - 26
-      && cx <= armed.x + armed.width + 26
-      && cy >= armed.y - 26
-      && cy <= armed.y + armed.height + 26
-    )
-  }
-  function disarmDoubleClick(): void {
-    if (clickWindowTimer !== undefined) {
-      window.clearTimeout(clickWindowTimer)
-      clickWindowTimer = undefined
-    }
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('pointerdown', onSecondPointer, true)
-      window.removeEventListener('click', onSecondClick, true)
-    }
-    clickWindow = null
-    clickSuppressUntil = 0
-  }
-  function triggerPatFromDoubleClick(): void {
-    const armed = clickWindow
-    if (!armed) return
-    clickWindow = null
-    clickSuppressUntil = now() + 460
-    if (typeof window !== 'undefined') window.removeEventListener('pointerdown', onSecondPointer, true)
-    if (clickWindowTimer !== undefined) {
-      window.clearTimeout(clickWindowTimer)
-      clickWindowTimer = undefined
-    }
-    // 首次点击已打开抽屉：第二击按“摸摸头”处理并收回抽屉；若抽屉本来就开着则只触发摸摸头。
-    const panelOpen = options.panelOpen ? options.panelOpen() : Boolean(options.drawerOpen?.())
-    const shouldClose = armed.opened && panelOpen
-    if (shouldClose) options.onCloseMain?.()
-    pat()
-    if (typeof window !== 'undefined') {
-      clickWindowTimer = window.setTimeout(() => disarmDoubleClick(), 480)
-    }
-  }
-  function onSecondPointer(event: PointerEvent): void {
-    if (!insideClickWindow(event)) return
-    event.preventDefault()
-    event.stopPropagation()
-    triggerPatFromDoubleClick()
-  }
-  function onSecondClick(event: MouseEvent): void {
-    if (now() <= clickSuppressUntil) {
-      event.preventDefault()
-      event.stopPropagation()
-      return
-    }
-    if (!insideClickWindow(event)) return
-    event.preventDefault()
-    event.stopPropagation()
-    triggerPatFromDoubleClick()
-  }
-  function armDoubleClick(opened: boolean, hitRect: { x: number; y: number; width: number; height: number }): void {
-    if (typeof window === 'undefined') return
-    disarmDoubleClick()
-    clickWindow = { at: now(), ...hitRect, opened }
-    window.addEventListener('pointerdown', onSecondPointer, true)
-    window.addEventListener('click', onSecondClick, true)
-    clickWindowTimer = window.setTimeout(() => disarmDoubleClick(), 360)
-  }
-
-  function onClick(event?: MouseEvent): void {
-    if (suppressClickTimer !== undefined) {
-      clearDragClickGuard()
-      return
-    }
-    if (menuOpen.value) {
-      closeMenu()
-      return
-    }
-    wakeFromRestMode()
-    base.touch()
-    options.onInteract?.()
-    if (edgeTab.value) {
-      // 收起箭头点击展开：清理悬停/停顿残留，避免把 hover 气泡或悬停动画带进抽屉。
-      if (hovering.value) behaviorMachine?.resolveInterrupt('click')
-      hovering.value = false
-      clearHoverLeaveTimer()
-      hoverPatrolHold.value = false
-      if (bubbleKind.value === 'hover') dismissBubble()
-      restoreHomeStaging()
-      options.onOpenMain?.()
-      return
-    }
-    // 2 秒内连戳 >= 5 次：触发 dizzy_spin（并由桥接帧过渡到 pant_bend），不再切换抽屉。
-    if (registerPoke()) return
-    // 轻点切换主抽屉：已展开时再点关闭；关闭后回到精灵形态（由外层 outside-click 统一收纳）。
-    if (options.panelOpen?.()) {
-      options.onCloseMain?.()
-      return
-    }
-    // 未展开：先给一小句问候 + happy 挥手，再打开对话抽屉；同时布防 320ms 双击摸摸头判定。
-    greetOnClick()
-    const hitRect = currentHitRect()
-    options.onOpenMain?.()
-    armDoubleClick(true, hitRect)
-  }
-
   // ---------------------------------------------------------------- 右键菜单（outside / Esc / scroll 关闭）
   function clampMenuPosition(): void {
     const width = menuEl?.offsetWidth || 224
@@ -2135,9 +1378,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (target instanceof Node && menuEl?.contains(target)) return
     closeMenu()
   }
-  function onMenuResize(): void {
-    if (menuOpen.value) closeMenu()
-  }
   function openMenu(event?: { clientX?: number; clientY?: number }): void {
     const fallbackX = visualPosition.value.x + visualSize.value.width * 0.5
     const fallbackY = visualPosition.value.y + visualSize.value.height * 0.75
@@ -2156,163 +1396,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (!menuOpen.value) return
     menuOpen.value = false
     options.onMenuClose?.()
-  }
-  function toggleMenu(event?: { clientX?: number; clientY?: number }): void {
-    if (menuOpen.value) closeMenu()
-    else openMenu(event)
-  }
-
-  // ---------------------------------------------------------------- 闹钟（轻量单次提醒）
-  function formatAlarmCountdown(a: AssistantPetAlarm | null, nowMs = alarmNow.value): string {
-    if (!a) return ''
-    const remain = Math.max(0, a.at - nowMs)
-    const minutes = Math.round(remain / 60_000)
-    if (remain <= 60_000) return '不到 1 分钟后提醒'
-    if (minutes < 60) return `${minutes} 分钟后提醒`
-    const h = Math.floor(minutes / 60)
-    const m = minutes % 60
-    return m ? `${h} 小时 ${m} 分钟后提醒` : `${h} 小时后提醒`
-  }
-  const alarmText = computed(() => formatAlarmCountdown(alarm.value))
-  function clearAlarmTimer(): void {
-    if (alarmTimer !== undefined) {
-      window.clearTimeout(alarmTimer)
-      alarmTimer = undefined
-    }
-  }
-  function clearAlarmTick(): void {
-    if (alarmTickTimer !== undefined) {
-      window.clearInterval(alarmTickTimer)
-      alarmTickTimer = undefined
-    }
-  }
-  function ensureAlarmTick(): void {
-    if (alarmTickTimer !== undefined) return
-    alarmTickTimer = window.setInterval(() => {
-      alarmNow.value = now()
-    }, 1000)
-  }
-  function pushSystemNotification(a: AssistantPetAlarm): void {
-    try {
-      const NotificationCtor = (globalThis as { Notification?: typeof Notification }).Notification
-      if (typeof NotificationCtor === 'function' && NotificationCtor.permission === 'granted') {
-        new NotificationCtor('小析提醒', {
-          body: a.label || '到点啦，起来活动一下、喝口水吧～',
-          tag: 'xiaoxi-pet-alarm',
-        })
-      }
-    } catch {
-      // 浏览器不支持或被拦截时仅使用页内气泡提醒
-    }
-  }
-  function fireAlarm(): void {
-    clearAlarmTimer()
-    clearAlarmTick()
-    const fired = alarm.value
-    alarm.value = null
-    saveAssistantPetAlarm(null)
-    alarmNow.value = now()
-    if (!fired) return
-    const text = fired.label ? `⏰ ${fired.label}` : '⏰ 到点啦，起来活动一下、喝口水吧～'
-    say('alarm', text, ASSISTANT_ALARM_BUBBLE_MS)
-    pushSystemNotification(fired)
-    try {
-      window.dispatchEvent(new CustomEvent('xiaoxi:alarm', { detail: fired }))
-    } catch {
-      // ignore
-    }
-    options.onAlarmFire?.(fired)
-  }
-  function scheduleAlarmTimer(): void {
-    clearAlarmTimer()
-    if (!alarm.value) return
-    const delay = alarm.value.at - now()
-    if (delay <= 0) {
-      fireAlarm()
-      return
-    }
-    alarmTimer = window.setTimeout(() => {
-      alarmTimer = undefined
-      fireAlarm()
-    }, delay)
-    ensureAlarmTick()
-  }
-  function normalizeAlarmForNow(a: AssistantPetAlarm | null): AssistantPetAlarm | null {
-    return a && a.at > now() ? a : null
-  }
-  function setAlarm(next: AssistantPetAlarm | null): AssistantPetAlarm | null {
-    const normalized = normalizeAlarmForNow(next)
-    alarm.value = normalized
-    alarmNow.value = now()
-    saveAssistantPetAlarm(normalized)
-    scheduleAlarmTimer()
-    if (normalized) ensureAlarmTick()
-    else clearAlarmTick()
-    return normalized
-  }
-  function setAlarmInMinutes(minutes: number, label = ''): AssistantPetAlarm | null {
-    const mins = Math.max(1, Math.round(minutes))
-    const at = now() + mins * 60_000
-    const next: AssistantPetAlarm = {
-      at,
-      label: label.trim().slice(0, 40),
-      time: formatAssistantPetAlarmTime(at),
-      minutes: mins,
-    }
-    return setAlarm(next)
-  }
-  function setAlarmAtTime(hhmm: string, label = ''): AssistantPetAlarm | null {
-    const at = nextAssistantAlarmAt(hhmm, now())
-    if (at === null) return null
-    return setAlarm({ at, label: label.trim().slice(0, 40), time: hhmm })
-  }
-  function clearAlarm(): void {
-    setAlarm(null)
-    alarmDialogOpen.value = false
-    clearAlarmTick()
-  }
-  async function requestNotificationPermission(): Promise<'unsupported' | NotificationPermission> {
-    try {
-      const NotificationCtor = (globalThis as { Notification?: typeof Notification }).Notification
-      if (typeof NotificationCtor !== 'function') {
-        notificationState.value = 'unsupported'
-        return 'unsupported'
-      }
-      if (NotificationCtor.permission === 'granted' || NotificationCtor.permission === 'denied') {
-        notificationState.value = NotificationCtor.permission
-        return NotificationCtor.permission
-      }
-      const result = await NotificationCtor.requestPermission()
-      notificationState.value = result
-      return result
-    } catch {
-      notificationState.value = 'unsupported'
-      return 'unsupported'
-    }
-  }
-  async function openAlarmDialog(): Promise<void> {
-    closeMenu()
-    alarmDialogOpen.value = true
-    alarmNow.value = now()
-    ensureAlarmTick()
-    options.onAlarmOpen?.()
-    try {
-      const NotificationCtor = (globalThis as { Notification?: typeof Notification }).Notification
-      if (typeof NotificationCtor === 'function') notificationState.value = NotificationCtor.permission
-      else notificationState.value = 'unsupported'
-    } catch {
-      notificationState.value = 'unsupported'
-    }
-  }
-  function closeAlarmDialog(): void {
-    if (!alarmDialogOpen.value) return
-    alarmDialogOpen.value = false
-    if (alarm.value) scheduleAlarmTimer()
-    else {
-      clearAlarmTimer()
-      clearAlarmTick()
-    }
-    options.onAlarmClose?.()
   }
 
   // ---------------------------------------------------------------- 最上层显示（CSS 层级 + 宿主 hook）
@@ -2348,190 +1431,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     setAlwaysOnTop(!alwaysOnTop.value)
   }
 
-  // ---------------------------------------------------------------- 缩放 / 巡逻 / 停靠 / 隐藏
-  function clampPositionToViewport(): void {
-    if (edgeTab.value) {
-      position.value = clampAssistantPosition(position.value, { width: baseSize.value, height: EDGE_TAB.height }, viewport.value, 0)
-      homePosition.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      lastEdgeY = position.value.y
-    } else {
-      position.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      homePosition.value = { ...position.value }
-    }
-  }
-  function setScale(next: AssistantPetScale): void {
-    const normalized = normalizeAssistantPetScale(next)
-    scale.value = normalized
-    saveAssistantPetScale(normalized)
-    base.touch()
-    options.onInteract?.()
-    // 尺寸变化后：巡逻轨道由 useMascotPet 监听 size 自动重算；自由位置重新钳制，保证不裁切。
-    if (base.patrolMode.value && !edgeTab.value) {
-      base.refreshBounds(petTrackLeft())
-      base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x)
-      position.value = { x: base.x.value, y: base.y.value }
-    } else if (edgeTab.value) {
-      homePosition.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      position.value = clampAssistantPosition(
-        { x: viewport.value.width - baseSize.value, y: position.value.y },
-        { width: baseSize.value, height: EDGE_TAB.height },
-        viewport.value,
-        0,
-      )
-      lastEdgeY = position.value.y
-      saveAssistantPosition(homePosition.value)
-    } else {
-      position.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      homePosition.value = { ...position.value }
-      lastEdgeY = null
-      saveAssistantPosition(position.value)
-    }
-    if (menuOpen.value) void nextTick(clampMenuPosition)
-  }
-  function togglePatrolMode(): void {
-    // 「运动休闲 / 休息模式」与散步互斥：从手动模式切回散步时先清除手动模式。
-    if (activityMode.value !== null) {
-      const keepPatrolling = base.patrolMode.value
-      setActivityMode(null, { silent: true })
-      if (keepPatrolling) {
-        edgeTab.value = false
-        base.refreshBounds(petTrackLeft())
-        base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x)
-        options.onInteract?.()
-        return
-      }
-    }
-    const wasPatrolling = base.patrolMode.value
-    base.togglePatrol()
-    const nowPatrolling = base.patrolMode.value
-    if (!nowPatrolling && wasPatrolling) {
-      position.value = clampAssistantPosition(
-        { x: base.x.value, y: base.y.value },
-        size.value,
-        viewport.value,
-        0,
-      )
-      homePosition.value = { ...position.value }
-      lastEdgeY = null
-      saveAssistantPosition(position.value)
-      options.onInteract?.()
-    } else if (nowPatrolling) {
-      edgeTab.value = false
-      suggestWardrobeOutfit('patrol', { silent: true })
-      base.refreshBounds(petTrackLeft())
-      base.setPatrolAnchor(patrolStyleActive.value ? base.x.value : position.value.x)
-      options.onInteract?.()
-    } else {
-      options.onInteract?.()
-    }
-    if (base.reducedMotion.value && base.patrolPreference.value === true) {
-      say('info', '已开启桌面散步偏好；系统“减少动态效果”开启期间不会移动', 3600)
-    }
-  }
-  /**
-   * 空闲归边：收为右侧边缘标签（侧边栏）。
-   * - 巡逻中：贴右下底部安全线（底边距 = 巡逻地面偏移 8px），不再悬浮在旧停靠栏顶部；
-   * - 自由站位：与桌宠脚底（地面线）对齐，保留其垂直位置/箭头拖动记忆，不改写本体站位；
-   * - 同时清理悬停态与气泡，避免收起后残留 hover 气泡/悬停动画。
-   */
-  function collapseToEdge(): void {
-    dismissBubble()
-    if (hovering.value) behaviorMachine?.resolveInterrupt('click')
-    hovering.value = false
-    clearHoverLeaveTimer()
-    hoverPatrolHold.value = false
-    const edgeSize = { width: baseSize.value, height: EDGE_TAB.height }
-    let edgeY: number
-    if (base.patrolMode.value) {
-      edgeY = Math.max(0, viewport.value.height - EDGE_TAB.height - 8)
-    } else if (edgeTab.value) {
-      edgeY = position.value.y
-    } else if (lastEdgeY !== null) {
-      edgeY = lastEdgeY
-    } else {
-      edgeY = homePosition.value.y + size.value.height - EDGE_TAB.height
-    }
-    edgeTab.value = true
-    hoverCooldownUntil = 0
-    position.value = clampAssistantPosition(
-      { x: viewport.value.width - baseSize.value, y: edgeY },
-      edgeSize,
-      viewport.value,
-      0,
-    )
-    lastEdgeY = position.value.y
-  }
-  /** 关闭抽屉后回到精灵形态：散步时回停靠栏，否则回到用户放置的原始站位。 */
-  function returnFromEdge(): void {
-    restoreHomeStaging()
-    saveAssistantPosition(position.value)
-  }
-  async function dockToCorner(): Promise<void> {
-    base.setPatrolPreference(false)
-    edgeTab.value = false
-    closeMenu()
-    closeAlarmDialog()
-    // 等 patrolMode 监听把位置同步到停靠栏后，再落到右下角安全区。
-    await nextTick()
-    const corner = clampAssistantPosition(
-      {
-        x: viewport.value.width - size.value.width,
-        y: viewport.value.height - size.value.height - 12,
-      },
-      size.value,
-      viewport.value,
-      0,
-    )
-    position.value = corner
-    homePosition.value = { ...corner }
-    lastEdgeY = null
-    saveAssistantPosition(corner)
-    base.refreshBounds(petTrackLeft())
-    base.touch()
-    options.onDock?.()
-    options.onInteract?.()
-  }
-  function hidePet(): void {
-    cancelSettle()
-    // 隐藏=收进右侧侧边栏：复用空闲归边路径（边缘标签即恢复入口），不再切到独立恢复胶囊。
-    collapseToEdge()
-    base.hide()
-    closeMenu()
-    closeAlarmDialog()
-    dismissBubble()
-    disarmDoubleClick()
-    clearHoldTimer()
-    pressed.value = false
-    dragging.value = false
-    if (dragState) {
-      cleanupDragListeners()
-      dragState = null
-    }
-    options.onHide?.()
-  }
-  function restorePet(): void {
-    cancelSettle()
-    base.show()
-    edgeTab.value = false
-    closeMenu()
-    base.refreshBounds(petTrackLeft())
-    if (base.patrolMode.value) {
-      position.value = clampAssistantPosition(
-        { x: base.x.value, y: base.y.value },
-        size.value,
-        viewport.value,
-        0,
-      )
-      homePosition.value = { ...position.value }
-      base.setPatrolAnchor(position.value.x)
-    } else {
-      position.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      homePosition.value = { ...position.value }
-    }
-    base.touch()
-    options.onRestored?.()
-    options.onInteract?.()
-  }
   function focusPet(): void {
     fabEl?.focus?.()
   }
@@ -2542,131 +1441,14 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     menuEl = el
     if (el && menuOpen.value) void nextTick(clampMenuPosition)
   }
-  function setAlarmDialogElement(el: HTMLElement | null): void {
-    alarmDialogEl = el
-  }
-
-  // ---------------------------------------------------------------- 位置/视口联动
-  function handleWindowResize(): void {
-    cancelSettle()
-    const keepRight = edgeTab.value || fabDocked.value
-    viewport.value = {
-      width: (typeof window !== 'undefined' && window.innerWidth) || 1024,
-      height: (typeof window !== 'undefined' && window.innerHeight) || 768,
-    }
-    base.refreshBounds(petTrackLeft())
-    if (base.patrolMode.value && !edgeTab.value) {
-      position.value = { x: base.x.value, y: base.y.value }
-    } else if (edgeTab.value) {
-      homePosition.value = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      position.value = clampAssistantPosition(
-        { x: viewport.value.width - baseSize.value, y: position.value.y },
-        size.value,
-        viewport.value,
-        0,
-      )
-      lastEdgeY = position.value.y
-    } else {
-      const home = clampAssistantPosition(homePosition.value, size.value, viewport.value, 0)
-      const nextHome = keepRight
-        ? clampAssistantPosition(
-            { x: viewport.value.width - baseSize.value, y: home.y },
-            size.value,
-            viewport.value,
-            0,
-          )
-        : home
-      homePosition.value = nextHome
-      position.value = { ...nextHome }
-    }
-    if (menuOpen.value) closeMenu()
-  }
-  let mainObserver: ResizeObserver | null = null
-  function observeMainBounds(): void {
-    if (typeof ResizeObserver === 'undefined' || typeof document === 'undefined') return
-    const main = document.querySelector('.main')
-    if (!main) return
-    mainObserver = new ResizeObserver(() => {
-      base.refreshBounds(petTrackLeft())
-      if (base.patrolMode.value && !edgeTab.value && !dragging.value) {
-        position.value = { x: base.x.value, y: base.y.value }
-      } else {
-        clampPositionToViewport()
-      }
-    })
-    mainObserver.observe(main)
-  }
-
-  watch(
-    () => base.patrolMode.value,
-    (on, wasOn) => {
-      if (on) {
-        edgeTab.value = false
-        base.refreshBounds(petTrackLeft())
-        base.setPatrolAnchor(position.value.x)
-        position.value = { x: base.x.value, y: base.y.value }
-      } else if (wasOn && !base.hidden.value && !edgeTab.value) {
-        position.value = clampAssistantPosition(
-          { x: base.x.value, y: base.y.value },
-          size.value,
-          viewport.value,
-          0,
-        )
-        homePosition.value = { ...position.value }
-        lastEdgeY = null
-      }
-    },
-  )
-  watch(base.hidden, (hidden) => {
-    if (hidden) {
-      cancelSettle()
-      // 隐藏统一保留右侧边缘标签；不再把 edgeTab 关掉露出旧恢复胶囊。
-      edgeTab.value = true
-      closeMenu()
-      closeAlarmDialog()
-      dismissBubble()
-      disarmDoubleClick()
-      if (dragState) {
-        cleanupDragListeners()
-        dragState = null
-        dragging.value = false
-        pressed.value = false
-      }
-    }
-  })
-
-  // 最后一次安全横坐标（非贴边、非拖拽中的自由站位）节流写入 localStorage，刷新/重挂载后恢复。
-  if (typeof window !== 'undefined') {
-    watch(
-      () => homePosition.value.x,
-      (x) => {
-        if (disposed || edgeTab.value || dragging.value) return
-        if (lastXSaveTimer !== undefined) {
-          window.clearTimeout(lastXSaveTimer)
-          lastXSaveTimer = undefined
-        }
-        lastXSaveTimer = window.setTimeout(() => {
-          lastXSaveTimer = undefined
-          if (disposed || edgeTab.value || dragging.value) return
-          const safe = clampAssistantPosition(
-            { x: homePosition.value.x, y: homePosition.value.y },
-            size.value,
-            viewport.value,
-            0,
-          )
-          saveAssistantPetLastX(safe.x)
-        }, LAST_X_SAVE_DEBOUNCE_MS)
-      },
-      { immediate: true },
-    )
+  function setAlarmDialogElement(_el: HTMLElement | null): void {
+    // 保留兼容 setter；当前无 DOM 读取需求（弹窗定位由组件自身负责）。
   }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', handleWindowResize)
     window.addEventListener('pointerdown', onMenuOutsidePointer, true)
     window.addEventListener('keydown', onMenuKeydown, true)
     window.addEventListener('scroll', onMenuScroll, true)
-    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onPageVisibilityChange)
     if (import.meta.env.DEV) {
       // 开发/自动化验收钩子：只读行为快照 + 强制抽一次自动动作（生产构建不挂载）。
       ;(window as unknown as Record<string, unknown>).__XIAOXI_PET_BEHAVIOR__ = {
@@ -2676,30 +1458,15 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       }
     }
   }
-  observeMainBounds()
-  if (alarm.value) scheduleAlarmTimer()
+  reminders.init()
   if (alwaysOnTop.value) applyAlwaysOnTop(true)
 
   function dispose(): void {
     if (disposed) return
     disposed = true
-    if (lastXSaveTimer !== undefined) {
-      window.clearTimeout(lastXSaveTimer)
-      lastXSaveTimer = undefined
-    }
-    try {
-      saveAssistantPetLastX(
-        clampAssistantPosition(homePosition.value, size.value, viewport.value, 0).x,
-      )
-    } catch {
-      // 忽略卸载时的存储异常
-    }
-    behaviorMachine?.stop()
-    behaviorMachine = null
-    behaviorState.value = 'stopped'
-    behaviorDirective.value = null
-    behaviorAction.value = null
-    clearPatrolCycleTimers()
+    behavior.dispose()
+    pointerApi?.dispose()
+    placement.dispose()
     clearSleepBubbleLoop()
     clearBubbleTimer()
     clearCues()
@@ -2707,29 +1474,13 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     stopLoopTicker()
     clearWakeTimer()
     clearPantingTimer()
-    clearHoverLeaveTimer()
-    cancelSettle()
-    clearLandingTimer()
     wardrobePreload?.dispose()
     wardrobePreload = null
-    clearAlarmTimer()
-    clearAlarmTick()
-    clearHoldTimer()
-    clearDragClickGuard()
-    disarmDoubleClick()
-    if (clickFlashTimer !== undefined) {
-      window.clearTimeout(clickFlashTimer)
-      clickFlashTimer = undefined
-    }
-    cleanupDragListeners()
-    mainObserver?.disconnect()
-    mainObserver = null
+    reminders.dispose()
     if (typeof window !== 'undefined') {
-      window.removeEventListener('resize', handleWindowResize)
       window.removeEventListener('pointerdown', onMenuOutsidePointer, true)
       window.removeEventListener('keydown', onMenuKeydown, true)
       window.removeEventListener('scroll', onMenuScroll, true)
-      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onPageVisibilityChange)
       if (import.meta.env.DEV) {
         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_BEHAVIOR__
       }

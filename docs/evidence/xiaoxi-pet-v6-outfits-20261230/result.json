@@ -1,0 +1,878 @@
+{
+  "ranAt": "2026-12-30T12:44:20.276Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "account": "student_a",
+    "viewport": "1440x900",
+    "mode": "real login + real APIs"
+  },
+  "checks": [
+    {
+      "name": "sport/运动装: optionMatchesCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: dataOutfit",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: dataLabel",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: targetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: onlyTargetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: noBlankCanvasDuringSwitch",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: noAnchorJumpY",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: noAnchorJumpBottom",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: noAnchorJumpX",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: storageCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: storageLegacy",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":348,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":3025.699999988079,\"pixels\":342,\"outfit\":\"rest\"},{\"t\":3068.800000011921,\"pixels\":344,\"outfit\":\"rest\"},{\"t\":3115.900000035763,\"pixels\":345,\"outfit\":\"rest\"},{\"t\":3168.199999988079,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "sport/运动装: persistedDataOutfit",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "sport/运动装: persistedStorageCanonical",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "sport/运动装: persistedStorageLegacy",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "training/训练装: optionMatchesCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: dataOutfit",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: dataLabel",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: targetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: onlyTargetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: noBlankCanvasDuringSwitch",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: noAnchorJumpY",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: noAnchorJumpBottom",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: noAnchorJumpX",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: storageCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: storageLegacy",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"sport\",\"label\":\"运动装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"sport\",\"legacy\":\"default-sport\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/training/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"sport\"},{\"t\":2055.300000011921,\"pixels\":342,\"outfit\":\"sport\"},{\"t\":2107.399999976158,\"pixels\":344,\"outfit\":\"sport\"},{\"t\":2153.399999976158,\"pixels\":345,\"outfit\":\"sport\"}]}"
+    },
+    {
+      "name": "training/训练装: persistedDataOutfit",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "training/训练装: persistedStorageCanonical",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "training/训练装: persistedStorageLegacy",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "review/复习装: optionMatchesCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: dataOutfit",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: dataLabel",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: targetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: onlyTargetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: noBlankCanvasDuringSwitch",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: noAnchorJumpY",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: noAnchorJumpBottom",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: noAnchorJumpX",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: storageCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: storageLegacy",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"casual\",\"label\":\"训练装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":350,\"storage\":{\"canonical\":\"casual\",\"legacy\":\"training\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/review/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2005.3999999761581,\"pixels\":345,\"outfit\":\"casual\"},{\"t\":2061,\"pixels\":342,\"outfit\":\"casual\"},{\"t\":2110.399999976158,\"pixels\":344,\"outfit\":\"casual\"},{\"t\":2160.699999988079,\"pixels\":345,\"outfit\":\"casual\"}]}"
+    },
+    {
+      "name": "review/复习装: persistedDataOutfit",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "review/复习装: persistedStorageCanonical",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "review/复习装: persistedStorageLegacy",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "rest/休息装: optionMatchesCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: dataOutfit",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: dataLabel",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: targetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: onlyTargetAtlasSrcLogged",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: noBlankCanvasDuringSwitch",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: noAnchorJumpY",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: noAnchorJumpBottom",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: noAnchorJumpX",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: storageCanonical",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: storageLegacy",
+      "ok": true,
+      "detail": "{\"before\":{\"href\":\"/student\",\"outfit\":\"study\",\"label\":\"复习装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"study\",\"legacy\":\"review\",\"manual\":\"1\",\"patrol\":\"off\"}},\"after\":{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":349,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}},\"atlasLogs\":[\"/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230\"],\"minPixels\":342,\"samples\":[{\"t\":2001.199999988079,\"pixels\":345,\"outfit\":\"study\"},{\"t\":2055.2999999523163,\"pixels\":342,\"outfit\":\"study\"},{\"t\":2104.199999988079,\"pixels\":344,\"outfit\":\"study\"},{\"t\":2154.199999988079,\"pixels\":345,\"outfit\":\"study\"}]}"
+    },
+    {
+      "name": "rest/休息装: persistedDataOutfit",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "rest/休息装: persistedStorageCanonical",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "rest/休息装: persistedStorageLegacy",
+      "ok": true,
+      "detail": "{\"href\":\"/student\",\"outfit\":\"rest\",\"label\":\"休息装\",\"petState\":\"idle\",\"petX\":\"1344\",\"petY\":\"792\",\"direction\":\"left\",\"edge\":false,\"living\":true,\"fab\":{\"x\":1344,\"y\":792,\"w\":96,\"h\":96,\"right\":1440,\"bottom\":888},\"canvasPixels\":351,\"storage\":{\"canonical\":\"rest\",\"legacy\":\"rest\",\"manual\":\"1\",\"patrol\":\"off\"}}"
+    },
+    {
+      "name": "页面横向溢出为 0",
+      "ok": true,
+      "detail": "{\"document\":0,\"body\":0}"
+    },
+    {
+      "name": "全流程无 console/page error",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "outfits": {
+    "sport": {
+      "requestedPack": "sport",
+      "canonical": "sport",
+      "legacy": "default-sport",
+      "label": "运动装",
+      "optionText": "运动装 轻便运动",
+      "before": {
+        "href": "/student",
+        "outfit": "rest",
+        "label": "休息装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 348,
+        "storage": {
+          "canonical": "rest",
+          "legacy": "rest",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "after": {
+        "href": "/student",
+        "outfit": "sport",
+        "label": "运动装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 350,
+        "storage": {
+          "canonical": "sport",
+          "legacy": "default-sport",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "anchorJumpY": 0,
+      "anchorJumpBottom": 0,
+      "anchorJumpX": 0,
+      "atlasImageSrc": [
+        "/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "allImageSources": [
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f00.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f01.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f02.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f03.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f04.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f05.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f06.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f07.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f08.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f09.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f10.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f11.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f12.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f13.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f14.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/sport/f15.webp?v=q6-20261230",
+        "/pet/wave/sport/wave-strip.webp?v=q6-20261230",
+        "/pet/outfits/sport/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "blankSamples": {
+        "count": 17,
+        "sampledPixels": 17,
+        "minPixels": 342,
+        "hadError": false
+      },
+      "screenshots": [
+        "1440-sport.png",
+        "1440-sport-closeup.png"
+      ],
+      "checks": {
+        "optionMatchesCanonical": true,
+        "dataOutfit": true,
+        "dataLabel": true,
+        "targetAtlasSrcLogged": true,
+        "onlyTargetAtlasSrcLogged": true,
+        "noBlankCanvasDuringSwitch": true,
+        "noAnchorJumpY": true,
+        "noAnchorJumpBottom": true,
+        "noAnchorJumpX": true,
+        "storageCanonical": true,
+        "storageLegacy": true
+      },
+      "persisted": {
+        "href": "/student",
+        "outfit": "sport",
+        "label": "运动装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 351,
+        "storage": {
+          "canonical": "sport",
+          "legacy": "default-sport",
+          "manual": "1",
+          "patrol": "off"
+        }
+      }
+    },
+    "training": {
+      "requestedPack": "training",
+      "canonical": "casual",
+      "legacy": "training",
+      "label": "训练装",
+      "optionText": "训练装 打卡训练",
+      "before": {
+        "href": "/student",
+        "outfit": "sport",
+        "label": "运动装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 351,
+        "storage": {
+          "canonical": "sport",
+          "legacy": "default-sport",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "after": {
+        "href": "/student",
+        "outfit": "casual",
+        "label": "训练装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 349,
+        "storage": {
+          "canonical": "casual",
+          "legacy": "training",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "anchorJumpY": 0,
+      "anchorJumpBottom": 0,
+      "anchorJumpX": 0,
+      "atlasImageSrc": [
+        "/pet/outfits/training/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "allImageSources": [
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f00.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f01.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f02.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f03.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f04.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f05.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f06.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f07.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f08.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f09.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f10.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f11.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f12.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f13.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f14.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/casual/f15.webp?v=q6-20261230",
+        "/pet/wave/training/wave-strip.webp?v=q6-20261230",
+        "/pet/outfits/training/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "blankSamples": {
+        "count": 19,
+        "sampledPixels": 19,
+        "minPixels": 342,
+        "hadError": false
+      },
+      "screenshots": [
+        "1440-training.png",
+        "1440-training-closeup.png"
+      ],
+      "checks": {
+        "optionMatchesCanonical": true,
+        "dataOutfit": true,
+        "dataLabel": true,
+        "targetAtlasSrcLogged": true,
+        "onlyTargetAtlasSrcLogged": true,
+        "noBlankCanvasDuringSwitch": true,
+        "noAnchorJumpY": true,
+        "noAnchorJumpBottom": true,
+        "noAnchorJumpX": true,
+        "storageCanonical": true,
+        "storageLegacy": true
+      },
+      "persisted": {
+        "href": "/student",
+        "outfit": "casual",
+        "label": "训练装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 351,
+        "storage": {
+          "canonical": "casual",
+          "legacy": "training",
+          "manual": "1",
+          "patrol": "off"
+        }
+      }
+    },
+    "review": {
+      "requestedPack": "review",
+      "canonical": "study",
+      "legacy": "review",
+      "label": "复习装",
+      "optionText": "复习装 复盘复习",
+      "before": {
+        "href": "/student",
+        "outfit": "casual",
+        "label": "训练装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 350,
+        "storage": {
+          "canonical": "casual",
+          "legacy": "training",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "after": {
+        "href": "/student",
+        "outfit": "study",
+        "label": "复习装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 349,
+        "storage": {
+          "canonical": "study",
+          "legacy": "review",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "anchorJumpY": 0,
+      "anchorJumpBottom": 0,
+      "anchorJumpX": 0,
+      "atlasImageSrc": [
+        "/pet/outfits/review/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "allImageSources": [
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f00.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f01.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f02.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f03.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f04.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f05.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f06.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f07.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f08.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f09.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f10.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f11.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f12.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f13.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f14.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/study/f15.webp?v=q6-20261230",
+        "/pet/wave/review/wave-strip.webp?v=q6-20261230",
+        "/pet/outfits/review/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "blankSamples": {
+        "count": 19,
+        "sampledPixels": 19,
+        "minPixels": 342,
+        "hadError": false
+      },
+      "screenshots": [
+        "1440-review.png",
+        "1440-review-closeup.png"
+      ],
+      "checks": {
+        "optionMatchesCanonical": true,
+        "dataOutfit": true,
+        "dataLabel": true,
+        "targetAtlasSrcLogged": true,
+        "onlyTargetAtlasSrcLogged": true,
+        "noBlankCanvasDuringSwitch": true,
+        "noAnchorJumpY": true,
+        "noAnchorJumpBottom": true,
+        "noAnchorJumpX": true,
+        "storageCanonical": true,
+        "storageLegacy": true
+      },
+      "persisted": {
+        "href": "/student",
+        "outfit": "study",
+        "label": "复习装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 351,
+        "storage": {
+          "canonical": "study",
+          "legacy": "review",
+          "manual": "1",
+          "patrol": "off"
+        }
+      }
+    },
+    "rest": {
+      "requestedPack": "rest",
+      "canonical": "rest",
+      "legacy": "rest",
+      "label": "休息装",
+      "optionText": "休息装 休息恢复",
+      "before": {
+        "href": "/student",
+        "outfit": "study",
+        "label": "复习装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 351,
+        "storage": {
+          "canonical": "study",
+          "legacy": "review",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "after": {
+        "href": "/student",
+        "outfit": "rest",
+        "label": "休息装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 349,
+        "storage": {
+          "canonical": "rest",
+          "legacy": "rest",
+          "manual": "1",
+          "patrol": "off"
+        }
+      },
+      "anchorJumpY": 0,
+      "anchorJumpBottom": 0,
+      "anchorJumpX": 0,
+      "atlasImageSrc": [
+        "/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "allImageSources": [
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f00.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f01.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f02.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f03.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f04.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f05.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f06.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f07.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f08.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f09.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f10.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f11.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f12.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f13.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f14.webp?v=q6-20261230",
+        "/src/assets/mascot/xiaoxi/wardrobe/rest/f15.webp?v=q6-20261230",
+        "/pet/wave/rest/wave-strip.webp",
+        "/pet/outfits/rest/spritesheet_all.webp?v=q6-20261230"
+      ],
+      "blankSamples": {
+        "count": 19,
+        "sampledPixels": 19,
+        "minPixels": 342,
+        "hadError": false
+      },
+      "screenshots": [
+        "1440-rest.png",
+        "1440-rest-closeup.png"
+      ],
+      "checks": {
+        "optionMatchesCanonical": true,
+        "dataOutfit": true,
+        "dataLabel": true,
+        "targetAtlasSrcLogged": true,
+        "onlyTargetAtlasSrcLogged": true,
+        "noBlankCanvasDuringSwitch": true,
+        "noAnchorJumpY": true,
+        "noAnchorJumpBottom": true,
+        "noAnchorJumpX": true,
+        "storageCanonical": true,
+        "storageLegacy": true
+      },
+      "persisted": {
+        "href": "/student",
+        "outfit": "rest",
+        "label": "休息装",
+        "petState": "idle",
+        "petX": "1344",
+        "petY": "792",
+        "direction": "left",
+        "edge": false,
+        "living": true,
+        "fab": {
+          "x": 1344,
+          "y": 792,
+          "w": 96,
+          "h": 96,
+          "right": 1440,
+          "bottom": 888
+        },
+        "canvasPixels": 351,
+        "storage": {
+          "canonical": "rest",
+          "legacy": "rest",
+          "manual": "1",
+          "patrol": "off"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "initial": {
+    "href": "/student",
+    "outfit": "rest",
+    "label": "休息装",
+    "petState": "idle",
+    "petX": "1344",
+    "petY": "792",
+    "direction": "left",
+    "edge": false,
+    "living": true,
+    "fab": {
+      "x": 1344,
+      "y": 792,
+      "w": 96,
+      "h": 96,
+      "right": 1440,
+      "bottom": 888
+    },
+    "canvasPixels": 351,
+    "storage": {
+      "canonical": "rest",
+      "legacy": "rest",
+      "manual": "1",
+      "patrol": "off"
+    }
+  },
+  "finalOverflow": {
+    "document": 0,
+    "body": 0
+  },
+  "finishedAt": "2026-12-30T12:44:39.145Z",
+  "summary": {
+    "total": 58,
+    "passed": 58,
+    "failed": 0,
+    "consolePageErrors": 0
+  }
+}

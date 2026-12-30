@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PET_ATLAS_META } from '@/pet/animationConfig'
 import { PetRenderer } from '@/pet/renderer'
-import { xiaoXiWardrobeOutfitAtlas } from '@/config/xiaoxiWardrobe'
+import { xiaoXiWardrobeOutfitAtlas, xiaoXiWardrobeWaveStripCandidates } from '@/config/xiaoxiWardrobe'
 
 /** 捕获 loadAtlas 的 URL 并模拟加载成功/失败，验证穿搭图集切换与失败保留旧图集。 */
 function installImageMock() {
@@ -83,6 +83,62 @@ describe('PetRenderer 穿搭图集切换', () => {
     expect(await renderer.loadAtlas(trainingPng)).toBe(true)
     expect(renderer.hasAtlas).toBe(true)
     expect((renderer as unknown as { atlasUrl: string | null }).atlasUrl).toBe(trainingPng)
+    renderer.destroy()
+  })
+
+  it('8 帧招手条图（1600×200）独立加载：失败保留旧条图，clearWaveAtlas 后回退旧图集', async () => {
+    const requests: string[] = []
+    class WaveImage {
+      decoding = ''
+      draggable = false
+      naturalWidth = 1600
+      naturalHeight = 200
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      private current = ''
+      get src(): string {
+        return this.current
+      }
+      set src(value: string) {
+        this.current = value
+        requests.push(value)
+        if (value.includes('/broken/')) this.onerror?.()
+        else this.onload?.()
+      }
+      decode(): Promise<void> {
+        return Promise.resolve()
+      }
+    }
+    vi.stubGlobal('Image', WaveImage as unknown as typeof Image)
+    installCanvasContextMock()
+    const renderer = new PetRenderer(document.createElement('canvas'))
+    const [sportWebp] = xiaoXiWardrobeWaveStripCandidates('sport')
+    const [studyWebp] = xiaoXiWardrobeWaveStripCandidates('study')
+
+    expect(await renderer.loadWaveAtlas(sportWebp)).toBe(true)
+    expect(renderer.hasWave).toBe(true)
+    expect((renderer as unknown as { waveUrl: string | null }).waveUrl).toBe(sportWebp)
+    expect((renderer as unknown as { waveFrames: HTMLCanvasElement[] }).waveFrames).toHaveLength(8)
+
+    expect(await renderer.loadWaveAtlas('/broken/wave-strip.webp')).toBe(false)
+    expect(renderer.hasWave).toBe(true)
+    expect((renderer as unknown as { waveUrl: string | null }).waveUrl).toBe(sportWebp)
+
+    expect(await renderer.loadWaveAtlas(studyWebp)).toBe(true)
+    expect((renderer as unknown as { waveUrl: string | null }).waveUrl).toBe(studyWebp)
+    expect(requests).toEqual([sportWebp, '/broken/wave-strip.webp', studyWebp])
+
+    renderer.clearWaveAtlas()
+    expect(renderer.hasWave).toBe(false)
+    renderer.destroy()
+  })
+
+  it('招手条图尺寸不符时拒绝应用，避免 32 帧大图图集被误当 8×1 条图', async () => {
+    installImageMock()
+    installCanvasContextMock()
+    const renderer = new PetRenderer(document.createElement('canvas'))
+    expect(await renderer.loadWaveAtlas('/pet/wave/sport/wave-strip.webp')).toBe(false)
+    expect(renderer.hasWave).toBe(false)
     renderer.destroy()
   })
 })

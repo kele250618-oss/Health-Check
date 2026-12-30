@@ -2245,7 +2245,8 @@ onBeforeUnmount(() => {
 
 /* 散步时轻微上下起伏；使用独立 translate 属性，不覆盖卡通立绘既有 transform。全身桌宠由组件内部播放走路帧。 */
 .xiaoxi-fab--walking:not(.xiaoxi-fab--edge):not(.xiaoxi-fab--pet) .xiaoxi-fab__mascot {
-  animation: xiaoxi-walk-bob 720ms ease-in-out infinite;
+  /* 两步摆动已由 Q 版桌宠步态/Canvas 相位统一驱动；外层不再叠加 720ms 整身 bob，避免双时钟鬼畜。 */
+  animation: none;
 }
 
 /* 摸摸头：react/happy 时轻跳一下；默认档 SVG 也有反馈。全身桌宠由组件内部播放摸摸头动作。 */
@@ -2298,9 +2299,9 @@ onBeforeUnmount(() => {
   transform: scale(0.96);
 }
 
-/* 短暂悬停显示名字，互动卡展开时让出位置。 */
+/* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开小析”提示。 */
 .xiaoxi-fab::after {
-  content: '小析 · ' attr(data-outfit-label);
+  content: none;
   position: absolute;
   left: 50%;
   bottom: calc(100% + 8px);

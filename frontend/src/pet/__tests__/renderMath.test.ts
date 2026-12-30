@@ -101,6 +101,16 @@ describe('render math: DPR / 帧解析 / 程序化动作 / 被子场景', () => 
     const walk = computePoseMotion({ state: 'walk', elapsedMs: 200 })
     expect(Math.abs(walk.offsetY)).toBeGreaterThan(0)
 
+    // 散步起伏与 WalkCycle 相位同步：落脚点归零、半步最高且幅度克制（不再独立 4.2Hz 整身弹跳）。
+    const contact = computePoseMotion({ state: 'walk', elapsedMs: 0, phase: 0 })
+    const passing = computePoseMotion({ state: 'walk', elapsedMs: 0, phase: 0.25 })
+    const contact2 = computePoseMotion({ state: 'walk', elapsedMs: 0, phase: 0.5 })
+    expect(Math.abs(contact.offsetY)).toBeLessThan(0.01)
+    expect(Math.abs(contact2.offsetY)).toBeLessThan(0.01)
+    expect(passing.offsetY).toBeLessThan(-0.5)
+    expect(Math.abs(passing.offsetY)).toBeLessThanOrEqual(1.2)
+    expect(Math.abs(passing.scaleY - 1)).toBeLessThanOrEqual(0.01)
+
     const reduced = computePoseMotion({ state: 'grabbed', elapsedMs: 260, reducedMotion: true })
     expect(reduced).toMatchObject({ scaleX: 1, scaleY: 1, rotation: 0, offsetX: 0, offsetY: 0 })
     const reducedFall = computePoseMotion({ state: 'falling', elapsedMs: 260, verticalSpeed: 900, reducedMotion: true })

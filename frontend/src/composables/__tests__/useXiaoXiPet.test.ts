@@ -214,15 +214,15 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       expect(vm.pet.patrolMode.value).toBe(true)
       expect(frameOf(wrapper)).toBe('walk_1')
 
-      await vi.advanceTimersByTimeAsync(190)
+      await vi.advanceTimersByTimeAsync(260)
       await nextTick()
       expect(frameOf(wrapper)).toBe('walk_2')
 
-      await vi.advanceTimersByTimeAsync(190)
+      await vi.advanceTimersByTimeAsync(260)
       await nextTick()
       expect(frameOf(wrapper)).toBe('walk_3')
 
-      await vi.advanceTimersByTimeAsync(190)
+      await vi.advanceTimersByTimeAsync(260)
       await nextTick()
       expect(frameOf(wrapper)).toBe('walk_4')
 

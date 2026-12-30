@@ -102,9 +102,11 @@ describe('xiaoxiFrames64 64 帧动作图配置', () => {
   })
 
   it('帧预设（穿搭与帧预设）支持校验、持久化与空值恢复 auto', () => {
-    expect(XIAO_XI_FRAME_PRESETS.map((preset) => preset.id)).toEqual(['auto', 'calm', 'walking', 'focus', 'cheer', 'rest'])
+    expect(XIAO_XI_FRAME_PRESETS.map((preset) => preset.id)).toEqual(['auto', 'calm', 'walking', 'wave', 'focus', 'cheer', 'rest'])
     expect(normalizeXiaoXiFramePreset('walking')).toBe('walking')
+    expect(normalizeXiaoXiFramePreset('wave')).toBe('wave')
     expect(normalizeXiaoXiFramePreset('invalid')).toBe('auto')
+    expect(getXiaoXiFramePreset('wave').frames).toEqual(['wave_happy'])
     expect(getXiaoXiFramePreset('rest').frames).toEqual(['sleep_pillow', 'nod_doze'])
 
     const storage = window.localStorage

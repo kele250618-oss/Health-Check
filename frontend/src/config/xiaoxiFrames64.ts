@@ -309,7 +309,7 @@ export function preloadXiaoXi64Frames(): HTMLImageElement[] {
 }
 
 /** 「穿搭与帧预设」：用户可选自动跟随或固定演示帧组，持久化到 localStorage。 */
-export type XiaoXiFramePresetId = 'auto' | 'calm' | 'walking' | 'focus' | 'cheer' | 'rest'
+export type XiaoXiFramePresetId = 'auto' | 'calm' | 'walking' | 'wave' | 'focus' | 'cheer' | 'rest'
 
 export interface XiaoXiFramePresetOption {
   id: XiaoXiFramePresetId
@@ -322,6 +322,7 @@ export const XIAO_XI_FRAME_PRESETS: readonly XiaoXiFramePresetOption[] = [
   { id: 'auto', label: '跟随状态', description: '按互动与业务事件自动切帧', frames: ['idle'] },
   { id: 'calm', label: '安静陪伴', description: '待机站立 / 平静陪伴', frames: ['idle'] },
   { id: 'walking', label: '散步循环', description: '4 帧巡逻走路循环', frames: XIAO_XI_64_LOOPS.walk },
+  { id: 'wave', label: '招手', description: '8 帧正面招手循环', frames: ['wave_happy'] },
   { id: 'focus', label: '专注分析', description: '扫描 / 记录 / 讲图表循环', frames: XIAO_XI_64_LOOPS.presetFocus },
   { id: 'cheer', label: '元气应援', description: '花球 / 点赞 / 挥手循环', frames: XIAO_XI_64_LOOPS.presetCheer },
   { id: 'rest', label: '休息睡眠', description: '抱枕 / 打瞌睡循环', frames: XIAO_XI_64_LOOPS.sleep },

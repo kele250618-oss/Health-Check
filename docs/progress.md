@@ -3757,3 +3757,56 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（Web 1440/390/320 + desktop 4 
 - 新增 `frontend/src/pet/__tests__/blink.test.ts`（4 项）：闭眼曲线、眼框白名单与不重叠、`requestBlink` 立即叠加与自然延迟眨眼、`reducedMotion` 停用。
 - **验证（实跑）**：`npm run typecheck` 0；`blink.test.ts` + `rendererAtlas.test.ts` 6/6；pet 测试 + `useXiaoXiPet.test.ts` + `XiaoXiAssistant.test.ts` + `XiaoXiPet.test.ts` **151/151** 通过。Edge headless 1280×720 实测（student_b，停靠角落 + 关闭散步模式）：9s 录制 539 帧，自然眨眼在 t=2790/2907ms（连眨）与 t=6297/6414/6882/7900ms 等出现，眼部区域相邻帧突变 157~741 像素，闭眼帧持续约 7 帧（~117ms），无 pageerror；放大证据 `docs/evidence/xiaoxi-blink-20261230/idle-natural-blink-zoom.png`、`idle-natural-blink-sequence.png`、`idle-closed-frame.png`、`core-poses-closed-preview.png`。
 - 边界：未改后端 API、评分规则、权限、`position: fixed` 非挤压抽屉与穿搭/侧边栏逻辑；未提交/推送。DOM 降级立绘（Canvas 不可用时）仍不叠加眨眼。
+
+### 2026-12-30 19:53 隐藏小析桌宠悬停名字/套装黑色气泡（未提交）
+- 按用户截图移除普通桌宠悬停/聚焦时生成的“小析 · 复习装”黑色胶囊标签：XiaoXiAssistant.vue 与 XiaoXiPetOverlay.vue 中 .xiaoxi-fab::after 的 content 改为 
+one；保留 data-outfit-label 数据属性、收起侧边箭头的“展开小析”提示与右键/互动弹层逻辑。
+- 验证：
+ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'::after').content === 'none' 断言；Web 1440/390/320 + desktop normal/dnd/revoked/demo）。未改后端/API/权限/桌宠抽屉；未提交。
+
+
+### 2026-12-30 20:00 前端小析桌宠模块：4 个已定位 Bug 修复 + 同步离线恢复 + 首屏图集优化
+
+**范围**：仅前端小析桌宠模块（`PetCanvasRenderer.vue` / `petStateSync.ts` / `XiaoXiPetLiving.vue` 及对应 Vitest）；未改后端 API、评分逻辑、权限、AI 抽屉布局；未提交/推送。
+
+1. **`PetCanvasRenderer.vue` pendingGrab 早松手误触发**：进入 `recover` 时仅当 `dragging === true`（用户仍按住）才清空内部标记并调用 `grabFromExternal()` 衔接 `grabbed`；若已提前松手仅清空 `pendingGrab`，不再调用 `grabFromExternal()/releaseFromExternal()`，不误发 `dragStart/dragEnd` 与后端 `drag_drop` 亲密度。测试：`falling` 中按住→松手→到 `recover` 全程仅 `debugFall` + 正常 `fallRecovered`；保持按住则在 `recover` 衔接 `grabbed`（仅一次 `dragStart`），真正松手后才 `dragEnd`。
+2. **`watch([pet.dragging, pet.edgeTab])` 边界**：进入 `edgeTab=true` 时若内部仍在拖拽/排队/跌落，安全清空 `dragging/pendingGrab` 并以 `resetPosition(false)` 取消 grabbed/fall 状态，不发 `dragStart/dragEnd`、不上报；从 `edgeTab=true` 恢复且此前未在拖拽时不调用 `releaseFromExternal()`（仅响应 `active` 真实变化）。并行会话在此之上补充 `activeChangedWhileEdged`：收起期间真实按下、展开后仍可衔接“从侧边标签拖出”，并新增 2 条回归用例（`edgeTab` 收起/展开 active 未变不重抓、不误 release；收起期间 active 真实按下展开可抓获）。
+3. **`petStateSync.ts` 离线降级策略**：失败不再永久锁死 offline / 立即清空队列；保留有界队列（默认 20 条、按 `idempotencyKey` 去重、超出丢最旧）与待同步状态；`window online` 事件立即重试恢复；下一次关键交互/状态同步在最小退避（默认 1500ms，指数退避上限 10000ms）后恢复；恢复时先重试初始化 GET（若从未成功）再补发状态与交互；全程 fail-silent、不阻塞动画、不轮询（失败后不主动连续重试）；新增 `minRetryIntervalMs / maxRetryIntervalMs / maxPendingInteractions` 选项；`dispose()` 移除 online 监听并清队列。既有 8 条离线/防抖/幂等测试保持通过，新增 5 条（online 立即恢复、init 失败退避后自动恢复、指数退避+成功后重置、队列上限 20、同幂等键去重与 dispose 清理）。注：E2E 离线场景仍满足“最终状态 offline / 不刷屏”；唯一行为差异是当下一次关键交互在退避后发生时会尝试一次恢复（符合新需求）。
+4. **首屏图集加载**：`initialOutfit !== 'sport'` 时直接 `applyOutfitAtlas(true)` 加载目标穿搭候选（webp→png），全部失败才回退默认 `/pet/v4/spritesheet_all.png`；不再先加载默认再加载目标，首屏只成功应用一次图集（一次 `buildPoseCache`）；`sport` 仍沿用默认 v4 图集；运行期切换穿搭保持原逻辑。
+5. **`XiaoXiPetLiving.vue` exposeDebugGlobal**：`engine`/`sync` 改为 getter，避免暴露时把 null 固化为快照；新增 `XiaoXiPetLiving.test.ts` 断言属性描述符为 getter、`sync` 为 `PetStateSync` 实例且初始化 GET 一次、卸载移除全局。
+
+**验证（实跑）**：
+- 定向 Vitest（PetCanvasRenderer / petStateSync / useXiaoXiPet / XiaoXiPetLiving / useMascotPet）：**5 文件 / 53 项通过**；
+- 前端全量：**88 文件 / 740 项通过**；
+- `pnpm run typecheck`（与 `npm run typecheck` 同一 package 脚本；本运行环境无 npm CLI，使用内置 pnpm 执行）：exit 0；
+- `pnpm run build`（`vue-tsc --noEmit && vite build`）：exit 0（44.78s）；
+- 回归 E2E：`xiaoxi_pet_living_verify.mjs` **62/62**、`xiaoxi_assistant_edge_verify.mjs` **34/34**，均 0 错误。
+- 新增/更新测试文件：`src/components/__tests__/PetCanvasRenderer.test.ts`（11 项，含并行补充的 3 项）、`src/pet/__tests__/petStateSync.test.ts`（13 项）、`src/components/__tests__/XiaoXiPetLiving.test.ts`（1 项）。
+
+### 2026-12-30 20:35 前端 `useXiaoXiPet.ts` 按职责拆分（保持 API/行为不变）
+
+**目标/约束**：不改变对外 `XiaoXiPetApi`、全部现有测试行为与运行行为；`useXiaoXiPet.ts` 保留为唯一聚合入口；不提交/推送。原文件备份 `_work/useXiaoXiPet.before-split.ts`。
+
+**结果**：`useXiaoXiPet.ts` 109,966 B / 2,869 行 → **61428 B / 1620 行（−44.1% B）**；新增 `frontend/src/composables/pet/`：
+
+| 模块 | 行数/大小 | 职责 |
+| --- | --- | --- |
+| `placement.ts` | 631 / 24,178 B | 位置与巡逻停靠钳制：巡逻节奏/visualPosition/fabStyle/fabClass、初始巡逻/隐藏归边、clamp/scale/togglePatrol/collapseToEdge/returnFromEdge/dockToCorner/hidePet/restorePet、resize/ResizeObserver/last-x watch |
+| `pointer.ts` | 692 / 25,228 B | 拖拽与指针交互：settle 重力落栏回弹、onPointerDown/Move/Up、onTouchEnd、双击摸摸头、onClick、hover/focus、pat/greet/poke、leaveHoverState |
+| `bubbles.ts` | 169 / 6,842 B | 气泡队列/自动收起/冷却表/bubbleStyle；hover/pat/click 文案轮换与冷却选择 |
+| `behaviorBridge.ts` | 217 / 8,885 B | PetBehaviorMachine 生命周期、behaviorEligible watch、forceAuto/snapshot、interruptReminder、visibilitychange、面板打开问候；提供 behaviorMachine 门面；`attach()` 延迟挂 watch 以保持原 watcher 顺序 |
+| `reminders.ts` | 234 / 8,413 B | 闹钟/提醒队列：alarm/alarmNow/notificationState、倒计时、到点气泡/系统通知/xiaoxi:alarm、setAlarm*/open/close/clear、init/dispose |
+| `persistence.ts` | 63 / 3,200 B | localStorage 读写收口（原函数/key 不变）、resolveInitialPetPosition、LAST_X_SAVE_DEBOUNCE_MS |
+| `types.ts` | 7 / 553 B | PetBubbleKind 等共享轻量类型 |
+
+**依赖无环**：`useXiaoXiPet → {placement,pointer,bubbles,behaviorBridge,reminders,persistence,types}`；`placement/reminders → persistence,types`；`pointer/bubbles/behaviorBridge → types`；`persistence/types → 无 pet 内部依赖`；模块间零相互 import（placement↔pointer 通过主文件注入的 forward `getPointer()` 协作）。详见 `docs/前端桌宠useXiaoXiPet模块拆分说明.md`（含函数归属表、依赖图、行为保持说明）。
+
+**验证**：`pnpm run test`（等价 npm test，环境无 npm CLI）**88 文件 / 746 项通过**；`pnpm run typecheck` exit 0；`pnpm run build` exit 0（14.40s 复跑）；`xiaoxi_assistant_edge_verify.mjs` **34/34**；`xiaoxi_pet_living_verify.mjs` **60/62**（2 项图集失败回退失败来自并行会话未提交的 PetCanvasRenderer `hasAtlas` 启动门控改动，不在本次拆分文件内；睡眠/拖拽跌落/排队再抓/打断/持久化/离线/1920/reduced 全通过）。
+
+## 2026-12-30 20:50 小析全站 Q 版化 + 散步鬼畜整合修复
+
+- **全站统一 Q 版形象**：`frontend/src/components/XiaoXiMascot.vue` 默认档不再渲染几何 SVG 标识，默认/卡通两种皮肤的头像、问候、戳一戳、对话消息全部统一为现有 Q 版立绘 PNG；`XiaoXiPet` / `XiaoXiPetLiving` Canvas 桌面宠继续使用现有 Q 版 64 帧与 v6 图集，不新增/不改动任何图片资源。
+- **修复 Q 版散步鬼畜（根因）**：`frontend/src/pet/renderMath.ts` 原 walk 独立 4.2Hz（238ms）正弦做整身 ±3px 抬升 + 缩放，与 150ms 步帧（6.67fps）互相拍频，造成高频抖动；现改为与 `WalkCycle` 同相位的 880ms 步态周期、两次落脚微起伏（`offsetY` 最大 0.9px，`scaleY` ±0.6%），run 同步为 330ms 周期。
+- **步态节奏与翻转**：`useMascotPet.ts` 步帧 150ms→220ms（4 帧 880ms，约 2.3 步/秒，与 64px/s 步速匹配）；`useXiaoXiPet.ts` `WALK_STEP_INTERVAL_MS` 同步 220；`XiaoXiPet.vue` 兜底层去掉 `.xiaoxi-pet__facing` 的 `scaleX` 补间，翻面同帧硬切，阴影脉动 0.42s→0.44s；`XiaoXiAssistant.vue` 移除默认档 FAB 外层 720ms `xiaoxi-walk-bob` 叠加动画，避免双时钟。
+- **测试同步**：更新 `XiaoXiMascot.test.ts`、`XiaoXiAssistant.test.ts`、`useXiaoXiPet.test.ts`、`renderMath.test.ts` 及 E2E `tests/e2e/xiaoxi_skin_toggle_verify.mjs` 的默认档 Q 版断言；无头 Vite 夹具实测散步仅 `walk_1..walk_4`、方向/位移连续无反向抖动、自然停步约 6.5s、默认档问候头像为 Q 版 PNG 且 SVG 数为 0。
+- **验证**：`vue-tsc --noEmit` exit 0；`vitest run` **88 文件 / 746 项通过**；`vite build` exit 0（22.28s）。未触碰后端接口、评分规则、权限与非挤压 `position: fixed` 浮层。

@@ -159,45 +159,8 @@ function handlePetImageError() {
     draggable="false"
     @dragstart.prevent
   >
-    <svg
-      v-if="resolvedSkin === 'default'"
-      class="xiaoxi-mascot__glyph"
-      viewBox="0 0 32 32"
-      role="img"
-      :aria-label="alt || '小析'"
-      focusable="false"
-      aria-hidden="false"
-    >
-      <rect
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="9"
-        fill="var(--color-primary-soft)"
-        stroke="var(--color-primary-border)"
-        stroke-width="1"
-      />
-      <path
-        d="M7 16.5h5l2.2-5.4 3.4 11 2.2-5.6H25"
-        fill="none"
-        stroke="var(--color-primary)"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <circle
-        class="xiaoxi-mascot__status"
-        :class="`xiaoxi-mascot__status--${resolvedState}`"
-        cx="25.2"
-        cy="7"
-        r="2.4"
-        fill="var(--color-primary)"
-        stroke="var(--color-bg-surface)"
-        stroke-width="1"
-      />
-    </svg>
-    <template v-else-if="isPetVariant">
+    <!-- 所有皮肤统一展示 Q 版小析立绘：默认档只调整容器/气泡形态，不再用几何 SVG 标识替代角色。 -->
+    <template v-if="isPetVariant">
       <span v-if="failed" class="xiaoxi-mascot__fallback" role="img" :aria-label="alt || '小析'">小析</span>
       <span v-else class="xiaoxi-mascot__pet">
         <span class="xiaoxi-mascot__pet-shadow" aria-hidden="true"></span>
@@ -309,10 +272,7 @@ function handlePetImageError() {
 }
 
 .xiaoxi-mascot__glyph {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  display: none;
 }
 
 .xiaoxi-mascot__status--idle {

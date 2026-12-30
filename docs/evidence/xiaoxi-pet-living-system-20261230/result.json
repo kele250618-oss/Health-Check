@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-30T11:13:46.064Z",
+  "ranAt": "2026-12-30T12:38:24.702Z",
   "env": {
     "base": "http://127.0.0.1:5173",
     "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
@@ -19,7 +19,7 @@
     {
       "name": "1280 DPR 正确：canvas 像素 = CSS × min(devicePixelRatio, 2)",
       "ok": true,
-      "detail": "{\"canvas\":{\"w\":1280,\"h\":720,\"cssW\":1280,\"cssH\":720,\"pixels\":1323,\"checksum\":3341303},\"viewport\":{\"w\":1280,\"h\":720,\"dpr\":1},\"render\":\"DPR 1 · 1280×720\"}"
+      "detail": "{\"canvas\":{\"w\":1280,\"h\":720,\"cssW\":1280,\"cssH\":720,\"pixels\":1323,\"checksum\":3340925},\"viewport\":{\"w\":1280,\"h\":720,\"dpr\":1},\"render\":\"DPR 1 · 1280×720\"}"
     },
     {
       "name": "1280 Canvas 实际绘制出角色（非空白）",
@@ -29,12 +29,12 @@
     {
       "name": "1280 渲染流畅：独立 rAF 采样 ≥ 40 FPS、p95 帧间隔 ≤ 30ms",
       "ok": true,
-      "detail": "{\"fps\":60.7,\"frames\":73,\"p95GapMs\":16.8,\"maxGapMs\":16.9}"
+      "detail": "{\"fps\":60.7,\"frames\":73,\"p95GapMs\":16.8,\"maxGapMs\":16.8}"
     },
     {
       "name": "1280 调试台显示的状态与引擎一致，坐标/速度可读",
       "ok": true,
-      "detail": "{\"state\":\"walk\",\"coords\":\"x 1122 · y 712 （地面 712）\",\"velocity\":\"vx -64 px/s · vy 0 px/s · 朝向 left\"}"
+      "detail": "{\"state\":\"walk\",\"coords\":\"x 1121 · y 712 （地面 712）\",\"velocity\":\"vx -64 px/s · vy 0 px/s · 朝向 left\"}"
     },
     {
       "name": "1280 巡逻时引擎回放 walk 姿态（Canvas 帧随锚点移动）",
@@ -44,7 +44,7 @@
     {
       "name": "1280 Canvas 帧内容逐帧变化（校验和不同，非静态贴图）",
       "ok": true,
-      "detail": "{\"a\":3354153,\"b\":3290338}"
+      "detail": "{\"a\":3300378,\"b\":3249742}"
     },
     {
       "name": "1280 盖被子链路自动衔接：seek_blanket → grab_blanket → cover_blanket → sleeping_loop",
@@ -54,32 +54,32 @@
     {
       "name": "1280 seek：桌宠移动到被子旁（x 变化），被子在地面",
       "ok": true,
-      "detail": "{\"x\":1008,\"blanket\":\"ground · 911,712 · 盖 0%\"}"
+      "detail": "{\"x\":1011,\"blanket\":\"ground · 913,712 · 盖 0%\"}"
     },
     {
       "name": "1280 grab：被子被抱起（carry）并拖回休息点",
       "ok": true,
-      "detail": "{\"mode\":\"carry\",\"blanket\":\"carry · 935,712 · 盖 0%\"}"
+      "detail": "{\"mode\":\"carry\",\"blanket\":\"carry · 938,712 · 盖 0%\"}"
     },
     {
       "name": "1280 cover：分层盖被（cover，覆盖进度 0→100%）",
       "ok": true,
-      "detail": "0.00027780612244897963"
+      "detail": "0.04800572448979575"
     },
     {
       "name": "1280 sleeping_loop：被子盖好 100% + zzZ 气泡已出现（自动收起）+ 睡眠呼吸帧",
       "ok": true,
-      "detail": "{\"state\":\"sleeping_loop\",\"blanket\":\"sleep · 1007,712 · 盖 100%\",\"pose\":\"安稳睡眠（呼吸循环）\",\"bubbleSeen\":true}"
+      "detail": "{\"state\":\"sleeping_loop\",\"blanket\":\"sleep · 1009,712 · 盖 100%\",\"pose\":\"安稳睡眠（呼吸循环）\",\"bubbleSeen\":true}"
     },
     {
       "name": "1280 睡眠时调试台坐标/状态稳定，FPS 仍正常",
       "ok": true,
-      "detail": "{\"fps\":59.9,\"coords\":\"x 1007 · y 712 （地面 712）\"}"
+      "detail": "{\"fps\":59.9,\"coords\":\"x 1009 · y 712 （地面 712）\"}"
     },
     {
       "name": "1280 sleeping_loop 呼吸循环持续渲染（Canvas 校验和变化）",
       "ok": true,
-      "detail": "{\"a\":4394524,\"b\":4350441}"
+      "detail": "{\"a\":4375577,\"b\":4366404}"
     },
     {
       "name": "1280 入睡完成 → 防抖 POST 持久化：state=sleeping_loop/sleeping=true 落库",
@@ -89,12 +89,12 @@
     {
       "name": "1280 交互日志：sleep_with_blanket 幂等记录 + 亲密度 +5",
       "ok": true,
-      "detail": "{\"recent\":{\"id\":204,\"type\":\"sleep_with_blanket\",\"idempotencyKey\":\"pet:sleep_with_blanket:1798629235821:r4wm2h77\",\"intimacyDelta\":5,\"intimacyTotal\":220,\"payload\":{\"x\":1007,\"y\":712},\"createdAt\":\"2026-12-30T19:13:56.536\"},\"intimacy\":220,\"before\":215}"
+      "detail": "{\"recent\":{\"id\":292,\"type\":\"sleep_with_blanket\",\"idempotencyKey\":\"pet:sleep_with_blanket:1798634314424:iey67yoj\",\"intimacyDelta\":5,\"intimacyTotal\":366,\"payload\":{\"x\":1009,\"y\":712},\"createdAt\":\"2026-12-30T20:38:35.151\"},\"intimacy\":366,\"before\":361}"
     },
     {
       "name": "1280 被子位置/状态进入快照（blanket.x/y 与 sleeping 同帧持久化）",
       "ok": true,
-      "detail": "{\"x\":1007,\"y\":712,\"unlocked\":true,\"visible\":true}"
+      "detail": "{\"x\":1009,\"y\":712,\"unlocked\":true,\"visible\":true}"
     },
     {
       "name": "1280 调试台显示在线已同步 + 亲密度更新",
@@ -109,7 +109,7 @@
     {
       "name": "1280 唤醒后桌宠回到锚点/地面，进入 idle/walk 常态",
       "ok": true,
-      "detail": "{\"coords\":\"x 985 · y 712 （地面 712）\",\"ground\":712}"
+      "detail": "{\"coords\":\"x 988 · y 712 （地面 712）\",\"ground\":712}"
     },
     {
       "name": "1280 醒来完成 → POST 持久化：sleeping=false/state=idle",
@@ -119,7 +119,7 @@
     {
       "name": "1280 唤醒交互：wake_up +2，亲密度 = 入睡后 +2",
       "ok": true,
-      "detail": "{\"recent\":{\"id\":205,\"type\":\"wake_up\",\"idempotencyKey\":\"pet:wake_up:1798629237557:w3pzav7r\",\"intimacyDelta\":2,\"intimacyTotal\":222,\"payload\":{\"x\":985,\"y\":712},\"createdAt\":\"2026-12-30T19:13:58.273\"},\"intimacy\":222,\"before\":220}"
+      "detail": "{\"recent\":{\"id\":294,\"type\":\"wake_up\",\"idempotencyKey\":\"pet:wake_up:1798634316275:lu165u34\",\"intimacyDelta\":2,\"intimacyTotal\":368,\"payload\":{\"x\":988,\"y\":712},\"createdAt\":\"2026-12-30T20:38:36.994\"},\"intimacy\":368,\"before\":366}"
     },
     {
       "name": "1280 拖拽抓起：立即进入 grabbed（悬空跟随，位置接近拖拽高度）",
@@ -144,7 +144,7 @@
     {
       "name": "1280 impact_fall：触地压扁缓冲并回弹（触地样本命中地面线、反弹不越出视口）",
       "ok": true,
-      "detail": "{\"maxY\":712,\"minY\":712,\"samples\":16,\"coords\":\"x 700 · y 712 （地面 712）\"}"
+      "detail": "{\"maxY\":712,\"minY\":712,\"samples\":15,\"coords\":\"x 700 · y 712 （地面 712）\"}"
     },
     {
       "name": "1280 recover → idle：爬起回到锚点，底边落在地面线",
@@ -154,12 +154,12 @@
     {
       "name": "1280 拖拽结束/落地恢复 → 两次交互落库：drag_drop(+1) 与 fall_recover(+3)",
       "ok": true,
-      "detail": "{\"recent\":[{\"id\":207,\"type\":\"fall_recover\",\"idempotencyKey\":\"pet:fall_recover:1798629242099:xys74jci\",\"intimacyDelta\":3,\"intimacyTotal\":226,\"payload\":{\"x\":841,\"y\":712},\"createdAt\":\"2026-12-30T19:14:02.823\"},{\"id\":206,\"type\":\"drag_drop\",\"idempotencyKey\":\"pet:drag_drop:1798629239254:gwronbdd\",\"intimacyDelta\":1,\"intimacyTotal\":223,\"payload\":{\"x\":700,\"y\":358},\"createdAt\":\"2026-12-30T19:13:59.976\"},{\"id\":205,\"type\":\"wake_up\",\"idempotencyKey\":\"pet:wake_up:1798629237557:w3pzav7r\",\"intimacyDelta\":2,\"intimacyTotal\":222,\"payload\":{\"x\":985,\"y\":712},\"createdAt\":\"2026-12-30T19:13:58.273\"}]}"
+      "detail": "{\"recent\":[{\"id\":298,\"type\":\"fall_recover\",\"idempotencyKey\":\"pet:fall_recover:1798634320884:a74t3jgn\",\"intimacyDelta\":3,\"intimacyTotal\":372,\"payload\":{\"x\":841,\"y\":712},\"createdAt\":\"2026-12-30T20:38:41.602\"},{\"id\":295,\"type\":\"drag_drop\",\"idempotencyKey\":\"pet:drag_drop:1798634318046:cjl9d44x\",\"intimacyDelta\":1,\"intimacyTotal\":369,\"payload\":{\"x\":700,\"y\":358},\"createdAt\":\"2026-12-30T20:38:38.764\"},{\"id\":294,\"type\":\"wake_up\",\"idempotencyKey\":\"pet:wake_up:1798634316275:lu165u34\",\"intimacyDelta\":2,\"intimacyTotal\":368,\"payload\":{\"x\":988,\"y\":712},\"createdAt\":\"2026-12-30T20:38:36.994\"}]}"
     },
     {
       "name": "1280 亲密度结算：drag_drop +1 与 fall_recover +3 累计正确",
       "ok": true,
-      "detail": "{\"intimacy\":226,\"before\":222}"
+      "detail": "{\"intimacy\":372,\"before\":368}"
     },
     {
       "name": "1280 falling 期间再次抓取：不立即生效（排队），落地后进入 recover 自动衔接 grabbed",
@@ -194,12 +194,12 @@
     {
       "name": "1280 调试跌落：从高位释放（falling 时 y 明显高于地面、vy 峰值 > 0）",
       "ok": true,
-      "detail": "{\"minY\":522,\"maxVy\":507,\"ground\":712}"
+      "detail": "{\"minY\":522,\"maxVy\":589,\"ground\":712}"
     },
     {
       "name": "1280 调试跌落恢复 → fall_recover +3 落库",
       "ok": true,
-      "detail": "{\"ok\":true,\"intimacy\":234,\"before\":231}"
+      "detail": "{\"ok\":true,\"intimacy\":380,\"before\":377}"
     },
     {
       "name": "1280 调试“重置位置”：回到停靠安全位（idle，底边贴地面线）",
@@ -224,7 +224,7 @@
     {
       "name": "1920 Canvas 尺寸 = 1920×1080 × DPR、角色实际绘制",
       "ok": true,
-      "detail": "{\"canvas\":{\"w\":1920,\"h\":1080,\"cssW\":1920,\"cssH\":1080,\"pixels\":1304,\"checksum\":3290132},\"viewport\":{\"w\":1920,\"h\":1080,\"dpr\":1},\"render\":\"DPR 1 · 1920×1080\",\"fps\":59.9}"
+      "detail": "{\"canvas\":{\"w\":1920,\"h\":1080,\"cssW\":1920,\"cssH\":1080,\"pixels\":1305,\"checksum\":3218633},\"viewport\":{\"w\":1920,\"h\":1080,\"dpr\":1},\"render\":\"DPR 1 · 1920×1080\",\"fps\":59.9}"
     },
     {
       "name": "1920 渲染流畅：rAF ≥ 40 FPS、p95 ≤ 30ms",
@@ -234,12 +234,12 @@
     {
       "name": "1920 触发跌落完整链路并回到 idle/walk；下落全程在视口内",
       "ok": true,
-      "detail": "{\"seen\":[\"falling\",\"impact_fall\",\"recover\",\"idle\"],\"last\":\"x 1593 · y 1072 （地面 1072）\",\"fps\":59.9}"
+      "detail": "{\"seen\":[\"falling\",\"impact_fall\",\"recover\",\"idle\"],\"last\":\"x 1592 · y 1072 （地面 1072）\",\"fps\":59.9}"
     },
     {
       "name": "1920 落地恢复同步到后端（fall_recover）",
       "ok": true,
-      "detail": "{\"ok\":true,\"recent\":{\"id\":215,\"type\":\"fall_recover\",\"idempotencyKey\":\"pet:fall_recover:1798629269330:toastj5a\",\"intimacyDelta\":3,\"intimacyTotal\":244,\"payload\":{\"x\":1593,\"y\":1072},\"createdAt\":\"2026-12-30T19:14:30.047\"}}"
+      "detail": "{\"ok\":true,\"recent\":{\"id\":306,\"type\":\"fall_recover\",\"idempotencyKey\":\"pet:fall_recover:1798634348873:s3crr47k\",\"intimacyDelta\":3,\"intimacyTotal\":390,\"payload\":{\"x\":1592,\"y\":1072},\"createdAt\":\"2026-12-30T20:39:09.593\"}}"
     },
     {
       "name": "1920 全程无未捕获脚本错误",
@@ -320,8 +320,8 @@
   "scenarios": {
     "1280x720": {
       "baseline": {
-        "intimacy": 215,
-        "count": 86,
+        "intimacy": 361,
+        "count": 147,
         "persisted": true
       },
       "initial": {
@@ -336,7 +336,7 @@
           "cssW": 1280,
           "cssH": 720,
           "pixels": 1323,
-          "checksum": 3341303
+          "checksum": 3340925
         },
         "panel": true,
         "debug": {
@@ -344,14 +344,14 @@
           "fps": 59.9,
           "state": "walk",
           "stateLabel": "散步",
-          "x": 1122,
+          "x": 1121,
           "y": 712,
           "ground": 712,
           "vx": -64,
           "vy": 0,
-          "coordsText": "x 1122 · y 712 （地面 712）",
+          "coordsText": "x 1121 · y 712 （地面 712）",
           "velocityText": "vx -64 px/s · vy 0 px/s · 朝向 left",
-          "blanket": "ground（隐藏） · 1280,712 · 盖 0%",
+          "blanket": "ground（隐藏） · 1136,712 · 盖 0%",
           "render": "DPR 1 · 1280×720",
           "syncText": "在线 · 已同步",
           "syncStatus": "online"
@@ -389,7 +389,7 @@
         "fps": 60.7,
         "frames": 73,
         "p95GapMs": 16.8,
-        "maxGapMs": 16.9
+        "maxGapMs": 16.8
       },
       "sleep": {
         "seen": [
@@ -400,8 +400,8 @@
         ],
         "states": {
           "seek_blanket": {
-            "coords": "x 1008 · y 712 （地面 712）",
-            "blanket": "ground · 911,712 · 盖 0%",
+            "coords": "x 1011 · y 712 （地面 712）",
+            "blanket": "ground · 913,712 · 盖 0%",
             "pose": "找被子·打哈欠张望",
             "engine": {
               "state": "seek_blanket",
@@ -417,8 +417,8 @@
             }
           },
           "grab_blanket": {
-            "coords": "x 935 · y 712 （地面 712）",
-            "blanket": "carry · 935,712 · 盖 0%",
+            "coords": "x 938 · y 712 （地面 712）",
+            "blanket": "carry · 938,712 · 盖 0%",
             "pose": "抱被子·拖回休息点",
             "engine": {
               "state": "grab_blanket",
@@ -434,8 +434,8 @@
             }
           },
           "cover_blanket": {
-            "coords": "x 1007 · y 712 （地面 712）",
-            "blanket": "cover · 1007,712 · 盖 0%",
+            "coords": "x 1009 · y 712 （地面 712）",
+            "blanket": "cover · 1009,712 · 盖 4%",
             "pose": "盖被子·掖好被角",
             "engine": {
               "state": "cover_blanket",
@@ -446,13 +446,13 @@
               "pendingGrab": false,
               "chain": "sleep_with_blanket",
               "blanketMode": "cover",
-              "blanketCover": 0.00027780612244897963,
+              "blanketCover": 0.04800572448979575,
               "syncStatus": "online"
             }
           },
           "sleeping_loop": {
-            "coords": "x 1007 · y 712 （地面 712）",
-            "blanket": "sleep · 1007,712 · 盖 100%",
+            "coords": "x 1009 · y 712 （地面 712）",
+            "blanket": "sleep · 1009,712 · 盖 100%",
             "pose": "安稳睡眠（呼吸循环）",
             "engine": {
               "state": "sleeping_loop",
@@ -472,141 +472,141 @@
       "sleepSync": {
         "ok": true,
         "state": {
-          "x": 1007,
+          "x": 1009,
           "y": 712,
           "state": "sleeping_loop",
           "facing": "left",
           "sleeping": true,
           "scale": 1,
           "blanket": {
-            "x": 1007,
+            "x": 1009,
             "y": 712,
             "unlocked": true,
             "visible": true
           },
-          "intimacy": 220,
+          "intimacy": 366,
           "persisted": true,
-          "updatedAt": "2026-12-30T19:13:56.536",
+          "updatedAt": "2026-12-30T20:38:35.151",
           "recentInteractions": [
             {
-              "id": 204,
+              "id": 292,
               "type": "sleep_with_blanket",
-              "idempotencyKey": "pet:sleep_with_blanket:1798629235821:r4wm2h77",
+              "idempotencyKey": "pet:sleep_with_blanket:1798634314424:iey67yoj",
               "intimacyDelta": 5,
-              "intimacyTotal": 220,
+              "intimacyTotal": 366,
               "payload": {
-                "x": 1007,
+                "x": 1009,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:13:56.536"
+              "createdAt": "2026-12-30T20:38:35.151"
             },
             {
-              "id": 203,
-              "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798629152156:5jyde5t9",
-              "intimacyDelta": 1,
-              "intimacyTotal": 215,
-              "payload": {
-                "x": 1728,
-                "y": 1032
-              },
-              "createdAt": "2026-12-30T19:12:32.881"
-            },
-            {
-              "id": 198,
+              "id": 284,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628679433:kh1c3il6",
+              "idempotencyKey": "pet:fall_recover:1798633869114:zyvjtutq",
               "intimacyDelta": 3,
-              "intimacyTotal": 214,
+              "intimacyTotal": 361,
               "payload": {
-                "x": 1592,
+                "x": 1599,
                 "y": 1072
               },
-              "createdAt": "2026-12-30T19:04:40.149"
+              "createdAt": "2026-12-30T20:31:09.837"
             },
             {
-              "id": 197,
+              "id": 283,
               "type": "wake_up",
-              "idempotencyKey": "pet:wake_up:1798628669849:xnsidz6g",
+              "idempotencyKey": "pet:wake_up:1798633858659:at471alp",
               "intimacyDelta": 2,
-              "intimacyTotal": 211,
+              "intimacyTotal": 358,
               "payload": {
                 "x": 1232,
                 "y": 708
               },
-              "createdAt": "2026-12-30T19:04:30.579"
+              "createdAt": "2026-12-30T20:30:59.428"
             },
             {
-              "id": 196,
+              "id": 282,
               "type": "sleep_with_blanket",
-              "idempotencyKey": "pet:sleep_with_blanket:1798628668413:dx0a9gfc",
+              "idempotencyKey": "pet:sleep_with_blanket:1798633857006:hx2s496g",
               "intimacyDelta": 5,
-              "intimacyTotal": 209,
+              "intimacyTotal": 356,
               "payload": {
                 "x": 1232,
                 "y": 708
               },
-              "createdAt": "2026-12-30T19:04:29.15"
+              "createdAt": "2026-12-30T20:30:57.758"
             },
             {
-              "id": 195,
+              "id": 281,
               "type": "reset_position",
-              "idempotencyKey": "pet:reset_position:1798628663312:j85piey0",
+              "idempotencyKey": "pet:reset_position:1798633851875:2o85d52x",
               "intimacyDelta": 0,
-              "intimacyTotal": 204,
+              "intimacyTotal": 351,
               "payload": {},
-              "createdAt": "2026-12-30T19:04:24.05"
+              "createdAt": "2026-12-30T20:30:52.603"
             },
             {
-              "id": 194,
+              "id": 280,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628662434:ys7ab7s8",
+              "idempotencyKey": "pet:fall_recover:1798633850944:o3yh9mmc",
               "intimacyDelta": 3,
-              "intimacyTotal": 204,
+              "intimacyTotal": 351,
               "payload": {
                 "x": 650,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:04:23.164"
+              "createdAt": "2026-12-30T20:30:51.678"
             },
             {
-              "id": 193,
+              "id": 279,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628658694:ez0kbf4",
+              "idempotencyKey": "pet:fall_recover:1798633847154:fmbmdlm8",
               "intimacyDelta": 3,
-              "intimacyTotal": 201,
+              "intimacyTotal": 348,
               "payload": {
-                "x": 803,
+                "x": 804,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:04:19.424"
+              "createdAt": "2026-12-30T20:30:47.88"
             },
             {
-              "id": 192,
+              "id": 278,
               "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798628656271:5mzaohbb",
+              "idempotencyKey": "pet:drag_drop:1798633844726:taz495ix",
               "intimacyDelta": 1,
-              "intimacyTotal": 198,
+              "intimacyTotal": 345,
               "payload": {
                 "x": 918,
                 "y": 622
               },
-              "createdAt": "2026-12-30T19:04:17.022"
+              "createdAt": "2026-12-30T20:30:45.463"
             },
             {
-              "id": 191,
+              "id": 277,
               "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798628655197:ndc5i8aq",
+              "idempotencyKey": "pet:drag_drop:1798633843540:kt2uoo1y",
               "intimacyDelta": 1,
-              "intimacyTotal": 197,
+              "intimacyTotal": 344,
               "payload": {
                 "x": 968,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:04:17.006"
+              "createdAt": "2026-12-30T20:30:45.45"
+            },
+            {
+              "id": 276,
+              "type": "fall_recover",
+              "idempotencyKey": "pet:fall_recover:1798633840591:f8twrst3",
+              "intimacyDelta": 3,
+              "intimacyTotal": 343,
+              "payload": {
+                "x": 845,
+                "y": 712
+              },
+              "createdAt": "2026-12-30T20:30:41.309"
             }
           ],
-          "interactionCount": 87
+          "interactionCount": 148
         },
         "waitedMs": 9
       },
@@ -621,14 +621,14 @@
           "fps": 59.9,
           "state": "idle",
           "stateLabel": "待机",
-          "x": 985,
+          "x": 988,
           "y": 712,
           "ground": 712,
           "vx": -64,
           "vy": 0,
-          "coordsText": "x 985 · y 712 （地面 712）",
+          "coordsText": "x 988 · y 712 （地面 712）",
           "velocityText": "vx -64 px/s · vy 0 px/s · 朝向 left",
-          "blanket": "ground（隐藏） · 889,712 · 盖 0%",
+          "blanket": "ground（隐藏） · 892,712 · 盖 0%",
           "render": "DPR 1 · 1280×720",
           "syncText": "在线 · 已同步",
           "syncStatus": "online"
@@ -637,143 +637,143 @@
       "wakeSync": {
         "ok": true,
         "state": {
-          "x": 940,
+          "x": 943,
           "y": 712,
           "state": "walk",
           "facing": "left",
           "sleeping": false,
           "scale": 1,
           "blanket": {
-            "x": 889,
+            "x": 892,
             "y": 712,
             "unlocked": true,
             "visible": false
           },
-          "intimacy": 222,
+          "intimacy": 368,
           "persisted": true,
-          "updatedAt": "2026-12-30T19:13:58.273",
+          "updatedAt": "2026-12-30T20:38:36.994",
           "recentInteractions": [
             {
-              "id": 205,
+              "id": 294,
               "type": "wake_up",
-              "idempotencyKey": "pet:wake_up:1798629237557:w3pzav7r",
+              "idempotencyKey": "pet:wake_up:1798634316275:lu165u34",
               "intimacyDelta": 2,
-              "intimacyTotal": 222,
+              "intimacyTotal": 368,
               "payload": {
-                "x": 985,
+                "x": 988,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:13:58.273"
+              "createdAt": "2026-12-30T20:38:36.994"
             },
             {
-              "id": 204,
+              "id": 292,
               "type": "sleep_with_blanket",
-              "idempotencyKey": "pet:sleep_with_blanket:1798629235821:r4wm2h77",
+              "idempotencyKey": "pet:sleep_with_blanket:1798634314424:iey67yoj",
               "intimacyDelta": 5,
-              "intimacyTotal": 220,
+              "intimacyTotal": 366,
               "payload": {
-                "x": 1007,
+                "x": 1009,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:13:56.536"
+              "createdAt": "2026-12-30T20:38:35.151"
             },
             {
-              "id": 203,
-              "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798629152156:5jyde5t9",
-              "intimacyDelta": 1,
-              "intimacyTotal": 215,
-              "payload": {
-                "x": 1728,
-                "y": 1032
-              },
-              "createdAt": "2026-12-30T19:12:32.881"
-            },
-            {
-              "id": 198,
+              "id": 284,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628679433:kh1c3il6",
+              "idempotencyKey": "pet:fall_recover:1798633869114:zyvjtutq",
               "intimacyDelta": 3,
-              "intimacyTotal": 214,
+              "intimacyTotal": 361,
               "payload": {
-                "x": 1592,
+                "x": 1599,
                 "y": 1072
               },
-              "createdAt": "2026-12-30T19:04:40.149"
+              "createdAt": "2026-12-30T20:31:09.837"
             },
             {
-              "id": 197,
+              "id": 283,
               "type": "wake_up",
-              "idempotencyKey": "pet:wake_up:1798628669849:xnsidz6g",
+              "idempotencyKey": "pet:wake_up:1798633858659:at471alp",
               "intimacyDelta": 2,
-              "intimacyTotal": 211,
+              "intimacyTotal": 358,
               "payload": {
                 "x": 1232,
                 "y": 708
               },
-              "createdAt": "2026-12-30T19:04:30.579"
+              "createdAt": "2026-12-30T20:30:59.428"
             },
             {
-              "id": 196,
+              "id": 282,
               "type": "sleep_with_blanket",
-              "idempotencyKey": "pet:sleep_with_blanket:1798628668413:dx0a9gfc",
+              "idempotencyKey": "pet:sleep_with_blanket:1798633857006:hx2s496g",
               "intimacyDelta": 5,
-              "intimacyTotal": 209,
+              "intimacyTotal": 356,
               "payload": {
                 "x": 1232,
                 "y": 708
               },
-              "createdAt": "2026-12-30T19:04:29.15"
+              "createdAt": "2026-12-30T20:30:57.758"
             },
             {
-              "id": 195,
+              "id": 281,
               "type": "reset_position",
-              "idempotencyKey": "pet:reset_position:1798628663312:j85piey0",
+              "idempotencyKey": "pet:reset_position:1798633851875:2o85d52x",
               "intimacyDelta": 0,
-              "intimacyTotal": 204,
+              "intimacyTotal": 351,
               "payload": {},
-              "createdAt": "2026-12-30T19:04:24.05"
+              "createdAt": "2026-12-30T20:30:52.603"
             },
             {
-              "id": 194,
+              "id": 280,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628662434:ys7ab7s8",
+              "idempotencyKey": "pet:fall_recover:1798633850944:o3yh9mmc",
               "intimacyDelta": 3,
-              "intimacyTotal": 204,
+              "intimacyTotal": 351,
               "payload": {
                 "x": 650,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:04:23.164"
+              "createdAt": "2026-12-30T20:30:51.678"
             },
             {
-              "id": 193,
+              "id": 279,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628658694:ez0kbf4",
+              "idempotencyKey": "pet:fall_recover:1798633847154:fmbmdlm8",
               "intimacyDelta": 3,
-              "intimacyTotal": 201,
+              "intimacyTotal": 348,
               "payload": {
-                "x": 803,
+                "x": 804,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:04:19.424"
+              "createdAt": "2026-12-30T20:30:47.88"
             },
             {
-              "id": 192,
+              "id": 278,
               "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798628656271:5mzaohbb",
+              "idempotencyKey": "pet:drag_drop:1798633844726:taz495ix",
               "intimacyDelta": 1,
-              "intimacyTotal": 198,
+              "intimacyTotal": 345,
               "payload": {
                 "x": 918,
                 "y": 622
               },
-              "createdAt": "2026-12-30T19:04:17.022"
+              "createdAt": "2026-12-30T20:30:45.463"
+            },
+            {
+              "id": 277,
+              "type": "drag_drop",
+              "idempotencyKey": "pet:drag_drop:1798633843540:kt2uoo1y",
+              "intimacyDelta": 1,
+              "intimacyTotal": 344,
+              "payload": {
+                "x": 968,
+                "y": 712
+              },
+              "createdAt": "2026-12-30T20:30:45.45"
             }
           ],
-          "interactionCount": 88
+          "interactionCount": 149
         },
-        "waitedMs": 816
+        "waitedMs": 805
       },
       "grabbed": {
         "fpsText": "59.9",
@@ -823,131 +823,131 @@
             "unlocked": true,
             "visible": false
           },
-          "intimacy": 226,
+          "intimacy": 372,
           "persisted": true,
-          "updatedAt": "2026-12-30T19:14:02.823",
+          "updatedAt": "2026-12-30T20:38:41.602",
           "recentInteractions": [
             {
-              "id": 207,
+              "id": 298,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798629242099:xys74jci",
+              "idempotencyKey": "pet:fall_recover:1798634320884:a74t3jgn",
               "intimacyDelta": 3,
-              "intimacyTotal": 226,
+              "intimacyTotal": 372,
               "payload": {
                 "x": 841,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:14:02.823"
+              "createdAt": "2026-12-30T20:38:41.602"
             },
             {
-              "id": 206,
+              "id": 295,
               "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798629239254:gwronbdd",
+              "idempotencyKey": "pet:drag_drop:1798634318046:cjl9d44x",
               "intimacyDelta": 1,
-              "intimacyTotal": 223,
+              "intimacyTotal": 369,
               "payload": {
                 "x": 700,
                 "y": 358
               },
-              "createdAt": "2026-12-30T19:13:59.976"
+              "createdAt": "2026-12-30T20:38:38.764"
             },
             {
-              "id": 205,
+              "id": 294,
               "type": "wake_up",
-              "idempotencyKey": "pet:wake_up:1798629237557:w3pzav7r",
+              "idempotencyKey": "pet:wake_up:1798634316275:lu165u34",
               "intimacyDelta": 2,
-              "intimacyTotal": 222,
+              "intimacyTotal": 368,
               "payload": {
-                "x": 985,
+                "x": 988,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:13:58.273"
+              "createdAt": "2026-12-30T20:38:36.994"
             },
             {
-              "id": 204,
+              "id": 292,
               "type": "sleep_with_blanket",
-              "idempotencyKey": "pet:sleep_with_blanket:1798629235821:r4wm2h77",
+              "idempotencyKey": "pet:sleep_with_blanket:1798634314424:iey67yoj",
               "intimacyDelta": 5,
-              "intimacyTotal": 220,
+              "intimacyTotal": 366,
               "payload": {
-                "x": 1007,
+                "x": 1009,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:13:56.536"
+              "createdAt": "2026-12-30T20:38:35.151"
             },
             {
-              "id": 203,
-              "type": "drag_drop",
-              "idempotencyKey": "pet:drag_drop:1798629152156:5jyde5t9",
-              "intimacyDelta": 1,
-              "intimacyTotal": 215,
-              "payload": {
-                "x": 1728,
-                "y": 1032
-              },
-              "createdAt": "2026-12-30T19:12:32.881"
-            },
-            {
-              "id": 198,
+              "id": 284,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628679433:kh1c3il6",
+              "idempotencyKey": "pet:fall_recover:1798633869114:zyvjtutq",
               "intimacyDelta": 3,
-              "intimacyTotal": 214,
+              "intimacyTotal": 361,
               "payload": {
-                "x": 1592,
+                "x": 1599,
                 "y": 1072
               },
-              "createdAt": "2026-12-30T19:04:40.149"
+              "createdAt": "2026-12-30T20:31:09.837"
             },
             {
-              "id": 197,
+              "id": 283,
               "type": "wake_up",
-              "idempotencyKey": "pet:wake_up:1798628669849:xnsidz6g",
+              "idempotencyKey": "pet:wake_up:1798633858659:at471alp",
               "intimacyDelta": 2,
-              "intimacyTotal": 211,
+              "intimacyTotal": 358,
               "payload": {
                 "x": 1232,
                 "y": 708
               },
-              "createdAt": "2026-12-30T19:04:30.579"
+              "createdAt": "2026-12-30T20:30:59.428"
             },
             {
-              "id": 196,
+              "id": 282,
               "type": "sleep_with_blanket",
-              "idempotencyKey": "pet:sleep_with_blanket:1798628668413:dx0a9gfc",
+              "idempotencyKey": "pet:sleep_with_blanket:1798633857006:hx2s496g",
               "intimacyDelta": 5,
-              "intimacyTotal": 209,
+              "intimacyTotal": 356,
               "payload": {
                 "x": 1232,
                 "y": 708
               },
-              "createdAt": "2026-12-30T19:04:29.15"
+              "createdAt": "2026-12-30T20:30:57.758"
             },
             {
-              "id": 195,
+              "id": 281,
               "type": "reset_position",
-              "idempotencyKey": "pet:reset_position:1798628663312:j85piey0",
+              "idempotencyKey": "pet:reset_position:1798633851875:2o85d52x",
               "intimacyDelta": 0,
-              "intimacyTotal": 204,
+              "intimacyTotal": 351,
               "payload": {},
-              "createdAt": "2026-12-30T19:04:24.05"
+              "createdAt": "2026-12-30T20:30:52.603"
             },
             {
-              "id": 194,
+              "id": 280,
               "type": "fall_recover",
-              "idempotencyKey": "pet:fall_recover:1798628662434:ys7ab7s8",
+              "idempotencyKey": "pet:fall_recover:1798633850944:o3yh9mmc",
               "intimacyDelta": 3,
-              "intimacyTotal": 204,
+              "intimacyTotal": 351,
               "payload": {
                 "x": 650,
                 "y": 712
               },
-              "createdAt": "2026-12-30T19:04:23.164"
+              "createdAt": "2026-12-30T20:30:51.678"
+            },
+            {
+              "id": 279,
+              "type": "fall_recover",
+              "idempotencyKey": "pet:fall_recover:1798633847154:fmbmdlm8",
+              "intimacyDelta": 3,
+              "intimacyTotal": 348,
+              "payload": {
+                "x": 804,
+                "y": 712
+              },
+              "createdAt": "2026-12-30T20:30:47.88"
             }
           ],
-          "interactionCount": 90
+          "interactionCount": 151
         },
-        "waitedMs": 813
+        "waitedMs": 818
       },
       "regrab": {
         "start": {
@@ -979,7 +979,7 @@
           "recover",
           "idle"
         ],
-        "fallingVy": 507,
+        "fallingVy": 589,
         "fallingMinY": 522,
         "final": "x 650 · y 712 （地面 712）"
       },
@@ -1028,8 +1028,8 @@
           "h": 1080,
           "cssW": 1920,
           "cssH": 1080,
-          "pixels": 1304,
-          "checksum": 3290132
+          "pixels": 1305,
+          "checksum": 3218633
         },
         "viewport": {
           "w": 1920,
@@ -1052,7 +1052,7 @@
           "recover",
           "idle"
         ],
-        "last": "x 1593 · y 1072 （地面 1072）",
+        "last": "x 1592 · y 1072 （地面 1072）",
         "fps": 59.9
       }
     },
@@ -1085,7 +1085,7 @@
     }
   },
   "errors": [],
-  "finishedAt": "2026-12-30T11:14:58.342Z",
+  "finishedAt": "2026-12-30T12:39:38.262Z",
   "summary": {
     "total": 62,
     "passed": 62,

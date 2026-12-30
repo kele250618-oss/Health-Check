@@ -85,6 +85,8 @@ export interface PetPoseMotionInput {
   progress?: number
   /** 下落垂直速度（px/s，正值向下），用于拉伸程度与阴影衰减。 */
   verticalSpeed?: number
+  /** 散步步态相位 0..1（与 WalkCycle 共用同一时钟）；缺省按 880ms 周期估算。 */
+  phase?: number
   reducedMotion?: boolean
 }
 
@@ -150,18 +152,35 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
         shadowOpacity: 0.68 + 0.06 * breath,
       }
     }
-    case 'walk':
-    case 'run': {
-      const stepHz = input.state === 'run' ? 6.2 : 4.2
-      const swing = Math.sin(sec * Math.PI * 2 * stepHz)
+    case 'walk': {
+      // 呼吸/起伏必须与 WalkCycle 同相位（4 帧 × 220ms = 880ms），每周期随左右脚接触起伏两次；
+      // 之前独立 4.2Hz（238ms）正弦与 150ms 帧率互相拍频，叠加 3px 抬升会呈现高频鬼畜抖动。
+      const phase = Number.isFinite(input.phase)
+        ? clamp01(input.phase as number)
+        : ((t % 880) / 880)
+      const stepWave = 0.5 - 0.5 * Math.cos(phase * Math.PI * 4)
       return {
-        scaleX: 1 + 0.008 * Math.abs(swing),
-        scaleY: 1 - 0.012 * Math.abs(swing),
+        scaleX: 1 - 0.003 * stepWave,
+        scaleY: 1 + 0.006 * stepWave,
         rotation: 0,
         offsetX: 0,
-        offsetY: -Math.abs(swing) * 3,
-        shadowScale: 1.02 - 0.05 * Math.abs(swing),
-        shadowOpacity: 0.84 - 0.08 * Math.abs(swing),
+        offsetY: -0.9 * stepWave,
+        shadowScale: 1 + 0.012 * stepWave,
+        shadowOpacity: 0.85 - 0.02 * stepWave,
+      }
+    }
+    case 'run': {
+      // 慢跑 3 帧 × 110ms = 330ms 一个循环；同样只做贴地微起伏，不整身弹跳。
+      const phase = ((t % 330) / 330)
+      const stepWave = 0.5 - 0.5 * Math.cos(phase * Math.PI * 4)
+      return {
+        scaleX: 1 - 0.005 * stepWave,
+        scaleY: 1 + 0.01 * stepWave,
+        rotation: 0,
+        offsetX: 0,
+        offsetY: -1.2 * stepWave,
+        shadowScale: 1 + 0.018 * stepWave,
+        shadowOpacity: 0.86 - 0.03 * stepWave,
       }
     }
     case 'grabbed': {

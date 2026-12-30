@@ -28,7 +28,11 @@ const props = withDefaults(
   }>(),
   { debug: undefined },
 )
-const emit = defineEmits<{ (e: 'ready', supported: boolean): void }>()
+const emit = defineEmits<{
+  (e: 'ready', supported: boolean): void
+  /** Canvas 图集首帧已绘制完成，外层可安全隐藏 DOM 精灵兜底层。 */
+  (e: 'visual-ready', supported: boolean): void
+}>()
 
 const isDev = Boolean(import.meta.env.DEV)
 const engineRef = ref<InstanceType<typeof PetCanvasRenderer> | null>(null)
@@ -304,16 +308,11 @@ watch(
 
 // ---------------------------------------------------------------- 生命周期
 
-function onReady(ok: boolean) {
-  supported.value = ok
-  emit('ready', ok)
-}
+let sessionInitialized = false
 
-onMounted(() => {
-  mounted = true
-  engine = engineRef.value
-  if (isDev) window.addEventListener('keydown', onKeydown)
-  if (!supported.value || !engine) return
+function initEngineSession(): void {
+  if (!mounted || sessionInitialized || !supported.value || !engine) return
+  sessionInitialized = true
   const client = ensureSync()
   if (debugVisible.value) {
     startDebugTimer()
@@ -325,10 +324,30 @@ onMounted(() => {
     if (mounted && view) engine?.restoreSnapshot(view)
     refreshStats()
   })
+}
+
+function onReady(ok: boolean) {
+  supported.value = ok
+  emit('ready', ok)
+  // 兼容同步 ready 的旧路径；异步就绪时在 onMounted 后由 initEngineSession 兜底初始化。
+  if (ok) initEngineSession()
+  refreshStats()
+}
+
+function onVisualReady(ok: boolean) {
+  emit('visual-ready', ok)
+}
+
+onMounted(() => {
+  mounted = true
+  engine = engineRef.value
+  if (isDev) window.addEventListener('keydown', onKeydown)
+  if (supported.value) initEngineSession()
 })
 
 onBeforeUnmount(() => {
   mounted = false
+  sessionInitialized = false
   stopDebugTimer()
   if (typeof window !== 'undefined') window.removeEventListener('keydown', onKeydown)
   removeDebugGlobal()
@@ -355,7 +374,7 @@ const blanketSummary = computed(() => {
 <template>
   <div class="xiaoxi-living" :class="{ 'is-debug': debugVisible }" data-testid="xiaoxi-pet-living">
     <PetCanvasRenderer ref="engineRef" :pet="pet" :drawer-open="drawerOpen" :debug="debugVisible"
-      @ready="onReady" @action="onEngineEvent" />
+      @ready="onReady" @visual-ready="onVisualReady" @action="onEngineEvent" />
     <section
       v-if="debugVisible"
       class="xiaoxi-pet-debug"

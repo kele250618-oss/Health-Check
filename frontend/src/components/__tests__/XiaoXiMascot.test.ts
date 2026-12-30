@@ -112,25 +112,22 @@ describe('XiaoXiMascot 小析双形态吉祥物', () => {
     vi.unstubAllGlobals()
   })
 
-  it('默认档渲染内联 SVG 标识，不渲染 img 且使用默认皮肤标记', () => {
+  it('默认档头像也统一使用 Q 版立绘，不再渲染几何 SVG 标识', () => {
     const wrapper = mount(XiaoXiMascot)
     const root = wrapper.find('.xiaoxi-mascot')
     expect(root.attributes('data-skin')).toBe('default')
     expect(root.classes()).toContain('xiaoxi-mascot--default')
-    expect(root.find('img.xiaoxi-mascot__img').exists()).toBe(false)
-    const svg = root.find('svg.xiaoxi-mascot__glyph')
-    expect(svg.exists()).toBe(true)
-    expect(svg.attributes('viewBox')).toBe('0 0 32 32')
-    expect(svg.attributes('role')).toBe('img')
-    expect(svg.attributes('aria-label')).toBe('小析')
-    expect(root.find('.xiaoxi-mascot__status--idle').exists()).toBe(true)
+    expect(root.find('svg.xiaoxi-mascot__glyph').exists()).toBe(false)
+    const img = root.find('img.xiaoxi-mascot__img')
+    expect(img.exists()).toBe(true)
+    expect(img.attributes('src')).toBe(asset('idle'))
   })
 
-  it('默认档状态点随状态切换，并可在默认/卡通两形态间互换', async () => {
+  it('默认/卡通两形态切换只改变容器皮肤标记，头像始终为 Q 版立绘', async () => {
     const wrapper = mount(XiaoXiMascot, { props: { state: 'remind' } })
     const root = wrapper.find('.xiaoxi-mascot')
-    expect(root.find('.xiaoxi-mascot__status--remind').exists()).toBe(true)
-    expect(root.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+    expect(root.find('svg.xiaoxi-mascot__glyph').exists()).toBe(false)
+    expect(root.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('remind'))
 
     await wrapper.setProps({ skin: 'cartoon' })
     expect(wrapper.find('.xiaoxi-mascot').attributes('data-skin')).toBe('cartoon')
@@ -139,8 +136,8 @@ describe('XiaoXiMascot 小析双形态吉祥物', () => {
 
     await wrapper.setProps({ skin: 'default', state: 'rest' })
     expect(wrapper.find('.xiaoxi-mascot').attributes('data-skin')).toBe('default')
-    expect(wrapper.find('.xiaoxi-mascot__status--rest').exists()).toBe(true)
-    expect(wrapper.find('img.xiaoxi-mascot__img').exists()).toBe(false)
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('rest'))
+    expect(wrapper.find('svg.xiaoxi-mascot__glyph').exists()).toBe(false)
   })
 
   it('不再叠加圆形套装徽标/帽子配饰贴片：状态完全由立绘帧表达，仅保留数据标记', async () => {

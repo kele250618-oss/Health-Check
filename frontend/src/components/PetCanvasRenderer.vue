@@ -10,14 +10,20 @@ import type { PetStatePayload, PetStateView } from '@/pet/petStateSync'
 import type { PetEngineEventType } from '@/pet/engine'
 import {
   XIAO_XI_WARDROBE_OUTFIT_LIST,
+  XIAO_XI_WAVE_FRAME_COUNT,
+  XIAO_XI_WAVE_FRAME_MS,
   normalizeXiaoXiWardrobeOutfit,
   preloadXiaoXiWardrobeOutfitAtlas,
   xiaoXiWardrobeOutfitAtlasCandidates,
+  xiaoXiWardrobeWaveStripCandidates,
+  xiaoXiWavePose,
 } from '@/config/xiaoxiWardrobe'
 
 const props = defineProps<{ pet: XiaoXiPetApi; drawerOpen: boolean; debug: boolean }>()
 const emit = defineEmits<{
   ready: [ok: boolean]
+  /** Canvas 能力与会话就绪；随后图集加载完成并画出首帧才发出 visual-ready，用于切换隐藏 DOM 精灵。 */
+  'visual-ready': [ok: boolean]
   action: [event: { type: PetEngineEventType; payload?: Record<string, unknown> }]
 }>()
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -49,6 +55,12 @@ let snap = fsm.getSnapshot()
 let blanket: BlanketRenderState = { x: 0, y: 0, mode: 'ground', visible: true, alpha: 1, coverProgress: 0 }
 let raf = 0, frames = 0, fps = 0, sample = 0, previous = 0
 let touched = false, restored = false, pendingGrab = false, dragging = false, hidden = false
+/** 图集就绪前不启动 Canvas 帧循环，避免首屏绘制程序化绿色占位球；由 DOM 精灵无缝兜底。 */
+let disposed = false
+let loopStarted = false
+let visualNotified = false
+/** 收起期间收到过真实的 active 变化：展开时仅对此类变化衔接抓取，避免仅因 edgeTab 展开而重新抓起。 */
+let activeChangedWhileEdged = false
 let seekX = 0
 const sleepPhase = (s: PetStateId) => timeline.interactions.sleep_with_blanket.includes(s) || s === 'wake_up'
 const fallPhase = (s: PetStateId) => timeline.interactions.drag_and_drop.includes(s)
@@ -57,7 +69,7 @@ const progress = () => Math.min(1, snap.stateElapsedMs / (config.states[snap.sta
 const ONE_SHOT_AMBIENT = new Set<PetStateId>(['greet_chat', 'emotions_happy', 'emotions_negative', 'exhausted_hydrate'])
 /** 已播过的一次性环境动作锁存：触发条件不变时不重播（修复“反复触发同一个动作”）。 */
 let ambientLatch: PetStateId | null = null
-const pose = () => {
+const basePose = (): string => {
   // 行为大脑自动动作：空闲态优先展示行为帧（动作结束后由 pet.behaviorPose 清空，回归时间线 idle）。
   const behavior = pet.behaviorPose.value
   if (behavior && snap.state === 'idle' && !busy() && !pet.hovering.value && !pet.dragging.value) return behavior
@@ -68,6 +80,37 @@ const pose = () => {
     return walkFrames[index] ?? walkFrames[0] ?? 'walk_1'
   }
   return config.states[snap.state].frames[pet.reducedMotion.value ? 0 : snap.frameIndex]
+}
+// 8 帧「招手」：悬停问候、开心反馈、自动 greet 行为与右键帧预设「招手」共用同一套 140ms 帧时钟。
+// 触发 key 变化（进入/退出问候）时从第 1 帧重新开始，不在每帧重置；reducedMotion 或条图未就绪时回退旧图集姿态。
+let waveStartKey: string | null = null
+let waveStartMs = 0
+let lastNowMs = 0
+function waveTriggerKey(base: string): string | null {
+  if (pet.reducedMotion.value) return null
+  if (pet.framePreset?.value === 'wave') return 'preset:wave'
+  if (!renderer || typeof renderer.hasWave !== 'boolean' || !renderer.hasWave) return null
+  if (snap.state === 'greet_chat' || snap.state === 'emotions_happy') return `state:${snap.state}`
+  if (snap.state === 'idle' && (base === 'greet' || base === 'happy_wave' || base === 'greet_talk')) {
+    return `pose:${base}`
+  }
+  return null
+}
+const pose = (nowMs = lastNowMs): string => {
+  const base = basePose()
+  const key = waveTriggerKey(base)
+  if (!key) {
+    waveStartKey = null
+    waveStartMs = 0
+    return base
+  }
+  const now = Number.isFinite(nowMs) ? nowMs : 0
+  if (waveStartKey !== key) {
+    waveStartKey = key
+    waveStartMs = now
+  }
+  const index = Math.floor(Math.max(0, now - waveStartMs) / XIAO_XI_WAVE_FRAME_MS) % XIAO_XI_WAVE_FRAME_COUNT
+  return xiaoXiWavePose(index)
 }
 // 朝向唯一来源是 pet.direction（WalkController 在 turn 缓冲结束后才翻面），不读取 FSM 自己比较边界得到的 facing。
 const facing = () => pet.direction.value < 0 ? 'left' : 'right'
@@ -154,6 +197,17 @@ function releaseFromExternal() {
   snap = fsm.getSnapshot()
   signal('dragEnd')
 }
+/**
+ * 还原服务端状态。
+ *
+ * 只恢复服务端独有的睡着/被子状态；x / y / facing / scale 有意以本地为准：
+ * - x / y 由本地已保存位置、当前视口、停靠栏/巡逻轨道与命中层共同约束，直接套用服务端坐标
+ *   可能越界、脱离巡逻轨道或与命中层脱节；
+ * - facing 由本地 WalkController 的实时朝向驱动，旧朝向回放会造成转向抽动；
+ * - scale 以用户本地偏好（localStorage）为最高优先级，服务端旧值不得覆盖；
+ * - touched / busy 时拒绝迟到快照，避免覆盖正在进行的拖拽、睡眠或用户操作。
+ * 被子 x 仅做当前视口边界钳制后恢复。
+ */
 function restoreSnapshot(view: PetStateView) {
   if (!view.persisted || touched || busy() || !renderer) return
   restored = true
@@ -253,7 +307,7 @@ function advance(dt: number) {
 }
 
 function tick(ts: number) {
-  if (!renderer) return
+  if (!renderer || disposed) return
   raf = requestAnimationFrame(tick)
   // 后台标签页：显式暂停推进与绘制；visibilitychange 时 resetClock，回前台不跳帧。
   if (typeof document !== 'undefined' && document.hidden) {
@@ -262,6 +316,7 @@ function tick(ts: number) {
   }
   const dt = previous ? Math.min(config.renderer.maxDeltaTimeMs, Math.max(0, ts - previous)) : 0
   previous = ts
+  lastNowMs = ts
   if (!sample) sample = ts
   if (ts - sample >= 500) {
     fps = Math.round(frames * 10000 / (ts - sample)) / 10
@@ -270,26 +325,66 @@ function tick(ts: number) {
   }
   frames++
   const hide = props.drawerOpen || pet.hidden.value || pet.edgeTab.value
-  if (hidden && hide) return
+  if (hidden && hide) {
+    waveStartKey = null
+    waveStartMs = 0
+    // 抽屉/隐藏/收边期间不绘制；图集已就绪时仍通知外层接管，避免恢复显示后仍停留 DOM 兜底层。
+    if (!visualNotified) {
+      visualNotified = true
+      emit('visual-ready', true)
+    }
+    return
+  }
   hidden = hide
+  if (hidden) {
+    waveStartKey = null
+    waveStartMs = 0
+  }
   if (!hidden) advance(dt)
   const state = motionKey(snap.state)
   const reducedMotion = pet.reducedMotion.value
   const elapsedMs = snap.stateElapsedMs
   const p = progress()
-  const motion = computePoseMotion({ state, elapsedMs, progress: p, verticalSpeed: snap.vy, reducedMotion })
+  const motion = computePoseMotion({
+    state,
+    elapsedMs,
+    progress: p,
+    verticalSpeed: snap.vy,
+    // 散步起伏使用 WalkController/WalkCycle 同一相位，避免独立正弦与步帧互相拍频造成鬼畜。
+    phase: state === 'walk' ? pet.walkPhase?.value : undefined,
+    reducedMotion,
+  })
   renderer.render({
-    nowMs: ts, state, pose: pose(), poseIndex: snap.frameIndex, motion, elapsedMs, progress: p,
+    nowMs: ts, state, pose: pose(ts), poseIndex: snap.frameIndex, motion, elapsedMs, progress: p,
     x: snap.x, y: snap.y, facing: facing(), scale: pet.scale.value, groundY: ground,
     blanket, hidden, reducedMotion, debug: props.debug,
     effect: { dustProgress: state === 'impact_fall' ? p : null, zzz: state === 'sleeping_loop' && !reducedMotion },
   })
+  // 第一帧真实图集已经落到 Canvas 后再交出控制权，避免隐藏 DOM 精灵后闪出空白或程序化占位图。
+  if (!visualNotified) {
+    visualNotified = true
+    emit('visual-ready', true)
+  }
 }
 
 function resetClock() { previous = frames = sample = 0 }
 
+/**
+ * 初始/首套图集就绪后启动 Canvas 帧循环（避免首帧闪出程序化占位图）。
+ * 若首屏全部图集候选（含默认 v4）均加载失败，则以 allowProcedural=true 启动，
+ * 由 PetRenderer 的程序化小析兜底绘制，保证极端离线/资源缺失时 Canvas 仍有输出。
+ */
+function startRenderLoop(allowProcedural = false): void {
+  if (disposed || loopStarted || !renderer) return
+  if (!allowProcedural && !renderer.hasAtlas) return
+  loopStarted = true
+  resetClock()
+  raf = requestAnimationFrame(tick)
+}
+
 let atlasPreloads: ReturnType<typeof preloadXiaoXiWardrobeOutfitAtlas>[] = []
 let atlasRequest = 0
+let waveRequest = 0
 /** 切换穿搭只替换图集纹理源：不重置当前 FSM 状态、帧进度、位置与缩放，加载完成前保留旧图集。 */
 async function applyOutfitAtlas(fallbackToDefault = false): Promise<void> {
   if (!renderer) return
@@ -304,7 +399,27 @@ async function applyOutfitAtlas(fallbackToDefault = false): Promise<void> {
     await renderer.loadAtlas()
   }
 }
-watch(pet.outfit, () => { void applyOutfitAtlas() })
+/** 加载当前穿搭的 8 帧招手条图；webp/png 均失败时清空旧条图，让招手自动回退到当前穿搭图集姿态。 */
+async function applyWaveStrip(outfit: string): Promise<void> {
+  const currentRenderer = renderer
+  if (!currentRenderer || typeof currentRenderer.loadWaveAtlas !== 'function') return
+  const request = ++waveRequest
+  for (const url of xiaoXiWardrobeWaveStripCandidates(outfit)) {
+    const loaded = await currentRenderer.loadWaveAtlas(url)
+    if (!renderer || request !== waveRequest) return
+    if (loaded) return
+  }
+  if (!renderer || request !== waveRequest) return
+  if (typeof currentRenderer.clearWaveAtlas === 'function') currentRenderer.clearWaveAtlas()
+  waveStartKey = null
+  waveStartMs = 0
+}
+watch(pet.outfit, () => {
+  void applyWaveStrip(pet.outfit.value)
+  void applyOutfitAtlas().then(() => {
+    if (renderer?.hasAtlas) startRenderLoop()
+  })
+})
 watch([pet.scale, pet.patrolMode], () => { if (renderer) resize() })
 watch(pet.walking, () => { pet.canvasMotion.patrolX = undefined })
 // pat / hover 的互动眨眼信号 → 立即触发一次 Canvas 眼睑动画；自然眨眼由 PetRenderer 按 nowMs 自主调度。
@@ -312,9 +427,12 @@ watch(() => pet.blinkSignal.value, () => {
   if (!renderer || pet.reducedMotion.value) return
   renderer.requestBlink()
 })
-watch([pet.dragging, pet.edgeTab], ([active, edge]) => {
+watch([pet.dragging, pet.edgeTab], ([active, edge], [previousActive]) => {
   if (!renderer) return
   if (edge) {
+    // 记录收起期间指针按下/松开的真实变化；仅展开时凭它衔接“从侧边标签拖出”，
+    // 避免 active 未变时只因 edgeTab 切换而重抓或误发 dragEnd。
+    if (active !== previousActive) activeChangedWhileEdged = active
     // 进入收回/侧边标签态：若内部仍在拖拽（含 falling/impact 中排队抓取），安全取消拖拽/跌落状态，
     // 不触发 falling/dragEnd 与任何交互上报；回到页面后由新的操作重新开始。
     const wasDragging = dragging
@@ -323,44 +441,66 @@ watch([pet.dragging, pet.edgeTab], ([active, edge]) => {
     if (wasDragging || snap.state === 'grabbed' || fallPhase(snap.state)) resetPosition(false)
     return
   }
-  // 仅在内部确实处于拖拽态时才响应松手，避免从 edgeTab=true 恢复为 false 时误调用 releaseFromExternal()。
+  // 仅响应 active 的真实变化：edgeTab 收起/展开本身不能触发 grab/release；
+  // active 不变时（例如仍按住但已归边）不自动重新抓起，也不在无实际拖拽态时误发 dragEnd。
+  const activeChanged = active !== previousActive
+  const shouldGrabAfterEdge = activeChangedWhileEdged && active
+  activeChangedWhileEdged = false
   if (active) {
-    if (!dragging) grabFromExternal()
-  } else if (dragging) {
+    if ((activeChanged || shouldGrabAfterEdge) && !dragging) grabFromExternal()
+  } else if (dragging && (activeChanged || shouldGrabAfterEdge)) {
     releaseFromExternal()
   }
 }, { flush: 'sync' })
 onMounted(() => {
-  if (!canvas.value || typeof CanvasRenderingContext2D === 'undefined') return emit('ready', false)
+  if (!canvas.value || typeof CanvasRenderingContext2D === 'undefined') {
+    emit('ready', false)
+    emit('visual-ready', false)
+    return
+  }
   renderer = new PetRenderer(canvas.value)
-  if (!renderer.isSupported) { renderer = undefined; return emit('ready', false) }
+  if (!renderer.isSupported) {
+    renderer = undefined
+    emit('ready', false)
+    emit('visual-ready', false)
+    return
+  }
   resize()
   pet.canvasMotion.enabled = true
   resetPosition(false)
   // 预加载 4 套 v6 图集（webp 优先、失败回退 png）；默认运动装沿用既有 v4 图集，保持离线降级路径。
   atlasPreloads = XIAO_XI_WARDROBE_OUTFIT_LIST.map((outfit) => preloadXiaoXiWardrobeOutfitAtlas(outfit.id))
+  window.addEventListener('resize', resize)
+  document.addEventListener('visibilitychange', resetClock)
+  // Canvas 能力同步就绪（供引擎会话/持久化初始化）；视觉接管等图集首帧绘制完成后再由 visual-ready 通知。
+  emit('ready', true)
   const initialOutfit = normalizeXiaoXiWardrobeOutfit(pet.outfit.value)
+  void applyWaveStrip(initialOutfit)
   void (async () => {
     const currentRenderer = renderer
-    if (!currentRenderer) return
+    if (!currentRenderer || disposed) return
     if (initialOutfit === 'sport') {
       // 运动装沿用默认 /pet/v4/spritesheet_all.png（既有离线降级路径）
       await currentRenderer.loadAtlas()
-      return
+    } else {
+      // 非运动装：直接按目标穿搭图集候选加载；全部失败才回退默认图集，避免先加载默认再加载目标造成
+      // 首屏重复加载与两次 buildPoseCache。
+      await applyOutfitAtlas(true)
     }
-    // 非运动装：直接按目标穿搭图集候选加载；全部失败才回退默认图集，避免先加载默认再加载目标造成
-    // 首屏重复加载与两次 buildPoseCache。
-    await applyOutfitAtlas(true)
+    if (disposed || !renderer || renderer !== currentRenderer) return
+    if (currentRenderer.hasAtlas) startRenderLoop()
+    // 非运动装候选与默认 v4 均失败：仍启动循环，由程序化小析兜底，不让 Canvas 永久空白。
+    else startRenderLoop(true)
   })()
-  window.addEventListener('resize', resize)
-  document.addEventListener('visibilitychange', resetClock)
-  raf = requestAnimationFrame(tick)
-  emit('ready', true)
 })
 onBeforeUnmount(() => {
+  disposed = true
   pet.canvasMotion.enabled = false
   pet.canvasMotion.patrolX = undefined
   atlasRequest += 1
+  waveRequest += 1
+  waveStartKey = null
+  waveStartMs = 0
   for (const handle of atlasPreloads) handle.dispose()
   atlasPreloads = []
   cancelAnimationFrame(raf)

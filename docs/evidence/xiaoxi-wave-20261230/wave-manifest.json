@@ -1,0 +1,35 @@
+{
+  "source": "frontend/src/assets/mascot/xiaoxi/source/xiaoxi-wave-sheet.png",
+  "canvas": 320,
+  "cell": 200,
+  "baselineY": 300,
+  "centerX": 160.0,
+  "frameCount": 8,
+  "scale": 0.7939,
+  "outfits": [
+    {
+      "outfit": "sport",
+      "pack": "sport",
+      "accentHue": 180.0,
+      "frames": 8
+    },
+    {
+      "outfit": "casual",
+      "pack": "training",
+      "accentHue": 42.0,
+      "frames": 8
+    },
+    {
+      "outfit": "study",
+      "pack": "review",
+      "accentHue": 222.0,
+      "frames": 8
+    },
+    {
+      "outfit": "rest",
+      "pack": "rest",
+      "accentHue": 270.0,
+      "frames": 8
+    }
+  ]
+}

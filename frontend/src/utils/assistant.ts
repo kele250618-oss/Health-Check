@@ -39,7 +39,7 @@ export function saveAssistantSkin(skin: AssistantSkin): void {
 }
 
 /** 小析四态透明 PNG 版本号：用于覆盖 public 下同名素材后的浏览器缓存刷新。 */
-export const ASSISTANT_MASCOT_ASSET_VERSION = '20261230c'
+export const ASSISTANT_MASCOT_ASSET_VERSION = 'q6-20261230'
 
 function mascotAssetUrl(filename: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')

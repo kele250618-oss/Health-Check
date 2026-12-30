@@ -249,14 +249,14 @@ async function runViewport({ width, height }) {
         imgCount: document.querySelectorAll('img.xiaoxi-mascot__img').length,
       }
     })
-    check(`${tag} 默认档胶囊/问候显示默认 SVG 且无 img`, greetingVisual.fabSkin === 'default'
+    check(`${tag} 默认档也统一展示 Q 版立绘（无 SVG 标识）`, greetingVisual.fabSkin === 'default'
       && greetingVisual.greetingSkin === 'default'
       && /xiaoxi-skin--default/.test(greetingVisual.fabClass || '')
       && /xiaoxi-skin--default/.test(greetingVisual.greetingClass || '')
       && greetingVisual.fabMascotRadius === '8px'
       && greetingVisual.fabMascotBorderColor === defaultGreeting.expectedBorderColor
-      && greetingVisual.hasFabGlyph && greetingVisual.hasGreetingGlyph && greetingVisual.imgCount === 0, JSON.stringify(greetingVisual))
-    check(`${tag} 默认档无吉祥物 PNG 请求`, pngRequests.length === 0, `requests=${pngRequests.length}`)
+      && !greetingVisual.hasFabGlyph && !greetingVisual.hasGreetingGlyph && greetingVisual.imgCount > 0, JSON.stringify(greetingVisual))
+    check(`${tag} 默认档问候头像使用 Q 版 PNG`, pngRequests.some((u) => /xiaoxi-(idle|happy|remind|rest)/.test(u)), `requests=${pngRequests.join(',')}`)
     check(`${tag} 默认档无吉祥物浮动/弹跳动画`, defaultGreeting.animationName === 'none', String(defaultGreeting.animationName))
     check(`${tag} 默认档问候态页面横向溢出 0`, (await overflow(page)) === 0)
     await shot(page, `skin-default-greeting-light-${width}`)
@@ -279,8 +279,9 @@ async function runViewport({ width, height }) {
     const toggle = page.locator('.xiaoxi-skin-toggle')
     check(`${tag} 默认档切换按钮语义正确`, (await toggle.getAttribute('aria-label')) === '切换界面风格为卡通（当前默认）'
       && (await toggle.getAttribute('title')) === '切换界面风格为卡通（当前默认）')
-    check(`${tag} 默认档面板无 img，标题为默认 SVG`, (await page.locator('#xiaoxi-panel img.xiaoxi-mascot__img').count()) === 0
-      && (await page.locator('.xiaoxi-brand__mascot svg.xiaoxi-mascot__glyph').count()) === 1
+    check(`${tag} 默认档面板标题与头像均使用 Q 版 PNG，无 SVG 标识`, (await page.locator('#xiaoxi-panel img.xiaoxi-mascot__img').count()) >= 1
+      && (await page.locator('.xiaoxi-brand__mascot img.xiaoxi-mascot__img').count()) === 1
+      && (await page.locator('#xiaoxi-panel svg.xiaoxi-mascot__glyph').count()) === 0
       && (await page.locator('#xiaoxi-panel').getAttribute('data-xiaoxi-skin')) === 'default')
     const initialBubbleRadii = await page.evaluate(() => {
       const radius = (sel) => {
@@ -297,7 +298,7 @@ async function runViewport({ width, height }) {
       && initialBubbleRadii.chatQuick === '8px', JSON.stringify(initialBubbleRadii))
 
     const chat = await sendQuickChatAndDraft(page)
-    check(`${tag} 默认档对话消息头像为默认 SVG`, chat.hasGlyph && !chat.hasImg && chat.messageCount >= 2, JSON.stringify(chat))
+    check(`${tag} 默认档对话消息头像为 Q 版 PNG`, !chat.hasGlyph && chat.hasImg && chat.messageCount >= 2, JSON.stringify(chat))
     const beforeToggle = await panelMetrics(page)
     check(`${tag} 默认档标题/头像/对话气泡圆角为 8px`, beforeToggle.radii.brand === '8px'
       && beforeToggle.radii.chatAvatar === '8px'
@@ -407,10 +408,11 @@ async function runViewport({ width, height }) {
       draft: document.querySelector('.xiaoxi-chat__input')?.value,
       messages: document.querySelectorAll('.xiaoxi-chat__message').length,
     }))
-    check(`${tag} 再次点击切回默认并写入 default`, finalState.skin === 'default'
-      && finalState.panelSkin === 'default' && finalState.glyphs > 0 && finalState.imgs === 0
+    check(`${tag} 再次点击切回默认并写入 default（Q 版立绘保持）`, finalState.skin === 'default'
+      && finalState.panelSkin === 'default' && finalState.glyphs === 0 && finalState.imgs > 0
       && finalState.messages >= 2, JSON.stringify(finalState))
-    check(`${tag} 深色主题下默认面板标题为默认 SVG`, (await page.locator('.xiaoxi-brand__mascot svg.xiaoxi-mascot__glyph').count()) === 1)
+    check(`${tag} 深色主题下默认面板标题仍为 Q 版 PNG`, (await page.locator('.xiaoxi-brand__mascot img.xiaoxi-mascot__img').count()) === 1
+      && (await page.locator('#xiaoxi-panel svg.xiaoxi-mascot__glyph').count()) === 0)
     await page.mouse.move(8, 8)
     await shot(page, `skin-default-dark-${width}`)
 

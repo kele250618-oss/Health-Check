@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-30T11:17:01.376Z",
+  "ranAt": "2026-12-30T12:39:44.939Z",
   "env": {
     "base": "http://127.0.0.1:5173",
     "account": "student_b"
@@ -58,12 +58,12 @@
     {
       "name": "1280 关闭抽屉：恢复为巡逻桌宠（非箭头）并重新显示底部停靠栏/占位",
       "ok": true,
-      "detail": "{\"edge\":false,\"body\":\"assistant-patrol-on\",\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"canvasPixels\":50,\"fab\":{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--walking xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":856.7,\"y\":616,\"w\":96,\"h\":96,\"right\":952.7,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}}"
+      "detail": "{\"edge\":false,\"body\":\"assistant-patrol-on\",\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"canvasPixels\":50,\"fab\":{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--walking xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":856.8,\"y\":616,\"w\":96,\"h\":96,\"right\":952.8,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}}"
     },
     {
       "name": "1280 关闭后桌宠回到停靠带地面线（bottom=712）",
       "ok": true,
-      "detail": "{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--walking xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":856.7,\"y\":616,\"w\":96,\"h\":96,\"right\":952.7,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}"
+      "detail": "{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--walking xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":856.8,\"y\":616,\"w\":96,\"h\":96,\"right\":952.8,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}"
     },
     {
       "name": "1280 再次点击打开抽屉（用于验证面板静置自动收回）",
@@ -113,7 +113,7 @@
     {
       "name": "1920 关闭抽屉恢复巡逻：重新占底部 112px 且 Canvas 绘制正常",
       "ok": true,
-      "detail": "{\"edge\":false,\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"pixels\":53}"
+      "detail": "{\"edge\":false,\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"pixels\":50}"
     },
     {
       "name": "1920 全程无未捕获脚本错误",
@@ -138,7 +138,7 @@
     {
       "name": "390 关闭抽屉：恢复为右下角桌宠（非箭头）且无停靠栏",
       "ok": true,
-      "detail": "{\"edge\":false,\"pixels\":56,\"dock\":null}"
+      "detail": "{\"edge\":false,\"pixels\":40,\"dock\":null}"
     },
     {
       "name": "390 全程无未捕获脚本错误",
@@ -262,11 +262,11 @@
         "canvasPixels": 50,
         "fab": {
           "cls": "xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--walking xiaoxi-fab--pet xiaoxi-fab--living ",
-          "x": 856.7,
+          "x": 856.8,
           "y": 616,
           "w": 96,
           "h": 96,
-          "right": 952.7,
+          "right": 952.8,
           "bottom": 712,
           "gapBottom": 8,
           "display": "flex",
@@ -483,7 +483,7 @@
     }
   },
   "errors": [],
-  "finishedAt": "2026-12-30T11:18:17.340Z",
+  "finishedAt": "2026-12-30T12:41:02.118Z",
   "summary": {
     "total": 34,
     "passed": 34,
