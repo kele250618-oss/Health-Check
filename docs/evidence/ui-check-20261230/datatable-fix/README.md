@@ -39,4 +39,4 @@
 - 教师端两个演示批次有效样本均 <5，被既有小样本规则整页抑制图表，实库无法打开教师端数据表抽屉（同一 `EChart` 组件已在学生首页、学生历史、管理员分析验证）；管理端另外 4 个分析图同样因小样本抑制未出现，仅验证到治理图。
 - 未跑 Firefox/Safari/真机；抽屉未做独立滚动条美化（沿用全局 `.el-drawer` 样式）。
 - `fullchain_pages_flow.mjs` 仅静态改了关闭抽屉步骤，未在空库 seed 环境完整重跑。
-- 本会话收尾时（14:16）并行会话正在新增小析桌宠相关文件（`XiaoXiPetOverlay.vue`、`useXiaoXiPet.ts`、`assistantWardrobe.ts`），存在未收口类型错误，`vue-tsc --noEmit` / `npm run build` 当前被这些非本轮文件阻塞；提交 `d12964d` 已包含本轮图表抽屉、历史页签修复与对应单测（`StudentHistory.test.ts` 的 `?tab=trend` 用例为本会话收尾时新增，尚未提交）。
+- 本会话收尾时（14:16）并行会话正在新增小析桌宠相关文件（`XiaoXiPetOverlay.vue`、`useXiaoXiPet.ts`、`assistantWardrobe.ts`），存在未收口类型错误，`vue-tsc --noEmit` / `npm run build` 当前被这些非本轮文件阻塞；提交 `eb0d3a5` 已包含本轮图表抽屉、历史页签修复与对应单测（`StudentHistory.test.ts` 的 `?tab=trend` 用例为本会话收尾时新增，尚未提交）。

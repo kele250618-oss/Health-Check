@@ -2,15 +2,15 @@
 
 - 审计时间：2026-12-28 13:25（Asia/Shanghai；动态快照）
 - 审计性质：只读；未执行 `git add/commit/push/reset/checkout/stash/clean`，未改业务代码、迁移、数据库或文档（仅新建本文件）。
-- 审计范围：`HEAD=d5b2387` 后的 13:01～13:11 UI 收口、`docs/evidence/ui-audit/fix-2026-12-27/overlays` 巡检证据、README/待开发 README/需求实现文档/需求分析交接文档、`frontend/pnpm-lock.yaml`、`docs/evidence/final-freeze-20261228` 进行中产物。
+- 审计范围：`HEAD=8e9c10e` 后的 13:01～13:11 UI 收口、`docs/evidence/ui-audit/fix-2026-12-27/overlays` 巡检证据、README/待开发 README/需求实现文档/需求分析交接文档、`frontend/pnpm-lock.yaml`、`docs/evidence/final-freeze-20261228` 进行中产物。
 - 重要：本审计与 task-26（UI 验证）、task-27（后端回归）、task-28（证据矩阵）并行；`overlays`、`final-freeze` 数字仍在变化。**冻结前必须重新 `git status` 并等待 task-26/27/28 收口。**
 
 ## 0. 结论摘要
 
 1. **任务描述中的“216 项 / 206 张 overlay”已过期。** 13:25 实际为 **496 项 dirty（165 M + 331 未跟踪）**；`overlays` **484 项 dirty / 实际 636 个文件（45.7 MB）**。其中 **核心 overlay 204 项 dirty（356 文件 / 26.8 MB）** 与“206”接近；另有 **mock-training 162 + mock-popovers 118 = 280 个文件 / 18.9 MB** 不在 206 口径内且未在 `overlays/README` 登记。
-2. **`HEAD=d5b2387`、Flyway V21、43 张业务表、前端 44 文件/253 项**与当前一致。
+2. **`HEAD=8e9c10e`、Flyway V21、43 张业务表、前端 44 文件/253 项**与当前一致。
 3. **后端“23/198”与“当前实跑 196”不一致**：`docs/evidence/final-freeze-20261228/backend-full.log`（13:25）为 **196 项**；`backend/target/surefire-reports` 共 23 个报告、数值合计 198，其中包含独立 `AnalyticsPerformanceBenchmark`（1）和已无源文件的旧 `ResolverProbeTest`（1）；**默认 `mvn test` 实为 21 个测试类/196 项**。README、需求分析交接、待开发 README、test-record §73、progress §103 的 23/198 需统一修正或加脚注。
-4. **03:27 交接快照已过时**：`docs/需求分析交接文档.md` 写“生成前仅有未跟踪 `frontend/pnpm-lock.yaml`”，当前有 5 个 UI 源码、3 个文档、1 个新交接文档、484 个 overlay 等未提交；`docs/待开发与未完成功能/README.md` 仍保留“HEAD=0ab0c97 / 105 项 / EXAM-03 未提交”等历史句子，虽有 03:27 补记，仍易误读。
+4. **03:27 交接快照已过时**：`docs/需求分析交接文档.md` 写“生成前仅有未跟踪 `frontend/pnpm-lock.yaml`”，当前有 5 个 UI 源码、3 个文档、1 个新交接文档、484 个 overlay 等未提交；`docs/待开发与未完成功能/README.md` 仍保留“HEAD=fac5781 / 105 项 / EXAM-03 未提交”等历史句子，虽有 03:27 补记，仍易误读。
 5. **建议不把 `frontend/pnpm-lock.yaml` 纳入本次提交**：项目实际使用 npm（`frontend/package-lock.json` 已跟踪；`package.json` 无 `packageManager`；README/脚本均 npm）。该文件是 72,856 B 的 pnpm 9 锁文件，来源未确认；保留本地/ignore，避免双锁。
 6. **核心 overlay 建议随 UI 收口纳入证据提交**；**mock-training/mock-popovers 暂不混入核心提交**（补 README/索引后再单独处理，否则保留本地/ignore）。`overlays/README` 的 44/253 是当前值；外层 `fix-2026-12-27/README` 的 35/162 已过时。
 7. **最终冻结证据的 `.log` 被 `*.log` 忽略**：`docs/evidence/final-freeze-20261228/*.log` 当前不会入库；必须 `git add -f` 或加 `!docs/evidence/final-freeze-20261228/*.log` 例外，并与 `freeze-audit.md` 等 Markdown 一起提交。
@@ -19,7 +19,7 @@
 
 | 项 | 当前事实 | 说明 |
 | --- | --- | --- |
-| Git | `HEAD=d5b2387`（origin/main）；工作区 496 项（165 M + 331 ??） | task-26/27/28 尚在写；`git status` 会继续变 |
+| Git | `HEAD=8e9c10e`（origin/main）；工作区 496 项（165 M + 331 ??） | task-26/27/28 尚在写；`git status` 会继续变 |
 | 前端测试 | 44 个测试文件；文档记录 44 文件/253 项 | 当前 `final-freeze/vitest.log` 仍为 3 B（进行中），不要引用未完成日志 |
 | 后端测试 | 默认 **21 类/196 项**；surefire 目录 23 报告/198（含 perf 1 + 旧 `ResolverProbeTest` 1） | 最新 `final-freeze/backend-full.log` 为 196 项，BUILD SUCCESS；23/198 不是默认 `mvn test` 数 |
 | 迁移/表 | V1～V21；`CREATE TABLE` 43 处；文档 V21/43 表一致 | 只查迁移脚本，未查运行库 |
@@ -55,8 +55,8 @@
 
 ### 2.3 文档（3 modified + 1 untracked）
 
-- `README.md`：仅新增“最新需求分析交接入口（03:27，d5b2387 后）”与文档索引补链（+3 行）；**未反映 13:01～13:11 UI 收口、overlay 与 196 项实跑**。
-- `docs/待开发与未完成功能/README.md`：在 03:15 快照上追加 03:27 补记（+2 行）；正文仍有 `HEAD=0ab0c97 / 105 项未提交 / EXAM-03、FR-07、FR-08 尚未提交`（例如第 4、5、22 行），与 `d5b2387` 冲突。
+- `README.md`：仅新增“最新需求分析交接入口（03:27，8e9c10e 后）”与文档索引补链（+3 行）；**未反映 13:01～13:11 UI 收口、overlay 与 196 项实跑**。
+- `docs/待开发与未完成功能/README.md`：在 03:15 快照上追加 03:27 补记（+2 行）；正文仍有 `HEAD=fac5781 / 105 项未提交 / EXAM-03、FR-07、FR-08 尚未提交`（例如第 4、5、22 行），与 `8e9c10e` 冲突。
 - `docs/需求实现文档.md`：追加 03:27 交接入口链接（+2 行）；顶部仍有 03:27 前历史快照，需与本轮状态区分。
 - `docs/需求分析交接文档.md`：**untracked**，03:27 快照；写“生成前仅未跟踪 pnpm-lock”，当前为 496 项 dirty；23/198、03:13 D 61/61 等需更新/限定；应随文档组提交，但**提交前先更新顶部状态**。
 
@@ -75,7 +75,7 @@
 | --- | --- | --- | --- | --- |
 | C1 | task-29 描述；`overlays` 现状 | “216 项脏工作区 / 206 张 overlay” | 13:25 实际 **496 项 dirty**；overlay **484 dirty / 636 实际**；核心 204 + mock 280 | 以本审计实际数为准；更新 task/交接；不要把 206 写成总数 |
 | C2 | README:20、197；需求分析交接:29、154；待开发 README:19；test-record:907、925；progress:2063、2092 | “后端 23 类/198 项”与“21 类/196 项”并存 | 最新 `final-freeze/backend-full.log` **196**；`surefire` 23 报告合计 198，含 perf 1 + 无源旧 probe 1；默认 21 类/196 | 统一写“默认 21 类/196；23 报告/198 含独立性能基准与旧 probe”；更新 23/198 的当前位置或加脚注 |
-| C3 | 需求分析交接:5、27、53；待开发 README:4、5、8、22 | 03:27 仅 `pnpm-lock` 未跟踪；03:15 HEAD=0ab0c97/105 项；“EXAM-03 等尚未提交” | `HEAD=d5b2387`；当前 496 项 dirty，含 5 源码/484 overlay/3 文档/1 新文档/lock | 更新交接顶部为“03:27 后 13:01～13:11 UI 收口 dirty”；把 03:15 段落明确标历史 |
+| C3 | 需求分析交接:5、27、53；待开发 README:4、5、8、22 | 03:27 仅 `pnpm-lock` 未跟踪；03:15 HEAD=fac5781/105 项；“EXAM-03 等尚未提交” | `HEAD=8e9c10e`；当前 496 项 dirty，含 5 源码/484 overlay/3 文档/1 新文档/lock | 更新交接顶部为“03:27 后 13:01～13:11 UI 收口 dirty”；把 03:15 段落明确标历史 |
 | C4 | `docs/evidence/ui-audit/fix-2026-12-27/README.md` | 35 文件 162 项 | 当前 overlay README/测试为 **44 文件 253 项** | 更新外层 README，或标注“03:15 历史值”；与 `overlays/README` 一致 |
 | C5 | `overlays/README.md`；mock 目录 | 只列 206 核心范围，未提 mock-training/mock-popovers；mock-popovers 无 README | mock 280 文件/18.9 MB 已存在；mock-training 有 44/253 README；mock-popovers 只有 before | 核心与 mock 明确分开；mock 补 README/索引后再提交，否则 ignore/本地 |
 | C6 | `README`/`需求实现`/`需求分析交接` | 03:27 快照、03:13 阶段 D 61/61；未提 13:01 UI 改动 | UI 源码 5 文件在 13:01～13:11 修改；`fullchain_*` 61/61 早于这些改动 | 最终冻结前按 UI 收口后重跑阶段 D/受影响页面，或明确写“D 结果早于 UI 收口”；不要写成 UI 后回归 |
@@ -86,7 +86,7 @@
 | C11 | `README`/`待开发 README`/`需求实现` | 文档修改仅为 03:27 链接 | 未覆盖当前 13:01～13:11 UI 收口、overlay、196 实跑 | 文档组提交前补“最终冻结/13:xx UI 收口”说明，或明确 03:27 为历史快照 |
 | C12 | `overlays` 计数 | 13:00～13:12 390 文件；当前 636 实际 | 13:12 后 mock 增加；overlay 仍在变 | 冻结前再次 `git status`；固定清单后再 add |
 
-已核实正确、无需改的：`HEAD=d5b2387`；V21/43 表；前端 44 文件/253 项；`AnalyticsPerformanceBenchmark` 为独立类；`fullchain_auth_flow`/`fullchain_pages_flow` 61/61 的时点为 03:13（需标明早于 UI 收口）。
+已核实正确、无需改的：`HEAD=8e9c10e`；V21/43 表；前端 44 文件/253 项；`AnalyticsPerformanceBenchmark` 为独立类；`fullchain_auth_flow`/`fullchain_pages_flow` 61/61 的时点为 03:13（需标明早于 UI 收口）。
 
 ## 4. 建议提交分组与顺序
 
@@ -112,7 +112,7 @@
 **组 3：文档/交接（组 1/2/4 数字稳定后）**
 
 - `README.md`、`docs/待开发与未完成功能/README.md`、`docs/需求实现文档.md`、`docs/需求分析交接文档.md`
-- 更新：03:27 快照 → 当前 13:xx UI 收口/最终冻结状态；23/198 → 默认 21/196（保留报告口径脚注）；03:15 HEAD=0ab0c97/105 标历史；层叠 README 35/162 → 44/253；`pnpm-lock` 状态；链接 `final-freeze`。
+- 更新：03:27 快照 → 当前 13:xx UI 收口/最终冻结状态；23/198 → 默认 21/196（保留报告口径脚注）；03:15 HEAD=fac5781/105 标历史；层叠 README 35/162 → 44/253；`pnpm-lock` 状态；链接 `final-freeze`。
 - 建议 message：`docs: 最终冻结状态与 196 后端/253 前端口径同步`
 
 **组 4：最终冻结证据（task-26/27/28 收口后）**
@@ -175,7 +175,7 @@ cd backend
 # 禁止对开发库/真实数据做破坏性操作；不调用真实模型/高德作为通过条件。
 ```
 
-**冻结前必须确认**：task-26/27/28 已完成；`final-freeze` 四类证据 md/log 齐备；`git diff` 中 5 个源码文件与 UI 证据一致；文档数字为 **21 类/196 项、44 文件/253 项、V21/43 表、HEAD d5b2387**；`overlays` 核心与 mock 已分开；`pnpm-lock` 未入库；`git status` 只剩明确忽略的本地文件。
+**冻结前必须确认**：task-26/27/28 已完成；`final-freeze` 四类证据 md/log 齐备；`git diff` 中 5 个源码文件与 UI 证据一致；文档数字为 **21 类/196 项、44 文件/253 项、V21/43 表、HEAD 8e9c10e**；`overlays` 核心与 mock 已分开；`pnpm-lock` 未入库；`git status` 只剩明确忽略的本地文件。
 
 ## 7. 最终建议
 

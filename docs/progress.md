@@ -1395,7 +1395,7 @@ RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。�
 - **脚本适配**：`tests/e2e/browser_flow.mjs` 按 12-26 UI 改版更新断言入口，保留原有 25 步覆盖：① 学生首页报告从内联改为「教师解读报告」页签，点击「阅读解读报告」后校验固定模板引用事实；② 历史页拆为「成绩对比 / 可比趋势 / 全部记录」页签，分别校验可比性、趋势图和详情抽屉；③ 教师首页批次按钮文案由「进入批次」改为「进入成绩登记」。新增 `10b-student-report.png`、`11b-student-history-trend.png` 两张证据截图。
 - **执行顺序**：备份演示库（`.runtime/h02-backup-20261227-015929/health_check-before.sql` 与 `evidence/`）→ 停止旧后端（JDK 25 实例）→ `DROP/CREATE DATABASE health_check` → JDK 17 启动后端（Flyway 成功应用 14 个迁移）→ `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080` → `HC_FRONTEND=http://127.0.0.1:5173 node tests/e2e/browser_flow.mjs`。
 - **实测结果**：退出码 **0**；**通过步骤 25 项**；浏览器控制台/页面无未预期错误。日志见 [`docs/evidence/browser-flow-latest.log`](evidence/browser-flow-latest.log)。本轮写/重生成 30 张截图（25 张内容更新、2 张新增、3 张字节不变）；`docs/evidence/res02-live/` 与 `tests/e2e/docs/` 为并行会话产物，未纳入本轮 H-02。
-- **边界与待办**：本次运行对应当前工作区（commit `bdc453e` + 并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动），属当前工作区实测，不替代最终代码冻结后的复跑。**H-04c 补注（2026-12-27）**：§66 的 30 张截图与 `browser-flow-latest.log` 为更名前（FitInsight）旧品牌；post-freeze 工作区前端 32 文件 138 项、品牌 FitInsight，尚未重跑 `browser_flow`；待 H-04c 最终冻结。25 步脚本仍不新增对 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口的浏览器断言；这些已有自动化/定向证据，不能写成 `browser_flow` 已覆盖。`docs/regression/20261227-0122` 是 01:27 回归前的证据归档，H-02 后相关截图已刷新。H-03 全量数字统一仍需在最终代码/测试冻结后执行。
+- **边界与待办**：本次运行对应当前工作区（commit `a3b0ba9` + 并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动），属当前工作区实测，不替代最终代码冻结后的复跑。**H-04c 补注（2026-12-27）**：§66 的 30 张截图与 `browser-flow-latest.log` 为更名前（FitInsight）旧品牌；post-freeze 工作区前端 32 文件 138 项、品牌 FitInsight，尚未重跑 `browser_flow`；待 H-04c 最终冻结。25 步脚本仍不新增对 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口的浏览器断言；这些已有自动化/定向证据，不能写成 `browser_flow` 已覆盖。`docs/regression/20261227-0122` 是 01:27 回归前的证据归档，H-02 后相关截图已刷新。H-03 全量数字统一仍需在最终代码/测试冻结后执行。
 
 ### 67. 品牌更名为 FitInsight（2026-12-27，Asia/Shanghai）
 
@@ -1409,14 +1409,14 @@ RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。�
 - 历史证据：`docs/evidence/` 下既有截图/归档中的旧品牌未重拍（历史时点证据）；`docs/evidence/all-pages/index.html` 与 UI 审计 metrics 仍保留旧品牌字样。
 - 验证：`npm run typecheck` 0 错误；Vitest **32 文件/138 项通过**（当前工作区并发新增测试后）；`npm run build` 成功；临时 Vite 5175 上登录页 `title=登录 · FitInsight`、`h1=FitInsight`、品牌文字 `FitInsight` 已核验（该临时端口因 CSRF/Origin 限制未完成登录，仅验证品牌展示）。
 - 本次未改后端、API、路由路径、数据库、评分算法；未提交/推送，等待与其余并发改动统一分组提交。
-- **H-04c 待收口（不属 `a0f2cc9` 冻结基线）**：post-freeze 工作区前端 **32 文件 138 项**（29/124 + NotificationPanel/AdminItems/AdminRules/format 新增 14 项）、品牌 FitInsight、新增公告弹层/约束说明弹窗；**H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、尚未重跑**；性能最新 02:21 报告 worst 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）。以上均待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+- **H-04c 待收口（不属 `bcbde21` 冻结基线）**：post-freeze 工作区前端 **32 文件 138 项**（29/124 + NotificationPanel/AdminItems/AdminRules/format 新增 14 项）、品牌 FitInsight、新增公告弹层/约束说明弹窗；**H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、尚未重跑**；性能最新 02:21 报告 worst 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）。以上均待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `bcbde21`）。
 
-**H-04c 审计（integrator，02:36）**：post-freeze 外部改动自洽；当前工作区前端 32 文件 138 项、typecheck/build 通过；新增公告弹层/品牌 FitInsight/约束说明弹窗；H-02 的 30 张截图与 browser-flow 日志为更名前旧品牌、尚未重跑；性能最新 02:21 报告 worst 469.009 ms（含并行负载），398.5 ms 为 `a0f2cc9` 冻结时点独立日志，329.9 ms 历史，报告 md 已同步 469.0；正式冻结 commit 仍 `a0f2cc9`，H-04c 未提交。**以上均不作最终基线。**
+**H-04c 审计（integrator，02:36）**：post-freeze 外部改动自洽；当前工作区前端 32 文件 138 项、typecheck/build 通过；新增公告弹层/品牌 FitInsight/约束说明弹窗；H-02 的 30 张截图与 browser-flow 日志为更名前旧品牌、尚未重跑；性能最新 02:21 报告 worst 469.009 ms（含并行负载），398.5 ms 为 `bcbde21` 冻结时点独立日志，329.9 ms 历史，报告 md 已同步 469.0；正式冻结 commit 仍 `bcbde21`，H-04c 未提交。**以上均不作最终基线。**
 
 
 ### 68. H-03 全量文档数字与证据时点统一（2026-12-27 02:37，Asia/Shanghai；仅文档）
 
-按 task-2/H-03 执行全量文档数字、状态与证据时点统一；**未改代码、迁移、测试、证据文件或论文图形，未运行 Maven/Vitest/构建/浏览器/性能/真实模型，未提交**。冻结时点为 commit `a0f2cc9`（2026-12-27 02:18:06，49 files）；**不是最终工作区冻结**：post-freeze 并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；EXAM-04 公告弹层新需求、品牌名 FitInsight、图 2-1 等），待 H-04c 复核，不代表最终冻结基线。
+按 task-2/H-03 执行全量文档数字、状态与证据时点统一；**未改代码、迁移、测试、证据文件或论文图形，未运行 Maven/Vitest/构建/浏览器/性能/真实模型，未提交**。冻结时点为 commit `bcbde21`（2026-12-27 02:18:06，49 files）；**不是最终工作区冻结**：post-freeze 并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；EXAM-04 公告弹层新需求、品牌名 FitInsight、图 2-1 等），待 H-04c 复核，不代表最终冻结基线。
 
 **统一后的冻结时点基线（详见 `docs/需求实现文档.md` §1/§7.3、`docs/test-record.md` §47）**
 - 规模：V1～V14 / 39 张业务表 / 26 Controller / 147 条唯一路径（146 映射注解）/ `views` 41 个 `.vue`（38 页面 + 3 嵌入组件）。
@@ -1424,7 +1424,7 @@ RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。�
 - 前端：29 文件 124 项 + typecheck/build（H-04b 冻结前 24.9 s / 31.4 s / 17.0 s，`docs/regression/20261227-0214/results.txt`）；**post-freeze 工作区为 32 文件 138 项（含 NotificationPanel/AdminItems/AdminRules/format 新增 14 项），typecheck/build 通过；待 H-04c**。
 - 浏览器：`browser_flow.mjs` 25/25（2026-12-27 02:04；`docs/evidence/browser-flow-latest.log` 已入库）；**边界**：传统主链路，未新增 V14 通知/账号导入/样例导出/GB_2014 新入口断言；H-04b 未重跑；**H-02 的 30 张截图与日志为更名前旧品牌；post-freeze 工作区尚未重跑，待 H-04c**。
 - 性能：冻结时点证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；未更新落盘报告）；329.9 ms 为冻结提交内 12-26 01:25 历史报告；post-freeze 02:21 报告 worst 469.009 ms（含并行负载；工作区 `analytics-perf-5000.{json,md}` 已同步 469.0）未提交、待 H-04c，不作冻结基线。
-- 证据：`a0f2cc9` 时 `git ls-files docs/evidence` = **374**；`docs/regression/20261227-0122`、`docs/regression/20261227-0214` 与关键日志已 `git add -f` 入库；`.gitignore` 未改；`res02-live/`、`tests/e2e/docs/`、`docs/evidence/a17/`、task-4 新文件等未纳入冻结基线。
+- 证据：`bcbde21` 时 `git ls-files docs/evidence` = **374**；`docs/regression/20261227-0122`、`docs/regression/20261227-0214` 与关键日志已 `git add -f` 入库；`.gitignore` 未改；`res02-live/`、`tests/e2e/docs/`、`docs/evidence/a17/`、task-4 新文件等未纳入冻结基线。
 - 人工/边界：RES-01 工作簿 35 例（C01～C32 + S01～S03），人工签核 0 例；RES-02 基线套缺 20 MODEL、`res02-live/` 20 份未入库/权威套未定、人工双评 0 组；A17 仍部分（物理打印/PDF、真实读屏、灰度、键盘全程、200%/跨浏览器未闭环；task-3 后续产出不写成已验收）；EXAM-01/06 方案 B、AI-01/04/05/07 等决策项未实施（AI-01 如需新迁移应为 V15+）；V14/GB 新入口未进 browser_flow。
 
 **本轮文档改动（仅文档；未改代码/测试/证据/图；未提交，由 lead/integrator 统一提交）**
@@ -1462,7 +1462,7 @@ RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。�
 - 原 Vite 5173 曾因 esbuild service 停止而 500，本轮验证前重启了 5173（未改端口/配置）；验证结束后保留运行。上述浏览器验证为 mock 通知响应，不能替代真实数据/真实外部渠道验收。
 
 **边界与待办**
-- 本次改动属 `a0f2cc9` 冻结时点之后的 post-freeze 工作区，尚未提交；与品牌 FitInsight、AdminItems/AdminRules、约束说明弹窗等并行改动一起待 **H-04c** 收口。final 冻结时应重新跑受影响回归并决定是否重跑 H-02/浏览器证据。
+- 本次改动属 `bcbde21` 冻结时点之后的 post-freeze 工作区，尚未提交；与品牌 FitInsight、AdminItems/AdminRules、约束说明弹窗等并行改动一起待 **H-04c** 收口。final 冻结时应重新跑受影响回归并决定是否重跑 H-02/浏览器证据。
 - 未新增 E2E 脚本或 `docs/evidence` 归档；浏览器截图仅在本地 `.runtime/notice-check/`。外部短信/微信/邮件、公告后台发布/编辑、富文本/Markdown、通知删除、未读轮询/WebSocket、通知类型与 API 契约变更均未做（明确不做）。
 - 仍待用户/校方确认的既有决策门控项（EXAM-06、AI-01、AI-07、EXAM-01、AI-09、FR-06 R08/R09）与本项无关，状态不变。
 
@@ -1523,7 +1523,7 @@ pm run build 成功。
 
 ### 79. 会话与登录回跳收口及全量回归（2026-12-27 23:03，Asia/Shanghai）
 
-**2026-12-27 23:03 工作区回归基线（Asia/Shanghai）** · 以 `7c2e679` 加未提交源码为准。Flyway V14、39 张业务表、GB_2014 v1 共 8 组 1004 条。后端 17 类 155 项、前端 35 文件 162 项全部通过，类型检查及生产构建通过。 见[测试记录 §56](test-record.md)。
+**2026-12-27 23:03 工作区回归基线（Asia/Shanghai）** · 以 `af4d99a` 加未提交源码为准。Flyway V14、39 张业务表、GB_2014 v1 共 8 组 1004 条。后端 17 类 155 项、前端 35 文件 162 项全部通过，类型检查及生产构建通过。 见[测试记录 §56](test-record.md)。
 
 保留已有角色映射、登录目标解析、多标签页校验、学生扩展页与管理端帮助提示。修复过期的焦点校验响应误清新登录态，补足 401 处理与旧响应测试。修正管理员审计说明，未引入 AI 复核门控或改动权限、数据库。仅冻结验证记录，未提交或清理其他工作区成果。
 
@@ -1809,7 +1809,7 @@ unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + N
 
 ### 92. V17 工作区核心 C 链复跑与阶段 D 最终结果（2026-12-28 00:47～00:57，Asia/Shanghai；非最终冻结）
 
-并行会话在 00:44～00:46 提交 `c6fab56`/`2009e28`（含 V17 教师事件通知）后，本会话在隔离库/端口上复跑当前工作区：
+并行会话在 00:44～00:46 提交 `ad278a5`/`53bf4d4`（含 V17 教师事件通知）后，本会话在隔离库/端口上复跑当前工作区：
 
 - **阶段 A**：后端 **19 类 172 项**通过，0 失败/错误/跳过，`BUILD SUCCESS`，00:48；前端 typecheck 退出 0、**40 文件 197 项**通过、build 成功（00:48）。证据 `stageA-*-final-v17.log`。
 - **核心 C（V17 当前）**：`browser_flow` **25/25**（00:54）；`growth_flow` **19/19**（00:54）；`aud_flow` **退出 0**，25.172 s（00:55）；`aud03_local` **4/4**，8.199 s（00:55）；`analytics_flow` **10/10**（00:56；`AnalyticsIntegrationTest` 13/13）。证据 `browser-flow-v17.log`、`growth-flow-v17.log`、`aud-flow-v17.log`、`aud03-local-v17.log`、`analytics-flow-v17.log`、`stageC-analytics-fixture-v17.log`。
@@ -1827,7 +1827,7 @@ unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + N
 - **阶段 D（V17）**：外部 ullchain_auth_flow 61/61、ullchain_pages_flow 61/61；团队/外部 ull_chain_d_suite.mjs 四角色套件全部通过（stageD-role-suite-final-20261228-0103.log）；ull_chain_audit.mjs 单次 v2 在 health_check_chain_v17 + 18081/5176/5177 + 01:04:12 新版脚本上 **19/19 PASS、0 FAIL/0 SKIP、退出码 0**（01:06:14–01:07:47，wall 92.4s；26 张截图+1 CSV；	ask25v2-audit-single.log、	eam/audit-single-19-v2/）。v1（chain_final）16/1/2 为夹具缺 SCHEDULED 无日志课次 + 旧脚本未豁免预期 409，保留记录。
 - **产品修复**：GrowthTemplateService 允许 status=REJECTED 筛选（教师端“已驳回”422）；V17 audit P1-03b 通过。其余 audit 早期失败均为脚本/夹具问题（P0-05 时序、P1-06 page.innerText、P1-04/04b 夹具）。
 - **团队边界**：team-20 复用/核验 external 五链；task-25 v2 核验时外部 18080/5173/5175 残留 preview 未停、未动 external 原始日志；18081/5176/5177 已释放；无我方残留进程。
-- **仍未完成**：未提交/未最终冻结（HEAD 7c2e679 + dirty 200+）；H-04c 按组提交和日志 force-add、H-03 最终数字统一待做；物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项未验证；外部个别 README 仍有旧数字（team/lead-stageD-auth、D-results-final.md），已在本团队核验文档标注。
+- **仍未完成**：未提交/未最终冻结（HEAD af4d99a + dirty 200+）；H-04c 按组提交和日志 force-add、H-03 最终数字统一待做；物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项未验证；外部个别 README 仍有旧数字（team/lead-stageD-auth、D-results-final.md），已在本团队核验文档标注。
 
 ### 94. 顶栏账户区“去 UI 味”视觉精修与回退备份（2026-12-28 01:16～01:25，Asia/Shanghai；未提交）
 
@@ -2518,7 +2518,7 @@ pm run build：成功（Vite 构建通过），退出码 0。
 
 ### 124. 全站 UI 修复复核与补充修复（2026-12-28 20:35～21:05，Asia/Shanghai；未提交）
 
-按 `docs/UI修复整合说明_2026-12-28.md`、本文件 §112～§120 与当前代码复核全站 UI；以 `4ccc072` 及工作区并行 DOC-01/TEST-01 为基线，已满足项不重复改写，仅修复复核确认的缺口；不改后端、数据库、接口、路由、权限与业务规则，不新增依赖。
+按 `docs/UI修复整合说明_2026-12-28.md`、本文件 §112～§120 与当前代码复核全站 UI；以 `a2b806d` 及工作区并行 DOC-01/TEST-01 为基线，已满足项不重复改写，仅修复复核确认的缺口；不改后端、数据库、接口、路由、权限与业务规则，不新增依赖。
 
 **复核结论**
 - UI-01：管理端顶层顺序为系统治理台/统计分析与可视化/免测与批次总览，分组顺序为训练与营养→教学视角→基础与权限→系统运维；`/admin/users`、`/admin/audit`、`/admin/growth/templates` 自动展开索引分别为 2/3/0，`/admin/users` 展开 `sidebar-group-admin-access`；15 项、15 tooltip 与不变文案保持不变。
@@ -2546,7 +2546,7 @@ pm run build：成功（Vite 构建通过），退出码 0。
 
 ### 125. SEC-01c 管理员重置密码 + 强制首次改密（2026-12-28 21:01～21:36，Asia/Shanghai；未提交；最终全量已实跑）
 
-按用户授权实现 SEC-01c：在不接短信/邮箱自助找回、不做公开注册的前提下，把“忘记密码”指引与管理员“账号管理”打通为“校内线下核验 → 管理员重置并一次性发放临时密码 → 首次登录强制改密 → 旧密码/旧会话失效 → 审计”闭环。**21:22～21:36 收尾轮补齐并完成最终验证；以下均为当前工作区未提交状态，基于 `HEAD=4ccc072`。**
+按用户授权实现 SEC-01c：在不接短信/邮箱自助找回、不做公开注册的前提下，把“忘记密码”指引与管理员“账号管理”打通为“校内线下核验 → 管理员重置并一次性发放临时密码 → 首次登录强制改密 → 旧密码/旧会话失效 → 审计”闭环。**21:22～21:36 收尾轮补齐并完成最终验证；以下均为当前工作区未提交状态，基于 `HEAD=a2b806d`。**
 
 **范围与实现（当前工作区，未提交）**
 - 迁移：`V23__user_must_change_password.sql`（`users.must_change_password TINYINT(1) NOT NULL DEFAULT 0`，位于 `credential_version` 之后；不新增表，业务表仍 43 张；V1～V22 旧迁移未改）。
@@ -2565,13 +2565,13 @@ pm run build：成功（Vite 构建通过），退出码 0。
 - 文档同步：`api.md` §1/§1.1/§2/错误表、`database.md` V23、`需求实现文档.md` 顶部/SEC-01 行/G20、`03` §0.3/§4/§7/§8、`01`/`02`/`05`、`AI交接_2026-12-28_UI修复与公开认证页.md`、`UI修复整合说明_2026-12-28.md`、`全系统构建检查与需求分析_2026-12-28.md`、`SEC-01c_..._需求分析与实现文档.md` §0/§7、`test-record.md` §82。
 
 **边界**
-- 仅工作区未提交实现，不属于 `4ccc072` 基线；未提交/未推送。
+- 仅工作区未提交实现，不属于 `a2b806d` 基线；未提交/未推送。
 - 未实现：公开注册、短信/邮箱自助找回与验证码、密码过期、MFA、登录限流/锁定、管理员重置的站内通知、演示账号/HTTPS/Secure Cookie；管理员重置不替代“找回密码”自助流程。
 - 未把本功能写成最终冻结/浏览器端到端验收；未改开题材料/开题报告/开题答辩PPT/隐私原文件。
 
 ### 2026-12-29 AppLayout 侧栏宽度与菜单复验
 
-- 已有修复涉及 frontend/src/styles/main.css、frontend/src/layouts/AppLayout.vue 和 frontend/src/layouts/__tests__/AppLayoutSidebarGroups.test.ts。展开宽度 256px，折叠 64px，文字弹性占用剩余宽度，徽章、角色代码和品牌按钮防挤压。接续时修复已在 4ccc072 中，保留并行改动。
+- 已有修复涉及 frontend/src/styles/main.css、frontend/src/layouts/AppLayout.vue 和 frontend/src/layouts/__tests__/AppLayoutSidebarGroups.test.ts。展开宽度 256px，折叠 64px，文字弹性占用剩余宽度，徽章、角色代码和品牌按钮防挤压。接续时修复已在 a2b806d 中，保留并行改动。
 - frontend 中通过临时 npm 11.6.2 CLI 执行 npm run test -- --run（48 文件、316 项通过）、npm run typecheck、npm run build，退出码均为 0。未新增依赖。
 - 本机无头 Edge，admin / teacher1 / student_a（15 / 6 / 12 项），浅深主题，视口高 760px。1280、1440、1920 展开宽 256px，主区偏移同步；1100、390、360 抽屉宽 256px，无页面横向溢出。36 组展开检查无文字截断、品牌或徽章重叠；18 组折叠检查均为 64px、图标居中、文字隐藏、首项 tooltip 可见。抽查主题边框、胶囊和引导线正常。未验证真机、其他浏览器及极端缩放。日志 .runtime/side-recheck.log。
 
@@ -2606,7 +2606,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 01:07 · FR-06 R02/A17 与 SEC-01c 全量回归冻结
 
-基于 `731d3b8` 加当前未提交工作区。Flyway V23，43 张业务表（不含迁移历史表），GB_2014 v1 共 8 分组、1004 条规则。后端 24 类 215 项通过，前端 48 文件 322 项通过，类型检查和构建成功。此前各节的数字保留为历史记录。
+基于 `c1b0359` 加当前未提交工作区。Flyway V23，43 张业务表（不含迁移历史表），GB_2014 v1 共 8 分组、1004 条规则。后端 24 类 215 项通过，前端 48 文件 322 项通过，类型检查和构建成功。此前各节的数字保留为历史记录。
 
 - 先备份浏览器证据与审计索引，隔离测试库串行回归，四阶段退出码均为 0。复核 248 个文件和 12 条审计索引均未变化。未发现需修改的业务代码。详见 [测试记录](test-record.md) 同期条目。
 - A17 仍需人工复核读屏、焦点、真实 200% 缩放、灰度及纸质打印，另待跨浏览器和真机验证。RES-01 人工核算、RES-02 双评暂缓。EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算、EXAM-01 封存纠错及免测代审边界待确认。 未执行性能基准、提交或推送。
@@ -2628,7 +2628,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 11:41 · 附近运动场所分页、滚动稳定性及登录页布局全量回归
 
-冻结基于 `d92995b` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 324 项全部通过，类型检查和构建成功。
+冻结基于 `72146ac` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 324 项全部通过，类型检查和构建成功。
 
 - 先备份再串行回归，四阶段退出码均为 0。28 个原始证据文件复核一致，未发现需修复的缺陷。详见[测试记录](test-record.md)同期条目。未运行性能基准、提交或推送。
 - 剩余待办包括移动真机 GPS、跨浏览器布局及更多地区的高德分页边界，A17 真实读屏、缩放和纸质打印。RES-01/02 人工验收继续暂缓。EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算及 EXAM-01 封存纠错仍待确认。
@@ -2643,7 +2643,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 19:43 · 场所分页去重与高德异常降级全量回归
 
-冻结基于 `d92995b` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 325 项全部通过，类型检查和生产构建成功。
+冻结基于 `72146ac` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 325 项全部通过，类型检查和生产构建成功。
 
 - 四阶段串行退出码均为 0。56 张截图和 7 份 JSON 校验一致，真实与模拟证据分别保留。未发现需修复的回归问题。详见[测试记录](test-record.md)同期条目。未执行性能基准、提交或推送。
 - 后续需评估深页重读前序窗口的调用成本和实时数据变化时的跨请求一致性，补真机 GPS、跨浏览器、读屏与打印验收。RES-01/02 继续暂缓，EXAM-06 模板治理、AI-01 冲突复核、AI-07 历史复算及 EXAM-01 封存纠错待确认。
@@ -2658,7 +2658,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 页面功能完善与项目字典权重说明（20:16～20:45，Asia/Shanghai；未提交）
 
-按 `docs/页面功能完善与项目字典权重建议.md` 完成 9 个页面的前端完善与测试补充；未修改已应用的 V1–V23 迁移，未把权重写入 `items` 表/字典，未新增依赖；未执行 commit/push。开始基线为 `HEAD=2d0cd6d`、后端 25 类 216 项、前端 48 文件 325 项。工作区同轮存在并行会话的 V24 公开认证/多角色未提交改动，本任务未触碰这些文件，全部保留。
+按 `docs/页面功能完善与项目字典权重建议.md` 完成 9 个页面的前端完善与测试补充；未修改已应用的 V1–V23 迁移，未把权重写入 `items` 表/字典，未新增依赖；未执行 commit/push。开始基线为 `HEAD=461090d`、后端 25 类 216 项、前端 48 文件 325 项。工作区同轮存在并行会话的 V24 公开认证/多角色未提交改动，本任务未触碰这些文件，全部保留。
 
 **改动文件**
 - 学生端：`StudentExtReport.vue` 新增仅打印页脚（三层结构摘要：实测条数/规则条数+总分+等级/AI 参考份数；显式 `AI生成` 或纯规则回退/生成失败/尚无 AI 标识；模型名 `actualModelVersion`、Prompt 版本、生成时间、校验摘要含 AI 状态/数值冲突数及明细/回退降级/SHA-256 摘要），并在 `@media print` 中保留既有隐藏侧栏 `.sidebar`、顶栏 `.topbar` 与 `.no-print`，补充隐藏 `.quality-form`、`.page-head__actions`、`.page-help`；`StudentExtNutrition.vue` 增加职责区分说明与跳转 `/student/growth/meals`；`StudentGrowthMeals.vue` 增加职责区分说明与跳转 `/student/ext/nutrition`。
@@ -2778,7 +2778,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - `frontend/src/views/admin/AdminOpsOverview.vue`：学期 `el-select` 增加 `placeholder="全部学期"`（`<el-option label="全部学期" value="" />` 与查询/过滤逻辑不变）。
 - `frontend/src/views/__tests__/AdminOpsOverview.test.ts`：工作量测试新增 `termSelect.props('placeholder') === '全部学期'` 断言；定向 `vitest run src/views/__tests__/AdminOpsOverview.test.ts --maxWorkers=2` → **1 文件 / 10 项通过，退出码 0**。
 - 复跑 `tests/e2e/admin_teacher_workload_flow.mjs`（真实 5173/18080，无 `page.route`）：**21:59:42–21:59:52，9.9 s，56 项检查：50 通过 / 0 失败 / 6 未覆盖，退出码 0**；`result.json` 中初始/恢复全部学期的 `selectedTermLabel` 现为 **“全部学期”**，原观察项消除。6 项未覆盖仍为真实数据不具备的停用教师、管理员创建/未指定负责教师批次、应测 0 的“—”、批次/教师/学期空态。
-- 证据刷新：`docs/evidence/fr08-live-20261228/`（`README.md`、`result.json`、`run.log`、4 张截图）；运行前 HEAD `0d3eaa5`、工作区 125 项未提交（含并行会话的 V26/APP、桌面端、处方联动、help-tip 改造），18080 为 21:52:58 构建的 jar。
+- 证据刷新：`docs/evidence/fr08-live-20261228/`（`README.md`、`result.json`、`run.log`、4 张截图）；运行前 HEAD `6e06280`、工作区 125 项未提交（含并行会话的 V26/APP、桌面端、处方联动、help-tip 改造），18080 为 21:52:58 构建的 jar。
 
 **边界**：复跑期间并行会话仍在编辑 `frontend/`、`backend/` 与 `mobile/`；18080 jar 早于 21:55 的后端源改动，因此本轮只证明 FR-08 页面/接口在当前运行态通过且占位已修复，不是最终冻结基线；未跑后端全量、前端全量/构建、EXAM-03 生命周期复跑，未提交/推送。
 
@@ -3099,7 +3099,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 晚间 APP-01 一期后端：校内学生小程序无状态安全链与训练适配（V26）
 
-按 `docs/APP-01_普通用户开放与uni-app小程序_需求文档.md` §11 推进一期（校内学生小程序打卡 MVP）；与并行会话的 V24/V25、桌面小助手、处方联动等改动共同保留。**本会话未执行 git commit/push**；工作区改动随后被并行会话一并提交为 `a4a758f`（含本次 APP-01 后端、V26、`mobile/`、证据与文档）。二期普通用户开放/独立 `app_users`、微信/短信/邮箱验证码登录、教师/管理端小程序未实现。
+按 `docs/APP-01_普通用户开放与uni-app小程序_需求文档.md` §11 推进一期（校内学生小程序打卡 MVP）；与并行会话的 V24/V25、桌面小助手、处方联动等改动共同保留。**本会话未执行 git commit/push**；工作区改动随后被并行会话一并提交为 `baf2552`（含本次 APP-01 后端、V26、`mobile/`、证据与文档）。二期普通用户开放/独立 `app_users`、微信/短信/邮箱验证码登录、教师/管理端小程序未实现。
 
 **后端（新增 `com.healthcheck.app` 包 + V26）**
 - 迁移 `V26__app_refresh_tokens.sql`（新增时最高为 V25，按 +1 命名；不动 V1～V25）：`app_refresh_tokens`（`id/principal_type/principal_id/token_hash/client_type/device_id/credential_version/expires_at/revoked_at/created_at/last_used_at`；`token_hash` 唯一、`(principal_type, principal_id, revoked_at)` 与 `expires_at` 索引、`principal_id → users.id` 级联；只存 Refresh Token 的 SHA-256 哈希；`credential_version` 为签发/轮换时的快照）。一期 `principal_type` 仅 `CAMPUS_STUDENT`，复用 `users` 表，不改 `users.role` 枚举、不建 `app_users`。
@@ -3142,7 +3142,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - `npm test` 等价脚本：退出码 **0**，**60 文件 / 444 项全部通过**。
 - `npm run build`：退出码 **0**，**2462 modules**，13.82 s。
 - 无头 Edge（真实登录 `student_a`，390×844）**16/16 通过**：无横向溢出；胶囊与问候气泡均在视口内且互不遮挡；拖拽后位置更新、写入 `localStorage`、松手不误弹面板、问候气泡让位；点击可展开面板且面板在视口内、含 AI 非诊断声明；刷新后恢复拖拽位置；无未预期控制台错误（`.runtime/xiaoxi-drag/check.mjs`、`result.json`、`390-initial.png`、`390-after-drag.png`、`390-panel.png`、`390-reload.png`）。
-- 说明：当前环境 PATH 无 `npm`，以上使用仓库内置 Node + pnpm 执行同一 `package.json` 脚本；未修改后端/迁移，后端基线与 `/ext/assistant/chat` 以并行会话 249 项全量记录为准；18080 运行 JAR 早于 chat 接口，真实浏览器实时对话未触发；本机无 Rust 工具链，未做 Tauri 真机验证；未调用真实模型/高德；本条目对应的拖拽/问候/一键心情收口改动仍在工作区未提交、未推送（并行会话已于 23:21 生成基线提交 `a4a758f`）。
+- 说明：当前环境 PATH 无 `npm`，以上使用仓库内置 Node + pnpm 执行同一 `package.json` 脚本；未修改后端/迁移，后端基线与 `/ext/assistant/chat` 以并行会话 249 项全量记录为准；18080 运行 JAR 早于 chat 接口，真实浏览器实时对话未触发；本机无 Rust 工具链，未做 Tauri 真机验证；未调用真实模型/高德；本条目对应的拖拽/问候/一键心情收口改动仍在工作区未提交、未推送（并行会话已于 23:21 生成基线提交 `baf2552`）。
 
 ### 2026-12-29 23:42 小析四态 PNG 接入验收补强（未提交）
 
@@ -3484,7 +3484,7 @@ esult.json 在 docs/evidence/grade-position-20261230/。
 - 文档：`docs/小析桌宠散步与换装_需求与验收.md`、`docs/evidence/xiaoxi-pet-wardrobe-20261230/`（README、result.json、18 张截图、2 张拼图）、`tests/e2e/xiaoxi_pet_wardrobe_verify.mjs`。
 
 **验证（实跑）**：前端全量 `vitest run --maxWorkers=2` **69 文件 / 566 项通过**（63.46s）；定向 7 文件 121 项通过；`vue-tsc --noEmit` exit 0；`vite build --outDir ../.runtime/xiaoxi-pet-build --emptyOutDir` exit 0（10.76s）；Edge headless 6 场景 50/50 检查通过（`tests/e2e/xiaoxi_pet_wardrobe_verify.mjs`，exit 0）：1440 默认停靠栏散步（main padding-bottom 112、桌宠 y=796∈栏[788,900]、x 1241→1126 且在 [268,1332]）、悬停 tooltip 0→1 并暂停、抽屉隐藏/暂停/关闭恢复、换装训练装+配饰持久化（刷新保持）、停靠/隐藏/恢复；1920 页尾 contentBottom 967.8≤dockTop 968 且核心元素交叠 0；390 默认右下安全角（84×84、无占位/无横向溢出）+ 显式散步停靠栏；500×800 显式散步到左边界自动反向（left→right，x=24.8→70.8）；双击摸摸头 react/气泡位于停靠带内、2.6s 收起、4s 冷却内不重复、冷却后恢复；reduced-motion 下不散步/不占位/不移动、显式开启仍静止并提示。
-**边界**：仅 Edge 无头 4 视口 + reduced-motion；未做 Firefox/Safari、真机触屏双击/长按、深色主题 E2E 或人工逐像素目视；双击采用“单击即开 + 320ms 第二击摸摸头并收回抽屉”；并行会话已将中间快照提交至 `d12964d`，本次收尾改动未提交。
+**边界**：仅 Edge 无头 4 视口 + reduced-motion；未做 Firefox/Safari、真机触屏双击/长按、深色主题 E2E 或人工逐像素目视；双击采用“单击即开 + 320ms 第二击摸摸头并收回抽屉”；并行会话已将中间快照提交至 `eb0d3a5`，本次收尾改动未提交。
 
 ### 2026-12-30 13:45～13:47 小析桌宠 1280×720 / 1920×1080 补充验收与全量复核（lead）
 
@@ -3518,10 +3518,10 @@ pm run build 退出 0（11.77s，✓ built in 11.77s）；原桌宠 E2E 6 场景
 
 ### 2026-12-30 14:16 图表数据表改侧边抽屉 + 历史页「可比趋势」页签修复（补充记录）
 
-- 数据表展示（已含于提交 `d12964d`）：`EChart.vue` 将等价数据表从卡片内联展开改为点击「查看数据表」打开右侧 `el-drawer`（`min(560px, 96vw)`，头部展示图表名与数据口径 caption），表格允许换行完整展示、多行由抽屉正文纵向滚动；按钮 `aria-haspopup="dialog"` + `aria-expanded` 跟随抽屉开关；新增打印专用 `.echart__print-only` 表（屏幕隐藏、`@media print` 显示，不依赖抽屉状态），移除 beforeprint/afterprint 监听。同步更新 `EChart.test.ts`（9 项，改测抽屉打开/内容/关闭与打印表）与 `AdminAnalyticsExport.test.ts`（5 项，改测 5 个打印专用表与抽屉未开不渲染表格）。`fullchain_pages_flow.mjs` 数据表回退步骤读取后按 Esc 关闭抽屉。
+- 数据表展示（已含于提交 `eb0d3a5`）：`EChart.vue` 将等价数据表从卡片内联展开改为点击「查看数据表」打开右侧 `el-drawer`（`min(560px, 96vw)`，头部展示图表名与数据口径 caption），表格允许换行完整展示、多行由抽屉正文纵向滚动；按钮 `aria-haspopup="dialog"` + `aria-expanded` 跟随抽屉开关；新增打印专用 `.echart__print-only` 表（屏幕隐藏、`@media print` 显示，不依赖抽屉状态），移除 beforeprint/afterprint 监听。同步更新 `EChart.test.ts`（9 项，改测抽屉打开/内容/关闭与打印表）与 `AdminAnalyticsExport.test.ts`（5 项，改测 5 个打印专用表与抽屉未开不渲染表格）。`fullchain_pages_flow.mjs` 数据表回退步骤读取后按 Esc 关闭抽屉。
 - 额外发现并修复：`StudentHistory.vue` `HISTORY_TABS` 缺少 `'trend'`，点击「可比趋势」写 `?tab=trend` 后被白名单读回 `compare` 导致页签无法切换、趋势图与数据表不可达；已补入并在 `StudentHistory.test.ts` 新增 `?tab=trend` 直达回归测试（11 项通过）。
 - 实测（Edge headless，1920/1440/1280/390、浅/深）：学生首页抽屉 560px，6 列 `wrap 518/518`、越界 0、10 行明细不撑高主卡（1440 主卡 464 vs 图表 449，`footToBottom=23`）；历史页 `?tab=trend` 切换成功、抽屉 5 列 2 行完整 332/332；管理员分析治理图抽屉 6 列 3 行、深色正常、Esc 关闭成功；打印媒体下 print-only 表 `display:block`（3 行）且按钮 `display:none`。并行验收脚本 `student_score_overview_verify.mjs` 7 场景全过（`table(drawer)`、`errors 0`）。证据 `docs/evidence/ui-check-20261230/datatable-fix/`。
-- 边界：教师端两批次有效样本 <5 被小样本抑制，未在实库验证教师端数据表抽屉；管理端另 4 图同样被抑制。收尾时并行会话正新增小析桌宠文件（`XiaoXiPetOverlay.vue`/`useXiaoXiPet.ts`/`assistantWardrobe.ts`），当前 `vue-tsc`/`build` 被这些未收口文件阻塞（与本轮文件无关，HEAD `d12964d` 阶段通过）；新增 `StudentHistory.test.ts` 13 行未提交。
+- 边界：教师端两批次有效样本 <5 被小样本抑制，未在实库验证教师端数据表抽屉；管理端另 4 图同样被抑制。收尾时并行会话正新增小析桌宠文件（`XiaoXiPetOverlay.vue`/`useXiaoXiPet.ts`/`assistantWardrobe.ts`），当前 `vue-tsc`/`build` 被这些未收口文件阻塞（与本轮文件无关，HEAD `eb0d3a5` 阶段通过）；新增 `StudentHistory.test.ts` 13 行未提交。
 
 ### 2026-12-30 14:28 小析助手无交互 10 秒收回侧边栏
 - 规则：`ASSISTANT_AUTO_COLLAPSE_MS` 30_000 → 10_000；展开面板与收起态悬浮入口共用该计时；面板内指针/键盘/滚轮/触摸/输入/聚焦及问候气泡悬停均视为互动并重置/暂停计时；问答请求进行中仍暂停归边。
@@ -3815,7 +3815,7 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'
 
 用户反馈 18:30 登录页 UI/UX 改版“不咋地”，要求修回去；先恢复并给出前后对比截图，用户确认保留旧版后上传云端。
 
-- **回退**：`frontend/src/views/LoginView.vue`、`frontend/src/components/AuthShell.vue`、`frontend/src/views/__tests__/LoginView.test.ts` 从 `5204730^`（`d12964d`）恢复至 18:30 改版前版本；18:30 改版提交及 `docs/evidence/login-redesign-20261230/`、`tests/e2e/login_redesign_verify.mjs` 保留为历史记录（原 README 已标注“已回退”）。新版文件备份：`_work/login-redesign-20261230-backup/`（不入库）。
+- **回退**：`frontend/src/views/LoginView.vue`、`frontend/src/components/AuthShell.vue`、`frontend/src/views/__tests__/LoginView.test.ts` 从 `9aa9d58^`（`eb0d3a5`）恢复至 18:30 改版前版本；18:30 改版提交及 `docs/evidence/login-redesign-20261230/`、`tests/e2e/login_redesign_verify.mjs` 保留为历史记录（原 README 已标注“已回退”）。新版文件备份：`_work/login-redesign-20261230-backup/`（不入库）。
 - **前后对比截图**：`docs/evidence/login-revert-20261230/`。旧版（改版前）于 21:00 通过真实 `5173/18080` + Edge headless 重新采集：6 个演示账号加载成功、无 pageerror、无横向溢出，1366/1920 无页面滚动，390 整页高 1214px；新版取 18:34 改版验收截图（1366/1920 无滚动，390 整页 1108px）；生成 1366×768 浅/深、1920×1080 浅、390×844 浅 4 组 `compare-*.png` 及 before/after 单图，并以 4 格对比确认保留旧版。
 - **验证**：`npm run typecheck` 退出码 0；`npm test` **88 文件 / 742 项通过**（登录测试随文件回退到改版前版本）；`npm run build` 退出码 0（10.49s）。
 - **范围**：本次上传仅含登录页回退、对比截图与相关文档；并行会话在 `PetCanvasRenderer.vue`、`XiaoXiAssistant.vue`、`XiaoXiPetOverlay.vue` 的未提交桌宠修复保留在工作区，未纳入本次提交。未改后端、数据库、权限、评分规则或移动端/桌面端；`LoginView` 的表单字段、演示账号与登录逻辑维持旧版行为。
@@ -3833,4 +3833,4 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'
 - 已移除：`desktop/` 整个 Tauri 2 独立桌面端工程（含 `pet.html`、`DesktopPetWindow.vue`、双窗口 `main`/`pet`、托盘、`xiaokang-desktop.exe` 及桌面端专属素材）；`docs/evidence/xiaoxi-desktop-pet-20261230/`；`docs/桌面AI小助手_小康_需求分析与实现提示词.md`；`scripts/process_xiaoxi_sprites.py` 中 desktop 输出分支；近期 desktop 验收记录（21:28～22:19）。
 - 已清理：`.runtime/desktop-target*`、`rust-extract`、`rust-home`、`cargo-home`、`cargo`、`xiaoxi-native`、`webview2-data*`、`tmp-link`、Rust 安装包/日志及桌面截图等，共释放约 **19.3 GB**；`.runtime` 由约 19.3 GB 降至约 1.56 GB。
 - 保留：`frontend/` Web 版小析桌宠（AI 抽屉 + 悬浮小析 + Canvas/64 帧/动作机/侧边栏归边/调试台/持久化）；`backend/`（含 `/api/v1/ext/assistant/*` 接口，Web AI 助手仍可能使用，未改）；`mobile/` 小程序；`frontend/` 全部测试与构建基线。
-- 说明：`desktop/` 源码曾进入提交 `ec628f8`（2026-12-30 21:46），当前仅从工作区删除，未提交/未推送；历史提交仍可在 git 中追溯。`git status` 中相关删除待用户统一提交。历史需求/验收文档中涉及桌面端的段落保留为历史归档，不再代表当前交付范围。
+- 说明：`desktop/` 与桌面端专属需求文档已从 **git 全部历史**中移除（2026-12-30 历史重写并强推；原提交 `ec628f8` 不再存在于远端历史）；当前工作区与历史均不含桌面端真实桌宠代码。本地仅保留备份分支 `backup/pre-desktop-history-rewrite`（未推送）以便回滚。历史需求/验收文档中涉及桌面端的段落保留为历史归档，不再代表当前交付范围。

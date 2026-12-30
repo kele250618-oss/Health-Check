@@ -3,7 +3,7 @@
 ## 背景与当前状态
 
 - 用户反馈 2026-12-30 18:30 的登录页 UI/UX 改版不理想，要求恢复旧版。
-- 已先将以下文件恢复到改版前（`5204730^` / `d12964d`）：
+- 已先将以下文件恢复到改版前（`9aa9d58^` / `eb0d3a5`）：
   - `frontend/src/views/LoginView.vue`
   - `frontend/src/components/AuthShell.vue`
   - `frontend/src/views/__tests__/LoginView.test.ts`

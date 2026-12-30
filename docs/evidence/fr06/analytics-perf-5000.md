@@ -1,7 +1,7 @@
 # FR-06 性能基准：5,000 学生 / 10,000 条当前发布成绩（W4-A / task-6；H-03 复测 / task-7）
 
 > 实测时间：2026-12-27 02:19:15–02:22:06（Asia/Shanghai；JSON `generatedAt` = 2026-12-27T02:21:05）
-> 代码基线：base commit `bdc453e`；本次运行在 H-04b 冻结提交 `a0f2cc9`（2026-12-27 02:18:06）之后执行，`backend/src`、`backend/pom.xml` 与 `a0f2cc9` 无差异（`git diff a0f2cc9 -- backend/src backend/pom.xml` 为空），该冻结提交已包含原工作区未提交的 `GrowthIntegrationTest` 日期夹具修复；本次运行未提交 git。
+> 代码基线：base commit `a3b0ba9`；本次运行在 H-04b 冻结提交 `bcbde21`（2026-12-27 02:18:06）之后执行，`backend/src`、`backend/pom.xml` 与 `bcbde21` 无差异（`git diff bcbde21 -- backend/src backend/pom.xml` 为空），该冻结提交已包含原工作区未提交的 `GrowthIntegrationTest` 日期夹具修复；本次运行未提交 git。
 > 原始数据：[analytics-perf-5000.json](analytics-perf-5000.json)（每次迭代的样本、载荷、mapper 查询耗时；已由本次运行覆盖写入）
 > 完整运行日志：[.runtime/logs/h03-perf-20261227-0219.log](../../../.runtime/logs/h03-perf-20261227-0219.log)
 > 基准脚本：[backend/src/test/java/com/healthcheck/perf/AnalyticsPerformanceBenchmark.java](../../../backend/src/test/java/com/healthcheck/perf/AnalyticsPerformanceBenchmark.java)
@@ -126,9 +126,9 @@
 - **窗口内并行活动**：测量期间检测到 A17 界面/可访问性探针（`docs/evidence/a17/_probe*.mjs`，Playwright + Edge 无头浏览器）自 02:19:42 起持续运行至 02:22:44，之后 02:25:06、02:26:41 仍在写入；探针访问 5173 前端与 18080 后端并截图。另有 02:19:08–02:19:12 pnpm store 写入、02:20:38 `frontend/pnpm-lock.yaml` 变更。主机 32 逻辑核，采样 CPU 约 10%–30%，未饱和但并非静默；MySQL 共享同一主机磁盘/CPU，可能影响延迟。
 - **处理**：首轮 469.0 ms 仍满足 ≤1,000 ms；为排除干扰曾计划在连续 60 s 静默窗口复跑，但截至 02:27 前探针仍持续写入（02:25:06、02:26:41 均有新文件/连接），未出现 60 s 静默窗口；按 Lead 裁决**不再等待、不新开复跑**，以首轮实测值落盘，不编造更低结果。
 - **历史值（仅作参考，不冒充当前）**：
-  - 2026-12-26 01:25（上一版本报告，commit `bdc453e` 中可查）：worst p95 = **329.9 ms**（`admin-overview:GB:CLASS`，p50 309.9 / max 337.4），其余场景 p95 12.7～325.0 ms；整次 JUnit 138.2 s、准备 75.9 s。
+  - 2026-12-26 01:25（上一版本报告，commit `a3b0ba9` 中可查）：worst p95 = **329.9 ms**（`admin-overview:GB:CLASS`，p50 309.9 / max 337.4），其余场景 p95 12.7～325.0 ms；整次 JUnit 138.2 s、准备 75.9 s。
   - 2026-12-27 00:53（根目录 `taskF-backend-test2.log`，仅日志、未写报告）：worst p95 = **398.5 ms**，达标。
-  - 本次 2026-12-27 02:19–02:22：worst p95 = **469.0 ms**，达标；较历史两轮偏高，可能与窗口内并行负载有关，无法从单轮中分离负载影响与正常波动。旧 JSON 已被本次结果覆盖，历史 JSON 可在 git 历史 `bdc453e` 中查看。
+  - 本次 2026-12-27 02:19–02:22：worst p95 = **469.0 ms**，达标；较历史两轮偏高，可能与窗口内并行负载有关，无法从单轮中分离负载影响与正常波动。旧 JSON 已被本次结果覆盖，历史 JSON 可在 git 历史 `a3b0ba9` 中查看。
 
 ### 6.2 结论与建议
 

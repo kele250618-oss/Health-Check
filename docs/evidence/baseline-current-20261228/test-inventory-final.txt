@@ -1,6 +1,6 @@
 ﻿TEST INVENTORY (FINAL)
 generated=2026-12-28T13:56:08.0194495+08:00
-HEAD=d5b23876dee5a133eebbbe464ba5a79a2f37ccca
+HEAD=8e9c10e812c7aaefba50fb39eb1fc1861cca2863
 HEAD_default_surefire_classes=21
 HEAD_classes_with_at_Test_including_benchmark=22
 HEAD_frontend_spec_files=44

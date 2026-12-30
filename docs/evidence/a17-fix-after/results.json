@@ -14,7 +14,7 @@
       "area": "env",
       "title": "环境基线",
       "status": "INFO",
-      "detail": "capturedAt=2026-12-28T16:42:15.536Z；HEAD=731d3b8（docs: 补充 SEC-01c 与 UI 复核原始日志证据）；Edge 159.0.4402.78；Node v24.24.0；base=http://127.0.0.1:5178",
+      "detail": "capturedAt=2026-12-28T16:42:15.536Z；HEAD=c1b0359（docs: 补充 SEC-01c 与 UI 复核原始日志证据）；Edge 159.0.4402.78；Node v24.24.0；base=http://127.0.0.1:5178",
       "evidence": [
         "env.json"
       ]
@@ -24,7 +24,7 @@
       "area": "env",
       "title": "HEAD 与脚本记录基点不同",
       "status": "INFO",
-      "detail": "HEAD=731d3b8937798ab56b81f34d35bc6f9c43f22a33，记录基点=d5b23876dee5a133eebbbe464ba5a79a2f37ccca",
+      "detail": "HEAD=c1b0359ce731ef837b29f6320735e4832b77beac，记录基点=8e9c10e812c7aaefba50fb39eb1fc1861cca2863",
       "evidence": []
     },
     {

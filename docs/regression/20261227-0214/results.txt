@@ -7,7 +7,7 @@ Result: Tests run: 155, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS; EXIT=
 Total time: 46.876 s; Finished at: 2026-12-27T02:14:03+08:00
 GrowthIntegrationTest: Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.204 s
 Log: taskH-backend-full.log (repo root); DB setup/cleanup record: taskH-db.log
-Code under test: GrowthIntegrationTest.java final a7 fix (mtime 02:13:11, git blob 4e99dc0); no other backend source/test change since bdc453e.
+Code under test: GrowthIntegrationTest.java final a7 fix (mtime 02:13:11, git blob 4e99dc0); no other backend source/test change since a3b0ba9.
 Note: an earlier external run at 02:12:03 failed 1/155 on GrowthIntegrationTest.a7_mealApi:394 before the final fix; that failed run is not part of this freeze.
 health_check / health_check_test / 18080 untouched; isolated DB dropped at 02:14:14.
 

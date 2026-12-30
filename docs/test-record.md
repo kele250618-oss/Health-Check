@@ -1,6 +1,6 @@
 # 测试记录
 
-> **冻结时点（commit `a0f2cc9`，2026-12-27 02:18:06；非最终工作区冻结，post-freeze 并行改动待 H-04c）**：**H-04c 审计（integrator，02:36）**：post-freeze 工作区前端 32 文件 138 项、typecheck/build 通过；品牌 FitInsight；新增公告弹层/约束说明弹窗；H-02 的 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、尚未重跑；性能 02:21 报告 469.009 ms（含并行负载）、398.5 ms 为冻结时点独立日志、329.9 ms 历史；H-04c 未提交，均不作最终基线。H-04b 冻结前后端 17 类 155 项（02:14:03，46.876 s，`taskH-backend-full.log`/`docs/regression/20261227-0214/results.txt`，隔离库 `health_check_test_h01`）、前端 29 文件 124 项 + typecheck/build、`browser_flow.mjs` 25/25（02:04，传统主链路，未新增 V14/GB 新入口断言）全通过；H-03 文档数字/证据时点统一见 §47。**最新全量回归 §43** 2026-12-27 01:27（Asia/Shanghai）；**最新完整浏览器回归 §46** 2026-12-27 02:04。V14 / 39 张业务表；下方早期章节保留当时的环境与结果。
+> **冻结时点（commit `bcbde21`，2026-12-27 02:18:06；非最终工作区冻结，post-freeze 并行改动待 H-04c）**：**H-04c 审计（integrator，02:36）**：post-freeze 工作区前端 32 文件 138 项、typecheck/build 通过；品牌 FitInsight；新增公告弹层/约束说明弹窗；H-02 的 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、尚未重跑；性能 02:21 报告 469.009 ms（含并行负载）、398.5 ms 为冻结时点独立日志、329.9 ms 历史；H-04c 未提交，均不作最终基线。H-04b 冻结前后端 17 类 155 项（02:14:03，46.876 s，`taskH-backend-full.log`/`docs/regression/20261227-0214/results.txt`，隔离库 `health_check_test_h01`）、前端 29 文件 124 项 + typecheck/build、`browser_flow.mjs` 25/25（02:04，传统主链路，未新增 V14/GB 新入口断言）全通过；H-03 文档数字/证据时点统一见 §47。**最新全量回归 §43** 2026-12-27 01:27（Asia/Shanghai）；**最新完整浏览器回归 §46** 2026-12-27 02:04。V14 / 39 张业务表；下方早期章节保留当时的环境与结果。
 
 - 最早测试日期：2026-12-24
 - 测试环境：Windows 11；JDK 17.0.17；Node v22.23.4 / npm 10.9.9；MySQL 8.0.45（开发库 `health_check`、测试库 `health_check_test` 均位于项目隔离实例 `127.0.0.1:3307`）；后端 `18080`（8080 被本机其他服务占用）；前端 `http://127.0.0.1:5173`；无头 Edge（Chromium）+ Playwright Core 1.66.1。
@@ -9,8 +9,8 @@
 > **历史状态说明（2026-12-26 21:57 第六/七轮更新，以下为该时点历史基线）**：本文早期章节为 2026-12-24/25 历史记录，其中的 V1～V5、`student_e`、134/32 等为历史时点信息，不代表当时基线。**当时基线**：Flyway **V13 / 38 张业务表**、后端 **151 项 / 16 测试类**（21:57 全量复跑通过）、前端 **24 文件 94 项**（20:23）、无头 Edge 串行：`aud_flow.mjs` **5 项**（20:23，§40）、`aud03_local.mjs` **4 场景**（20:31，§41，仅模型响应为本地 Mock）、`growth_flow.mjs` **19/19 项 / 13 步**（21:55，§42）、`analytics_flow.mjs` **10/10 项**（21:52，隔离测试库，§42）；性能 p95 329.9 ms 为 01:25 历史基准，未在该时点复测。**现行冻结时点基线见 §43/§46/§47（V1～V14/39 表、17 类 155 项、29 文件 124 项、`browser_flow` 25/25、00:53 独立日志 398.5 ms 为冻结时点证据、329.9 ms 为历史值；post-freeze 02:21 重跑 469.009 ms 未提交、待 H-04c）。**AUD-06 食物库写与 `llm-lookup` 已收敛 ADMIN（2026-12-26，§47）；AUD-09 已补 `analytics_flow.mjs`、更新 `growth_flow.mjs` 并写入本文件 §42。  
 > **FR-06 A13～A17 状态（详见 `docs/FR-06_未完成功能需求与验收.md` 与 §42）**：A13～A15 已覆盖并由 13 项 `AnalyticsIntegrationTest` + 浏览器 E2E 验证；A16 当前范围已验收（跨批次趋势子项待 R04）；A17 已完成 CSV/PNG 下载、小样本/授权/筛选重载、390px 无溢出与无控制台异常；**当时（21:57）未完成**：物理打印/PDF、屏幕阅读器、灰度模拟、Firefox/Safari、真实手机、完整 `browser_flow.mjs` 回归、性能基准复测。其中完整 `browser_flow.mjs` 已于 2026-12-27 02:04 通过 25 步（§46；传统主链路，未新增 V14/GB 新入口断言）；物理打印/PDF、真实读屏、灰度、键盘全程、200%/跨浏览器仍未闭环，A17 仍为部分。不得把未执行项或历史 17/17 写成当前实测。
 >
-> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
-> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `bcbde21` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `bcbde21`）。
 
 ## 一、验收用例 T01–T06
 
@@ -404,14 +404,14 @@ Java 17.0.17、Node 24.24.0。确认 127.0.0.1:3307/health_check_test 位于项�
 
 **边界**
 
-- 本轮运行于冻结前工作区（commit `bdc453e` 加并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动）；该前端代码此后未再变，并已随 H-04b 冻结提交 `a0f2cc9`（2026-12-27 02:18:06）入库；H-04b 未重跑 `browser_flow.mjs`，本节为冻结前最后一次完整浏览器实测。
+- 本轮运行于冻结前工作区（commit `a3b0ba9` 加并行会话未提交的 `AppLayout.vue`/`EChart.vue`/`main.css` 改动）；该前端代码此后未再变，并已随 H-04b 冻结提交 `bcbde21`（2026-12-27 02:18:06）入库；H-04b 未重跑 `browser_flow.mjs`，本节为冻结前最后一次完整浏览器实测。
 - 25 步脚本覆盖传统体测主链路，未新增 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口的浏览器断言；这些由相应集成/前端测试及定向 UI 证据覆盖，不能写成 `browser_flow` 已覆盖全部新增功能。**H-04c 补注（2026-12-27）**：本节 30 张截图与 `browser-flow-latest.log` 为更名前（FitInsight）旧品牌；post-freeze 工作区前端 32/138，尚未重跑 `browser_flow`；待 H-04c。
 - 本轮未重跑后端、前端、性能基准或外部模型；H-04b 冻结前另跑后端 155 项（02:14:03，`taskH-backend-full.log`）与前端 typecheck/Vitest 29 文件 124 项/build（`docs/regression/20261227-0214/results.txt`），均通过，见 §47。H-03 全量文档数字同步已完成（§47）。
 
 
 ### 47. H-03 文档数字与证据时点冻结（2026-12-27 02:37，Asia/Shanghai；仅文档）
 
-按 task-2/H-03 执行全量文档数字、状态与证据时点统一；**未改代码、迁移、测试、证据文件或论文图形，未运行 Maven/Vitest/构建/浏览器/性能/真实模型**。冻结时点为 commit `a0f2cc9`（2026-12-27 02:18:06，49 files）；**该 commit 不是最终工作区冻结**，其后并行会话未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；以及 EXAM-04 公告弹层新需求、品牌名/图 2-1 等）待 H-04c 复核，不代表最终冻结基线。
+按 task-2/H-03 执行全量文档数字、状态与证据时点统一；**未改代码、迁移、测试、证据文件或论文图形，未运行 Maven/Vitest/构建/浏览器/性能/真实模型**。冻结时点为 commit `bcbde21`（2026-12-27 02:18:06，49 files）；**该 commit 不是最终工作区冻结**，其后并行会话未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；以及 EXAM-04 公告弹层新需求、品牌名/图 2-1 等）待 H-04c 复核，不代表最终冻结基线。
 
 **冻结时点基线**（与 `docs/需求实现文档.md` §1/§7.3、`docs/progress.md` §68 一致）：
 - V1～V14 / 39 张业务表 / 26 Controller / 147 条唯一路径（146 映射注解）/ `views` 41 个 `.vue`（38 页面 + 3 嵌入组件）。
@@ -419,14 +419,14 @@ Java 17.0.17、Node 24.24.0。确认 127.0.0.1:3307/health_check_test 位于项�
 - 前端 29 文件 124 项 + typecheck/build：H-01 01:25 批次；H-04b 冻结前 typecheck 24.9 s / Vitest 31.4 s / build 17.0 s（`docs/regression/20261227-0214/results.txt`）。
 - `browser_flow.mjs` 25/25（2026-12-27 02:04，退出码 0，无未预期控制台/页面错误；`docs/evidence/browser-flow-latest.log` 已入库）。**边界**：传统体测主链路；未新增 V14 通知、账号 CSV 导入、国标样例导出、GB_2014 页面等新入口断言；H-04b 未重跑。
 - 性能：冻结时点证据为 00:53 独立日志 worst p95 398.5 ms（`taskF-backend-test2.log`，已入库；`GB:GRADE` 398.5、`GB:CLASS` 364.5、教师 1,000 人大班 79.4；未更新落盘报告）；329.9 ms 为冻结提交内 12-26 01:25 历史报告；post-freeze 02:21 重跑 worst p95 469.009 ms（工作区 `analytics-perf-5000.{json,md}` 已更新为 469.0 ms，未提交、待 H-04c），不作冻结基线。
-- 证据入库：`a0f2cc9` 时 `git ls-files docs/evidence` = **374**；`docs/regression/20261227-0122`、`docs/regression/20261227-0214` 与关键日志已 `git add -f` 入库；`.gitignore` 未改；`docs/evidence/res02-live/`（20 份 `glm-5.3-flash` 真实 MODEL 输出，未入库、无人工评分、权威套未定）、`tests/e2e/docs/`、`docs/evidence/a17/`（task-3 进行中，未入库/未合并验收）、task-4 新文件等未纳入冻结基线。
+- 证据入库：`bcbde21` 时 `git ls-files docs/evidence` = **374**；`docs/regression/20261227-0122`、`docs/regression/20261227-0214` 与关键日志已 `git add -f` 入库；`.gitignore` 未改；`docs/evidence/res02-live/`（20 份 `glm-5.3-flash` 真实 MODEL 输出，未入库、无人工评分、权威套未定）、`tests/e2e/docs/`、`docs/evidence/a17/`（task-3 进行中，未入库/未合并验收）、task-4 新文件等未纳入冻结基线。
 - 人工/边界：RES-01 工作簿 35 例（C01～C32 + S01～S03），人工签核 0 例；RES-02 基线套缺 20 MODEL、`res02-live/` 20 份未入库/权威套未定、人工双评 0 组；A17 仍部分（物理打印/PDF、真实读屏、灰度、键盘全程、200%/跨浏览器未闭环；task-3 产出为后续、不写成已验收）；EXAM-01/06 方案 B、AI-01/04/05/07 等决策项未实施（AI-01 如需新迁移应为 V15+）；V14/GB 新入口未进 browser_flow。
 
 **文档同步**：README、`docs/需求实现文档.md`、`docs/未完成功能需求与实现路线.md`、`docs/FR-06_未完成功能需求与验收.md`、`docs/功能检查与不足点清单.md`、`docs/test-record.md`、`docs/论文图形集.md`、`docs/AI交接_未完成子任务清单_2026-12-27.md`、`docs/demo-script.md`、`docs/deployment.md`、`docs/architecture.md`、`docs/api.md`、`docs/04_综合提升平台AI提示词.md`、`docs/开题口径与剩余缺口深度调研分析.md`、`docs/剩余缺口落地影响面与RES-01用例计划.md`、`docs/fr06_execution_plan.md`、`docs/需求分析.md`、`docs/report-comparison-plan.md`、`docs/growth-delivery.md`、`docs/可行性研究与同类系统功能差距分析.md`、`docs/功能实现调研与需求分析及图形可视化优化研究.md`、`docs/UI问题修复变更说明_2026-12-27.md`、`docs/audit/2026-12-26-*.md`、`docs/progress.md` §68；历史章节保留并标注“历史时点/历史值”；`docs/evidence/**` 与 `docs/assets/thesis-figures/**` 未由 H-03 修改（并行会话对其的改动不属 H-03）；图 3-1 图内仍为 V1–V13/38 表，已标时点并列为重绘/图注待办。
 
 **grep 核验**：旧数字/旧状态（151/16 类、24 文件 94 项、25 文件 103 项、140 路径、V13/38 表、329.9 ms 当前值、browser_flow 未重跑、无 Git 仓库、AI-01 需 V14 等）只余历史章节/历史快照/历史稿/审计记录/图 3-1 时点说明/图内文字等明确历史上下文；`30 组` 仅保留于任务书/历史目标与“至少 30 组”要求（RES-01 工作簿现为 35 例）及历史记录；`docs/evidence/fr06/analytics-perf-5000.{md,json}` 工作区已被 post-freeze 重跑更新为 469.0 ms，文档已注明冻结提交内为 329.9 ms 历史报告。
 
-**H-04c 审计（integrator，02:36；不属 `a0f2cc9` 冻结基线）**：post-freeze 外部改动自洽；当前工作区前端 32 文件 138 项、typecheck/build 通过；新增公告弹层/品牌 FitInsight/约束说明弹窗；H-02 的 30 张截图与 browser-flow 日志为更名前旧品牌、尚未重跑；性能最新 02:21 报告 worst 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0），398.5 ms 为 `a0f2cc9` 冻结时点独立日志，329.9 ms 历史；正式冻结 commit 仍 `a0f2cc9`，H-04c 未提交。**以上均不作最终基线。**
+**H-04c 审计（integrator，02:36；不属 `bcbde21` 冻结基线）**：post-freeze 外部改动自洽；当前工作区前端 32 文件 138 项、typecheck/build 通过；新增公告弹层/品牌 FitInsight/约束说明弹窗；H-02 的 30 张截图与 browser-flow 日志为更名前旧品牌、尚未重跑；性能最新 02:21 报告 worst 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0），398.5 ms 为 `bcbde21` 冻结时点独立日志，329.9 ms 历史；正式冻结 commit 仍 `bcbde21`，H-04c 未提交。**以上均不作最终基线。**
 
 **后续**：H-04c 收口 post-freeze（含 469.009 ms 复核、AdminItems/AdminRules/AppLayout/NotificationPanel/format 等、品牌/图 2-1、EXAM-04 公告弹层需求、H-02 旧品牌截图重跑）；task-3 A17 证据合并；RES-01/35 例人工核算与 RES-02 正式双评；图 3-1 重绘或时点图注、W5 其余图形与答辩材料；决策门控项。
 
@@ -523,7 +523,7 @@ v2 ZIP SHA-256 校验值
 
 ### 56. 当前工作区串行全量回归（2026-12-27 23:03，Asia/Shanghai）
 
-**2026-12-27 23:03 工作区回归基线（Asia/Shanghai）** · 以 `7c2e679` 加未提交源码为准。Flyway V14、39 张业务表、GB_2014 v1 共 8 组 1004 条。后端 17 类 155 项、前端 35 文件 162 项全部通过，类型检查及生产构建通过。
+**2026-12-27 23:03 工作区回归基线（Asia/Shanghai）** · 以 `af4d99a` 加未提交源码为准。Flyway V14、39 张业务表、GB_2014 v1 共 8 组 1004 条。后端 17 类 155 项、前端 35 文件 162 项全部通过，类型检查及生产构建通过。
 
 测试配置默认 3306，本次显式设置 TEST_DB_URL 指向 127.0.0.1:3307/health_check_test。运行前后查库均为 0 个其他连接。测试库执行 clean/migrate，未连接开发库。后端源码无改动。前端无 npm，使用 Node 直调，TEMP/TMP 指向 frontend/.tmp-build 下本轮独立目录，结束后清理该子目录。
 
@@ -759,7 +759,7 @@ v2 ZIP SHA-256 校验值
 
 ### 66. V17 工作区核心 C 链复跑与阶段 D 最终结果（2026-12-28 00:47～00:57，Asia/Shanghai；非最终冻结）
 
-并行会话提交 `c6fab56`/`2009e28`（含 V17 教师事件通知）后，本会话在隔离库/端口上复跑当前工作区。详见[全链路快照报告](evidence/full-chain-20261227/lead-fullchain-report.md)及 `team/D-results-final.md`。
+并行会话提交 `ad278a5`/`53bf4d4`（含 V17 教师事件通知）后，本会话在隔离库/端口上复跑当前工作区。详见[全链路快照报告](evidence/full-chain-20261227/lead-fullchain-report.md)及 `team/D-results-final.md`。
 
 | 项目 | 实际结果 | 证据 |
 | --- | --- | --- |
@@ -1048,7 +1048,7 @@ UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-ha
 只改测试侧（`frontend/src/test/setup.ts`、`frontend/src/__tests__/router.test.ts`、`frontend/src/views/__tests__/AdminExtModelConsoleFlags.test.ts`）；未改 `vitest.config.ts`、业务源码、路由实现、API、后端、迁移、样式与公开认证页。DOC-01 已在同轮先完成（见 `progress.md` §121），两者未混改。工作区并行文档改动保留；未提交/推送。
 
 **复现与根因**
-- 既有 20:35 构建检查（`HEAD=4ccc072`）：前端全量 `npm test` 连续 2 次 48 文件/305 项中 304 通过；`router.test.ts` 首个 `beforeEach` 在全量并行下 30s 超时（单文件 7/7 通过），`AdminExtModelConsoleFlags.test.ts` 结束后 5 条 `requestAnimationFrame is not defined` 未处理拒绝。
+- 既有 20:35 构建检查（`HEAD=a2b806d`）：前端全量 `npm test` 连续 2 次 48 文件/305 项中 304 通过；`router.test.ts` 首个 `beforeEach` 在全量并行下 30s 超时（单文件 7/7 通过），`AdminExtModelConsoleFlags.test.ts` 结束后 5 条 `requestAnimationFrame is not defined` 未处理拒绝。
 - 本轮修复前实跑（20:40～20:42，机器已热）：全量 `npm test` 连续 3 次均 **48 文件 / 305 项通过**（16.01s / 14.82s / 15.82s，退出码 0）；单跑 router 7/7（4.71s，测试 2.44s）、单跑 AdminExt 9/9（3.63s）也通过。**未在本机热缓存下复现原超时**，但确认了根因条件：全量并行时 router 首次导航 8.36s（单跑 2.44s）；jsdom 直接探测 `requestAnimationFrame=undefined`、`cancelAnimationFrame=undefined`；`AdminExtModelConsoleFlags` 使用 `ElMessage` 但无消息清理。
 - 根因 1：`src/test/setup.ts` 未提供 rAF/cAF；jsdom 默认关闭 `pretendToBeVisual`；Element Plus `ElMessage` 过渡在测试卸载后仍调度 rAF，产生未处理拒绝；测试未主动关闭消息。
 - 根因 2：`router.test.ts` 使用单例 router，`beforeEach` 首次 `router.replace('/login')` 触发 `LoginView.vue` 懒加载；全量并行冷启动/编译竞争下 30s hook 预算不足（单文件仅 2.4s）；测试文件无预热，且全局 hookTimeout 仍为 30000。
@@ -1097,13 +1097,13 @@ UI 证据见 [notification-hardening-20261228](evidence/ui-audit/notification-ha
 
 **覆盖断言（实跑）**：管理员重置返回一次性临时密码且仅存 BCrypt；目标旧密码失效、旧会话 401 `SESSION_REVOKED`、`credential_version` 递增；`must_change_password=1`；临时密码登录后 `mustChangePassword=true`；强制改密期间白名单外接口 403 `PASSWORD_CHANGE_REQUIRED`、资料修改被拦截且不落库；改密长度/一致性校验失败保持强制态；改密成功 204、标记清零、凭据版本递增、旧会话失效、退出后新密码可登录并恢复业务访问；禁止重置自己 422 `CANNOT_RESET_SELF`、停用 422 `USER_DISABLED`、不存在 404 `USER_NOT_FOUND`、非法 id 422 `INVALID_PARAMETER`、非 ADMIN 403、未登录 401、缺 CSRF 403 `CSRF_INVALID`；重复重置使旧临时密码/旧临时会话失效且审计仅两次、无明文；GET 重置路径 405；审计无临时密码/旧密码/哈希、无站内通知。前端覆盖重置入口显隐/本人原因/取消/确认/复制/关闭清空/403-404-409-422-网络错误、强制登录跳转、守卫除 `/account` 外全部重定向、强制态默认/锁定/不拉业务接口、公开页新文案与无表单/接口、通知/SSE 暂停、审计标签。
 
-**边界**：仅工作区未提交实现（不属于 `4ccc072` 基线）；未实现公开注册、短信/邮箱自助找回、密码过期、MFA、登录限流/锁定、管理员重置站内通知、演示账号/HTTPS/Secure Cookie；未运行完整浏览器 E2E/真实模型/性能；未改开题材料/开题报告/开题答辩PPT/隐私原文件；未提交/推送。
+**边界**：仅工作区未提交实现（不属于 `a2b806d` 基线）；未实现公开注册、短信/邮箱自助找回、密码过期、MFA、登录限流/锁定、管理员重置站内通知、演示账号/HTTPS/Secure Cookie；未运行完整浏览器 E2E/真实模型/性能；未改开题材料/开题报告/开题答辩PPT/隐私原文件；未提交/推送。
 
 ### 2026-12-29 FR-06 R02/A17 专项复验
 
 - 增加跳至正文、路由切换聚焦、搜索及管理员导出预览关闭回焦，修正统计标题层级、装饰图标、学生首页窄屏溢出。学生首页与历史页增加打印入口，打印时隐藏操作区并保留说明。ECharts 启用 ARIA、纹理与动态减少动画，调整文字及图表颜色。未增加运行时依赖。
 - [修复前](evidence/a17-fix-before/results.json) 121 PASS、26 GAP、1 ERROR，管理员流程中断。[修复后](evidence/a17-fix-after/results.json) 175 PASS、0 GAP、0 ERROR、47 INFO、18 MANUAL、5 UNVERIFIED。前后分别保留 55/67 个 PNG（含导出图）和 5/6 个 PDF。脚本适配忘记密码链接、两版规则数据及按名称选择 GB，学生打印改为检测可见按钮。前后版本及覆盖数不同，不能将通过数之差计为修复数。
-- 本机 Edge 159 无头，工作树 731d3b8 + 本轮修改，隔离库 health_check_a17_12281811，虚构演示数据，GB 非抑制图表使用接口夹具。执行 node tests/e2e/a17_recheck.mjs after，随后使用本地演示口令环境变量 A17_DEMO_PASSWORD 执行 node tests/e2e/a17_focus.mjs。[补测](evidence/a17-fix-after/focus.json) 跳转正文、关闭导出预览回焦通过，浅色四个图表色对白底对比度 7.89、3.93、4.04、4.38。原脚本 INFO 中固定色值、无跳转链接等历史文字失效，以补测、ARIA-SKIP 及 env.json 的 gitHead 为准。
+- 本机 Edge 159 无头，工作树 c1b0359 + 本轮修改，隔离库 health_check_a17_12281811，虚构演示数据，GB 非抑制图表使用接口夹具。执行 node tests/e2e/a17_recheck.mjs after，随后使用本地演示口令环境变量 A17_DEMO_PASSWORD 执行 node tests/e2e/a17_focus.mjs。[补测](evidence/a17-fix-after/focus.json) 跳转正文、关闭导出预览回焦通过，浅色四个图表色对白底对比度 7.89、3.93、4.04、4.38。原脚本 INFO 中固定色值、无跳转链接等历史文字失效，以补测、ARIA-SKIP 及 env.json 的 gitHead 为准。
 - frontend 串行执行 node node_modules/vue-tsc/bin/vue-tsc.js --noEmit（9.43 秒）、node node_modules/vitest/vitest.mjs run（48 文件 318 项通过，0 失败，29.99 秒）、node node_modules/vite/bin/vite.js build（11.26 秒），均成功。首轮 9 项失败及 5 条异常，更新标题选择器、打印说明断言及 AriaComponent 模拟后全量通过。
 - 仍需人工检查读屏及表格朗读、键盘焦点可见性、真实 200% 缩放、灰度辨识、打印分页与纸张效果。未验证 Firefox、Safari、真机及 axe 扫描。未运行性能基准，RES-01/02 暂缓。
 
@@ -1133,7 +1133,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 01:07 · FR-06 R02/A17 与 SEC-01c 全量回归冻结
 
-基于 `731d3b8` 加当前未提交工作区。Flyway V23，43 张业务表（不含迁移历史表），GB_2014 v1 共 8 分组、1004 条规则。后端 24 类 215 项通过，前端 48 文件 322 项通过，类型检查和构建成功。此前各节的数字保留为历史记录。
+基于 `c1b0359` 加当前未提交工作区。Flyway V23，43 张业务表（不含迁移历史表），GB_2014 v1 共 8 分组、1004 条规则。后端 24 类 215 项通过，前端 48 文件 322 项通过，类型检查和构建成功。此前各节的数字保留为历史记录。
 
 | 顺序 | 实测命令 | 退出码 | 结果 |
 |---|---|---|---|
@@ -1165,7 +1165,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 11:41 · 附近运动场所分页、滚动稳定性及登录页布局全量回归
 
-冻结基于 `d92995b` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 324 项全部通过，类型检查和构建成功。
+冻结基于 `72146ac` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 324 项全部通过，类型检查和构建成功。
 
 - 回归前备份 docs/evidence/venue-live-1229 至本机 .runtime/freeze-venue-1139/copy。回归后 [SHA-256 清单](evidence/freeze-venue-1229/manifest.sha256) 全部一致，含 26 张 PNG 和 2 份 JSON。沿用[此前 16 次高德实时响应记录](evidence/venue-live-1229/after/results.json)，定位使用固定测试坐标。本轮未重跑浏览器、高德或性能基准。
 - 确认 3307 上 health_check_test 无其他活动连接，与 health_check_a17_12281811 演示库分离。Flyway 日志仅指向 health_check_test，回归后迁移失败数 0，表数不含迁移历史表。
@@ -1184,7 +1184,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 19:43 · 场所分页去重与高德异常降级全量回归
 
-冻结基于 `d92995b` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 325 项全部通过，类型检查和生产构建成功。
+冻结基于 `72146ac` 加当前未提交工作区。Flyway V23，43 张业务表，GB_2014 v1 共 8 分组、1004 条规则。后端 25 类 216 项、前端 48 文件 325 项全部通过，类型检查和生产构建成功。
 
 - 回归前备份 venue-boundary-1229 至本机 .runtime/freeze-boundary-1229/copy，回归后 [SHA-256 清单](evidence/freeze-boundary-1229/manifest.sha256) 63 项一致。live 系列 47 张 PNG、5 份 JSON，mock 系列 9 张 PNG、2 份 JSON。[真实高德最终记录](evidence/venue-boundary-1229/live-final/results.json) 和 [模拟异常最终记录](evidence/venue-boundary-1229/mock-final/results.json) 均沿用专项实测，模拟成功响应也归入 mock。本轮未重跑浏览器、真实高德或性能基准。
 - MySQL 3307 的 health_check_test 启动前无其他连接，独立于 health_check_a17_12281811。Flyway 日志确认目标测试库，迁移失败 0，业务表数排除迁移历史表。
@@ -1203,7 +1203,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-29 20:50 登录首页与公开认证能力开放（V24）全量验证
 
-对象：工作区 `V24__public_auth_and_roles.sql`、公开注册/自助找回接口与前端注册/找回/角色首页改造（同时包含并行 20:16～20:45 页面优化改动，本记录不把它们归为 V24 代码）。基线 `HEAD=2d0cd6d`，未提交。
+对象：工作区 `V24__public_auth_and_roles.sql`、公开注册/自助找回接口与前端注册/找回/角色首页改造（同时包含并行 20:16～20:45 页面优化改动，本记录不把它们归为 V24 代码）。基线 `HEAD=461090d`，未提交。
 
 - 测试环境：Windows 11；JDK 17；MySQL 3307 `health_check_test`（用户 `health_app`）；后端 `TEST_DB_URL` 指向该测试库；前端 Node v22.23.4 / npm 10.9.9。
 - 后端命令：`mvn -q test`（`TEST_DB_URL=jdbc:mysql://127.0.0.1:3307/health_check_test?...`、`TEST_DB_USER=health_app`、`TEST_DB_PASSWORD=HealthCheck@2026!`）。Flyway 日志确认 `Successfully applied 24 migrations to schema health_check_test, now at version v24`；Surefire XML 汇总 **29 个测试类 / 225 项，failures=0 errors=0 skipped=0**，退出码 0。新增用例：`PublicAuthIntegrationTest` 3/3、`VerificationCodeDeliveryServiceTest` 4/4；`PasswordResetIntegrationTest` 5/5、`UserPasswordResetIntegrationTest` 6/6 回归通过。
@@ -1359,7 +1359,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 - 并行会话共用 `health_check_test` 时曾出现 Flyway 版本插入冲突/迁移争用（非产品缺陷），本记录以本会话稳定窗口 23:27～23:29 实跑为准；最终 V27 为并行会话新增，本任务只新增 V26。
 - 后端全量中 `SessionLogMapper.update` 修复同时覆盖 PC 端更新打卡记录的既有路径（`GrowthIntegrationTest` 回归通过）。
 - 移动端 typecheck/H5/mp-weixin 构建、真实后端 H5 冒烟证据见 `progress.md` 22:15～22:17 节、`docs/evidence/app-01-mobile-20261229/` 与 `mobile/README.md` §10；本会话另在隔离库/端口复核同一流程，详见证据 README §5。
-- 未执行项：真实微信开发者工具/真机/HTTPS 合法域名；真实后端浏览器逐项触发强制改密、未授权/撤回、`GROWTH_DISABLED`、401 并发刷新、409/422/弱网（由集成测试 + mock 契约自检覆盖）；完整前端全量与性能基准未在本任务窗口重跑。未执行 git commit/push（并行会话已提交 `a4a758f`，包含本任务改动）。
+- 未执行项：真实微信开发者工具/真机/HTTPS 合法域名；真实后端浏览器逐项触发强制改密、未授权/撤回、`GROWTH_DISABLED`、401 并发刷新、409/422/弱网（由集成测试 + mock 契约自检覆盖）；完整前端全量与性能基准未在本任务窗口重跑。未执行 git commit/push（并行会话已提交 `baf2552`，包含本任务改动）。
 
 ### 2026-12-29 UI-ASSIST-DOCK-01 小析对话常驻底部 · 浏览器布局验收
 
@@ -1569,7 +1569,7 @@ ode tests/e2e/grade_position_verify.mjs exit 0；student_a 1440/390：良好（�
 | 真实浏览器验收 | `node tests/e2e/xiaoxi_pet_wardrobe_verify.mjs`（真实 5173+18080，Edge；1440/1920/390/500 + reduced-motion） | exit 0；**6 场景 50/50 检查通过**，0 pageerror；停靠栏/页尾无遮挡、边界反向、悬停暂停、抽屉联动、换装持久化、双击摸摸头冷却、隐藏恢复、减少动态效果均通过 |
 | 证据 | `docs/evidence/xiaoxi-pet-wardrobe-20261230/` | README、result.json、18 张截图、`00-desktop-overview.png`、`00-mobile-and-edge.png`；文档 `docs/小析桌宠散步与换装_需求与验收.md` |
 
-边界：仅 Edge 无头 4 视口 + `prefers-reduced-motion`；未做 Firefox/Safari、真机触屏双击/长按、深色主题 E2E 与人工目视；未改后端/接口/数据库/评分；`desktop/` 未改；双击摸摸头为“单击即开+320ms 命中区第二击并收回抽屉”；并行会话已提交中间快照 `d12964d`，收尾改动未提交。
+边界：仅 Edge 无头 4 视口 + `prefers-reduced-motion`；未做 Firefox/Safari、真机触屏双击/长按、深色主题 E2E 与人工目视；未改后端/接口/数据库/评分；`desktop/` 未改；双击摸摸头为“单击即开+320ms 命中区第二击并收回抽屉”；并行会话已提交中间快照 `eb0d3a5`，收尾改动未提交。
 
 ### 2026-12-30 13:45～13:47 小析桌宠 1280×720 / 1920×1080 补充验收（lead）
 
@@ -1791,7 +1791,7 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 
 ### 2026-12-30 20:57～21:07 登录页回退至 18:30 改版前版本（已上传）
 
-- 回退文件：`LoginView.vue`、`AuthShell.vue`、`LoginView.test.ts` 恢复自 `5204730^`（`d12964d`）；回退后登录页为“左侧深色纯色品牌块 + 右侧白底登录卡”，与项目“去 AI 味”原规范及全站暗侧栏/浅灰白卡片一致。
+- 回退文件：`LoginView.vue`、`AuthShell.vue`、`LoginView.test.ts` 恢复自 `9aa9d58^`（`eb0d3a5`）；回退后登录页为“左侧深色纯色品牌块 + 右侧白底登录卡”，与项目“去 AI 味”原规范及全站暗侧栏/浅灰白卡片一致。
 - 对比截图：`docs/evidence/login-revert-20261230/`（改版前旧版 21:00 重拍 + 18:34 改版后证据 + 4 组 compare；README 说明）。旧版 1366/1920 无页面滚动、6 个演示账号加载成功、无 pageerror/横向溢出；390 整页 1214px。旧版采样脚本临时放在 `_work/`，不入库。
 - 验证：`npm run typecheck` 退出码 0；`npm test` **88 文件 / 742 项通过**；`npm run build` 退出码 0（10.49s）。
 - 范围：仅登录页回退、截图与文档；并行会话的 `PetCanvasRenderer.vue` / `XiaoXiAssistant.vue` / `XiaoXiPetOverlay.vue` 未提交桌宠改动未纳入。未改后端/数据库/权限/评分/移动端/桌面端。
@@ -1812,4 +1812,4 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 ## 2026-12-30 22:40 桌面端（真实桌面宠物）移除确认
 
 - 用户确认只保留 Web 版小析桌宠后，已删除 `desktop/`（Tauri 2 独立桌面端 + 真实置顶桌宠窗口 + `xiaokang-desktop.exe`）、桌面端证据 `docs/evidence/xiaoxi-desktop-pet-20261230/`、桌面需求文档及 `.runtime` 中 desktop/rust/webview 构建缓存（约 19.3 GB）。
-- 保留 Web 端小析桌宠与既有测试基线；`desktop/` 曾位于提交 `ec628f8`，本次仅工作区删除、未提交/未推送；历史记录保留归档说明。
+- 保留 Web 端小析桌宠与既有测试基线；`desktop/` 与桌面端专属需求文档已从 git 全部历史中移除（历史重写并强推，原 `ec628f8` 提交不再位于远端历史）；本地仅保留备份分支 `backup/pre-desktop-history-rewrite`（未推送）。

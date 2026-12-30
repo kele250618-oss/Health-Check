@@ -2,7 +2,7 @@
 
 > 取证时间：2026-12-27 02:45:10–02:48:14（Asia/Shanghai；`results.json.runId=20261226T184510`）
 > 取证环境：本机 Edge 159.0.4402.78 无头 + 现有 `tests/e2e/node_modules/playwright-core` 1.66.1 + Node v24.21.0；后端 18080、MySQL 3307；A17 专用隔离前端 `http://127.0.0.1:5174`（同一工作区源码，代理到 18080；取证后已停止）。
-> 代码基线：HEAD = `a0f2cc9`（task-1 冻结提交）+ **取证时工作区中外部会话的 post-freeze 未提交改动**（见 §2）。
+> 代码基线：HEAD = `bcbde21`（task-1 冻结提交）+ **取证时工作区中外部会话的 post-freeze 未提交改动**（见 §2）。
 > 结论口径：**核心交互/打印/数据表/ARIA/390/200% 项大量通过；不能写“A17 全部通过”**——存在 GAP 项与未验证项（真实读屏、物理打印、跨浏览器）。本目录未改生产代码、迁移、现有测试、共享文档或 H-02 证据。
 
 ---
@@ -32,13 +32,13 @@
 
 ## 2. 环境、时点与工作区状态（重要）
 
-- **HEAD**：`a0f2cc9b5587872e1e9bb9386863406eb9a75153`（02:18:06，task-1 冻结提交）。
-- **取证时工作区 = a0f2cc9 + 外部会话 post-freeze 未提交改动**（02:22–02:45 持续有并发编辑/构建/测试；A17 未追改、未提交）：
+- **HEAD**：`bcbde2121fc831ea4f05c43a1f6760796aa8b11d`（02:18:06，task-1 冻结提交）。
+- **取证时工作区 = bcbde21 + 外部会话 post-freeze 未提交改动**（02:22–02:45 持续有并发编辑/构建/测试；A17 未追改、未提交）：
   - 改动涉及 A17 目标文件：`frontend/src/layouts/AppLayout.vue`（02:36:47）、`frontend/src/styles/main.css`（02:29:50，仅品牌注释）、`frontend/src/views/LoginView.vue`（02:29:50）、`frontend/src/router/index.ts`（02:29:50）、`frontend/src/utils/format.ts`（02:29:50）、`tests/e2e/browser_flow.mjs`（02:29:50）。
   - 其它并发改动：`frontend/src/views/admin/AdminItems.vue`（02:32:50）、`frontend/src/views/admin/AdminRules.vue`（02:44:48）、新增 `NotificationPanel.vue` 等；`docs/` 大量文档与 `docs/evidence/fr06/analytics-perf-5000.*` 被更新；`frontend/index.html`、`AppLogo.vue` 等品牌文案改为 “FitInsight”（登录页/截图反映此状态）。
-  - **A17 核心页面组件相对 a0f2cc9 无改动**：`EChart.vue`、`StudentHome.vue`、`StudentHistory.vue`、`TeacherBatchAnalytics.vue`、`AdminAnalytics.vue`、`GradeScaleBand.vue`、`StatePanel.vue`、`StatusTag.vue`、`PageHeader.vue`、`MetricCard.vue`、`utils/chart.ts`、`tests/e2e/analytics_flow.mjs` 均为 changedVsFreeze=false。
+  - **A17 核心页面组件相对 bcbde21 无改动**：`EChart.vue`、`StudentHome.vue`、`StudentHistory.vue`、`TeacherBatchAnalytics.vue`、`AdminAnalytics.vue`、`GradeScaleBand.vue`、`StatePanel.vue`、`StatusTag.vue`、`PageHeader.vue`、`MetricCard.vue`、`utils/chart.ts`、`tests/e2e/analytics_flow.mjs` 均为 changedVsFreeze=false。
   - 各目标文件 mtime/大小/status 列表与 SHA-256 见 [`env.json`](env.json) 的 `targetFiles`、`gitStatusAtStart`；`targetChangedVsFreeze` 为上列 6 项。
-  - 因此：**A17 的导航/顶栏/移动菜单/焦点与品牌截图反映的是 post-freeze 工作区状态，不是纯 a0f2cc9**；EChart/分析/学生/等级带组件本身未变。最终冻结基线如继续变化，需在最终 commit 上只读复跑本脚本（约 3 分钟）。
+  - 因此：**A17 的导航/顶栏/移动菜单/焦点与品牌截图反映的是 post-freeze 工作区状态，不是纯 bcbde21**；EChart/分析/学生/等级带组件本身未变。最终冻结基线如继续变化，需在最终 commit 上只读复跑本脚本（约 3 分钟）。
 - **5173/5174 说明**：02:23 外部 `npm ci` 替换 `frontend/node_modules` 后，原 5173 Vite 进程（21:54 启动）esbuild 服务失效（`/src/utils/format.ts` 返回 500）；经 lead 同意，A17 不重启/不改 5173，用同一工作区源码在 **127.0.0.1:5174** 起隔离 Vite dev server（代理 18080；仅测试侧把 Origin 归一化为 CORS 白名单 5173；脚本见 `scripts/serve_a17_dev.mjs`）。02:34:30 外部会话已重启 5173（pid 21480），取证时 `GET /login`、`/src/utils/format.ts` 均 200；A17 全程仍用 5174 以保持隔离，**5147 已于 02:49 停止**（`5174 closed`）。18080/3307 未改动。
 - **运行环境**：Node v24.21.0（`C:\Users\ASUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`）、Edge 159.0.4402.78、Playwright Core 1.66.1、JDK 17 后端 18080（PID 30512）、MySQL 3307、隔离 Vite 5174。
 - **开发库状态（H-02 后演示库，只读）**：仅 2 个 DEMO 批次（batch 1 已发布 2 人、batch 2 已发布 2 人）、class 1 共 5 名在册；teacher1 已授权 class 1，teacher2 未授权；无 GB_2014 批次。因此真实开发库上教师 batch 1/2 与管理员默认视图均为**小样本抑制态**（n=2<5），无等级带/等级构成/分组对比可看；非抑制态与 GB_2014 内容由**浏览器路由拦截合成夹具**验证（见 §3）。
@@ -136,7 +136,7 @@ Start-Process -FilePath $node -ArgumentList 'docs/evidence/a17/scripts/serve_a17
 
 - 方式：**新建独立 context 在目标视口加载**（带登录 cookie；避免 resize/打印/ECharts 残留状态）；`390×844` 与 `720×900`（=1440 窗口浏览器页面缩放 200% 的 CSS 布局等效）。每个视口用键盘展开首图数据表后再测溢出/容器滚动。
 - 通过：`/student`（720）、`/student/history`（390/720）、GB 等级带（390/720）、教师抑制态（390/720）、教师 GB（390/720）、管理员抑制态（390/720）、管理员 GB（390/720）：`scrollWidth ≤ innerWidth`、无未裁剪溢出元素、筛选控件无重叠；390 下管理员真实覆盖表 `scrollWidth 470 vs clientWidth 322`（容器内滚动）、教师 GB 表 330/330、管理员 GB 322/322、学生首页表 421→（容器）内滚动；320+ 宽度下筛选控件最小宽 313–328px，未见遮挡。
-- **GAP/观察项**：完整脚本在 `Z-OVERFLOW-student-home-390` 记录到 `scrollWidth=481 > 390`，`.hero-grid` 单列轨道被撑到 465px（hero-card/chart-card 同宽 465），而 `hero-grid` 容器宽 358。**注意**：02:22 与 02:42 的独立 390 加载探测（a0f2cc9 状态/5173、5174）曾为 `scrollWidth=390` 无溢出；本次为 02:45 post-freeze 工作区（AppLayout 02:36:47 等未提交改动）+ 新 context 加载，原因未在收尾前定位。**不将其外推为冻结基线回归**；建议在最终冻结工作区只读复测 `/student` 390（`responsive/student-home-390.png`）。若复现，重点查 `.hero-grid` 子项 min-content（hero-card 内 meta/score/top 或 chart-card 内容）。
+- **GAP/观察项**：完整脚本在 `Z-OVERFLOW-student-home-390` 记录到 `scrollWidth=481 > 390`，`.hero-grid` 单列轨道被撑到 465px（hero-card/chart-card 同宽 465），而 `hero-grid` 容器宽 358。**注意**：02:22 与 02:42 的独立 390 加载探测（bcbde21 状态/5173、5174）曾为 `scrollWidth=390` 无溢出；本次为 02:45 post-freeze 工作区（AppLayout 02:36:47 等未提交改动）+ 新 context 加载，原因未在收尾前定位。**不将其外推为冻结基线回归**；建议在最终冻结工作区只读复测 `/student` 390（`responsive/student-home-390.png`）。若复现，重点查 `.hero-grid` 子项 min-content（hero-card 内 meta/score/top 或 chart-card 内容）。
 - **200% 文本缩放边界**：字号令牌为 px（`--text-*`），根字号 16→32px 时 `.page-head p` 仍 14px，**浏览器“仅文本缩放”不会放大本站文字**；A17 用 720px 等效页面缩放验证。真实 Ctrl+加号页面缩放、系统文本缩放未直接执行（见 §6）。
 
 ### 4.5 ARIA/可访问树（32 PASS + 15 GAP；17 份 ariaSnapshot YAML）

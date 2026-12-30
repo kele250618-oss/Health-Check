@@ -9,14 +9,14 @@ const dir=path.resolve('docs/evidence/a17-fix-'+phase+'/scripts')
 fs.mkdirSync(dir,{recursive:true})
 const file=path.join(dir,'audit.mjs')
 const code=fs.readFileSync(original,'utf8')
- .replace(/^    note: 'A17-current.*$/m,"    note: 'A17 isolated regression, ea1ef84 + working tree, demo data and route fixtures',")
+ .replace(/^    note: 'A17-current.*$/m,"    note: 'A17 isolated regression, 74af0ba + working tree, demo data and route fixtures',")
  .replace(/^  info\('ENV-BUILD'.*$/m,"  info('ENV-BUILD','env','A17 isolated regression','health_check_a17_12281811, V22, virtual demo + GB fixtures')")
  .replaceAll('5173','5178').replaceAll('18080','18171')
 // The original run assumed a third rule version and recorded student print gaps unconditionally.
 const audit=code
  .replace('const submit = await describeActive(page)', "if ((await describeActive(page)).name.includes('忘记密码')) await page.keyboard.press('Tab'); const submit = await describeActive(page)")
  .replace('第三次 Tab','Tab')
- .replace('ea1ef84 + working tree','731d3b8 + working tree').replace('V22, virtual','V23, virtual')
+ .replace('74af0ba + working tree','c1b0359 + working tree').replace('V22, virtual','V23, virtual')
  .replace('covState?.rows >= 3',"covState?.rows === 2 && /GB_2014/.test(covState.text) && /DEMO_2024/.test(covState.text)")
  .replace(/(const ruleT = await tabUntil[^\n]+\n.*\n.*\n)[\s\S]*?    const hoveredRule =/, "$1"+[
    "    for(let step=0;step<8;step++){",

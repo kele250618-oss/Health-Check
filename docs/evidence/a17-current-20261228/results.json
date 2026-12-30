@@ -16,7 +16,7 @@
       "area": "env",
       "title": "环境基线",
       "status": "INFO",
-      "detail": "capturedAt=2026-12-28T05:43:39.438Z；HEAD=d5b2387（feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口）；Edge 159.0.4402.78；Node v24.21.0；base=http://127.0.0.1:5173",
+      "detail": "capturedAt=2026-12-28T05:43:39.438Z；HEAD=8e9c10e（feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口）；Edge 159.0.4402.78；Node v24.21.0；base=http://127.0.0.1:5173",
       "evidence": [
         "env.json"
       ]
@@ -24,9 +24,9 @@
     {
       "id": "ENV-HEAD",
       "area": "env",
-      "title": "HEAD 为当前构建 d5b2387（未最终冻结）",
+      "title": "HEAD 为当前构建 8e9c10e（未最终冻结）",
       "status": "PASS",
-      "detail": "HEAD=d5b23876dee5；feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口",
+      "detail": "HEAD=8e9c10e812c7；feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口",
       "evidence": []
     },
     {

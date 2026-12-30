@@ -15,7 +15,7 @@
       "area": "env",
       "title": "环境基线",
       "status": "INFO",
-      "detail": "capturedAt=2026-12-26T18:45:10.042Z；HEAD=a0f2cc9（feat: 冻结 H-04b 工作区（侧栏折叠/EChart resize、H-02 证据与回归证据入库））；Edge 159.0.4402.78；Node v24.21.0；base=http://127.0.0.1:5174",
+      "detail": "capturedAt=2026-12-26T18:45:10.042Z；HEAD=bcbde21（feat: 冻结 H-04b 工作区（侧栏折叠/EChart resize、H-02 证据与回归证据入库））；Edge 159.0.4402.78；Node v24.21.0；base=http://127.0.0.1:5174",
       "evidence": [
         "env.json"
       ]
@@ -23,15 +23,15 @@
     {
       "id": "ENV-HEAD",
       "area": "env",
-      "title": "HEAD 为 task-1 冻结提交 a0f2cc9",
+      "title": "HEAD 为 task-1 冻结提交 bcbde21",
       "status": "PASS",
-      "detail": "HEAD=a0f2cc9b5587",
+      "detail": "HEAD=bcbde2121fc8",
       "evidence": []
     },
     {
       "id": "ENV-TARGET",
       "area": "env",
-      "title": "A17 目标文件相对冻结提交 a0f2cc9 有未提交改动（取证时工作区状态；非 A17 改动）",
+      "title": "A17 目标文件相对冻结提交 bcbde21 有未提交改动（取证时工作区状态；非 A17 改动）",
       "status": "INFO",
       "detail": "改动：frontend/src/layouts/AppLayout.vue、frontend/src/styles/main.css、frontend/src/views/LoginView.vue、frontend/src/router/index.ts、frontend/src/utils/format.ts、tests/e2e/browser_flow.mjs；证据反映取证时工作区状态与文件 mtime/hash；README 已说明",
       "evidence": []

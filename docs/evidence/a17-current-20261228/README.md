@@ -1,7 +1,7 @@
 # FR-06 R02 / A17 自动化可访问性、打印与缩放验收补证（当前构建，2026-12-28）
 
 > 取证时点：**2026-12-28 13:43:20–13:48:50（Asia/Shanghai）**；完整运行 + admin 段重跑合并（见 §2）。
-> 被测对象：**当前运行态 5173 Vite dev（13:02 启动，含外部会话未提交 UI 修复）+ 18080 后端（13:39 重启后恢复）**；代码 HEAD = `d5b2387`（V26/V22 前的当前构建，**未最终冻结**）。
+> 被测对象：**当前运行态 5173 Vite dev（13:02 启动，含外部会话未提交 UI 修复）+ 18080 后端（13:39 重启后恢复）**；代码 HEAD = `8e9c10e`（V26/V22 前的当前构建，**未最终冻结**）。
 > 本目录只写新证据，**未修改/未覆盖旧 `docs/evidence/a17/`（2026-12-27）**、未改生产代码/迁移/测试、未提交/未写业务数据。
 > 结论口径：核心键盘/打印/ARIA/390/200% 自动化项大多通过；**仍存在 GAP 与未验证项，不能写 “A17 全部通过”**；真实读屏/物理打印/跨浏览器未验证。
 
@@ -32,8 +32,8 @@
 
 ## 2. 被测构建、时点与并发环境（重要）
 
-- **HEAD**：`d5b23876dee5a133eebbbe464ba5a79a2f37ccca`（2026-12-28 03:24，EXAM-03/FR-07/FR-08/通知偏好/SSE 收口）；**未最终冻结**。
-- **5173**：当前 Vite dev（PID 7292，13:02 启动；源码含外部会话 5 个未提交 UI 修复与 V22 通知偏好增强改动）；**18080**：13:02 启动的 d5b2387 后端/V21 jar，**约 13:39 被外部 final-freeze 会话重启/切换为 PID 24816**；13:39:26 起 `/api/v1/auth/demo-accounts` 恢复 200。后端切换期间（约 13:36–13:39）曾出现登录页 500/超时，已按“环境中断”处理，未写成产品缺陷。
+- **HEAD**：`8e9c10e812c7aaefba50fb39eb1fc1861cca2863`（2026-12-28 03:24，EXAM-03/FR-07/FR-08/通知偏好/SSE 收口）；**未最终冻结**。
+- **5173**：当前 Vite dev（PID 7292，13:02 启动；源码含外部会话 5 个未提交 UI 修复与 V22 通知偏好增强改动）；**18080**：13:02 启动的 8e9c10e 后端/V21 jar，**约 13:39 被外部 final-freeze 会话重启/切换为 PID 24816**；13:39:26 起 `/api/v1/auth/demo-accounts` 恢复 200。后端切换期间（约 13:36–13:39）曾出现登录页 500/超时，已按“环境中断”处理，未写成产品缺陷。
 - **取证窗口**：完整运行 **13:43:20–13:46:59**（env 捕获 13:43:39，HEAD/目标文件哈希见 `env.json`）；admin 段重跑 **13:47:41–13:48:50**。前端源码自 **13:42:11** 后未再变化（AppLayout 最近改动 13:40:45、AdminExtModelConsole 13:42:11 均早于完整运行；AdminExt 非 A17 目标）。两轮间无源码变化，故合并结果有效；原始分次结果/日志保留在 `raw/`。
 - **取证时未提交改动**（`git status` 约 246 项，多为 docs/evidence 归档）：A17 目标文件中 **`frontend/src/layouts/AppLayout.vue`（13:40:45，侧栏分组/账户菜单/搜索/公告）与 `frontend/src/styles/main.css`（13:01:23，表格行底色）相对 HEAD 有改动**；其余目标文件（EChart/StudentHome/StudentHistory/TeacherBatchAnalytics/AdminAnalytics/GradeScaleBand/PageHeader/PageHelpTip/FeatureSearch/NotificationPanel 等）与 HEAD 一致；目标文件 mtime/SHA-256 见 `env.json`。另有未提交：`NotificationPreferencesDialog.vue`/`notification.ts`/`AdminExtModelConsole`/`AdminGrowthTemplates`/`StudentGrowthPlan`/`TeacherBatch`、`AppLayoutSidebarGroups.test.ts`。
 - **并发与稳定性事故（如实记录，不写成产品缺陷）**：

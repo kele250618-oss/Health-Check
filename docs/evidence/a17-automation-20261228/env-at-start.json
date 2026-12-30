@@ -3,7 +3,7 @@
     "timezone":  "Asia/Shanghai",
     "workspaceRoot":  "C:\\Users\\ASUS\\Desktop\\Health Check",
     "task":  "A17 automation acceptance 2026-12-28",
-    "head":  "d5b2387 (provided by lead; initial read-only git rev-parse at session start)",
+    "head":  "8e9c10e (provided by lead; initial read-only git rev-parse at session start)",
     "node":  {
                  "version":  "v24.21.0",
                  "path":  "C:\\Users\\ASUS\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe"

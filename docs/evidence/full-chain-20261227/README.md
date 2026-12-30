@@ -127,7 +127,7 @@
 
 ### 6.4 仍未完成/不得宣称
 
-- 仍为**未提交工作区**（HEAD 7c2e679 + 大量并行改动/证据；dirty 200+）；最终冻结、按组提交、日志 force-add、文档数字统一（H-03/H-04c）尚未完成。
+- 仍为**未提交工作区**（HEAD af4d99a + 大量并行改动/证据；dirty 200+）；最终冻结、按组提交、日志 force-add、文档数字统一（H-03/H-04c）尚未完成。
 - 未验证：物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项（EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09）。
 - 18080/5173/5175 残留 preview 未由我方停止；5173 是否清理待后续统一处理。
 - 外部部分 README（	eam/lead-stageD-auth/README.md、D-results-final.md）仍有旧数字/环境描述滞后；本 README 与 	ask21-verification.md、	ask25-audit-single.md 已标注最新口径。

@@ -10,7 +10,7 @@
 
 ### 1.1 工作区
 
-- HEAD：`7c2e679`（`docs: 归档 RES-01/02 人工证据与盲评材料`）；当前 **89 条未提交/未跟踪**（52 修改、3 删除、34 未跟踪），见 §5。
+- HEAD：`af4d99a`（`docs: 归档 RES-01/02 人工证据与盲评材料`）；当前 **89 条未提交/未跟踪**（52 修改、3 删除、34 未跟踪），见 §5。
 - 必须保留的当前变更：后端通知分页/账号接口（`Notification*`、`Account*`、`UserMapper`）、前端登录/会话/账户中心/通知弹层/多个页面与测试、`README`/`progress`/`test-record`/`需求实现文档`、`docs/全系统链路跑通执行文件.md`、RES 相关脚本与材料。**禁止** `git reset/checkout/stash/clean`，不要提交或清理（执行文件总原则第 2 条）。
 - 注意：`Previous materials/`、`__pycache__/`、`header_hints*.txt`、`scan_*.py`、若干 `.runtime` 日志为并行/临时产物，**不要删除或提交**，交 lead 统一判断。
 

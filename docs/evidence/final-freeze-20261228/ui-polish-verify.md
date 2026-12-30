@@ -2,7 +2,7 @@
 
 > 执行人：frontend-viz（task-26）；核验窗口：2026-12-28 13:23～13:50（Asia/Shanghai）。  
 > 边界：**未修改业务代码/迁移/测试脚本，未改 `docs/progress.md`/`docs/test-record.md`/`README.md`，未提交/清库/重置；未停止外部进程**。仅写入 `docs/evidence/final-freeze-20261228/**`（另按任务要求执行 `npm run build` 重新生成 `frontend/dist`，未手改其内容）。  
-> 时段说明：13:28 后另一会话持续修改后端 `NotificationPreference*/V22` 与前端 `AppLayout.vue`、`NotificationPreferencesDialog.vue`、`api/notification.ts`、`AdminExtModelConsole.vue` 等；首轮（13:25/13:30）仅作过程记录；**本任务已验证快照 = HEAD `d5b2387` + 未提交改动，前端最后修改 13:42:11（`AdminExtModelConsole.vue`）**；静态最终复跑 13:44:10～13:45:09、浏览器最终复跑 13:47:34～13:49:21 均在该快照且源码指纹前后一致。  
+> 时段说明：13:28 后另一会话持续修改后端 `NotificationPreference*/V22` 与前端 `AppLayout.vue`、`NotificationPreferencesDialog.vue`、`api/notification.ts`、`AdminExtModelConsole.vue` 等；首轮（13:25/13:30）仅作过程记录；**本任务已验证快照 = HEAD `8e9c10e` + 未提交改动，前端最后修改 13:42:11（`AdminExtModelConsole.vue`）**；静态最终复跑 13:44:10～13:45:09、浏览器最终复跑 13:47:34～13:49:21 均在该快照且源码指纹前后一致。  
 > **验证后变更（未覆盖）**：13:49:39～13:50:02 另一会话又提交了主题/浅色侧栏/圆角令牌改造：`styles/main.css`（67 行主题令牌/侧栏/圆角/shadow 改动，仍保留 `--el-table-tr-bg-color: var(--color-bg-surface)`；哈希由 `15FCCC17…` 变为 `102F9384…`）、`App.vue`、`main.ts`、新增 `composables/useTheme.ts`；该轮改动未纳入本任务静态/浏览器复跑，当前工作区已非本文件所验证快照，需在主题改造静默后重跑。未执行/未覆盖项不写成通过。
 
 ---
@@ -26,7 +26,7 @@
 
 ## 1. 未提交 UI diff 审查（只读）
 
-审查对象（`git status` 均为 `M`，相对 `d5b2387`）：`frontend/src/styles/main.css`、`AdminExtModelConsole.vue`、`AdminGrowthTemplates.vue`、`StudentGrowthPlan.vue`、`TeacherBatch.vue`；共 5 文件 **+51 / −6** 行，另 `frontend/pnpm-lock.yaml` 为未跟踪（非本任务产生，未动）。
+审查对象（`git status` 均为 `M`，相对 `8e9c10e`）：`frontend/src/styles/main.css`、`AdminExtModelConsole.vue`、`AdminGrowthTemplates.vue`、`StudentGrowthPlan.vue`、`TeacherBatch.vue`；共 5 文件 **+51 / −6** 行，另 `frontend/pnpm-lock.yaml` 为未跟踪（非本任务产生，未动）。
 
 | 文件 | 改动 | 意图与影响 | 非破坏性判断 |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@
 ### 3.2 最终复跑（13:44:10～13:45:09，源码基线 = 最后修改 13:42:11）
 
 - 13:28～13:42 另一会话完成通知偏好/V22/DND 前端改动：`api/notification.ts` 13:29:23、`NotificationPreferencesDialog.vue` 13:29:54/13:34:12、`AppLayout.vue` 13:31～13:40:45、`AdminExtModelConsole.vue` 最终 13:42:11，以及新增测试；13:42:11 后前端源码未再变化（静态/浏览器复跑前后 SHA256 指纹一致，见 `logs/source-state-final-{before,after}.txt`）。
-- 基线：HEAD `d5b2387` + 未提交改动；`latest_fe_src=2026-12-28 13:42:11`；5 个 UI 文件哈希：main.css `15FCCC17…`（13:01:23）、AdminExtModelConsole `197961E3…`（13:42:11）、AdminGrowthTemplates `7F37D91A…`（13:01:23）、StudentGrowthPlan `2EC60D5D…`（13:11:22）、TeacherBatch `134F4E34…`（13:10:23）；AppLayout `3C13BD7A…`（13:40:45）。
+- 基线：HEAD `8e9c10e` + 未提交改动；`latest_fe_src=2026-12-28 13:42:11`；5 个 UI 文件哈希：main.css `15FCCC17…`（13:01:23）、AdminExtModelConsole `197961E3…`（13:42:11）、AdminGrowthTemplates `7F37D91A…`（13:01:23）、StudentGrowthPlan `2EC60D5D…`（13:11:22）、TeacherBatch `134F4E34…`（13:10:23）；AppLayout `3C13BD7A…`（13:40:45）。
 - 另一会话 Vitest 当时仍在并行运行（lead 允许前端测试并行）；本任务使用独立 TEMP 目录，日志与结果独立。
 
 | 命令 | 退出码 | 耗时 | 结果 | 日志 |

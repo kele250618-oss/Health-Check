@@ -70,7 +70,7 @@ const TARGET_FILES = [
   'tests/e2e/analytics_flow.mjs',
   'tests/e2e/browser_flow.mjs',
 ]
-const TARGET_COMMIT = 'a0f2cc9b5587872e1e9bb9386863406eb9a75153'
+const TARGET_COMMIT = 'bcbde2121fc831ea4f05c43a1f6760796aa8b11d'
 
 // ---------------------------------------------------------------------------
 // 结果记录与通用工具
@@ -880,15 +880,15 @@ async function runEnv() {
     targetFiles: files,
     targetChangedVsFreeze: files.filter((f) => f.changedVsFreeze).map((f) => f.path),
     screenReader: { nvdaPaths: nvdaCandidates.map((p) => ({ path: p, exists: fs.existsSync(p) })), narratorExe: fs.existsSync('C:/Windows/System32/Narrator.exe') },
-    note: 'A17 取证环境为 a0f2cc9 + 取证时工作区未提交改动（外部会话并行修改 AdminItems/AppLayout/format 等与 perf 报告）；目标文件哈希与 mtime 见上。5173 进程在并发 npm ci 后 esbuild 失效，A17 使用隔离 Vite dev server（127.0.0.1:5174，同一源码，代理 18080，Origin 归一化到 5173）。',
+    note: 'A17 取证环境为 bcbde21 + 取证时工作区未提交改动（外部会话并行修改 AdminItems/AppLayout/format 等与 perf 报告）；目标文件哈希与 mtime 见上。5173 进程在并发 npm ci 后 esbuild 失效，A17 使用隔离 Vite dev server（127.0.0.1:5174，同一源码，代理 18080，Origin 归一化到 5173）。',
   }
   writeFixtures()
   const envFile = writeJson(path.join(OUT, 'env.json'), env)
   info('ENV', 'env', '环境基线', `capturedAt=${env.capturedAt}；HEAD=${head.slice(0, 7)}（${headMsg}）；Edge ${env.edgeVersion}；Node ${process.version}；base=${BASE}`, [envFile])
   if (head !== TARGET_COMMIT) info('ENV-HEAD', 'env', 'HEAD 与冻结提交不同', `HEAD=${head}，冻结=${TARGET_COMMIT}`)
-  else pass('ENV-HEAD', 'env', 'HEAD 为 task-1 冻结提交 a0f2cc9', `HEAD=${head.slice(0, 12)}`)
-  if (env.targetChangedVsFreeze.length) info('ENV-TARGET', 'env', 'A17 目标文件相对冻结提交 a0f2cc9 有未提交改动（取证时工作区状态；非 A17 改动）', `改动：${env.targetChangedVsFreeze.join('、')}；证据反映取证时工作区状态与文件 mtime/hash；README 已说明`)
-  else pass('ENV-TARGET', 'env', 'A17 目标文件相对冻结提交 a0f2cc9 无改动', '含 EChart/AppLayout/main.css/StudentHome/StudentHistory/TeacherBatchAnalytics/AdminAnalytics/GradeScaleBand 等 18 个文件')
+  else pass('ENV-HEAD', 'env', 'HEAD 为 task-1 冻结提交 bcbde21', `HEAD=${head.slice(0, 12)}`)
+  if (env.targetChangedVsFreeze.length) info('ENV-TARGET', 'env', 'A17 目标文件相对冻结提交 bcbde21 有未提交改动（取证时工作区状态；非 A17 改动）', `改动：${env.targetChangedVsFreeze.join('、')}；证据反映取证时工作区状态与文件 mtime/hash；README 已说明`)
+  else pass('ENV-TARGET', 'env', 'A17 目标文件相对冻结提交 bcbde21 无改动', '含 EChart/AppLayout/main.css/StudentHome/StudentHistory/TeacherBatchAnalytics/AdminAnalytics/GradeScaleBand 等 18 个文件')
   const postFreeze = ['frontend/src/views/admin/AdminItems.vue', 'frontend/src/layouts/AppLayout.vue', 'frontend/src/utils/format.ts', 'frontend/src/views/admin/AdminRules.vue', 'docs/evidence/fr06/analytics-perf-5000.json']
   info('ENV-POSTFREEZE', 'env', '冻结后外部会话改动（非 A17 目标/需在 README 说明）', postFreeze.map((f) => `${f}@${fs.existsSync(path.join(ROOT, f)) ? fs.statSync(path.join(ROOT, f)).mtime.toISOString() : 'missing'}`).join('；'))
   // 服务可达性（只读 GET）

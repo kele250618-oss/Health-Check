@@ -2,7 +2,7 @@
 
 > 执行日期：2026-12-28（Asia/Shanghai）  
 > 运行窗口：13:53:24.327–13:53:40.983（UTC 05:53:24.327Z–05:53:40.983Z）  
-> 工作区：`HEAD=d5b2387`（`main`）；V22 等并行改动未提交，非最终冻结。  
+> 工作区：`HEAD=8e9c10e`（`main`）；V22 等并行改动未提交，非最终冻结。  
 > 结果：**29 项检查全部通过、0 项失败、1 个已知且已裁决的 GAP、浏览器 pageErrors=0、脚本退出码 0。**  
 > 本目录是本次 EXAM-03 浏览器复核的最终证据。原计划的 V21 隔离尝试及并行构建替换过程见 [../exam03-v21-20261228/README.md](../exam03-v21-20261228/README.md)，该目录的结果**不得**引用为通过。
 
@@ -44,7 +44,7 @@
 | 浏览器 | 真实无头 Edge（脚本默认 `EDGE_PATH`）；最终运行由 lead 会话执行。 |
 | 演示夹具 | 全新空库经 V22 迁移后由 `scripts/seed_demo_flow.py --base http://127.0.0.1:18084` 生成；student_a 两份当前发布成绩（主批次 86.0、历史对照 80.0），公示期内；运行前确认/申诉为 0。 |
 
-**工作区状态**：`HEAD=d5b23876dee5a133eebbbe464ba5a79a2f37ccca`（`main`）；2026-12-28 14:03:44 快照时 `git status --porcelain` 有 265 项未提交改动（并行 UI/V22/docs 等）；本证据目录为未跟踪新增。未执行 `git add/commit/push/reset/checkout/stash/clean`。
+**工作区状态**：`HEAD=8e9c10e812c7aaefba50fb39eb1fc1861cca2863`（`main`）；2026-12-28 14:03:44 快照时 `git status --porcelain` 有 265 项未提交改动（并行 UI/V22/docs 等）；本证据目录为未跟踪新增。未执行 `git add/commit/push/reset/checkout/stash/clean`。
 
 **执行来源**：本子会话（`exam03-live-e2e`）因 DSH Windows 沙箱无法创建浏览器所需管道（`spawn EPERM`）而未能启动浏览器；最终浏览器复核由 lead 会话执行。本子会话负责前期 V21 隔离库/后端搭建、问题排查交接、最终证据核对与收尾；最终 V22 后端、独立 Vite 服务与浏览器运行由 lead 完成。运行中的后端与前端服务由 lead 停止，本子会话只读确认。
 

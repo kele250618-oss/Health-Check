@@ -2,7 +2,7 @@
 
 - 审计人：frontend-ui-auditor（task-2）
 - 审计对象：未提交的 13:00 UI 收口（弹窗/长文本/固定操作列/训练计划与教师审批）及其证据，以及当前前端基线
-- 源码截止：`HEAD=d5b2387`（2026-12-28 03:24:19 +08:00）；本次审计的 13:00 UI 修复工作区状态为
+- 源码截止：`HEAD=8e9c10e`（2026-12-28 03:24:19 +08:00）；本次审计的 13:00 UI 修复工作区状态为
   `main.css`、`AdminExtModelConsole.vue`、`AdminGrowthTemplates.vue`（13:01:23）、`TeacherBatch.vue`（13:10:23）、`StudentGrowthPlan.vue`（13:11:22）；
   证据产生于 13:02～13:15；`overlays/README.md` 13:04:54、`mock-training/README.md` 13:12:22。
 - 并行变化说明：13:28:43 起另一会话加入 V22 通知渠道/免打扰改动，13:29:23～13:32:27 修改了

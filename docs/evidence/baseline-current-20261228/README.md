@@ -1,4 +1,4 @@
-# 当前工作区基线验证（HEAD `d5b2387`，2026-12-28）
+# 当前工作区基线验证（HEAD `8e9c10e`，2026-12-28）
 
 > 工作目录：`C:\Users\ASUS\Desktop\Health Check`  
 > 收尾快照：2026-12-28 13:55:13（Asia/Shanghai）  
@@ -90,7 +90,7 @@ $node = 'C:\Users\ASUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\b
 | 本轮批次 B（13:49，后端代码稳定） | 22 | 204 | 否 | 含 V22、DND 6 项、通知导入导出 17 项 |
 | 本轮单独的基准（13:51） | 1 | 1 | 是（就是该类） | 通过；见第 4 节 |
 
-- 当前 HEAD `d5b2387` 的测试源里，默认 Surefire 匹配的类是 **21 个**，另有 `AnalyticsPerformanceBenchmark` 1 个类（共 22 个含 `@Test` 的类）。按该清单，默认全量应为 21/196；若把基准单独计入，则为 22 类/197 项（基于本轮 21/196 的类/项数加 1/1）。**文档 §103 的 23 类/198 项与 HEAD 清单、批次 A、批次 B 都不吻合**。
+- 当前 HEAD `8e9c10e` 的测试源里，默认 Surefire 匹配的类是 **21 个**，另有 `AnalyticsPerformanceBenchmark` 1 个类（共 22 个含 `@Test` 的类）。按该清单，默认全量应为 21/196；若把基准单独计入，则为 22 类/197 项（基于本轮 21/196 的类/项数加 1/1）。**文档 §103 的 23 类/198 项与 HEAD 清单、批次 A、批次 B 都不吻合**。
 - 批次 B 的 22/204 是“当前已包含外部 V22/DND 增量”的默认全量；如果再计入单独的基准 1/1，就是 **23 类/205 项**，也不是文档的 23/198。
 - 测试类/项数仍在变化：工作区在 13:55 仍为 V22 + DND，且 `docs/progress.md`、`docs/test-record.md` 被外部会话持续更新。最终冻结前必须以一次稳定运行重新统一文档数字，不能引用旧时点。
 - 证据：[test-inventory.txt](test-inventory.txt)、[test-inventory-final.txt](test-inventory-final.txt)、各批次摘要与原始日志。
@@ -156,7 +156,7 @@ $node = 'C:\Users\ASUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\b
 
 ### 5.3 当前 HEAD 与未提交状态
 
-- HEAD 始终是 **`d5b2387`**（`d5b23876dee5a133eebbbe464ba5a79a2f37ccca`）；本会话未提交、未 checkout/stash/reset/clean。
+- HEAD 始终是 **`8e9c10e`**（`8e9c10e812c7aaefba50fb39eb1fc1861cca2863`）；本会话未提交、未 checkout/stash/reset/clean。
 - 初始只读检查时 `git status --short` 为 **216 行**；创建本证据目录后 preflight 快照为 **217 行**（本证据目录作为一个未跟踪项）；13:55:13 收尾快照为 **263 行**。
 - 相对 preflight 快照新增/变化 **46 行**；均来自外部并行会话（本证据目录在开头快照中已作为未跟踪目录存在，目录内新增文件不增加状态行）。完整清单见 [final-git-status-delta.txt](final-git-status-delta.txt)；中间快照见 [git-status-delta.txt](git-status-delta.txt)。
 - 主要新增/变化（详见 delta）：
@@ -165,7 +165,7 @@ $node = 'C:\Users\ASUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\b
   - 文档/证据：`docs/api.md`、`docs/progress.md`、`docs/test-record.md`、决策确认单、多个新文档；`docs/evidence/a17-*`、`current-baseline-20261228`、`final-check/final-freeze/finalize-readiness` 等外部证据目录；新 e2e 脚本。
 - 本会话只新增 `docs/evidence/baseline-current-20261228/` 下的归档文件，并生成 `frontend/.tmp-build/baseline-current-20261228/` 临时构建产物（未改 `dist`）；没有改业务代码、迁移、测试或既有文档。外部目录 `docs/evidence/current-baseline-20261228/` 不是本报告；本报告只使用 `baseline-current-20261228/` 下本会话生成的证据。
 - 开工时工作区并非“只有未跟踪 `frontend/pnpm-lock.yaml`”：已经有 216 项未提交修改/未跟踪文件（包含 frontend 源码和大量证据 PNG）。这与 `docs/需求分析交接文档.md` 生成时的描述不同，属于本轮观察到的既有状态；这些改动不是本会话产生的。
-- 13:59:13 复核：HEAD 仍为 `d5b2387`；`git status --short` 为 **265 行**（较 13:55 再 +2）；外部会话又启动 Vitest（PID 27888），frontend 新增 `EChart.test.ts`（13:58:21），说明外部仍在继续。见 [post-readme-check.txt](post-readme-check.txt)。
+- 13:59:13 复核：HEAD 仍为 `8e9c10e`；`git status --short` 为 **265 行**（较 13:55 再 +2）；外部会话又启动 Vitest（PID 27888），frontend 新增 `EChart.test.ts`（13:58:21），说明外部仍在继续。见 [post-readme-check.txt](post-readme-check.txt)。
 - 收尾后工作区仍可能继续变化；如需最终冻结，请重新执行 `git status`/`git log -1` 并按第 7 节重跑。
 
 ## 6. 失败、跳过与重试

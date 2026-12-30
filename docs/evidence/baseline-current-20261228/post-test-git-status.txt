@@ -1,6 +1,6 @@
 ﻿POST 2026-12-28 13:42:56.204 +08:00
-HEAD: d5b23876dee5a133eebbbe464ba5a79a2f37ccca
-d5b2387 feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口
+HEAD: 8e9c10e812c7aaefba50fb39eb1fc1861cca2863
+8e9c10e feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口
 --- git status --short ---
  M README.md
  M backend/src/main/java/com/healthcheck/domain/NotificationPreference.java

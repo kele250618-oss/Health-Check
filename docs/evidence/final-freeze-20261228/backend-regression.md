@@ -5,18 +5,18 @@
 > 约定：不清理 `health_check`、不调用真实外部模型/高德、不改业务代码/迁移/文档正文、不提交。
 >
 > **最终结果（V22，当前工作区源码静默后重跑）**：全量 **22 类 / 204 项，0 失败 0 错误 0 跳过，BUILD SUCCESS，Maven 54.544 s（wall 56.3 s），退出码 0**；性能基准 **1/1 通过，worst p95 = 472.188 ms（目标 ≤1000 ms met），退出码 0，Maven 02:30（wall 152.4 s）**。
-> **V21 基线**（干净 HEAD `d5b2387`、无未提交后端改动）保留于 §1：21 类 / 196 项，worst p95 = 475.92 ms。V22 详情与差异见 §2，冻结状态见 §3。
+> **V21 基线**（干净 HEAD `8e9c10e`、无未提交后端改动）保留于 §1：21 类 / 196 项，worst p95 = 475.92 ms。V22 详情与差异见 §2，冻结状态见 §3。
 
 ---
 
-## 1. V21 基线（干净 HEAD `d5b2387`，后端无未提交改动）
+## 1. V21 基线（干净 HEAD `8e9c10e`，后端无未提交改动）
 
 > 时点：全量 13:24:31–13:25:32；基准 13:25:52–13:28:42。
-> 该轮运行开始时 `backend_dirty=0`、`tests_dirty=0`、`frontend_dirty=6`（既有 UI 改动 + `pnpm-lock.yaml`）；`HEAD=d5b2387`。运行结束后并行会话开始 V22 改动（见 §2），因此本节严格是 **V21/干净 d5b2387 基线**，不是 V22 结果。
+> 该轮运行开始时 `backend_dirty=0`、`tests_dirty=0`、`frontend_dirty=6`（既有 UI 改动 + `pnpm-lock.yaml`）；`HEAD=8e9c10e`。运行结束后并行会话开始 V22 改动（见 §2），因此本节严格是 **V21/干净 8e9c10e 基线**，不是 V22 结果。
 
 ### 1.1 预检与并发控制
 
-- 预检（13:24:31）：`HEAD=d5b2387`；`git status --short -- backend` 为空；Maven/Surefire 进程 **0**；E2E/Playwright 脚本进程 **0**；`health_check_test` 活动连接 **0**；Flyway **V21**、44 表、users 12。
+- 预检（13:24:31）：`HEAD=8e9c10e`；`git status --short -- backend` 为空；Maven/Surefire 进程 **0**；E2E/Playwright 脚本进程 **0**；`health_check_test` 活动连接 **0**；Flyway **V21**、44 表、users 12。
 - 运行环境：JDK **17.0.17**（Oracle，`D:\文件\Java\jdk-17.0.17`）、Maven Wrapper 3.9.9、MySQL 8.0.45（127.0.0.1:3307）、测试库 `health_check_test`；测试 profile `test`。
 - 并发情况：前端 Vite dev（5173，PID 7292）与开发后端 18080（PID 29076，JDK25）在跑，但**无前端纯测试/无 E2E/无 Maven/Surefire 并发**，未写 `health_check_test`；测试库连接在基准前再次确认 0。未触碰开发库 `health_check`。
 - 机器：Windows 11 家庭版 10.0.26300；AMD Ryzen 9 7940HX（16 核/32 线程）；物理内存 15.2 GB。
@@ -109,11 +109,11 @@
 ## 2. V22 最终重跑（当前工作区源码，后端静默≥5 分钟后）
 
 > 触发：V21 基准结束（13:28:42）后，另一会话于 13:28:43–13:30:03 加入 V22 通知偏好/DND 与渠道改动，13:29:03–13:34 期间有并行 Maven 全量测试在重建 `health_check_test`。按 lead 决定 B：等待后端静默≥2～3 分钟且无并行测试后，以当前源码重跑。
-> 静默确认（13:35:14）：后端源码最后修改 **13:30:03**（静默 5 分 11 秒）；Maven/Surefire **0**；E2E 脚本 **0**；`health_check_test` 活动连接 **0**；Flyway V22；`HEAD=d5b2387`，`backend_dirty=8`（V22 未提交改动）。13:35:21 开始重跑。
+> 静默确认（13:35:14）：后端源码最后修改 **13:30:03**（静默 5 分 11 秒）；Maven/Surefire **0**；E2E 脚本 **0**；`health_check_test` 活动连接 **0**；Flyway V22；`HEAD=8e9c10e`，`backend_dirty=8`（V22 未提交改动）。13:35:21 开始重跑。
 
 ### 2.1 源码状态（V22）
 
-- `HEAD=d5b2387`；`git status --short -- backend` = **8 项未提交改动**（V22 并行改动，非本任务修改）：
+- `HEAD=8e9c10e`；`git status --short -- backend` = **8 项未提交改动**（V22 并行改动，非本任务修改）：
   - `NotificationPreference`、`NotificationPreferencesRequest/View`、`NotificationPreferenceMapper/Service`（5 个修改）
   - `backend/src/main/resources/db/migration/V22__notification_preferences_dnd_and_channels.sql`（新增）
   - `NotificationImportExportIntegrationTest`（修改）
@@ -192,8 +192,8 @@
 
 ## 3. 冻结口径与结论
 
-- **V21 基线**：干净 `d5b2387` / V21，21 类 / 196 项，全 PASS；worst p95 475.92 ms。
-- **V22 当前工作区**：在 `d5b2387` 上叠加 8 项未提交后端改动（含 V22 migration），后端静默 5 分钟后重跑；**22 类 / 204 项，全 PASS**；worst p95 **472.188 ms**；两者均满足 ≤1000 ms。
+- **V21 基线**：干净 `8e9c10e` / V21，21 类 / 196 项，全 PASS；worst p95 475.92 ms。
+- **V22 当前工作区**：在 `8e9c10e` 上叠加 8 项未提交后端改动（含 V22 migration），后端静默 5 分钟后重跑；**22 类 / 204 项，全 PASS**；worst p95 **472.188 ms**；两者均满足 ≤1000 ms。
 - **冻结提示**：V22 改动目前仍是未提交工作区改动（`backend_dirty=8`），并非新 commit；本任务是“只测不改”，未提交/未改源码。若最终冻结包含 V22，需在提交/冻结时 `git status --short -- backend` 仍为这 8 项（或提交后重新确认提交包含同等内容），因为本轮证据对应 **13:30:03 静默时的 V22 工作区源码**；若之后还有后端修改，需再次重跑。
 - **并行边界**：本任务期间前端 dirty 由 6 增至 11（其他前端任务改动，非本任务；本任务只写 `docs/evidence/final-freeze-20261228/**`）；`tests/` 保持 dirty=0；`backend/` 保持 V22 的 8 项未提交改动且源码在 V22 运行窗口内未变。
 - **未纳入/未验证**：真实外部模型、高德真实数据、物理打印/PDF、读屏/灰度/真机、RES 人工双评、决策门控项、生产 SLA；前端 UI/浏览器 E2E 不属本任务（由其他任务验证）。

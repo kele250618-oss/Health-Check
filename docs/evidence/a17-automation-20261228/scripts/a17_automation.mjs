@@ -1295,7 +1295,7 @@ async function finalize() {
 }
 
 async function main() {
-  console.log(`A17 automation run ${RUN_LABEL} at ${now()}; base=${BASE}; head=d5b2387`)
+  console.log(`A17 automation run ${RUN_LABEL} at ${now()}; base=${BASE}; head=8e9c10e`)
   await runEdgeOrChrome()
   await finalize()
 }

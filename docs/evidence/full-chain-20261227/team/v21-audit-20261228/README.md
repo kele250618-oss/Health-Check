@@ -31,7 +31,7 @@ Lead 13:36 决定：**不 GO、不运行 `full_chain_audit.mjs`**。原因与本
 
 | 项 | 实测结论 |
 | --- | --- |
-| 脚本 | `tests/e2e/full_chain_audit.mjs`，92,553 B，mtime **2026-12-28 01:04:12**；`git status` 无改动；提交 `c1b615f`（01:10:58）。**与 V17 v2 19/19 所用版本完全一致**（`../../task25-audit-single.md` §7） |
+| 脚本 | `tests/e2e/full_chain_audit.mjs`，92,553 B，mtime **2026-12-28 01:04:12**；`git status` 无改动；提交 `8a008bc`（01:10:58）。**与 V17 v2 19/19 所用版本完全一致**（`../../task25-audit-single.md` §7） |
 | 语法/依赖 | `node --check full_chain_audit.mjs` exit 0；`tests/e2e/node_modules/playwright-core` = 1.66.1（可加载 `chromium.launch`） |
 | Node | `node` 不在 PATH。可用 `C:\Users\ASUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`（v24.21.0，与并行脚本一致；另 Doubao sandbox node v22.23.2 也可） |
 | 浏览器 | `C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe` 存在（159.0.4402.78）；脚本自动探测命中 → **`EDGE_PATH` 可不设** |
@@ -49,7 +49,7 @@ Lead 13:36 决定：**不 GO、不运行 `full_chain_audit.mjs`**。原因与本
 | 13:35:41 | 磁盘 jar | `health-check-backend-1.0.0.jar` 1,279,426 B（V22 构建中改写，非完整 fat jar；快照后可能继续变化） |
 | 13:26:18 | `frontend/dist` | index.html 13:26:18；**早于 13:29～13:34 的 V22 前端改动**；5173 用的是 dev 源码而非 dist |
 | 13:34:34 / 13:29:02 | 源码最新 mtime | 前端 `AppLayout.vue` 13:34:34、`NotificationPreferencesDialog.vue` 13:34:12、`api/notification.ts` 13:29:23；后端 `NotificationPreferenceService.java` 13:29:02（V22） |
-| 13:36:55 | Git | HEAD `d5b2387`（2026-12-28 03:24:19）；`git status --short` 241 项（V22 新增/改 + 既有 UI/overlay/文档/lock）；未提交 |
+| 13:36:55 | Git | HEAD `8e9c10e`（2026-12-28 03:24:19）；`git status --short` 241 项（V22 新增/改 + 既有 UI/overlay/文档/lock）；未提交 |
 | 13:34:41 | 并行进程 | Maven/性能/Vitest 已退，仅 A17-current；13:35:49 起 V22 Maven、A17-automation、性能、EXAM-03 后端再次并行；13:37:08 仍有 5 类 |
 
 ### 2.3 开发库 `health_check` 夹具快照（13:35:49，只读 SELECT）
@@ -133,7 +133,7 @@ Lead 13:36 决定：**不 GO、不运行 `full_chain_audit.mjs`**。原因与本
 | **后端全量** | V21 干净基线：**21 类/196 项，0 失败/错误/跳过**（13:24:31–13:25:32，`backend-full.log`、`backend-regression.md` §1.2）；`baseline-current-20261228` 13:29:03–13:30:53 **196/196**（含 V22 过渡代码）；V22 全量重跑待补 [V21 可引用] | 23 报告/198 含独立性能基准与旧 `ResolverProbeTest`；V22 改动后数字会变（新增 `NotificationDndWindowTest` 等）；V22 并发曾致 13:29:08 构建文件锁失败 | 以 V22 收口后的最终全量日志为冻结数字；统一 21/196 与 23/198 口径 |
 | **真实模型/高德** | 历史：本地 GLM 20 份（01:43，`res02-live`）、高德 12-26（12 条 POI/8 图）；DeepSeek 402 [历史/未授权] | 当前构建未复验；未授权密钥/费用/隐私 | 证据债务/需授权；不得写当前全链通过 |
 | **RES-01/RES-02** | 人工签核 **0 例**/双评 **0 组**（`res01-res02-handoff.md`）[人工] | 必须两名真实核算/评阅人签字 | 不属自动化；保持“待人工”，AI 不代填 |
-| **最终冻结/提交** | HEAD `d5b2387`；13:36:55 工作区 241 项（V22 新增/改 + 既有 UI/overlay/文档/lock）；未提交 | V22 未收口；`ui-polish-verify` 最终复跑未锁定；本任务未提交 | 待 V22/UI/A17/EXAM-03 收口后由 Lead/task-29 统一分组；本任务零提交 |
+| **最终冻结/提交** | HEAD `8e9c10e`；13:36:55 工作区 241 项（V22 新增/改 + 既有 UI/overlay/文档/lock）；未提交 | V22 未收口；`ui-polish-verify` 最终复跑未锁定；本任务未提交 | 待 V22/UI/A17/EXAM-03 收口后由 Lead/task-29 统一分组；本任务零提交 |
 
 ---
 

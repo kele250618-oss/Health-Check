@@ -9,8 +9,8 @@
 
 - **独立复跑（attempt 2，13:32:32–13:34:14）**：`.\mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test`
   → **22 个测试类 / 204 项；失败 0 / 错误 0 / 跳过 0；退出码 0；BUILD SUCCESS**；Maven Total time **01:38 min**，墙钟 **102.74 s**；日志 119,569 B。
-  - 运行基线 = **HEAD `d5b2387` + 运行窗口内由外部并行会话加入的未提交后端改动**（V22 通知 DND/渠道迁移、5 个后端 Java 改动、2 个测试改动），**不是纯 HEAD，也不是“后端无改动”的 UI overlay 基线**。
-- **纯 HEAD `d5b2387`（后端无未提交改动、仅 UI overlay/长文本修复等前端与证据改动）**的完整全量没有由我独立重跑成功（窗口被外部会话占用）；可引用的完整证据为外部会话 13:24:31–13:25:32 的 **21 类 / 196 项**（退出码 0、BUILD SUCCESS、58.052 s，日志 `docs/evidence/final-freeze-20261228/backend-full.log`），以及此前 03:18 的完整日志 `.runtime/final-backend-test.log`（21 类 / 196 项、BUILD SUCCESS、48.188 s，隔离库 `health_check_test_chain`）。
+  - 运行基线 = **HEAD `8e9c10e` + 运行窗口内由外部并行会话加入的未提交后端改动**（V22 通知 DND/渠道迁移、5 个后端 Java 改动、2 个测试改动），**不是纯 HEAD，也不是“后端无改动”的 UI overlay 基线**。
+- **纯 HEAD `8e9c10e`（后端无未提交改动、仅 UI overlay/长文本修复等前端与证据改动）**的完整全量没有由我独立重跑成功（窗口被外部会话占用）；可引用的完整证据为外部会话 13:24:31–13:25:32 的 **21 类 / 196 项**（退出码 0、BUILD SUCCESS、58.052 s，日志 `docs/evidence/final-freeze-20261228/backend-full.log`），以及此前 03:18 的完整日志 `.runtime/final-backend-test.log`（21 类 / 196 项、BUILD SUCCESS、48.188 s，隔离库 `health_check_test_chain`）。
 - **首跑失败（attempt 1，13:29:01–13:29:08）**：退出码 1、耗时 7.1 s、**未执行任何测试类**；`maven-resources-plugin` 复制运行窗口内新出现的 `V22__notification_preferences_dnd_and_channels.sql` 时抛 `FileSystemException`（文件被另一进程占用），同时外部会话 13:29:03 起在跑同一条 Maven 全量命令。属**并发环境失败**，不是断言失败；日志与元数据已单独保留。
 - **外部并行全量（`baseline-current-20261228`，13:29:03–13:30:53）**：21 类 / 196 项、退出码 0、BUILD SUCCESS；其日志显示已迁移到 **V22（22 个迁移）**，但运行时未包含 13:29:31/13:30:03 才新增/修改的两个测试文件；随后外部定向测试 `NotificationImportExportIntegrationTest` **17/17**、`NotificationDndWindowTest` **6/6** 通过。
 - **与历史 23/198、21/196 的关系**：**23/198 不是默认 `mvn test` 的真实运行结果**，而是 `backend/target/surefire-reports` 目录全部 `.txt` 报告求和：21 个默认真实测试类 + 被 Surefire 默认规则排除、仅显式运行的 `AnalyticsPerformanceBenchmark`（1 项）+ 无源码的旧残留 `ResolverProbeTest`（1 项），即 21+1+1=23 类、196+1+1=198 项。默认全量在 V21 代码上稳定为 **21/196**；加入 V22/DND 新测试后当前为 **22/204**（目录含 perf/probe 共 24 个报告文件、合计 206 项）。详见 §5。
@@ -21,14 +21,14 @@
 
 ### 1.1 初始只读检查（13:23–13:24，尚未运行任何测试）
 
-- **HEAD**：`d5b23876dee5a133eebbbe464ba5a79a2f37ccca`
-  `d5b2387 feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口`
+- **HEAD**：`8e9c10e812c7aaefba50fb39eb1fc1861cca2863`
+  `8e9c10e feat: EXAM-03 成绩确认公示申诉、FR-07/08、通知偏好/SSE 与全链路证据收口`
 - **`git status --short` 摘要**：**165 个已跟踪修改 + 52 个未跟踪项**（与外部会话 13:24:34 的 `preflight-git-status.txt` 一致）；已跟踪 `git diff --stat` 为 165 files changed, 58 insertions(+), 6 deletions(-)（绝大多数为二进制 PNG 证据重截）；暂存区为空。
 - **未提交内容构成**：UI overlay/长文本/操作列修复相关：
   - 前端源码 5 个文件：`frontend/src/styles/main.css`、`frontend/src/views/admin/AdminExtModelConsole.vue`、`frontend/src/views/admin/AdminGrowthTemplates.vue`、`frontend/src/views/student/StudentGrowthPlan.vue`、`frontend/src/views/teacher/TeacherBatch.vue`；
   - `docs/evidence/ui-audit/fix-2026-12-27/overlays/` 下大量 PNG 重截/新增及 `overlays/README.md`、`actions.json`、`routes/*.json`、`mock-popovers/`、`mock-training/` 等未跟踪证据；
   - `README.md`、`docs/待开发与未完成功能/README.md`、`docs/需求实现文档.md` 的少量文档更新；未跟踪的 `docs/需求分析交接文档.md`、`frontend/pnpm-lock.yaml`。
-- **后端**：`git status --short -- backend` **为空** —— 后端源码、迁移、测试、pom 均无未提交改动。后端实际代码基线即 HEAD `d5b2387`（V21 迁移上限）。
+- **后端**：`git status --short -- backend` **为空** —— 后端源码、迁移、测试、pom 均无未提交改动。后端实际代码基线即 HEAD `8e9c10e`（V21 迁移上限）。
 - **首次进程检查（13:24:07）**：无 `mvnw`/Maven/Surefire/java test 进程；仅在跑：
   - `5173` Vite dev（node，PID 7292，后确认）；`18080` 后端 jar（PID 29076 监听，另有 PID 2460 旧进程未监听；未触碰）；
   - `3307` mysqld（PID 25452，项目隔离 MySQL 8.0.45）；
@@ -45,7 +45,7 @@
 | 时间（13:xx） | 外部/本协作者动作 | 证据 |
 | --- | --- | --- |
 | 13:24:07 | 初始检查：无 Maven/Surefire | 本报告 §1.1 |
-| 13:24:31–13:25:32 | 外部（final-freeze/task-27）全量：**21 类 / 196 项**，0/0/0，exit 0，BUILD SUCCESS，58.052 s；基线为干净后端 d5b2387（V21） | `docs/evidence/final-freeze-20261228/backend-full.log`、`backend-regression.md` |
+| 13:24:31–13:25:32 | 外部（final-freeze/task-27）全量：**21 类 / 196 项**，0/0/0，exit 0，BUILD SUCCESS，58.052 s；基线为干净后端 8e9c10e（V21） | `docs/evidence/final-freeze-20261228/backend-full.log`、`backend-regression.md` |
 | 13:25:52–13:28:42 | 外部显式性能基准 `-Dtest=AnalyticsPerformanceBenchmark`：BUILD SUCCESS | `docs/evidence/final-freeze-20261228/analytics-perf-5000.json`、`backend-perf.log`、`backend/target/surefire-reports/com.healthcheck.perf.AnalyticsPerformanceBenchmark.txt`（13:28:42） |
 | 13:28:43–13:30:03 | 外部（baseline-current）新增/修改后端：`V22__notification_preferences_dnd_and_channels.sql`；`NotificationPreference`、`NotificationPreferencesRequest`、`NotificationPreferencesView`、`NotificationPreferenceMapper`、`NotificationPreferenceService`；`NotificationImportExportIntegrationTest`（15→17 项）；新增 `service/NotificationDndWindowTest.java`（6 项） | `git status --short -- backend`；文件 mtime |
 | 13:29:01–13:29:08 | **本协作者 attempt 1**：失败，exit 1，7.1 s，未跑任何测试（见 §3） | `.runtime/final-check-20261228/backend/backend-full-attempt1-concurrency-failure.log` |
@@ -57,7 +57,7 @@
 
 ### 1.3 复跑启动前状态（13:32:24–13:32:32）
 
-- `HEAD` 仍为 `d5b2387`；`git status --short` 变为 **176 个已跟踪修改 + 59 个未跟踪项**（增量来自外部会话）。
+- `HEAD` 仍为 `8e9c10e`；`git status --short` 变为 **176 个已跟踪修改 + 59 个未跟踪项**（增量来自外部会话）。
 - `git status --short -- backend`：5 个 Java 修改 + 1 个测试修改 + 2 个未跟踪项（V22、NotificationDndWindowTest），见 §1.2。
 - 后端测试源文件共 23 个：21 个原默认真实测试类 + 新增 `NotificationDndWindowTest` + 仅显式运行的 `AnalyticsPerformanceBenchmark`；因此默认真实测试类为 **22** 个。
 - 后端 `src` 最后修改时间：源码 `NotificationPreferenceService.java` 13:29:02；测试 `NotificationImportExportIntegrationTest.java` 13:30:03。13:31:49–13:32:24 观察 35 s，`backend/src` 文件签名（路径+mtime+大小）**无变化**；13:32:24 复查 Maven/Surefire 进程为 **0**，随后立即启动 attempt 2。
@@ -173,10 +173,10 @@
 | 03:04–03:06（FR-08 记录） | V21 | 声称 **23 / 198** | 文档声称成功 | 文档 `docs/progress.md` §103、`docs/test-record.md` §73；**原始日志 `.runtime/fr08-backend-full.log` 不完整**（见 §5.2） |
 | 03:07–03:08（通知偏好记录） | V21 | **21 / 196** | 0/0/0，exit 0 | 文档 `docs/progress.md` §104、`docs/test-record.md` §74 |
 | 03:18:23–03:18:26 | V21，`health_check_test_chain` | **21 / 196** | 0/0/0，BUILD SUCCESS，48.188 s | `.runtime/final-backend-test.log`（完整 Maven 日志） |
-| 13:24:31–13:25:32（外部 final-freeze） | 干净后端 d5b2387，V21，`health_check_test` | **21 / 196** | 0/0/0，exit 0，BUILD SUCCESS，58.052 s | `docs/evidence/final-freeze-20261228/backend-full.log`、`backend-regression.md` |
+| 13:24:31–13:25:32（外部 final-freeze） | 干净后端 8e9c10e，V21，`health_check_test` | **21 / 196** | 0/0/0，exit 0，BUILD SUCCESS，58.052 s | `docs/evidence/final-freeze-20261228/backend-full.log`、`backend-regression.md` |
 | 13:29:03–13:30:53（外部 baseline-current） | V22 已加入，但新 DND 测试未进入运行 | **21 / 196** | 0/0/0，exit 0，BUILD SUCCESS，01:48 min | `docs/evidence/baseline-current-20261228/backend-full-test.log`（日志含 `Successfully applied 22 migrations`） |
 | 13:31:05–13:31:22（外部定向） | V22 | 17/17、6/6 | 通过 | `backend/target/surefire-reports/` |
-| 13:32:32–13:34:14（**本协作者独立复跑**） | d5b2387 + 外部未提交 V22/DND | **22 / 204** | 0/0/0，exit 0，BUILD SUCCESS，102.74 s | `.runtime/final-check-20261228/backend/backend-full.log` |
+| 13:32:32–13:34:14（**本协作者独立复跑**） | 8e9c10e + 外部未提交 V22/DND | **22 / 204** | 0/0/0，exit 0，BUILD SUCCESS，102.74 s | `.runtime/final-check-20261228/backend/backend-full.log` |
 | 13:34:25 报告目录快照 | V22 | 目录 24 文件 / 206 项（含 2 个非默认/残留） | — | 见 §4.3 |
 
 ### 5.2 为什么 23/198 不是默认全量结果
@@ -189,9 +189,9 @@
 
 ### 5.3 文档现状提示（只读观察，未修改）
 
-- `docs/待开发与未完成功能/04_已完成基线与当前验证.md` 仍写“`HEAD = 0ab0c97`、105 项未提交、23/198、21 类 196 项”等旧时点信息；实际 `HEAD = d5b2387`，且 13:28 后新增 V22/DND 改动。
+- `docs/待开发与未完成功能/04_已完成基线与当前验证.md` 仍写“`HEAD = fac5781`、105 项未提交、23/198、21 类 196 项”等旧时点信息；实际 `HEAD = 8e9c10e`，且 13:28 后新增 V22/DND 改动。
 - 历史文档中的 23/198、21/196、旧 18/166、19/170 等均为不同时点/口径；本次建议统一表述为：
-  - V21/干净后端 d5b2387：**21 类 / 196 项**（完整日志可证）；
+  - V21/干净后端 8e9c10e：**21 类 / 196 项**（完整日志可证）；
   - V21 + FR-08 报告目录含 perf/probe：**23 文件 / 198 项（非单次运行）**；
   - V22/DND 当前工作区：**22 类 / 204 项**（本报告独立复跑日志可证，但窗口有并发重叠）。
 - 以上文档不一致仅记录，未在本任务中修改任何现有文档。
@@ -200,7 +200,7 @@
 
 1. **未获得严格独占的干净窗口**：attempt 1 因并发失败；attempt 2 与外部 PID 14472 同库重叠。虽 22/204 全绿且日志无异常，但冻结前应无并发重跑。
 2. **后端基线在任务期间发生外部漂移**：V22/DND 改动（5 个 Java、V22 迁移、2 个测试文件、`NotificationDndWindowTest`）由外部并行会话加入，未提交，可能继续变化；我的 22/204 只代表 **13:32–13:34 的工作区快照**，且不是纯 HEAD 结果。
-3. **纯 HEAD d5b2387（UI overlay/长文本修复未提交、后端未改）的独立验证**：由外部 13:24 全量（21/196）与 03:18 日志（21/196）佐证，非本协作者独立重跑。
+3. **纯 HEAD 8e9c10e（UI overlay/长文本修复未提交、后端未改）的独立验证**：由外部 13:24 全量（21/196）与 03:18 日志（21/196）佐证，非本协作者独立重跑。
 4. **前端**：typecheck、Vitest、production build、UI overlay/长文本修复的视觉/浏览器验证均未由本协作者执行（另有协作者/task-2）；未运行前端测试。
 5. **完整浏览器 E2E、真实模型/高德、物理打印/读屏、跨浏览器**：未运行。
 6. **性能基准**：`AnalyticsPerformanceBenchmark` 仅见外部 13:28:42 产物（`docs/evidence/final-freeze-20261228/analytics-perf-5000.json`、`backend-perf.log`），本协作者未独立运行/核验其数字；不纳入默认测试结论。

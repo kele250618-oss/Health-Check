@@ -2,10 +2,10 @@
 
 > 演示前确认：后端已启动并连接演示库（本机验证环境为 `http://127.0.0.1:18080`，前端 `http://127.0.0.1:5173` 已代理到它）；如需可重复演示，先按 `docs/deployment.md` 第 2.4 节重建开发库并执行 `python scripts/seed_demo_flow.py --base http://127.0.0.1:18080`，再运行一次 `tests/e2e/browser_flow.mjs`（25 步；2026-12-27 02:04 已通过，传统主链路，未新增 V14/GB 新入口断言）可得到与历史截图一致的演示库状态（含 `DEMO_2024 v2` 草稿）。
 >
-> 所有账号密码均为 `Demo@1234`；所有姓名、成绩与 DEMO 规则均为虚构演示数据。**冻结时点（commit `a0f2cc9`，2026-12-27 02:18:06；非最终工作区冻结，post-freeze 待 H-04c）**：Flyway V1～V14、39 张业务表、26 Controller / 147 条唯一路径；`browser_flow.mjs` 25/25（02:04；传统主链路，未新增 V14/GB 新入口断言）；演示库另含 GB_2014 国标批次（batch 4）与食物营养库；`student_e` 为旧浏览器验证产物，当前演示流程不依赖。
+> 所有账号密码均为 `Demo@1234`；所有姓名、成绩与 DEMO 规则均为虚构演示数据。**冻结时点（commit `bcbde21`，2026-12-27 02:18:06；非最终工作区冻结，post-freeze 待 H-04c）**：Flyway V1～V14、39 张业务表、26 Controller / 147 条唯一路径；`browser_flow.mjs` 25/25（02:04；传统主链路，未新增 V14/GB 新入口断言）；演示库另含 GB_2014 国标批次（batch 4）与食物营养库；`student_e` 为旧浏览器验证产物，当前演示流程不依赖。
 >
-> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
-> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `bcbde21` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `bcbde21`）。
 
 ## 0. 演示前检查（1 分钟）
 

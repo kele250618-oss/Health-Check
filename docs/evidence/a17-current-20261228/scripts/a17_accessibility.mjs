@@ -2,7 +2,7 @@
  * FR-06 R02 / A17 无障碍与打印验收补证脚本（当前构建，2026-12-28）
  *
  * 运行环境（见 docs/evidence/a17-current-20261228/README.md）：
- *   - 直接使用当前运行的 5173 Vite dev server + 18080 后端（2026-12-28 13:02 启动；HEAD d5b2387 / V21 / 43 表）
+ *   - 直接使用当前运行的 5173 Vite dev server + 18080 后端（2026-12-28 13:02 启动；HEAD 8e9c10e / V21 / 43 表）
  *   - 现有 Playwright Core（tests/e2e/node_modules/playwright-core，1.66.1）+ 本机 Edge 159
  *   - 开发库 health_check 为虚构演示状态（2 个 DEMO 批次各 2 人已发布、无 GB 批次）；
  *     A17 只读页面访问 + 浏览器路由拦截合成夹具（非抑制态/GB 等级带），不写业务表、不调用模型
@@ -74,7 +74,7 @@ const TARGET_FILES = [
   'tests/e2e/browser_flow.mjs',
 ]
 // 当前构建 HEAD（未最终冻结；仅用于对比工作区未提交改动，不执行任何 git 写操作）
-const TARGET_COMMIT = 'd5b23876dee5a133eebbbe464ba5a79a2f37ccca'
+const TARGET_COMMIT = '8e9c10e812c7aaefba50fb39eb1fc1861cca2863'
 
 // ---------------------------------------------------------------------------
 // 结果记录与通用工具
@@ -884,13 +884,13 @@ async function runEnv() {
     targetFiles: files,
     targetChangedVsHead: files.filter((f) => f.changedVsHead).map((f) => f.path),
     screenReader: { nvdaPaths: nvdaCandidates.map((p) => ({ path: p, exists: fs.existsSync(p) })), narratorExe: fs.existsSync('C:/Windows/System32/Narrator.exe') },
-    note: 'A17-current 取证环境：当前工作区 HEAD=d5b2387（V21 / 43 表，未最终冻结）+ 取证时未提交改动；直接使用 5173 Vite dev + 18080 后端（2026-12-28 13:02 启动）。取证前已确认 Maven/Vitest 等一次性任务结束（如有并发会在 README 如实记录）。只读页面 + 路由拦截合成夹具；不写业务表、不调用外部模型。',
+    note: 'A17-current 取证环境：当前工作区 HEAD=8e9c10e（V21 / 43 表，未最终冻结）+ 取证时未提交改动；直接使用 5173 Vite dev + 18080 后端（2026-12-28 13:02 启动）。取证前已确认 Maven/Vitest 等一次性任务结束（如有并发会在 README 如实记录）。只读页面 + 路由拦截合成夹具；不写业务表、不调用外部模型。',
   }
   writeFixtures()
   const envFile = writeJson(path.join(OUT, 'env.json'), env)
   info('ENV', 'env', '环境基线', `capturedAt=${env.capturedAt}；HEAD=${head.slice(0, 7)}（${headMsg}）；Edge ${env.edgeVersion}；Node ${process.version}；base=${BASE}`, [envFile])
   if (head !== TARGET_COMMIT) info('ENV-HEAD', 'env', 'HEAD 与脚本记录基点不同', `HEAD=${head}，记录基点=${TARGET_COMMIT}`)
-  else pass('ENV-HEAD', 'env', 'HEAD 为当前构建 d5b2387（未最终冻结）', `HEAD=${head.slice(0, 12)}；${headMsg}`)
+  else pass('ENV-HEAD', 'env', 'HEAD 为当前构建 8e9c10e（未最终冻结）', `HEAD=${head.slice(0, 12)}；${headMsg}`)
   if (env.targetChangedVsHead.length) info('ENV-TARGET', 'env', 'A17 目标文件相对 HEAD 有未提交改动（取证时工作区状态）', `改动：${env.targetChangedVsHead.join('、')}；证据反映取证时工作区状态与文件 mtime/hash；详见 README`)
   else pass('ENV-TARGET', 'env', 'A17 目标文件相对 HEAD 无未提交改动', '含 EChart/AppLayout/main.css/StudentHome/StudentHistory/TeacherBatchAnalytics/AdminAnalytics/GradeScaleBand/PageHeader/PageHelpTip/FeatureSearch/NotificationPanel 等 21 个文件')
   const dirtyNotable = ['frontend/src/styles/main.css', 'frontend/src/views/teacher/TeacherBatch.vue', 'frontend/src/views/admin/AdminGrowthTemplates.vue', 'frontend/src/views/student/StudentGrowthPlan.vue', 'frontend/src/views/admin/AdminExtModelConsole.vue']

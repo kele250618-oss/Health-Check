@@ -1,7 +1,7 @@
 # 系统设计说明
 
-> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `a0f2cc9` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
-> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `a0f2cc9`）。
+> **冻结时点与 post-freeze 说明（H-03，2026-12-27）**：本文件数字/证据以 2026-12-27 02:18 commit `bcbde21` 为冻结时点；其后并行会话有未提交改动（`AdminItems.vue`、`AdminRules.vue`、`AppLayout.vue`、`NotificationPanel.vue`、`format.ts` 等；性能 02:21 重跑 469.009 ms 的 `analytics-perf-5000.{json,md}`；另有品牌名 FitInsight/图 2-1 等并行改动），待 H-04c 复核，不代表最终冻结基线。
+> **H-04c 待收口（post-freeze）**：当前工作区前端 **32 文件 138 项**、品牌 FitInsight、H-02 期间 30 张截图与 `browser-flow-latest.log` 为更名前旧品牌、性能 02:21 重跑 469.009 ms（含并行负载；`analytics-perf-5000.md` 已同步 469.0）；以上均未提交，待 H-04c 最终冻结，不得写成最终基线（正式冻结 commit 仍 `bcbde21`）。
 
 ## 1. 目标与边界
 
@@ -59,7 +59,7 @@ flowchart LR
     Report --> Mapper
 ```
 
-**模块与迁移基线（2026-12-27 H-03 更新；冻结提交 `a0f2cc9`）**：Flyway 共 14 个迁移、39 张业务表（不含 `flyway_schema_history`）。V1/V2 为核心体测；V3～V5 为 growth（13 表）；V6～V10 为 ext 扩展（V6 8 表、V8 2 表，共 10 张 `ext_*` 表；V7 场所占位种子、V9 国标项目元数据、V10 允许 `SCREENING/PSYCHOLOGY` 授权 purpose）；V11 为 GB_2014 国标规则集（1004 条）；V12 为菜品每份营养字段；V13 为通用 `food_library` 食物营养库；V14 为站内通知表 `notifications`（EXAM-04/AUD-10 批次）。26 个 Controller、146 个映射注解 / 147 条唯一路径；`views` 下 41 个 `.vue`（38 页面 + 3 嵌入组件：`GrowthModelRoute`、`AdminExtFeatureFlags`、`EntryActions`；另含 `NotificationCenter.vue`、`AdminOpsOverview.vue` 页面）。`browser_flow.mjs` 25/25 已于 2026-12-27 02:04 通过（传统主链路，未新增 V14/GB 新入口断言）。管理端 `/admin/ext/model-console` 的「灰度开关与回退」面板（`AdminExtFeatureFlags.vue`，AUD-05，2026-12-26 22:39）调用 `GET/PUT /ext/admin/flags`，支持 5 个已知开关与未知行原样展示、GLOBAL/CLASS 启停与停用回退（无删除接口）、保存前二次确认、403/422/网络错误区分；未新增路由，不改后端权限/错误结构。扩展分层报告/综合评分目前生成即见（冲突提示、规则层兜底），V2.1 的复核队列、强制 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结联动尚未实现，列为后续。
+**模块与迁移基线（2026-12-27 H-03 更新；冻结提交 `bcbde21`）**：Flyway 共 14 个迁移、39 张业务表（不含 `flyway_schema_history`）。V1/V2 为核心体测；V3～V5 为 growth（13 表）；V6～V10 为 ext 扩展（V6 8 表、V8 2 表，共 10 张 `ext_*` 表；V7 场所占位种子、V9 国标项目元数据、V10 允许 `SCREENING/PSYCHOLOGY` 授权 purpose）；V11 为 GB_2014 国标规则集（1004 条）；V12 为菜品每份营养字段；V13 为通用 `food_library` 食物营养库；V14 为站内通知表 `notifications`（EXAM-04/AUD-10 批次）。26 个 Controller、146 个映射注解 / 147 条唯一路径；`views` 下 41 个 `.vue`（38 页面 + 3 嵌入组件：`GrowthModelRoute`、`AdminExtFeatureFlags`、`EntryActions`；另含 `NotificationCenter.vue`、`AdminOpsOverview.vue` 页面）。`browser_flow.mjs` 25/25 已于 2026-12-27 02:04 通过（传统主链路，未新增 V14/GB 新入口断言）。管理端 `/admin/ext/model-console` 的「灰度开关与回退」面板（`AdminExtFeatureFlags.vue`，AUD-05，2026-12-26 22:39）调用 `GET/PUT /ext/admin/flags`，支持 5 个已知开关与未知行原样展示、GLOBAL/CLASS 启停与停用回退（无删除接口）、保存前二次确认、403/422/网络错误区分；未新增路由，不改后端权限/错误结构。扩展分层报告/综合评分目前生成即见（冲突提示、规则层兜底），V2.1 的复核队列、强制 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结联动尚未实现，列为后续。
 
 设计要点：
 

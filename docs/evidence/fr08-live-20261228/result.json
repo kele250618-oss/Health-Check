@@ -159,7 +159,7 @@
       }
     ],
     "sourceFilesChanged": [],
-    "gitHead": "0d3eaa57d0048175c31302173fb61c89a4e34a7f",
+    "gitHead": "6e06280043d23ce0a260018d937f5724b92d7501",
     "gitStatus": {
       "total": 125,
       "modified": 68,
@@ -186,7 +186,7 @@
       "Known login bootstrap GET /api/v1/me 401 is recorded and classified as expected.",
       "Shared environment: pre/post service availability and source hashes are recorded; HTTP alone cannot identify backend PID restart."
     ],
-    "gitHeadAfter": "0d3eaa57d0048175c31302173fb61c89a4e34a7f"
+    "gitHeadAfter": "6e06280043d23ce0a260018d937f5724b92d7501"
   },
   "warnings": [],
   "checks": [
