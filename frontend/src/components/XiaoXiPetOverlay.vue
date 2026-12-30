@@ -406,7 +406,13 @@ function onClick(event: MouseEvent): void {
           <span class="xiaoxi-pet-menu__icon" aria-hidden="true">🚶</span>
           <span class="xiaoxi-pet-menu__label">散步模式</span>
           <span class="xiaoxi-pet-menu__hint">
-            {{ pet.reducedMotion.value ? '已遵循减少动态效果' : pet.patrolMode.value && pet.activityMode.value === null ? '开' : '关' }}
+            {{
+              pet.patrolMode.value && pet.activityMode.value === null
+                ? '开'
+                : pet.reducedMotion.value
+                  ? '减少动态中·点击可开'
+                  : '关'
+            }}
           </span>
           <span class="xiaoxi-pet-menu__check" aria-hidden="true">{{ pet.patrolMode.value && pet.activityMode.value === null ? '✓' : '' }}</span>
         </button>
@@ -795,8 +801,9 @@ function onClick(event: MouseEvent): void {
   outline-offset: 2px;
 }
 
-/* 使用独立 scale 属性，避免覆盖内联 translate3d/scale。 */
-.xiaoxi-fab:not(.xiaoxi-fab--edge):active {
+/* 按压反馈只作用于内部精灵，不缩放整颗命中按钮：FAB 用 transform: translate3d 位移且 origin 为左上，
+   对按钮本身叠加 scale 会把位移一起缩放，pointerdown 时按钮从光标下移走，pointerup/click 落到页面空白处导致散步时点不开。 */
+.xiaoxi-fab:not(.xiaoxi-fab--edge):active .xiaoxi-fab__mascot {
   scale: 0.96;
 }
 

@@ -217,6 +217,9 @@ export const XIAO_XI_WARDROBE_LEGACY_OUTFIT_MAP: Record<string, XiaoXiWardrobeOu
 /** 小析 v6 Q 版全穿搭资源版本号：统一覆盖历史成女/旧比例图集与帧的浏览器内存/磁盘缓存。 */
 export const XIAO_XI_WARDROBE_ASSET_VERSION = 'q6-20261230'
 
+/** 招手帧/条图独立版本号：已由成女比例条图重建为 Q 版 `greet` 姿态，需覆盖旧缓存。 */
+export const XIAO_XI_WAVE_ASSET_VERSION = 'q7-wave-chibi-20261230'
+
 function xiaoXiWardrobePublicAsset(path: string, versioned = true): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
   const url = `${base}/${path.replace(/^\/+/, '')}`
@@ -383,7 +386,7 @@ export function xiaoXiWardrobeWaveFrame(
   const pack = XIAO_XI_WAVE_PACK_OUTFIT[normalizeXiaoXiWardrobeOutfit(outfit)]
   const safe = ((Math.trunc(Number.isFinite(index) ? index : 0) % XIAO_XI_WAVE_FRAME_COUNT)
     + XIAO_XI_WAVE_FRAME_COUNT) % XIAO_XI_WAVE_FRAME_COUNT
-  return xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/f${String(safe).padStart(2, '0')}.${format}`, false)
+  return `${xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/f${String(safe).padStart(2, '0')}.${format}`, false)}?v=${XIAO_XI_WAVE_ASSET_VERSION}`
 }
 
 /** DOM 降级招手帧加载顺序：webp 优先，失败回退 png。 */
@@ -398,8 +401,8 @@ export function xiaoXiWardrobeWaveFrameCandidates(
 export function xiaoXiWardrobeWaveStripCandidates(outfit?: string | null): readonly [string, string] {
   const pack = XIAO_XI_WAVE_PACK_OUTFIT[normalizeXiaoXiWardrobeOutfit(outfit)]
   return [
-    xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/wave-strip.webp`, false),
-    xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/wave-strip.png`, false),
+    `${xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/wave-strip.webp`, false)}?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
+    `${xiaoXiWardrobePublicAsset(`/pet/wave/${pack}/wave-strip.png`, false)}?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
   ]
 }
 

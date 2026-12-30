@@ -110,13 +110,13 @@ describe('小析桌宠：套装、配饰与偏好存储', () => {
     setSpy.mockRestore()
   })
 
-  it('巡逻默认策略：减少动态效果优先；宽屏自动开启；窄屏默认关闭；显式偏好覆盖宽窄屏', () => {
+  it('巡逻默认策略：减少动态效果下默认关闭但不阻断显式开启；宽屏自动开启；窄屏默认关闭；显式偏好覆盖宽窄屏与减少动态', () => {
     expect(isAssistantPatrolEnabled(null, ASSISTANT_PET_DOCK_BREAKPOINT, false)).toBe(true)
     expect(isAssistantPatrolEnabled(null, ASSISTANT_PET_DOCK_BREAKPOINT - 1, false)).toBe(false)
     expect(isAssistantPatrolEnabled(true, 390, false)).toBe(true)
     expect(isAssistantPatrolEnabled(false, 1920, false)).toBe(false)
     expect(isAssistantPatrolEnabled(null, 1920, true)).toBe(false)
-    expect(isAssistantPatrolEnabled(true, 1920, true)).toBe(false)
+    expect(isAssistantPatrolEnabled(true, 1920, true)).toBe(true)
     expect(ASSISTANT_PET_TRACK_MARGIN).toBe(12)
   })
 

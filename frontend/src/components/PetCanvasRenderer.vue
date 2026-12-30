@@ -73,8 +73,9 @@ const basePose = (): string => {
   // 行为大脑自动动作：空闲态优先展示行为帧（动作结束后由 pet.behaviorPose 清空，回归时间线 idle）。
   const behavior = pet.behaviorPose.value
   if (behavior && snap.state === 'idle' && !busy() && !pet.hovering.value && !pet.dragging.value) return behavior
-  if (snap.state === 'walk' && !pet.reducedMotion.value) {
+  if (snap.state === 'walk') {
     // 散步帧直接消费 WalkCycle 的同朝向帧索引，与 DOM 精灵同一套相位；不让 FSM 自己的 fps 另起一套时钟。
+    // 显式开启散步时即使系统开启“减少动态效果”也要切换步帧（由 renderMath 收敛起伏/眨眼）。
     const walkFrames = config.states.walk.frames
     const index = Math.max(0, pet.walkFrameIndex.value) % Math.max(1, walkFrames.length)
     return walkFrames[index] ?? walkFrames[0] ?? 'walk_1'
@@ -242,11 +243,10 @@ function getSnapshot() {
   }
 }
 function ambient(): PetStateId {
-  if (pet.reducedMotion.value) return 'idle'
   const state = pet.state.value
   if (state === 'thinking') return 'think_analyze'
   if (state === 'happy' || state === 'react') return 'emotions_happy'
-  if (pet.hovering.value) return 'greet_chat'
+  if (pet.hovering.value && !pet.reducedMotion.value) return 'greet_chat'
   if (pet.activityMode.value === 'leisure') return 'exhausted_hydrate'
   // 边界转向驻留期间回 idle 缓冲；WalkController 翻面完成后再进入 walk，避免视觉上贴边抽动。
   if (state === 'walk') return pet.turnPause.value ? 'idle' : 'walk'
@@ -421,7 +421,15 @@ watch(pet.outfit, () => {
   })
 })
 watch([pet.scale, pet.patrolMode], () => { if (renderer) resize() })
-watch(pet.walking, () => { pet.canvasMotion.patrolX = undefined })
+// 只在真正离开巡逻（关闭巡逻/收进侧栏）或开始拖拽时清空巡逻横坐标。
+// 不能监听 walking=false：轻点/悬停/自然停步会短暂暂停步态，此时清空 patrolX 会让 Canvas 锚点、
+// 命中 FAB 与可见角色瞬间脱节，散步中途点击就点不中（且画面跳回旧站位）。
+watch(
+  [() => pet.patrolMode.value, () => pet.edgeTab.value, () => pet.dragging.value],
+  ([patrol, edge, draggingNow]) => {
+    if (draggingNow || !patrol || edge) pet.canvasMotion.patrolX = undefined
+  },
+)
 // pat / hover 的互动眨眼信号 → 立即触发一次 Canvas 眼睑动画；自然眨眼由 PetRenderer 按 nowMs 自主调度。
 watch(() => pet.blinkSignal.value, () => {
   if (!renderer || pet.reducedMotion.value) return

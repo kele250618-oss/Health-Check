@@ -346,4 +346,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # 旧成女比例招手源图已废弃：统一改由 Q 版 32 姿态图集的 greet 帧重建。
+    from preprocess_xiaoxi_wave_q import main as build_q_wave
+
+    build_q_wave()

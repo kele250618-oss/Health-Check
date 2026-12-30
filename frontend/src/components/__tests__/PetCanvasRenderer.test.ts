@@ -4,7 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PetCanvasRenderer from '@/components/PetCanvasRenderer.vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { PET_ATLAS_META } from '@/pet/animationConfig'
-import { xiaoXiWardrobeOutfitAtlasCandidates } from '@/config/xiaoxiWardrobe'
+import { XIAO_XI_WAVE_ASSET_VERSION, xiaoXiWardrobeOutfitAtlasCandidates } from '@/config/xiaoxiWardrobe'
 import type { PetStateView } from '@/pet/petStateSync'
 
 interface FakeRendererInstance {
@@ -529,7 +529,7 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     const pet = makePet({ outfit: 'sport' })
     const { wrapper, instance, vm } = await mountRenderer(pet)
     await flushPromises()
-    expect(instance.waveCalls).toEqual(['/pet/wave/sport/wave-strip.webp'])
+    expect(instance.waveCalls).toEqual([`/pet/wave/sport/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`])
     expect(instance.hasWave).toBe(true)
 
     pet.hovering.value = true
@@ -559,7 +559,7 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     pet.framePreset.value = 'wave'
     const { wrapper, instance } = await mountRenderer(pet)
     await flushPromises()
-    expect(instance.waveCalls).toEqual(['/pet/wave/training/wave-strip.webp'])
+    expect(instance.waveCalls).toEqual([`/pet/wave/training/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`])
     expect(instance.hasWave).toBe(true)
 
     await advanceFrame(50)
@@ -571,25 +571,25 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     pet.outfit.value = 'study'
     await flushPromises()
     expect(instance.waveCalls).toEqual([
-      '/pet/wave/training/wave-strip.webp',
-      '/pet/wave/review/wave-strip.webp',
+      `/pet/wave/training/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
+      `/pet/wave/review/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
     ])
     expect(instance.waveApplied).toEqual([
-      '/pet/wave/training/wave-strip.webp',
-      '/pet/wave/review/wave-strip.webp',
+      `/pet/wave/training/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
+      `/pet/wave/review/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
     ])
     wrapper.unmount()
   })
 
   it('招手条图全部失败时清空旧条图并回退当前穿搭图集姿态（不显示上一套穿搭招手帧）', async () => {
-    rendererMock.failWaveUrls.add('/pet/wave/rest/wave-strip.webp')
-    rendererMock.failWaveUrls.add('/pet/wave/rest/wave-strip.png')
+    rendererMock.failWaveUrls.add(`/pet/wave/rest/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`)
+    rendererMock.failWaveUrls.add(`/pet/wave/rest/wave-strip.png?v=${XIAO_XI_WAVE_ASSET_VERSION}`)
     const pet = makePet({ outfit: 'rest' })
     const { wrapper, instance } = await mountRenderer(pet)
     await flushPromises()
     expect(instance.waveCalls).toEqual([
-      '/pet/wave/rest/wave-strip.webp',
-      '/pet/wave/rest/wave-strip.png',
+      `/pet/wave/rest/wave-strip.webp?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
+      `/pet/wave/rest/wave-strip.png?v=${XIAO_XI_WAVE_ASSET_VERSION}`,
     ])
     expect(instance.hasWave).toBe(false)
 

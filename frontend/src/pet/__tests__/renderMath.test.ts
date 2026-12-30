@@ -76,27 +76,40 @@ describe('render math: DPR / 帧解析 / 程序化动作 / 被子场景', () => 
     }
   })
 
-  it('Squash & Stretch：idle 呼吸、falling 拉伸、impact 压扁、grabbed 晃动、reduced-motion 静止', () => {
+  it('程序化姿态：idle 呼吸、falling/impact 不再压扁拉长、grabbed 晃动、reduced-motion 静止', () => {
     const idle = computePoseMotion({ state: 'idle', elapsedMs: 900 })
     expect(idle.scaleY).toBeGreaterThan(1)
     expect(Math.abs(idle.scaleX - 1)).toBeLessThan(0.02)
     expect(idle.rotation).toBe(0)
 
+    // 拎起/跌落/落地全程保持角色本体 1:1 比例，只保留摆动与阴影变化，避免“压缩画风”。
     const falling = computePoseMotion({ state: 'falling', elapsedMs: 300, verticalSpeed: 900 })
-    expect(falling.scaleY).toBeGreaterThan(1.05) // 拉伸
-    expect(falling.scaleX).toBeLessThan(0.97)
+    expect(falling.scaleX).toBe(1)
+    expect(falling.scaleY).toBe(1)
+    expect(Math.abs(falling.rotation)).toBeLessThanOrEqual(0.03)
     const fallingFast = computePoseMotion({ state: 'falling', elapsedMs: 300, verticalSpeed: 1600 })
-    expect(fallingFast.scaleY).toBeGreaterThan(falling.scaleY)
+    expect(fallingFast.scaleX).toBe(1)
+    expect(fallingFast.scaleY).toBe(1)
+    expect(fallingFast.shadowOpacity).toBeLessThan(falling.shadowOpacity)
 
     const impact = computePoseMotion({ state: 'impact_fall', elapsedMs: 40, progress: 0.05 })
-    expect(impact.scaleY).toBeLessThan(0.86) // 压扁
-    expect(impact.scaleX).toBeGreaterThan(1.1)
+    expect(impact.scaleX).toBe(1)
+    expect(impact.scaleY).toBe(1)
+    expect(impact.shadowScale).toBeGreaterThan(1)
     const impactLate = computePoseMotion({ state: 'impact_fall', elapsedMs: 800, progress: 0.9 })
-    expect(impactLate.scaleY).toBeGreaterThan(impact.scaleY) // 回弹恢复
+    expect(impactLate.scaleX).toBe(1)
+    expect(impactLate.scaleY).toBe(1)
+    expect(Math.abs(impactLate.rotation)).toBeLessThanOrEqual(Math.abs(impact.rotation))
 
     const grabbed = computePoseMotion({ state: 'grabbed', elapsedMs: 260 })
     expect(Math.abs(grabbed.rotation)).toBeGreaterThan(0.01)
     expect(Math.abs(grabbed.offsetX)).toBeGreaterThan(0.2)
+    expect(grabbed.scaleX).toBe(1)
+    expect(grabbed.scaleY).toBe(1)
+
+    const recover = computePoseMotion({ state: 'recover', elapsedMs: 200, progress: 0.2 })
+    expect(recover.scaleX).toBe(1)
+    expect(recover.scaleY).toBe(1)
 
     const walk = computePoseMotion({ state: 'walk', elapsedMs: 200 })
     expect(Math.abs(walk.offsetY)).toBeGreaterThan(0)

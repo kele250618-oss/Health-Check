@@ -137,7 +137,7 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.state.value).toBe('walk')
   })
 
-  it('prefers-reduced-motion 下强制不散步不位移，显式偏好仍保留但不抑制归边', async () => {
+  it('prefers-reduced-motion 下默认不散步，但用户显式点开散步仍可移动且不抑制归边', async () => {
     active = setup({ width: 1440, height: 900 })
     const { pet, reduced } = active
     reduced.value = true
@@ -152,16 +152,20 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     pet.togglePatrol()
     expect(pet.patrolPreference.value).toBe(true)
     expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
-    expect(pet.patrolMode.value).toBe(false)
-    expect(pet.autoCollapseSuppressed.value).toBe(false)
-    await vi.advanceTimersByTimeAsync(2000)
-    expect(pet.x.value).toBe(x)
-
-    reduced.value = false
-    await vi.advanceTimersByTimeAsync(200)
     expect(pet.patrolMode.value).toBe(true)
     expect(pet.walking.value).toBe(true)
     expect(pet.autoCollapseSuppressed.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(pet.x.value).not.toBe(x)
+
+    pet.togglePatrol()
+    expect(pet.patrolPreference.value).toBe(false)
+    expect(pet.patrolMode.value).toBe(false)
+    expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('off')
+
+    reduced.value = false
+    await vi.advanceTimersByTimeAsync(200)
+    expect(pet.patrolMode.value).toBe(false)
   })
 
   it('换装与配饰开关持久化，非法套装回退运动装', async () => {

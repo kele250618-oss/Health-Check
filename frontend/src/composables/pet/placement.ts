@@ -372,7 +372,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       options.onInteract?.()
     }
     if (base.reducedMotion.value && base.patrolPreference.value === true) {
-      ctx.say('info', '已开启桌面散步偏好；系统“减少动态效果”开启期间不会移动', 3600)
+      ctx.say('info', '已开启桌面散步（遵循减少动态效果，使用简化步态）', 3000)
     }
   }
   /**

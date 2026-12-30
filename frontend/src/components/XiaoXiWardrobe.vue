@@ -49,10 +49,11 @@ const activeOutfit = computed(() => {
 const activeOutfitId = computed(() => activeOutfit.value.id)
 
 const patrolNote = computed(() => {
-  if (props.reducedMotion) return '已遵循系统“减少动态效果”，不移动'
   if (props.patrol) {
+    if (props.reducedMotion) return '散步中 · 已按系统“减少动态效果”简化动态'
     return props.patrolPreference === true ? '底部安全停靠栏内散步' : '自动散步 · 10 秒无操作归边'
   }
+  if (props.reducedMotion) return '系统“减少动态效果”默认关闭，点击仍可手动开启散步'
   if (props.patrolPreference === false) return '已关闭 · 停在右下角安全区'
   return '小屏默认停在右下角安全区'
 })

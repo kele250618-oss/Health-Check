@@ -1795,3 +1795,30 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 - 对比截图：`docs/evidence/login-revert-20261230/`（改版前旧版 21:00 重拍 + 18:34 改版后证据 + 4 组 compare；README 说明）。旧版 1366/1920 无页面滚动、6 个演示账号加载成功、无 pageerror/横向溢出；390 整页 1214px。旧版采样脚本临时放在 `_work/`，不入库。
 - 验证：`npm run typecheck` 退出码 0；`npm test` **88 文件 / 742 项通过**；`npm run build` 退出码 0（10.49s）。
 - 范围：仅登录页回退、截图与文档；并行会话的 `PetCanvasRenderer.vue` / `XiaoXiAssistant.vue` / `XiaoXiPetOverlay.vue` 未提交桌宠改动未纳入。未改后端/数据库/权限/评分/移动端/桌面端。
+
+## 2026-12-30 21:15 小析招手素材 Q 版统一 + 散步点击修复
+
+| 项目 | 结果 |
+| --- | --- |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 全量测试 | **88 文件 / 742 项通过**（`PetCanvasRenderer.test.ts` 同步招手 URL 版本号） |
+| 生产构建 | `vite build` exit 0（25.55s） |
+| 招手素材 | 4 套穿搭 `wave-strip` 1600×200 + `f00..f07` 320×320（PNG/WebP）均由 Q 版图集 `greet` 帧重建，四套 bbox 一致（条图 alpha 44..1560×24..190，单帧 70..251×41..304） |
+| 无头夹具实测 | 1440×900：散步帧、悬停招手、按下招手均为 Q 版大头短身；散步中 mousedown 命中按钮矩形保持稳定，click 后进入 `greet_chat` 且 `panelOpen=true` |
+
+说明：本轮仅改招手静态帧素材（由现有 Q 版图集重建，不新增角色立绘）、前端样式/状态清理、单测与文档；未改后端接口、数据库、评分规则、权限与 AI 抽屉布局。
+
+## 2026-12-30 21:28～21:45 桌面端独立桌宠窗口与招手/点击修复上传
+
+| 检查 | 结果 |
+| --- | --- |
+| 前端类型检查 | `npm run typecheck` exit 0 |
+| 前端全量测试 | **88 文件 / 742 项通过** |
+| 前端生产构建 | `npm run build` exit 0（14.72s） |
+| 桌面端类型检查 | `desktop`：`npm run typecheck` exit 0 |
+| 桌面端生产构建 | `desktop`：`npm run build` exit 0（1.91s；产出 `dist/pet.html` 与主入口） |
+| Tauri 配置 | `tauri.conf.json` / `capabilities/default.json` JSON 有效；新增 `pet` 窗口与托盘命令 |
+| Tauri Rust | 本机 `cargo check` 因环境缺少可用 MSVC linker（`link.exe` exit 1104）未完成，未实机启动打包后的桌宠窗口 |
+| 同时提交 | 21:15 Q 版招手帧/点击命中修复、v6 图集同步到 `desktop/public/pet/outfits/`、散步分动作帧需求文档（仅登记未实施） |
+
+说明：本次上传包含桌面端独立桌宠窗口与上一轮小析招手/命中修复的全部工作区改动；Rust/Tauri 打包与实机运行需在具备 MSVC 工具链环境补验。

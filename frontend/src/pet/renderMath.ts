@@ -105,10 +105,10 @@ export interface PetPoseMotion {
  * 程序化姿态变换（在没有全帧美术前，用关键帧 + 缓动补足起承转合）：
  * - idle / sleeping：呼吸缩放；
  * - walk：轻微上下起伏；
- * - grabbed：悬空晃动/挣扎旋转与位移；
- * - falling：随下落速度拉伸（squash & stretch）；
- * - impact_fall：触地压扁缓冲 → 回弹恢复；
- * - recover：起身拍灰的轻微抖动；
+ * - grabbed：悬空轻晃（只做位移/小角度旋转，不做非等比缩放，保持 Q 版头身比）；
+ * - falling：随下落速度衰减阴影 + 极轻微摆动（取消 squash & stretch 拉长/压扁，避免“压缩画风”）；
+ * - impact_fall：触地阴影扩散 + 阻尼回弹摆动（不压扁角色）；
+ * - recover：起身拍灰的轻微摆动；
  * - reducedMotion：全部收敛为静止（仅保留姿态帧切换）。
  */
 export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
@@ -187,11 +187,12 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
       const sway = Math.sin(sec * Math.PI * 2 * 2.4)
       const kick = Math.sin(sec * Math.PI * 2 * 3.1 + 0.6)
       return {
-        scaleX: 1 - 0.02 * Math.abs(sway),
-        scaleY: 1 + 0.03 * Math.abs(sway),
-        rotation: sway * 0.16,
-        offsetX: sway * 5,
-        offsetY: -2 + kick * 1.5,
+        // 拎起时只轻晃，不缩放角色本体，避免 Q 版在悬空瞬间被拉长/压扁。
+        scaleX: 1,
+        scaleY: 1,
+        rotation: sway * 0.11,
+        offsetX: sway * 3.2,
+        offsetY: -1.5 + kick * 1.2,
         shadowScale: 0.55,
         shadowOpacity: 0.32,
       }
@@ -200,9 +201,10 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
       const speed = Math.max(0, input.verticalSpeed ?? 520)
       const stretch = clamp01(speed / 1800)
       return {
-        scaleX: 1 - 0.1 * stretch,
-        scaleY: 1.05 + 0.13 * stretch,
-        rotation: Math.sin(sec * Math.PI * 2 * 3) * 0.04,
+        // 下落只收阴影与小幅摆动，保持 1:1 原始比例（旧版 scaleX 0.9 / scaleY 1.18 会压歪脸和身体）。
+        scaleX: 1,
+        scaleY: 1,
+        rotation: Math.sin(sec * Math.PI * 2 * 3) * 0.02,
         offsetX: 0,
         offsetY: 0,
         shadowScale: 0.62 - 0.24 * stretch,
@@ -211,27 +213,27 @@ export function computePoseMotion(input: PetPoseMotionInput): PetPoseMotion {
     }
     case 'impact_fall': {
       const progress = clamp01(input.progress ?? t / 900)
-      // 触地瞬间（前 8%）迅速压扁到最大，35% 后回弹恢复（带一次轻微过冲）
-      const squashWave = progress < 0.35 ? Math.min(1, progress / 0.08) : Math.max(0, 1 - (progress - 0.35) / 0.65)
-      const overshoot = progress > 0.55 ? Math.sin(((progress - 0.55) / 0.45) * Math.PI) * 0.03 : 0
+      // 触地瞬间（前 8%）阴影扩散，35% 后柔和解压；角色只做阻尼小角度摆动，不做压扁缩放。
+      const settle = progress < 0.35 ? Math.min(1, progress / 0.08) : Math.max(0, 1 - (progress - 0.35) / 0.65)
+      const damp = 1 - progress * 0.75
       return {
-        scaleX: 1 + 0.26 * squashWave,
-        scaleY: 1 - 0.28 * squashWave + overshoot,
-        rotation: Math.sin(sec * Math.PI * 2 * 5.5) * 0.05 * (1 - progress * 0.6),
-        offsetX: Math.sin(sec * Math.PI * 2 * 6) * 2.5 * (1 - progress),
+        scaleX: 1,
+        scaleY: 1,
+        rotation: Math.sin(sec * Math.PI * 2 * 5.5) * 0.032 * damp,
+        offsetX: Math.sin(sec * Math.PI * 2 * 6) * 1.8 * damp,
         offsetY: 0,
-        shadowScale: 1 + 0.18 * squashWave,
-        shadowOpacity: Math.min(0.95, 0.84 + 0.12 * squashWave),
+        shadowScale: 1 + 0.14 * settle,
+        shadowOpacity: Math.min(0.95, 0.84 + 0.1 * settle),
       }
     }
     case 'recover': {
       const settle = 1 - clamp01(input.progress ?? t / 1100)
       return {
-        scaleX: 1 + 0.02 * Math.sin(sec * Math.PI * 2 * 5) * settle,
-        scaleY: 1 - 0.02 * Math.sin(sec * Math.PI * 2 * 5) * settle,
-        rotation: Math.sin(sec * Math.PI * 2 * 4.5) * 0.05 * settle,
-        offsetX: Math.sin(sec * Math.PI * 2 * 6) * 1.6 * settle,
-        offsetY: -Math.abs(Math.sin(sec * Math.PI * 2 * 2.2)) * 2 * settle,
+        scaleX: 1,
+        scaleY: 1,
+        rotation: Math.sin(sec * Math.PI * 2 * 4.5) * 0.04 * settle,
+        offsetX: Math.sin(sec * Math.PI * 2 * 6) * 1.4 * settle,
+        offsetY: -Math.abs(Math.sin(sec * Math.PI * 2 * 2.2)) * 1.6 * settle,
         shadowScale: 1 - 0.04 * settle,
         shadowOpacity: 0.82 - 0.06 * settle,
       }

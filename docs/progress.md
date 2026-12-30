@@ -3819,3 +3819,17 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'
 - **前后对比截图**：`docs/evidence/login-revert-20261230/`。旧版（改版前）于 21:00 通过真实 `5173/18080` + Edge headless 重新采集：6 个演示账号加载成功、无 pageerror、无横向溢出，1366/1920 无页面滚动，390 整页高 1214px；新版取 18:34 改版验收截图（1366/1920 无滚动，390 整页 1108px）；生成 1366×768 浅/深、1920×1080 浅、390×844 浅 4 组 `compare-*.png` 及 before/after 单图，并以 4 格对比确认保留旧版。
 - **验证**：`npm run typecheck` 退出码 0；`npm test` **88 文件 / 742 项通过**（登录测试随文件回退到改版前版本）；`npm run build` 退出码 0（10.49s）。
 - **范围**：本次上传仅含登录页回退、对比截图与相关文档；并行会话在 `PetCanvasRenderer.vue`、`XiaoXiAssistant.vue`、`XiaoXiPetOverlay.vue` 的未提交桌宠修复保留在工作区，未纳入本次提交。未改后端、数据库、权限、评分规则或移动端/桌面端；`LoginView` 的表单字段、演示账号与登录逻辑维持旧版行为。
+
+## 2026-12-30 21:15 小析点击/悬停变"成女建模"与散步点击失效修复
+
+- **点击变成女建模根因**：`greet_chat` / `emotions_happy` / 帧预设"招手"会切到 `/pet/wave/{pack}/wave-strip.*` 与 `/pet/wave/{pack}/f00..f07.*`，这套带编号旧素材是修长成女比例，与 Q 版 32 姿态图集、64 帧散步素材模型不一致。
+- **素材统一为 Q 版**：新增 `frontend/scripts/preprocess_xiaoxi_wave_q.py`，从四套穿搭 Q 版图集 `greet`（索引 8，200×200 格）重建 8 帧招手条图（1600×200）与 320×320 DOM 帧 `f00..f07`（PNG+WebP），仅做底层姿态轻微摆动，人物头身比、脚底基线与图集/散步完全一致；旧 `preprocess_xiaoxi_wave.py` 改为调用新脚本，防止旧成女源图再生成。`xiaoxiWardrobe.ts` 新增 `XIAO_XI_WAVE_ASSET_VERSION = 'q7-wave-chibi-20261230'` 并拼到招手帧/条图 URL 以覆盖浏览器旧缓存。
+- **散步点击失效修复**：`XiaoXiPetOverlay.vue` 与 `XiaoXiAssistant.vue` 的 `:active` 缩放不再作用于带内联 `translate3d` 的命中按钮，改为只缩放内部 `.xiaoxi-fab__mascot`；`PetCanvasRenderer.vue` 仅在开始拖拽/关闭巡逻/收进侧边时清空 `patrolX`，避免悬停/按压暂停步态导致 Canvas 锚点与命中框脱节。
+- **验证**：`vue-tsc --noEmit` exit 0；`vitest run` **88 文件 / 742 项通过**；`vite build` exit 0（25.55s）。无头夹具 1440×900：散步 Q 版 → 悬停/按下均为同一 Q 版圆头短身比例（招手条第 0 帧），散步中 mousedown 命中按钮矩形稳定、click 后 `greet_chat` 且面板成功打开。未生成新图片（仅复用现有 Q 版图集重建招手帧），未改后端、评分规则、权限与 `position: fixed` 非挤压抽屉。
+
+### 2026-12-30 21:28～21:45 小析桌面端独立桌宠窗口（随本轮修复一并上传）
+
+- **实现**：`desktop/` 新增独立透明置顶桌宠窗口：`tauri.conf.json` 增加 `pet` 窗口（150×170、透明、无边框、置顶、跳过任务栏、`pet.html`），主窗口改为 380×640 面板且启动隐藏；`DesktopPetWindow.vue` + `pet-main.ts` + `pet.html` 使用 v6 Q 版 32 姿态图集绘制、桌宠在桌面坐标系内散步/拖拽/重力回落/睡眠/点击打开主面板；`lib.rs` 增加托盘“显示 / 隐藏桌面桌宠”与 `desktop_pet_show_panel` / `desktop_pet_hide_panel` 命令；`App.vue` 面板收起时隐藏主窗口；`desktop/public/pet/outfits/` 同步 v6 四套图集；`vite.config.ts` 输出 `main` + `pet` 双入口。
+- **同时纳入**：21:15 小析 Q 版招手帧/点击命中修复的工作区版本（`frontend/public/pet/wave` 全量 Q 版重建、`preprocess_xiaoxi_wave_q.py`、`xiaoxiWardrobe.ts` 缓存版本、`PetCanvasRenderer`/`XiaoXiPetOverlay`/`XiaoXiAssistant`/`renderMath` 等）、`docs/小析桌宠散步模式_分动作帧生成与接入需求.md` 等文档登记（仅文档，未实施新散步帧）。
+- **验证**：frontend `npm run typecheck` exit 0、`npm test` **88 文件 / 742 项通过**、`npm run build` exit 0（14.72s）；desktop `npm run typecheck` exit 0、`npm run build` exit 0（1.91s，产出 `dist/pet.html`）；Tauri 配置 JSON 有效。本机 `cargo check` 因环境缺少可用 MSVC linker（`link.exe` exit 1104）未能完成，未实际启动 Tauri 打包后的新桌宠窗口。
+- **边界**：未改后端接口、数据库、评分规则、权限与 AI 抽屉布局；桌面端 Web 构建通过，但 Tauri Rust 窗口的打包/实机运行需在具备 MSVC 工具链的环境补验。

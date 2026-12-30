@@ -2295,8 +2295,9 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
-.xiaoxi-fab:not(.xiaoxi-fab--edge):active {
-  transform: scale(0.96);
+/* 按压反馈只缩放内部精灵，避免覆盖/缩放 FAB 的 translate3d 命中框（散步时点击会脱靶）。 */
+.xiaoxi-fab:not(.xiaoxi-fab--edge):active .xiaoxi-fab__mascot {
+  scale: 0.96;
 }
 
 /* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开小析”提示。 */

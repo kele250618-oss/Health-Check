@@ -879,8 +879,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (base.state.value === 'thinking') {
       return clarifyingQuestion.value || options.clarifying?.() ? null : 'analyze'
     }
-    if (base.state.value === 'walk' && !base.reducedMotion.value) {
+    if (base.state.value === 'walk') {
       // 边界转向驻留期间停步并回到 idle 帧做短暂缓冲，翻面后再继续步态循环。
+      // 减少动态效果下显式开启的散步仍需要切换步帧，否则 Canvas/DOM 会停在待机帧看起来“没反应”。
       if (base.turnPause.value) return null
       // 慢跑仍由外部 110ms 循环计时器驱动；普通散步由 WalkController 的独立相位驱动，
       // 这里不注册 walk 定时器，避免两套时钟抢帧或随渲染重置。
@@ -986,7 +987,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (clickHappy.value) return 'heart_hands'
     if (hovering.value) return 'wave_happy'
     if (state === 'walk') {
-      if (base.reducedMotion.value || base.turnPause.value) return 'idle'
+      if (base.turnPause.value) return 'idle'
       if (sprintMode.value) {
         const runFrames = resolveLoopFrames('run')
         return runFrames[loopIndex.value % runFrames.length] ?? 'run_1'

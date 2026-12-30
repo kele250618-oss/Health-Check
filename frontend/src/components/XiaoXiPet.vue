@@ -707,13 +707,13 @@ onBeforeUnmount(() => {
 
 @keyframes xiaoxi-pet-land {
   0% {
-    transform: scaleY(0.94) translateY(2px);
+    transform: translateY(1.5px);
   }
   55% {
-    transform: scaleY(1.025) translateY(-2px);
+    transform: translateY(-1.5px);
   }
   100% {
-    transform: scaleY(1) translateY(0);
+    transform: translateY(0);
   }
 }
 

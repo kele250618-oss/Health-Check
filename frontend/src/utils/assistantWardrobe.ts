@@ -431,6 +431,9 @@ export function isAssistantPatrolEnabled(
   viewportWidth: number,
   reducedMotion: boolean,
 ): boolean {
+  // 用户显式开启/关闭（右键「散步模式」或换装面板开关）优先级最高：
+  // 即使系统开启了“减少动态效果”，点击「散步模式」也必须能走动（只收敛呼吸/眨眼/弹跳，不做静态拒绝）。
+  if (preference !== null) return preference
   if (reducedMotion) return false
-  return preference ?? viewportWidth >= ASSISTANT_PET_DOCK_BREAKPOINT
+  return viewportWidth >= ASSISTANT_PET_DOCK_BREAKPOINT
 }
