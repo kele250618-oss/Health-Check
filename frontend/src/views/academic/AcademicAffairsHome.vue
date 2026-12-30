@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, Collection, Lock, User } from '@element-plus/icons-vue'
+import { Bell, Collection, Lock, Memo, User } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -34,23 +34,42 @@ const auth = useAuthStore()
       </div>
     </section>
 
-    <section class="hc-card hc-card--padded role-home__notice">
-      <el-icon aria-hidden="true"><Lock /></el-icon>
-      <div>
-        <h3>角色权限边界</h3>
-        <p>
-          如学生或教师忘记密码，可先引导其通过登录页邮箱/短信验证码自助找回；
-          无法自助找回时，由系统管理员核验身份并重置临时密码。院系教务账号自身忘记密码时，请联系其他管理员或信息化主管部门处理。
-        </p>
-      </div>
-    </section>
+    <section class="role-home__grid" aria-label="院系教务角色功能说明">
+      <article class="hc-card hc-card--padded role-card">
+        <div class="role-card__head">
+          <el-icon aria-hidden="true"><Collection /></el-icon>
+          <h3>当前可用</h3>
+        </div>
+        <ul>
+          <li><strong>账号与安全：</strong>登录与退出、在个人中心维护显示名、修改密码与查看账号说明。</li>
+          <li><strong>站内通知：</strong>查看系统发送给当前账号的通知与公告。</li>
+          <li><strong>角色说明：</strong>在本页了解当前角色可用范围与线下办理指引。</li>
+        </ul>
+      </article>
 
-    <section class="hc-card hc-card--padded role-home__notice">
-      <el-icon aria-hidden="true"><Collection /></el-icon>
-      <div>
-        <h3>当前可用功能</h3>
-        <p>登录与退出、个人资料显示名维护、修改密码、站内通知查看。后续如开放院系级查询或审批能力，将通过需求文档单独登记并配置权限。</p>
-      </div>
+      <article class="hc-card hc-card--padded role-card">
+        <div class="role-card__head">
+          <el-icon aria-hidden="true"><Lock /></el-icon>
+          <h3>权限边界</h3>
+        </div>
+        <ul>
+          <li>不直接访问学生体测成绩、班级名单、免测审核、成绩发布与班级授权等校内体测业务数据。</li>
+          <li>成绩录入、复核与账号治理由任课教师及系统管理员按权限处理；后续如开放院系级查询或审批能力，将先通过需求文档单独登记并配置权限。</li>
+          <li>本页不调用无权接口，也不展示任何未授权统计或占位假数据；越权访问会进入「无权访问」提示页。</li>
+        </ul>
+      </article>
+
+      <article class="hc-card hc-card--padded role-card">
+        <div class="role-card__head">
+          <el-icon aria-hidden="true"><Memo /></el-icon>
+          <h3>需要帮助</h3>
+        </div>
+        <ul>
+          <li><strong>学生或教师忘记密码：</strong>先引导其在登录页使用已绑定的邮箱或手机号验证码自助找回（通道可用时）；无法自助找回时，按找回密码页面的线下指引，由系统管理员核验身份后重置临时密码。</li>
+          <li><strong>院系教务账号自身忘记密码：</strong>请联系其他管理员或信息化主管部门处理，不能自行重置当前账号。</li>
+          <li><strong>通知或账号异常：</strong>记录发生时间与操作步骤，反馈系统管理员核查；请勿向他人透露密码或验证码。</li>
+        </ul>
+      </article>
     </section>
   </div>
 </template>
@@ -83,8 +102,7 @@ const auth = useAuthStore()
   letter-spacing: -0.02em;
 }
 
-.role-home__copy p,
-.role-home__notice p {
+.role-home__copy p {
   margin: 0;
   color: var(--el-text-color-secondary);
   line-height: 1.75;
@@ -107,9 +125,15 @@ const auth = useAuthStore()
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.role-home__action:hover {
+.role-home__action:hover,
+.role-home__action:focus-visible {
   border-color: var(--el-color-primary);
   transform: translateY(-1px);
+}
+
+.role-home__action:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
 }
 
 .role-home__action span {
@@ -121,20 +145,69 @@ const auth = useAuthStore()
   color: var(--el-text-color-secondary);
 }
 
-.role-home__notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+.role-home__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
-.role-home__notice h3 {
-  margin: 0 0 4px;
-  font-size: 15px;
+.role-card {
+  min-width: 0;
+}
+
+.role-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.role-card__head .el-icon {
+  color: var(--el-color-primary);
+  font-size: 18px;
+}
+
+.role-card__head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.role-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.role-card li strong {
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .role-home__grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 820px) {
   .role-home__hero {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-home__action {
+    transition: none;
+  }
+
+  .role-home__action:hover,
+  .role-home__action:focus-visible {
+    transform: none;
   }
 }
 </style>

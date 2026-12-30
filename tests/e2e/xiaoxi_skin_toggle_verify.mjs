@@ -13,6 +13,12 @@ const EDGE = process.env.HC_EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Appli
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../docs/evidence/xiaoxi-skin-20261230')
 fs.mkdirSync(OUT, { recursive: true })
 const SKIN_KEY = 'xiaoxi.ui.skin.v1'
+/**
+ * 本轮验证时 18080 运行 JAR 尚未包含并行会话新增的 GET /ext/assistant/status
+ * （真实请求返回 404，AppLayout 会据此隐藏小析）。皮肤切换验证只对该可用性接口使用夹具，
+ * 登录、聊天与其他接口仍走真实 5173/18080。后端具备该接口后应移除夹具并复验。
+ */
+const ASSISTANT_STATUS_FIXTURE = { enabled: true, aiEnabled: true }
 
 const results = []
 const globalErrors = { pageErrors: [], consoleErrors: [], failedResponses: [] }
@@ -182,6 +188,9 @@ async function runViewport({ width, height }) {
     locale: 'zh-CN',
   })
   const page = await ctx.newPage()
+  await page.route('**/api/v1/ext/assistant/status', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ASSISTANT_STATUS_FIXTURE) }),
+  )
   const pngRequests = []
   const apiRequests = []
   const pageErrors = []
@@ -226,10 +235,13 @@ async function runViewport({ width, height }) {
       && defaultGreeting.avatarBorderColor === defaultGreeting.expectedBorderColor, JSON.stringify(defaultGreeting))
     const greetingVisual = await page.evaluate(() => {
       const fab = document.querySelector('.xiaoxi-fab')
+      const fabMascot = document.querySelector('.xiaoxi-fab__mascot')
       const greeting = document.querySelector('.xiaoxi-greeting')
       return {
         fabSkin: fab?.getAttribute('data-xiaoxi-skin'),
         fabClass: fab?.className,
+        fabMascotRadius: fabMascot ? getComputedStyle(fabMascot).borderRadius : null,
+        fabMascotBorderColor: fabMascot ? getComputedStyle(fabMascot).borderTopColor : null,
         greetingSkin: greeting?.getAttribute('data-xiaoxi-skin'),
         greetingClass: greeting?.className,
         hasFabGlyph: Boolean(fab?.querySelector('svg.xiaoxi-mascot__glyph')),
@@ -241,6 +253,8 @@ async function runViewport({ width, height }) {
       && greetingVisual.greetingSkin === 'default'
       && /xiaoxi-skin--default/.test(greetingVisual.fabClass || '')
       && /xiaoxi-skin--default/.test(greetingVisual.greetingClass || '')
+      && greetingVisual.fabMascotRadius === '8px'
+      && greetingVisual.fabMascotBorderColor === defaultGreeting.expectedBorderColor
       && greetingVisual.hasFabGlyph && greetingVisual.hasGreetingGlyph && greetingVisual.imgCount === 0, JSON.stringify(greetingVisual))
     check(`${tag} 默认档无吉祥物 PNG 请求`, pngRequests.length === 0, `requests=${pngRequests.length}`)
     check(`${tag} 默认档无吉祥物浮动/弹跳动画`, defaultGreeting.animationName === 'none', String(defaultGreeting.animationName))
@@ -268,14 +282,25 @@ async function runViewport({ width, height }) {
     check(`${tag} 默认档面板无 img，标题为默认 SVG`, (await page.locator('#xiaoxi-panel img.xiaoxi-mascot__img').count()) === 0
       && (await page.locator('.xiaoxi-brand__mascot svg.xiaoxi-mascot__glyph').count()) === 1
       && (await page.locator('#xiaoxi-panel').getAttribute('data-xiaoxi-skin')) === 'default')
+    const initialBubbleRadii = await page.evaluate(() => {
+      const radius = (sel) => {
+        const el = document.querySelector(sel)
+        return el ? getComputedStyle(el).borderRadius : null
+      }
+      return {
+        welcomeGreeting: radius('.xiaoxi-welcome__greeting'),
+        chatBubble: radius('.xiaoxi-chat__bubble'),
+        chatQuick: radius('.xiaoxi-chat__quick-item'),
+      }
+    })
+    check(`${tag} 默认档欢迎问候与示例问题气泡无尾巴小圆角`, initialBubbleRadii.welcomeGreeting === '8px'
+      && initialBubbleRadii.chatQuick === '8px', JSON.stringify(initialBubbleRadii))
 
     const chat = await sendQuickChatAndDraft(page)
     check(`${tag} 默认档对话消息头像为默认 SVG`, chat.hasGlyph && !chat.hasImg && chat.messageCount >= 2, JSON.stringify(chat))
     const beforeToggle = await panelMetrics(page)
-    check(`${tag} 默认档标题/头像/快捷问题圆角为 8px`, beforeToggle.radii.brand === '8px'
+    check(`${tag} 默认档标题/头像/对话气泡圆角为 8px`, beforeToggle.radii.brand === '8px'
       && beforeToggle.radii.chatAvatar === '8px'
-      && beforeToggle.radii.quick === '8px'
-      && beforeToggle.radii.chatQuick === '8px'
       && beforeToggle.bubbleCorners.assistantTopLeft === '8px'
       && beforeToggle.bubbleCorners.userTopRight === '8px', JSON.stringify({ radii: beforeToggle.radii, corners: beforeToggle.bubbleCorners }))
     check(`${tag} 默认档 SVG 吉祥物无动画`, beforeToggle.animationName === 'none', String(beforeToggle.animationName))
@@ -319,8 +344,7 @@ async function runViewport({ width, height }) {
       && beforeToggle.dock.h === afterToggle.dock.h, JSON.stringify({ before: { panel: beforeToggle.panel, brand: beforeToggle.brand, avatar: beforeToggle.chatAvatar, dock: beforeToggle.dock }, after: { panel: afterToggle.panel, brand: afterToggle.brand, avatar: afterToggle.chatAvatar, dock: afterToggle.dock } }))
     check(`${tag} 切换后还原卡通档原始圆角`, afterToggle.radii.brand === '50%'
       && afterToggle.radii.chatAvatar === '50%'
-      && afterToggle.bubbleCorners.assistantTopLeft !== '8px'
-      && afterToggle.radii.chatQuick !== '8px', JSON.stringify({ ...afterToggle.radii, ...afterToggle.bubbleCorners }))
+      && afterToggle.bubbleCorners.assistantTopLeft !== '8px', JSON.stringify({ ...afterToggle.radii, ...afterToggle.bubbleCorners }))
     const afterApi = apiRequests.filter((u) => /weather|daily-summary/.test(u)).length
     check(`${tag} 切换皮肤不触发刷新接口`, afterApi === beforeApi, `${beforeApi} -> ${afterApi}`)
     check(`${tag} 切到卡通后预加载四态 PNG`, new Set(pngRequests).size >= 4, Array.from(new Set(pngRequests)).join(', '))
@@ -421,7 +445,18 @@ await browser.close()
 const failed = results.filter((r) => !r.ok)
 fs.writeFileSync(
   path.join(OUT, 'skin-verify-results.json'),
-  JSON.stringify({ generatedAt: new Date().toISOString(), base: BASE, results, screenshots, errors: globalErrors }, null, 2),
+  JSON.stringify(
+    {
+      generatedAt: new Date().toISOString(),
+      base: BASE,
+      routeFixtures: [{ path: '/api/v1/ext/assistant/status', response: ASSISTANT_STATUS_FIXTURE }],
+      results,
+      screenshots,
+      errors: globalErrors,
+    },
+    null,
+    2,
+  ),
 )
 console.log('\n===== 汇总 =====')
 console.log(JSON.stringify({ total: results.length, passed: results.length - failed.length, failed: failed.length, screenshots, pageErrors: globalErrors.pageErrors.length }, null, 2))

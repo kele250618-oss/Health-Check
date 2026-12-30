@@ -24,6 +24,10 @@ public class ExtFeatureFlagService {
 
     private static final Logger log = LoggerFactory.getLogger(ExtFeatureFlagService.class);
     public static final long DEFAULT_CACHE_TTL_MS = 10_000L;
+    /** 管理端「小析 AI 助手」总开关；未配置默认启用。 */
+    public static final String ASSISTANT_ENABLED_FLAG = "V2_ASSISTANT_ENABLED";
+    /** 预留：小析仅规则模式开关（P1，当前未启用）。 */
+    public static final String ASSISTANT_CHAT_FLAG = "V2_ASSISTANT_CHAT";
 
     private static final Map<String, String> BIZ_FLAG_KEYS = Map.of(
             "REPORT_EXPLAIN", "V2_REPORT_AI",

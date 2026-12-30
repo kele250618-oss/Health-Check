@@ -5,79 +5,158 @@
       "path": "/admin/users",
       "name": "新建账号",
       "screenshot": true,
-      "opened": false,
-      "url": "/admin/users"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/users",
-      "name": "新建账号",
-      "screenshot": true,
-      "opened": false,
-      "url": "/admin/users"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建账号",
+        "rect": {
+          "x": 460,
+          "y": 135,
+          "w": 520,
+          "h": 496,
+          "bottom": 631,
+          "right": 980
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 488,
+          "cw": 488,
+          "sh": 376,
+          "ch": 376
+        },
+        "footerBottom": 615,
+        "btns": [
+          "取消",
+          "创建账号"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/users",
       "name": "批量导入",
-      "opened": false,
-      "url": "/admin/users"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/users",
-      "name": "批量导入",
-      "opened": false,
-      "url": "/admin/users"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "批量导入账号（CSV）",
+        "rect": {
+          "x": 360,
+          "y": 135,
+          "w": 720,
+          "h": 380,
+          "bottom": 515,
+          "right": 1080
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 688,
+          "cw": 688,
+          "sh": 260,
+          "ch": 260
+        },
+        "footerBottom": 499,
+        "btns": [
+          "预检（不写库）",
+          "填入示例",
+          "取消",
+          "导入有效行"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/users",
       "name": "性别年级",
-      "opened": false,
-      "url": "/admin/users"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/users",
-      "name": "性别年级",
-      "opened": false,
-      "url": "/admin/users"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "设置学生性别与年级",
+        "rect": {
+          "x": 490,
+          "y": 135,
+          "w": 460,
+          "h": 365,
+          "bottom": 500,
+          "right": 950
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 428,
+          "cw": 428,
+          "sh": 245,
+          "ch": 245
+        },
+        "footerBottom": 484,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/users",
       "name": "重置密码",
-      "opened": false,
-      "url": "/admin/users"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/users",
-      "name": "重置密码",
-      "opened": false,
-      "url": "/admin/users"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "重置密码",
+        "rect": {
+          "x": 510,
+          "y": 350,
+          "w": 420,
+          "h": 200,
+          "bottom": 550,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 538,
+        "btns": [
+          "取消",
+          "重置密码"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/users",
       "name": "停用账号",
-      "opened": false,
-      "url": "/admin/users"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/users",
-      "name": "停用账号",
-      "opened": false,
-      "url": "/admin/users"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/users",
-      "name": "重新启用",
-      "opened": false,
-      "url": "/admin/users"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "停用账号",
+        "rect": {
+          "x": 510,
+          "y": 374,
+          "w": 420,
+          "h": 152,
+          "bottom": 526,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 514,
+        "btns": [
+          "取消",
+          "确认停用"
+        ]
+      }
     },
     {
       "role": "admin",
@@ -90,239 +169,437 @@
       "role": "admin",
       "path": "/admin/classes",
       "name": "新建班级",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "新建班级",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建班级",
+        "rect": {
+          "x": 460,
+          "y": 135,
+          "w": 520,
+          "h": 358,
+          "bottom": 493,
+          "right": 980
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 488,
+          "cw": 488,
+          "sh": 238,
+          "ch": 238
+        },
+        "footerBottom": 477,
+        "btns": [
+          "取消",
+          "创建班级"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/classes",
       "name": "编辑班级信息",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "编辑班级信息",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "编辑班级信息",
+        "rect": {
+          "x": 460,
+          "y": 135,
+          "w": 520,
+          "h": 358,
+          "bottom": 493,
+          "right": 980
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 488,
+          "cw": 488,
+          "sh": 238,
+          "ch": 238
+        },
+        "footerBottom": 477,
+        "btns": [
+          "取消",
+          "保存修改"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/classes",
       "name": "批量导入名单",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "批量导入名单",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "批量导入班级学生",
+        "rect": {
+          "x": 360,
+          "y": 135,
+          "w": 720,
+          "h": 378,
+          "bottom": 513,
+          "right": 1080
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 688,
+          "cw": 688,
+          "sh": 258,
+          "ch": 258
+        },
+        "footerBottom": 497,
+        "btns": [
+          "预检（不写库）",
+          "取消",
+          "导入有效行"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/classes",
       "name": "加入学生",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "加入学生",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "加入学生",
+        "rect": {
+          "x": 470,
+          "y": 135,
+          "w": 500,
+          "h": 245,
+          "bottom": 380,
+          "right": 970
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 468,
+          "cw": 468,
+          "sh": 125,
+          "ch": 125
+        },
+        "footerBottom": 364,
+        "btns": [
+          "取消",
+          "加入班级"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/classes",
       "name": "授权教师",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "授权教师",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "授权教师",
+        "rect": {
+          "x": 470,
+          "y": 135,
+          "w": 500,
+          "h": 225,
+          "bottom": 360,
+          "right": 970
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 468,
+          "cw": 468,
+          "sh": 105,
+          "ch": 105
+        },
+        "footerBottom": 344,
+        "btns": [
+          "取消",
+          "确认授权"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/classes",
       "name": "移除",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "移除",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "移除学生",
+        "rect": {
+          "x": 510,
+          "y": 374,
+          "w": 420,
+          "h": 152,
+          "bottom": 526,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 514,
+        "btns": [
+          "取消",
+          "确认移除"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/classes",
       "name": "撤销授权",
-      "opened": false,
-      "url": "/admin/classes"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/classes",
-      "name": "撤销授权",
-      "opened": false,
-      "url": "/admin/classes"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "撤销教师授权",
+        "rect": {
+          "x": 510,
+          "y": 374,
+          "w": 420,
+          "h": 152,
+          "bottom": 526,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 514,
+        "btns": [
+          "取消",
+          "确认撤销"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/items",
       "name": "新建项目",
-      "opened": false,
-      "url": "/admin/items"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/items",
-      "name": "新建项目",
-      "opened": false,
-      "url": "/admin/items"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建体测项目",
+        "rect": {
+          "x": 400,
+          "y": 135,
+          "w": 640,
+          "h": 621,
+          "bottom": 756,
+          "right": 1040
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 608,
+          "cw": 608,
+          "sh": 501,
+          "ch": 501
+        },
+        "footerBottom": 740,
+        "btns": [
+          "取消",
+          "创建项目"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/items",
       "name": "口径与约束",
-      "opened": false,
-      "url": "/admin/items"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/items",
-      "name": "口径与约束",
-      "opened": false,
-      "url": "/admin/items"
+      "skip": "button not found"
     },
     {
       "role": "admin",
       "path": "/admin/items",
       "name": "详情",
-      "opened": false,
-      "url": "/admin/items"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/items",
-      "name": "详情",
-      "opened": false,
-      "url": "/admin/items"
+      "skip": "button not found"
     },
     {
       "role": "admin",
       "path": "/admin/items",
       "name": "编辑",
-      "opened": false,
-      "url": "/admin/items"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/items",
-      "name": "编辑",
-      "opened": false,
-      "url": "/admin/items"
+      "skip": "button not found"
     },
     {
       "role": "admin",
       "path": "/admin/rules",
       "name": "校验与约束",
-      "opened": false,
-      "url": "/admin/rules"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/rules",
-      "name": "校验与约束",
-      "opened": false,
-      "url": "/admin/rules"
+      "skip": "button not found"
     },
     {
       "role": "admin",
       "path": "/admin/rules",
       "name": "复制为新版本",
-      "opened": false,
-      "url": "/admin/rules"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/rules",
-      "name": "复制为新版本",
-      "opened": false,
-      "url": "/admin/rules"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "复制为新版本",
+        "rect": {
+          "x": 510,
+          "y": 374,
+          "w": 420,
+          "h": 152,
+          "bottom": 526,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 514,
+        "btns": [
+          "取消",
+          "复制为草稿"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/audit",
       "name": "详情",
-      "opened": false,
-      "url": "/admin/audit"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/audit",
-      "name": "详情",
-      "opened": false,
-      "url": "/admin/audit"
+      "opened": true,
+      "metrics": {
+        "cls": "audit-drawer el-drawer rtl open",
+        "title": "",
+        "rect": {
+          "x": 880,
+          "y": 0,
+          "w": 560,
+          "h": 900,
+          "bottom": 900,
+          "right": 1440
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 560,
+          "cw": 560,
+          "sh": 789,
+          "ch": 789
+        },
+        "footerBottom": null,
+        "btns": []
+      }
     },
     {
       "role": "admin",
       "path": "/admin/announcements",
       "name": "新建公告",
-      "opened": false,
-      "url": "/admin/announcements"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/announcements",
-      "name": "新建公告",
-      "opened": false,
-      "url": "/admin/announcements"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建系统公告",
+        "rect": {
+          "x": 410,
+          "y": 135,
+          "w": 620,
+          "h": 468,
+          "bottom": 603,
+          "right": 1030
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 588,
+          "cw": 588,
+          "sh": 348,
+          "ch": 348
+        },
+        "footerBottom": 587,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/growth/templates",
       "name": "新建模板",
-      "opened": false,
-      "url": "/admin/growth/templates"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/templates",
-      "name": "新建模板",
-      "opened": false,
-      "url": "/admin/growth/templates"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建模板草稿",
+        "rect": {
+          "x": 360,
+          "y": 135,
+          "w": 720,
+          "h": 757,
+          "bottom": 892,
+          "right": 1080
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 688,
+          "cw": 688,
+          "sh": 911,
+          "ch": 637
+        },
+        "footerBottom": 876,
+        "btns": [
+          "取消",
+          "保存草稿"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/growth/canteen",
       "name": "新增供应",
-      "opened": false,
-      "url": "/admin/growth/canteen"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/canteen",
-      "name": "新增供应",
-      "opened": false,
-      "url": "/admin/growth/canteen"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新增供应",
+        "rect": {
+          "x": 460,
+          "y": 135,
+          "w": 520,
+          "h": 489,
+          "bottom": 624,
+          "right": 980
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 488,
+          "cw": 488,
+          "sh": 369,
+          "ch": 369
+        },
+        "footerBottom": 608,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
@@ -330,168 +607,335 @@
       "name": "新建菜品",
       "tab": "菜品档案",
       "screenshot": true,
-      "opened": false,
-      "url": "/admin/growth/canteen"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/canteen",
-      "name": "新建菜品",
-      "tab": "菜品档案",
-      "screenshot": true,
-      "opened": false,
-      "url": "/admin/growth/canteen"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建菜品",
+        "rect": {
+          "x": 380,
+          "y": 135,
+          "w": 680,
+          "h": 757,
+          "bottom": 892,
+          "right": 1060
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 648,
+          "cw": 648,
+          "sh": 701,
+          "ch": 637
+        },
+        "footerBottom": 876,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/growth/canteen",
       "name": "编辑",
       "tab": "菜品档案",
-      "opened": false,
-      "url": "/admin/growth/canteen"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/canteen",
-      "name": "编辑",
-      "tab": "菜品档案",
-      "opened": false,
-      "url": "/admin/growth/canteen"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "编辑菜品档案",
+        "rect": {
+          "x": 380,
+          "y": 135,
+          "w": 680,
+          "h": 757,
+          "bottom": 892,
+          "right": 1060
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 648,
+          "cw": 648,
+          "sh": 701,
+          "ch": 637
+        },
+        "footerBottom": 876,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/growth/foods",
       "name": "大模型检索",
-      "opened": false,
-      "url": "/admin/growth/foods"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/foods",
-      "name": "大模型检索",
-      "opened": false,
-      "url": "/admin/growth/foods"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "调用大模型检索食物营养草稿",
+        "rect": {
+          "x": 300,
+          "y": 135,
+          "w": 840,
+          "h": 231,
+          "bottom": 366,
+          "right": 1140
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 808,
+          "cw": 808,
+          "sh": 111,
+          "ch": 111
+        },
+        "footerBottom": 350,
+        "btns": [
+          "开始检索",
+          "关闭"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/growth/foods",
       "name": "手动新增食物",
-      "opened": false,
-      "url": "/admin/growth/foods"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/foods",
-      "name": "手动新增食物",
-      "opened": false,
-      "url": "/admin/growth/foods"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "手动新增食物",
+        "rect": {
+          "x": 360,
+          "y": 135,
+          "w": 720,
+          "h": 549,
+          "bottom": 684,
+          "right": 1080
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 688,
+          "cw": 688,
+          "sh": 429,
+          "ch": 429
+        },
+        "footerBottom": 668,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/growth/foods",
       "name": "编辑",
-      "opened": false,
-      "url": "/admin/growth/foods"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/growth/foods",
-      "name": "编辑",
-      "opened": false,
-      "url": "/admin/growth/foods"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "编辑食物营养信息",
+        "rect": {
+          "x": 360,
+          "y": 135,
+          "w": 720,
+          "h": 569,
+          "bottom": 704,
+          "right": 1080
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 688,
+          "cw": 688,
+          "sh": 449,
+          "ch": 449
+        },
+        "footerBottom": 688,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/ext/model-console",
       "name": "新增模型渠道",
-      "opened": false,
-      "url": "/admin/ext/model-console"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/ext/model-console",
-      "name": "新增模型渠道",
-      "opened": false,
-      "url": "/admin/ext/model-console"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新增模型渠道",
+        "rect": {
+          "x": 410,
+          "y": 135,
+          "w": 620,
+          "h": 643,
+          "bottom": 778,
+          "right": 1030
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 588,
+          "cw": 588,
+          "sh": 523,
+          "ch": 523
+        },
+        "footerBottom": 762,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/ext/model-console",
       "name": "设为默认",
-      "opened": false,
-      "url": "/admin/ext/model-console"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/ext/model-console",
-      "name": "设为默认",
-      "opened": false,
-      "url": "/admin/ext/model-console"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "设为全局默认模型",
+        "rect": {
+          "x": 510,
+          "y": 362,
+          "w": 420,
+          "h": 176,
+          "bottom": 538,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 526,
+        "btns": [
+          "取消",
+          "探测并设为默认"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/ext/model-console",
       "name": "编辑",
-      "opened": false,
-      "url": "/admin/ext/model-console"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/ext/model-console",
-      "name": "编辑",
-      "opened": false,
-      "url": "/admin/ext/model-console"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "编辑模型渠道 #1",
+        "rect": {
+          "x": 410,
+          "y": 135,
+          "w": 620,
+          "h": 643,
+          "bottom": 778,
+          "right": 1030
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 588,
+          "cw": 588,
+          "sh": 523,
+          "ch": 523
+        },
+        "footerBottom": 762,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/ext/model-console",
       "name": "编辑",
       "tab": "占位图与日志",
-      "opened": false,
-      "url": "/admin/ext/model-console?tab=logs"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/ext/model-console",
-      "name": "编辑",
-      "tab": "占位图与日志",
-      "opened": false,
-      "url": "/admin/ext/model-console?tab=logs"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "编辑占位图 · 080100",
+        "rect": {
+          "x": 460,
+          "y": 135,
+          "w": 520,
+          "h": 380,
+          "bottom": 515,
+          "right": 980
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 488,
+          "cw": 488,
+          "sh": 260,
+          "ch": 260
+        },
+        "footerBottom": 499,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/overview",
       "name": "导出 CSV",
-      "opened": false,
-      "url": "/admin/overview"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/overview",
-      "name": "导出 CSV",
-      "opened": false,
-      "url": "/admin/overview"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "国标上报样例导出",
+        "rect": {
+          "x": 440,
+          "y": 135,
+          "w": 560,
+          "h": 338,
+          "bottom": 473,
+          "right": 1000
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 528,
+          "cw": 528,
+          "sh": 218,
+          "ch": 218
+        },
+        "footerBottom": 457,
+        "btns": [
+          "关闭",
+          "下载 CSV"
+        ]
+      }
     },
     {
       "role": "admin",
       "path": "/admin/rules/2",
       "name": "复制为新版本",
       "opened": false,
-      "url": "/admin/rules/2"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/rules/2",
-      "name": "复制为新版本",
-      "opened": false,
-      "url": "/admin/rules/2"
-    },
-    {
-      "role": "admin",
-      "path": "/admin/rules/new",
-      "name": "添加规则行",
-      "opened": false,
-      "url": "/admin/rules/new"
+      "url": "/admin/rules/4"
     },
     {
       "role": "admin",
@@ -504,106 +948,222 @@
       "role": "teacher1",
       "path": "/teacher",
       "name": "新建体测批次",
-      "opened": false,
-      "url": "/teacher"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher",
-      "name": "新建体测批次",
-      "opened": false,
-      "url": "/teacher"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "新建体测批次",
+        "rect": {
+          "x": 440,
+          "y": 135,
+          "w": 560,
+          "h": 433,
+          "bottom": 568,
+          "right": 1000
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 528,
+          "cw": 528,
+          "sh": 313,
+          "ch": 313
+        },
+        "footerBottom": 552,
+        "btns": [
+          "取消",
+          "创建并进入批次"
+        ]
+      }
     },
     {
       "role": "teacher1",
       "path": "/teacher",
       "name": "查看名单",
-      "opened": false,
-      "url": "/teacher"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher",
-      "name": "查看名单",
-      "opened": false,
-      "url": "/teacher"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "2024级 社会体育指导与管理 1 班 · 学生名单",
+        "rect": {
+          "x": 400,
+          "y": 135,
+          "w": 640,
+          "h": 357,
+          "bottom": 492,
+          "right": 1040
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 608,
+          "cw": 608,
+          "sh": 237,
+          "ch": 237
+        },
+        "footerBottom": 476,
+        "btns": [
+          "关闭",
+          "导出学生名单 CSV"
+        ]
+      }
     },
     {
       "role": "teacher1",
       "path": "/teacher/batches/1",
       "name": "申请免测",
-      "opened": false,
-      "url": "/teacher/batches/1"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher/batches/1",
-      "name": "申请免测",
-      "opened": false,
-      "url": "/teacher/batches/1"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "学生丁 · 代申请免测",
+        "rect": {
+          "x": 510,
+          "y": 353,
+          "w": 420,
+          "h": 195,
+          "bottom": 548,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 536,
+        "btns": [
+          "取消",
+          "提交申请"
+        ]
+      }
     },
     {
       "role": "teacher1",
       "path": "/teacher/batches/1",
       "name": "关闭批次",
-      "opened": false,
-      "url": "/teacher/batches/1"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher/batches/1",
-      "name": "关闭批次",
-      "opened": false,
-      "url": "/teacher/batches/1"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "关闭批次",
+        "rect": {
+          "x": 510,
+          "y": 374,
+          "w": 420,
+          "h": 152,
+          "bottom": 526,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 514,
+        "btns": [
+          "取消",
+          "确认关闭"
+        ]
+      }
     },
     {
       "role": "teacher1",
       "path": "/teacher/tests/1",
       "name": "创建更正修订",
-      "opened": false,
-      "url": "/teacher/tests/1"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher/tests/1",
-      "name": "创建更正修订",
-      "opened": false,
-      "url": "/teacher/tests/1"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "创建更正修订",
+        "rect": {
+          "x": 450,
+          "y": 135,
+          "w": 540,
+          "h": 322,
+          "bottom": 457,
+          "right": 990
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 508,
+          "cw": 508,
+          "sh": 202,
+          "ch": 202
+        },
+        "footerBottom": 441,
+        "btns": [
+          "取消",
+          "创建修订草稿"
+        ]
+      }
     },
     {
       "role": "teacher1",
       "path": "/teacher/growth/templates",
       "name": "通过并启用",
-      "opened": false,
-      "url": "/teacher/growth/templates"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher/growth/templates",
-      "name": "通过并启用",
-      "opened": false,
-      "url": "/teacher/growth/templates"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "通过并启用模板",
+        "rect": {
+          "x": 480,
+          "y": 135,
+          "w": 480,
+          "h": 302,
+          "bottom": 437,
+          "right": 960
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 448,
+          "cw": 448,
+          "sh": 182,
+          "ch": 182
+        },
+        "footerBottom": 421,
+        "btns": [
+          "取消",
+          "确认通过"
+        ]
+      }
     },
     {
       "role": "teacher1",
       "path": "/teacher/growth/templates",
       "name": "驳回",
-      "opened": false,
-      "url": "/teacher/growth/templates"
-    },
-    {
-      "role": "teacher1",
-      "path": "/teacher/growth/templates",
-      "name": "驳回",
-      "opened": false,
-      "url": "/teacher/growth/templates"
-    },
-    {
-      "role": "student_a",
-      "path": "/student",
-      "name": "查看本次成绩",
-      "opened": false,
-      "url": "/student"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "驳回模板",
+        "rect": {
+          "x": 480,
+          "y": 135,
+          "w": 480,
+          "h": 302,
+          "bottom": 437,
+          "right": 960
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 448,
+          "cw": 448,
+          "sh": 182,
+          "ch": 182
+        },
+        "footerBottom": 421,
+        "btns": [
+          "取消",
+          "确认驳回"
+        ]
+      }
     },
     {
       "role": "student_a",
@@ -616,68 +1176,103 @@
       "role": "student_a",
       "path": "/student/growth/consents",
       "name": "撤回授权",
-      "opened": false,
-      "url": "/student/growth/consents"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/consents",
-      "name": "撤回授权",
-      "opened": false,
-      "url": "/student/growth/consents"
+      "opened": true,
+      "metrics": {
+        "cls": "el-message-box",
+        "title": "撤回「体质画像与目标模拟」授权",
+        "rect": {
+          "x": 510,
+          "y": 374,
+          "w": 420,
+          "h": 152,
+          "bottom": 526,
+          "right": 930
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": null,
+        "footerBottom": 514,
+        "btns": [
+          "暂不撤回",
+          "确认撤回"
+        ]
+      }
     },
     {
       "role": "student_a",
       "path": "/student/growth/profile",
       "name": "计算情景分数",
       "noOverlay": true,
-      "opened": false,
-      "url": "/student/growth/profile"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/profile",
-      "name": "计算情景分数",
-      "noOverlay": true,
-      "opened": false,
-      "url": "/student/growth/profile"
+      "error": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '计算情景分数', exact: true }).visible().first()\u001b[22m\n\u001b[2m    - locator resolved to <button di"
     },
     {
       "role": "student_a",
       "path": "/student/growth/plan",
       "name": "打卡反馈",
       "screenshot": true,
-      "opened": false,
-      "url": "/student/growth/plan"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/plan",
-      "name": "打卡反馈",
-      "screenshot": true,
-      "opened": false,
-      "url": "/student/growth/plan"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "完成反馈 · 起跑反应练习",
+        "rect": {
+          "x": 440,
+          "y": 135,
+          "w": 560,
+          "h": 375,
+          "bottom": 510,
+          "right": 1000
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 528,
+          "cw": 528,
+          "sh": 255,
+          "ch": 255
+        },
+        "footerBottom": 494,
+        "btns": [
+          "取消",
+          "提交反馈"
+        ]
+      }
     },
     {
       "role": "student_a",
       "path": "/student/growth/plan",
       "name": "改期",
-      "opened": false,
-      "url": "/student/growth/plan"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/plan",
-      "name": "改期",
-      "opened": false,
-      "url": "/student/growth/plan"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/plan",
-      "name": "调整",
-      "opened": false,
-      "url": "/student/growth/plan"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "改期",
+        "rect": {
+          "x": 500,
+          "y": 135,
+          "w": 440,
+          "h": 325,
+          "bottom": 460,
+          "right": 940
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 408,
+          "cw": 408,
+          "sh": 205,
+          "ch": 205
+        },
+        "footerBottom": 444,
+        "btns": [
+          "取消",
+          "确认改期"
+        ]
+      }
     },
     {
       "role": "student_a",
@@ -690,22 +1285,34 @@
       "role": "student_a",
       "path": "/student/growth/plan",
       "name": "暂停计划",
-      "opened": false,
-      "url": "/student/growth/plan"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/plan",
-      "name": "暂停计划",
-      "opened": false,
-      "url": "/student/growth/plan"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/plan",
-      "name": "查看预览条件",
-      "opened": false,
-      "url": "/student/growth/plan"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "暂停计划",
+        "rect": {
+          "x": 490,
+          "y": 135,
+          "w": 460,
+          "h": 300,
+          "bottom": 435,
+          "right": 950
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 428,
+          "cw": 428,
+          "sh": 180,
+          "ch": 180
+        },
+        "footerBottom": 419,
+        "btns": [
+          "取消",
+          "确认暂停"
+        ]
+      }
     },
     {
       "role": "student_a",
@@ -719,30 +1326,41 @@
       "path": "/student/growth/meals",
       "name": "加入这一餐",
       "noOverlay": true,
-      "opened": false,
-      "url": "/student/growth/meals"
-    },
-    {
-      "role": "student_a",
-      "path": "/student/growth/meals",
-      "name": "加入这一餐",
-      "noOverlay": true,
-      "opened": false,
+      "opened": true,
       "url": "/student/growth/meals"
     },
     {
       "role": "student_a",
       "path": "/notifications",
       "name": "通知偏好",
-      "opened": false,
-      "url": "/notifications"
-    },
-    {
-      "role": "student_a",
-      "path": "/notifications",
-      "name": "通知偏好",
-      "opened": false,
-      "url": "/notifications"
+      "opened": true,
+      "metrics": {
+        "cls": "el-dialog",
+        "title": "通知偏好",
+        "rect": {
+          "x": 440,
+          "y": 135,
+          "w": 560,
+          "h": 757,
+          "bottom": 892,
+          "right": 1000
+        },
+        "vw": 1440,
+        "vh": 900,
+        "clipped": [],
+        "outside": [],
+        "body": {
+          "sw": 528,
+          "cw": 528,
+          "sh": 799,
+          "ch": 637
+        },
+        "footerBottom": 876,
+        "btns": [
+          "取消",
+          "保存"
+        ]
+      }
     },
     {
       "role": "student_a",
@@ -964,5 +1582,55 @@
       "landed": "/notifications"
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "role": "admin",
+      "path": "/admin/users",
+      "name": "重新启用",
+      "issue": "no-overlay-opened",
+      "url": "/admin/users"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/2",
+      "name": "复制为新版本",
+      "issue": "no-overlay-opened",
+      "url": "/admin/rules/4"
+    },
+    {
+      "role": "admin",
+      "path": "/admin/rules/new",
+      "name": "添加规则行",
+      "issue": "no-overlay-opened",
+      "url": "/admin/rules/new"
+    },
+    {
+      "role": "student_a",
+      "path": "/student",
+      "name": "查看本次成绩",
+      "issue": "no-overlay-opened",
+      "url": "/student"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/profile",
+      "name": "计算情景分数",
+      "issue": "exception",
+      "error": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '计算情景分数', exact: true }).visible().first()\u001b[22m\n\u001b[2m    - locator resolved to <button di"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "调整",
+      "issue": "no-overlay-opened",
+      "url": "/student/growth/plan"
+    },
+    {
+      "role": "student_a",
+      "path": "/student/growth/plan",
+      "name": "查看预览条件",
+      "issue": "no-overlay-opened",
+      "url": "/student/growth/plan"
+    }
+  ]
 }

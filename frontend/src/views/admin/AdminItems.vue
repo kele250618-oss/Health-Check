@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { DArrowLeft, DArrowRight, InfoFilled, Plus, RefreshRight, Search, Warning } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -10,6 +10,7 @@ import { createItem, listItems, updateItem } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { Item, ItemDirection, ItemSexScope, ItemValueType } from '@/api/types'
 import { fieldErrorMap } from '@/utils/format'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 const valueTypeOptions: Array<{ value: ItemValueType; label: string }> = [
   { value: 'DECIMAL', label: '小数' },
@@ -63,13 +64,24 @@ function goRules() {
   router.push('/admin/rules')
 }
 
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
+const PAGE_SIZES = [10, 20, 50, 100]
+const PAGE_SIZE_VALUES = PAGE_SIZES.map((item) => String(item))
 const loading = ref(true)
 const loadError = ref('')
 const items = ref<Item[]>([])
-const keyword = ref('')
-const PAGE_SIZES = [10, 20, 50, 100]
-const page = ref(1)
-const size = ref(10)
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword.slice(0, 50) : '')
+const page = ref(readPositiveIntQuery(route.query, 'page', 1))
+const size = ref(Number(readStringQuery(route.query, 'size', PAGE_SIZE_VALUES, '10')))
+let suppressKeywordReset = false
+
+function syncItemsQuery() {
+  void routeQuery.replace(
+    { keyword: keyword.value.trim(), page: page.value, size: String(size.value) },
+    { keyword: '', page: 1, size: '10' },
+  )
+}
 
 /** 表格横向滚动状态：用于溢出提示与交互门控，不改变任何列/数据。 */
 const tableShellRef = ref<HTMLElement | null>(null)
@@ -157,7 +169,35 @@ const pagedItems = computed(() =>
 )
 
 watch(keyword, () => {
+  if (suppressKeywordReset) return
   page.value = 1
+})
+
+// 关键词、页码、每页条数变化写回 URL；越界页码自动回退到有效范围。
+watch([keyword, page, size], () => {
+  const maxPage = Math.max(1, Math.ceil(filteredItems.value.length / size.value))
+  if (page.value > maxPage && items.value.length >= 0) {
+    page.value = maxPage
+    return
+  }
+  syncItemsQuery()
+})
+
+watch([() => filteredItems.value.length, size], () => {
+  const maxPage = Math.max(1, Math.ceil(filteredItems.value.length / size.value))
+  if (page.value > maxPage) page.value = maxPage
+})
+
+watch(routeQuery.query, async (query) => {
+  const nextKeyword = typeof query.keyword === 'string' ? query.keyword.slice(0, 50) : ''
+  const nextPage = readPositiveIntQuery(query, 'page', 1)
+  const nextSize = Number(readStringQuery(query, 'size', PAGE_SIZE_VALUES, '10'))
+  suppressKeywordReset = true
+  if (nextKeyword !== keyword.value) keyword.value = nextKeyword
+  if (nextSize !== size.value) size.value = nextSize
+  if (nextPage !== page.value) page.value = nextPage
+  await nextTick()
+  suppressKeywordReset = false
 })
 
 async function loadItems(showLoading = true) {

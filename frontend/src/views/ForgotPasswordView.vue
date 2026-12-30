@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { confirmPasswordReset, fetchPublicAuthConfig, requestPasswordReset } from '@/api/auth'
+import { ApiError } from '@/api/http'
 import type { PasswordResetChannel, PublicAuthConfig } from '@/api/types'
 
 const route = useRoute()
@@ -12,6 +13,7 @@ const loading = ref(false)
 const formError = ref('')
 const infoMessage = ref('')
 const cooldown = ref(0)
+const formEl = ref<HTMLFormElement | null>(null)
 let timer: number | undefined
 
 const form = reactive({
@@ -53,6 +55,19 @@ onBeforeUnmount(() => {
   if (timer) window.clearInterval(timer)
 })
 
+async function focusField(field: string): Promise<void> {
+  await nextTick()
+  const target = formEl.value?.querySelector<HTMLElement>(`[name="${field}"]:not(:disabled)`)
+    ?? formEl.value?.querySelector<HTMLElement>(`[name="${field}"]`)
+  target?.focus()
+}
+
+function focusServerField(error: unknown, fields: readonly string[]): void {
+  if (!(error instanceof ApiError)) return
+  const field = error.fieldErrors.find((item) => fields.includes(item.field))?.field
+  if (field) void focusField(field)
+}
+
 function startCooldown() {
   cooldown.value = Math.max(1, config.value?.resendCooldownSeconds ?? 60)
   if (timer) window.clearInterval(timer)
@@ -71,13 +86,17 @@ async function submitRequest() {
   infoMessage.value = ''
   if (!form.identifier.trim()) {
     formError.value = '请输入账号、邮箱或手机号。'
+    await focusField('identifier')
     return
   }
   if (!selectedAvailable.value) {
     formError.value = `${channelLabel.value}找回暂未配置，请选择其他方式或联系管理员。`
+    await focusField('channel')
     return
   }
   loading.value = true
+  let movedToStep2 = false
+  let serverError: unknown = null
   try {
     const result = await requestPasswordReset({
       identifier: form.identifier.trim(),
@@ -88,10 +107,19 @@ async function submitRequest() {
       : result.message
     step.value = 2
     startCooldown()
+    movedToStep2 = true
   } catch (error) {
     formError.value = error instanceof Error ? error.message : '验证码发送失败，请稍后重试'
+    serverError = error
   } finally {
     loading.value = false
+  }
+  if (movedToStep2) {
+    // 等 loading 解除与第二步表单渲染完成后再聚焦验证码输入框
+    await nextTick()
+    await focusField('code')
+  } else if (serverError) {
+    focusServerField(serverError, ['identifier', 'channel'])
   }
 }
 
@@ -100,17 +128,21 @@ async function submitConfirm() {
   formError.value = ''
   if (!/^\d{6}$/.test(form.code.trim())) {
     formError.value = '请输入 6 位数字验证码。'
+    await focusField('code')
     return
   }
   if (form.newPassword.length < 8 || form.newPassword.length > 72) {
     formError.value = '新密码长度须为 8~72 位。'
+    await focusField('newPassword')
     return
   }
   if (form.newPassword !== form.confirmPassword) {
     formError.value = '两次输入的新密码不一致。'
+    await focusField('confirmPassword')
     return
   }
   loading.value = true
+  let serverError: unknown = null
   try {
     await confirmPasswordReset({
       identifier: form.identifier.trim(),
@@ -122,8 +154,12 @@ async function submitConfirm() {
     await router.replace({ name: 'login', query: { reset: '1' } })
   } catch (error) {
     formError.value = error instanceof Error ? error.message : '密码重置失败，请稍后重试'
+    serverError = error
   } finally {
     loading.value = false
+  }
+  if (serverError) {
+    focusServerField(serverError, ['identifier', 'channel', 'code', 'newPassword', 'confirmPassword'])
   }
 }
 
@@ -182,10 +218,10 @@ function changeAccount() {
         </div>
       </header>
 
-      <p v-if="infoMessage" class="reset-info" role="status">{{ infoMessage }}</p>
-      <p v-if="formError" class="reset-error" role="alert">{{ formError }}</p>
+      <p v-if="infoMessage" class="reset-info" role="status" aria-live="polite">{{ infoMessage }}</p>
+      <p v-if="formError" id="reset-error" class="reset-error" role="alert">{{ formError }}</p>
 
-      <form v-if="step === 1" class="reset-form" novalidate @submit.prevent="submitRequest">
+      <form v-if="step === 1" ref="formEl" class="reset-form" novalidate :aria-busy="loading" @submit.prevent="submitRequest">
         <label class="reset-field">
           <span>账号 / 邮箱 / 手机号</span>
           <input
@@ -196,6 +232,8 @@ function changeAccount() {
             autocomplete="username"
             placeholder="请输入登录名、注册邮箱或手机号"
             :disabled="loading"
+            :aria-invalid="Boolean(formError)"
+            :aria-describedby="formError ? 'reset-error' : undefined"
             required
           />
         </label>
@@ -203,7 +241,7 @@ function changeAccount() {
         <fieldset class="reset-channels">
           <legend>找回方式</legend>
           <label class="reset-channel" :class="{ 'is-disabled': !emailAvailable }">
-            <input v-model="form.channel" type="radio" name="channel" value="EMAIL" :disabled="!emailAvailable || loading" />
+            <input v-model="form.channel" type="radio" name="channel" value="EMAIL" :disabled="!emailAvailable || loading" :aria-describedby="formError ? 'reset-error' : undefined" />
             <span>
               <strong>邮箱验证码</strong>
               <small>{{ emailAvailable ? '发送到账号绑定的邮箱' : '邮箱通道暂未配置' }}</small>
@@ -223,7 +261,7 @@ function changeAccount() {
         </button>
       </form>
 
-      <form v-else class="reset-form" novalidate @submit.prevent="submitConfirm">
+      <form v-else ref="formEl" class="reset-form" novalidate :aria-busy="loading" @submit.prevent="submitConfirm">
         <label class="reset-field">
           <span>6 位验证码</span>
           <input
@@ -235,6 +273,8 @@ function changeAccount() {
             autocomplete="one-time-code"
             placeholder="请输入验证码"
             :disabled="loading"
+            :aria-invalid="Boolean(formError)"
+            :aria-describedby="formError ? 'reset-error' : undefined"
             required
           />
         </label>
@@ -250,6 +290,8 @@ function changeAccount() {
             autocomplete="new-password"
             placeholder="8~72 位新密码"
             :disabled="loading"
+            :aria-invalid="Boolean(formError)"
+            :aria-describedby="formError ? 'reset-error' : undefined"
             required
           />
         </label>
@@ -264,6 +306,8 @@ function changeAccount() {
             autocomplete="new-password"
             placeholder="再次输入新密码"
             :disabled="loading"
+            :aria-invalid="Boolean(formError)"
+            :aria-describedby="formError ? 'reset-error' : undefined"
             required
           />
         </label>

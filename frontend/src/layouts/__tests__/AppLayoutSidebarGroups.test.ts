@@ -37,6 +37,20 @@ vi.mock('@/api/notification', () => ({
   NOTIFICATION_TYPE_LABELS: {},
 }))
 
+vi.mock('@/api/assistant', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/api/assistant')>()
+  return {
+    ...actual,
+    fetchAssistantStatus: vi.fn().mockResolvedValue({
+      enabled: false,
+      aiEnabled: true,
+      modelMode: 'GLOBAL',
+      modelLabel: null,
+      reason: '测试默认隐藏',
+    }),
+  }
+})
+
 const ElTooltipStub = defineComponent({
   name: 'ElTooltip',
   props: {

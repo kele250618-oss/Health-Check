@@ -43,6 +43,7 @@ import FeatureSearch from '@/components/FeatureSearch.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import XiaoXiAssistant from '@/components/XiaoXiAssistant.vue'
 import { getUnreadCount } from '@/api/notification'
+import { fetchAssistantStatus } from '@/api/assistant'
 import { useTheme } from '@/composables/useTheme'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS } from '@/utils/format'
@@ -94,8 +95,10 @@ const themeToggleLabel = computed(() =>
   resolvedTheme.value === 'dark' ? '切换到浅色模式' : '切换到深色模式',
 )
 const mustChangePassword = computed(() => auth.user?.mustChangePassword === true)
+const assistantEnabled = ref(false)
+let assistantStatusRequestId = 0
 const assistantVisible = computed(
-  () => auth.isAuthenticated && auth.role === 'STUDENT' && !mustChangePassword.value,
+  () => auth.isAuthenticated && auth.role === 'STUDENT' && !mustChangePassword.value && assistantEnabled.value,
 )
 const unreadCount = ref(0)
 const notificationPanelVisible = ref(false)
@@ -283,6 +286,29 @@ function toggleCollapsed() {
   }, 240)
 }
 
+/** 小析助手可用性：初始加载/失败均不渲染入口，避免停用状态下闪现；登录后、路由切换、可见与 60s 轮询时刷新。 */
+async function refreshAssistantStatus() {
+  if (!auth.isAuthenticated || auth.role !== 'STUDENT' || mustChangePassword.value) {
+    assistantEnabled.value = false
+    return
+  }
+  const requestId = ++assistantStatusRequestId
+  try {
+    const status = await fetchAssistantStatus()
+    if (requestId !== assistantStatusRequestId) return
+    assistantEnabled.value = status.enabled === true
+  } catch {
+    if (requestId !== assistantStatusRequestId) return
+    assistantEnabled.value = false
+  }
+}
+
+function handleAssistantDisabled() {
+  assistantStatusRequestId += 1
+  assistantEnabled.value = false
+  ElMessage.info('小析助手已被管理员停用')
+}
+
 /** 公告未读红点（EXAM-04）：进入应用与切换页面时刷新，公告弹层内操作后通过 unread-change 即时同步。 */
 async function refreshUnread() {
   if (!auth.isAuthenticated || mustChangePassword.value) return
@@ -308,6 +334,7 @@ function startUnreadPolling() {
   unreadTimer = window.setInterval(() => {
     if (auth.isAuthenticated && document.visibilityState === 'visible') {
       void refreshUnread()
+      void refreshAssistantStatus()
     }
   }, UNREAD_REFRESH_INTERVAL_MS)
 }
@@ -346,6 +373,7 @@ function handleVisibilityChange() {
   if (document.visibilityState === 'visible') {
     if (auth.isAuthenticated && !mustChangePassword.value) {
       void refreshUnread()
+      void refreshAssistantStatus()
       startUnreadPolling()
     } else {
       stopUnreadPolling()
@@ -369,6 +397,7 @@ watch(
     if (notificationPanelVisible.value) notificationPanelVisible.value = false
     expandActiveGroup()
     refreshUnread()
+    void refreshAssistantStatus()
   },
 )
 
@@ -378,7 +407,10 @@ watch(
     if (authenticated) {
       startUnreadPolling()
       startUnreadStream()
+      void refreshAssistantStatus()
     } else {
+      assistantStatusRequestId += 1
+      assistantEnabled.value = false
       stopUnreadPolling()
       stopUnreadStream()
       closeAccountMenu()
@@ -398,6 +430,7 @@ watch(notificationPanelVisible, async (open) => {
 
 onMounted(() => {
   void refreshUnread()
+  void refreshAssistantStatus()
   startUnreadPolling()
   startUnreadStream()
   mobileMedia?.addEventListener('change', handleMobileMediaChange)
@@ -1239,7 +1272,7 @@ function goAccountCenter() {
     @open-all="openNotificationCenter"
   />
 
-  <XiaoXiAssistant v-if="assistantVisible" />
+  <XiaoXiAssistant v-if="assistantVisible" @assistant-disabled="handleAssistantDisabled" />
 </template>
 
 <style scoped>
@@ -1345,9 +1378,9 @@ function goAccountCenter() {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0 6px var(--space-2);
-  padding: 8px 10px;
+  padding: 8px;
   border-radius: var(--radius-pill);
   background: var(--color-sidebar-hover);
   font-size: var(--text-xs);
@@ -1384,7 +1417,7 @@ function goAccountCenter() {
 
 .sidebar__role-code {
   flex: none;
-  max-width: 80px;
+  max-width: 84px;
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -2290,9 +2323,11 @@ function goAccountCenter() {
   }
   .topbar__crumb > span {
     grid-column: 1 / -1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: var(--text-xs);
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .topbar__role {
     display: none;

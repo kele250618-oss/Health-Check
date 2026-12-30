@@ -107,6 +107,14 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     expect(wrapper.find('.login-alert').text()).toContain('请检查账号与密码填写')
     expect(wrapper.find('.login-alert').text()).toContain('请输入账号')
     expect(wrapper.find('.login-alert').text()).toContain('请输入密码')
+    // P-01：错误提示通过 aria-describedby 关联输入框，提交失败后焦点回到首个错误字段
+    expect(wrapper.get('#login-error').attributes('role')).toBe('alert')
+    const loginInput = wrapper.find('input[autocomplete="username"]')
+    const passwordInput = wrapper.find('input[autocomplete="current-password"]')
+    expect(loginInput.attributes('aria-describedby')).toBe('login-error')
+    expect(passwordInput.attributes('aria-describedby')).toBe('login-error')
+    expect(loginInput.attributes('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(loginInput.element)
     expect(mocks.loginApi).not.toHaveBeenCalled()
     wrapper.unmount()
   })
@@ -231,6 +239,8 @@ describe('LoginView 登录表单、演示账号与异常状态', () => {
     expect(wrapper.find('.login-alert').text()).toContain('账号或密码错误')
     expect(wrapper.get('.login-alert').attributes('role')).toBe('alert')
     expect(wrapper.find('input[autocomplete="current-password"]').exists()).toBe(true)
+    expect(wrapper.find('input[autocomplete="username"]').attributes('aria-describedby')).toBe('login-error')
+    expect(wrapper.find('input[autocomplete="current-password"]').attributes('aria-describedby')).toBe('login-error')
     // 通用错误信息不区分账号不存在/密码错误，且保留用户已填账号
     const loginInput = wrapper.find('input[autocomplete="username"]').element as HTMLInputElement
     expect(loginInput.value).toBe('student_a')

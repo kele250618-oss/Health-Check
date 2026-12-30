@@ -1,0 +1,98 @@
+{
+  "ranAt": "2026-12-30T04:29:59.867Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+  },
+  "checks": [
+    {
+      "name": "register:rules-visible",
+      "pass": true,
+      "detail": "密码规则 · 8～72 位 · 两次输入一致 请输入密码，规则会随输入实时更新。"
+    },
+    {
+      "name": "register:rules-aria-live",
+      "pass": true,
+      "detail": "polite"
+    },
+    {
+      "name": "register:password-describedby-rules",
+      "pass": true,
+      "detail": "register-password-rules"
+    },
+    {
+      "name": "register:field-error-inline",
+      "pass": true,
+      "detail": "账号须为 3~30 位字母、数字、点、下划线或连字符。"
+    },
+    {
+      "name": "register:field-aria",
+      "pass": true,
+      "detail": {
+        "ariaInvalid": "true",
+        "loginDesc": "register-login-error"
+      }
+    },
+    {
+      "name": "register:focus-first-error",
+      "pass": true,
+      "detail": "login"
+    },
+    {
+      "name": "register:rules-status-short",
+      "pass": true,
+      "detail": "密码长度须为 8～72 位。"
+    },
+    {
+      "name": "register:rules-status-matched",
+      "pass": true,
+      "detail": {
+        "statusMatched": "密码符合要求。",
+        "metCount": 2
+      }
+    },
+    {
+      "name": "register:no-overflow-390",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "login:alert-aria",
+      "pass": true,
+      "detail": {
+        "loginAlert": "请检查账号与密码填写\n请输入账号\n请输入密码",
+        "loginDescAttr": "login-error"
+      }
+    },
+    {
+      "name": "login:focus-first-error",
+      "pass": true,
+      "detail": "username"
+    },
+    {
+      "name": "forgot:error-aria",
+      "pass": true,
+      "detail": {
+        "resetErr": "请输入账号、邮箱或手机号。",
+        "resetDesc": "reset-error"
+      }
+    },
+    {
+      "name": "forgot:focus-first-error",
+      "pass": true,
+      "detail": "identifier"
+    },
+    {
+      "name": "forgot:no-overflow-390",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "no-pageerror-console-error",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

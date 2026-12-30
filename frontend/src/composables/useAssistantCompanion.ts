@@ -1,7 +1,6 @@
 import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import type { AssistantDailySummaryView, AssistantWeatherView } from '@/api/assistant'
 import { listMyTests } from '@/api/student'
-import { isAssistantGreetingMutedToday } from '@/utils/assistant'
 import {
   pendingNote, progressNote, scheduleNote, weatherNote,
   type CompanionNote, type CompanionTopic,
@@ -55,21 +54,22 @@ export function useAssistantCompanion(options: CompanionOptions) {
   }
 
   function quiet() {
-    return stopped || document.hidden || options.busy() || isAssistantGreetingMutedToday()
+    return stopped || document.hidden || options.busy()
       || document.activeElement?.matches('input, textarea, [contenteditable="true"]')
   }
 
   async function check() {
-    if (polling || quiet()) return
+    if (polling || quiet() || (lastNotice && Date.now() - lastNotice < 5 * MINUTE)) return
     polling = true
     try {
       const age = Date.now() - options.lastRefresh()
       // 本地每分钟检查。仅在长时间未刷新或即将发出提醒时重新确认，防止提醒已经打卡的课次。
       const next = () => pendingNote(options.summary(), options.weather(), new Date(), shown)
-      if (age >= 15 * MINUTE || (age >= MINUTE && next())) await options.refresh()
+      // refresh 会复用 30 秒内的概览与进行中的请求。
+      if (age >= 15 * MINUTE || next()) await options.refresh()
       if (quiet()) return
       const candidate = next()
-      if (!candidate || (lastNotice && Date.now() - lastNotice < 5 * MINUTE)) return
+      if (!candidate) return
       shown.add(candidate.key)
       lastNotice = Date.now()
       say(candidate.note)

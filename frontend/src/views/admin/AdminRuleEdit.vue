@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Check, CircleCheck, CircleClose, Plus, RefreshRight } from '@element-plus/icons-vue'
@@ -22,6 +22,7 @@ import {
 import { ApiError } from '@/api/http'
 import type { Item, RuleSetDetail, RuleValidationResponse } from '@/api/types'
 import { formatDateTime, formatWeightPercent, trimNumber } from '@/utils/format'
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 
 interface RuleRowForm {
   _key: number
@@ -63,6 +64,36 @@ const form = reactive({
   notes: '',
 })
 const rows = ref<RuleRowForm[]>([])
+const ruleSnapshot = ref('')
+const issueListRef = ref<HTMLElement | null>(null)
+
+function serializeRuleForm(): string {
+  return JSON.stringify({
+    form: {
+      code: form.code,
+      name: form.name,
+      source: form.source,
+      scope: form.scope,
+      roundingMode: form.roundingMode,
+      isDemo: form.isDemo,
+      formalConfigText: form.formalConfigText,
+      notes: form.notes,
+    },
+    rows: rows.value.map((row) => [
+      row.groupCode,
+      row.itemCode,
+      row.unit,
+      row.lower ?? null,
+      row.upper ?? null,
+      row.points ?? null,
+      row.weight ?? null,
+    ]),
+  })
+}
+
+function captureRuleSnapshot() {
+  ruleSnapshot.value = serializeRuleForm()
+}
 
 // 大规则集（如 GB_2014 共 1004 条区间）分页渲染：避免一次挂载数千个输入框导致页面卡顿与超长滚动
 const RULE_PAGE_SIZES = [20, 50, 100]
@@ -85,6 +116,21 @@ watch(
 const isNew = computed(() => ruleSet.value === null)
 const readonly = computed(() => ruleSet.value?.status === 'ENABLED')
 const editable = computed(() => !readonly.value)
+
+const ruleFormDirty = computed(
+  () =>
+    editable.value &&
+    !loading.value &&
+    !loadError.value &&
+    ruleSnapshot.value !== '' &&
+    serializeRuleForm() !== ruleSnapshot.value,
+)
+
+useUnsavedChanges({
+  isDirty: () => ruleFormDirty.value,
+  title: '有未保存的规则修改',
+  message: '当前评分规则草稿有未保存的修改，离开后修改将丢失。是否放弃修改并离开？',
+})
 const title = computed(() => {
   if (isNew.value) return '新建评分规则草稿'
   return `${ruleSet.value?.name || ''} · ${ruleSet.value?.code} v${ruleSet.value?.version}`
@@ -174,6 +220,7 @@ function fillForm(detail: RuleSetDetail) {
     points: Number(r.points),
     weight: Number(r.weight),
   }))
+  captureRuleSnapshot()
 }
 
 function initNew() {
@@ -181,6 +228,7 @@ function initNew() {
   ruleSet.value = null
   const first = itemOptions.value[0]
   rows.value = [newRow('DEMO', first)]
+  captureRuleSnapshot()
 }
 
 async function ensureItems() {
@@ -359,6 +407,12 @@ async function handleValidate() {
       ElMessage.success('校验通过：区间、权重与样例全部合规')
     } else {
       ElMessage.warning(`校验未通过，共 ${validation.value.issues.length} 项问题，请查看校验结果`)
+      await nextTick()
+      const el = issueListRef.value
+      if (el) {
+        el.focus({ preventScroll: true })
+        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' })
+      }
     }
   } catch (error) {
     showApiError(error, '校验规则失败，请稍后重试')
@@ -746,7 +800,7 @@ onMounted(loadPage)
         </div>
 
         <template v-else>
-          <div v-if="validation.issues.length" class="issue-list">
+          <div v-if="validation.issues.length" ref="issueListRef" class="issue-list" tabindex="-1" aria-label="校验问题列表（共 {{ validation.issues.length }} 项）">
             <div v-for="(issue, i) in validation.issues" :key="i" class="issue-item">
               <span class="issue-item__code mono">{{ issue.code }}</span>
               <div>

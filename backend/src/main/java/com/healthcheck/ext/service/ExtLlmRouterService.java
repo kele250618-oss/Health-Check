@@ -24,9 +24,11 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -41,6 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ExtLlmRouterService {
 
     private static final Logger log = LoggerFactory.getLogger(ExtLlmRouterService.class);
+    /** 清除范围路由的日志标记：复用既有 MANUAL 日志与表结构，重启回放时识别并停止回退到更早日志。 */
+    private static final String CLEAR_REASON_PREFIX = "清除路由：";
 
     private final AppProperties appProperties;
     private final ExtLlmProviderCfgMapper cfgMapper;
@@ -115,8 +119,16 @@ public class ExtLlmRouterService {
             fromProviderId.put(cfg.getProviderCode() + "|" + cfg.getModelName(), cfg.getId());
         }
         List<ExtLlmSwitchLog> logs = switchLogMapper.findLatestForRebuild(1000);
+        Set<String> suppressedScopes = new HashSet<>();
         for (ExtLlmSwitchLog item : logs) {
             String key = scopeKey(item.getScopeType(), item.getScopeValue());
+            if (suppressedScopes.contains(key)) {
+                continue;
+            }
+            if (isClearLog(item)) {
+                suppressedScopes.add(key);
+                continue;
+            }
             if (!runtimeRoutes.containsKey(key)) {
                 Long targetId = byProviderModel.get(item.getToProvider() + "|" + item.getToModel());
                 if (targetId != null) {
@@ -133,14 +145,32 @@ public class ExtLlmRouterService {
         routesLoaded = true;
     }
 
+    private static boolean isClearLog(ExtLlmSwitchLog item) {
+        return item != null && item.getTriggerReason() != null
+                && item.getTriggerReason().startsWith(CLEAR_REASON_PREFIX);
+    }
+
     public ExtLlmProviderCfg effectiveProvider(RouteContext context) {
+        Scoped selection = effectiveScoped(context);
+        return selection == null ? null : selection.cfg;
+    }
+
+    /** 返回当前生效的路由范围与渠道，供管理端展示模型来源（BIZ/GLOBAL/回退）。 */
+    public Scoped effectiveScoped(RouteContext context) {
         ensureLoaded();
         Map<Long, ExtLlmProviderCfg> enabled = new LinkedHashMap<>();
         for (ExtLlmProviderCfg cfg : cfgMapper.findEnabled()) {
             enabled.put(cfg.getId(), cfg);
         }
-        Scoped selection = selectScoped(context, enabled);
-        return selection == null ? null : selection.cfg;
+        return selectScoped(context, enabled);
+    }
+
+    /** 读取指定范围当前是否存在运行时路由，不存在返回 null。 */
+    public Long routeProviderId(String scopeType, String scopeValue) {
+        ensureLoaded();
+        String normalizedScope = normalizeScope(scopeType);
+        String normalizedValue = "GLOBAL".equals(normalizedScope) ? null : trimToNull(scopeValue);
+        return runtimeRoutes.get(scopeKey(normalizedScope, normalizedValue));
     }
 
     public LlmOutcome invoke(LlmRequest request) {
@@ -290,12 +320,39 @@ public class ExtLlmRouterService {
     }
 
     public void clearRoute(String scopeType, String scopeValue) {
+        clearRoute(scopeType, scopeValue, null, "SYSTEM", null);
+    }
+
+    public void clearRoute(String scopeType, String scopeValue, Long operatorId, String operatorName, String reason) {
         ensureLoaded();
         String normalizedScope = normalizeScope(scopeType);
         if ("GLOBAL".equals(normalizedScope)) {
             throw new IllegalArgumentException("GLOBAL 路由不允许清空，请直接切换到目标模型");
         }
-        runtimeRoutes.remove(scopeKey(normalizedScope, trimToNull(scopeValue)));
+        String normalizedValue = trimToNull(scopeValue);
+        String key = scopeKey(normalizedScope, normalizedValue);
+        Long previousId = runtimeRoutes.remove(key);
+        if (previousId == null) {
+            return;
+        }
+        ExtLlmProviderCfg previous = cfgMapper.findById(previousId);
+        String detail = reason == null || reason.isBlank() ? "回退默认模型" : reason.trim();
+        String triggerReason = detail.startsWith(CLEAR_REASON_PREFIX) ? detail : CLEAR_REASON_PREFIX + detail;
+        if (triggerReason.length() > 500) {
+            triggerReason = triggerReason.substring(0, 500);
+        }
+        ExtLlmSwitchLog item = new ExtLlmSwitchLog();
+        item.setSwitchType("MANUAL");
+        item.setScopeType(normalizedScope);
+        item.setScopeValue(normalizedValue);
+        item.setFromProvider(previous == null ? null : previous.getProviderCode());
+        item.setFromModel(previous == null ? null : previous.getModelName());
+        item.setToProvider(previous == null ? "CLEARED" : previous.getProviderCode());
+        item.setToModel(previous == null ? "CLEARED" : previous.getModelName());
+        item.setTriggerReason(triggerReason);
+        item.setOperatorId(operatorId);
+        item.setOperatorName(operatorName == null ? "SYSTEM" : operatorName);
+        switchLogMapper.insert(item);
     }
 
     /** 当默认渠道被探测为不健康且当前 GLOBAL 覆盖指向它时，撤掉覆盖，交由其它启用渠道接手。 */

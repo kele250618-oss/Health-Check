@@ -3291,3 +3291,126 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 ### 2026-12-30 01:15～01:30 APP-01 一期移动端角色功能页截图集
 
 按用户“uniapp 端实现情况与各角色功能页图片”要求，基于当前 `mobile/` H5 构建（`VITE_API_BASE_URL=http://127.0.0.1:18080`）与本地后端 18080、Edge headless 390×844（另 1440×900 登录页），真实登录 `student_a` 采集 11 张学生角色功能页截图，并生成角色覆盖说明卡与 5×2 总览图。**角色结论**：uni-app 一期仅实现学生角色（登录/修改密码含强制首次改密/首页/训练授权/计划与日历/训练打卡/打卡记录/我的，共 8 页）；教师、管理员、普通用户、院系教务无小程序端（使用 PC Web；普通用户开放属二期）。证据 `docs/evidence/app-01-mobile-gallery-20261230/`（README、gallery-result.json、force-password-result.json、00-role-coverage.png、00-overview-student-390.png、11 张页面截图）；脚本 `tests/e2e/app01_role_gallery.mjs`、`app01_role_gallery_forced.mjs`。采集期间 13 次 `/api/v1/app/**` 均 200（含打卡提交），页面无 pageerror、无横向溢出；强制改密页通过临时置 `must_change_password=1` 截取后恢复 0；采集产生的 1 条打卡、2 条刷新令牌、3 条 APP 审计已清理，`growth_plans`/`plan_sessions` 未变；采集后已恢复默认 API 根地址（8080）重新构建 H5。未做微信开发者工具/真机；未改业务代码、接口或数据库结构；未提交/推送。
+
+### 2026-12-30 01:33 小析 AI 智能对话工具完善（Web 端，未改 Flyway）
+
+针对小析「快捷摘要使用本地模板、对话无法复制/重答、输入框不支持回车发送」等体验缺口，完成以下前端增强（与并行会话的小析皮肤、输入法组合态、面板自动收起等改动合并保留）：
+
+- **快捷摘要一键 AI 深入回答**：`XiaoXiAssistant.vue` 在本地摘要卡片操作区新增「AI 深入回答」按钮（保留原「去今日计划」等跳转入口 `.xiaoxi-reply__action`）。点击后收起顶部摘要激活态，把该问题送入底部真实的 `/api/v1/ext/assistant/chat` 多轮对话并展示加载、AI 声明与来源标识；本地摘要仍作为快速回答与无网络降级保留。
+- **助手回复复制与重新回答**：助手消息底部 `.xiaoxi-chat__meta` 增加「复制」「重新回答」操作。复制优先使用 `navigator.clipboard.writeText`，不可用时回退隐藏 `textarea + execCommand('copy')`，1.6 秒内显示「已复制 / 复制失败」并在清空会话、下一次发送及卸载时清理定时器；「重新回答」仅展示在最新一条助手消息上，先移除该轮问答后以原历史上下文重发，成功后仍保持 1 条用户消息 + 1 条助手消息，失败沿用现有错误区与重试入口；`SAFETY` 安全兜底消息不显示操作按钮。
+- **输入框快捷键与输入法保护**：新增 `onChatInputEnter` 与 `@keydown.enter.exact`，实现 `Enter` 发送、`Shift+Enter` 换行，并忽略中文输入法候选阶段（`isComposing` / `keyCode 229`）；textarea 增加 `enterkeyhint="send"`，提示语补充「Enter 发送，Shift+Enter 换行」。与并行新增的 `.xiaoxi-chat__composing` 输入中状态兼容。
+- **导入修复**：补齐并行新增的「再次点击今日免打扰可恢复」逻辑所需 `ASSISTANT_GREETING_DND_STORAGE_KEY` 导入，避免 `vue-tsc` TS2304。
+- **测试与样式**：`XiaoXiAssistant.test.ts` 新增 4 项用例（快捷摘要送入 AI、复制反馈、最新回复重答不重复用户消息、Enter/Shift+Enter/输入法保护）；`XiaoXiAssistant.vue` 增加 `.xiaoxi-reply__actions`、`.xiaoxi-reply__ai-btn`、`.xiaoxi-chat__meta` 弹性布局及 `.xiaoxi-chat__msg-action` 样式。
+
+**实测（2026-12-30 01:04～01:31）**
+- 定向测试：`XiaoXiAssistant.test.ts`、`XiaoXiMascot.test.ts`、`assistant.test.ts` 共 **78 项全部通过**（其中 `XiaoXiAssistant.test.ts` 49 项）；`npm run typecheck` 退出码 0（01:31）。
+- 真实浏览器（Playwright Core + Edge headless，后端 18080 已重启并接入 `glm-5.3-flash`，登录 `student_a`）：快捷摘要点「AI 深入回答」后本地卡片收起，加载态 → 真实模型回复（`source=MODEL`）；点击复制后按钮变「已复制」且剪贴板内容与回复正文一致；点击「重新回答」后仍为 1 条用户消息 + 1 条助手消息且返回新回答；输入框按 `Shift+Enter` 产生换行、按 `Enter` 发送第二轮并成功返回；1440×900 与 390×844 视口页面/面板横向溢出均为 0，无 `pageerror`。证据：`.runtime/xiaoxi-ai-enhance.log`、`.runtime/xiaoxi-ai-enhance-desktop.png`、`.runtime/xiaoxi-ai-enhance-mobile.png`。
+- 说明：01:27 全量 `npm test` 中 60/64 文件通过（506/512），6 项失败位于并行会话当时正在修改的 `AdminExtModelConsoleFlags` / `NotificationCenter` / `StudentHistory` / `TeacherBatchAppeals` 用例，小析相关 3 个测试文件全部通过；01:34 复跑 `npm run build` 退出码 0（`vue-tsc --noEmit` 与 Vite 构建通过，dist 产物已更新）；01:36 复跑受并行改动影响的 4 个测试文件，`AdminExtModelConsoleFlags` / `TeacherBatchAppeals` 已恢复，`NotificationCenter` / `StudentHistory` 仍有 2 项并行 queryState 适配失败，与小析无关。本轮未修改后端代码、Flyway 迁移与后端测试基线。
+
+
+## 2026-12-30 01:05～01:40 全系统页面操作巡检与修复（未提交）
+
+- 以真实浏览器（Edge headless，本地 5173/18080）逐角色操作公开页（login/register/forgot/403/404）、admin/teacher1/student_a 及临时注册的 GENERAL_USER/ACADEMIC_AFFAIRS 共 56 条路由状态（1440 浅/深 + 390 浅），覆盖全部页签、新建/编辑/查看/确认类弹窗与抽屉、注册/找回/登录表单校验、管理员重置密码+强制改密闭环、角色越权、小析助手（开关/快捷提问/模拟对话/清空/键盘调高）、主题/搜索/公告弹层/账户菜单/侧栏折叠/移动抽屉/PageHelpTip。证据：`docs/evidence/ui-check-20261230/README.md` 及各 report JSON/截图。
+- 修复：`AppLayout.vue` 侧栏 `.sidebar__role`（gap 6 / padding 8 / role-code 84）解决新角色「普通用户端工作区」「院系教务端工作区」截断；≤768px `.topbar__crumb > span` 改单行省略，修复长眉题折行导致顶栏三行溢出；`GeneralHome.vue` 账号安全提示语病修正（该页后续由并行会话继续重构）。另修正并行新增 `AppLayoutAssistantStatus.test.ts` 一处测试类型标注使 typecheck 通过。
+- 验证：`npm run typecheck` 通过；`vitest run AppLayoutSidebarGroups/AppLayoutAccountMenu/AppLayoutNotifications` 3 文件 23 项通过；`AppLayoutAssistantStatus` 4 项通过。临时注册账号、重置密码记录、误克隆的 GB_2014 草稿规则与误启用的 e2e 账号均已清理恢复（规则恢复 3 条，id15 停用）。
+- 未解决/边界：模型控制台新增「小析助手」页签在当前 18080 旧 JAR（00:57）下请求 `/api/v1/ext/admin/assistant/config` 404，需并行会话重建重启后端后复验；未运行完整后端/前端全量测试与空库 E2E；未改后端/迁移/接口。
+
+### 2026-12-30 01:42 小析对话问答三级形变小改（默认只留输入框、输入小占位、发送才大展开）
+- `frontend/src/components/XiaoXiAssistant.vue`：默认紧凑态改为 `148px`（`compact` 只显示标题+单行输入+发送）；示例问题移出 dock，作为面板 body 与 dock 之间的独立 `.xiaoxi-chat-samples` 单行横向可滑条（点击仍直接发送，开始对话后隐藏、清空会话后恢复）；仅输入草稿时平滑抬升到 `220px` 并显示一行小字占位 `.xiaoxi-chat__composing`（无 stream/无大占位气泡、示例条仍在）；发送/已有真实对话后才展开 `560px` 大面板（移动端按可用高度钳制，390×844 为 547px）；清空会话回落 `148px`，并保留输入前紧凑手动高度恢复（如 132px）与输入期间拖拽保留；过渡 280ms/200ms 与 reduced-motion 保留。
+- 同步更新 `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`（49 项通过）与 `tests/e2e/xiaoxi_chat_input_expand_verify.mjs`（41 项 checks 全 true，21 张截图），刷新 `docs/evidence/xiaoxi-chat-input-expand-20261230/`（README/result.json/截图）；`vue-tsc --noEmit`、`vite build` exit 0。E2E 因 18080 旧进程未加载并行新增 `/ext/assistant/status`，对该接口及 chat 使用浏览器夹具验证。未执行 git commit/push。
+
+### 2026-12-30 小析对话接入维度画像与单项目情景模拟（未提交）
+
+按用户“读取你本人已发布的体测成绩，生成维度画像、优势与关注项，并支持只替换单项原始值的情景模拟（不写回成绩）”，让小析对话真正使用本人当前已发布成绩；该能力对应 PROFILE（体质画像与目标模拟）授权说明，未改评分规则、Flyway 迁移、权限模型或模型路由，未提交/推送。
+
+**后端**
+- `ExtAssistantService`：`chat` 在本人为 STUDENT、综合提升启用且 PROFILE 授权 ACTIVE 时，复用 `GrowthProfileSupport.buildProfile` 生成最新一次当前已发布成绩的维度画像（速度/爆发力/耐力/柔韧性/力量，已测/未测/未配置）、身体形态（单列）、相对优势与可关注薄弱项；未授权、平台未启用或暂无已发布成绩时返回对应提示，不返回或编造画像。
+- 单项目情景模拟：以项目名称/编码别名定位一个已测项目，解析项目 + 目标值的常见表达（“如果/改成/变成/换成/调到/…秒”等）；复用 `GrowthProfileSupport.simulate`（与正式评分相同的 `ScoringEngine`）只替换该原始值并重算单项得分、总分和差额；回答明确“只替换这一项、其他项目保持原值、不写回成绩/报告/历史、不预测训练效果”。多项目、区间型（BMI）/派生指标、单位不一致（不做自动换算）、缺少项目或数值时返回澄清提示，必要时列出本次可模拟项目。
+- 画像/模拟走确定性规则，不调用模型：`source=RULE`、`aiGenerated=false`、`modelName=rule-profile-v1`/`rule-simulation-v1`、`fallbackReason=RULE_PROFILE`/`RULE_SIMULATION`；`usedFacts` 增 `PROFILE`（已读取画像/优势关注）与 `SIMULATION`（已做单项重算）。用户把 PROFILE 授权说明原句作为请求发送时，实际读取成绩生成画像并补充如何发起单项模拟，而不是复述说明。
+- 模型路径仅用于其他问题；PROFILE 授权时 facts 增加只读 `profile`（维度、优势/关注、已测原始值与得分），系统提示要求使用真实事实、不得编造模拟结果；不新增模型工具调用，不修改模型路由/开关/管理配置。
+- 测试：`ExtAssistantIntegrationTest` 增 Order(9) 学生丙夹具（9101：DEMO，run50 9.10 s/70、jump 170 cm/70、总分 70.0，PROFILE/TRAINING/NUTRITION ACTIVE），覆盖画像、授权说明原句、50 米跑 7.99 秒（单项 70→90，总分 70→78，+8.0）与数据库只读断言、多项目/单位不一致提示、撤回 PROFILE 不返回画像、模型事实含 dimensions/strengths/focusNote 且不含姓名/账号。定向 `mvnw.cmd -B "-Dtest=ExtAssistantIntegrationTest" test` → **9/9 通过**（01:39 最新复跑）。
+
+**前端/文档**
+- `XiaoXiAssistant.vue` 对话快捷推荐问题将“今天适合户外跑吗？”替换为“如果 50 米跑 7.99 秒会怎样？”，其余 3 项保留（天气仍在顶部天气卡）；同步组件测试断言。
+- `docs/api.md` §19.2 增补 `PROFILE`/`SIMULATION` 与 `rule-profile-v1`/`rule-simulation-v1`/`RULE_PROFILE`/`RULE_SIMULATION`；新增 §19.3 画像/模拟的授权、只读、单项目、单位校验、识别与模型边界。证据 `docs/evidence/xiaoxi-profile-sim-20261230/`（README、后端/前端定向日志、typecheck 日志）。
+
+**验证/边界**
+- 前端定向 `XiaoXiAssistant.test.ts` 49 项通过（01:42）、`vue-tsc --noEmit` 退出码 0。未执行真实浏览器端到端（18080 仍为 00:57 旧 JAR，待重建重启后页面可见）；未跑完整后端全量；并行新增的 `ExtAssistantAdminIntegrationTest` 有 2 项 moodTag 422 失败（该会话进行中，与本改动无关）；未提交/推送。
+
+### 2026-12-30 01:05～01:43 小析 UI 风格切换（默认 / 卡通，UI-ASSIST-SKIN-01，Web 端）
+
+- `frontend/src/utils/assistant.ts` 新增 `AssistantSkin`、`ASSISTANT_SKIN_STORAGE_KEY`、`DEFAULT_ASSISTANT_SKIN` 及归一化/读取/保存/异常回退；新增 `frontend/src/composables/useAssistantSkin.ts`（模块单例、保存、`toggleSkin`、storage 事件跨标签同步）。
+- `XiaoXiMascot.vue` 增加默认/卡通双形态：默认档为内联 SVG（圆角框、心率折线、按 `idle/happy/remind/rest` 变色的状态点），不渲染 `img`、不请求 PNG、无浮动/弹跳动效；卡通档保留既有四态 PNG、三级图片回退与 bob/hop 动画。`XiaoXiAssistant.vue` 面板头部在刷新前新增 `Brush` 皮肤切换按钮，6 处 `<XiaoXiMascot>` 统一传 `:skin`，`#xiaoxi-panel`/`.xiaoxi-greeting`/`.xiaoxi-fab` 增加皮肤类与 `data-xiaoxi-skin`；默认档仅在 scoped CSS 中覆写头像容器、聊天气泡、快捷问题、问候气泡的圆角/描边，不改尺寸与布局；仅卡通档预加载四张 PNG。
+- 验证（2026-12-30，Asia/Shanghai）：定向 `XiaoXiAssistant.test.ts` 49 + `XiaoXiMascot.test.ts` 10 + `assistant.test.ts` 19 = **78/78 通过**；前端全量 **66 文件 / 523 项通过（0 失败，01:41）**；`vue-tsc --noEmit` 退出码 0；`vite build` 成功，**2470 modules，16.73 s**（01:41，输出 `.runtime/xiaoxi-skin-build-20261230/`）。浏览器 `node tests/e2e/xiaoxi_skin_toggle_verify.mjs`（Edge headless，1440×900/390×844，真实登录 `student_a`）**70/70 checks、12 张截图、pageerror 0、横向溢出 0**；证据 `docs/evidence/xiaoxi-skin-20261230/README.md`。
+- 边界：E2E 仅对当时 18080 未包含的 `GET /api/v1/ext/assistant/status` 使用路由夹具，登录/聊天/天气/概览等真实接口走 5173/18080；未验证 Firefox/Safari、真机触屏、真实读屏、200% 缩放、高对比度/灰度人工项；未改后端/迁移/接口/桌面端/移动端；本轮文档回填未执行 git commit/push。
+
+### 2026-12-30 12:06 小析功能区整合去重（提问统一入口、页面入口就近并入卡片）
+- `frontend/src/components/XiaoXiAssistant.vue`：删除顶部 `.xiaoxi-quick` 快捷提问 4 胶囊、`.xiaoxi-reply` 本地摘要气泡及对应 `quickQuestions`/`quickLinks`/`activeQuestion`/`quickReply`/`askQuick`/`askQuickWithAi` 逻辑与导入；提问入口统一为对话框上方 `.xiaoxi-chat-samples` 4 个不重复的分析型示例问题（怎么提高 50 米跑 / 如果 50 米跑 7.99 秒会怎样 / 最近成绩的短板是什么 / 帮我搭配今天的饮食）。移除独立「快捷入口」卡片，把入口就近并入对应卡片：天气头部「附近运动场所」、今日概览头部「授权设置」+「通知 · 未读 N」可点按钮、今日待执行课次头部「今日计划」、周报摘要「查看周报」、饮食参考指标卡改为可点按钮直达 `/student/growth/meals`；欢迎区精简为左侧色条问候，状态参考去掉未生成时的静态免责声明占位。
+- 验证：`npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=1` → 49/49 通过（更新去重整合断言）；`npx vue-tsc --noEmit` exit 0；`npx vite build --outDir .tmp-build/xiaoxi-panel-consolidate --emptyOutDir` exit 0；`node tests/e2e/xiaoxi_chat_input_expand_verify.mjs` → 44/44 checks true、21 张截图、无 pageerror（新增 `desktop.duplicateEntriesRemoved`、`desktop.contextualEntriesPresent`、`desktop.singleQuestionEntry`）。期间因本地电脑短暂离线已恢复后继续，未重放失败写入。为浏览器验收以正确引号启动 `backend/target/health-check-backend-1.0.0.jar` 恢复 18080；E2E 对 status/chat 使用夹具。未提交/推送。
+
+### 2026-12-30 小析透明立绘、互动和日程提醒
+
+- Web 和桌面端移除悬浮入口的球形底板与阴影。Web 保留默认与卡通两档、30 秒自动归边和侧边箭头拖动。新增悬停、右键、长按、键盘互动，可摸头、查训练日程、查有效天气、看本周到期训练进度与最新已发布体测等级。
+- 网页按训练授权和时效检查课次、天气、周完成情况，支持免打扰和当日恢复。仅主动查看达标情况时读取本人成绩，不存入本地。桌面端复用现有早晚提醒，加入天气、下次训练时间和周进度。
+- 网页全量 66 文件 530 项通过，网页与桌面前端类型检查、构建均通过，Edge 虚构夹具 7 个场景通过。Tauri 原生构建因缺少 Cargo 失败。详见[小析互动与提醒验收交接](小析互动与提醒_验收交接.md)。
+
+### 2026-12-30 12:12～12:25 PC Web 五类角色功能页截图集
+
+按用户“各角色功能页图片”要求，在 uni-app 学生截图集之后补充 PC Web 五类角色功能页图片：真实运行中 5173 前端 + 18080 后端、Edge headless 1440×900、真实登录（学生 student_a、教师 teacher1、管理员 admin；普通用户 gallery_general 与院系教务 gallery_academic 通过公开注册接口临时创建，截图后删除）。共 **24 页**：学生 3（档案/历史/综合提升）、教师 7（成绩登记/批次工作台/批次分析/班级成长汇总/训练模板审核/周报解释复核/训练处方复核）、管理员 8（治理台/账号/班级授权/规则/统计/模型控制台/免测总览/审计）、普通用户 3（首页/个人中心/通知）、院系教务 3（首页/个人中心/通知）。实测：全部 `loading=false`、骨架屏 0、无横向溢出、无 pageerror、登录后无失败 API；教师周报/处方复核当前为空态，班级成长汇总按 <5 人隐私隐藏。生成 6 张拼图总览；证据 `docs/evidence/role-pages-pc-20261230/`（README、gallery-result.json、24 张原图、6 张拼图、create_temp_users.py）；脚本 `tests/e2e/role_pages_pc_gallery.mjs`。临时账号及其审计/通知/偏好/令牌行已清理，`gallery_%` 残留 0；真实操作产生的 LOGIN/查看审计按要求保留；未改业务代码/接口/数据库结构；未提交/推送。**角色结论**：uni-app 端仅学生 8 页；教师/管理员/普通用户/院系教务目前仅 PC Web。
+
+### 2026-12-30 12:15～12:25 小析助手管理员启停与模型接入（P0）实机验收与全量回归（lead，未提交）
+
+补齐 01:30～02:00 已实现的「小析助手管理员启停与模型接入」P0 的实机验收与全量记录：此前该能力仅写入 需求实现文档 与 pi.md §19.4，progress/	est-record 无对应章节，且 progress 01:33 节曾标注「旧 JAR 下 /ext/admin/assistant/config 404、待重建重启后端后复验」。本轮未改业务代码/迁移/默认路由，未提交/推送。
+
+**环境**：18080 为 12:02 重建重启的 JAR（Flyway V27）；5173 前端；health_check 开发库；虚构演示账号 dmin / student_a；Edge headless。
+
+**接口层（真实 18080，实跑）**：admin GET /ext/admin/assistant/config 200 → enabled=true、iEnabled=true、modelMode=GLOBAL、providerId=null、effectiveModelLabel="智谱 GLM · glm-5.3-flash"、effectiveSource=GLOBAL_DEFAULT、providers=2，响应与渠道均无 key/secret/baseurl/token 字段；student GET /ext/assistant/status 200（同模型、无敏感字段）；student 读 admin config → **403 FORBIDDEN**；admin PUT enabled=false 200 → student status enabled=false、eason=小析助手已被管理员停用，POST /ext/assistant/chat → **403 ASSISTANT_DISABLED**（未触达模型）；PUT 恢复 enabled=true 200 → status enabled=true。注：登录后会话 CSRF 令牌轮换，沿用登录前令牌的首次 PUT 返回 403 CSRF_INVALID，重新 GET /auth/csrf 后成功（与前端 http.ts 重试逻辑一致）。
+
+**真实浏览器（实跑 19/19 checks PASS）**：admin 登录 → /admin/ext/model-console →「小析助手」页签（URL ?tab=assistant）真实渲染「启用小析 AI 助手」「当前生效模型」「跟随全局默认模型」「指定模型渠道」「保存设置」「已启用」及模型名；1440 与 390 横向溢出均 0；student_a 启用态 .xiaoxi-fab 可见、status 200 enabled=true；管理端真实会话停用后学生刷新：status enabled=false、.xiaoxi-fab 数量 **0**；恢复后重新可见；无 pageerror/console error，仅登录页未登录 /me 探测 401（预期）。
+
+**全量回归（lead 实跑）**：后端全量 mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test → **255 项全部通过**（0 失败/0 错误/0 跳过，BUILD SUCCESS，01:53 min；含 ExtAssistantAdminIntegrationTest 5/5、ExtAssistantIntegrationTest 9/9）；前端 	ypecheck 退出 0、全量 **66 文件 / 530 项通过**、uild 退出 0（18.61s）；桌面端 	ypecheck/uild 退出 0；
+ode tests/e2e/xiaoxi_companion_verify.mjs → 7 场景全部 PASS。
+
+**证据**：`docs/evidence/xiaoxi-assistant-admin-20261230/`（README、results.json、5 张截图、lead-admin-assistant-live.mjs 与 lead-admin-browser-check.cjs 可复现脚本）；日志 `.runtime/lead-backend-full-20261230.log`、`.runtime/lead-fe-*`、`.runtime/lead-desktop-*`、`.runtime/lead-companion-e2e-20261230.log`、`.runtime/lead-admin-*.log`。
+
+**开发库副作用**：`ext_feature_flag` 原本无 `V2_ASSISTANT_ENABLED` 行（未配置默认启用）；本轮首次写入并保留 `id=1, enabled=1`（与默认启用等价）；产生 6 条 `ASSISTANT_CONFIG_UPDATE` 审计（2800/2801、2804/2805、2808/2809，均不含密钥/BaseURL）与若干 admin/student LOGIN 审计，全部保留；`ext_llm_switch_log` 仍仅原 1 条 GLOBAL 默认模型记录，未遗留 ASSISTANT BIZ 路由，未改全局默认模型。
+
+**边界**：`SPECIFIC` 指定模型渠道的实机保存/生效未走（由 5 项集成测试覆盖：渠道健康校验、422 不半更新、清除路由日志与重启回放等）；未验证 10 秒缓存精确时序、真实模型/高德、其他浏览器/真机/读屏/200% 缩放人工项；未提交/推送。
+
+### 2026-12-30 12:25 小析面板点击外部关闭并平滑收纳侧边（前端交互，未提交）
+- `frontend/src/components/XiaoXiAssistant.vue`：面板增加 `ref="panelRef"` 与 document 捕获阶段 `pointerdown`/`click` 监听（卸载时移除），点击面板外任意位置（含键盘触发的外部 click）即调用 `closePanel()`，面板内点击不受影响；`closePanel()` 统一清除空闲计时、防打扰问候与悬停态，保持当前高度把位置钳制到右侧并保存，再切换为 `xiaoxi-fab--edge` 侧边箭头；`go()`、路由变化与 30 秒空闲自动收起复用同一收纳逻辑。面板退场改为 240ms 滑动到 `translateX(100%)`并淡出，入场 260ms 滑入；侧边箭头新增 220ms 贴边淡入动画，`prefers-reduced-motion` 下关闭动画。
+- 测试：`frontend/src/components/__tests__/XiaoXiAssistant.test.ts` 更新手动关闭立即收纳断言并新增“点击面板外任意位置即可关闭并收纳到右侧箭头，面板内点击不会误关”（覆盖真实鼠标 pointerdown+click 不吞页面原有点击、键盘外部 click、右侧 0px 与高度记忆），共 57 项通过；`XiaoXiAssistant`+`XiaoXiMascot`+`assistant.test` 3 文件 86 项通过。
+- 验证：`npm run typecheck` exit 0；`npm test` 66 文件 / 531 项全部通过；`npm run build` exit 0（16.37s，2470 modules）。Edge headless 真实页面（1440×900 与 390×844，student_a）验证：面板内点击保持展开；点击左侧页面外部后 70ms 处于退场过渡（translateX≈123px、opacity≈0.36），380ms 后面板消失并显示贴右 0px 箭头，垂直位置保留 422px；Esc 与键盘外部 click 同样收纳侧边；移动端面板宽 359px、横向溢出 0，关闭后箭头右缘 390px；pageerror 0。截图 `.runtime/xiaoxi-outside-open.png`、`.runtime/xiaoxi-outside-closing.png`、`.runtime/xiaoxi-outside-closed-edge.png`、`.runtime/xiaoxi-outside-mobile-edge.png`。未改后端、Flyway 迁移与桌面端；未提交/推送。
+
+### 2026-12-30 01:28～01:40 全站功能页完善批次（G/S/T/A/R/P）复核与 P-01 补全（lead，未提交）
+
+01:28～01:40 期间一批页面级完善已落地（rontend/src/views/** 与对应测试，配合 docs/evidence/ui-check-20261230/ 巡检证据），但未在 progress/	est-record 留下章节；lead 对当前源码/测试逐项复核，并补齐唯一明确缺口 **P-01（认证页可访问性）**。未改后端/接口/Flyway，未改其它页面结构，未提交/推送。
+
+**复核结论（以当前源码与测试痕迹为准）**
+- **G-01 URL 状态**：utils/queryState.ts + useRouteQuery/readStringQuery/readPositiveIntQuery 已接入 NotificationCenter、StudentHistory、TeacherBatch、AdminExtModelConsole、AdminAudit、AdminUsers、AdminClasses、AdminItems、AdminAnalytics、AdminOpsOverview、StudentGrowthMeals、StudentExtVenues、StudentGrowthPlan、TeacherExtPrescriptions 等；queryState.test.ts 存在。
+- **G-02 返回与滚动**：outer/index.ts 的 esolveScrollBehavior + outer/__tests__/scrollBehavior.test.ts；详情页返回沿用内部路径，配合 G-01 恢复页签/筛选。
+- **G-03 未保存保护**：composables/useUnsavedChanges.ts + useUnsavedChanges.test.ts；已接入 StudentGrowthPlan、TeacherBatch、TeacherTest、AdminRuleEdit；AdminGrowthFoodLibrary 弹窗有 dirty 确认。
+- **G-04 搜索别名**：config/featureSearch.ts 新增成绩公示/申诉、待复核处方/审批时间轴、成长模型路由、临时密码、院系教务等别名，FeatureSearch.test.ts 覆盖。
+- **G-05 错误页**：ForbiddenView/NotFoundView 提供角色恢复出口，ErrorPages.test.ts 4 项。
+- **S-01～S-04**：StudentHome 本期待办直达与静默降级（StudentHome.test.ts）；StudentGrowthMeals ?mode=；StudentExtVenues 脱敏 query；StudentGrowthPlan 未保存保护（均有对应测试）。
+- **T-01～T-04**：TeacherBatch 页签 query/流程阶段导航/CSV 行错误分组/未保存；TeacherTest 未保存保护（无独立单测，由 composable 与其它页面测试覆盖）；小样本时打印/导出禁用已实现，页面仅有批次切换（路由参数）无额外筛选/页签 → T-03 的 URL 同步项不适用；TeacherExtPrescriptions 处方筛选 query（测试 7 项）。
+- **A-01～A-04**：AdminHome 已改五类角色口径且快捷入口覆盖 overview/model-console/announcements/users/rules（浏览器巡检覆盖）；AdminUsers/Classes/Items/Audit/GrowthFoodLibrary 接入 query，AdminRuleEdit 未保存+错误聚焦；AdminAudit 无起止日期字段 → 日期顺序项不适用；AdminGrowthCanteen 按 erifiedAt 区分 24 小时内已确认/超期未确认并支持筛选（不猜创建时间）；AdminAnalytics/AdminOpsOverview 打印/导出摘要含筛选范围与生成时间（相关测试更新）。
+- **R-01**：GeneralHome/AcademicAffairsHome 已补齐“可用能力/边界说明/求助路径”（无独立单测；ui-check-20261230 角色巡检与 ole-pages-pc-20261230 截图覆盖）。
+- **P-01（本轮补齐，见下）**：注册页密码规则清单+ria-live+字段级错误/ria-describedby/聚焦首个错误字段；登录与忘记密码错误关联+焦点复位；三页互链、验证码倒计时/重新发送、密码显示切换、无密钥输出已核对达标。
+
+**P-01 本轮改动**：AccountOpenView.vue（规则清单 #register-password-rules 口径与后端 RegisterRequest @Size(min=8,max=72) 一致；ieldErrors 字段级展示、ria-invalid/ria-describedby、后端 422 ieldErrors 映射并聚焦；输入清除字段错误）、ForgotPasswordView.vue（#reset-error 关联、identifier/code/newPassword/confirmPassword 校验与后端 422 聚焦、发送成功切步后聚焦验证码）、LoginView.vue（#login-error 关联、本地/后端错误聚焦首个错误字段）；新增 3 项组件测试并扩展登录断言。
+
+**验证（lead 实跑，2026-12-30 12:28～12:29）**
+- 定向：PublicAuthPages.test.ts **9/9**、LoginView.test.ts **13/13**（2 文件 22/22）。
+- 前端全量：**66 文件 / 534 项全部通过**；	ypecheck 退出 0；uild 退出 0（11.01s）。
+- 真实浏览器（5173 + 18080，Edge headless 1440/390，仅本地校验、未提交注册/未发验证码）：**15/15 checks PASS**（规则可见/ria-live/描述关联、空提交字段错误+聚焦、规则实时状态、登录/忘记密码错误关联+聚焦、390 无溢出、无 pageerror/console error）。
+- 证据：docs/evidence/auth-a11y-20261230/（README、results.json、5 张截图、lead-p01-browser-check.cjs）；日志 .runtime/lead-p01-*。
+- 批次测试基线：ui-check-20261230（01:05～01:40，56 条角色路由状态 × 1440 浅/深、390 浅及全部页签/弹窗/抽屉交互）与 ole-pages-pc-20261230（24 页真实截图）。
+
+**边界**：批次中 A-01、A-03、R-01、T-02 无独立组件单测，依赖浏览器巡检与公共 composable 测试；P-01 未做真实读屏/200% 缩放/高对比度/axe/Firefox/Safari/真机；未验证后端 422 字段映射的真实浏览器路径（代码路径+既有后端测试覆盖）；未提交/推送。
+
+### 2026-12-30 12:36 小析关闭恢复可交互精灵与侧边箭头拖出（修正 12:25 条目，未提交）
+- 修正 12:25 条目中“手动关闭立即变侧边箭头”的过度收缩：`closePanel()` 对关闭按钮、外部点击、Esc、面板内跳转统一改为面板滑回右侧后显示可拖拽、可右键/长按互动的动画角色小析精灵（`edgeTab=false`、贴右保留当前高度、写入位置记忆），并重新开始 30 秒空闲计时；仅空闲超时或面板空闲自动收起走 `collapseToEdge()` 变成贴右侧箭头，原有 30 秒自动归边逻辑保持不变。
+- 侧边箭头新增向左拖出手势：横向位移达到 18px 且以横向为主（`|dx| > |dy| * 1.2`）时解除 `edgeTab`，拖动过程中立即恢复动画角色精灵并继续跟随指针自由拖动，松手吸附/记忆位置并重新计时；单纯上下拖仍只沿右侧调整高度。箭头 `aria-label`/`title` 补充“向左拖出展开角色”。
+- 测试：`XiaoXiAssistant.test.ts` 更新关闭/外部点击断言为恢复小析精灵（含 `left = window.innerWidth - 56px` 与 30 秒后归边），新增“侧边箭头向左拖出恢复可拖拽的动画角色精灵，继续自由拖动并重新参与空闲计时”，小析组件 58 项通过；小析相关 3 文件 87 项通过；前端全量 `npm test` 66 文件 / 535 项通过；`npm run typecheck`、`npm run build`（15.95s，2470 modules）退出码 0。
+- Edge headless 真实页面（1440×900，卡通皮肤，student_a）：点击面板外关闭后 380ms 面板消失并显示右侧 56×56 精灵（非箭头）；右键弹出 4 项互动菜单；精灵可拖至页面中部并保持位置；空闲 30 秒收为右侧 30×56 箭头；向左拖出 80px 过程中立即恢复精灵并显示 dragging 状态，松手位置 1229px 保留；拖出后的精灵可点击打开面板、Esc 再次回到右侧精灵；pageerror 0、横向溢出 0。截图 `.runtime/xiaoxi-restore-closing.png`、`.runtime/xiaoxi-restore-sprite.png`、`.runtime/xiaoxi-pullout-mascot.png`。未改后端、Flyway 迁移与桌面端；未提交/推送。

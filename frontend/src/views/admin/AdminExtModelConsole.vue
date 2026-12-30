@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import GrowthModelRoute from './GrowthModelRoute.vue'
 import AdminExtFeatureFlags from './AdminExtFeatureFlags.vue'
+import AdminAssistantSettings from './AdminAssistantSettings.vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Connection, Edit, Plus, RefreshRight, SetUp, Switch, Warning } from '@element-plus/icons-vue'
@@ -28,7 +29,7 @@ import { formatDateTime } from '@/utils/format'
 import { readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 const routeQuery = useRouteQuery()
-const CONSOLE_TABS = ['channels', 'routing', 'flags', 'logs'] as const
+const CONSOLE_TABS = ['channels', 'assistant', 'routing', 'flags', 'logs'] as const
 type ConsoleTab = (typeof CONSOLE_TABS)[number]
 
 const loading = ref(true)
@@ -478,6 +479,10 @@ onMounted(loadConsole)
           </el-table-column>
         </el-table>
       </section>
+        </el-tab-pane>
+
+        <el-tab-pane label="小析助手" name="assistant">
+          <AdminAssistantSettings @go-channels="goChannels" />
         </el-tab-pane>
 
         <el-tab-pane label="模型路由" name="routing">

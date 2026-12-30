@@ -32,9 +32,9 @@ import {
   buildAssistantAdvice,
   buildAssistantGreeting,
   buildAssistantProactiveGreeting,
-  buildAssistantQuickReply,
   clampAssistantPosition,
   completionPercent,
+  currentDateKey,
   formatAssistantTime,
   isAssistantGreetingMutedToday,
   loadAssistantPosition,
@@ -45,7 +45,6 @@ import {
   snapAssistantPosition,
   type AssistantMascotState,
   type AssistantPosition,
-  type AssistantQuickReply,
   type AssistantSize,
   type AssistantSummaryStatus,
   type AssistantViewport,
@@ -55,6 +54,9 @@ import {
 const route = useRoute()
 const router = useRouter()
 const { skin: assistantSkin, toggleSkin: toggleAssistantSkin } = useAssistantSkin()
+const emit = defineEmits<{
+  (e: 'assistant-disabled'): void
+}>()
 
 interface ChatMessage {
   id: number
@@ -90,14 +92,17 @@ const chatMessagesRef = ref<HTMLElement | null>(null)
 const chatStreamRef = ref<HTMLElement | null>(null)
 const chatInputRef = ref<HTMLTextAreaElement | null>(null)
 const chatDockRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
 /** 对话输入框：默认单行（rows=1），随输入字数/换行自动增高，超过上限后在框内滚动。 */
 const CHAT_INPUT_MIN_HEIGHT = 34
 const CHAT_INPUT_MAX_HEIGHT = 132
 /** 「对话问答」容器（底部停靠区）：默认紧凑高度；有对话时自动弹开；可整体上下缩放。 */
 const CHAT_DOCK_MIN_HEIGHT = 132
-/** 默认空闲紧凑高度（与截图一致：标题 + 快捷问题 + 输入框 + 提示）。 */
-const CHAT_DOCK_DEFAULT_HEIGHT = 232
-/** 出现对话或输入草稿时自动弹开到的高度：尽量占用面板可见区域（上限 560px），参考小程序客服会话展开面积。 */
+/** 默认空闲紧凑高度：只保留标题 + 单行输入框 + 发送按钮（与截图一致，不显示快捷问题/提示）。 */
+const CHAT_DOCK_DEFAULT_HEIGHT = 148
+/** 输入文字（尚未发送）时小幅抬升到的高度，只显示一行小占位，不挤占其他功能卡片。 */
+const CHAT_DOCK_COMPOSE_HEIGHT = 220
+/** 真正开始对话（发送/思考/回复）时自动弹开到的高度：尽量占用面板可见区域（上限 560px）。 */
 const CHAT_DOCK_EXPANDED_HEIGHT = 560
 const CHAT_DOCK_MAX_HEIGHT = 560
 const CHAT_DOCK_RESIZE_STEP = 16
@@ -131,10 +136,13 @@ let chatViewportRaf: number | undefined
 let chatDockResizeState: { pointerId: number; startY: number; startHeight: number; maxHeight: number } | null = null
 /** 是否已有对话内容（提问/思考中/回复）；无对话时容器保持紧凑，不显示消息滚动区。 */
 const hasConversation = computed(() => chatMessages.value.length > 0 || chatLoading.value)
-/** 输入框里已有未发送草稿：参考客服会话，输入文字即让对话面板提前丝滑弹开，清空后回落。 */
+/** 输入框里已有未发送草稿：仅小幅抬升并显示小占位，发送后才展开为大面积对话面板。 */
 const chatComposing = computed(() => chatDraft.value.trim().length > 0)
-/** 对话面板处于展开态：已有对话，或用户正在输入文字。 */
-const chatDockActive = computed(() => hasConversation.value || chatComposing.value)
+const chatDockComposing = computed(() => chatComposing.value && !hasConversation.value)
+/** 对话面板处于展开态：只有真正开始对话（发送/思考/回复）才展开并挤开其余功能。 */
+const chatDockActive = computed(() => hasConversation.value)
+/** 面板处于输入/对话活跃态（用于暂停空闲收起、保留手动拖拽高度）。 */
+const chatDockEngaged = computed(() => chatDockActive.value || chatComposing.value)
 // 视口变化只限制当前显示高度，旋转回竖屏后恢复拖动设置。
 const chatDockBaseHeight = computed(() => Math.min(chatDockHeight.value, chatDockMaxHeight.value))
 const chatDockCompact = computed(() =>
@@ -158,15 +166,15 @@ const reactionState = ref<AssistantMascotState | null>(null)
 const reactionText = ref('')
 const pokeTick = ref(0)
 const greetingNow = ref(new Date())
-const activeQuestion = ref<{ key: Exclude<QuickQuestion['key'], 'report'>; label: string } | null>(null)
 const greetingVisible = ref(false)
+const greetingRef = ref<HTMLElement | null>(null)
 const greetingPaused = ref(false)
 const initialViewport: AssistantViewport = {
   width: window.innerWidth || 1024,
   height: window.innerHeight || 768,
 }
 const viewport = ref<AssistantViewport>(initialViewport)
-const fabSize = ref<AssistantSize>({ width: 56, height: 56 })
+const fabSize = ref<AssistantSize>({ width: 72, height: 72 })
 const position = ref<AssistantPosition>(
   clampAssistantPosition(
     loadAssistantPosition() ?? {
@@ -179,6 +187,8 @@ const position = ref<AssistantPosition>(
   ),
 )
 const fabRef = ref<HTMLButtonElement | null>(null)
+/** 侧边箭头向左拖出超过该距离（且以横向位移为主）时，恢复为可拖拽、可互动的动画角色精灵。 */
+const ASSISTANT_EDGE_PULL_OUT = 18
 const dragging = ref(false)
 let suppressClickTimer: number | undefined
 let dragState: {
@@ -201,6 +211,10 @@ let hoverTimer: number | undefined
 let holdTimer: number | undefined
 let held = false
 const muted = ref(isAssistantGreetingMutedToday())
+let mutedInMemory = ''
+function remindersMuted(): boolean {
+  return mutedInMemory === currentDateKey() || isAssistantGreetingMutedToday()
+}
 const companionActions = [
   { topic: 'pet', label: '摸摸头', icon: Pointer },
   { topic: 'schedule', label: '日程', icon: Calendar },
@@ -212,7 +226,8 @@ const companion = useAssistantCompanion({
   weather: () => weatherError.value ? null : weather.value,
   refresh: () => refreshAll(),
   lastRefresh: () => lastLoadedAt,
-  busy: () => visible.value || greetingVisible.value || !!dragState || !!loadingAll || autoCollapsePaused.value,
+  busy: () => visible.value || greetingVisible.value || !!dragState || !!loadingAll
+    || autoCollapsePaused.value || remindersMuted(),
   show: () => showCompanion(),
 })
 const companionNote = companion.note
@@ -223,28 +238,15 @@ const pokeReactions: Array<{ state: AssistantMascotState; text: string }> = [
   { state: 'idle', text: '我在这里陪你，随时可以让我帮你看看今天的状态。' },
 ]
 
-const quickLinks = [
-  { label: '今日计划', hint: '查看与打卡', path: '/student/growth/plan' },
-  { label: '饮食参考', hint: '校内校外营养', path: '/student/growth/meals' },
-  { label: '我的周报', hint: '每周复盘', path: '/student/growth/reviews' },
-  { label: '附近运动场所', hint: '实景与筛选', path: '/student/ext/venues' },
-  { label: '通知中心', hint: '全部消息', path: '/notifications' },
-  { label: '授权设置', hint: '训练 / 营养', path: '/student/growth/consents' },
-]
-
-const quickQuestions = [
-  { key: 'training', label: '今天练什么？' },
-  { key: 'weather', label: '今天适合户外跑吗？' },
-  { key: 'tired', label: '我今天有点累' },
-  { key: 'report', label: '看看本周周报' },
-] as const
-type QuickQuestion = (typeof quickQuestions)[number]
-
+/**
+ * 统一的「示例问题」入口：仅保留 AI 对话能补充的分析型问题。
+ * 今日课次/天气/周报/各页面入口已在对应卡片内就近展示，不再重复占位。
+ */
 const chatQuickQuestions = [
-  '我今天练什么？',
   '怎么提高 50 米跑？',
-  '今天适合户外跑吗？',
+  '如果 50 米跑 7.99 秒会怎样？',
   '最近成绩的短板是什么？',
+  '帮我搭配今天的饮食',
 ] as const
 
 const advice = computed(() => buildAssistantAdvice(weather.value, summary.value))
@@ -259,14 +261,6 @@ const summaryStatus = computed<AssistantSummaryStatus>(() => {
   return 'idle'
 })
 const greeting = computed(() => buildAssistantGreeting(weather.value, greetingNow.value, weatherStatus.value))
-const quickReply = computed<AssistantQuickReply | null>(() => {
-  const question = activeQuestion.value
-  if (!question) return null
-  return buildAssistantQuickReply(question.key, weather.value, summary.value, {
-    weather: weatherStatus.value,
-    summary: summaryStatus.value,
-  })
-})
 const moodPreviewState = computed<AssistantMascotState | null>(() => {
   if (selectedMood.value === '轻松') return 'happy'
   if (selectedMood.value === '疲惫' || selectedMood.value === '焦虑') return 'rest'
@@ -338,15 +332,7 @@ function scheduleAutoCollapse(): void {
     if (dragState || (visible.value && autoCollapsePaused.value)) {
       return
     }
-    dismissGreeting()
-    fabHovered.value = false
-    position.value = clampAssistantPosition(
-      { x: viewport.value.width - fabSize.value.width, y: position.value.y },
-      fabSize.value, viewport.value, 0,
-    )
-    saveAssistantPosition(position.value)
-    edgeTab.value = true
-    visible.value = false
+    collapseToEdge()
   }, ASSISTANT_AUTO_COLLAPSE_MS)
 }
 
@@ -440,8 +426,48 @@ function togglePanel(): void {
   visible.value = !visible.value
 }
 
-function closePanel(): void {
+/** 空闲倒计时结束或需要彻底贴边时：收为右侧边缘箭头。 */
+function collapseToEdge(): void {
+  clearAutoCollapseTimer()
+  dismissGreeting()
+  fabHovered.value = false
+  position.value = clampAssistantPosition(
+    { x: viewport.value.width - fabSize.value.width, y: position.value.y },
+    fabSize.value, viewport.value, 0,
+  )
+  saveAssistantPosition(position.value)
+  edgeTab.value = true
   visible.value = false
+}
+
+/**
+ * 手动关闭（关闭按钮 / 点击面板外 / Esc / 路由跳转）：
+ * 面板平滑退回右侧后保留可拖动、可互动的动画角色精灵并开始 30 秒空闲计时；
+ * 仅空闲超时后才收为侧边箭头（原有小析精灵逻辑不变）。
+ */
+function closePanel(): void {
+  clearAutoCollapseTimer()
+  dismissGreeting()
+  fabHovered.value = false
+  position.value = clampAssistantPosition(
+    { x: viewport.value.width - fabSize.value.width, y: position.value.y },
+    fabSize.value, viewport.value, 0,
+  )
+  saveAssistantPosition(position.value)
+  edgeTab.value = false
+  visible.value = false
+}
+
+/** 点击面板外任意位置（含键盘触发的 click）关闭面板；面板内部点击不受影响。 */
+function handleOutsidePanelInteract(event: Event): void {
+  if (!visible.value) {
+    return
+  }
+  const target = event.target
+  if (panelRef.value && target instanceof Node && panelRef.value.contains(target)) {
+    return
+  }
+  closePanel()
 }
 
 function toggleMood(tag: AssistantMoodTag): void {
@@ -505,6 +531,10 @@ async function generateMood(silent: boolean): Promise<void> {
       showReaction('happy', '状态参考生成好啦，小析陪你按自己的节奏来。', 2200)
     }
   } catch (error) {
+    if (error instanceof ApiError && error.code === 'ASSISTANT_DISABLED') {
+      emit('assistant-disabled')
+      return
+    }
     moodHint.value = buildLocalMoodFallback()
     moodError.value = '状态参考服务暂不可用，已先使用本地温和模板。'
   } finally {
@@ -517,27 +547,8 @@ function handleGenerateMood(): void {
 }
 
 function go(path: string): void {
-  visible.value = false
+  closePanel()
   void router.push(path)
-}
-
-function askQuick(question: QuickQuestion): void {
-  if (question.key === 'report') {
-    go('/student/growth/reviews')
-    return
-  }
-  activeQuestion.value = { key: question.key, label: question.label }
-}
-
-/** 快捷卡片里的本地摘要可一键送入真实 AI 对话深入解答，避免与顶部摘要重复堆叠。 */
-function askQuickWithAi(): void {
-  const question = activeQuestion.value
-  if (!question || chatLoading.value) {
-    return
-  }
-  const label = question.label
-  activeQuestion.value = null
-  void sendChatMessage(label)
 }
 
 function resetChatCopyFeedback(): void {
@@ -717,6 +728,10 @@ async function sendChatMessage(rawText: string): Promise<void> {
     if (seq !== chatRequestSeq) {
       return
     }
+    if (error instanceof ApiError && error.code === 'ASSISTANT_DISABLED') {
+      emit('assistant-disabled')
+      return
+    }
     chatError.value = error instanceof ApiError && error.status === 404
       ? '问答服务暂时不可用，请稍后重试'
       : errorMessage(error, '问答暂时不可用，请稍后重试')
@@ -840,16 +855,18 @@ function unbindChatViewport(): void {
  * 避免标题/快捷问题/输入框贴顶、下方出现整块空白。
  */
 function normalizeIdleChatDockHeight(): void {
-  if (!chatDockActive.value && chatDockHeight.value > CHAT_DOCK_DEFAULT_HEIGHT) {
+  if (!chatDockEngaged.value && chatDockHeight.value > CHAT_DOCK_DEFAULT_HEIGHT) {
     chatDockHeight.value = CHAT_DOCK_DEFAULT_HEIGHT
   }
 }
 
-/** 有对话或正在输入时，把对话容器抬到展开高度（保留用户已拖得更高的高度）。 */
+/** 有对话时展开为大面积对话面板；仅输入草稿时只小幅抬升。 */
 function expandChatDockForActive(): void {
   const max = measureChatDockMaxHeight()
   chatDockMaxHeight.value = max
-  const target = Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+  const target = chatDockActive.value
+    ? Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+    : Math.min(max, CHAT_DOCK_COMPOSE_HEIGHT)
   if (chatDockHeight.value < target) {
     chatDockHeight.value = target
   }
@@ -859,7 +876,7 @@ function setChatDockHeight(height: number, max = chatDockMaxHeight.value): void 
   const clamped = clampChatDockHeight(height, max)
   chatDockHeight.value = clamped
   // 自动展开期间用户主动拖拽/键盘调节时，以手动高度为准，清空草稿或会话后不回滚覆盖。
-  if (chatDockActive.value) {
+  if (chatDockEngaged.value) {
     chatDockManualHeight = true
     if (chatDockHeightBeforeCompose !== null) {
       chatDockHeightBeforeCompose = clamped
@@ -1029,6 +1046,7 @@ function dismissGreeting(): void {
 
 function dismissGreetingToday(): void {
   if (muted.value) {
+    mutedInMemory = ''
     try {
       window.localStorage.removeItem(ASSISTANT_GREETING_DND_STORAGE_KEY)
     } catch { /* 受限存储中仅更新本页状态 */ }
@@ -1036,13 +1054,14 @@ function dismissGreetingToday(): void {
     return
   }
   muteAssistantGreetingToday()
+  if (!isAssistantGreetingMutedToday()) mutedInMemory = currentDateKey()
   muted.value = true
   dismissGreeting()
 }
 
 function showCompanion(): void {
   if (visible.value || dragging.value) return
-  muted.value = isAssistantGreetingMutedToday()
+  muted.value = remindersMuted()
   const paused = greetingPaused.value
   greetingVisible.value = true
   startGreetingCountdown(12_000)
@@ -1069,7 +1088,7 @@ function onFabEnter(): void {
   fabHovered.value = true
   scheduleAutoCollapse()
   window.clearTimeout(hoverTimer)
-  if (greetingVisible.value || isAssistantGreetingMutedToday()) return
+  if (greetingVisible.value || remindersMuted()) return
   hoverTimer = window.setTimeout(() => {
     if (!visible.value && !dragState && !greetingVisible.value) showCompanion()
   }, 550)
@@ -1087,8 +1106,23 @@ function openCompanionMenu(): void {
   showCompanion()
 }
 
+function focusCompanionMenu(): void {
+  openCompanionMenu()
+  void nextTick(() => greetingRef.value?.querySelector<HTMLButtonElement>('.xiaoxi-companion__action')?.focus())
+}
+
+function followCompanionLink(): void {
+  const path = companionNote.value?.action?.path
+  if (path) {
+    dismissGreeting()
+    go(path)
+  } else {
+    openFromGreeting()
+  }
+}
+
 function maybeShowGreeting(): void {
-  if (visible.value || isAssistantGreetingMutedToday()) {
+  if (visible.value || remindersMuted()) {
     return
   }
   greetingVisible.value = true
@@ -1201,7 +1235,16 @@ function onFabPointerMove(event: PointerEvent): void {
   if (event.cancelable) {
     event.preventDefault()
   }
-  // 箭头始终沿右侧滑动，位置按展开后的悬浮球宽度保存。
+  // 从侧边箭头向左拖出：恢复动画角色精灵，并继续跟随指针自由拖动。
+  if (
+    edgeTab.value
+    && dx <= -ASSISTANT_EDGE_PULL_OUT
+    && Math.abs(dx) > Math.abs(dy) * 1.2
+  ) {
+    edgeTab.value = false
+    fabHovered.value = false
+  }
+  // 箭头仅沿右侧上下滑动，位置按展开后的悬浮球宽度保存；拖出后按普通悬浮球自由拖动。
   const x = edgeTab.value ? viewport.value.width - fabSize.value.width : state.originX + dx
   position.value = clampAssistantPosition(
     { x, y: state.originY + dy },
@@ -1252,6 +1295,7 @@ function onFabTouchEnd(event: TouchEvent): void {
 
 function handleKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && greetingVisible.value) {
+    if (greetingRef.value?.contains(document.activeElement)) fabRef.value?.focus()
     dismissGreeting()
     return
   }
@@ -1268,7 +1312,6 @@ watch(visible, (open) => {
     edgeTab.value = false
     dismissGreeting()
     greetingNow.value = new Date()
-    activeQuestion.value = null
     chatDockManualHeight = false
     bindChatViewport()
     void refreshAll()
@@ -1290,27 +1333,42 @@ watch(visible, (open) => {
 
 watch([chatDraft, chatError, chatDockCompact, chatDockBaseHeight], autoResizeChatInput, { flush: 'post' })
 
-// 有对话或输入框开始输入文字时，对话容器自动丝滑弹开；清空会话/草稿后回到默认紧凑高度。
-watch(chatDockActive, (active, wasActive) => {
-  if (!visible.value || active === wasActive) {
+// 输入草稿只小幅抬升并显示小占位；真正开始对话才展开到大面板并挤开其余功能，清空会话后回到默认紧凑高度。
+watch([hasConversation, chatComposing], ([conversation, composing], [wasConversation, wasComposing]) => {
+  if (!visible.value) {
+    return
+  }
+  if (conversation === wasConversation && composing === wasComposing) {
     return
   }
   syncChatDockHeightBounds()
   const max = chatDockMaxHeight.value
-  if (active) {
-    chatDockManualHeight = false
-    if (!hasConversation.value) {
+  if (conversation) {
+    if (!wasConversation) {
+      chatDockManualHeight = false
+      chatDockHeightBeforeCompose = null
+    }
+    if (!chatDockManualHeight) {
+      const target = Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+      if (chatDockHeight.value < target) {
+        chatDockHeight.value = target
+      }
+    }
+  } else if (composing) {
+    if (!wasComposing) {
       chatDockHeightBeforeCompose = chatDockBaseHeight.value
     }
-    const target = Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
-    if (chatDockHeight.value < target) {
-      chatDockHeight.value = target
+    if (!chatDockManualHeight) {
+      const target = Math.min(max, CHAT_DOCK_COMPOSE_HEIGHT)
+      if (chatDockHeight.value < target) {
+        chatDockHeight.value = target
+      }
     }
   } else {
     const restore = chatDockHeightBeforeCompose ?? CHAT_DOCK_DEFAULT_HEIGHT
     chatDockHeightBeforeCompose = null
     if (!chatDockManualHeight) {
-      // 精确恢复输入前的用户高度（包括 132/180px 紧凑高度），不要强制抬回 232px。
+      // 精确恢复输入前的用户高度（包括 132/148px 紧凑高度）。
       chatDockHeight.value = clampChatDockHeight(restore, max)
     }
     chatDockManualHeight = false
@@ -1335,7 +1393,7 @@ watch(autoCollapsePaused, (paused) => {
 watch(() => route.fullPath, () => {
   dismissGreeting()
   if (visible.value) {
-    visible.value = false
+    closePanel()
   }
 })
 
@@ -1351,6 +1409,8 @@ onMounted(() => {
   }
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleWindowResize)
+  document.addEventListener('pointerdown', handleOutsidePanelInteract, true)
+  document.addEventListener('click', handleOutsidePanelInteract, true)
   restorePosition()
   void refreshAll()
   maybeShowGreeting()
@@ -1363,6 +1423,8 @@ onBeforeUnmount(() => {
   chatRequestSeq += 1
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', handleWindowResize)
+  document.removeEventListener('pointerdown', handleOutsidePanelInteract, true)
+  document.removeEventListener('click', handleOutsidePanelInteract, true)
   cleanupDragListeners()
   cleanupChatDockResize()
   unbindChatViewport()
@@ -1380,6 +1442,7 @@ onBeforeUnmount(() => {
       <section
         v-if="visible"
         id="xiaoxi-panel"
+        ref="panelRef"
         class="xiaoxi-panel"
         :class="`xiaoxi-skin--${assistantSkin}`"
         :style="chatViewportStyle"
@@ -1453,55 +1516,18 @@ onBeforeUnmount(() => {
         </header>
 
         <div class="xiaoxi-panel__body">
-          <section class="xiaoxi-welcome" aria-label="小析问候与快捷提问">
+          <!-- 整合后：欢迎区只保留动态问候；提问统一收敛到对话框上方「示例问题」，不再重复渲染快捷提问与本地摘要气泡。 -->
+          <section class="xiaoxi-welcome" aria-label="小析问候">
             <p class="xiaoxi-welcome__greeting" role="status" aria-live="polite">{{ greeting }}</p>
-            <div class="xiaoxi-quick" role="group" aria-label="快捷提问">
-              <button
-                v-for="question in quickQuestions"
-                :key="question.key"
-                type="button"
-                class="xiaoxi-quick__item"
-                :class="{ 'xiaoxi-quick__item--active': activeQuestion?.key === question.key }"
-                :title="question.label"
-                @click="askQuick(question)"
-              >
-                {{ question.label }}
-              </button>
-            </div>
-            <Transition name="xiaoxi-reply">
-              <div v-if="quickReply" class="xiaoxi-reply" aria-live="polite">
-                <p class="xiaoxi-reply__question">{{ activeQuestion?.label }}</p>
-                <p class="xiaoxi-reply__answer">{{ quickReply.answer }}</p>
-                <p class="xiaoxi-reply__disclaimer" role="note">{{ ASSISTANT_CHAT_DISCLAIMER }}</p>
-                <div class="xiaoxi-reply__actions">
-                  <button
-                    v-if="quickReply.action"
-                    type="button"
-                    class="xiaoxi-reply__action"
-                    @click="go(quickReply.action.path)"
-                  >
-                    {{ quickReply.action.label }}
-                    <el-icon aria-hidden="true"><ArrowRight /></el-icon>
-                  </button>
-                  <button
-                    type="button"
-                    class="xiaoxi-reply__ai-btn"
-                    :disabled="chatLoading"
-                    title="把这个问题发送到下方 AI 对话，结合你的数据给出更详细建议"
-                    @click="askQuickWithAi"
-                  >
-                    AI 深入回答
-                    <el-icon aria-hidden="true"><Promotion /></el-icon>
-                  </button>
-                </div>
-              </div>
-            </Transition>
           </section>
 
           <section class="xiaoxi-section" aria-label="今日天气与运动建议">
             <div class="xiaoxi-section__head">
               <h3>天气与运动建议</h3>
-              <span v-if="weather" class="xiaoxi-muted">{{ weather.city }} · {{ weather.adcode }}</span>
+              <div class="xiaoxi-section__tools">
+                <span v-if="weather" class="xiaoxi-muted">{{ weather.city }} · {{ weather.adcode }}</span>
+                <button type="button" class="xiaoxi-link-btn" @click="go('/student/ext/venues')">附近运动场所</button>
+              </div>
             </div>
             <div v-if="weatherError" class="xiaoxi-error" role="alert">
               <span>{{ weatherError }}</span>
@@ -1534,7 +1560,17 @@ onBeforeUnmount(() => {
           <section class="xiaoxi-section" aria-label="今日概览">
             <div class="xiaoxi-section__head">
               <h3>今日概览</h3>
-              <span v-if="summary" class="xiaoxi-chip">未读 {{ summary.unreadNotifications }}</span>
+              <div class="xiaoxi-section__tools">
+                <button type="button" class="xiaoxi-link-btn" @click="go('/student/growth/consents')">授权设置</button>
+                <button
+                  v-if="summary"
+                  type="button"
+                  class="xiaoxi-chip xiaoxi-chip--action"
+                  @click="go('/notifications')"
+                >
+                  通知 · 未读 {{ summary.unreadNotifications }}
+                </button>
+              </div>
             </div>
             <div v-if="summaryError" class="xiaoxi-error" role="alert">
               <span>{{ summaryError }}</span>
@@ -1547,7 +1583,10 @@ onBeforeUnmount(() => {
                 <div class="xiaoxi-block">
                   <div class="xiaoxi-block__head">
                     <h4>今日待执行课次</h4>
-                    <span class="xiaoxi-muted">{{ summary.todaySessions.length }} 个</span>
+                    <div class="xiaoxi-section__tools">
+                      <span class="xiaoxi-muted">{{ summary.todaySessions.length }} 个</span>
+                      <button type="button" class="xiaoxi-link-btn" @click="go('/student/growth/plan')">今日计划</button>
+                    </div>
                   </div>
                   <template v-if="summary.consents.training">
                     <ul v-if="summary.todaySessions.length > 0" class="xiaoxi-list">
@@ -1608,7 +1647,12 @@ onBeforeUnmount(() => {
                       {{ summary.training3d.authorized ? '参考单位（分钟×RPE）' : '开启训练授权后汇总' }}
                     </span>
                   </div>
-                  <div class="xiaoxi-metric">
+                  <button
+                    type="button"
+                    class="xiaoxi-metric xiaoxi-metric--action"
+                    title="查看饮食参考"
+                    @click="go('/student/growth/meals')"
+                  >
                     <span class="xiaoxi-metric__label">近 3 天饮食参考</span>
                     <strong class="xiaoxi-metric__value xiaoxi-metric__value--small">{{ dietText }}</strong>
                     <span class="xiaoxi-metric__sub">
@@ -1617,7 +1661,11 @@ onBeforeUnmount(() => {
                       </template>
                       <template v-else>开启营养授权后汇总</template>
                     </span>
-                  </div>
+                    <span class="xiaoxi-metric__link">
+                      饮食参考
+                      <el-icon aria-hidden="true"><ArrowRight /></el-icon>
+                    </span>
+                  </button>
                 </div>
 
                 <div
@@ -1662,7 +1710,7 @@ onBeforeUnmount(() => {
               <span class="xiaoxi-chip">相关性参考</span>
             </div>
             <p class="xiaoxi-mood-intro">
-              选择此刻的心情标签（可选），小析会结合已授权的训练与饮食摘要，生成 1–2 句状态参考。
+              选一个此刻的心情标签（可选），小析会结合已授权摘要生成 1–2 句状态参考。
             </p>
             <div class="xiaoxi-mood-chips" role="group" aria-label="心情标签">
               <button
@@ -1704,40 +1752,37 @@ onBeforeUnmount(() => {
                 <span> · {{ formatAssistantTime(moodHint.generatedAt) }}</span>
               </footer>
             </div>
-            <p v-else class="xiaoxi-note xiaoxi-note--strong">
-              {{ ASSISTANT_DISCLAIMER_FALLBACK }}
-            </p>
           </section>
 
-          <section class="xiaoxi-section" aria-label="快捷入口">
-            <div class="xiaoxi-section__head">
-              <h3>快捷入口</h3>
-              <span class="xiaoxi-muted">前往对应页面</span>
-            </div>
-            <div class="xiaoxi-links">
-              <button
-                v-for="link in quickLinks"
-                :key="link.path"
-                type="button"
-                class="xiaoxi-link"
-                @click="go(link.path)"
-              >
-                <span class="xiaoxi-link__text">
-                  <strong>{{ link.label }}</strong>
-                  <small>{{ link.hint }}</small>
-                </span>
-                <el-icon aria-hidden="true"><ArrowRight /></el-icon>
-              </button>
-            </div>
-          </section>
-
-          <!-- 单滚动容器：仅放问候/天气/概览/状态/快捷入口等信息卡片；对话消息在底部「对话问答」容器内独立滚动。 -->
+          <!-- 单滚动容器：仅放问候/天气/概览/状态等差异化信息卡片；页面入口已就近并入各卡片，不再重复单列快捷入口。 -->
         </div>
+
+        <!-- 对话框上级示例问题：单行小胶囊，不占对话容器空间，开始对话后自动隐藏。 -->
+        <section v-if="!hasConversation" class="xiaoxi-chat-samples" aria-label="示例问题">
+          <span class="xiaoxi-chat-samples__label">示例问题</span>
+          <div class="xiaoxi-chat-samples__list">
+            <button
+              v-for="question in chatQuickQuestions"
+              :key="question"
+              type="button"
+              class="xiaoxi-chat__quick-item"
+              :title="question"
+              :disabled="chatLoading"
+              @click="askChatQuestion(question)"
+            >
+              {{ question }}
+            </button>
+          </div>
+        </section>
 
         <section
           ref="chatDockRef"
           class="xiaoxi-chat xiaoxi-chat--docked"
-          :class="{ 'xiaoxi-chat--compact': chatDockCompact, 'xiaoxi-chat--active': chatDockActive }"
+          :class="{
+            'xiaoxi-chat--compact': chatDockCompact,
+            'xiaoxi-chat--active': chatDockActive,
+            'xiaoxi-chat--composing': chatDockComposing,
+          }"
           :style="{ height: `${chatDockBaseHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
           aria-label="对话问答"
           @transitionend="onChatDockTransitionEnd"
@@ -1773,6 +1818,10 @@ onBeforeUnmount(() => {
               清空会话
             </button>
           </div>
+          <p v-if="chatDockComposing" class="xiaoxi-chat__composing" role="status">
+            <span class="xiaoxi-chat__composing-dot" aria-hidden="true"></span>
+            <span>正在输入… 发送后小析会结合你的脱敏摘要回答</span>
+          </p>
           <section v-if="chatDockActive" ref="chatStreamRef" class="xiaoxi-chat__stream" aria-label="对话问答记录">
             <div
               ref="chatMessagesRef"
@@ -1824,18 +1873,6 @@ onBeforeUnmount(() => {
                   </div>
                 </div>
               </template>
-              <div v-if="!hasConversation && chatComposing" class="xiaoxi-chat__composing">
-                <span class="xiaoxi-chat__avatar" aria-hidden="true">
-                  <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
-                </span>
-                <div class="xiaoxi-chat__bubble">
-                  <div class="xiaoxi-chat__ai-label" role="note">AI生成 · 仅供参考，不构成医疗或心理诊断</div>
-                  <p class="xiaoxi-chat__text">可以问我今日训练安排、成绩短板、饮食搭配、天气与运动建议，或系统操作入口；我会只结合你本人的脱敏摘要回答。</p>
-                  <footer class="xiaoxi-chat__meta">
-                    <span class="xiaoxi-chat__source">规则模板 · 未使用模型输出</span>
-                  </footer>
-                </div>
-              </div>
               <template v-if="chatLoading && chatPendingText">
                 <div class="xiaoxi-chat__message xiaoxi-chat__message--user">
                   <div class="xiaoxi-chat__bubble">
@@ -1851,23 +1888,11 @@ onBeforeUnmount(() => {
               </template>
             </div>
           </section>
-          <div class="xiaoxi-chat__quick" role="group" aria-label="快捷推荐问题">
-            <button
-              v-for="question in chatQuickQuestions"
-              :key="question"
-              type="button"
-              class="xiaoxi-chat__quick-item"
-              :title="question"
-              :disabled="chatLoading"
-              @click="askChatQuestion(question)"
-            >
-              {{ question }}
-            </button>
-          </div>
           <div v-if="chatError" class="xiaoxi-error xiaoxi-chat__error" role="alert">
             <span>{{ chatError }}</span>
             <button type="button" class="xiaoxi-link-btn" :disabled="chatLoading" @click="retryChat">重试</button>
           </div>
+          <p class="xiaoxi-chat__hint">回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。Enter 发送，Shift+Enter 换行。</p>
           <form class="xiaoxi-chat__form" @submit.prevent="handleSendChat">
             <textarea
               ref="chatInputRef"
@@ -1898,7 +1923,6 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </form>
-          <p class="xiaoxi-chat__hint">回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。Enter 发送，Shift+Enter 换行。</p>
         </section>
 
         <footer class="xiaoxi-panel__foot">
@@ -1910,37 +1934,52 @@ onBeforeUnmount(() => {
     <Transition name="xiaoxi-greeting">
       <aside
         v-if="greetingVisible && !visible"
+        ref="greetingRef"
         class="xiaoxi-greeting"
         :class="`xiaoxi-skin--${assistantSkin}`"
         :data-xiaoxi-skin="assistantSkin"
         :style="greetingBubbleStyle"
-        aria-label="小析问候"
-        title="点击打开小析问答"
+        aria-label="小析互动与提醒"
         @click="openFromGreeting"
         @mouseenter="pauseGreetingCountdown"
         @mouseleave="resumeGreetingCountdown"
+        @focusin="pauseGreetingCountdown"
+        @focusout="resumeGreetingCountdown"
+        @pointerdown="scheduleAutoCollapse"
       >
-        <span class="xiaoxi-greeting__avatar" aria-hidden="true">
-          <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
-        </span>
-        <div class="xiaoxi-greeting__body">
-          <button type="button" class="xiaoxi-greeting__text" @click.stop="openFromGreeting">
-            {{ proactiveGreeting.text }}
+        <div class="xiaoxi-greeting__actions">
+          <strong>{{ companionNote?.title ?? '小析' }}</strong>
+          <button type="button" class="xiaoxi-greeting__dnd" @click.stop="dismissGreetingToday">
+            {{ muted ? '恢复提醒' : '今日免打扰' }}
           </button>
-          <div class="xiaoxi-greeting__actions">
-            <button type="button" class="xiaoxi-greeting__dnd" @click.stop="dismissGreetingToday">
-              今日免打扰
-            </button>
-            <button
-              type="button"
-              class="xiaoxi-greeting__close"
-              aria-label="关闭问候气泡"
-              title="关闭"
-              @click.stop="dismissGreeting"
-            >
-              ×
-            </button>
-          </div>
+          <button
+            type="button" class="xiaoxi-greeting__close" aria-label="关闭问候气泡"
+            title="关闭" @click.stop="dismissGreeting"
+          >
+            <el-icon aria-hidden="true"><Close /></el-icon>
+          </button>
+        </div>
+        <div class="xiaoxi-greeting__body">
+          <span class="xiaoxi-greeting__avatar" aria-hidden="true">
+            <XiaoXiMascot :key="pokeTick" :state="mascotState" :skin="assistantSkin" />
+          </span>
+          <button type="button" class="xiaoxi-greeting__text" @click.stop="followCompanionLink">
+            <span aria-live="polite">{{ companionNote?.text ?? proactiveGreeting.text }}</span>
+            <span v-if="companionNote?.action" class="xiaoxi-companion__link">
+              {{ companionNote.action.label }}<el-icon aria-hidden="true"><ArrowRight /></el-icon>
+            </span>
+          </button>
+        </div>
+        <div class="xiaoxi-companion" role="group" aria-label="和小析互动" @click.stop>
+          <button
+            v-for="item in companionActions" :key="item.topic" type="button"
+            class="xiaoxi-companion__action" :data-topic="item.topic"
+            :aria-pressed="companionNote?.topic === item.topic"
+            @click="interact(item.topic)"
+          >
+            <el-icon aria-hidden="true"><component :is="item.icon" /></el-icon>
+            {{ item.label }}
+          </button>
         </div>
       </aside>
     </Transition>
@@ -1963,19 +2002,23 @@ onBeforeUnmount(() => {
       :style="fabStyle"
       :aria-expanded="visible"
       aria-controls="xiaoxi-panel"
-      aria-label="打开小析助手"
-      :title="edgeTab ? '小析 · 点击打开，上下拖动调整位置' : '小析 · 点击打开，拖动移动'"
+      :aria-label="edgeTab ? '向左拖出小析精灵，或点击打开小析助手' : '打开小析助手'"
+      :title="edgeTab ? '小析 · 上下拖动调整位置，向左拖出展开角色，点击打开' : '小析 · 点击打开，拖动移动，右键或长按互动'"
+      aria-keyshortcuts="Shift+F10 ArrowUp"
+      @contextmenu.prevent="openCompanionMenu"
+      @keydown.shift.f10.prevent="focusCompanionMenu"
+      @keydown.up.prevent="focusCompanionMenu"
       @click="onFabClick"
       @pointerdown="onFabPointerDown"
       @touchend="onFabTouchEnd"
-      @mouseenter="fabHovered = true; scheduleAutoCollapse()"
-      @mouseleave="fabHovered = false"
+      @mouseenter="onFabEnter"
+      @mouseleave="onFabLeave"
       @focus="fabHovered = true; scheduleAutoCollapse()"
       @blur="fabHovered = false"
     >
       <el-icon v-if="edgeTab" class="xiaoxi-fab__arrow" aria-hidden="true"><ArrowLeft /></el-icon>
       <span v-else class="xiaoxi-fab__mascot" aria-hidden="true">
-        <XiaoXiMascot :state="mascotState" :skin="assistantSkin" />
+        <XiaoXiMascot :key="pokeTick" :state="mascotState" :skin="assistantSkin" />
       </span>
       <span class="xiaoxi-fab__label">小析</span>
     </button>
@@ -1996,22 +2039,21 @@ onBeforeUnmount(() => {
   pointer-events: auto;
 }
 
-/* 收起态：默认贴右侧边缘的半透明吉祥物小气泡，可拖到任意位置 */
+/* 仅保留透明的拖动热区，角色本身没有球形底板。 */
 .xiaoxi-fab {
   position: fixed;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  padding: 4px;
+  width: 72px;
+  height: 72px;
+  padding: 0;
   box-sizing: border-box;
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-surface);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-popover);
-  opacity: 0.55;
+  box-shadow: none;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -2024,18 +2066,27 @@ onBeforeUnmount(() => {
     transform var(--motion-fast);
 }
 
-.xiaoxi-fab--docked {
-  border-right: 0;
-  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
-}
-
 .xiaoxi-fab--edge {
   width: 30px;
+  border: 1px solid var(--color-primary-border);
+  border-right: 0;
   border-radius: 15px 0 0 15px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
   opacity: 0.7;
   cursor: ns-resize;
+  animation: xiaoxi-edge-tab-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes xiaoxi-edge-tab-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 0.7;
+    transform: translateX(0);
+  }
 }
 
 .xiaoxi-fab--edge::after {
@@ -2051,8 +2102,8 @@ onBeforeUnmount(() => {
   transition: none;
 }
 
-.xiaoxi-fab:hover,
-.xiaoxi-fab:focus-visible {
+.xiaoxi-fab--edge:hover,
+.xiaoxi-fab--edge:focus-visible {
   opacity: 1;
   border-color: var(--color-primary);
   background: var(--color-bg-surface);
@@ -2067,7 +2118,7 @@ onBeforeUnmount(() => {
   transform: scale(0.96);
 }
 
-/* 悬浮球悬停/聚焦时在正上方显示名字浮签：绝对定位、不占用静态宽度，默认仍是 56px 圆形气泡。 */
+/* 短暂悬停显示名字，互动卡展开时让出位置。 */
 .xiaoxi-fab::after {
   content: '小析';
   position: absolute;
@@ -2089,10 +2140,29 @@ onBeforeUnmount(() => {
     transform var(--motion-fast);
 }
 
-.xiaoxi-fab:hover::after,
+.xiaoxi-fab:not(.xiaoxi-fab--dragging):hover::after,
 .xiaoxi-fab:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+.xiaoxi-greeting ~ .xiaoxi-fab::after {
+  display: none;
+}
+
+.xiaoxi-fab.xiaoxi-skin--cartoon .xiaoxi-fab__mascot {
+  width: 100%;
+  height: 100%;
+  transform: translateY(-4%) scale(1.12);
+  transition: transform 180ms ease-out;
+}
+
+.xiaoxi-fab.xiaoxi-skin--cartoon:hover .xiaoxi-fab__mascot {
+  transform: translateY(-6%) rotate(-5deg) scale(1.17);
+}
+
+.xiaoxi-fab.xiaoxi-skin--cartoon.xiaoxi-fab--dragging .xiaoxi-fab__mascot {
+  transform: translateY(-6%) rotate(7deg) scale(1.12);
 }
 
 .xiaoxi-fab__mascot {
@@ -2100,8 +2170,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 62px;
+  height: 62px;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -2152,10 +2222,13 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 37;
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  width: min(260px, calc(100vw - 24px));
-  padding: 10px 11px 8px;
+  flex-direction: column;
+  gap: 8px;
+  width: min(292px, calc(100vw - 24px));
+  padding: 10px 12px 8px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-surface);
@@ -2168,27 +2241,25 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   box-sizing: border-box;
-  padding: 2px;
-  border-radius: 50%;
-  border: 1px solid var(--color-primary-border);
-  background: var(--color-primary-soft);
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
 }
 
 .xiaoxi-greeting__body {
-  flex: 1;
+  flex: none;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
 }
 
 .xiaoxi-greeting__text {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -2216,6 +2287,62 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
+}
+
+.xiaoxi-greeting__actions strong {
+  margin-right: auto;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.xiaoxi-companion__link {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.xiaoxi-companion {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--color-border-light);
+  cursor: default;
+}
+
+.xiaoxi-companion__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 4px;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.xiaoxi-companion__action .el-icon {
+  color: var(--color-primary);
+  font-size: 17px;
+}
+
+.xiaoxi-companion__action:hover,
+.xiaoxi-companion__action[aria-pressed="true"] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.xiaoxi-companion__action:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
 }
 
 .xiaoxi-greeting__dnd {
@@ -2298,8 +2425,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   box-sizing: border-box;
   padding: 3px;
   border-radius: 50%;
@@ -2333,7 +2460,7 @@ onBeforeUnmount(() => {
 .xiaoxi-poke-bubble {
   position: absolute;
   left: 14px;
-  top: 70px;
+  top: 78px;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -2356,8 +2483,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--color-primary-soft);
   border: 1px solid var(--color-primary-border);
@@ -2491,25 +2618,20 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-welcome {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-soft);
+  /* 整合后不再套一层快捷提问卡片，只保留一条紧凑问候，减少与下方概览/示例问题的占位重复。 */
+  min-width: 0;
 }
 
 .xiaoxi-welcome__greeting {
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-md);
-  border-top-left-radius: var(--radius-sm);
-  background: var(--color-bg-surface);
+  padding: 8px 10px;
+  border: 0;
+  border-left: 2px solid var(--color-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-primary-soft);
   color: var(--color-text-primary);
   font-size: var(--text-sm);
-  line-height: 1.7;
+  line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
@@ -2709,6 +2831,19 @@ onBeforeUnmount(() => {
   margin-bottom: 10px;
 }
 
+.xiaoxi-section__tools {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.xiaoxi-section__tools .xiaoxi-muted {
+  white-space: normal;
+}
+
 .xiaoxi-section__head h3,
 .xiaoxi-block__head h4 {
   margin: 0;
@@ -2742,6 +2877,27 @@ onBeforeUnmount(() => {
   font-size: var(--text-2xs);
   line-height: 1.6;
   white-space: nowrap;
+}
+
+.xiaoxi-chip--action {
+  font: inherit;
+  font-size: var(--text-2xs);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.xiaoxi-chip--action:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.xiaoxi-chip--action:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
 }
 
 .xiaoxi-chip--good {
@@ -2978,6 +3134,41 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
+.xiaoxi-metric--action {
+  appearance: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.xiaoxi-metric--action:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.xiaoxi-metric--action:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.xiaoxi-metric__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+  color: var(--color-primary);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+}
+
+.xiaoxi-metric__link .el-icon {
+  font-size: 11px;
+}
+
 .xiaoxi-metric__label {
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
@@ -3193,8 +3384,9 @@ onBeforeUnmount(() => {
   will-change: height;
 }
 
-/* 输入文字/发送消息触发展开：参考底部弹层节拍，快起慢停、无回弹。 */
-.xiaoxi-chat--docked.xiaoxi-chat--active {
+/* 输入文字小幅抬升、发送消息展开：参考底部弹层节拍，快起慢停、无回弹。 */
+.xiaoxi-chat--docked.xiaoxi-chat--active,
+.xiaoxi-chat--docked.xiaoxi-chat--composing {
   transition:
     height 280ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 240ms ease;
@@ -3212,9 +3404,55 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .xiaoxi-chat--docked,
-  .xiaoxi-chat--docked.xiaoxi-chat--active {
+  .xiaoxi-chat--docked.xiaoxi-chat--active,
+  .xiaoxi-chat--docked.xiaoxi-chat--composing {
     transition: none;
   }
+}
+
+/* 对话框上级的示例问题条：单行小胶囊，横向可滑动，尽量少占高度。 */
+.xiaoxi-chat-samples {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 12px;
+  border-top: 1px solid var(--color-border-light);
+  background: var(--color-bg-surface);
+}
+
+.xiaoxi-chat-samples__label {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-2xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.xiaoxi-chat-samples__list {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.xiaoxi-chat-samples__list::-webkit-scrollbar {
+  display: none;
+}
+
+.xiaoxi-chat-samples .xiaoxi-chat__quick-item {
+  flex: none;
+  width: auto;
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 /* 消息流首次出现：淡入 + 轻微上移，与高度过渡保持同一节奏；移除时立即卸载不拖延状态清理。 */
@@ -3242,7 +3480,6 @@ onBeforeUnmount(() => {
   margin-bottom: 6px;
 }
 
-.xiaoxi-chat--compact .xiaoxi-chat__quick,
 .xiaoxi-chat--compact .xiaoxi-chat__hint {
   display: none;
 }
@@ -3383,8 +3620,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   box-sizing: border-box;
   padding: 1px;
   border-radius: 50%;
@@ -3491,12 +3728,25 @@ onBeforeUnmount(() => {
 }
 
 /* 输入中占位：只渲染头像气泡，不占用消息条数（不计入对话记录）。 */
+/* 输入中占位：只占一行小字，不渲染气泡/免责声明条，避免撑开排版。 */
 .xiaoxi-chat__composing {
+  flex: none;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 6px;
-  min-width: 0;
-  margin-top: auto;
+  margin: 0 0 6px;
+  padding: 0 2px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+}
+
+.xiaoxi-chat__composing-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
 }
 
 .xiaoxi-chat__loading {
@@ -3514,7 +3764,8 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 0;
+  /* 输入区始终吸附在对话容器底部：展开/抬升/收起时输入框与发送按钮位置保持稳定。 */
+  margin-top: auto;
 }
 
 /* 对话问答容器顶部拖拽条：绝对定位压在容器上边框，不占用内部高度。 */
@@ -3644,7 +3895,7 @@ onBeforeUnmount(() => {
 
 .xiaoxi-chat__hint {
   flex: none;
-  margin: 4px 0 0;
+  margin: 0 0 4px;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
   line-height: 1.45;
@@ -3728,8 +3979,8 @@ onBeforeUnmount(() => {
   }
 
   .xiaoxi-brand__mascot {
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
   }
 
   .xiaoxi-panel__foot {
@@ -3770,18 +4021,29 @@ onBeforeUnmount(() => {
   }
 }
 
-.xiaoxi-panel-enter-active,
-.xiaoxi-panel-leave-active {
+.xiaoxi-panel-enter-active {
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: right center;
 }
 
-.xiaoxi-panel-enter-from,
+.xiaoxi-panel-leave-active {
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: right center;
+}
+
+.xiaoxi-panel-enter-from {
+  opacity: 0;
+  transform: translateX(48px);
+}
+
 .xiaoxi-panel-leave-to {
   opacity: 0;
-  transform: translateX(18px);
+  transform: translateX(100%);
 }
 
 @keyframes xiaoxi-spin {
@@ -3810,6 +4072,13 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-md);
 }
 
+/* 欢迎问候与快捷回复气泡同样去掉尾巴小圆角，保持默认档气泡形态统一 */
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-welcome__greeting,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-reply__question,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-reply__answer {
+  border-radius: var(--radius-md);
+}
+
 #xiaoxi-panel.xiaoxi-skin--default .xiaoxi-quick__item,
 #xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__quick-item {
   border-radius: 8px;
@@ -3820,6 +4089,11 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .xiaoxi-fab.xiaoxi-skin--cartoon .xiaoxi-fab__mascot {
+    transition: none;
+    transform: none !important;
+  }
+
   .xiaoxi-panel-enter-active,
   .xiaoxi-panel-leave-active,
   .xiaoxi-greeting-enter-active,
@@ -3835,6 +4109,10 @@ onBeforeUnmount(() => {
   .xiaoxi-fab,
   .xiaoxi-brand__mascot {
     transition: none;
+  }
+
+  .xiaoxi-fab--edge {
+    animation: none;
   }
 
   .xiaoxi-spin {

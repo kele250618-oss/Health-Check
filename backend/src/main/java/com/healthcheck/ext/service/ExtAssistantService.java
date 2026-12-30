@@ -81,6 +81,14 @@ public class ExtAssistantService {
     private static final Pattern ID_CARD_PATTERN = Pattern.compile("(?<!\\d)\\d{17}[\\dXx](?!\\d)");
     private static final Pattern STUDENT_NUMBER_PATTERN = Pattern.compile(
             "(学号|学工号|准考证号|身份证号?|证件号)\\s*(?:是|为|:|：)?\\s*[A-Za-z0-9_-]{3,}");
+    private static final Pattern CHAT_CHANGE_VALUE_PATTERN = Pattern.compile(
+            "(?:改成|改为|改到|改至|变成|变为|变到|换成|换为|换到|替换成|替换为|调到|调成|调至|提高到|提高至"
+                    + "|提升到|提升至|增加到|增至|增加至|降低到|降低至|减少到|减至|降到|降至|设为|设成|设至|做到|考到)"
+                    + "(?:为|成|至)?(-?\\d+(?:\\.\\d+)?)");
+    private static final Pattern CHAT_FROM_TO_VALUE_PATTERN = Pattern.compile(
+            "(?:从|由)[^0-9]{0,8}(-?\\d+(?:\\.\\d+)?)[^0-9]{0,8}(?:到|至|变为|变成|改为|改成|改到|降到|升至)"
+                    + "[^0-9]{0,6}(-?\\d+(?:\\.\\d+)?)");
+    private static final Pattern CHAT_NUMBER_PATTERN = Pattern.compile("-?\\d+(?:\\.\\d+)?");
     private static final int CHAT_HISTORY_ROUNDS = 8;
     private static final int CHAT_HISTORY_ACCEPT_ROUNDS = 10;
     private static final int CHAT_MAX_HISTORY_MESSAGES = CHAT_HISTORY_ACCEPT_ROUNDS * 2;
@@ -108,6 +116,7 @@ public class ExtAssistantService {
     private final TestMapper testMapper;
     private final ResultMapper resultMapper;
     private final AmapWeatherService weatherService;
+    private final ExtFeatureFlagService featureFlagService;
     private final GrowthProfileSupport profileSupport;
     private final ConcurrentHashMap<Long, Deque<Long>> chatRequests = new ConcurrentHashMap<>();
 
@@ -119,7 +128,7 @@ public class ExtAssistantService {
                                ExtLlmRouterService llmRouterService, ExtJsonUtils jsonUtils,
                                ObjectMapper objectMapper, Clock clock, TestMapper testMapper,
                                ResultMapper resultMapper, AmapWeatherService weatherService,
-                               GrowthProfileSupport profileSupport) {
+                               ExtFeatureFlagService featureFlagService, GrowthProfileSupport profileSupport) {
         this.appProperties = appProperties;
         this.extAccessService = extAccessService;
         this.growthAccessService = growthAccessService;
@@ -137,6 +146,7 @@ public class ExtAssistantService {
         this.testMapper = testMapper;
         this.resultMapper = resultMapper;
         this.weatherService = weatherService;
+        this.featureFlagService = featureFlagService;
         this.profileSupport = profileSupport;
     }
 
@@ -195,6 +205,35 @@ public class ExtAssistantService {
                            List<String> usedFacts, LocalDateTime generatedAt) {
     }
 
+    public record AssistantStatusView(boolean enabled, boolean aiEnabled, String modelMode, String modelLabel,
+                                      String reason) {
+    }
+
+    private void requireAssistantEnabled() {
+        if (!featureFlagService.isEnabled(ExtFeatureFlagService.ASSISTANT_ENABLED_FLAG, null)) {
+            throw ApiException.forbidden("ASSISTANT_DISABLED", "小析助手已被管理员停用");
+        }
+    }
+
+    /** 登录态只读可用性接口：只返回展示信息，不暴露 BaseURL、密钥或内部提示词。 */
+    public AssistantStatusView assistantStatus() {
+        SecurityUtils.requireUser();
+        boolean enabled = featureFlagService.isEnabled(ExtFeatureFlagService.ASSISTANT_ENABLED_FLAG, null);
+        Long chatRouteId = llmRouterService.routeProviderId("BIZ", ExtAssistantAdminService.ASSISTANT_CHAT_BIZ);
+        Long moodRouteId = llmRouterService.routeProviderId("BIZ", ExtAssistantAdminService.ASSISTANT_MOOD_HINT_BIZ);
+        String modelMode = (chatRouteId == null && moodRouteId == null) ? "GLOBAL" : "SPECIFIC";
+        String modelLabel = null;
+        if (enabled) {
+            ExtLlmRouterService.Scoped scoped = llmRouterService.effectiveScoped(
+                    new ExtLlmRouterService.RouteContext(null, ExtAssistantAdminService.ASSISTANT_CHAT_BIZ));
+            if (scoped != null) {
+                modelLabel = ExtAssistantAdminService.displayLabel(scoped.cfg());
+            }
+        }
+        return new AssistantStatusView(enabled, true, modelMode, modelLabel,
+                enabled ? null : "小析助手已被管理员停用");
+    }
+
     private record ChatScoreItem(String itemCode, String itemName, String unit, BigDecimal value, BigDecimal points) {
     }
 
@@ -206,7 +245,8 @@ public class ExtAssistantService {
                                      ProfileDtos.ProfileResponse profile) {
     }
 
-    private record ChatDirectReply(String reply, String modelName, String fallbackReason, boolean simulation) {
+    private record ChatDirectReply(String reply, String modelName, String fallbackReason,
+                                   boolean simulationComputed) {
     }
 
     private record ChatWeatherDigest(String city, String weather, String temperature, String advice, boolean degraded) {
@@ -219,6 +259,7 @@ public class ExtAssistantService {
      */
     public ChatView chat(ChatRequest request) {
         SecurityUser user = SecurityUtils.requireUser();
+        requireAssistantEnabled();
         enforceChatRateLimit(user.getId());
         String message = validateChatMessage(request);
         List<ChatTurn> history = normalizeChatHistory(request == null ? null : request.history());
@@ -256,7 +297,7 @@ public class ExtAssistantService {
 
         // 维度画像与单项情景模拟走确定性规则：只用本人当前已发布成绩与现有评分引擎重算，
         // 不让模型自由发挥数字，也不写回任何成绩。
-        ChatDirectReply direct = directRuleReply(user, message, summary, score, profile);
+        ChatDirectReply direct = directRuleReply(user, message, score, profile);
         if (direct != null) {
             if (direct.simulationComputed()) {
                 usedFacts.add("SIMULATION");
@@ -447,19 +488,644 @@ public class ExtAssistantService {
         }
         MyTestSummary latest = published.get(0);
         List<ChatScoreItem> weakItems = new ArrayList<>();
+        List<ChatScoreItem> items = new ArrayList<>();
         List<ResultView> results = resultMapper.findViewsByTestId(latest.getId());
         if (results != null) {
+            results.stream()
+                    .filter(item -> item != null)
+                    .forEach(item -> items.add(toChatScoreItem(item)));
             results.stream()
                     .filter(item -> item != null && item.getPoints() != null)
                     .sorted(Comparator.comparing(ResultView::getPoints))
                     .limit(2)
-                    .forEach(item -> weakItems.add(new ChatScoreItem(
-                            item.getItemName() == null || item.getItemName().isBlank()
-                                    ? item.getItemCode() : item.getItemName(),
-                            item.getPoints())));
+                    .forEach(item -> weakItems.add(toChatScoreItem(item)));
         }
         return new ChatScoreDigest(latest.getTotal(), latest.getGrade(),
-                Boolean.TRUE.equals(latest.getRuleSetDemo()), List.copyOf(weakItems));
+                Boolean.TRUE.equals(latest.getRuleSetDemo()), List.copyOf(weakItems), List.copyOf(items));
+    }
+
+    private static ChatScoreItem toChatScoreItem(ResultView item) {
+        String itemName = item.getItemName() == null || item.getItemName().isBlank()
+                ? item.getItemCode() : item.getItemName();
+        return new ChatScoreItem(item.getItemCode(), itemName, item.getUnit(), item.getValue(), item.getPoints());
+    }
+
+    private ChatProfileDigest chatProfileDigest(SecurityUser user, DailySummaryView summary) {
+        boolean student = "STUDENT".equals(user.getRole());
+        boolean growthEnabled = summary.growthEnabled();
+        boolean consent = student && growthEnabled
+                && growthAccessService.hasConsent(user.getId(), GrowthLabels.P_PROFILE);
+        if (!student || !consent) {
+            return new ChatProfileDigest(student, growthEnabled, consent, null);
+        }
+        try {
+            // 复用体质画像同一套只读计算：维度映射、优势/关注项与未测/未配置状态保持一致。
+            return new ChatProfileDigest(true, true, true,
+                    profileSupport.buildProfile(user.getId(), null));
+        } catch (Exception ex) {
+            return new ChatProfileDigest(true, true, true, null);
+        }
+    }
+
+    private static Map<String, Object> profileFacts(ChatProfileDigest profile) {
+        Map<String, Object> facts = new LinkedHashMap<>();
+        facts.put("growthEnabled", profile.growthEnabled());
+        facts.put("authorized", profile.consent());
+        if (profile.profile() == null) {
+            facts.put("available", false);
+            facts.put("note", !profile.consent()
+                    ? "未开启体质画像与目标模拟授权"
+                    : "暂无可用已发布成绩或画像暂时无法生成");
+            return facts;
+        }
+        ProfileDtos.ProfileResponse p = profile.profile();
+        facts.put("available", true);
+        facts.put("demo", p.demo());
+        facts.put("total", p.total());
+        List<Map<String, Object>> dimensions = new ArrayList<>();
+        for (ProfileDtos.DimensionView dimension : p.dimensions()) {
+            dimensions.add(profileDimensionFacts(dimension));
+        }
+        facts.put("dimensions", dimensions);
+        List<Map<String, Object>> body = new ArrayList<>();
+        for (ProfileDtos.DimensionView dimension : p.bodyDimensions()) {
+            body.add(profileDimensionFacts(dimension));
+        }
+        facts.put("bodyDimensions", body);
+        facts.put("strengths", profileEvidenceFacts(p.strengthItems()));
+        facts.put("focus", profileEvidenceFacts(p.focusCandidates()));
+        facts.put("focusTie", p.focusTie());
+        facts.put("focusNote", p.focusNote());
+        return facts;
+    }
+
+    private static Map<String, Object> profileDimensionFacts(ProfileDtos.DimensionView dimension) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("label", dimension.label());
+        row.put("status", dimension.statusLabel());
+        row.put("items", profileEvidenceFacts(dimension.evidences()));
+        return row;
+    }
+
+    private static List<Map<String, Object>> profileEvidenceFacts(List<ProfileDtos.EvidenceView> evidences) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (ProfileDtos.EvidenceView evidence : evidences) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("itemName", evidence.itemName());
+            row.put("value", evidence.value());
+            row.put("unit", evidence.unit());
+            row.put("points", evidence.points());
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    /**
+     * 读取本人当前已发布成绩，用与「体质画像」页相同的只读逻辑生成维度画像、优势/关注项，
+     * 或用与正式评分相同的引擎重算“只替换一个单项原始值”的情景结果。两条路径都不写回成绩、报告或历史。
+     */
+    private ChatDirectReply directRuleReply(SecurityUser user, String message, ChatScoreDigest score,
+                                            ChatProfileDigest profile) {
+        if (!profile.student()) {
+            return null;
+        }
+        String normalized = normalizeChatText(message);
+        boolean simulationIntent = hasSimulationIntent(normalized);
+        boolean profileIntent = isProfileIntent(normalized);
+        ChatItemMatch match = score == null || score.items().isEmpty()
+                ? new ChatItemMatch(List.of(), normalized)
+                : matchChatItems(normalized, score.items());
+        ChatSimulationValue parsed = null;
+        boolean numberPresent = false;
+        if (match.items().size() == 1) {
+            parsed = parseSimulationValue(match.remainder(), match.items().get(0));
+            numberPresent = parsed.numberPresent();
+        } else if (match.items().size() > 1) {
+            numberPresent = CHAT_NUMBER_PATTERN.matcher(match.remainder()).find();
+        }
+        boolean explicitSimulation = !match.items().isEmpty()
+                ? (numberPresent || simulationIntent)
+                : simulationIntent && (asksToChangeValue(normalized) || CHAT_NUMBER_PATTERN.matcher(normalized).find())
+                && mentionsScoreDomain(normalized);
+        if (explicitSimulation) {
+            return simulationRuleReply(user, score, profile, match, parsed);
+        }
+        if (profileIntent) {
+            if (!profile.growthEnabled()) {
+                return direct("综合提升平台当前未启用，暂时无法生成维度画像与情景模拟。",
+                        "rule-profile-v1", "RULE_PROFILE", false);
+            }
+            if (!profile.consent()) {
+                return direct(profileConsentGuidance(), "rule-profile-v1", "RULE_PROFILE", false);
+            }
+            if (score == null) {
+                return direct("暂无已发布体测成绩；教师发布后，我才能生成维度画像和做情景模拟。",
+                        "rule-profile-v1", "RULE_PROFILE", false);
+            }
+            if (profile.profile() == null) {
+                return direct("画像暂时无法生成，请稍后重试；也可以到「体质画像」页查看。",
+                        "rule-profile-v1", "RULE_PROFILE", false);
+            }
+            String reply = formatProfileReply(profile.profile());
+            if (containsAny(normalized, "模拟", "情景")) {
+                reply += "需要做单项情景模拟时，请直接告诉我项目名称和新的原始值（例如“把 50 米跑改成 7.99 秒”），"
+                        + "我只会替换这一项并使用同一评分规则重算，不写回成绩。";
+            }
+            return direct(reply, "rule-profile-v1", "RULE_PROFILE", false);
+        }
+        if (simulationIntent && mentionsScoreDomain(normalized)) {
+            return simulationRuleReply(user, score, profile, match, parsed);
+        }
+        return null;
+    }
+
+    private ChatDirectReply simulationRuleReply(SecurityUser user, ChatScoreDigest score, ChatProfileDigest profile,
+                                                ChatItemMatch match, ChatSimulationValue parsed) {
+        if (!profile.growthEnabled()) {
+            return direct("综合提升平台当前未启用，暂时无法生成维度画像与情景模拟。",
+                    "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+        if (!profile.consent()) {
+            return direct(profileConsentGuidance(), "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+        if (score == null) {
+            return direct("暂无已发布体测成绩；教师发布后，我才能生成维度画像和做情景模拟。",
+                    "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+        if (match.items().isEmpty()) {
+            String names = simulatableItemNames(profile, score);
+            return direct("情景模拟一次只替换一个单项原始值；请带上项目名称和目标值，例如“把 50 米跑改成 7.99 秒”。"
+                            + (names.isEmpty() ? "本次成绩暂无可模拟项目。" : "本次可模拟项目：" + names + "。"),
+                    "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+        if (match.items().size() > 1) {
+            return direct("一次只模拟一个项目；请只保留一个项目和目标值。",
+                    "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+        if (parsed == null || parsed.error() != null) {
+            return direct(parsed == null ? "请告诉我项目名称和目标原始值。" : parsed.error(),
+                    "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+        ChatScoreItem item = match.items().get(0);
+        try {
+            ProfileDtos.SimulationResponse result = profileSupport.simulate(user.getId(),
+                    new ProfileDtos.SimulationRequest(null, item.itemCode(), parsed.value()));
+            return direct(formatSimulationReply(result), "rule-simulation-v1", "RULE_SIMULATION", true);
+        } catch (ApiException ex) {
+            return direct(formatSimulationError(ex), "rule-simulation-v1", "RULE_SIMULATION", false);
+        } catch (Exception ex) {
+            return direct("情景模拟暂时不可用，请稍后再试；本次没有写回成绩。",
+                    "rule-simulation-v1", "RULE_SIMULATION", false);
+        }
+    }
+
+    private static String profileConsentGuidance() {
+        return "要读取你本人已发布的体测成绩生成维度画像、优势与关注项或做情景模拟，"
+                + "请先在「授权设置」开启「体质画像与目标模拟」授权；开启后我只会读取你本人已发布成绩，"
+                + "情景模拟也不会写回成绩。";
+    }
+
+    private static ChatDirectReply direct(String reply, String modelName, String fallbackReason,
+                                          boolean simulationComputed) {
+        return new ChatDirectReply(reply, modelName, fallbackReason, simulationComputed);
+    }
+
+    private static boolean isProfileIntent(String normalized) {
+        if (containsAny(normalized, "画像", "维度", "优势", "强项", "长处", "关注项", "关注点", "关注项目",
+                "需要关注", "重点关注", "薄弱项", "薄弱项目", "薄弱环节", "弱项", "劣势", "最弱", "最差",
+                "短板", "弱势", "体质")) {
+            return true;
+        }
+        if (!containsAny(normalized, "成绩", "分数", "总分", "得分", "多少分")) {
+            return false;
+        }
+        return !containsAny(normalized, "提高", "提升", "改善", "加强", "怎么练", "如何练", "怎么训练",
+                "如何训练", "训练方法", "练习方法", "建议", "怎么跑", "如何跑");
+    }
+
+    private static boolean hasSimulationIntent(String normalized) {
+        return containsAny(normalized, "如果", "假如", "假设", "要是", "模拟", "情景",
+                "改成", "改为", "改到", "改至", "变成", "变为", "换成", "换为", "替换", "调到", "调成", "调至",
+                "提高到", "提高至", "提升到", "提升至", "增加到", "增至", "降低到", "降低至", "减少到", "减至",
+                "降到", "降至", "设为", "设成", "设至", "能得", "能到", "会得", "多少分", "几分", "会怎样", "能拿");
+    }
+
+    private static boolean asksToChangeValue(String normalized) {
+        return containsAny(normalized, "改成", "改为", "改到", "改至", "变成", "变为", "换成", "换为",
+                "替换成", "替换为", "调到", "调成", "调至", "提高到", "提高至", "提升到", "提升至",
+                "增加到", "增至", "增加至", "降低到", "降低至", "减少到", "减至", "降到", "降至",
+                "设为", "设成", "设至");
+    }
+
+    private static boolean mentionsScoreDomain(String normalized) {
+        return containsAny(normalized, "成绩", "总分", "分数", "得分", "体测", "模拟", "情景",
+                "米跑", "跳远", "引体", "仰卧起坐", "体前屈", "肺活量", "bmi", "跳绳", "身高", "体重");
+    }
+
+    private static String normalizeChatText(String message) {
+        if (message == null) {
+            return "";
+        }
+        // 统一小写并忽略空白，便于识别“50 米跑 / 50米跑”等写法；不改变原始语义。
+        return message.toLowerCase(Locale.ROOT).replace("　", " ").replaceAll("\\s+", "");
+    }
+
+    private static ChatItemMatch matchChatItems(String normalized, List<ChatScoreItem> items) {
+        List<ChatAliasHit> hits = new ArrayList<>();
+        for (ChatScoreItem item : items) {
+            for (String alias : itemAliases(item)) {
+                if (alias.length() < 2) {
+                    continue;
+                }
+                int from = 0;
+                while (from < normalized.length()) {
+                    int index = normalized.indexOf(alias, from);
+                    if (index < 0) {
+                        break;
+                    }
+                    hits.add(new ChatAliasHit(index, index + alias.length(), item));
+                    from = index + alias.length();
+                }
+            }
+        }
+        hits.sort(Comparator.comparingInt((ChatAliasHit hit) -> hit.end() - hit.start()).reversed()
+                .thenComparingInt(ChatAliasHit::start));
+        boolean[] taken = new boolean[normalized.length()];
+        char[] remainder = normalized.toCharArray();
+        LinkedHashSet<String> matchedCodes = new LinkedHashSet<>();
+        List<ChatScoreItem> matchedItems = new ArrayList<>();
+        for (ChatAliasHit hit : hits) {
+            boolean overlap = false;
+            for (int i = hit.start(); i < hit.end(); i++) {
+                if (taken[i]) {
+                    overlap = true;
+                    break;
+                }
+            }
+            if (overlap) {
+                continue;
+            }
+            for (int i = hit.start(); i < hit.end(); i++) {
+                taken[i] = true;
+                remainder[i] = ' ';
+            }
+            if (matchedCodes.add(hit.item().itemCode())) {
+                matchedItems.add(hit.item());
+            }
+        }
+        return new ChatItemMatch(List.copyOf(matchedItems), new String(remainder));
+    }
+
+    private static List<String> itemAliases(ChatScoreItem item) {
+        LinkedHashSet<String> aliases = new LinkedHashSet<>();
+        String name = normalizeChatText(item.itemName());
+        String code = normalizeChatText(item.itemCode());
+        if (!name.isEmpty()) {
+            aliases.add(name);
+        }
+        String base = name.replaceAll("[（(].*?[)）]", "");
+        if (!base.isEmpty()) {
+            aliases.add(base);
+        }
+        if (base.endsWith("往返跑")) {
+            String core = base.substring(0, base.length() - 3);
+            if (core.length() >= 2) {
+                aliases.add(core);
+                aliases.add(core.replace("×", "x"));
+                aliases.add(core.replace("×", "*"));
+            }
+        }
+        if (base.matches("\\d+米跑")) {
+            aliases.add(base.substring(0, base.length() - 1));
+        }
+        if (base.startsWith("1分钟") && base.length() > 3) {
+            String core = base.substring(3);
+            aliases.add(core);
+            aliases.add("一分钟" + core);
+        }
+        if (code.length() >= 2) {
+            aliases.add(code);
+        }
+        switch (code) {
+            case "run50" -> aliases.add("50米");
+            case "run800" -> aliases.add("800米");
+            case "run1000" -> aliases.add("1000米");
+            case "jump" -> aliases.add("跳远");
+            case "sit_reach" -> aliases.add("体前屈");
+            case "pullup" -> aliases.add("引体");
+            case "bmi" -> {
+                aliases.add("体重指数");
+                aliases.add("身体质量指数");
+            }
+            case "vital_capacity" -> aliases.add("肺活量");
+            case "situp" -> aliases.add("仰卧起坐");
+            default -> {
+                // 其余项目使用原始名称/编码，不额外造别名。
+            }
+        }
+        return aliases.stream().filter(alias -> alias.length() >= 2).toList();
+    }
+
+    private static ChatSimulationValue parseSimulationValue(String remainder, ChatScoreItem item) {
+        String number = null;
+        int end = -1;
+        Matcher change = CHAT_CHANGE_VALUE_PATTERN.matcher(remainder);
+        while (change.find()) {
+            number = change.group(1);
+            end = change.end();
+        }
+        if (number == null) {
+            Matcher fromTo = CHAT_FROM_TO_VALUE_PATTERN.matcher(remainder);
+            while (fromTo.find()) {
+                number = fromTo.group(2);
+                end = fromTo.end(2);
+            }
+        }
+        if (number == null) {
+            Matcher first = CHAT_NUMBER_PATTERN.matcher(remainder);
+            if (first.find()) {
+                number = first.group();
+                end = first.end();
+            }
+        }
+        if (number == null) {
+            return new ChatSimulationValue(null,
+                    "请告诉我想把「" + item.itemName() + "」改成多少（" + unitWording(item.unit())
+                            + "，最多两位小数）；我只会替换这一项，不写回成绩。",
+                    false);
+        }
+        BigDecimal value;
+        try {
+            value = new BigDecimal(number);
+        } catch (NumberFormatException ex) {
+            return new ChatSimulationValue(null, "没能识别这个数值，请重新填写一个原始值；本次没有写回成绩。", true);
+        }
+        String trailing = end >= 0 && end <= remainder.length() ? remainder.substring(end) : "";
+        String unitError = simulationUnitError(item, trailing);
+        if (unitError != null) {
+            return new ChatSimulationValue(null, unitError, true);
+        }
+        return new ChatSimulationValue(value, null, true);
+    }
+
+    private static String simulationUnitError(ChatScoreItem item, String trailing) {
+        String tail = trailing == null ? "" : trailing.replaceFirst("^[\\s，,。.、；;：:]+", "");
+        if (tail.startsWith("分钟")) {
+            return "「" + item.itemName() + "」的原始值不是分钟数；请" + unitWording(item.unit())
+                    + "填写原始值（不做单位自动换算），本次没有写回成绩。";
+        }
+        if (tail.startsWith("分")) {
+            return "「" + item.itemName() + "」需要填写原始值（" + unitWording(item.unit())
+                    + "），不是目标分数；本次没有写回成绩。";
+        }
+        String wanted = chatUnitCategory(item.unit());
+        if (wanted.isEmpty()) {
+            return null;
+        }
+        String actual = trailingUnitCategory(tail);
+        if (actual == null || actual.equals(wanted)) {
+            return null;
+        }
+        return "「" + item.itemName() + "」应" + unitWording(item.unit())
+                + "录入，请直接填写该单位的原始值；系统不做单位自动换算，本次没有写回成绩。";
+    }
+
+    private static String chatUnitCategory(String unit) {
+        String value = unit == null ? "" : unit.trim().toLowerCase(Locale.ROOT);
+        if (value.isEmpty()) {
+            return "";
+        }
+        return switch (value) {
+            case "s", "sec" -> "s";
+            case "cm" -> "cm";
+            case "ml" -> "ml";
+            case "kg" -> "kg";
+            case "次", "个", "count" -> "count";
+            default -> "";
+        };
+    }
+
+    private static String trailingUnitCategory(String tail) {
+        if (tail == null || tail.isEmpty()) {
+            return null;
+        }
+        if (tail.startsWith("分钟")) {
+            return "min";
+        }
+        if (tail.startsWith("秒") || tail.startsWith("sec") || tail.startsWith("s")) {
+            return "s";
+        }
+        if (tail.startsWith("厘米") || tail.startsWith("公分") || tail.startsWith("cm")) {
+            return "cm";
+        }
+        if (tail.startsWith("毫升") || tail.startsWith("ml")) {
+            return "ml";
+        }
+        if (tail.startsWith("公斤") || tail.startsWith("千克") || tail.startsWith("kg")) {
+            return "kg";
+        }
+        if (tail.startsWith("次") || tail.startsWith("个")) {
+            return "count";
+        }
+        if (tail.startsWith("米") || tail.startsWith("m")) {
+            return "m";
+        }
+        return null;
+    }
+
+    private static String unitWording(String unit) {
+        String label = unitText(unit);
+        return label.isEmpty() ? "按该项目的录入单位" : "以" + label + "为单位";
+    }
+
+    private static String unitText(String unit) {
+        if (unit == null) {
+            return "";
+        }
+        String trimmed = unit.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        return switch (trimmed.toLowerCase(Locale.ROOT)) {
+            case "s", "sec" -> "秒";
+            case "cm" -> "厘米";
+            case "ml" -> "毫升";
+            case "kg" -> "公斤";
+            case "次", "个", "count" -> "次";
+            default -> trimmed;
+        };
+    }
+
+    private static String simulatableItemNames(ChatProfileDigest profile, ChatScoreDigest score) {
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        if (profile.profile() != null) {
+            List<ProfileDtos.DimensionView> dimensions = new ArrayList<>(profile.profile().dimensions());
+            dimensions.addAll(profile.profile().bodyDimensions());
+            for (ProfileDtos.DimensionView dimension : dimensions) {
+                for (ProfileDtos.EvidenceView evidence : dimension.evidences()) {
+                    if (evidence.value() != null && evidence.direction() != null
+                            && !"RANGE".equals(evidence.direction())) {
+                        names.add(evidence.itemName());
+                    }
+                }
+            }
+        }
+        if (names.isEmpty() && score != null) {
+            for (ChatScoreItem item : score.items()) {
+                if (item.value() != null) {
+                    names.add(item.itemName());
+                }
+            }
+        }
+        return String.join("、", names);
+    }
+
+    private static String formatProfileReply(ProfileDtos.ProfileResponse profile) {
+        StringBuilder builder = new StringBuilder("依据你当前最新一次已发布成绩");
+        if (profile.demo()) {
+            builder.append("（演示规则）");
+        }
+        if (profile.total() != null) {
+            builder.append("（总分 ").append(pointsText(profile.total())).append(" 分）");
+        }
+        builder.append("，维度画像：");
+        List<String> dimensionTexts = new ArrayList<>();
+        for (ProfileDtos.DimensionView dimension : profile.dimensions()) {
+            dimensionTexts.add(dimensionText(dimension));
+        }
+        builder.append(String.join("；", dimensionTexts)).append("。");
+        if (!profile.bodyDimensions().isEmpty()) {
+            List<String> bodyTexts = new ArrayList<>();
+            for (ProfileDtos.DimensionView body : profile.bodyDimensions()) {
+                bodyTexts.add(dimensionText(body));
+            }
+            builder.append("另列").append(String.join("；", bodyTexts))
+                    .append("（单列，不参与优势与关注项判断）。");
+        }
+        builder.append(profile.strengthItems().isEmpty() ? "暂无可比较的优势项目。"
+                : "相对优势：" + evidenceListText(profile.strengthItems()) + "。");
+        builder.append(profile.focusCandidates().isEmpty() ? "暂无可关注的薄弱项目。"
+                : "可关注：" + evidenceListText(profile.focusCandidates()) + "。");
+        if (profile.focusNote() != null && !profile.focusNote().isBlank()) {
+            appendSentence(builder, profile.focusNote());
+        }
+        builder.append("以上仅依据已发布成绩即时计算，未测/未配置维度不参与判断，不写回成绩。");
+        return builder.toString();
+    }
+
+    private static String dimensionText(ProfileDtos.DimensionView dimension) {
+        StringBuilder builder = new StringBuilder(dimension.label()).append(" ").append(dimension.statusLabel());
+        if (!dimension.evidences().isEmpty()) {
+            builder.append("：").append(evidenceListText(dimension.evidences()));
+        }
+        return builder.toString();
+    }
+
+    private static String evidenceListText(List<ProfileDtos.EvidenceView> evidences) {
+        List<String> texts = new ArrayList<>();
+        for (ProfileDtos.EvidenceView evidence : evidences) {
+            List<String> parts = new ArrayList<>();
+            parts.add(evidence.itemName());
+            parts.add(rawValueText(evidence.value()));
+            String unit = unitText(evidence.unit());
+            if (!unit.isEmpty()) {
+                parts.add(unit);
+            }
+            parts.add(pointsText(evidence.points()) + " 分");
+            texts.add(String.join(" ", parts));
+        }
+        return String.join("、", texts);
+    }
+
+    private static String formatSimulationReply(ProfileDtos.SimulationResponse result) {
+        String unit = unitText(result.unit());
+        StringBuilder builder = new StringBuilder("情景模拟（不写回成绩）：把「")
+                .append(result.itemName()).append("」的原始值从 ")
+                .append(rawValueText(result.fromValue())).append(" ").append(unit).append(" 改为 ")
+                .append(rawValueText(result.toValue())).append(" ").append(unit).append("。");
+        builder.append("单项得分 ").append(pointsText(result.beforePoints())).append(" → ")
+                .append(pointsText(result.afterPoints())).append(" 分，其他项目保持原值");
+        if (result.beforeTotal() != null && result.afterTotal() != null) {
+            builder.append("，总分 ").append(pointsText(result.beforeTotal())).append(" → ")
+                    .append(pointsText(result.afterTotal()));
+            if (result.totalDelta() != null) {
+                builder.append("（").append(signedDeltaText(result.totalDelta())).append(" 分）");
+            }
+        } else if (result.afterTotal() != null) {
+            builder.append("，情景总分 ").append(pointsText(result.afterTotal()));
+        }
+        builder.append("。");
+        boolean sameBand = result.beforePoints() != null && result.afterPoints() != null
+                && result.beforePoints().compareTo(result.afterPoints()) == 0
+                && (result.totalDelta() == null || result.totalDelta().compareTo(BigDecimal.ZERO) == 0);
+        if (sameBand) {
+            builder.append("目标值仍在同一评分区间，得分与总分没有变化。");
+        }
+        builder.append("仅替换这一项原始值并用与正式评分相同的引擎重算，不写回成绩、报告或历史记录，也不预测训练效果。");
+        return builder.toString();
+    }
+
+    private static String formatSimulationError(ApiException ex) {
+        List<String> details = new ArrayList<>();
+        if (ex.getFieldErrors() != null && !ex.getFieldErrors().isEmpty()) {
+            for (FieldErrorItem error : ex.getFieldErrors()) {
+                if (error != null && error.message() != null && !error.message().isBlank()) {
+                    details.add(error.message());
+                }
+            }
+        }
+        String detail = details.isEmpty() ? ex.getMessage() : String.join("；", details);
+        if (detail == null || detail.isBlank()) {
+            detail = "这项暂时不能模拟";
+        }
+        return detail + "。本次没有写回成绩。";
+    }
+
+    private static String rawValueText(BigDecimal value) {
+        if (value == null) {
+            return "—";
+        }
+        BigDecimal stripped = value.stripTrailingZeros();
+        if (stripped.scale() < 0) {
+            stripped = stripped.setScale(0);
+        }
+        return stripped.toPlainString();
+    }
+
+    private static String pointsText(BigDecimal value) {
+        if (value == null) {
+            return "—";
+        }
+        return value.setScale(1, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private static String signedDeltaText(BigDecimal value) {
+        String text = pointsText(value);
+        return value != null && value.signum() > 0 ? "+" + text : text;
+    }
+
+    private static void appendSentence(StringBuilder builder, String text) {
+        if (text == null) {
+            return;
+        }
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) {
+            return;
+        }
+        builder.append(trimmed);
+        char last = trimmed.charAt(trimmed.length() - 1);
+        if (last != '。' && last != '！' && last != '？' && last != '!' && last != '?') {
+            builder.append('。');
+        }
+    }
+
+    private record ChatItemMatch(List<ChatScoreItem> items, String remainder) {
+    }
+
+    private record ChatAliasHit(int start, int end, ChatScoreItem item) {
+    }
+
+    private record ChatSimulationValue(BigDecimal value, String error, boolean numberPresent) {
     }
 
     private ChatWeatherDigest chatWeatherDigest() {
@@ -872,6 +1538,7 @@ public class ExtAssistantService {
 
     public MoodHintView moodHint(MoodHintRequest request) {
         SecurityUser student = extAccessService.requireStudent();
+        requireAssistantEnabled();
         String moodTag = normalizeMoodTag(request == null ? null : request.moodTag());
         DailySummaryView summary = buildDailySummary(student);
         boolean safetyTriggered = summary.training3d().discomfortCount() > 0 || "焦虑".equals(moodTag);

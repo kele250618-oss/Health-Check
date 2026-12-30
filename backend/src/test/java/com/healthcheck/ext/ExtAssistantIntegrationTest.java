@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -628,6 +629,100 @@ class ExtAssistantIntegrationTest {
 
         JsonNode other = expectOk(doPost(studentA, BASE + "/chat", map("message", "胸痛")));
         assertThat(other.path("source").asText()).isEqualTo("SAFETY");
+    }
+
+    @Test
+    @Order(9)
+    @DisplayName("问答：读取已发布成绩生成维度画像/优势关注项，并支持只替换单项原始值的情景模拟（不写回）")
+    void chatProfileAndScenarioSimulation() throws Exception {
+        // 学生丙独立夹具：避免其他用例已占用的限流计数，同时保持与 DEMO 规则一致的原始值/得分/总分。
+        jdbc.update("INSERT INTO tests (id, batch_id, student_id, revision, group_code, rule_set_id, status, "
+                + "attempt_type, is_current, total) VALUES (9101, 1, 6, 1, 'DEMO', 1, 'PUBLISHED', 'REGULAR', 1, 70.0)");
+        jdbc.update("INSERT INTO results (test_id, item_code, value, unit, points, contribution) VALUES "
+                + "(9101, 'run50', 9.10, 's', 70.00, 28.0000), (9101, 'jump', 170.00, 'cm', 70.00, 42.0000)");
+        for (String purpose : new String[]{"PROFILE", "TRAINING", "NUTRITION"}) {
+            jdbc.update("INSERT INTO growth_consents (student_id, purpose, version, status, granted_at) "
+                    + "VALUES (6, ?, 'v1', 'ACTIVE', NOW(3)) ON DUPLICATE KEY UPDATE status='ACTIVE', withdrawn_at=NULL",
+                    purpose);
+        }
+        Session studentC = login("student_c");
+
+        JsonNode profile = expectOk(doPost(studentC, BASE + "/chat",
+                map("message", "帮我看看我的维度画像、优势与关注项")));
+        assertThat(profile.path("source").asText()).isEqualTo("RULE");
+        assertThat(profile.path("aiGenerated").asBoolean()).isFalse();
+        assertThat(profile.path("modelName").asText()).isEqualTo("rule-profile-v1");
+        assertThat(profile.path("reply").asText())
+                .contains("维度画像")
+                .contains("速度").contains("50 米跑").contains("9.1 秒")
+                .contains("爆发力").contains("立定跳远").contains("170 厘米")
+                .contains("耐力").contains("未测")
+                .contains("相对优势").contains("可关注")
+                .contains("不写回成绩");
+        assertThat(profile.path("usedFacts").toString()).contains("SCORE").contains("PROFILE");
+        assertThat(profile.path("disclaimer").asText()).contains("仅供参考").contains("不构成医疗或心理诊断");
+
+        // 用户把授权页的功能说明当作请求发来时，应真正读取成绩并给出画像，同时说明如何发起单项情景模拟，
+        // 而不是只把说明文字复述或仅返回“模拟使用说明”。
+        JsonNode capability = expectOk(doPost(studentC, BASE + "/chat",
+                map("message", "读取你本人已发布的体测成绩，生成维度画像、优势与关注项，并支持只替换单项原始值的情景模拟（不写回成绩）。")));
+        assertThat(capability.path("source").asText()).isEqualTo("RULE");
+        assertThat(capability.path("modelName").asText()).isEqualTo("rule-profile-v1");
+        assertThat(capability.path("reply").asText()).contains("维度画像").contains("相对优势")
+                .contains("需要做单项情景模拟").contains("不写回成绩");
+
+        JsonNode simulation = expectOk(doPost(studentC, BASE + "/chat",
+                map("message", "如果我把 50 米跑改成 7.99 秒，总分能到多少？")));
+        assertThat(simulation.path("source").asText()).isEqualTo("RULE");
+        assertThat(simulation.path("modelName").asText()).isEqualTo("rule-simulation-v1");
+        assertThat(simulation.path("usedFacts").toString())
+                .contains("SCORE").contains("PROFILE").contains("SIMULATION");
+        assertThat(simulation.path("reply").asText())
+                .contains("50 米跑").contains("9.1 秒").contains("7.99 秒")
+                .contains("70.0").contains("90.0")
+                .contains("总分").contains("78.0").contains("+8.0")
+                .contains("不写回成绩");
+
+        // 情景模拟只读：成绩/原始值/总均未写回。
+        assertThat(jdbc.queryForObject("SELECT total FROM tests WHERE id=9101", BigDecimal.class))
+                .isEqualByComparingTo("70.0");
+        assertThat(jdbc.queryForObject("SELECT value FROM results WHERE test_id=9101 AND item_code='run50'",
+                BigDecimal.class)).isEqualByComparingTo("9.10");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM results WHERE test_id=9101", Integer.class)).isEqualTo(2);
+
+        JsonNode multiple = expectOk(doPost(studentC, BASE + "/chat",
+                map("message", "如果 50 米跑和立定跳远都改成 90 分会怎样？")));
+        assertThat(multiple.path("reply").asText()).contains("一次只模拟一个项目");
+
+        JsonNode unitMismatch = expectOk(doPost(studentC, BASE + "/chat",
+                map("message", "如果我把立定跳远改成 2 米，会怎样？")));
+        assertThat(unitMismatch.path("reply").asText()).contains("不做单位自动换算").contains("没有写回成绩");
+
+        // 撤回体质画像授权后，不读取也不生成画像/模拟，仅提示授权设置。
+        jdbc.update("UPDATE growth_consents SET status='WITHDRAWN', withdrawn_at=NOW(3) "
+                + "WHERE student_id=6 AND purpose='PROFILE'");
+        try {
+            JsonNode noConsent = expectOk(doPost(studentC, BASE + "/chat", map("message", "我的维度画像是什么？")));
+            assertThat(noConsent.path("reply").asText()).contains("授权设置").contains("体质画像与目标模拟")
+                    .doesNotContain("50 米跑").doesNotContain("9.1 秒");
+            assertThat(noConsent.path("usedFacts").toString()).doesNotContain("PROFILE");
+        } finally {
+            jdbc.update("UPDATE growth_consents SET status='ACTIVE', withdrawn_at=NULL "
+                    + "WHERE student_id=6 AND purpose='PROFILE'");
+        }
+
+        // 非画像问题仍可走模型；模型事实中包含只读画像与维度，供自然语言回答使用。
+        llmMode = "NORMAL";
+        try {
+            JsonNode model = expectOk(doPost(studentC, BASE + "/chat", map("message", "怎么提高 50 米跑？")));
+            assertThat(model.path("source").asText()).isEqualTo("MODEL");
+            assertThat(model.path("modelName").asText()).contains("assistant-mock");
+            assertThat(lastModelRequest).contains("dimensions").contains("strengths")
+                    .contains("focusNote").contains("50 米跑").contains("立定跳远")
+                    .doesNotContain("学生丙").doesNotContain("student_c");
+        } finally {
+            llmMode = "NORMAL";
+        }
     }
 
     // ==================== 辅助 ====================

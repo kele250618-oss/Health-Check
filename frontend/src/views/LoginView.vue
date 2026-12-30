@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Lock, Right, User } from '@element-plus/icons-vue'
@@ -90,6 +90,15 @@ function fillAccount(account: DemoAccount) {
   formRef.value?.clearValidate()
 }
 
+/** 提交失败时把焦点移到首个错误字段（P-01）；兼容 Element Plus 输入框内部 input。 */
+async function focusErrorField(field: string): Promise<void> {
+  await nextTick()
+  const target = document.querySelector<HTMLElement>(
+    field === 'password' ? 'input[autocomplete="current-password"]' : 'input[autocomplete="username"]',
+  )
+  target?.focus()
+}
+
 async function submit() {
   if (submitting.value) return
   errorMessage.value = ''
@@ -110,6 +119,7 @@ async function submit() {
   if (localErrors.length > 0) {
     errorMessage.value = '请检查账号与密码填写'
     errorFields.value = localErrors
+    await focusErrorField(localErrors[0].field)
     return
   }
   submitting.value = true
@@ -140,6 +150,8 @@ async function submit() {
     if (error instanceof ApiError) {
       errorMessage.value = error.message
       errorFields.value = error.fieldErrors
+      const firstField = error.fieldErrors.find((item) => item.field === 'login' || item.field === 'password')?.field
+      if (firstField) await focusErrorField(firstField)
     } else {
       errorMessage.value = '登录失败，请稍后重试'
     }
@@ -183,20 +195,22 @@ onMounted(() => {
           <span>{{ loginNotice }}</span>
         </div>
 
-        <div v-if="errorMessage" class="login-alert" role="alert">
+        <div v-if="errorMessage" id="login-error" class="login-alert" role="alert">
           <strong>{{ errorMessage }}</strong>
           <ul v-if="errorFields.length">
             <li v-for="item in errorFields.slice(0, 3)" :key="item.field">{{ item.message }}</li>
           </ul>
         </div>
 
-        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large" @submit.prevent="submit">
+        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large" :aria-busy="submitting" @submit.prevent="submit">
           <el-form-item label="账号" prop="login">
             <el-input
               v-model="form.login"
               placeholder="请输入账号，例如 student_a"
               autocomplete="username"
               :prefix-icon="User"
+              :aria-invalid="Boolean(errorMessage)"
+              :aria-describedby="errorMessage ? 'login-error' : undefined"
               clearable
               @keyup.enter="submit"
             />
@@ -209,6 +223,8 @@ onMounted(() => {
               autocomplete="current-password"
               show-password
               :prefix-icon="Lock"
+              :aria-invalid="Boolean(errorMessage)"
+              :aria-describedby="errorMessage ? 'login-error' : undefined"
               @focus="handlePasswordFocus"
               @blur="handlePasswordBlur"
               @keydown="handlePasswordKey"
@@ -228,6 +244,7 @@ onMounted(() => {
             size="large"
             native-type="button"
             :loading="submitting"
+            :disabled="submitting"
             @click="submit"
           >
             <span>登录系统</span>

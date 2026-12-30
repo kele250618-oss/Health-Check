@@ -1,4 +1,6 @@
-// 小析「对话问答」输入即弹丝滑展开：功能验证 + 全套界面截图（桌面/移动、浅/深色、默认/卡通、各交互状态）
+// 小析「对话问答」三级形变验证：
+// 默认只有紧凑输入框(148px)+上方一行示例问题 → 输入草稿小幅抬升(220px)+一行小占位 → 发送对话后才展开大面板(560px)并隐藏示例条
+// 覆盖桌面/移动、浅/深色、默认/卡通、拖拽、错误态、减少动画
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
@@ -18,13 +20,28 @@ const report = { capturedAt: new Date().toISOString(), base: BASE, shots: [], ch
 const addCheck = (name, ok) => { report.checks[name] = Boolean(ok) }
 const shot = async (page, name) => {
   const path = `${OUT}/${name}.png`
-  await page.screenshot({ path })
+  let lastError
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      await page.screenshot({ path })
+      lastError = null
+      break
+    } catch (error) {
+      lastError = error
+      await new Promise((r) => setTimeout(r, 250))
+    }
+  }
+  if (lastError) throw lastError
   report.shots.push(name)
   return name
 }
 
 async function login(page) {
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' })
+  if (new URL(page.url()).pathname !== '/login') {
+    await page.waitForLoadState('networkidle')
+    return
+  }
   await page.locator('.account', { hasText: 'student_a' }).first().click()
   await page.locator('.login-submit').click()
   await page.waitForURL((url) => url.pathname !== '/login')
@@ -82,24 +99,48 @@ async function installChatMock(page, state) {
   })
 }
 
-const dockState = (page) => page.locator('.xiaoxi-chat--docked').evaluate((el) => {
+async function installStatusMock(page) {
+  await page.route('**/api/v1/ext/assistant/status', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ enabled: true, aiEnabled: true, modelMode: 'RULE', modelLabel: '规则模板' }),
+    })
+  })
+}
+
+const dockState = (page) => page.evaluate(() => {
+  const el = document.querySelector('.xiaoxi-chat--docked')
+  if (!el) return null
   const cs = getComputedStyle(el)
   const stream = el.querySelector('.xiaoxi-chat__stream')
   const form = el.querySelector('.xiaoxi-chat__form')
   const inputEl = el.querySelector('.xiaoxi-chat__input')
+  const samples = document.querySelector('.xiaoxi-chat-samples')
+  const panelBody = document.querySelector('.xiaoxi-panel__body')
+  const samplesRect = samples ? samples.getBoundingClientRect() : null
+  const dockRect = el.getBoundingClientRect()
   return {
-    h: Math.round(el.getBoundingClientRect().height),
+    h: Math.round(dockRect.height),
+    dockBottom: Math.round(dockRect.bottom),
     inlineHeight: el.style.height,
     active: el.classList.contains('xiaoxi-chat--active'),
+    composing: el.classList.contains('xiaoxi-chat--composing'),
     compact: el.classList.contains('xiaoxi-chat--compact'),
     streamExists: Boolean(stream),
     composingExists: Boolean(el.querySelector('.xiaoxi-chat__composing')),
+    composingInStream: Boolean(el.querySelector('.xiaoxi-chat__stream .xiaoxi-chat__composing')),
     messages: el.querySelectorAll('.xiaoxi-chat__message').length,
     overflow: el.scrollHeight - el.clientHeight,
     formBottom: form ? Math.round(form.getBoundingClientRect().bottom) : null,
     inputFontSize: inputEl ? getComputedStyle(inputEl).fontSize : null,
     streamScroll: stream ? { top: Math.round(stream.scrollTop), max: Math.round(stream.scrollHeight - stream.clientHeight) } : null,
     transitionDuration: cs.transitionDuration,
+    samplesExists: Boolean(samples),
+    sampleCount: samples ? samples.querySelectorAll('.xiaoxi-chat__quick-item').length : 0,
+    sampleHeight: samplesRect ? Math.round(samplesRect.height) : 0,
+    samplesAboveDock: Boolean(samplesRect && panelBody && samplesRect.top >= panelBody.getBoundingClientRect().bottom - 1 && samplesRect.bottom <= dockRect.top + 1),
+    samplesInsideDock: Boolean(el.querySelector('.xiaoxi-chat-samples')),
   }
 })
 
@@ -120,6 +161,7 @@ try {
   /* ---------------- 桌面 1440×900 ---------------- */
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const page = await context.newPage()
+  await installStatusMock(page)
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   await login(page)
@@ -132,47 +174,72 @@ try {
   const dock = page.locator('.xiaoxi-chat--docked')
   const initial = await dockState(page)
   await shot(page, '01-default-compact-1440')
-  addCheck('desktop.initial232', initial.h === 232 && initial.overflow <= 1 && !initial.streamExists)
+  addCheck('desktop.default148Compact', initial.h === 148 && initial.compact && !initial.active && !initial.streamExists && initial.overflow <= 1)
+  const consolidation = await page.evaluate(() => {
+    const panel = document.querySelector('#xiaoxi-panel')
+    const text = panel ? panel.textContent || '' : ''
+    const labels = Array.from(panel ? panel.querySelectorAll('.xiaoxi-link-btn') : []).map((el) => (el.textContent || '').trim())
+    return {
+      quickChips: panel ? panel.querySelectorAll('.xiaoxi-quick__item').length : -1,
+      quickLinksSection: Boolean(panel && panel.querySelector('.xiaoxi-links')),
+      localReply: Boolean(panel && panel.querySelector('.xiaoxi-reply')),
+      hasQuickEntryTitle: text.includes('快捷入口'),
+      hasQuickQuestionTitle: text.includes('快捷提问'),
+      labels,
+      dietMetricLink: Boolean(panel && panel.querySelector('.xiaoxi-metric--action .xiaoxi-metric__link')),
+      notifyChip: panel ? (panel.querySelector('.xiaoxi-chip--action')?.textContent || '').trim() : '',
+      sampleCount: panel ? panel.querySelectorAll('.xiaoxi-chat-samples .xiaoxi-chat__quick-item').length : 0,
+    }
+  })
+  report.consolidation = consolidation
+  addCheck('desktop.duplicateEntriesRemoved', consolidation.quickChips === 0 && !consolidation.quickLinksSection && !consolidation.localReply && !consolidation.hasQuickEntryTitle && !consolidation.hasQuickQuestionTitle)
+  addCheck('desktop.contextualEntriesPresent', consolidation.labels.includes('附近运动场所') && consolidation.labels.includes('授权设置') && consolidation.labels.includes('今日计划') && consolidation.labels.includes('查看周报') && consolidation.dietMetricLink && consolidation.notifyChip.includes('通知 · 未读'))
+  addCheck('desktop.singleQuestionEntry', consolidation.sampleCount === 4)
+  addCheck('desktop.defaultOnlyInputBox', !initial.composingExists && initial.samplesInsideDock === false && initial.formBottom !== null)
+  addCheck('desktop.samplesAboveDock', initial.samplesExists && initial.sampleCount === 4 && initial.samplesAboveDock && initial.sampleHeight <= 44)
+  addCheck('desktop.defaultSamplesShown', initial.samplesExists && initial.sampleCount === 4)
 
-  // 仅聚焦空输入框：不误展开，但展示焦点态
+  // 仅聚焦空输入框：不误展开，不抬升
   await input.focus()
-  await page.waitForTimeout(120)
+  await page.waitForTimeout(140)
   const focusedEmpty = await dockState(page)
   await shot(page, '02-focus-empty-1440')
-  addCheck('desktop.focusEmptyStays232', focusedEmpty.h === 232)
+  addCheck('desktop.focusEmptyStays148', focusedEmpty.h === 148 && !focusedEmpty.composing)
 
-  // 仅输入文字（未发送）→ 平滑展开到最大可见高度
-  const sampler = sampleHeights(page, 520)
+  // 仅输入文字（未发送）→ 小幅平滑抬升到 220px，显示一行小占位，不渲染大消息区
+  const sampler = sampleHeights(page, 460)
   await input.fill('我今晚适合练什么？')
   await page.waitForTimeout(85)
-  await shot(page, '04-mid-expand-animation-1440')
+  await shot(page, '04-mid-composing-animation-1440')
   const expandSamples = await sampler
   await page.waitForTimeout(80)
-  const expanded = await dockState(page)
-  await shot(page, '03-typing-expanded-1440')
+  const composing = await dockState(page)
+  await shot(page, '03-typing-raised-1440')
   const distinctExpand = [...new Set(expandSamples.map((s) => s.h))]
   report.samples.expand = expandSamples
-  report.states = { initial, focusedEmpty, expanded }
-  addCheck('desktop.typingExpands', expanded.active && expanded.h >= 360 && expanded.inlineHeight === `${expanded.h}px`)
-  addCheck('desktop.expandAnimated', distinctExpand.length >= 6)
-  addCheck('desktop.expandTransition280', expanded.transitionDuration.includes('0.28s'))
-  addCheck('desktop.composingShown', expanded.streamExists && expanded.composingExists && expanded.messages === 0)
-  addCheck('desktop.inputPinnedBottom', Math.abs(Number(expanded.formBottom) - Number(initial.formBottom)) <= 1)
-  addCheck('desktop.noDockOverflow', expanded.overflow <= 1)
+  report.states = { initial, focusedEmpty, composing }
+  addCheck('desktop.typingRaisesTo220', composing.composing && !composing.active && composing.h === 220 && composing.inlineHeight === '220px')
+  addCheck('desktop.composeAnimated', distinctExpand.length >= 4)
+  addCheck('desktop.composeTransition280', composing.transitionDuration.includes('0.28s'))
+  addCheck('desktop.composingSmallLineOnly', composing.composingExists && !composing.composingInStream && !composing.streamExists && composing.messages === 0)
+  addCheck('desktop.samplesStillVisibleWhileTyping', composing.samplesExists && composing.samplesAboveDock)
+  addCheck('desktop.dockBottomAnchoredWhileTyping', Math.abs(Number(composing.dockBottom) - Number(initial.dockBottom)) <= 2)
+  addCheck('desktop.noDockOverflowWhileTyping', composing.overflow <= 1)
   const localStorageAfterType = await page.evaluate((k) => window.localStorage.getItem(k), DOCK_KEY)
   addCheck('desktop.typingDoesNotPersistHeight', localStorageAfterType === null)
 
-  // 发送问题 → 思考中
+  // 发送问题 → 才真正展开 560px 大面板，示例条隐藏；思考中
   chatMock.delay = 650
   await dock.locator('.xiaoxi-chat__send').click()
-  await page.waitForTimeout(180)
+  await page.waitForTimeout(380)
   const thinking = await dockState(page)
   await shot(page, '05-sending-thinking-1440')
+  addCheck('desktop.sendExpands560', thinking.h === 560 && thinking.active && thinking.streamExists && !thinking.samplesExists)
   addCheck('desktop.thinkingVisible', thinking.messages >= 1 || (await dock.locator('.xiaoxi-chat__loading').count()) > 0)
-  await page.waitForTimeout(800)
+  await page.waitForTimeout(650)
   const conversation = await dockState(page)
   await shot(page, '06-conversation-1440')
-  addCheck('desktop.replyShown', conversation.messages === 2 && conversation.h === expanded.h)
+  addCheck('desktop.replyShown', conversation.messages === 2 && conversation.h === 560 && conversation.active)
   addCheck('desktop.streamScrolledToBottom', Boolean(conversation.streamScroll && Math.abs(conversation.streamScroll.top - conversation.streamScroll.max) <= 2))
 
   // 多轮长回复 → 容器内滚动、输入区固定
@@ -189,7 +256,7 @@ try {
   const longConv = await dockState(page)
   await shot(page, '07-long-conversation-1440')
   addCheck('desktop.longConversationScrollable', longConv.messages >= 6 && Boolean(longConv.streamScroll && longConv.streamScroll.max > 20 && Math.abs(longConv.streamScroll.top - longConv.streamScroll.max) <= 2))
-  addCheck('desktop.inputStillPinned', Math.abs(Number(longConv.formBottom) - Number(initial.formBottom)) <= 1)
+  addCheck('desktop.dockBottomAnchoredInConversation', Math.abs(Number(longConv.dockBottom) - Number(initial.dockBottom)) <= 2)
 
   // 错误态：保留重试、内容不压页脚
   chatMock.mode = 'error'
@@ -203,7 +270,7 @@ try {
   addCheck('desktop.errorVisible', (await dock.locator('.xiaoxi-chat__error').count()) > 0 && errorState.overflow <= 2)
   chatMock.mode = 'success'
 
-  // 清空会话与草稿 → 平滑收起回 232
+  // 清空会话与草稿 → 平滑收起回默认 148，示例问题重新出现
   await input.fill('')
   await page.waitForTimeout(60)
   await dock.locator('.xiaoxi-link-btn', { hasText: '清空会话' }).click()
@@ -213,8 +280,9 @@ try {
   await shot(page, '09-cleared-idle-1440')
   const distinctCollapse = [...new Set(collapseSamples.map((s) => s.h))]
   report.samples.collapse = collapseSamples
-  addCheck('desktop.collapseAnimated', distinctCollapse.length >= 5)
-  addCheck('desktop.collapsed232', collapsed.h === 232 && !collapsed.active && !collapsed.streamExists)
+  addCheck('desktop.collapseAnimated', distinctCollapse.length >= 4)
+  addCheck('desktop.collapsed148', collapsed.h === 148 && !collapsed.active && !collapsed.streamExists && collapsed.compact)
+  addCheck('desktop.samplesBackAfterClear', collapsed.samplesExists && collapsed.sampleCount === 4 && collapsed.samplesAboveDock)
   addCheck('desktop.collapseTransition200', collapsed.transitionDuration.includes('0.2s'))
 
   // 拖拽到最小紧凑态
@@ -230,45 +298,52 @@ try {
   addCheck('desktop.compactAfterDrag', compact.h === 132 && compact.compact)
   await handle.dblclick()
   await page.waitForTimeout(320)
+  const afterDbl = await dockState(page)
+  addCheck('desktop.dblclickRestores148', afterDbl.h === 148 && afterDbl.compact)
 
-  // 卡通风格（浅色）输入展开与对话
+  // 卡通风格（浅色）：输入小幅抬升、发送才展开
   await page.locator('.xiaoxi-skin-toggle').click()
   await page.waitForTimeout(450)
-  await input.fill('卡通风格下输入文字展开看看')
+  await input.fill('卡通风格下输入文字抬升看看')
   await page.waitForTimeout(360)
-  await shot(page, '11-cartoon-typing-expanded-1440')
+  const cartoonType = await dockState(page)
+  await shot(page, '11-cartoon-typing-raised-1440')
+  addCheck('desktop.cartoonTypingRaised220', cartoonType.h === 220 && cartoonType.composing && !cartoonType.active)
   chatMock.mode = 'long'
   chatMock.delay = 150
   await dock.locator('.xiaoxi-chat__send').click()
   await page.waitForTimeout(700)
   const cartoonConv = await dockState(page)
   await shot(page, '12-cartoon-conversation-1440')
-  addCheck('desktop.cartoonConversation', cartoonConv.messages === 2 && cartoonConv.active)
+  addCheck('desktop.cartoonConversation', cartoonConv.messages === 2 && cartoonConv.active && cartoonConv.h === 560)
 
-  // 深色主题（默认皮肤）输入展开与对话
+  // 深色主题（默认皮肤）：输入抬升、发送展开
   await setPrefsAndReload(page, { skin: 'default', theme: 'dark' })
   await installChatMock(page, chatMock)
   await openPanel(page)
   const darkInput = page.locator('.xiaoxi-chat__input')
-  await darkInput.fill('深色模式下输入文字展开对话')
+  await darkInput.fill('深色模式下输入文字抬升对话')
   await page.waitForTimeout(360)
-  await shot(page, '13-dark-typing-expanded-1440')
+  const darkType = await dockState(page)
+  await shot(page, '13-dark-typing-raised-1440')
+  addCheck('desktop.darkTypingRaised220', darkType.h === 220 && darkType.composing && darkType.composingExists && !darkType.streamExists)
   chatMock.mode = 'success'
   chatMock.delay = 100
   await page.locator('.xiaoxi-chat__send').click()
   await page.waitForTimeout(550)
   const darkConv = await dockState(page)
   await shot(page, '14-dark-conversation-1440')
-  addCheck('desktop.darkConversation', darkConv.messages === 2 && darkConv.active)
+  addCheck('desktop.darkConversation', darkConv.messages === 2 && darkConv.active && darkConv.h === 560)
 
   // 移动端 390×844
   const mobile = await context.newPage()
   await mobile.setViewportSize({ width: 390, height: 844 })
+  await installStatusMock(mobile)
   const mobileErrors = []
   mobile.on('pageerror', (e) => mobileErrors.push(String(e)))
   await login(mobile)
   await setPrefsAndReload(mobile, { skin: 'default', theme: 'light' })
-  const mobileMock = { mode: 'success', delay: 500 }
+  const mobileMock = { mode: 'success', delay: 950 }
   await installChatMock(mobile, mobileMock)
   await openPanel(mobile)
   const mDock = mobile.locator('.xiaoxi-chat--docked')
@@ -277,20 +352,24 @@ try {
   await shot(mobile, '15-mobile-compact-390')
   addCheck('mobile.noHorizontalOverflow', await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
   addCheck('mobile.inputFont16px', mInitial.inputFontSize === '16px')
+  addCheck('mobile.default148WithSamples', mInitial.h === 148 && mInitial.compact && mInitial.samplesExists && mInitial.sampleCount === 4)
 
-  await mInput.fill('手机上输入文字也应该丝滑弹开')
+  await mInput.fill('手机上输入文字也应该小幅抬升')
   await mobile.waitForTimeout(400)
-  const mExpanded = await dockState(mobile)
-  await shot(mobile, '16-mobile-typing-expanded-390')
-  addCheck('mobile.typingExpands', mExpanded.active && mExpanded.h >= 360 && mExpanded.streamExists && mExpanded.composingExists)
+  const mComposing = await dockState(mobile)
+  await shot(mobile, '16-mobile-typing-raised-390')
+  addCheck('mobile.typingRaised220', mComposing.h === 220 && mComposing.composing && !mComposing.active && mComposing.composingExists && !mComposing.streamExists && mComposing.samplesExists)
 
   await mDock.locator('.xiaoxi-chat__send').click()
-  await mobile.waitForTimeout(160)
+  await mobile.waitForTimeout(360)
   await shot(mobile, '17-mobile-thinking-390')
-  await mobile.waitForTimeout(650)
+  const mThinking = await dockState(mobile)
+  addCheck('mobile.sendExpands560', mThinking.h >= 520 && mThinking.h <= 560 && mThinking.active && mThinking.streamExists && !mThinking.samplesExists)
+  await mobile.waitForTimeout(750)
   const mConv = await dockState(mobile)
   await shot(mobile, '18-mobile-conversation-390')
-  addCheck('mobile.replyShown', mConv.messages === 2 && (await mobile.locator('.xiaoxi-chat__send').isVisible()))
+  report.states.mobileConversation = mConv
+  addCheck('mobile.replyShown', mConv.messages === 2 && mConv.h >= 520 && mConv.h === mThinking.h && (await mobile.locator('.xiaoxi-chat__send').isVisible()))
 
   // 模拟软键盘弹起：visualViewport 高度收缩为 450，面板应约束在可视区域并贴底
   await mobile.evaluate(() => {
@@ -317,32 +396,37 @@ try {
   })
   await mobile.waitForTimeout(200)
 
-  // 移动端深色 + 卡通输入展开
+  // 移动端深色 + 卡通输入抬升
   await setPrefsAndReload(mobile, { skin: 'cartoon', theme: 'dark' })
   await installChatMock(mobile, mobileMock)
   await openPanel(mobile)
   await mobile.locator('.xiaoxi-chat__input').fill('深色卡通风格手机上看看')
   await mobile.waitForTimeout(360)
+  const mDarkType = await dockState(mobile)
   await shot(mobile, '20-mobile-dark-cartoon-typing-390')
+  addCheck('mobile.darkCartoonTypingRaised220', mDarkType.h === 220 && mDarkType.composing && mDarkType.composingExists)
 
-  // 减少动画偏好
-  const reducedCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  // 减少动画偏好：输入仍只抬升到 220 且无过渡
+  const reducedCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const reduced = await reducedCtx.newPage()
+  await installStatusMock(reduced)
   await login(reduced)
   await setPrefsAndReload(reduced, { skin: 'default', theme: 'light' })
   await installChatMock(reduced, { mode: 'success', delay: 0 })
   await openPanel(reduced)
   const rInput = reduced.locator('.xiaoxi-chat__input')
   const reducedBefore = await dockState(reduced)
-  const rSampler = sampleHeights(reduced, 260)
-  await rInput.fill('减少动画时立即展开')
+  const rSampler = sampleHeights(reduced, 180)
+  await rInput.fill('减少动画时立即抬升')
   const reducedSamples = await rSampler
   await reduced.waitForTimeout(80)
   const reducedAfter = await dockState(reduced)
   report.samples.reduced = reducedSamples
-  addCheck('reducedMotion.noTransition', reducedBefore.transitionDuration === '0s' && reducedAfter.transitionDuration === '0s')
-  addCheck('reducedMotion.instantExpand', reducedAfter.h >= 360 && reducedAfter.active)
-  await shot(reduced, '21-reduced-motion-expanded-1440')
+  report.states = { ...(report.states ?? {}), reducedBefore, reducedAfter }
+  const zeroDuration = (value) => String(value).split(',').every((item) => parseFloat(item) < 0.001)
+  addCheck('reducedMotion.noTransition', zeroDuration(reducedBefore.transitionDuration) && zeroDuration(reducedAfter.transitionDuration))
+  addCheck('reducedMotion.instantRaise220', reducedAfter.h === 220 && reducedAfter.composing && !reducedAfter.active)
+  await shot(reduced, '21-reduced-motion-raised-1440')
   await reducedCtx.close()
 
   addCheck('noPageErrors', errors.length === 0 && mobileErrors.length === 0)
@@ -351,7 +435,20 @@ try {
   report.fatal = String((error && error.stack) || error)
   console.error(error)
 } finally {
-  writeFileSync(`${OUT}/result.json`, JSON.stringify(report, null, 2))
+  try {
+    let written = false
+    for (let attempt = 0; attempt < 6 && !written; attempt += 1) {
+      try {
+        writeFileSync(`${OUT}/result.json`, JSON.stringify(report, null, 2))
+        written = true
+      } catch (writeError) {
+        if (attempt === 5) console.error(writeError)
+        await new Promise((r) => setTimeout(r, 300))
+      }
+    }
+  } catch (writeError) {
+    console.error(writeError)
+  }
   const failed = Object.entries(report.checks).filter(([, v]) => !v).map(([k]) => k)
   console.log(JSON.stringify({ shots: report.shots, checks: report.checks, failed, fatal: report.fatal ?? null }, null, 2))
   await browser.close()

@@ -1,0 +1,368 @@
+{
+  "ranAt": "2026-12-30T04:15:29.899Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "viewport": "1440x900",
+    "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+  },
+  "roles": {
+    "student": {
+      "label": "学生",
+      "account": "student_a",
+      "landingUrl": "http://127.0.0.1:5173/student",
+      "pages": {
+        "student-01-home.png": {
+          "route": "/student",
+          "label": "我的体质档案",
+          "url": "/student",
+          "title": "你好，学生甲",
+          "mainExcerpt": "学生端 · 个人体质档案 你好，学生甲 页面说明 打印本页 刷新成绩 历史与对比 综合提升 · 今天做什么 → 为什么 → 完成后反馈 把一次体测成绩，变成每周可执行的训练与饮食安排 下一节：12-29（周三）19:00 起跑反应练习 · 当前计划 0/2 节已完成 进入综合提升工作台 最近一次已发布成绩 · 修订 1 2026 年秋季学期模拟体测 2026-2027 学年第一学期 · 2024级 社会体育指导与管理 1 班 模拟数据 体测总分 86.0分 发布日期 2026-12-27 02:03 评分规则 演示",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "我的体质档案 · FitInsight",
+          "apiFailures": [],
+          "errors": [
+            "CONSOLE: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          ]
+        },
+        "student-02-history.png": {
+          "route": "/student/history",
+          "label": "历史成绩与对比",
+          "url": "/student/history",
+          "title": "历史成绩与可比趋势",
+          "mainExcerpt": "学生端 · 历史记录 历史成绩与可比趋势 页面说明 打印本页 返回我的档案 刷新 两次成绩对比 选择基准与对比记录 可比性说明 已发布记录共 2 条。 基准成绩（较早） 2025-2026 学年春季学期模拟体测（历史对照） · 80.0 分 · 2026-12-27 对比成绩（较新） 2026 年秋季学期模拟体测 · 86.0 分 · 2026-12-27 成绩对比 可比趋势 全部记录 成绩确认与申诉 可直接比较 两次测试的项目定义、分组与评分规则版本一致，可进行趋势对比。 基准成绩 80.0 分 总分变化 +6.",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "历史成绩与对比 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "student-03-growth.png": {
+          "route": "/student/growth",
+          "label": "综合提升工作台",
+          "url": "/student/growth",
+          "title": "综合提升工作台",
+          "mainExcerpt": "学生端 · 综合提升 综合提升工作台 页面说明 授权设置 训练计划 已具备生成画像与计划的成绩依据 最近发布：2026 年秋季学期模拟体测 · 总分 86 分（满足生成个性化训练计划的条件。） 体质画像与目标模拟·已授权 个性化训练计划与打卡·已授权 饮食营养参考（校内外）与食堂选餐·已授权 附近运动场所定位·已授权 已授权 4 / 4 项 今天做什么 今天的训练与反馈入口 今日训练说明 1 · 今天做什么 原地摆臂节奏练习 2026-12-31（周四） 19:00 · 10 分钟 · 强度 3–5 / 10 目标",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "综合提升工作台 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        }
+      }
+    },
+    "teacher": {
+      "label": "教师",
+      "account": "teacher1",
+      "landingUrl": "http://127.0.0.1:5173/teacher",
+      "pages": {
+        "teacher-01-home.png": {
+          "route": "/teacher",
+          "label": "学生体育测试成绩登记",
+          "url": "/teacher",
+          "title": "王老师，今天从哪一批开始登记？",
+          "mainExcerpt": "教师端 · 学生体育测试成绩登记 王老师，今天从哪一批开始登记？ 页面说明 刷新 新建体测批次 授权班级 1 仅可访问管理员已授权的班级 负责批次 2 您创建或负责的体测批次 待复核成绩 0 已评分，等待教师预览报告并复核 待发布成绩 0 已复核，等待发布给学生 待审核免测 1 学生提交的免测申请待处理 当前已发布 4 各批次当前生效的已发布记录 待办聚合 待办说明 待审免测 学生提交的免测申请待审核 1 去处理 待审申诉 成绩申诉待受理或驳回 0 去处理 待复核处方 训练指南草案待复核 0 去处理 待复核周报 周",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "学生体育测试成绩登记 · FitInsight",
+          "apiFailures": [],
+          "errors": [
+            "CONSOLE: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          ]
+        },
+        "teacher-02-batch.png": {
+          "route": "/teacher/batches/1",
+          "label": "批次工作台",
+          "url": "/teacher/batches/1",
+          "title": "2026 年秋季学期模拟体测",
+          "mainExcerpt": "教师端 · 批次工作台 2026 年秋季学期模拟体测 页面说明 返回工作台 刷新 分析看板 关闭批次 进行中 模拟数据 DEMO_2024 v1 · 演示规则（程序联调模拟数据） 应测人数按“班级学生数 − 已批准免测人数”计算；已测人数仅统计已有当前发布版成绩的学生； 待补测包含尚未录入与仍在处理中的学生。更新于 12:15。 应测 4 班级 4 人 − 免测 0 人 已测 2 已有当前发布版成绩 免测 0 免测审核通过 待补测 2 应测 − 已测 未开始 2 草稿 0 已评分待复核 0 已复核待发布 0 免测待",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "批次工作台 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "teacher-03-analytics.png": {
+          "route": "/teacher/batches/1/analytics",
+          "label": "班级/批次分析",
+          "url": "/teacher/batches/1/analytics",
+          "title": "2026 年秋季学期模拟体测",
+          "mainExcerpt": "教师端 · 班级/批次分析 2026 年秋季学期模拟体测 页面说明 返回批次工作台 返回教学工作台 打印本页 导出 CSV 刷新 切换教师授权批次 2026 年秋季学期模拟体测 · 2024级 社会体育指导与管理 1 班 仅列出您已获授权的批次；切换后按所选批次重新汇总，未授权批次由后端返回 403。 数据范围 当前已发布版本（不混入草稿、归档与已替代修订） 规则版本 DEMO_2024 v1 · 演示规则（程序联调模拟数据） 模拟数据 生成时间 2026-12-30 12:15 样本不足，已隐藏 有效已发布样本不",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "班级/批次分析 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "teacher-04-class.png": {
+          "route": "/teacher/growth/class",
+          "label": "班级成长汇总",
+          "url": "/teacher/growth/class",
+          "title": "班级成长汇总",
+          "mainExcerpt": "教师端 · 综合提升 班级成长汇总 页面说明 刷新 班级（仅显示本人获授权班级） 2024级 社会体育指导与管理 1 班（2024-2025级） 周起始（按所选日期所在周的周一） 统计周：2026-12-28 起 班级汇总仅统计已确认训练计划的在班学生，按周聚合，不展示任何学生个人明细。 参与学生少于 5 人时隐藏全部汇总数字，避免小群体可识别。 已隐藏班级汇总 参与人数不足，为保护隐私不展示汇总 参与学生 1 人，少于 5 人，为保护隐私不展示班级汇总。 当前参与学生 1 人 · 生成计划 1 份 · 待审核调整",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "班级成长汇总 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "teacher-05-templates.png": {
+          "route": "/teacher/growth/templates",
+          "label": "训练模板审核与下架",
+          "url": "/teacher/growth/templates",
+          "title": "训练模板审核与下架",
+          "mainExcerpt": "教师端 · 综合提升 训练模板审核与下架 页面说明 刷新 状态筛选 待审核 SPRINT_REACTION · v1 起跑口令小游戏 待审核 类别 速度 目标项目 run50 场地 ANY 器材 无器材 12 分钟 强度 4–5 / 10 恢复间隔 12 小时 替代 无 用口令变化做站立起跑游戏，提高反应速度，室内外均可。 查看动作说明、热身、放松与停止提示 更新于 2026-12-27 02:03 通过并启用 驳回 共 1 条 10条/页 1 前往 页",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "训练模板治理 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "teacher-06-reviews.png": {
+          "route": "/teacher/growth/reviews",
+          "label": "周报解释复核（当前无待复核数据）",
+          "url": "/teacher/growth/reviews",
+          "title": "周报解释复核",
+          "mainExcerpt": "教师端 · 综合提升 周报解释复核 页面说明 刷新 班级（仅显示本人获授权班级） 2024级 社会体育指导与管理 1 班（2024-2025级） 复核状态 待复核 没有符合条件的周报 切换复核状态或稍后刷新。",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "周报解释复核 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "teacher-07-prescriptions.png": {
+          "route": "/teacher/ext/prescriptions",
+          "label": "训练处方复核（当前无待复核数据）",
+          "url": "/teacher/ext/prescriptions",
+          "title": "训练指南草案复核",
+          "mainExcerpt": "教师端 · 处方复核 训练指南草案复核 页面说明 刷新 复核状态 待复核 风险等级 全部风险 当前列表 0 条 处方列表 0 条 当前筛选条件下没有处方 切换上方复核状态或风险等级筛选查看其他记录。 请选择左侧处方 选择一条待复核记录后查看 FITT-VP 草案并复核。",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "训练处方复核 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        }
+      }
+    },
+    "admin": {
+      "label": "管理员",
+      "account": "admin",
+      "landingUrl": "http://127.0.0.1:5173/admin",
+      "pages": {
+        "admin-01-home.png": {
+          "route": "/admin",
+          "label": "系统治理台",
+          "url": "/admin",
+          "title": "系统治理台",
+          "mainExcerpt": "管理端 · 系统治理 系统治理台 页面说明 刷新 新建评分规则 演示规则提示： 当前存在 2 个模拟数据规则版本（DEMO_2024 v2、DEMO_2024 v1）。 使用演示规则创建的批次永久标记“模拟数据”，不能转为正式批次；正式评分标准确认前只验收演示流程。 账号总数 15 学生、教师、管理员、院系教务与普通用户账号 班级 1 班级归属与教师授权 项目字典 13 计量单位被规则引用后锁定 已启用规则版本 2 共 3 个版本（含草稿） 体测批次 2 演示与正式批次均锁定规则版本 体测记录 4 待审免测 1 条",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "系统治理台 · FitInsight",
+          "apiFailures": [],
+          "errors": [
+            "CONSOLE: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          ]
+        },
+        "admin-02-users.png": {
+          "route": "/admin/users",
+          "label": "账号管理",
+          "url": "/admin/users",
+          "title": "账号与角色",
+          "mainExcerpt": "管理端 · 账号管理 账号与角色 页面说明 刷新 批量导入 新建账号 全部角色 共 15 个账号 学生：仅本人已发布数据 教师：仅授权班级 管理员：全局治理 账号 姓名 角色 性别 / 年级 状态 创建时间 操作 admin 当前账号 系统管理员 管理员 — 已启用 2026-12-27 02:03 不可重置/停用自己 gallery_academic 截图-院系教务 院系教务 — 已启用 2026-12-30 12:12 重置密码 停用账号 teacher1 王老师 教师 — 已启用 2026-12-27 02:",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "账号管理 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "admin-03-classes.png": {
+          "route": "/admin/classes",
+          "label": "班级与授权",
+          "url": "/admin/classes?classId=1",
+          "title": "班级归属与教师授权",
+          "mainExcerpt": "管理端 · 班级与授权 班级归属与教师授权 页面说明 刷新 新建班级 全部班级 1 个 2024级 社会体育指导与管理 1 班 4 人 2024-2025 · 社会体育指导与管理 分组 DEMO 1 名授权教师 班级档案 2024级 社会体育指导与管理 1 班 2024-2025 · 社会体育指导与管理 · 分组 DEMO · 创建于 2026-12-27 02:03 编辑班级信息 班级学生 4 授权教师 1 分组编码 DEMO 班级学生 学生名单说明 批量导入名单 加入学生 学 学生甲 student_a 加入于",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "班级与授权 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "admin-04-rules.png": {
+          "route": "/admin/rules",
+          "label": "评分规则版本",
+          "url": "/admin/rules",
+          "title": "评分规则与版本治理",
+          "mainExcerpt": "管理端 · 评分规则版本 评分规则与版本治理 校验与约束 页面说明 刷新 新建规则 全部版本 3 草稿 1 已启用（只读） 2 规则版本 状态 来源与适用范围 结构 创建 / 启用 操作 演示规则（程序联调模拟数据） DEMO_2024 · v2 模拟数据 草稿 任务实现文件 DEMO 示例规则 高校体质健康测试演示 · 第 1 组（DEMO） 6 条区间 · 2 个项目 分组 DEMO 系统管理员 创建 2026-12-27 02:04 尚未启用 编辑草稿 复制为新版本 国家学生体质健康标准（2014年修订）大学",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "评分规则版本 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "admin-05-analytics.png": {
+          "route": "/admin/analytics",
+          "label": "统计分析与可视化",
+          "url": "/admin/analytics?ruleSetId=1",
+          "title": "全校体测数据治理与群体分析",
+          "mainExcerpt": "管理端 · 统计分析与可视化 全校体测数据治理与群体分析 页面说明 返回治理台 打印本页 导出 CSV 刷新 规则版本 演示规则（程序联调模拟数据） · DEMO_2024 v1（模拟数据） 不同规则版本不合并计算等级与趋势；DEMO 规则标记为模拟数据。 学期 全部学期 班级 全部班级 聚合维度 按班级 每个班级取所选规则版本下最新批次；专业/学年/年级为跨班聚合。 当前范围 DEMO_2024 v1 · 演示规则（程序联调模拟数据）；全部学期；全部班级；按班级 图表 PNG 可逐图导出，文件名自动带规则版本、筛",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "统计分析与可视化 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "admin-06-model.png": {
+          "route": "/admin/ext/model-console",
+          "label": "模型接入与切换控制台",
+          "url": "/admin/ext/model-console",
+          "title": "模型接入与切换控制台",
+          "mainExcerpt": "管理端 · 模型治理 模型接入与切换控制台 页面说明 刷新状态 新增模型渠道 职责区分：扩展模型控制台 vs 成长模型路由 职责说明 本控制台 · ext-v2 扩展能力 管理体测报告解读、训练指导、营养搭配、综合素质评价等扩展能力的模型渠道、默认模型、按业务/班级路由与熔断热切换。 成长模型路由 · growth 模块 独立控制饮食营养、周报等 growth 模块的模型选择与切换；与本控制台的扩展模型渠道和手动路由互不影响。 前往成长模型路由 管理扩展模型渠道 当前生效路由 DEFAULT=zhipu/glm-5",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "模型接入与切换控制台 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "admin-07-overview.png": {
+          "route": "/admin/overview",
+          "label": "免测与批次总览",
+          "url": "/admin/overview",
+          "title": "免测与批次总览",
+          "mainExcerpt": "运营总览（只读） 免测与批次总览 页面说明 打印本页 导出总览摘要 当前筛选：学期 全部学期 · 免测状态 全部 · 生成时间 2026-12-30 04:16 FR-08 · 体测组织 体测组织进度与教师工作量 工作量说明 学期筛选 全部学期 教师账号数 2 体测批次 2 覆盖班级 1 应测 8 已测（已发布） 4 待补测 4 完成率 50.0% 教师工作量 按负责批次创建人归属 教师 授权班级 负责批次 覆盖班级 应测 已测（已发布） 待补测 免测通过 完成率 王老师 teacher1 1 个 2024级 社会",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "免测与批次总览 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "admin-08-audit.png": {
+          "route": "/admin/audit",
+          "label": "审计日志",
+          "url": "/admin/audit",
+          "title": "操作审计与追溯",
+          "mainExcerpt": "管理端 · 审计日志 操作审计与追溯 页面说明 刷新 全部动作 共 300 条（300 条中筛选，最近 300 条） 时间 操作人 动作 对象 说明 / 原因 2026-12-30 12:16 系统管理员admin 查看小样本统计 ANALYTICS #1 有效已发布样本不足 5 人，已隐藏汇总指标与图表。 详情 2026-12-30 12:16 系统管理员admin 查看全局分析总览 ANALYTICS 操作角色：ADMIN 详情 2026-12-30 12:16 系统管理员admin 查看小样本统计 ANALY",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "审计日志 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        }
+      }
+    },
+    "general": {
+      "label": "普通用户",
+      "account": "gallery_general",
+      "landingUrl": "http://127.0.0.1:5173/general",
+      "pages": {
+        "general-01-home.png": {
+          "route": "/general",
+          "label": "普通用户首页",
+          "url": "/general",
+          "title": "欢迎，截图-普通用户",
+          "mainExcerpt": "普通用户端 欢迎，截图-普通用户 当前账号为普通用户角色，可使用个人中心维护显示名与密码、查看站内通知并管理账号安全。 校内体测成绩、班级名单与健康档案属于受保护的校内数据，普通用户账号不开放访问。 个人中心 修改显示名、密码与会话说明 站内通知 查看系统发给当前账号的消息 当前可用 个人中心：查看角色说明，修改显示名与密码，了解会话与安全设置。 站内通知：查看系统发送给当前账号的通知与公告。 账号入口：登录与退出、注册账号；已绑定邮箱或手机号且通道可用时，可在登录页通过验证码自助找回密码。 权限边界 不开放校内体",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "普通用户首页 · FitInsight",
+          "apiFailures": [],
+          "errors": [
+            "CONSOLE: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          ]
+        },
+        "general-02-account.png": {
+          "route": "/account",
+          "label": "个人中心",
+          "url": "/account",
+          "title": "个人中心",
+          "mainExcerpt": "账号 个人中心 页面说明 截 截图-普通用户 普通用户 gallery_general 账号状态：正常 退出登录 个人资料 账号安全 消息与偏好 我的数据 隐私与帮助 账号信息 账号信息说明 登录名 gallery_general 角色 普通用户 角色说明 普通用户：可查看普通用户首页、个人中心与站内通知；不开放校内体测成绩、班级与学生个人数据。 登录名、角色、性别、年级、班级等身份与体测分组信息由管理员维护，不可自行修改； 如有误请联系管理员或院系更正。 显示名 显示名说明 显示名 显示名未变化 保存显示名",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "个人中心 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "general-03-notifications.png": {
+          "route": "/notifications",
+          "label": "站内通知",
+          "url": "/notifications",
+          "title": "通知中心",
+          "mainExcerpt": "站内消息 通知中心 页面说明 通知偏好 全部已读 全部 未读（0） 已归档 通知类型 请选择 暂无通知 成绩发布、免测审核结果与补测安排会在这里提醒你。",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "通知中心 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        }
+      }
+    },
+    "academic": {
+      "label": "院系教务",
+      "account": "gallery_academic",
+      "landingUrl": "http://127.0.0.1:5173/academic-affairs",
+      "pages": {
+        "academic-01-home.png": {
+          "route": "/academic-affairs",
+          "label": "院系教务首页",
+          "url": "/academic-affairs",
+          "title": "欢迎，截图-院系教务",
+          "mainExcerpt": "院系教务端 欢迎，截图-院系教务 院系教务账号可用于登录系统、维护个人账号信息与查看站内通知。 学生体测成绩录入、复核、免测审核与班级授权由任课教师及系统管理员按权限处理，本角色不直接开放校内体测业务数据。 个人中心 修改显示名、密码与会话说明 站内通知 查看系统发给当前账号的消息 当前可用 账号与安全：登录与退出、在个人中心维护显示名、修改密码与查看账号说明。 站内通知：查看系统发送给当前账号的通知与公告。 角色说明：在本页了解当前角色可用范围与线下办理指引。 权限边界 不直接访问学生体测成绩、班级名单、免测审核",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "院系教务首页 · FitInsight",
+          "apiFailures": [],
+          "errors": [
+            "CONSOLE: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          ]
+        },
+        "academic-02-account.png": {
+          "route": "/account",
+          "label": "个人中心",
+          "url": "/account",
+          "title": "个人中心",
+          "mainExcerpt": "账号 个人中心 页面说明 截 截图-院系教务 院系教务 gallery_academic 账号状态：正常 退出登录 个人资料 账号安全 消息与偏好 我的数据 隐私与帮助 账号信息 账号信息说明 登录名 gallery_academic 角色 院系教务 角色说明 院系教务：可查看院系教务首页、个人中心与站内通知；学生成绩、班级授权与账号治理仍由任课教师和管理员处理。 登录名、角色、性别、年级、班级等身份与体测分组信息由管理员维护，不可自行修改； 如有误请联系管理员或院系更正。 显示名 显示名说明 显示名 显示名未变化",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "个人中心 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        },
+        "academic-03-notifications.png": {
+          "route": "/notifications",
+          "label": "站内通知",
+          "url": "/notifications",
+          "title": "通知中心",
+          "mainExcerpt": "站内消息 通知中心 页面说明 通知偏好 全部已读 全部 未读（0） 已归档 通知类型 请选择 暂无通知 成绩发布、免测审核结果与补测安排会在这里提醒你。",
+          "loading": false,
+          "skeleton": 0,
+          "overflow": false,
+          "docTitle": "通知中心 · FitInsight",
+          "apiFailures": [],
+          "errors": []
+        }
+      }
+    }
+  },
+  "errors": []
+}

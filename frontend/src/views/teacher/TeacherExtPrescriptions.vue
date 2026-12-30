@@ -267,14 +267,32 @@ async function submitReview() {
   }
 }
 
+// 筛选状态（state/level）与 URL query 双向同步：默认待复核与全部风险省略，切换用 replace。
+function syncFilterQuery() {
+  const stateValue = stateFilter.value ? stateFilter.value : 'ALL'
+  void routeQuery.replace(
+    { state: stateValue, level: levelFilter.value },
+    { state: 'PENDING_REVIEW', level: 'ALL' },
+  )
+}
+
 // 风险等级仅做客户端过滤，不重复请求接口；筛选后自动同步选中项。
 watch(levelFilter, () => {
+  syncFilterQuery()
   void syncSelection()
 })
 
 // 状态切换由服务端筛选；保留既有加载逻辑（默认待复核）。
 watch(stateFilter, () => {
+  syncFilterQuery()
   void loadList()
+})
+
+watch(routeQuery.query, (query) => {
+  const nextState = readStateQuery(query)
+  const nextLevel = readStringQuery(query, 'level', LEVEL_VALUES, 'ALL')
+  if (nextState !== stateFilter.value) stateFilter.value = nextState
+  if (nextLevel !== levelFilter.value) levelFilter.value = nextLevel
 })
 
 onMounted(() => {

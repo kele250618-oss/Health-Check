@@ -1430,3 +1430,85 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 | 角色覆盖 | `docs/evidence/app-01-mobile-gallery-20261230/00-role-coverage.png` | 仅学生有 uni-app 端（8 页）；教师/管理员/普通用户/院系教务无小程序端（PC Web；普通用户属 APP-01 二期未实现） |
 
 证据：`docs/evidence/app-01-mobile-gallery-20261230/`（README、11 张截图、`00-overview-student-390.png`、`00-role-coverage.png`、result JSON）；脚本 `tests/e2e/app01_role_gallery.mjs`、`app01_role_gallery_forced.mjs`。边界：仅 H5 + Edge 无头；未做微信开发者工具/真机；未改业务代码/接口/数据库结构；未提交/推送。
+
+### 2026-12-30 01:42 小析对话问答三级形变（默认 148 / 输入 220 / 发送 560）
+- 单测：`npx vitest run src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=1` → 49/49 通过；`npx vue-tsc --noEmit` exit 0；`npx vite build --outDir .tmp-build/xiaoxi-input-expand --emptyOutDir` exit 0。
+- 浏览器：`node tests/e2e/xiaoxi_chat_input_expand_verify.mjs`（Playwright Core + Edge headless，1440×900 + 390×844，默认/卡通肤质、浅/深主题、reduced-motion）→ exit 0，41 项 checks 全部 true，21 张截图，无 pageerror。验证：默认 148px 紧凑且仅输入框、4 个示例问题在 dock 上方；聚焦空输入不变；输入草稿平滑抬升 220px（≥4 个中间高度帧、0.28s transition）且仅一行小占位、无 stream/无大占位、示例条保留、不写高度记忆；发送后才 560px 并隐藏示例条（移动端 547px）；清空会话动画回落 148px 且示例条恢复；拖拽 132px/双击 148px、长对话滚动、错误态、软键盘约束均通过。证据 `docs/evidence/xiaoxi-chat-input-expand-20261230/`（`result.json`、21 张 png、README）。边界：E2E 对并行新增的 `/ext/assistant/status` 及 chat 使用 route 夹具（18080 旧进程未重启）；未真机；未提交/推送。
+
+### 2026-12-30 小析对话：维度画像与单项目情景模拟（PROFILE 授权，不写回）
+
+| 检查 | 命令/方式 | 结果 |
+| --- | --- | --- |
+| 后端定向 | `backend`：`.\mvnw.cmd -B "-Dtest=ExtAssistantIntegrationTest" test` | **9 项通过**（0 失败/0 错误，`BUILD SUCCESS`；01:39 最新复跑；含并行会话的新增助手总开关代码） |
+| 前端定向 | `frontend`：`node node_modules/vitest/vitest.mjs run src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=2` | **49 项通过**（01:42） |
+| 前端类型检查 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 退出码 0（01:42） |
+| 画像能力 | `chatProfileAndScenarioSimulation` 夹具 9101 | 回答含五维、已测原始值/得分、优势/关注项、未测维度、`不写回成绩`；`usedFacts` 含 `PROFILE`；把授权说明原句当请求时仍返回真实画像并补充单项模拟说明 |
+| 情景模拟 | 同上 | `50 米跑 7.99 秒`：单项 70.0→90.0，总分 70.0→78.0（+8.0）；测试库 `tests.total`、`results.value`、结果行数断言不变；`usedFacts` 含 `SIMULATION` |
+| 拒绝/降级 | 同上 | 多项目请求提示一次只模拟一个项目；立定跳远“2 米”提示按厘米、不做单位自动换算；撤回 PROFILE 后仅返回授权提示且不返回 50 米跑/9.1 秒；`usedFacts` 不含 `PROFILE` |
+| 模型边界 | 同上 | “怎么提高 50 米跑？”走模型；模型请求含 `dimensions`/`strengths`/`focusNote` 与项目名，不含学生姓名/账号；画像/模拟本身不调用模型 |
+| 观察（非本轮范围） | `ExtAssistantAdminIntegrationTest` | 并行会话进行中的管理端助手测试有 2 项 `moodTag` 422 失败，本轮未改该实现/测试，不计入本轮结论 |
+
+证据：`docs/evidence/xiaoxi-profile-sim-20261230/`（README、`backend-targeted-test.log`、`frontend-targeted-test.log`、`frontend-typecheck.log`）。文档：`docs/api.md` §19.2/§19.3。边界：后端 18080 仍是 00:57 旧 JAR，未重启；需用当前源码重建/重启后才能从页面体验；未做真实浏览器端到端；未跑完整后端全量；未提交/推送。
+
+### 2026-12-30 01:05～01:43 小析 UI 风格切换（默认 / 卡通，UI-ASSIST-SKIN-01）
+
+| 检查 | 命令/方式 | 实际结果 |
+| --- | --- | --- |
+| 定向单测 | `frontend`：`node node_modules/vitest/vitest.mjs run src/utils/__tests__/assistant.test.ts src/components/__tests__/XiaoXiMascot.test.ts src/components/__tests__/XiaoXiAssistant.test.ts --maxWorkers=1` | **3 文件 / 78 项通过**（`XiaoXiAssistant` 49 + `XiaoXiMascot` 10 + `assistant` 19），0 失败（01:41） |
+| 前端全量 | `node node_modules/vitest/vitest.mjs run --maxWorkers=2` | **66 文件 / 523 项通过**，0 失败（01:41） |
+| 类型检查 | `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit` | 退出码 0（01:41） |
+| 生产构建 | `node node_modules/vite/bin/vite.js build --outDir ../.runtime/xiaoxi-skin-build-20261230 --emptyOutDir` | 退出码 0，**2470 modules**，16.73 s（01:41，未覆盖 `dist`） |
+| 浏览器验收 | `node tests/e2e/xiaoxi_skin_toggle_verify.mjs`（Playwright Core + Edge headless，1440×900/390×844，真实登录 `student_a`） | **70/70 checks**，12 张截图，pageerror 0、非预期 4xx/5xx 0、横向溢出 0 |
+
+- 覆盖：默认档首屏/问候/面板标题与对话头像无 `img` 且为 SVG；无 PNG 预加载；默认档无吉祥物浮动/弹跳；面板按钮顺序 皮肤→刷新→关闭；切换后全部为 PNG、`localStorage['xiaoxi.ui.skin.v1']` 写 `cartoon`、面板不关闭、对话与草稿保留；刷新后保持卡通；切回默认写 `default`；默认档头像容器 8px 圆角与弱边框、气泡/快捷问题/问候气泡形态；Enter/Space 触发；两档浅/深主题、两视口无横向溢出。
+- 证据：`docs/evidence/xiaoxi-skin-20261230/README.md`、`skin-verify-results.json`、12 张 PNG；脚本 `tests/e2e/xiaoxi_skin_toggle_verify.mjs`。需求文档 §9 已标为已实现。
+- 边界：E2E 仅对当时 18080 未包含的 `GET /api/v1/ext/assistant/status` 使用路由夹具，登录/聊天/天气/概览等真实接口走 5173/18080；未验证 Firefox/Safari、真机触屏、真实读屏、200% 缩放、高对比度/灰度人工项；未修改后端/Flyway/接口/桌面端/移动端；本轮文档回填未 commit/push。
+
+### 2026-12-30 12:06 小析功能区整合去重验证
+- 单测：`XiaoXiAssistant.test.ts` 49/49 通过（含顶部快捷提问/快捷入口去除、就近入口存在且不重复、饮食指标卡与通知按钮跳转等用例）；`vue-tsc --noEmit` exit 0；`vite build --outDir .tmp-build/xiaoxi-panel-consolidate --emptyOutDir` exit 0。
+- 浏览器：`node tests/e2e/xiaoxi_chat_input_expand_verify.mjs`（Edge headless，1440×900 + 390×844，默认/卡通、浅/深色、reduced-motion）→ exit 0，**44 项 checks 全部 true**，21 张截图，pageerror=0。新增验证：面板无 `.xiaoxi-quick__item` / `.xiaoxi-links` / `.xiaoxi-reply`，无「快捷入口」「快捷提问」文案；就近入口含 附近运动场所/授权设置/今日计划/查看周报/饮食参考指标卡/通知·未读；唯一提问入口示例问题 4 项；原有对话三级形变（148/220/560）、拖拽、错误态、软键盘适配全部通过。证据 `docs/evidence/xiaoxi-chat-input-expand-20261230/`（README 已追加整合说明，result.json 与 01-default-compact-1440.png 已刷新）。
+- 环境：为验收以正确引号参数启动 `backend/target/health-check-backend-1.0.0.jar` 恢复 18080；E2E 仅对 `/ext/assistant/status` 与 `/ext/assistant/chat` 使用 route 夹具，其余接口真实。未做真机；未提交/推送。
+
+### 2026-12-30 小析互动与提醒
+
+- Web 助手定向 4 文件 91 项通过。随后 `npm test -- --run` 全量退出 0，66 文件 530 项通过，0 失败，42.11 秒。网页和桌面端分别执行 `npm run typecheck` 与 `npm run build`，均退出 0，Vite 构建分别为 13.02 秒与 1.34 秒。
+- `node tests/e2e/xiaoxi_companion_verify.mjs` 退出 0。Edge 无头浏览器串行覆盖 1440×900、390×844、320×568 的透明入口、互动按钮、课前提醒、恢复提醒、键盘与模拟长按，以及桌面预览正常、免打扰、未授权、天气降级 4 个场景。使用虚构数据、虚拟时钟、模拟通知，未连接真实高德或数据库。
+- `desktop` 执行 `npm run tauri -- build --no-bundle` 退出 1，缺少 Cargo。原生窗口、托盘、系统通知及手机真机未验收。见[截图与复测步骤](小析互动与提醒_验收交接.md)。
+
+### 2026-12-30 PC Web 五类角色功能页截图验收
+
+| 检查 | 方式 | 结果 |
+| --- | --- | --- |
+| PC 角色页截图 | `node tests/e2e/role_pages_pc_gallery.mjs`（真实 5173 + 18080，Edge 1440×900；student_a/teacher1/admin + 临时 gallery_general/gallery_academic） | exit 0；**24 页**（学生 3、教师 7、管理员 8、普通用户 3、院系教务 3）；全部 loading=false、skeleton=0、overflow=false、pageerror=0、登录后 API 无失败 |
+| 临时账号 | `create_temp_users.py`（`POST /api/v1/auth/register`，role=GENERAL_USER/ACADEMIC_AFFAIRS）→ 截图 → SQL 删除用户及关联行 | 创建 id 27/28（201）；清理后 `users WHERE login LIKE 'gallery_%'` = 0；对应 audit/notifications/preferences/app_refresh_tokens 行已删 |
+| 角色覆盖 | `docs/evidence/role-pages-pc-20261230/00-role-hero-overview.png` 与 README | PC Web 五类角色均有功能页；uni-app 仅学生（8 页）。教师周报/处方复核为空态；班级成长汇总 <5 人隐私隐藏 |
+| 证据 | `docs/evidence/role-pages-pc-20261230/` | README、gallery-result.json、24 张原图、6 张拼图（hero + 5 角色页条） |
+
+边界：仅 Edge headless 1440×900 浅色主题；未做人工逐像素目视；未重跑完整前后端测试；真实操作产生的 LOGIN/查看审计保留；未改业务代码/接口/数据库结构；未提交/推送。
+
+### 2026-12-30 12:15～12:25 小析助手管理员启停与模型接入（P0）实机验收与全量回归（lead）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 接口：admin 读配置 / student 读状态 / 学生越权读管理配置 | 200（enabled=true、aiEnabled=true、GLOBAL、智谱 GLM · glm-5.3-flash、providers=2，无密钥字段）/ 200 / **403 FORBIDDEN** | `docs/evidence/xiaoxi-assistant-admin-20261230/README.md` §1 |
+| 接口：停用 → 学生状态与对话 | PUT 停用 200；student status 200 `enabled=false`（`小析助手已被管理员停用`）；chat **403 `ASSISTANT_DISABLED`**；PUT 恢复 200 → status `enabled=true` | 同上；脚本 `lead-admin-assistant-live.mjs` |
+| 真实浏览器：管理端页签 + 学生入口联动 | **19/19 checks PASS**：`/admin/ext/model-console?tab=assistant` 渲染总开关/生效模型/默认或指定渠道；1440/390 无横向溢出；启用态 `.xiaoxi-fab` 可见 → 停用后 0 → 恢复后可见；无 pageerror/console error（仅登录页未登录 `/me` 401 预期） | `docs/evidence/xiaoxi-assistant-admin-20261230/`（5 张截图、results.json、`lead-admin-browser-check.cjs`） |
+| 后端全量 | **255 项全部通过**（0 失败/0 错误/0 跳过，BUILD SUCCESS，01:53 min）；`ExtAssistantAdminIntegrationTest` 5/5、`ExtAssistantIntegrationTest` 9/9 | `.runtime/lead-backend-full-20261230.log` |
+| 前端全量 / typecheck / build | **66 文件 / 530 项通过**；typecheck 退出 0；build 退出 0（18.61s） | `.runtime/lead-fe-fulltest-20261230.log`、`lead-fe-typecheck-20261230.log`、`lead-fe-build-20261230.log` |
+| 桌面端 typecheck / build | 均退出 0（Vite 1.79s） | `.runtime/lead-desktop-typecheck-20261230.log`、`lead-desktop-build-20261230.log` |
+| 互动/提醒 E2E | `node tests/e2e/xiaoxi_companion_verify.mjs` 退出 0；Web 3 场景 + 桌面 4 场景 PASS | `.runtime/lead-companion-e2e-20261230.log` |
+
+- 开发库副作用：`V2_ASSISTANT_ENABLED` 行由本轮写入并保留 `enabled=1`（等价默认启用）；保留 6 条 `ASSISTANT_CONFIG_UPDATE` 审计（2800/2801、2804/2805、2808/2809）与登录审计；未遗留 ASSISTANT BIZ 路由、未改全局默认模型。
+- 边界：`SPECIFIC` 指定渠道实机保存未走（由集成测试覆盖）；未验证 10 秒缓存时序、真实模型/高德、其他浏览器/真机/读屏人工项；未提交/推送。详见 `progress.md` 末节。
+
+### 2026-12-30 12:28～12:29 全站功能页完善批次复核与 P-01 认证页可访问性补全（lead）
+
+| 项目 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 批次复核 | G-01～G-05、S-01～S-04、T-01/T-02/T-04、A-01～A-04、R-01 代码与测试痕迹核对通过；T-03 仅批次路由参数、无额外筛选/页签（URL 同步不适用）；A-02 日期顺序项因 AdminAudit 无起止日期字段不适用；A-01/A-03/R-01/T-02 无独立组件单测，由浏览器巡检/公共 composable 测试覆盖 | 见 progress.md 本节；docs/evidence/ui-check-20261230/ |
+| P-01 定向测试 | PublicAuthPages.test.ts **9/9**（新增 3 项）、LoginView.test.ts **13/13**；2 文件 **22/22** | .runtime/lead-p01-targeted.log |
+| P-01 前端全量 / typecheck / build | **66 文件 / 534 项通过**；typecheck 退出 0；build 退出 0（11.01s） | .runtime/lead-p01-fulltest.log、lead-p01-typecheck.log、lead-p01-build.log |
+| P-01 真实浏览器 | Edge headless 1440/390，真实 5173+18080 公开页（仅本地校验）：**15/15 checks PASS**；注册规则清单+ria-live+ria-describedby、空提交字段错误就近显示并聚焦、登录/忘记密码错误关联+焦点复位、390 无溢出、无 pageerror/console error | docs/evidence/auth-a11y-20261230/（README、results.json、5 张截图、脚本） |
+
+- 改动：AccountOpenView.vue、ForgotPasswordView.vue、LoginView.vue 及 2 个测试文件；未改后端/接口/迁移/视觉结构；未提交/推送。
+- 边界：未做真实读屏、200% 缩放、高对比度、axe、Firefox/Safari、真机；未走真实 422 字段映射的浏览器路径；批次其余项按复核结论保留（不将无独立单测项写成组件级已测）。

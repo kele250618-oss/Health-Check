@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   getFlags: vi.fn(),
   updateFlag: vi.fn(),
   getConsole: vi.fn(),
+  getAssistantConfig: vi.fn(),
+  updateAssistantConfig: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
@@ -38,6 +40,8 @@ vi.mock('@/api/ext', () => ({
   switchRoute: vi.fn(),
   clearRoute: vi.fn(),
   updatePlaceholder: vi.fn(),
+  getAssistantConfig: mocks.getAssistantConfig,
+  updateAssistantConfig: mocks.updateAssistantConfig,
 }))
 
 vi.mock('@/api/growth', () => ({
@@ -89,6 +93,15 @@ function mountConsole() {
     amapConfigured: false,
   })
   mocks.getFlags.mockResolvedValue([])
+  mocks.getAssistantConfig.mockResolvedValue({
+    enabled: true,
+    aiEnabled: true,
+    modelMode: 'GLOBAL',
+    providerId: null,
+    effectiveModelLabel: '智谱 · glm-4-flash',
+    effectiveSource: 'GLOBAL_DEFAULT',
+    providers: [],
+  })
   return mount(AdminExtModelConsole, {
     global: { plugins: [pinia, ElementPlus] },
     attachTo: document.body,
@@ -338,6 +351,15 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
       amapConfigured: false,
     })
     mocks.getFlags.mockResolvedValue([])
+    mocks.getAssistantConfig.mockResolvedValue({
+      enabled: true,
+      aiEnabled: true,
+      modelMode: 'GLOBAL',
+      providerId: null,
+      effectiveModelLabel: null,
+      effectiveSource: 'NONE',
+      providers: [],
+    })
     const wrapper = mount(AdminExtModelConsole, {
       global: { plugins: [pinia, ElementPlus] },
       attachTo: document.body,
@@ -346,6 +368,7 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
 
     expect(wrapper.text()).toContain('模型接入与切换控制台')
     expect(wrapper.text()).toContain('灰度开关与回退')
+    expect(wrapper.text()).toContain('小析助手')
     expect(wrapper.text()).toContain('占位图说明')
     expect(wrapper.html()).toContain('冲突仅提示，以规则层为准')
     expect(wrapper.text()).not.toContain('图片三态为')
@@ -419,7 +442,7 @@ describe('AdminExtModelConsole 职责区分与互跳', () => {
     await wrapper.findAll('.el-tabs__item').find((item) => item.text().includes('模型路由'))!.trigger('click')
     await flushPromises()
     await nextTick()
-    expect(mocks.replace).toHaveBeenLastCalledWith({ query: { tab: 'routing' } })
+    expect(mocks.replace).toHaveBeenLastCalledWith(expect.objectContaining({ query: { tab: 'routing' } }))
     wrapper.unmount()
 
     mocks.currentRoute = ref({ query: { tab: 'not-a-tab' } })

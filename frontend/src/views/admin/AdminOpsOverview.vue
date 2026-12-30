@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Download } from '@element-plus/icons-vue'
+import { Download, Printer } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PageHelpTip from '@/components/PageHelpTip.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -15,18 +16,31 @@ import {
 import type { AdminTeacherWorkload, BatchSummary, ExemptionView } from '@/api/types'
 import { formatRate } from '@/utils/analytics'
 import { formatDateTime } from '@/utils/format'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 /**
  * 免测与批次总览（AUD-10 只读过渡项）+ 国标上报样例导出入口（EXAM-05 样例部分）。
  * 均为只读展示：不改变任何业务状态；上报导出为样例格式（官方模板未确认前不对接官方平台）。
  */
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
+const PAGE_SIZES = [10, 20, 50, 100]
+const PAGE_SIZE_VALUES = PAGE_SIZES.map((item) => String(item))
+const EXEMPTION_STATUS_OPTIONS = [
+  { value: '', label: '全部' },
+  { value: 'PENDING', label: '待审核' },
+  { value: 'APPROVED', label: '已通过' },
+  { value: 'REJECTED', label: '未通过' },
+] as const
+const STATUS_VALUES = ['PENDING', 'APPROVED', 'REJECTED']
 const loading = ref(true)
 const error = ref('')
 const exemptions = ref<ExemptionView[]>([])
 const batches = ref<BatchSummary[]>([])
+const generatedAt = ref(formatDateTime(new Date().toISOString()))
 
 /* ---- FR-08 体测组织进度与教师工作量：独立只读状态，不阻塞原免测/批次加载 ---- */
-const selectedTerm = ref('')
+const selectedTerm = ref(typeof route.query.term === 'string' ? route.query.term.slice(0, 30) : '')
 const workload = ref<AdminTeacherWorkload | null>(null)
 const workloadLoading = ref(true)
 const workloadError = ref('')
@@ -51,16 +65,22 @@ const summaryMetrics = computed(() => {
 })
 
 /* ---- 免测总览：状态筛选 + 客户端分页（与「账号管理」一致的分页范式） ---- */
-const PAGE_SIZES = [10, 20, 50, 100]
-const EXEMPTION_STATUS_OPTIONS = [
-  { value: '', label: '全部' },
-  { value: 'PENDING', label: '待审核' },
-  { value: 'APPROVED', label: '已通过' },
-  { value: 'REJECTED', label: '未通过' },
-] as const
-const statusFilter = ref('')
-const page = ref(1)
-const size = ref(10)
+const statusFilter = ref(readStringQuery(route.query, 'status', STATUS_VALUES, ''))
+const page = ref(readPositiveIntQuery(route.query, 'page', 1))
+const size = ref(Number(readStringQuery(route.query, 'size', PAGE_SIZE_VALUES, '10')))
+let suppressFilterReset = false
+
+function syncOpsQuery() {
+  void routeQuery.replace(
+    {
+      term: selectedTerm.value,
+      status: statusFilter.value,
+      page: page.value,
+      size: String(size.value),
+    },
+    { term: '', status: '', page: 1, size: '10' },
+  )
+}
 
 const filteredExemptions = computed(() =>
   statusFilter.value ? exemptions.value.filter((e) => e.status === statusFilter.value) : exemptions.value,
@@ -70,8 +90,86 @@ const pagedExemptions = computed(() => {
   return filteredExemptions.value.slice(start, start + size.value)
 })
 watch([statusFilter], () => {
-  page.value = 1
+  if (!suppressFilterReset) page.value = 1
+  syncOpsQuery()
 })
+watch(page, syncOpsQuery)
+watch(size, () => {
+  if (!suppressFilterReset) page.value = 1
+  syncOpsQuery()
+})
+watch([() => filteredExemptions.value.length, size], () => {
+  const maxPage = Math.max(1, Math.ceil(filteredExemptions.value.length / size.value))
+  if (page.value > maxPage) page.value = maxPage
+})
+watch(routeQuery.query, async (query) => {
+  const nextTerm = typeof query.term === 'string' ? query.term.slice(0, 30) : ''
+  const nextStatus = readStringQuery(query, 'status', STATUS_VALUES, '')
+  const nextPage = readPositiveIntQuery(query, 'page', 1)
+  const nextSize = Number(readStringQuery(query, 'size', PAGE_SIZE_VALUES, '10'))
+  const termChanged = nextTerm !== selectedTerm.value
+  suppressFilterReset = true
+  if (termChanged) selectedTerm.value = nextTerm
+  if (nextStatus !== statusFilter.value) statusFilter.value = nextStatus
+  if (nextSize !== size.value) size.value = nextSize
+  if (nextPage !== page.value) page.value = nextPage
+  await nextTick()
+  suppressFilterReset = false
+  if (termChanged) void loadWorkload()
+})
+
+const filterSummaryText = computed(() => {
+  const termText = selectedTerm.value || '全部学期'
+  const statusText = EXEMPTION_STATUS_OPTIONS.find((item) => item.value === statusFilter.value)?.label || '全部'
+  return `当前筛选：学期 ${termText} · 免测状态 ${statusText} · 生成时间 ${generatedAt.value}`
+})
+
+function exportSummaryCsv() {
+  const cell = (value: string | number | null | undefined) => `"${String(value ?? '').replace(/"/g, '""')}"`
+  const rows: (string | number | null | undefined)[][] = [
+    ['运营总览摘要'],
+    ['导出时间', new Date().toLocaleString('zh-CN', { hour12: false })],
+    ['生成时间', generatedAt.value],
+    ['学期筛选', selectedTerm.value || '全部学期'],
+    ['免测状态筛选', EXEMPTION_STATUS_OPTIONS.find((item) => item.value === statusFilter.value)?.label || '全部'],
+    ['数据范围', '仅当前页面已加载的只读聚合与列表摘要；不含学生姓名、学号或联系方式'],
+    [],
+    ['免测汇总', '数量'],
+    ['全部免测', exemptions.value.length],
+    ...EXEMPTION_STATUS_OPTIONS.filter((item) => item.value).map((item) => [
+      `免测-${item.label}`,
+      exemptions.value.filter((row) => row.status === item.value).length,
+    ]),
+    ['当前筛选免测数', filteredExemptions.value.length],
+    [],
+    ['教师工作量摘要', '值'],
+    ...summaryMetrics.value.map((metric) => [metric.label, metric.value]),
+    [],
+    ['批次', '班级', '学期', '状态', '应测', '已测', '待补测', '完成率'],
+    ...filteredBatches.value.map((batch) => [
+      batch.name,
+      batch.className,
+      batch.term,
+      batchStatusLabel[batch.status] || batch.status,
+      batchMetric(batch, 'expectedCount'),
+      batchMetric(batch, 'testedCount'),
+      batchMetric(batch, 'pendingMakeupCount'),
+      batchCompletionText(batch),
+    ]),
+  ]
+  const csv = rows.map((row) => row.map(cell).join(',')).join('\r\n')
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `运营总览摘要_${selectedTerm.value || '全部学期'}_${new Date().toISOString().slice(0, 10)}.csv`
+  anchor.click()
+  URL.revokeObjectURL(url)
+}
+
+function printOverview() {
+  window.print()
+}
 
 const exemptionStatusLabel: Record<string, string> = {
   PENDING: '待审核',
@@ -97,6 +195,8 @@ async function load() {
     error.value = ex instanceof Error ? ex.message : '总览数据加载失败，请稍后重试'
   } finally {
     loading.value = false
+    generatedAt.value = formatDateTime(new Date().toISOString())
+    syncOpsQuery()
   }
 }
 
@@ -109,11 +209,15 @@ async function loadWorkload() {
     if (seq !== workloadRequestSeq) return
     workload.value = data
     selectedTerm.value = data.selectedTerm ?? ''
+    generatedAt.value = formatDateTime(new Date().toISOString())
   } catch (ex) {
     if (seq !== workloadRequestSeq) return
     workloadError.value = ex instanceof Error ? ex.message : '教师工作量加载失败，请稍后重试'
   } finally {
-    if (seq === workloadRequestSeq) workloadLoading.value = false
+    if (seq === workloadRequestSeq) {
+      workloadLoading.value = false
+      syncOpsQuery()
+    }
   }
 }
 
@@ -177,7 +281,14 @@ onMounted(() => {
       eyebrow="运营总览（只读）"
       title="免测与批次总览"
       description="全校免测、批次与体测组织进度/教师工作量的只读总览；支持按批次导出国标上报样例 CSV（官方模板未确认前仅供校内核对）。"
-    />
+    >
+      <template #actions>
+        <el-button class="no-print" plain :icon="Printer" @click="printOverview">打印本页</el-button>
+        <el-button class="no-print" plain :icon="Download" @click="exportSummaryCsv">导出总览摘要</el-button>
+      </template>
+    </PageHeader>
+
+    <p class="ops-filter-summary hc-card" role="status">{{ filterSummaryText }}</p>
 
     <!-- FR-08 体测组织进度与教师工作量：与下方原列表并行加载、独立错误重试 -->
     <section class="hc-card hc-card--padded workload-section">
@@ -730,5 +841,14 @@ onMounted(() => {
   .workload-term__select {
     width: 100%;
   }
+}
+/* A-04 当前筛选与生成时间摘要 */
+.ops-filter-summary {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
 </style>

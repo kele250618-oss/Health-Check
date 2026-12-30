@@ -15,6 +15,12 @@ const mocks = vi.hoisted(() => ({
   previewUserImport: vi.fn(),
   importUsers: vi.fn(),
   resetUserPassword: vi.fn(),
+  replace: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ replace: mocks.replace }),
+  useRoute: () => ({ query: {} }),
 }))
 
 vi.mock('@/api/admin', () => ({

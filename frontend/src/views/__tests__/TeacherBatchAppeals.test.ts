@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import ElementPlus, { ElMessage } from 'element-plus'
+import ElementPlus, { ElMessage, ElMessageBox } from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import TeacherBatch from '@/views/teacher/TeacherBatch.vue'
@@ -453,7 +453,7 @@ describe('TeacherBatch 成绩申诉页签', () => {
     await nextTick()
 
     expect(mocks.acceptScoreAppeal).toHaveBeenCalledWith(31, '同意受理，进入更正流程')
-    expect(mocks.push).toHaveBeenCalledWith('/teacher/tests/88')
+    expect(mocks.push).toHaveBeenCalledWith({ path: '/teacher/tests/88', query: { fromTab: 'appeals' } })
     wrapper.unmount()
   })
 })
@@ -804,7 +804,11 @@ describe('TeacherBatch 阶段导航与未保存保护（T-01）', () => {
 
     vm.entryValues.run50 = '8.5'
     await nextTick()
+    const confirmSpy = vi.spyOn(ElMessageBox, 'confirm').mockRejectedValueOnce('cancel')
     expect(await mocks.leaveGuard!()).toBe(false)
+    expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(String(confirmSpy.mock.calls[0][0])).toContain('离开后修改将丢失')
+    expect(vm.entryValues.run50).toBe('8.5')
 
     vm.resetEntryValues()
     await nextTick()
@@ -827,6 +831,7 @@ describe('TeacherBatch 阶段导航与未保存保护（T-01）', () => {
     await vm.handleCsvFile(file)
     await flushPromises()
     await nextTick()
+    vi.spyOn(ElMessageBox, 'confirm').mockRejectedValueOnce('cancel')
     expect(await mocks.leaveGuard!()).toBe(false)
 
     vm.resetImport()

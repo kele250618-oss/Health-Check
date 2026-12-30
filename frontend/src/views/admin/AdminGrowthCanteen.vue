@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Plus, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -10,10 +10,28 @@ import { getGrowthLabels, createDish, createOffer, listDishes, listOffers, updat
 import type { DishView, GrowthLabels, MealOfferView } from '@/api/growth'
 import { formatDateTime } from '@/utils/format'
 import { parseYuan, splitCsv, todayIso, yuan } from '@/utils/growth'
+import { readStringQuery, useRouteQuery } from '@/utils/queryState'
 
+const route = useRoute()
 const router = useRouter()
+const routeQuery = useRouteQuery(route)
+const TAB_VALUES = ['offers', 'dishes'] as const
+const MEAL_TYPE_VALUES = ['BREAKFAST', 'LUNCH', 'DINNER'] as const
+const CONFIRM_FILTER_VALUES = ['ALL', 'STALE'] as const
+const DEFAULT_OFFER_DATE = todayIso()
+const rawOfferDate = route.query.date
+const initialOfferDate =
+  typeof rawOfferDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawOfferDate) ? rawOfferDate : DEFAULT_OFFER_DATE
 const labels = ref<GrowthLabels | null>(null)
-const activeTab = ref<'dishes' | 'offers'>('offers')
+const activeTab = ref<'dishes' | 'offers'>(readStringQuery(route.query, 'tab', TAB_VALUES, 'offers'))
+const confirmFilter = ref<'ALL' | 'STALE'>(readStringQuery(route.query, 'confirm', CONFIRM_FILTER_VALUES, 'ALL'))
+
+function syncCanteenQuery() {
+  void routeQuery.replace(
+    { tab: activeTab.value, date: offerDate.value, meal: offerMealType.value, confirm: confirmFilter.value },
+    { tab: 'offers', date: DEFAULT_OFFER_DATE, meal: 'LUNCH', confirm: 'ALL' },
+  )
+}
 
 const foodGroups = computed(() => Object.entries(labels.value?.foodGroups || { STAPLE: '主食', PROTEIN: '蛋白质来源', VEGETABLE: '蔬菜', MIXED: '复合菜' }))
 const allergenOptions = computed(() => Object.entries(labels.value?.allergens || {}))
@@ -99,11 +117,29 @@ const dishForm = reactive({
 })
 
 // ---------- 供应 ----------
-const offerDate = ref(todayIso())
-const offerMealType = ref('LUNCH')
+const offerDate = ref(initialOfferDate)
+const offerMealType = ref(readStringQuery(route.query, 'meal', MEAL_TYPE_VALUES, 'LUNCH'))
 const offersLoading = ref(true)
 const offersError = ref('')
 const offers = ref<MealOfferView[]>([])
+const nowTick = ref(Date.now())
+let nowTimer: ReturnType<typeof setInterval> | undefined
+const OFFER_CONFIRM_TTL_MS = 24 * 60 * 60 * 1000
+
+// 仅用现有 verifiedAt 字段 + 当前时间判断 24 小时未确认；不依赖/不请求任何新增后端字段。
+function isOfferStale(row: Pick<MealOfferView, 'verifiedAt'>, now = nowTick.value): boolean {
+  if (!row.verifiedAt) return true
+  const verified = Date.parse(row.verifiedAt)
+  if (!Number.isFinite(verified)) return true
+  return now - verified > OFFER_CONFIRM_TTL_MS
+}
+const staleOfferCount = computed(() => offers.value.filter((row) => row.status === 'ON_SALE' && isOfferStale(row)).length)
+const filteredOffers = computed(() =>
+  confirmFilter.value === 'STALE' ? offers.value.filter((row) => row.status === 'ON_SALE' && isOfferStale(row)) : offers.value,
+)
+function clearStaleFilter() {
+  confirmFilter.value = 'ALL'
+}
 const offerDialog = ref(false)
 const offerEditingId = ref<number | null>(null)
 const offerSaving = ref(false)
@@ -149,8 +185,27 @@ async function loadOffers() {
     offers.value = []
   } finally {
     offersLoading.value = false
+    syncCanteenQuery()
   }
 }
+
+watch(activeTab, syncCanteenQuery)
+watch(confirmFilter, syncCanteenQuery)
+watch([offerDate, offerMealType], () => {
+  void loadOffers()
+})
+watch(routeQuery.query, (query) => {
+  const nextTab = readStringQuery(query, 'tab', TAB_VALUES, 'offers')
+  const rawDate = query.date
+  const nextDate =
+    typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : DEFAULT_OFFER_DATE
+  const nextMeal = readStringQuery(query, 'meal', MEAL_TYPE_VALUES, 'LUNCH')
+  const nextConfirm = readStringQuery(query, 'confirm', CONFIRM_FILTER_VALUES, 'ALL')
+  if (nextTab !== activeTab.value) activeTab.value = nextTab
+  if (nextConfirm !== confirmFilter.value) confirmFilter.value = nextConfirm
+  if (nextDate !== offerDate.value) offerDate.value = nextDate
+  if (nextMeal !== offerMealType.value) offerMealType.value = nextMeal
+})
 
 function openDishCreate() {
   dishEditingId.value = null
@@ -367,8 +422,15 @@ function mealTypeLabel(code: string): string {
 }
 
 onMounted(async () => {
+  nowTimer = setInterval(() => {
+    nowTick.value = Date.now()
+  }, 60_000)
   await loadLabels()
   await Promise.all([loadDishes(), loadOffers()])
+})
+
+onBeforeUnmount(() => {
+  if (nowTimer) clearInterval(nowTimer)
 })
 </script>
 
@@ -399,23 +461,43 @@ onMounted(async () => {
       <section class="hc-card hc-card--padded filter-bar">
         <label class="filter-field">
           <span>供应日期</span>
-          <el-date-picker v-model="offerDate" type="date" value-format="YYYY-MM-DD" :clearable="false" style="width: 160px" @change="loadOffers" />
+          <el-date-picker v-model="offerDate" type="date" value-format="YYYY-MM-DD" :clearable="false" style="width: 160px" />
         </label>
         <label class="filter-field">
           <span>餐次</span>
-          <el-select v-model="offerMealType" style="width: 130px" @change="loadOffers">
+          <el-select v-model="offerMealType" style="width: 130px">
             <el-option v-for="[v, l] in mealTypes" :key="v" :label="l" :value="v" />
+          </el-select>
+        </label>
+        <label class="filter-field">
+          <span>确认状态</span>
+          <el-select v-model="confirmFilter" style="width: 170px" aria-label="按信息确认状态筛选">
+            <el-option label="全部供应" value="ALL" />
+            <el-option :label="`超 24 小时未确认（${staleOfferCount}）`" value="STALE" />
           </el-select>
         </label>
         <span class="muted filter-hint">价格以“元”输入，保存时换算为分；金额计算全部以整数分进行。</span>
       </section>
 
+      <div class="hc-card confirm-banner" role="note">
+        超过 24 小时未重新确认的供应将自动移出学生推荐，直到编辑并开启“重新确认信息”后恢复推荐资格。
+        当前有 <strong>{{ staleOfferCount }}</strong> 条在售供应待重新确认。
+      </div>
+
       <StatePanel v-if="offersLoading" type="loading" title="正在读取供应列表" />
       <StatePanel v-else-if="offersError" type="error" title="供应列表加载失败" :description="offersError" @retry="loadOffers" />
       <StatePanel v-else-if="!offers.length" type="empty" title="该日期餐次暂无供应" description="点击“新增供应”为当天添加在售菜品。" />
+      <StatePanel
+        v-else-if="!filteredOffers.length"
+        type="empty"
+        title="当前筛选下暂无供应"
+        description="没有超过 24 小时未确认的在售供应。"
+      >
+        <el-button plain @click="clearStaleFilter">查看全部供应</el-button>
+      </StatePanel>
 
       <div v-else class="hc-card table-shell">
-        <el-table :data="offers" stripe>
+        <el-table :data="filteredOffers" stripe>
           <el-table-column label="供应" min-width="134">
             <template #default="{ row }">
               <strong>{{ row.dishName }}</strong>
@@ -462,6 +544,15 @@ onMounted(async () => {
           <el-table-column label="信息确认" min-width="140">
             <template #default="{ row }">
               <div>{{ formatDateTime(row.verifiedAt) }}</div>
+              <el-tag
+                v-if="row.status === 'ON_SALE' && isOfferStale(row)"
+                size="small"
+                type="warning"
+                effect="light"
+                class="stale-tag"
+              >
+                超 24 小时未确认
+              </el-tag>
               <div class="muted">版本 {{ row.lockVersion }}</div>
             </template>
           </el-table-column>
@@ -747,5 +838,22 @@ onMounted(async () => {
 .table-shell :deep(.el-tag .el-tag__content) {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+/* A-03 供应信息确认时效提示 */
+.confirm-banner {
+  padding: 10px 16px;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  border-color: var(--color-warning-border, #f3d19e);
+  background: var(--color-warning-soft, #fff7e6);
+}
+
+.confirm-banner strong {
+  color: var(--color-warning, #b45309);
+}
+
+.stale-tag {
+  margin: 4px 0;
 }
 </style>

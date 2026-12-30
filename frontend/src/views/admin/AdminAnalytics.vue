@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import type { EChartsOption } from 'echarts'
 import {
   ArrowLeft,
@@ -39,17 +39,35 @@ import {
   rateCountText,
   ratePercent,
 } from '@/utils/analytics'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
+const route = useRoute()
 const router = useRouter()
+const DIMENSION_VALUES = ['CLASS', 'MAJOR', 'YEAR', 'GRADE'] as const
 
 const loading = ref(true)
 const loadError = ref('')
 const data = ref<AdminAnalyticsResponse | null>(null)
 
-const ruleSetId = ref<number | null>(null)
-const term = ref('')
-const classId = ref<number | null>(null)
-const dimension = ref<AnalyticsDimension>('CLASS')
+const rawRuleSetId = readPositiveIntQuery(route.query, 'ruleSetId', 0)
+const ruleSetId = ref<number | null>(rawRuleSetId > 0 ? rawRuleSetId : null)
+const term = ref(typeof route.query.term === 'string' ? route.query.term.slice(0, 30) : '')
+const rawClassId = readPositiveIntQuery(route.query, 'classId', 0)
+const classId = ref<number | null>(rawClassId > 0 ? rawClassId : null)
+const dimension = ref<AnalyticsDimension>(readStringQuery(route.query, 'dimension', DIMENSION_VALUES, 'CLASS'))
+const routeQuery = useRouteQuery(route)
+
+function syncAnalyticsQuery() {
+  void routeQuery.replace(
+    {
+      ruleSetId: ruleSetId.value ?? null,
+      term: term.value || '',
+      classId: classId.value ?? null,
+      dimension: dimension.value,
+    },
+    { ruleSetId: null, term: '', classId: null, dimension: 'CLASS' },
+  )
+}
 
 const dimOptions: { value: AnalyticsDimension; label: string }[] = [
   { value: 'CLASS', label: '按班级' },
@@ -138,6 +156,7 @@ async function load() {
     if (ruleSetId.value === null && view.selectedRuleSetId !== null) {
       ruleSetId.value = view.selectedRuleSetId
     }
+    syncAnalyticsQuery()
   } catch (error) {
     data.value = null
     loadError.value = error instanceof ApiError ? error.message : '全局分析数据加载失败，请稍后重试'
@@ -145,6 +164,26 @@ async function load() {
     loading.value = false
   }
 }
+
+watch(routeQuery.query, (query) => {
+  const nextRuleRaw = readPositiveIntQuery(query, 'ruleSetId', 0)
+  const nextRule = nextRuleRaw > 0 ? nextRuleRaw : null
+  const nextTerm = typeof query.term === 'string' ? query.term.slice(0, 30) : ''
+  const nextClassRaw = readPositiveIntQuery(query, 'classId', 0)
+  const nextClass = nextClassRaw > 0 ? nextClassRaw : null
+  const nextDimension = readStringQuery(query, 'dimension', DIMENSION_VALUES, 'CLASS')
+  const changed =
+    nextRule !== ruleSetId.value ||
+    nextTerm !== term.value ||
+    nextClass !== classId.value ||
+    nextDimension !== dimension.value
+  if (!changed) return
+  ruleSetId.value = nextRule
+  term.value = nextTerm
+  classId.value = nextClass
+  dimension.value = nextDimension
+  void load()
+})
 
 function goHome() {
   router.push('/admin')
@@ -946,7 +985,7 @@ onMounted(load)
     >
       <template #actions>
         <el-button class="no-print" plain :icon="ArrowLeft" @click="goHome">返回治理台</el-button>
-        <el-button class="no-print" plain :icon="Printer" @click="printPage">打印本页</el-button>
+        <el-button class="no-print" plain :icon="Printer" :disabled="!canExport" :title="canExport ? '打印当前筛选范围的聚合分析' : '小样本或暂无数据时不可打印'" @click="printPage">打印本页</el-button>
         <el-button
           class="no-print"
           plain

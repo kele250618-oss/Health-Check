@@ -133,12 +133,26 @@ export interface AssistantChatView {
   generatedAt: string
 }
 
+export interface AssistantStatusView {
+  enabled: boolean
+  aiEnabled: boolean
+  modelMode: 'GLOBAL' | 'SPECIFIC' | string
+  modelLabel: string | null
+  reason: string | null
+}
+
 export const ASSISTANT_NAME = '小析'
 export const ASSISTANT_DEFAULT_ADCODE = '350100'
 export const ASSISTANT_MOOD_TAGS = ['轻松', '一般', '疲惫', '焦虑'] as const
 export type AssistantMoodTag = (typeof ASSISTANT_MOOD_TAGS)[number]
 export const ASSISTANT_DISCLAIMER_FALLBACK = 'AI生成 · 状态相关性参考，不构成医疗或心理诊断'
 export const ASSISTANT_CHAT_DISCLAIMER = 'AI生成 · 仅供参考，不构成医疗或心理诊断'
+
+/** 已登录用户可用：返回小析是否启用与当前生效模型展示名，不含任何密钥/BaseURL。 */
+export async function fetchAssistantStatus(): Promise<AssistantStatusView> {
+  const { data } = await http.get<AssistantStatusView>('/ext/assistant/status')
+  return data
+}
 
 /** 代理高德天气：后端 30 分钟缓存，无 Key / 上游失败返回降级态而非报错。 */
 export async function fetchAssistantWeather(adcode = ASSISTANT_DEFAULT_ADCODE): Promise<AssistantWeatherView> {

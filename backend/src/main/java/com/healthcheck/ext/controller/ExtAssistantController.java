@@ -36,6 +36,11 @@ public class ExtAssistantController {
         return weatherService.weather(adcode);
     }
 
+    @GetMapping("/status")
+    public ExtAssistantService.AssistantStatusView status() {
+        return assistantService.assistantStatus();
+    }
+
     @GetMapping("/daily-summary")
     public ExtAssistantService.DailySummaryView dailySummary() {
         return assistantService.dailySummary();

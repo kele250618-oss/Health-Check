@@ -9,6 +9,7 @@ import type { ChartDataTable } from '@/utils/chart'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   getAdminAnalytics: vi.fn(),
   init: vi.fn(),
   setOption: vi.fn(),
@@ -18,7 +19,8 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
+  useRoute: () => ({ query: {} }),
   RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
 }))
 

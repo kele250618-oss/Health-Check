@@ -3,11 +3,11 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档编号 | UI-ASSIST-SKIN-01 |
-| 版本 | v1.0（需求与提示词，待实施） |
+| 版本 | v1.0（需求与提示词；已实现并验收，2026-12-30） |
 | 日期 | 2026-12-30 |
 | 适用范围 | Web 端「小析」智能体助手（`frontend/src/components/XiaoXiAssistant.vue`、`XiaoXiMascot.vue`、`utils/assistant.ts`，经 `AppLayout.vue` 挂载） |
 | 关联文档 | `docs/需求实现文档.md`（XX-05、UI-ASSIST-DOCK-01）、`docs/UI简洁风与深浅色主题需求文档.md`、`docs/小析四态立绘_生成提示词与接入说明.md` |
-| 文档状态 | 需求分析、网络案例调研与 Codex 实施提示词已完成；**未改任何代码、未改测试、未改后端** |
+| 文档状态 | 需求分析、网络案例调研、实施提示词与实现验收均已完成；**已实现（Web 端，未改后端）**，结果见第 9 节与[证据目录](evidence/xiaoxi-skin-20261230/README.md)。 |
 | 实施后需同步 | `docs/需求实现文档.md` 顶部、`docs/progress.md` 末节、`docs/test-record.md` 末节、`docs/evidence/xiaoxi-skin-YYYYMMDD/` |
 
 ---
@@ -258,3 +258,22 @@ export function saveAssistantSkin(skin: AssistantSkin): void
 - ACM CHI 2025 · Customizing Emotional Support: How Do Individuals Construct and Interact With LLM-Powered Chatbots：<https://portal.acm.org/doi/10.1145/3706598.3713453>
 - Handoff.design · Dynamic Theming with CSS Custom Properties：<https://handoff.design/js-for-css-devs/dynamic-theming/>
 - OpenReplay · Creating a Theme Switcher with CSS Variables：<https://blog.openreplay.com/theme-switcher-css-variables/>
+
+---
+
+## 9. 实现与验收记录（2026-12-30 回填）
+
+> 需求口径未改。实现范围仅 Web 端小析；未改后端、Flyway 迁移、API、桌面端、移动端或 `frontend/src/styles/main.css` 令牌。
+
+- **状态**：`AssistantSkin = 'default' | 'cartoon'`，首次无存储时默认 `default`，存储键为 `xiaoxi.ui.skin.v1`；面板头部 Brush 按钮一键切换并持久化，刷新后保持，非法/空值或 localStorage 异常回退默认。切换不关闭面板、不触发刷新，不丢对话记录、输入草稿、滚动/拖拽/停靠等状态。
+- **代码**：
+  - `frontend/src/utils/assistant.ts`：`AssistantSkin`、`ASSISTANT_SKIN_STORAGE_KEY`、`DEFAULT_ASSISTANT_SKIN`、`normalizeAssistantSkin`、`loadAssistantSkin`、`saveAssistantSkin`。
+  - 新增 `frontend/src/composables/useAssistantSkin.ts`：模块级单例、初始化、保存、`toggleAssistantSkin`、`storage` 事件跨标签同步。
+  - `frontend/src/components/XiaoXiMascot.vue`：`skin` prop（默认 `default`）；默认档为内联 SVG（圆角框 + 心率折线 + 按四态变色的状态点），不渲染 `img`、不请求 PNG、无浮动/弹跳动效；卡通档完整保留四态 PNG、三级图片回退、深色轮廓与既有动效。
+  - `frontend/src/components/XiaoXiAssistant.vue`：面板头部 `.xiaoxi-skin-toggle`（`Brush` 线性图标，位于刷新按钮之前）；6 处 `<XiaoXiMascot>` 全部传 `:skin`；`#xiaoxi-panel`、`.xiaoxi-greeting`、`.xiaoxi-fab` 增加 `xiaoxi-skin--default/cartoon` 与 `data-xiaoxi-skin`；仅默认档覆写头像容器、聊天气泡、快捷问题、问候气泡的圆角/描边；仅卡通档调用 `preloadAssistantMascots()`。
+- **自动化验收（2026-12-30 01:41，Asia/Shanghai）**：
+  - 定向测试：`XiaoXiAssistant.test.ts` 49 项 + `XiaoXiMascot.test.ts` 10 项 + `assistant.test.ts` 19 项 = **78/78 通过**。
+  - 全量前端：**66 文件 / 523 项通过，0 失败**。
+  - `vue-tsc --noEmit`：退出码 0；`vite build`：退出码 0，**2470 modules**，16.73 s（输出 `.runtime/xiaoxi-skin-build-20261230/`）。
+- **浏览器验收**：`tests/e2e/xiaoxi_skin_toggle_verify.mjs`（Playwright Core + Edge headless；1440×900 与 390×844；真实登录 `student_a`）**70/70 checks 通过**，12 张截图，`pageerror=0`、横向溢出 0、非预期 4xx/5xx 接口 0。证据见 [`docs/evidence/xiaoxi-skin-20261230/README.md`](evidence/xiaoxi-skin-20261230/README.md)、`skin-verify-results.json` 与 12 张 PNG。
+- **边界**：浏览器验收仅对当时 18080 尚未包含的 `GET /api/v1/ext/assistant/status` 使用路由夹具；登录、聊天、天气与概览等仍走真实 5173/18080。仅验证 Edge/Chromium headless；未验证 Firefox/Safari、真机触屏、真实读屏、200% 缩放、高对比度/灰度人工项。本回填未执行 git commit/push。

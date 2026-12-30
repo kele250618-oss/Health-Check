@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Plus, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -23,11 +24,22 @@ import type { ClassMemberImportPreviewResponse } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { ClassCandidatesResponse, ClassMembersResponse, ClassView, MemberView } from '@/api/types'
 import { fieldErrorMap, formatDateTime } from '@/utils/format'
+import { readPositiveIntQuery, useRouteQuery } from '@/utils/queryState'
 
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
 const loading = ref(true)
 const loadError = ref('')
 const classes = ref<ClassView[]>([])
 const selectedId = ref<number | null>(null)
+let pendingClassId: number | null = (() => {
+  const value = readPositiveIntQuery(route.query, 'classId', 0)
+  return value > 0 ? value : null
+})()
+
+function syncClassQuery() {
+  if (selectedId.value) void routeQuery.replace({ classId: selectedId.value }, { classId: null })
+}
 
 const membersLoading = ref(false)
 const membersError = ref('')
@@ -46,12 +58,14 @@ async function loadClasses(selectId?: number, showLoading = true) {
   }
   try {
     classes.value = await listAccessibleClasses()
-    const target = selectId ?? selectedId.value
+    const target = selectId ?? pendingClassId ?? selectedId.value
+    pendingClassId = null
     if (target && classes.value.some((c) => c.id === target)) {
       selectedId.value = target
     } else {
       selectedId.value = classes.value[0]?.id ?? null
     }
+    syncClassQuery()
     if (selectedId.value) {
       await loadMembers(selectedId.value)
     } else {
@@ -103,8 +117,17 @@ async function loadMembers(classId: number) {
 function selectClass(id: number) {
   if (selectedId.value === id) return
   selectedId.value = id
+  syncClassQuery()
   loadMembers(id)
 }
+
+watch(routeQuery.query, (query) => {
+  const nextId = readPositiveIntQuery(query, 'classId', 0)
+  if (nextId > 0 && nextId !== selectedId.value && classes.value.some((c) => c.id === nextId)) {
+    selectedId.value = nextId
+    void loadMembers(nextId)
+  }
+})
 
 // ---------- 新建 / 编辑班级 ----------
 const classDialog = ref(false)

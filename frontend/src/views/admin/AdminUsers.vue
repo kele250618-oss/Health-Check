@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Plus, RefreshRight, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -11,6 +12,7 @@ import { ApiError } from '@/api/http'
 import type { Role, UserPasswordResetResponse, UserView } from '@/api/types'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS, fieldErrorMap, formatDateTime } from '@/utils/format'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 type SexCode = 'MALE' | 'FEMALE'
 type GradeCode = 'UG1' | 'UG2' | 'UG3' | 'UG4'
@@ -39,16 +41,27 @@ function profileGroupLabel(user: UserView): string {
 }
 
 const auth = useAuthStore()
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
 const PAGE_SIZES = [10, 20, 50, 100]
+const ROLE_FILTER_VALUES = ['ALL', ...Object.keys(ROLE_LABELS)]
+const PAGE_SIZE_VALUES = PAGE_SIZES.map((item) => String(item))
 const loading = ref(true)
 const loadError = ref('')
 const users = ref<UserView[]>([])
-const roleFilter = ref('ALL')
-const keyword = ref('')
-const page = ref(1)
-const size = ref(20)
+const roleFilter = ref(readStringQuery(route.query, 'role', ROLE_FILTER_VALUES, 'ALL'))
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword.slice(0, 50) : '')
+const page = ref(readPositiveIntQuery(route.query, 'page', 1))
+const size = ref(Number(readStringQuery(route.query, 'size', PAGE_SIZE_VALUES, '20')))
 const total = ref(0)
 const totalPages = ref(0)
+
+function syncUsersQuery() {
+  void routeQuery.replace(
+    { role: roleFilter.value, keyword: keyword.value.trim(), page: page.value, size: String(size.value) },
+    { role: 'ALL', keyword: '', page: 1, size: '20' },
+  )
+}
 
 let loadSeq = 0
 let keywordTimer: ReturnType<typeof setTimeout> | undefined
@@ -76,6 +89,7 @@ async function loadUsers(showLoading = true) {
     total.value = result.total
     totalPages.value = result.totalPages
     loadError.value = ''
+    syncUsersQuery()
   } catch (error) {
     if (seq !== loadSeq) return
     const message = error instanceof ApiError ? error.message : '账号列表加载失败'
@@ -97,6 +111,24 @@ watch(keyword, () => {
     page.value = 1
     void loadUsers()
   }, 350)
+})
+
+watch(routeQuery.query, (query) => {
+  const nextRole = readStringQuery(query, 'role', ROLE_FILTER_VALUES, 'ALL')
+  const nextKeyword = typeof query.keyword === 'string' ? query.keyword.slice(0, 50) : ''
+  const nextPage = readPositiveIntQuery(query, 'page', 1)
+  const nextSize = Number(readStringQuery(query, 'size', PAGE_SIZE_VALUES, '20'))
+  const sizeChanged = nextSize !== size.value
+  if (nextRole !== roleFilter.value) roleFilter.value = nextRole
+  if (nextKeyword !== keyword.value) keyword.value = nextKeyword
+  if (sizeChanged) {
+    size.value = nextSize
+    page.value = 1
+    void loadUsers()
+  } else if (nextPage !== page.value) {
+    page.value = nextPage
+    void loadUsers()
+  }
 })
 
 function handlePageChange(nextPage: number) {

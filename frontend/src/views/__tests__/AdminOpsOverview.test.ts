@@ -8,6 +8,12 @@ const mocks = vi.hoisted(() => ({
   listAllBatches: vi.fn(),
   exportNationalCsv: vi.fn(),
   getAdminTeacherWorkload: vi.fn(),
+  replace: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ replace: mocks.replace }),
+  useRoute: () => ({ query: {} }),
 }))
 
 vi.mock('@/api/admin', () => ({

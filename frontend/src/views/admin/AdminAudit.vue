@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { RefreshRight, Search, View } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -8,12 +9,30 @@ import { ApiError } from '@/api/http'
 import type { AuditLogView } from '@/api/types'
 import { auditReasonSummary, parseAuditReason } from '@/utils/auditReason'
 import { auditActionLabel, formatDateTime } from '@/utils/format'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
+const PAGE_SIZES = [10, 20, 50, 100]
+const PAGE_SIZE_VALUES = PAGE_SIZES.map((item) => String(item))
+const rawAction = typeof route.query.action === 'string' && /^[A-Z0-9_]{1,64}$/.test(route.query.action)
+  ? route.query.action
+  : 'ALL'
 const loading = ref(true)
 const loadError = ref('')
 const logs = ref<AuditLogView[]>([])
-const keyword = ref('')
-const actionFilter = ref('ALL')
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword.slice(0, 80) : '')
+const actionFilter = ref(rawAction)
+const page = ref(readPositiveIntQuery(route.query, 'page', 1))
+const size = ref(Number(readStringQuery(route.query, 'size', PAGE_SIZE_VALUES, '10')))
+let suppressFilterReset = false
+
+function syncAuditQuery() {
+  void routeQuery.replace(
+    { keyword: keyword.value.trim(), action: actionFilter.value, page: page.value, size: String(size.value) },
+    { keyword: '', action: 'ALL', page: 1, size: '10' },
+  )
+}
 
 const actionOptions = computed(() => {
   const unique = Array.from(new Set(logs.value.map((log) => log.action)))
@@ -32,17 +51,34 @@ const filteredLogs = computed(() => {
 
 // 与「账号与角色」页一致的分页范式：过滤结果客户端分页，避免整表长滚动；
 // 审计行默认 10/页并配合单行紧凑单元格，保证整页约 1.2 屏内读完
-const PAGE_SIZES = [10, 20, 50, 100]
-const page = ref(1)
-const size = ref(10)
 const pagedLogs = computed(() =>
   filteredLogs.value.slice((page.value - 1) * size.value, page.value * size.value),
 )
 watch([keyword, actionFilter], () => {
-  page.value = 1
+  if (!suppressFilterReset) page.value = 1
+  syncAuditQuery()
 })
 watch(size, () => {
-  page.value = 1
+  if (!suppressFilterReset) page.value = 1
+  syncAuditQuery()
+})
+watch(page, () => syncAuditQuery())
+watch([() => filteredLogs.value.length, size], () => {
+  const maxPage = Math.max(1, Math.ceil(filteredLogs.value.length / size.value))
+  if (page.value > maxPage) page.value = maxPage
+})
+watch(routeQuery.query, async (query) => {
+  const nextKeyword = typeof query.keyword === 'string' ? query.keyword.slice(0, 80) : ''
+  const raw = typeof query.action === 'string' && /^[A-Z0-9_]{1,64}$/.test(query.action) ? query.action : 'ALL'
+  const nextPage = readPositiveIntQuery(query, 'page', 1)
+  const nextSize = Number(readStringQuery(query, 'size', PAGE_SIZE_VALUES, '10'))
+  suppressFilterReset = true
+  if (nextKeyword !== keyword.value) keyword.value = nextKeyword
+  if (raw !== actionFilter.value) actionFilter.value = raw
+  if (nextSize !== size.value) size.value = nextSize
+  if (nextPage !== page.value) page.value = nextPage
+  await nextTick()
+  suppressFilterReset = false
 })
 
 async function loadLogs() {
@@ -50,6 +86,10 @@ async function loadLogs() {
   loadError.value = ''
   try {
     logs.value = await listAuditLogs(300)
+    if (actionFilter.value !== 'ALL' && !actionOptions.value.includes(actionFilter.value)) {
+      actionFilter.value = 'ALL'
+    }
+    syncAuditQuery()
   } catch (error) {
     loadError.value = error instanceof ApiError ? error.message : '审计日志加载失败'
   } finally {

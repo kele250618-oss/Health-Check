@@ -69,11 +69,14 @@ function auditTone(action: string): string {
 }
 
 const quickLinks = [
-  { to: '/admin/users', title: '账号管理', desc: '创建学生、教师与管理员账号，停用或启用账号。', tag: '基础数据' },
+  { to: '/admin/users', title: '账号管理', desc: '创建学生、教师、管理员、院系教务与普通用户账号，停用或启用并重置临时密码。', tag: '基础数据' },
   { to: '/admin/classes', title: '班级与授权', desc: '维护班级归属与学生分组，为教师授权可访问班级。', tag: '权限边界' },
   { to: '/admin/items', title: '项目字典', desc: '维护体测项目、计量单位与说明；被引用的单位锁定。', tag: '评分基础' },
   { to: '/admin/rules', title: '评分规则版本', desc: '草稿修订、区间/权重/样例校验、启用与版本复制。', tag: '可复算依据' },
   { to: '/admin/audit', title: '审计日志', desc: '追踪登录、授权、发布、更正与免测审核等关键动作。', tag: '可追溯' },
+  { to: '/admin/announcements', title: '公告管理', desc: '发布、编辑与下线面向师生的系统公告。', tag: '通知触达' },
+  { to: '/admin/overview', title: '运行总览', desc: '查看扩展能力与关键运行指标，按需进入运维明细。', tag: '运行状态' },
+  { to: '/admin/ext/model-console', title: '模型控制台', desc: '管理模型渠道、路由与功能开关，查看占位图与调用日志。', tag: '扩展能力' },
 ]
 
 onMounted(loadAll)
@@ -105,7 +108,7 @@ onMounted(loadAll)
       </div>
 
       <div class="metrics-grid">
-        <MetricCard label="账号总数" :value="metrics.users ?? 0" tone="primary" hint="学生、教师与管理员账号" to="/admin/users" />
+        <MetricCard label="账号总数" :value="metrics.users ?? 0" tone="primary" hint="学生、教师、管理员、院系教务与普通用户账号" to="/admin/users" />
         <MetricCard label="班级" :value="metrics.classes ?? 0" tone="info" hint="班级归属与教师授权" to="/admin/classes" />
         <MetricCard label="项目字典" :value="metrics.items ?? 0" tone="neutral" hint="计量单位被规则引用后锁定" to="/admin/items" />
         <MetricCard label="已启用规则版本" :value="metrics.enabledRuleSets ?? 0" :hint="`共 ${metrics.ruleSets ?? 0} 个版本（含草稿）`" tone="accent" to="/admin/rules" />

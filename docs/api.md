@@ -869,7 +869,7 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 
 ## 14. 扩展能力 ext（V2.0 / V2.1，第三轮文档补录）
 
-> 统一前缀 `/api/v1/ext`；全局开关 `EXT_V2_ENABLED` 默认 `false`，关闭时 `/api/v1/ext/**` 返回 `403 EXT_V2_DISABLED`。以下 6 个控制器共 27 条路径；权限由 `ExtAccessService` 与服务层对象校验共同执行。**当前扩展分层报告/综合评分生成即见、冲突仅提示、以规则层为准（AUD-03）；AI-01 复核门控、AI-04 强制 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结成长计划尚未实现；AI-05 综评仍会将心理/劳动自由文本作为脱敏快照/审计载荷落库**，不得据本节宣称已完整实现 V2.1 安全合规。
+> 统一前缀 `/api/v1/ext`；全局开关 `EXT_V2_ENABLED` 默认 `false`，关闭时 `/api/v1/ext/**` 返回 `403 EXT_V2_DISABLED`。权限由 `ExtAccessService` 与服务层对象校验共同执行。**当前扩展分层报告/综合评分生成即见、冲突仅提示、以规则层为准（AUD-03）；AI-01 复核门控、AI-04 强制 SCREENING/PSYCHOLOGY 授权与 HIGH 冻结成长计划尚未实现；AI-05 综评仍会将心理/劳动自由文本作为脱敏快照/审计载荷落库**，不得据本节宣称已完整实现 V2.1 安全合规。
 
 ### 14.1 `/ext/admin`（模型接入与切换控制台；`ADMIN` 且登录名在 `app.ext-v2.super-admin-logins` 白名单，默认 `admin`）
 
@@ -886,6 +886,8 @@ GB_2014 批次（有等级配置，总分 120/100/90/60/0 边界；1 人待审�
 | PUT | `/ext/admin/placeholders/{poiTypeCode}` | 修改某 POI 类型占位图配置 |
 | GET | `/ext/admin/flags` | 灰度开关列表（管理端控制台「灰度开关与回退」面板调用，返回 `id/flagKey/scopeType/scopeKey/enabled/description/updatedBy/lockVersion/createdAt/updatedAt`；未知 `flagKey` 也原样返回展示） |
 | PUT | `/ext/admin/flags/{flagKey}` | 修改灰度开关（body `scopeType/scopeKey/enabled/description`；仅 `GLOBAL/CLASS`，`GLOBAL` 的 `scopeKey` 固定 `*`，`CLASS` 为正整数班级 ID；停用 `enabled=false` 即回退纯规则、无删除接口；10 秒 TTL，仅管理员可写并留审计；管理端保存前二次确认） |
+| GET | `/ext/admin/assistant/config` | 小析助手配置（仅超级管理员；返回 `enabled/aiEnabled/modelMode/providerId/effectiveModelLabel/effectiveSource/providers[]`；`providers` 仅 `id/providerCode/providerName/modelName/healthStatus/priority/isDefault`，不含 BaseURL/密钥/掩码密钥） |
+| PUT | `/ext/admin/assistant/config` | 保存小析助手总开关与接入模型（body `enabled/modelMode/providerId`；`modelMode=GLOBAL/SPECIFIC`；SPECIFIC 校验渠道存在、启用且非 `UNHEALTHY`，`UNKNOWN` 先探测；失败 422 不半更新；写 `ASSISTANT_CONFIG_UPDATE` 审计） |
 
 > 管理端入口（AUD-05，2026-12-26 22:39）：既有管理员路由 `/admin/ext/model-console` 的「灰度开关与回退」面板（`AdminExtFeatureFlags.vue`）调用上述两条接口，前端封装为 `getExtFeatureFlags()` / `updateExtFeatureFlag(flagKey, payload)`；后端权限门禁与错误结构不变，前端区分 403 权限不足、422 参数错误与网络失败并可重试，未新增路由。未配置开关键默认启用，CLASS 优先于 GLOBAL；无百分比灰度。
 
@@ -1193,10 +1195,11 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 
 | 方法 | 路径 | 权限 | 说明 |
 | --- | --- | --- | --- |
+| GET | `/api/v1/ext/assistant/status` | 已登录 | 小析可用性只读状态：`enabled/aiEnabled/modelMode/modelLabel/reason`，不含 BaseURL/密钥；初始加载或请求失败时前端不渲染入口 |
 | GET | `/api/v1/ext/assistant/weather?adcode=` | 已登录 | 高德实况天气代理，30 分钟进程缓存；无 Key/上游失败返回降级态，不泄露 Key |
 | GET | `/api/v1/ext/assistant/daily-summary` | STUDENT | 今日待执行课次、周完成率、已复核周报摘要、未读数、近 3 天负荷与饮食；按 TRAINING/NUTRITION 授权裁剪 |
-| POST | `/api/v1/ext/assistant/mood-hint` | STUDENT | 状态相关性参考，模型失败回退规则模板，固定免责声明与安全引导 |
-| POST | `/api/v1/ext/assistant/chat` | 已登录（Session + CSRF） | 本人脱敏摘要的多轮问答；模型失败回退本地规则模板，红旗不适词直接安全引导 |
+| POST | `/api/v1/ext/assistant/mood-hint` | STUDENT | 状态相关性参考，模型失败回退规则模板，固定免责声明与安全引导；总开关关闭返回 403 `ASSISTANT_DISABLED` |
+| POST | `/api/v1/ext/assistant/chat` | 已登录（Session + CSRF） | 本人脱敏摘要的多轮问答；模型失败回退本地规则模板，红旗不适词直接安全引导；总开关关闭返回 403 `ASSISTANT_DISABLED` |
 
 ### 19.2 `POST /api/v1/ext/assistant/chat`
 
@@ -1214,8 +1217,8 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 
 - `message`：去掉首尾空白后 1～500 字；空值/超长返回 422 `VALIDATION_ERROR`（`fieldErrors` 指向 `message`）。
 - `history`：可省略/为空数组；`role` 仅接受 `user`/`assistant`，`content` 1～500 字；一次最多提交 10 轮（20 条）。服务端只将**最近 8 轮**（16 条）送入模型，超出部分丢弃；传入非法角色或格式返回 422。
-- 身份只取当前登录用户；请求体没有 `userId`，不能指定他人。服务端按该 `userId` 读取本人当前已发布成绩、本人今日待打卡课次、近 3 天饮食摘要（须已开启对应 TRAINING/NUTRITION 授权）与最近天气；不使用姓名/学号/登录名/证件号/班级名单/他人数据。
-- 模型调用沿用 `ExtLlmRouterService`（主备路由、熔断与切换）；发给模型的当前问题与历史会脱敏当前账号/姓名、身份证号、手机号及学号类字段，并要求模型不得复述或编造身份信息。模型输出经 JSON 解析、长度（≤360 字）、句数（≤4 句）与禁用词（诊断/处方/药物/补剂/减重等）校验；不通过或上游失败自动回退本地规则问答。
+- 身份只取当前登录用户；请求体没有 `userId`，不能指定他人。服务端按该 `userId` 读取本人当前已发布成绩、本人今日待打卡课次、近 3 天饮食摘要（须已开启对应 TRAINING/NUTRITION 授权）与最近天气；不使用姓名/学号/登录名/证件号/班级名单/他人数据。本人当前已发布成绩还用于维度画像、优势/关注项与**只替换单项原始值的情景模拟**（详见 §19.3）；这两项还要求已开启 PROFILE（体质画像与目标模拟）授权，未开启时只返回授权提示，不生成也不编造画像/模拟结果。
+- 模型调用沿用 `ExtLlmRouterService`（主备路由、熔断与切换）；发给模型的当前问题与历史会脱敏当前账号/姓名、身份证号、手机号及学号类字段，并要求模型不得复述或编造身份信息。模型输出经 JSON 解析、长度（≤360 字）、句数（≤4 句）与禁用词（诊断/处方/药物/补剂/减重等）校验；不通过或上游失败自动回退本地规则问答。开启 PROFILE 授权时，模型事实中另含只读 `profile`（维度、优势/关注项与已测原始值），供非画像类问题参考；维度画像与情景模拟本身的回答不调用模型。
 - 红旗词（胸痛/胸部疼痛/胸口疼/胸闷/晕厥/晕倒/呼吸困难/喘不上气/喘不过气/严重低落/极度低落/严重焦虑/惊恐发作/绝望/自杀/自伤/想死/不想活）在**当前问题或保留的历史**命中时，不调用模型，直接返回固定安全引导，并建议停止运动、联系体育教师/校医/学校心理中心。
 - 频率限制：同一用户每 60 秒最多 10 次请求（单实例内存计数，重启归零）；第 11 次返回 429 `TOO_MANY_ATTEMPTS`。不同用户互不影响。
 - 响应不含完整对话的保存副本；对话只在客户端组件内存中保留，清空会话仅清本页消息，不调用后端删除接口。
@@ -1236,8 +1239,24 @@ CSV 列：`username,name,password,role,sex,grade,class_id(可选)`；学生可�
 }
 ```
 
-- `source`：`MODEL`（模型成功）/ `RULE`（模型不可用或输出校验失败后用本地温和规则模板）/ `SAFETY`（红旗固定安全引导）。`aiGenerated` 仅在 `MODEL` 时为 `true`。
-- `modelName`：模型名、`rule-qa-template-v1` 或 `safety-guidance-v1`；`fallbackReason` 在回退时为 `MODEL_UNAVAILABLE`，安全引导时为 `SAFETY_RED_FLAG`。
+- `source`：`MODEL`（模型成功）/ `RULE`（模型不可用或输出校验失败后的本地温和规则，或维度画像、单项情景模拟的确定性规则结果）/ `SAFETY`（红旗固定安全引导）。`aiGenerated` 仅在 `MODEL` 时为 `true`。
+- `modelName`：模型名、`rule-qa-template-v1`、`rule-profile-v1`、`rule-simulation-v1` 或 `safety-guidance-v1`；`fallbackReason` 在模型失败回退时为 `MODEL_UNAVAILABLE`，安全引导时为 `SAFETY_RED_FLAG`，确定性画像/情景模拟规则分别为 `RULE_PROFILE` / `RULE_SIMULATION`（此时不调用模型）。
 - `disclaimer` 固定为“AI生成 · 仅供参考，不构成医疗或心理诊断”；`safetyGuidance` 在安全引导时返回固定文案，其余为 `null`。
-- `usedFacts` 标识本次可用的本人摘要维度：`SCORE`（已发布成绩短板，最多取最近成绩中最低的 2 项）、`TRAINING`（今日待打卡课次）、`NUTRITION`（近 3 天饮食摘要）、`WEATHER`、`HISTORY`；未授权/无数据时不会注入对应内容。天气为按校园默认 adcode 的最近天气摘要，不含用户定位。
+- `usedFacts` 标识本次可用的本人摘要维度：`SCORE`（已发布成绩短板，最多取最近成绩中最低的 2 项）、`PROFILE`（本次已读取维度画像/优势/关注项；须 PROFILE 授权）、`SIMULATION`（本次已按单项原始值重算情景结果）、`TRAINING`（今日待打卡课次）、`NUTRITION`（近 3 天饮食摘要）、`WEATHER`、`HISTORY`；未授权/无数据时不会注入对应内容。天气为按校园默认 adcode 的最近天气摘要，不含用户定位。
 - 前端对每条助手气泡固定展示 `disclaimer` 与来源标签；提供快捷推荐问题、发送中状态、失败重试与“清空会话”。本次未实现会话跨设备同步、服务端会话存储、真实语音或工具调用。
+
+### 19.3 维度画像与单项情景模拟（2026-12-30 新增）
+
+- **画像**：读取本人**最新一次当前已发布成绩**，复用 `/api/v1/growth/me/profile` 的同一套只读计算（`dimension_mappings`）：速度、爆发力、耐力、柔韧性、力量五个维度标注已测/未测/未配置，身体形态单列，并给出相对优势项目、可关注薄弱项目与并列提示。原始值、单项得分来自已发布成绩；“未测/未配置”不参与优势/关注判断。作答示例：`依据你当前最新一次已发布成绩（总分 X 分），维度画像：速度 已测：50 米跑 9.1 秒 70.0 分；……相对优势：……；可关注：……`。
+- **情景模拟**：一次只替换一个已测、可模拟项目的原始值，复用与正式评分相同的 `ScoringEngine` 重算单项得分、总分与差额（示例：`把 50 米跑改成 7.99 秒，总分能到多少？` / `如果 50 米跑 7.99 秒会怎样？`）。结果明确标注“不写回成绩、报告或历史记录，不预测训练效果”，并说明仅替换该项、其他项目保持原值；在内存中计算，不写数据库。区间型（如 BMI）与派生指标不可直接替换；不做单位自动换算；同一评分区间内得分不变时会明确说明。原始值为 0、负数、超过两位小数或项目不在本次成绩中时，返回相应校验提示，不执行模拟。
+- **授权与边界**：`chat` 仅在 `app.growth.enabled=true` 且本人 PROFILE 授权 ACTIVE 时生成维度画像/情景模拟；未授权返回“请在授权设置开启「体质画像与目标模拟」……”提示，平台未启用或暂无已发布成绩时给出对应提示，不读取或编造画像/模拟数据。`PROFILE`/`SIMULATION` 仅表示本次实际使用的只读数据；历史画像/模拟结果不落库。非学生角色不进入该确定性处理，也不读取他人成绩。
+- **识别与澄清**：可识别常见项目名/简称（如 50 米跑、立定跳远、BMI）及“如果/改成/变成/换成/调到”等意图；无法确定项目、数值或单位，或一次提到多个项目时，返回补充信息请求（必要时列出本次可模拟项目），不执行模拟、不写回成绩。
+- **模型与提示边界**：画像/模拟回答直接由确定性规则生成，不让模型自由编造分数；模型仍可依据只读 `facts.profile` 回答“怎么提高 50 米跑”等训练建议类问题，并被明确要求不得编造模拟结果。该确定性规则是服务端能力分支，不改变模型路由/开关；**不是**对模型开放任意工具调用。
+
+### 19.4 管理员启停与接入模型（2026-12-30 新增，P0）
+
+- **总开关**：`V2_ASSISTANT_ENABLED`（GLOBAL `*`，持久化到既有 `ext_feature_flag`，未配置默认启用；10 秒缓存）。关闭后 `POST /ext/assistant/chat`、`POST /ext/assistant/mood-hint` 在摘要组装/模型调用前返回 `403 ASSISTANT_DISABLED`；`weather`、`daily-summary` 保持不变。`GET /ext/assistant/status` 始终可读，关闭时 `modelLabel=null`、`reason` 给出停用提示。管理端保存停用需二次确认。
+- **模型选择**：`modelMode=SPECIFIC` 时把 `BIZ:ASSISTANT_CHAT` 与 `BIZ:ASSISTANT_MOOD_HINT` 两条路由指向同一 `providerId`；`modelMode=GLOBAL` 清除两条业务路由并回退全局默认；不改变全局默认渠道与其它业务路由。保存前校验渠道存在、启用、健康状态非 `UNHEALTHY`；`UNKNOWN` 则复用探测接口，探测失败返回 `422 PROVIDER_UNHEALTHY`；非法参数/缺渠道返回 `422 INVALID_ASSISTANT_CONFIG`，不存在/停用分别返回 `422 PROVIDER_NOT_FOUND` / `422 PROVIDER_DISABLED`，校验失败时不写开关与路由。
+- **配置返回**：`GET /ext/admin/assistant/config` 返回 `enabled/aiEnabled/modelMode/providerId/effectiveModelLabel/effectiveSource/providers[]`；`aiEnabled` 当前固定 `true`（P1 规则模式开关 `V2_ASSISTANT_CHAT` 仅预留常量未启用）；`effectiveSource` 为 `SPECIFIC/GLOBAL_DEFAULT/FALLBACK/NONE`；`providers[]` 仅返回已启用渠道展示字段，不包含 `baseUrl`、密钥、掩码密钥。保存写 `audit_logs.action=ASSISTANT_CONFIG_UPDATE`，`reason` 仅记录 `enabled/modelMode/provider/providerId`，不含密钥/BaseURL/对话。
+- **清除路由持久化**：既有 `ext_llm_switch_log` 不新增迁移；`ExtLlmRouterService.clearRoute` 写 `switch_type=MANUAL` 且 `trigger_reason` 以“清除路由：”开头的清除日志，`rebuildRoutesFromLogs()` 识别后抑制同范围更早路由日志，保证切回全局默认后重启不会复活旧 BIZ 路由。清除/指定保存异常时补偿原开关与原路由。
+- **前端入口**：管理端 `/admin/ext/model-console` 新增「小析助手」页签（`AdminAssistantSettings.vue`，位于模型渠道之后、模型路由之前）；学生端 `AppLayout.vue` 依据 `/ext/assistant/status` 决定是否渲染 `XiaoXiAssistant`（初始/失败不渲染，登录、路由切换、页面可见与 60 秒轮询刷新；收到 `ASSISTANT_DISABLED` 立即隐藏并提示一次）。

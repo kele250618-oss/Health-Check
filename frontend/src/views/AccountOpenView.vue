@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { fetchPublicAuthConfig, registerAccount } from '@/api/auth'
+import { ApiError } from '@/api/http'
 import type { PublicAuthConfig, RegisterPayload, Role } from '@/api/types'
 
 type RegisterRole = Exclude<Role, 'ADMIN'>
@@ -18,6 +19,10 @@ const router = useRouter()
 const config = ref<PublicAuthConfig | null>(null)
 const loading = ref(false)
 const formError = ref('')
+const formEl = ref<HTMLFormElement | null>(null)
+/** 字段级错误（P-01）：就近展示并通过 aria-describedby 关联输入框，提交失败聚焦首个错误字段。 */
+const fieldErrors = reactive<Record<string, string>>({})
+const FOCUS_FIELDS = ['login', 'displayName', 'role', 'sex', 'grade', 'email', 'phone', 'password', 'confirmPassword'] as const
 
 const form = reactive({
   login: '',
@@ -40,6 +45,37 @@ const availableRoles = computed(() => {
 const selectedRoleHint = computed(() => ROLE_OPTIONS.find((item) => item.value === form.role)?.hint ?? '')
 const isStudent = computed(() => form.role === 'STUDENT')
 
+// 密码规则与后端 RegisterRequest 的 @Size(min=8,max=72) 及“两次输入一致”保持同一口径，不额外增加复杂度要求。
+const passwordLengthOk = computed(() => form.password.length >= 8 && form.password.length <= 72)
+const passwordMatchOk = computed(
+  () => form.password.length > 0 && form.confirmPassword.length > 0 && form.password === form.confirmPassword,
+)
+const passwordRuleStatus = computed(() => {
+  if (!form.password && !form.confirmPassword) return '请输入密码，规则会随输入实时更新。'
+  if (!passwordLengthOk.value) return '密码长度须为 8～72 位。'
+  if (!passwordMatchOk.value) return form.confirmPassword ? '两次输入的密码不一致。' : '请再次输入密码以确认一致。'
+  return '密码符合要求。'
+})
+
+function clearFieldError(field: string): void {
+  if (fieldErrors[field]) delete fieldErrors[field]
+}
+
+function clearFieldErrors(): void {
+  for (const key of Object.keys(fieldErrors)) delete fieldErrors[key]
+}
+
+function describedBy(field: string, extra?: string): string | undefined {
+  const ids = [extra, fieldErrors[field] ? `register-${field}-error` : ''].filter(Boolean)
+  return ids.length ? ids.join(' ') : undefined
+}
+
+async function focusField(field: string): Promise<void> {
+  await nextTick()
+  const target = formEl.value?.querySelector<HTMLElement>(`[name="${field}"]`)
+  target?.focus()
+}
+
 onMounted(async () => {
   try {
     config.value = await fetchPublicAuthConfig()
@@ -48,30 +84,44 @@ onMounted(async () => {
   }
 })
 
-function validate(): string {
-  if (!registrationEnabled.value) return '公开自助注册暂未开放，请联系管理员开通账号。'
-  if (!/^[A-Za-z0-9_.-]{3,30}$/.test(form.login.trim())) {
-    return '账号须为 3~30 位字母、数字、点、下划线或连字符。'
+function collectErrors(): Array<{ field: string; message: string }> {
+  const errors: Array<{ field: string; message: string }> = []
+  const add = (field: string, message: string): void => {
+    if (!errors.some((item) => item.field === field)) errors.push({ field, message })
   }
-  if (!form.displayName.trim()) return '请输入姓名。'
-  if (isStudent.value && !form.sex) return '学生账号请选择性别。'
-  if (isStudent.value && !form.grade) return '学生账号请选择年级。'
+  if (!/^[A-Za-z0-9_.-]{3,30}$/.test(form.login.trim())) {
+    add('login', '账号须为 3~30 位字母、数字、点、下划线或连字符。')
+  }
+  if (!form.displayName.trim()) add('displayName', '请输入姓名。')
+  if (isStudent.value && !form.sex) add('sex', '学生账号请选择性别。')
+  if (isStudent.value && !form.grade) add('grade', '学生账号请选择年级。')
   const email = form.email.trim()
   const phone = form.phone.trim()
-  if (!email && !phone) return '请至少填写邮箱或手机号，用于找回密码。'
+  if (!email && !phone) add('email', '请至少填写邮箱或手机号，用于找回密码。')
   if (email && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
-    return '邮箱格式不正确。'
+    add('email', '邮箱格式不正确。')
   }
-  if (phone && !/^1[3-9]\d{9}$/.test(phone)) return '手机号须为 11 位中国大陆手机号。'
-  if (form.password.length < 8 || form.password.length > 72) return '密码长度须为 8~72 位。'
-  if (form.password !== form.confirmPassword) return '两次输入的密码不一致。'
-  return ''
+  if (phone && !/^1[3-9]\d{9}$/.test(phone)) add('phone', '手机号须为 11 位中国大陆手机号。')
+  if (form.password.length < 8 || form.password.length > 72) add('password', '密码长度须为 8~72 位。')
+  if (form.password !== form.confirmPassword) add('confirmPassword', '两次输入的密码不一致。')
+  return errors
 }
 
 async function submitRegister() {
   if (loading.value) return
-  formError.value = validate()
-  if (formError.value) return
+  clearFieldErrors()
+  formError.value = ''
+  if (!registrationEnabled.value) {
+    formError.value = '公开自助注册暂未开放，请联系管理员开通账号。'
+    return
+  }
+  const errors = collectErrors()
+  if (errors.length) {
+    for (const item of errors) fieldErrors[item.field] = item.message
+    formError.value = errors[0].message
+    await focusField(errors[0].field)
+    return
+  }
   const payload: RegisterPayload = {
     login: form.login.trim(),
     displayName: form.displayName.trim(),
@@ -89,7 +139,18 @@ async function submitRegister() {
     ElMessage.success(result.message || '注册成功，请使用新账号登录')
     await router.replace({ name: 'login', query: { registered: '1', login: result.login } })
   } catch (error) {
-    formError.value = error instanceof Error ? error.message : '注册失败，请稍后重试'
+    if (error instanceof ApiError) {
+      formError.value = error.message || '注册失败，请稍后重试'
+      for (const item of error.fieldErrors) {
+        if (item.field && item.message) fieldErrors[item.field] = item.message
+      }
+      const firstField = error.fieldErrors.find((item) =>
+        (FOCUS_FIELDS as readonly string[]).includes(item.field),
+      )?.field
+      if (firstField) await focusField(firstField)
+    } else {
+      formError.value = error instanceof Error ? error.message : '注册失败，请稍后重试'
+    }
   } finally {
     loading.value = false
   }
@@ -129,7 +190,7 @@ async function submitRegister() {
       </p>
       <p v-if="formError" class="register-error" role="alert">{{ formError }}</p>
 
-      <form class="register-form" novalidate @submit.prevent="submitRegister">
+      <form ref="formEl" class="register-form" novalidate :aria-busy="loading" @submit.prevent="submitRegister">
         <div class="register-grid">
           <label class="register-field">
             <span>账号 <em>*</em></span>
@@ -141,8 +202,14 @@ async function submitRegister() {
               autocomplete="username"
               placeholder="3~30 位字母、数字、点或下划线"
               :disabled="!registrationEnabled || loading"
+              :aria-invalid="Boolean(fieldErrors.login)"
+              :aria-describedby="describedBy('login')"
+              @input="clearFieldError('login')"
               required
             />
+            <p v-if="fieldErrors.login" id="register-login-error" class="register-field-error">
+              {{ fieldErrors.login }}
+            </p>
           </label>
           <label class="register-field">
             <span>姓名 <em>*</em></span>
@@ -154,37 +221,76 @@ async function submitRegister() {
               autocomplete="name"
               placeholder="用于页面展示的姓名"
               :disabled="!registrationEnabled || loading"
+              :aria-invalid="Boolean(fieldErrors.displayName)"
+              :aria-describedby="describedBy('displayName')"
+              @input="clearFieldError('displayName')"
               required
             />
+            <p v-if="fieldErrors.displayName" id="register-displayName-error" class="register-field-error">
+              {{ fieldErrors.displayName }}
+            </p>
           </label>
         </div>
 
         <label class="register-field">
           <span>账号角色 <em>*</em></span>
-          <select v-model="form.role" class="register-input" name="role" :disabled="!registrationEnabled || loading">
+          <select
+            v-model="form.role"
+            class="register-input"
+            name="role"
+            :disabled="!registrationEnabled || loading"
+            :aria-invalid="Boolean(fieldErrors.role)"
+            :aria-describedby="describedBy('role')"
+            @change="clearFieldError('role')"
+          >
             <option v-for="item in availableRoles" :key="item.value" :value="item.value">{{ item.label }}</option>
           </select>
           <small class="register-help">{{ selectedRoleHint }}</small>
+          <p v-if="fieldErrors.role" id="register-role-error" class="register-field-error">
+            {{ fieldErrors.role }}
+          </p>
         </label>
 
         <div v-if="isStudent" class="register-grid">
           <label class="register-field">
             <span>性别 <em>*</em></span>
-            <select v-model="form.sex" class="register-input" name="sex" :disabled="loading">
+            <select
+              v-model="form.sex"
+              class="register-input"
+              name="sex"
+              :disabled="loading"
+              :aria-invalid="Boolean(fieldErrors.sex)"
+              :aria-describedby="describedBy('sex')"
+              @change="clearFieldError('sex')"
+            >
               <option value="">请选择性别</option>
               <option value="MALE">男</option>
               <option value="FEMALE">女</option>
             </select>
+            <p v-if="fieldErrors.sex" id="register-sex-error" class="register-field-error">
+              {{ fieldErrors.sex }}
+            </p>
           </label>
           <label class="register-field">
             <span>年级 <em>*</em></span>
-            <select v-model="form.grade" class="register-input" name="grade" :disabled="loading">
+            <select
+              v-model="form.grade"
+              class="register-input"
+              name="grade"
+              :disabled="loading"
+              :aria-invalid="Boolean(fieldErrors.grade)"
+              :aria-describedby="describedBy('grade')"
+              @change="clearFieldError('grade')"
+            >
               <option value="">请选择年级</option>
               <option value="UG1">大一</option>
               <option value="UG2">大二</option>
               <option value="UG3">大三</option>
               <option value="UG4">大四</option>
             </select>
+            <p v-if="fieldErrors.grade" id="register-grade-error" class="register-field-error">
+              {{ fieldErrors.grade }}
+            </p>
           </label>
         </div>
 
@@ -200,7 +306,13 @@ async function submitRegister() {
               autocomplete="email"
               placeholder="用于接收找回密码验证码"
               :disabled="!registrationEnabled || loading"
+              :aria-invalid="Boolean(fieldErrors.email)"
+              :aria-describedby="describedBy('email')"
+              @input="clearFieldError('email')"
             />
+            <p v-if="fieldErrors.email" id="register-email-error" class="register-field-error">
+              {{ fieldErrors.email }}
+            </p>
           </label>
           <label class="register-field">
             <span>手机号</span>
@@ -213,10 +325,31 @@ async function submitRegister() {
               autocomplete="tel"
               placeholder="11 位手机号"
               :disabled="!registrationEnabled || loading"
+              :aria-invalid="Boolean(fieldErrors.phone)"
+              :aria-describedby="describedBy('phone')"
+              @input="clearFieldError('phone')"
             />
+            <p v-if="fieldErrors.phone" id="register-phone-error" class="register-field-error">
+              {{ fieldErrors.phone }}
+            </p>
           </label>
         </div>
         <p class="register-help register-help--block">邮箱和手机号至少填写一项，后续忘记密码时可按对应方式接收验证码。</p>
+
+        <div id="register-password-rules" class="register-rules">
+          <span class="register-rules__title">密码规则</span>
+          <ul class="register-rules__list">
+            <li :class="{ 'is-met': passwordLengthOk }">
+              <span class="register-rules__mark" aria-hidden="true">{{ passwordLengthOk ? '✓' : '·' }}</span>
+              8～72 位
+            </li>
+            <li :class="{ 'is-met': passwordMatchOk }">
+              <span class="register-rules__mark" aria-hidden="true">{{ passwordMatchOk ? '✓' : '·' }}</span>
+              两次输入一致
+            </li>
+          </ul>
+          <p class="register-rules__status" role="status" aria-live="polite">{{ passwordRuleStatus }}</p>
+        </div>
 
         <div class="register-grid">
           <label class="register-field">
@@ -230,8 +363,14 @@ async function submitRegister() {
               autocomplete="new-password"
               placeholder="8~72 位密码"
               :disabled="!registrationEnabled || loading"
+              :aria-invalid="Boolean(fieldErrors.password)"
+              :aria-describedby="describedBy('password', 'register-password-rules')"
+              @input="clearFieldError('password')"
               required
             />
+            <p v-if="fieldErrors.password" id="register-password-error" class="register-field-error">
+              {{ fieldErrors.password }}
+            </p>
           </label>
           <label class="register-field">
             <span>确认密码 <em>*</em></span>
@@ -244,8 +383,14 @@ async function submitRegister() {
               autocomplete="new-password"
               placeholder="再次输入密码"
               :disabled="!registrationEnabled || loading"
+              :aria-invalid="Boolean(fieldErrors.confirmPassword)"
+              :aria-describedby="describedBy('confirmPassword', 'register-password-rules')"
+              @input="clearFieldError('confirmPassword')"
               required
             />
+            <p v-if="fieldErrors.confirmPassword" id="register-confirmPassword-error" class="register-field-error">
+              {{ fieldErrors.confirmPassword }}
+            </p>
           </label>
         </div>
 
@@ -423,6 +568,66 @@ async function submitRegister() {
 .register-input:disabled {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+.register-input[aria-invalid='true'] {
+  border-color: var(--el-color-danger);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.register-field-error {
+  margin: 0;
+  color: var(--el-color-danger);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.register-rules {
+  display: grid;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 10px;
+  background: var(--el-fill-color-light);
+}
+
+.register-rules__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-regular);
+}
+
+.register-rules__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.register-rules__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.register-rules__list li.is-met {
+  color: var(--el-color-success);
+}
+
+.register-rules__mark {
+  font-weight: 700;
+}
+
+.register-rules__status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
 }
 
 .register-help {

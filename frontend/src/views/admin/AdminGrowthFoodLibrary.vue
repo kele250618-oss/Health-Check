@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { MagicStick, Plus, RefreshRight, Search } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -8,6 +9,7 @@ import { ApiError } from '@/api/http'
 import { createFood, getGrowthLabels, listFoodLibrary, llmLookupFoods, updateFood } from '@/api/growth'
 import type { FoodDraft, FoodRequest, FoodView, GrowthLabels, ServingOption } from '@/api/growth'
 import { formatDateTime } from '@/utils/format'
+import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
 
 const labels = ref<GrowthLabels | null>(null)
 const categories = computed(() =>
@@ -234,22 +236,55 @@ function describeError(e: unknown, fallback: string): string {
 }
 
 // ---------- 列表 ----------
-const keyword = ref('')
-const categoryFilter = ref('')
+const route = useRoute()
+const routeQuery = useRouteQuery(route)
+const PAGE_SIZES = [5, 10, 20, 50, 100]
+const PAGE_SIZE_VALUES = PAGE_SIZES.map((item) => String(item))
+const rawCategory = route.query.category
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword.slice(0, 30) : '')
+const categoryFilter = ref(typeof rawCategory === 'string' && /^[A-Z0-9_]{1,30}$/.test(rawCategory) ? rawCategory : '')
 const listLoading = ref(true)
 const listError = ref('')
 const foods = ref<FoodView[]>([])
-
-// 与「账号与角色」页一致的分页范式：客户端分页，避免整表长滚动
-const PAGE_SIZES = [5, 10, 20, 50, 100]
-const page = ref(1)
-const size = ref(5)
+const page = ref(readPositiveIntQuery(route.query, 'page', 1))
+const size = ref(Number(readStringQuery(route.query, 'size', PAGE_SIZE_VALUES, '5')))
+let suppressFoodFilterReset = false
 const pagedFoods = computed(() => foods.value.slice((page.value - 1) * size.value, page.value * size.value))
+
+function syncFoodQuery() {
+  void routeQuery.replace(
+    { keyword: keyword.value.trim(), category: categoryFilter.value, page: page.value, size: String(size.value) },
+    { keyword: '', category: '', page: 1, size: '5' },
+  )
+}
+
 watch(size, () => {
-  page.value = 1
+  if (!suppressFoodFilterReset) page.value = 1
+  syncFoodQuery()
 })
 watch(keyword, () => {
-  page.value = 1
+  if (!suppressFoodFilterReset) page.value = 1
+})
+watch(page, () => syncFoodQuery())
+watch([() => foods.value.length, size], () => {
+  const maxPage = Math.max(1, Math.ceil(foods.value.length / size.value))
+  if (page.value > maxPage) page.value = maxPage
+})
+watch(routeQuery.query, async (query) => {
+  const nextKeyword = typeof query.keyword === 'string' ? query.keyword.slice(0, 30) : ''
+  const raw = query.category
+  const nextCategory = typeof raw === 'string' && /^[A-Z0-9_]{1,30}$/.test(raw) ? raw : ''
+  const nextPage = readPositiveIntQuery(query, 'page', 1)
+  const nextSize = Number(readStringQuery(query, 'size', PAGE_SIZE_VALUES, '5'))
+  const filtersChanged = nextKeyword !== keyword.value || nextCategory !== categoryFilter.value
+  suppressFoodFilterReset = true
+  if (nextKeyword !== keyword.value) keyword.value = nextKeyword
+  if (nextCategory !== categoryFilter.value) categoryFilter.value = nextCategory
+  if (nextSize !== size.value) size.value = nextSize
+  if (nextPage !== page.value) page.value = nextPage
+  await nextTick()
+  suppressFoodFilterReset = false
+  if (filtersChanged) void loadFoods(nextPage)
 })
 
 async function loadLabels() {
@@ -260,7 +295,7 @@ async function loadLabels() {
   }
 }
 
-async function loadFoods() {
+async function loadFoods(targetPage = 1) {
   listLoading.value = true
   listError.value = ''
   try {
@@ -271,7 +306,9 @@ async function loadFoods() {
       return
     }
     foods.value = await listFoodLibrary({ keyword: kw || undefined, category: categoryFilter.value || undefined })
-    page.value = 1
+    const maxPage = Math.max(1, Math.ceil(foods.value.length / size.value))
+    page.value = Math.min(Math.max(1, targetPage), maxPage)
+    syncFoodQuery()
   } catch (e) {
     listError.value = describeError(e, '食物营养库加载失败，请稍后重试')
     foods.value = []
@@ -292,6 +329,16 @@ const editingRow = ref<FoodView | null>(null)
 const foodForm = reactive<FoodForm>(emptyFoodForm())
 const foodSaving = ref(false)
 const foodError = ref('')
+const foodSnapshot = ref('')
+
+function captureFoodSnapshot() {
+  foodSnapshot.value = JSON.stringify({ ...foodForm, allergens: [...foodForm.allergens] })
+}
+
+const foodDialogDirty = computed(() => {
+  if (!foodDialog.value) return false
+  return JSON.stringify({ ...foodForm, allergens: [...foodForm.allergens] }) !== foodSnapshot.value
+})
 
 function assignForm(target: FoodForm, source: FoodForm) {
   Object.assign(target, source, { allergens: [...source.allergens] })
@@ -300,6 +347,7 @@ function assignForm(target: FoodForm, source: FoodForm) {
 function openCreate() {
   editingRow.value = null
   assignForm(foodForm, emptyFoodForm())
+  captureFoodSnapshot()
   foodError.value = ''
   foodDialog.value = true
 }
@@ -307,6 +355,7 @@ function openCreate() {
 function openEdit(row: FoodView) {
   editingRow.value = row
   assignForm(foodForm, formFromFoodView(row))
+  captureFoodSnapshot()
   foodError.value = ''
   foodDialog.value = true
 }
@@ -455,9 +504,66 @@ async function saveAllDrafts() {
   savingAll.value = false
 }
 
+// ---------- 弹窗未保存确认 ----------
+async function confirmDiscardDialog(message: string): Promise<boolean> {
+  try {
+    await ElMessageBox.confirm(message, '放弃未保存的修改？', {
+      confirmButtonText: '放弃修改',
+      cancelButtonText: '继续编辑',
+      type: 'warning',
+      distinguishCancelAndClose: true,
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function requestCloseFood() {
+  if (!foodDialogDirty.value || (await confirmDiscardDialog('当前食物表单有未保存的修改，关闭后修改将丢失。是否放弃修改？'))) {
+    foodDialog.value = false
+  }
+}
+
+function beforeFoodClose(done: () => void) {
+  if (!foodDialogDirty.value) {
+    done()
+    return
+  }
+  void confirmDiscardDialog('当前食物表单有未保存的修改，关闭后修改将丢失。是否放弃修改？').then((ok) => {
+    if (ok) done()
+  })
+}
+
+const lookupDialogDirty = computed(
+  () => lookupDialog.value && (lookupNamesText.value.trim() !== '' || pendingDrafts.value.length > 0),
+)
+
+async function requestCloseLookup() {
+  if (
+    !lookupDialogDirty.value ||
+    (await confirmDiscardDialog('当前检索输入或尚未确认入库的草稿在关闭后将丢失，且不会写入营养库。是否放弃？'))
+  ) {
+    lookupDialog.value = false
+  }
+}
+
+function beforeLookupClose(done: () => void) {
+  if (!lookupDialogDirty.value) {
+    done()
+    return
+  }
+  void confirmDiscardDialog('当前检索输入或尚未确认入库的草稿在关闭后将丢失，且不会写入营养库。是否放弃？').then((ok) => {
+    if (ok) done()
+  })
+}
+
 onMounted(async () => {
   await loadLabels()
-  await loadFoods()
+  if (categoryFilter.value && !categories.value.some(([code]) => code === categoryFilter.value)) {
+    categoryFilter.value = ''
+  }
+  await loadFoods(page.value)
 })
 </script>
 
@@ -469,7 +575,7 @@ onMounted(async () => {
       description="维护每 100 克食物的能量、蛋白质、脂肪、碳水、钠、过敏原与常见份量，作为学生「外出就餐 / 自由查询 / 食堂选餐」的通用底库，不绑定食堂与班级；学生端外出就餐页直接浏览启用中的记录做组合。未收录的校外餐饮、外卖、零食饮料可调用大模型检索营养草稿，管理员核对后确认入库。"
     >
       <template #actions>
-        <el-button :icon="RefreshRight" @click="loadFoods">刷新</el-button>
+        <el-button :icon="RefreshRight" @click="loadFoods()">刷新</el-button>
         <el-button plain :icon="MagicStick" @click="openLookup">大模型检索</el-button>
         <el-button type="primary" :icon="Plus" @click="openCreate">手动新增食物</el-button>
       </template>
@@ -484,23 +590,23 @@ onMounted(async () => {
           maxlength="30"
           clearable
           style="width: 220px"
-          @keyup.enter="loadFoods"
-          @clear="loadFoods"
+          @keyup.enter="loadFoods()"
+          @clear="loadFoods()"
         />
       </label>
       <label class="filter-field">
         <span>类别</span>
-        <el-select v-model="categoryFilter" clearable placeholder="全部类别" style="width: 150px" @change="loadFoods">
+        <el-select v-model="categoryFilter" clearable placeholder="全部类别" style="width: 150px" @change="loadFoods()">
           <el-option v-for="[v, l] in categories" :key="v" :label="l" :value="v" />
         </el-select>
       </label>
-      <el-button type="primary" plain :icon="Search" @click="loadFoods">查询</el-button>
+      <el-button type="primary" plain :icon="Search" @click="loadFoods()">查询</el-button>
       <el-button plain @click="resetFilter">重置</el-button>
       <span class="muted filter-hint">营养值为每 100 克可食部分；学生查询时按输入份量折算。</span>
     </section>
 
     <StatePanel v-if="listLoading" type="loading" title="正在读取食物营养库" />
-    <StatePanel v-else-if="listError" type="error" title="食物营养库加载失败" :description="listError" @retry="loadFoods" />
+    <StatePanel v-else-if="listError" type="error" title="食物营养库加载失败" :description="listError" @retry="loadFoods()" />
     <StatePanel
       v-else-if="!foods.length"
       type="empty"
@@ -585,6 +691,7 @@ onMounted(async () => {
       :title="editingRow ? '编辑食物营养信息' : '手动新增食物'"
       width="min(720px, 94vw)"
       :close-on-click-modal="false"
+      :before-close="beforeFoodClose"
     >
       <el-form label-width="120px" label-position="left">
         <div class="form-row">
@@ -642,13 +749,13 @@ onMounted(async () => {
       </p>
       <p v-if="foodError" class="form-error">{{ foodError }}</p>
       <template #footer>
-        <el-button @click="foodDialog = false">取消</el-button>
+        <el-button @click="requestCloseFood">取消</el-button>
         <el-button type="primary" :loading="foodSaving" @click="saveFood">保存</el-button>
       </template>
     </el-dialog>
 
     <!-- 大模型检索弹窗 -->
-    <el-dialog v-model="lookupDialog" title="调用大模型检索食物营养草稿" width="min(840px, 94vw)" :close-on-click-modal="false">
+    <el-dialog v-model="lookupDialog" title="调用大模型检索食物营养草稿" width="min(840px, 94vw)" :close-on-click-modal="false" :before-close="beforeLookupClose">
       <p class="dialog-tip">
         输入 1~5 个校内或校外常见食物名称（每行一个，或用顿号、逗号分隔）。大模型只返回营养参考草稿，不会自动入库；请逐条核对与修改后点击“确认入库”。
         检索记录只保存最终确认的条目与模型名称，方便日后追溯数据来源。
@@ -723,7 +830,7 @@ onMounted(async () => {
         </div>
       </template>
       <template #footer>
-        <el-button @click="lookupDialog = false">关闭</el-button>
+        <el-button @click="requestCloseLookup">关闭</el-button>
         <el-button v-if="pendingDrafts.length" type="primary" :loading="savingAll" @click="saveAllDrafts">
           全部确认入库（{{ pendingDrafts.length }}）
         </el-button>

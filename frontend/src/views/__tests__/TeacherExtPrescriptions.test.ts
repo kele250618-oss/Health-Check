@@ -1,14 +1,27 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus, { ElMessage, ElRadioGroup, ElSelect } from 'element-plus'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
 import TeacherExtPrescriptions from '@/views/teacher/TeacherExtPrescriptions.vue'
 import type { FittVpDraft, PrescriptionView } from '@/api/ext'
 
 const mocks = vi.hoisted(() => ({
+  replace: vi.fn(),
+  currentRoute: null as null | { value: { query: Record<string, unknown> } },
   listTeacherPrescriptions: vi.fn(),
   getTeacherPrescription: vi.fn(),
   getTeacherPrescriptionTimeline: vi.fn(),
   reviewPrescription: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ get query() { return mocks.currentRoute?.value.query ?? {} } }),
+  useRouter: () => ({
+    replace: mocks.replace,
+    get currentRoute() {
+      return mocks.currentRoute
+    },
+  }),
 }))
 
 vi.mock('@/api/ext', () => ({
@@ -162,6 +175,8 @@ function timelineEvent(overrides: Record<string, unknown> = {}) {
 describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.currentRoute = ref({ query: {} })
+    mocks.replace.mockReset().mockResolvedValue(undefined)
     mocks.listTeacherPrescriptions.mockReset()
     mocks.getTeacherPrescription.mockReset()
     mocks.getTeacherPrescriptionTimeline.mockReset()
@@ -597,5 +612,55 @@ describe('TeacherExtPrescriptions 风险等级筛选与高风险处方复核', (
     expect(highDetail.find('.approval-timeline').text()).toContain('高风险转诊判定')
     expect(highDetail.find('.review-box').exists()).toBe(false)
     highWrapper.unmount()
+  })
+
+  it('T-04 state/level 与 URL 双向同步：默认省略、ALL 映射显式参数、非法回退、外部更新', async () => {
+    // 默认：待复核 + 全部风险，不写 URL，请求 PENDING_REVIEW
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(mocks.listTeacherPrescriptions).toHaveBeenLastCalledWith('PENDING_REVIEW')
+    expect(mocks.replace).not.toHaveBeenCalled()
+
+    // 切换全部状态（内部空字符串）→ URL 显式 state=ALL，请求参数必须为 ALL 而非空串
+    await chooseFilter(wrapper, 'state', '')
+    await nextTick()
+    expect(mocks.listTeacherPrescriptions).toHaveBeenLastCalledWith('ALL')
+    expect(mocks.replace).toHaveBeenLastCalledWith(expect.objectContaining({ query: { state: 'ALL' } }))
+
+    // 切换风险等级 HIGH → 同时写回 state=ALL 与 level=HIGH
+    await chooseFilter(wrapper, 'level', 'HIGH')
+    await nextTick()
+    expect(mocks.replace).toHaveBeenLastCalledWith(expect.objectContaining({ query: { state: 'ALL', level: 'HIGH' } }))
+    expect(wrapper.findAll('.list-item').every((item) => item.text().includes('高风险'))).toBe(true)
+    wrapper.unmount()
+
+    // URL 直达 ?state=ALL&level=HIGH：不触发额外 replace，列表按 ALL 请求且仅展示高风险
+    mocks.listTeacherPrescriptions.mockClear()
+    mocks.replace.mockClear()
+    mocks.currentRoute = ref({ query: { state: 'ALL', level: 'HIGH' } })
+    const direct = mountPage()
+    await flushPromises()
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledTimes(1)
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledWith('ALL')
+    expect(mocks.replace).not.toHaveBeenCalled()
+    expect(direct.findAll('.list-item').every((item) => item.text().includes('高风险'))).toBe(true)
+    direct.unmount()
+
+    // 非法值回退默认待复核 + 全部风险
+    mocks.listTeacherPrescriptions.mockClear()
+    mocks.currentRoute = ref({ query: { state: 'BAD', level: 'BAD' } })
+    const invalid = mountPage()
+    await flushPromises()
+    expect(mocks.listTeacherPrescriptions).toHaveBeenCalledWith('PENDING_REVIEW')
+    const selects = filterSelects(invalid)
+    expect(selects.state.props('modelValue')).toBe('PENDING_REVIEW')
+    expect(selects.level.props('modelValue')).toBe('ALL')
+    // 外部 query 变化（前进/后退）同步回筛选
+    mocks.currentRoute!.value.query = { state: 'APPROVED', level: 'MEDIUM' }
+    await nextTick()
+    await flushPromises()
+    expect(mocks.listTeacherPrescriptions).toHaveBeenLastCalledWith('APPROVED')
+    expect(filterSelects(invalid).level.props('modelValue')).toBe('MEDIUM')
+    invalid.unmount()
   })
 })

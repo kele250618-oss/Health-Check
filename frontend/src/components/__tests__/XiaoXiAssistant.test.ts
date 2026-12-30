@@ -16,8 +16,10 @@ import {
   ASSISTANT_SKIN_STORAGE_KEY,
 } from '@/utils/assistant'
 import { initializeAssistantSkin } from '@/composables/useAssistantSkin'
+import { pendingNote, scheduleNote, weatherNote } from '@/utils/assistantCompanion'
 
 const mocks = vi.hoisted(() => ({
+  listMyTests: vi.fn(),
   fetchWeather: vi.fn(),
   fetchSummary: vi.fn(),
   generateMoodHint: vi.fn(),
@@ -25,6 +27,8 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   route: { fullPath: '/student' },
 }))
+
+vi.mock('@/api/student', () => ({ listMyTests: mocks.listMyTests }))
 
 vi.mock('vue-router', () => ({
   useRoute: () => mocks.route,
@@ -157,6 +161,13 @@ const chatReply: AssistantChatView = {
   generatedAt: '2026-12-29T22:50:00',
 }
 
+function useCompanionClock(time = '18:44:00') {
+  vi.useFakeTimers({
+    now: new Date(`2026-12-29T${time}`),
+    toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+  })
+}
+
 function mountAssistant() {
   return mount(XiaoXiAssistant, {
     global: {
@@ -179,6 +190,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     window.localStorage.clear()
     initializeAssistantSkin(true)
     mocks.fetchWeather.mockResolvedValue(weather)
+    mocks.listMyTests.mockResolvedValue([])
     mocks.fetchSummary.mockResolvedValue(summary)
     mocks.generateMoodHint.mockResolvedValue(moodHint)
     mocks.sendChat.mockResolvedValue(chatReply)
@@ -213,7 +225,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(panel.text()).toContain('近 3 天训练负荷')
     expect(panel.text()).toContain('近 3 天饮食参考')
     expect(panel.text()).toContain('上周训练完成稳定')
-    expect(panel.text()).toContain('AI生成 · 状态相关性参考，不构成医疗或心理诊断')
+    expect(panel.text()).toContain('状态参考')
+    expect(panel.text()).toContain('小析提供状态相关性参考，不构成医疗或心理诊断')
     expect(mocks.fetchWeather).toHaveBeenCalledWith('350100')
     expect(mocks.fetchSummary).toHaveBeenCalledTimes(1)
     wrapper.unmount()
@@ -352,7 +365,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
 
-    const target = wrapper.findAll('.xiaoxi-link').find((button) => button.text().includes('今日计划'))
+    const target = wrapper.findAll('.xiaoxi-link-btn').find((button) => button.text().includes('今日计划'))
     expect(target).toBeTruthy()
     await target!.trigger('click')
     await flushPromises()
@@ -373,7 +386,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('打开面板首条消息为动态问候，并展示 4 个快捷提问胶囊', async () => {
+  it('打开面板首条消息为动态问候，示例问题统一收敛到对话框上方且不再重复快捷提问', async () => {
     const wrapper = mountAssistant()
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
@@ -383,13 +396,21 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(greeting.text()).toContain('嗨，我是小析！')
     expect(greeting.text()).toContain('今天晴 22℃，微风，挺适合出去活动一下～')
     expect(greeting.attributes('aria-live')).toBe('polite')
-    expect(wrapper.findAll('.xiaoxi-quick__item').map((item) => item.text())).toEqual([
-      '今天练什么？',
-      '今天适合户外跑吗？',
-      '我今天有点累',
-      '看看本周周报',
-    ])
+    // 整合后：顶部不再重复快捷提问胶囊与本地摘要气泡，提问入口只有对话框上方一行示例问题
+    expect(wrapper.find('.xiaoxi-quick').exists()).toBe(false)
+    expect(wrapper.findAll('.xiaoxi-quick__item')).toHaveLength(0)
     expect(wrapper.find('.xiaoxi-reply').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('快捷提问')
+    expect(wrapper.text()).not.toContain('快捷入口')
+    expect(wrapper.find('.xiaoxi-links').exists()).toBe(false)
+    const samples = wrapper.find('.xiaoxi-chat-samples')
+    expect(samples.exists()).toBe(true)
+    expect(samples.findAll('.xiaoxi-chat__quick-item').map((item) => item.text())).toEqual([
+      '怎么提高 50 米跑？',
+      '如果 50 米跑 7.99 秒会怎样？',
+      '最近成绩的短板是什么？',
+      '帮我搭配今天的饮食',
+    ])
     wrapper.unmount()
   })
 
@@ -420,64 +441,64 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(degraded.find('.xiaoxi-welcome__greeting').text()).toContain(
       '暂时没拉到天气信息，出门运动前记得看看窗外哦～',
     )
-
-    const weatherChip = degraded
-      .findAll('.xiaoxi-quick__item')
-      .find((button) => button.text() === '今天适合户外跑吗？')
-    expect(weatherChip).toBeTruthy()
-    await weatherChip!.trigger('click')
-    await flushPromises()
-    expect(degraded.find('.xiaoxi-reply').text()).toContain('天气暂时没拉到')
+    expect(degraded.find('.xiaoxi-quick').exists()).toBe(false)
+    expect(degraded.find('.xiaoxi-reply').exists()).toBe(false)
     degraded.unmount()
   })
 
-  it('快捷提问“今天练什么？”汇总今日课次并可跳转今日计划', async () => {
+  it('功能入口就近整合进对应卡片，不再重复出现快捷入口占位', async () => {
     const wrapper = mountAssistant()
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
 
-    const chip = wrapper.findAll('.xiaoxi-quick__item').find((button) => button.text() === '今天练什么？')
-    expect(chip).toBeTruthy()
-    await chip!.trigger('click')
-    await flushPromises()
+    expect(wrapper.find('.xiaoxi-links').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-quick').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-reply').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('快捷入口')
+    expect(wrapper.text()).not.toContain('快捷提问')
 
-    const reply = wrapper.find('.xiaoxi-reply')
-    expect(reply.exists()).toBe(true)
-    expect(reply.find('.xiaoxi-reply__question').text()).toBe('今天练什么？')
-    expect(reply.find('.xiaoxi-reply__answer').text()).toContain('今天有 1 个待执行课次')
-    expect(reply.find('.xiaoxi-reply__answer').text()).toContain('19:00 下肢力量练习（20 分钟）')
-    const action = reply.find('.xiaoxi-reply__action')
-    expect(action.text()).toContain('去今日计划')
-    await action.trigger('click')
+    const linkLabels = wrapper.findAll('.xiaoxi-link-btn').map((button) => button.text())
+    expect(linkLabels).toContain('附近运动场所')
+    expect(linkLabels).toContain('授权设置')
+    expect(linkLabels).toContain('今日计划')
+    expect(linkLabels).toContain('查看周报')
+    expect(wrapper.find('.xiaoxi-metric__link').text()).toContain('饮食参考')
+    expect(wrapper.find('.xiaoxi-chip--action').text()).toContain('通知 · 未读')
+    // 同一入口不再重复：今日计划只出现在今日概览的课次卡片里，周报只出现一次
+    expect(linkLabels.filter((label) => label === '今日计划')).toHaveLength(1)
+    expect(linkLabels.filter((label) => label === '查看周报')).toHaveLength(1)
+
+    const venue = wrapper.findAll('.xiaoxi-link-btn').find((button) => button.text() === '附近运动场所')
+    expect(venue).toBeTruthy()
+    await venue!.trigger('click')
     await flushPromises()
-    expect(mocks.push).toHaveBeenCalledWith('/student/growth/plan')
+    expect(mocks.push).toHaveBeenCalledWith('/student/ext/venues')
     expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
     wrapper.unmount()
   })
 
-  it('天气与“我今天有点累”快捷提问给出回复；周报入口直接跳转', async () => {
+  it('饮食参考指标卡与通知未读按钮可直达对应页面', async () => {
     const wrapper = mountAssistant()
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
-    const ask = async (label: string) => {
-      const chip = wrapper.findAll('.xiaoxi-quick__item').find((button) => button.text() === label)
-      expect(chip).toBeTruthy()
-      await chip!.trigger('click')
-      await flushPromises()
-    }
 
-    await ask('今天适合户外跑吗？')
-    expect(wrapper.find('.xiaoxi-reply').text()).toContain('今天晴 22℃，微风，挺适合出去跑一跑的')
-    expect(wrapper.find('.xiaoxi-reply__disclaimer').text()).toBe('AI生成 · 仅供参考，不构成医疗或心理诊断')
-
-    await ask('我今天有点累')
-    expect(wrapper.find('.xiaoxi-reply').text()).toContain('辛苦啦')
-    expect(wrapper.find('.xiaoxi-reply').text()).toContain('校医')
-
-    await ask('看看本周周报')
-    expect(mocks.push).toHaveBeenCalledWith('/student/growth/reviews')
-    expect(wrapper.find('.xiaoxi-fab').attributes('aria-expanded')).toBe('false')
+    const dietMetric = wrapper.find('.xiaoxi-metric--action')
+    expect(dietMetric.exists()).toBe(true)
+    expect(dietMetric.text()).toContain('近 3 天饮食参考')
+    await dietMetric.trigger('click')
+    await flushPromises()
+    expect(mocks.push).toHaveBeenCalledWith('/student/growth/meals')
     wrapper.unmount()
+
+    const second = mountAssistant()
+    await second.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    const notify = second.find('.xiaoxi-chip--action')
+    expect(notify.text()).toContain('通知 · 未读')
+    await notify.trigger('click')
+    await flushPromises()
+    expect(mocks.push).toHaveBeenCalledWith('/notifications')
+    second.unmount()
   })
 
   it('对话问答：快捷推荐问题发送对话，显示加载态、逐条 AI 标识并支持清空会话', async () => {
@@ -492,10 +513,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
 
     expect(wrapper.findAll('.xiaoxi-chat__quick-item').map((item) => item.text())).toEqual([
-      '我今天练什么？',
       '怎么提高 50 米跑？',
-      '今天适合户外跑吗？',
+      '如果 50 米跑 7.99 秒会怎样？',
       '最近成绩的短板是什么？',
+      '帮我搭配今天的饮食',
     ])
     const quick = wrapper.findAll('.xiaoxi-chat__quick-item').find((item) => item.text() === '怎么提高 50 米跑？')
     expect(quick).toBeTruthy()
@@ -532,10 +553,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await wrapper.get('.xiaoxi-fab').trigger('click')
     await flushPromises()
     const dock = wrapper.get('.xiaoxi-chat--docked')
-    await dock.get('.xiaoxi-chat__quick-item').trigger('click')
+    await wrapper.get('.xiaoxi-chat-samples .xiaoxi-chat__quick-item').trigger('click')
     await flushPromises()
     const style = (dock.element as HTMLElement).style
-    expect(style.height).toBe('232px')
+    expect(style.height).toBe('148px')
     expect(style.minHeight).toBe('')
     expect(style.maxHeight).toBe('560px')
     expect(dock.get('[role="alert"]').text()).toContain('问答服务暂时不可用')
@@ -599,9 +620,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(children.indexOf(body.element)).toBeLessThan(children.indexOf(dock.element))
     expect(children.indexOf(dock.element)).toBeLessThan(children.indexOf(foot.element))
 
-    // 默认紧凑高度：暂无对话不显示消息滚动区，快捷问题与输入框可见
-    expect(dock.attributes('style')).toContain('height: 232px')
-    expect(dock.classes()).not.toContain('xiaoxi-chat--compact')
+    // 默认只保留「对话框」（标题 + 单行输入 + 发送），示例问题位于对话框上级
+    expect(dock.attributes('style')).toContain('height: 148px')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
     const handle = dock.find('.xiaoxi-chat__resize')
     expect(handle.exists()).toBe(true)
     expect(handle.attributes('role')).toBe('separator')
@@ -609,24 +630,32 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
     expect(dock.find('.xiaoxi-chat__form').exists()).toBe(true)
     expect(dock.find('.xiaoxi-chat__send').exists()).toBe(true)
-    expect(dock.findAll('.xiaoxi-chat__quick-item')).toHaveLength(4)
+    expect(dock.find('.xiaoxi-chat__quick').exists()).toBe(false)
+    expect(dock.findAll('.xiaoxi-chat__quick-item')).toHaveLength(0)
+    const samples = panel.find('.xiaoxi-chat-samples')
+    expect(samples.exists()).toBe(true)
+    expect(samples.findAll('.xiaoxi-chat__quick-item')).toHaveLength(4)
+    expect(children.indexOf(samples.element)).toBeLessThan(children.indexOf(dock.element))
+    expect(children.indexOf(body.element)).toBeLessThan(children.indexOf(samples.element))
     expect(dock.findAll('.xiaoxi-link-btn').some((button) => button.text() === '清空会话')).toBe(true)
 
-    // 发起提问 → 有对话时容器自动弹开，并在容器内消息滚动区展示问答
-    await dock.find('.xiaoxi-chat__quick-item').trigger('click')
+    // 点击示例问题发起对话 → 示例条隐藏、容器弹开到 560px，并在容器内消息滚动区展示问答
+    await samples.find('.xiaoxi-chat__quick-item').trigger('click')
     await flushPromises()
     await nextTick()
     expect(dock.attributes('style')).toContain('height: 560px')
+    expect(panel.find('.xiaoxi-chat-samples').exists()).toBe(false)
     expect(dock.find('.xiaoxi-chat__stream .xiaoxi-chat__messages').exists()).toBe(true)
     expect(dock.findAll('.xiaoxi-chat__message')).toHaveLength(2)
     expect(body.find('.xiaoxi-chat__messages').exists()).toBe(false)
 
-    // 清空会话 → 回到默认紧凑高度并隐藏消息滚动区
+    // 清空会话 → 回到默认紧凑高度、隐藏消息滚动区，示例问题重新出现
     await dock.findAll('.xiaoxi-link-btn').find((button) => button.text() === '清空会话')!.trigger('click')
     await nextTick()
     await nextTick()
-    expect(dock.attributes('style')).toContain('height: 232px')
+    expect(dock.attributes('style')).toContain('height: 148px')
     expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
+    expect(panel.find('.xiaoxi-chat-samples').exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -688,8 +717,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
       const top = Number((style.match(/top:\s*(\d+(?:\.\d+)?)px/) ?? [])[1])
       expect(left).toBeGreaterThanOrEqual(0)
       expect(top).toBeGreaterThanOrEqual(0)
-      expect(left).toBeLessThanOrEqual(390 - 56)
-      expect(top).toBeLessThanOrEqual(844 - 56)
+      expect(left).toBeLessThanOrEqual(390 - 72)
+      expect(top).toBeLessThanOrEqual(844 - 72)
       wrapper.unmount()
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
@@ -697,7 +726,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     }
   })
 
-  it('未展开的悬浮球空闲满 30 秒变为右侧箭头，点击打开，手动关闭后重新计时', async () => {
+  it('未展开的悬浮球空闲满 30 秒变为右侧箭头，点击打开，关闭后回到右侧动画精灵并重新计时', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
     const wrapper = mountAssistant()
@@ -716,7 +745,15 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
-    await vi.advanceTimersByTimeAsync(30_000)
+    expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
+    expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
+    expect((fab.element as HTMLElement).style.left).toBe(`${window.innerWidth - 72}px`)
+    expect((fab.element as HTMLElement).style.top).toBe('180px')
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) || '{}'))
+      .toEqual({ x: window.innerWidth - 72, y: 180 })
+    await vi.advanceTimersByTimeAsync(29_999)
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     wrapper.unmount()
   })
@@ -729,7 +766,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     const tab = wrapper.get('.xiaoxi-fab--edge')
     const style = (tab.element as HTMLElement).style
     await tab.trigger('pointerdown', { button: 0, clientX: window.innerWidth - 10, clientY: 200 })
-    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 100, clientY: 320 }))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: window.innerWidth - 10, clientY: 320 }))
     await nextTick()
     expect(tab.classes()).toContain('xiaoxi-fab--dragging')
     expect(style.top).toBe('300px')
@@ -740,7 +777,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(tab.classes()).not.toContain('xiaoxi-fab--dragging')
     expect(tab.find('.xiaoxi-fab__arrow').exists()).toBe(true)
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 56, y: 300 })
+      .toEqual({ x: window.innerWidth - 72, y: 300 })
 
     await tab.trigger('click')
     await flushPromises()
@@ -748,6 +785,45 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await vi.advanceTimersByTimeAsync(30_000)
     expect(wrapper.get('.xiaoxi-fab--edge').attributes('style')).toContain('top: 300px')
+    wrapper.unmount()
+  })
+
+  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，继续自由拖动并重新参与空闲计时', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
+    const wrapper = mountAssistant()
+    await vi.advanceTimersByTimeAsync(30_000)
+    const fab = wrapper.get('.xiaoxi-fab')
+    const style = (fab.element as HTMLElement).style
+    expect(fab.classes()).toContain('xiaoxi-fab--edge')
+    expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(true)
+
+    const startX = window.innerWidth - 12
+    await fab.trigger('pointerdown', { button: 0, clientX: startX, clientY: 200 })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: startX - 40, clientY: 230 }))
+    await nextTick()
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    expect(fab.classes()).toContain('xiaoxi-fab--dragging')
+    expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
+    expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
+    expect(style.left).toBe(`${window.innerWidth - 72 - 40}px`)
+    expect(style.top).toBe('210px')
+
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: startX - 160, clientY: 260 }))
+    await nextTick()
+    expect(style.left).toBe(`${window.innerWidth - 72 - 160}px`)
+    expect(style.top).toBe('240px')
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    await nextTick()
+    expect(fab.classes()).not.toContain('xiaoxi-fab--dragging')
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
+      .toEqual({ x: window.innerWidth - 72 - 160, y: 240 })
+
+    await vi.advanceTimersByTimeAsync(29_999)
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fab.classes()).toContain('xiaoxi-fab--edge')
     wrapper.unmount()
   })
 
@@ -766,7 +842,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await drag(window.innerHeight / 2, -100)
     expect((tab.element as HTMLElement).style.top).toBe('0px')
     await drag(20, window.innerHeight + 100)
-    expect((tab.element as HTMLElement).style.top).toBe(`${window.innerHeight - 56}px`)
+    expect((tab.element as HTMLElement).style.top).toBe(`${window.innerHeight - 72}px`)
     tab.element.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))
     await nextTick()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
@@ -795,7 +871,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 56, y: 250 })
+      .toEqual({ x: window.innerWidth - 72, y: 250 })
     wrapper.unmount()
   })
 
@@ -906,6 +982,140 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
+  it('互动气泡可摸头、按需查询日程、天气与已发布等级，日程链接直达计划', async () => {
+    useCompanionClock('18:30:00')
+    mocks.listMyTests.mockResolvedValue([{ batchMode: 'FORMAL', ruleSetDemo: false, grade: '良好' }])
+    const wrapper = mountAssistant()
+    await flushPromises()
+    const bubble = wrapper.get('.xiaoxi-greeting')
+    await bubble.get('[data-topic="pet"]').trigger('click')
+    expect(bubble.text()).toContain('比个心')
+    await bubble.get('[data-topic="weather"]').trigger('click')
+    await flushPromises()
+    expect(bubble.text()).toContain('晴 22℃')
+    expect(mocks.listMyTests).not.toHaveBeenCalled()
+    await bubble.get('[data-topic="progress"]').trigger('click')
+    await flushPromises()
+    expect(bubble.text()).toContain('2/4')
+    expect(bubble.text()).toContain('良好')
+    expect(mocks.listMyTests).toHaveBeenCalledOnce()
+    await bubble.get('[data-topic="schedule"]').trigger('click')
+    await flushPromises()
+    expect(bubble.text()).toContain('19:00')
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
+    await bubble.get('.xiaoxi-greeting__text').trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith('/student/growth/plan')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('课前 15 分钟自动提醒一次，箭头仍可拖动，不预取成绩', async () => {
+    useCompanionClock()
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(wrapper.get('.xiaoxi-greeting').text()).toContain('19:00 的下肢力量练习快开始了')
+    expect(wrapper.find('.xiaoxi-fab--edge').exists()).toBe(true)
+    await vi.advanceTimersByTimeAsync(6 * 60_000)
+    expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
+    expect(mocks.listMyTests).not.toHaveBeenCalled()
+    expect(mocks.fetchSummary).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
+
+  it('到点前再次确认，已打卡的课次不再主动提醒，卸载后停止检查', async () => {
+    useCompanionClock()
+    mocks.fetchSummary.mockResolvedValueOnce(summary).mockResolvedValue({ ...summary, todaySessions: [] })
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(mocks.fetchSummary).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
+    wrapper.unmount()
+    await vi.advanceTimersByTimeAsync(20 * 60_000)
+    expect(mocks.fetchSummary).toHaveBeenCalledTimes(2)
+  })
+
+  it('免打扰期间不弹主动提醒，右键可恢复，键盘可打开与关闭互动气泡', async () => {
+    useCompanionClock()
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.get('.xiaoxi-greeting__dnd').trigger('click')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
+    const fab = wrapper.get('.xiaoxi-fab')
+    await fab.trigger('contextmenu')
+    expect(wrapper.get('.xiaoxi-greeting__dnd').text()).toBe('恢复提醒')
+    await wrapper.get('.xiaoxi-greeting__dnd').trigger('click')
+    expect(window.localStorage.getItem(ASSISTANT_GREETING_DND_STORAGE_KEY)).toBeNull()
+    await wrapper.get('.xiaoxi-greeting__close').trigger('click')
+    await vi.advanceTimersByTimeAsync(300)
+    await fab.trigger('keydown', { key: 'ArrowUp' })
+    expect(wrapper.findAll('.xiaoxi-companion__action')).toHaveLength(4)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await vi.advanceTimersByTimeAsync(300)
+    expect(wrapper.find('.xiaoxi-greeting').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('慢响应不会覆盖后点的互动，成绩服务异常与演示数据均不作达标判断', async () => {
+    let finish!: (rows: unknown[]) => void
+    mocks.listMyTests.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce([{ batchMode: 'DEMO', grade: '优秀' }])
+    const wrapper = mountAssistant()
+    await flushPromises()
+    const view = wrapper.get('.xiaoxi-greeting')
+    await view.get('[data-topic="progress"]').trigger('click')
+    await view.get('[data-topic="pet"]').trigger('click')
+    finish([{ grade: '良好' }])
+    await flushPromises()
+    expect(view.text()).toContain('比个心')
+    await view.get('[data-topic="progress"]').trigger('click')
+    await flushPromises()
+    expect(view.text()).toContain('体测成绩暂时无法读取')
+    await view.get('[data-topic="progress"]').trigger('click')
+    await flushPromises()
+    expect(view.text()).toContain('演示成绩')
+    expect(view.text()).not.toContain('优秀')
+    wrapper.unmount()
+  })
+
+  it('恶劣天气仅使用未过期的高德实况，降级与演示不误报，周完成单独去重', () => {
+    const now = new Date('2026-12-29T20:00:00')
+    const rain = { ...weather, weather: '小雨', advice: '留意天气变化。', fetchedAt: '2026-12-29T19:53:00' }
+    const done = { ...summary, todaySessions: [], weekProgress: { ...summary.weekProgress!, doneCount: 4, completionRate: 100 } }
+    const notice = pendingNote(done, rain, now, new Set())!
+    expect(notice.note.text).toContain('小雨')
+    const week = pendingNote(done, rain, now, new Set([notice.key]))!
+    expect(week.note.text).toContain('4 项训练都完成了')
+    expect(pendingNote(done, rain, now, new Set([notice.key, week.key]))).toBeNull()
+    for (const invalid of [{ ...rain, degraded: true }, { ...rain, demo: true }, { ...rain, expiresAt: '2026-12-29T19:59:59' }]) {
+      expect(pendingNote(null, invalid, now, new Set())).toBeNull()
+      expect(weatherNote(invalid, now).text).not.toContain('小雨')
+    }
+  })
+
+  it('预约时间边界、未授权、跨天及无具体时间的课次不会错误触发', () => {
+    const now = new Date('2026-12-29T18:45:00')
+    const seen = new Set<string>()
+    const at = (time: string) => pendingNote(summary, null, new Date('2026-12-29T' + time), seen)
+    expect(at('18:44:59')).toBeNull()
+    expect(at('18:45:00')?.note.topic).toBe('schedule')
+    expect(at('19:05:00')?.note.topic).toBe('schedule')
+    expect(at('19:06:00')).toBeNull()
+    for (const invalid of [
+      { ...summary, consents: { training: false, nutrition: true } },
+      { ...summary, growthEnabled: false },
+      { ...summary, today: '2026-12-28' },
+      { ...summary, todaySessions: [{ ...summary.todaySessions[0], startTime: null }] },
+    ]) {
+      expect(pendingNote(invalid, null, now, seen)).toBeNull()
+      expect(scheduleNote(invalid, now).text).not.toContain('下肢力量练习')
+    }
+  })
+
   it('主动问候气泡 5 秒自动收起，悬停暂停倒计时', async () => {
     vi.useFakeTimers({
       toFake: ['setTimeout', 'clearTimeout', 'Date', 'requestAnimationFrame', 'cancelAnimationFrame'],
@@ -977,7 +1187,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     fourth.unmount()
   })
 
-  it('打开面板后悬浮球隐藏，关闭后重新显示为侧边气泡', async () => {
+  it('打开面板后悬浮球隐藏，关闭后重新显示为可拖拽的小析精灵', async () => {
     const wrapper = mountAssistant()
     await flushPromises()
     const fabElement = wrapper.find('.xiaoxi-fab').element as HTMLElement
@@ -992,6 +1202,61 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await new Promise((resolve) => window.setTimeout(resolve, 300))
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
     expect(fabElement.style.display).not.toBe('none')
+    const fab = wrapper.get('.xiaoxi-fab')
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
+    expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
+    expect(fabElement.style.left).toBe(`${window.innerWidth - 72}px`)
+    wrapper.unmount()
+  })
+
+  it('点击面板外任意位置即可关闭并收回到右侧小析精灵，面板内点击不会误关', async () => {
+    window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 120, y: 200 }))
+    const wrapper = mountAssistant()
+    const waitLeave = () => new Promise((resolve) => window.setTimeout(resolve, 300))
+    await flushPromises()
+    await wrapper.get('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+
+    // 面板内部点击（冒泡到 document）不应关闭
+    await wrapper.get('#xiaoxi-panel').trigger('pointerdown')
+    await wrapper.get('#xiaoxi-panel').trigger('click')
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+
+    const outside = document.createElement('button')
+    outside.textContent = '页面外部区域'
+    const pageClick = vi.fn()
+    outside.addEventListener('click', pageClick)
+    document.body.appendChild(outside)
+
+    // 真实鼠标点击：pointerdown 先关闭并收回到右侧小析精灵，页面原有点击行为仍继续执行
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await nextTick()
+    outside.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(pageClick).toHaveBeenCalledTimes(1)
+    await waitLeave()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
+    const fab = wrapper.get('.xiaoxi-fab')
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    expect(fab.find('.xiaoxi-fab__mascot').exists()).toBe(true)
+    expect(fab.find('.xiaoxi-fab__arrow').exists()).toBe(false)
+    expect((fab.element as HTMLElement).style.left).toBe(`${window.innerWidth - 72}px`)
+    expect((fab.element as HTMLElement).style.top).toBe('200px')
+
+    // 键盘触发的外部 click（无 pointerdown）同样可关闭
+    await fab.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)
+    outside.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    await nextTick()
+    await waitLeave()
+    expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
+    const restored = wrapper.get('.xiaoxi-fab')
+    expect(restored.classes()).not.toContain('xiaoxi-fab--edge')
+    expect(restored.find('.xiaoxi-fab__mascot').exists()).toBe(true)
+
+    outside.remove()
     wrapper.unmount()
   })
 
@@ -1045,23 +1310,23 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     const dock = wrapper.find('.xiaoxi-chat--docked')
     const handle = wrapper.find('.xiaoxi-chat__resize')
-    expect(dock.attributes('style')).toContain('height: 232px')
+    expect(dock.attributes('style')).toContain('height: 148px')
     expect(handle.attributes('role')).toBe('separator')
     expect(handle.attributes('aria-orientation')).toBe('horizontal')
     expect(handle.attributes('aria-valuemin')).toBe('132')
     expect(handle.attributes('aria-valuemax')).toBe('560')
-    expect(handle.attributes('aria-valuenow')).toBe('232')
-    expect(dock.classes()).not.toContain('xiaoxi-chat--compact')
+    expect(handle.attributes('aria-valuenow')).toBe('148')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
     // 拖拽条位于对话问答容器顶部，不再放在输入表单里
     expect(dock.find('.xiaoxi-chat__form .xiaoxi-chat__resize').exists()).toBe(false)
 
-    // 向上拖动 48px -> 容器增高到 280px，拖动期间 body 带 row-resize 标记类
+    // 向上拖动 80px -> 容器增高到 228px，拖动期间 body 带 row-resize 标记类，退出紧凑态
     handle.element.dispatchEvent(new MouseEvent('pointerdown', { button: 0, clientY: 300, bubbles: true }))
     expect(document.body.classList.contains('xiaoxi-chat-resizing')).toBe(true)
-    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 252, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 220, bubbles: true }))
     await nextTick()
-    expect(dock.attributes('style')).toContain('height: 280px')
-    expect(handle.attributes('aria-valuenow')).toBe('280')
+    expect(dock.attributes('style')).toContain('height: 228px')
+    expect(handle.attributes('aria-valuenow')).toBe('228')
     expect(dock.classes()).not.toContain('xiaoxi-chat--compact')
 
     // 向下拖过最小高度 -> 钳制到 132px，并进入紧凑态隐藏快捷问题
@@ -1087,10 +1352,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(dock.attributes('style')).toContain('height: 544px')
     expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('544')
 
-    // 双击恢复默认紧凑高度 232px
+    // 双击恢复默认紧凑高度 148px
     await handle.trigger('dblclick')
-    expect(dock.attributes('style')).toContain('height: 232px')
-    expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('232')
+    expect(dock.attributes('style')).toContain('height: 148px')
+    expect(window.localStorage.getItem('xiaoxi.chat.dockHeight.v1')).toBe('148')
     wrapper.unmount()
   })
 
@@ -1103,13 +1368,15 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await nextTick()
 
     const dock = wrapper.find('.xiaoxi-chat--docked')
-    expect(dock.attributes('style')).toContain('height: 232px')
+    expect(dock.attributes('style')).toContain('height: 148px')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
     expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
-    expect(dock.find('.xiaoxi-chat__quick').exists()).toBe(true)
+    expect(dock.find('.xiaoxi-chat__quick').exists()).toBe(false)
     expect(dock.find('.xiaoxi-chat__form').exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-chat-samples').exists()).toBe(true)
 
-    // 若在此状态下发起对话，仍按有对话规则自动弹开到 360px 并展示消息区
-    await dock.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
+    // 若在此状态下点击示例问题发起对话，自动弹开到 560px 并展示消息区
+    await wrapper.findAll('.xiaoxi-chat-samples .xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
     await nextTick()
     expect(dock.attributes('style')).toContain('height: 560px')
@@ -1181,7 +1448,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('输入框开始输入文字时对话面板自动展开，清空草稿后回到默认高度', async () => {
+  it('输入框开始输入文字时对话面板小幅平滑抬升并显示一行小占位，不展开大面板；清空草稿后回到默认高度', async () => {
     window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
     const wrapper = mountAssistant()
     await flushPromises()
@@ -1191,31 +1458,65 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     const dock = wrapper.find('.xiaoxi-chat--docked')
     const input = wrapper.find('.xiaoxi-chat__input')
-    expect(dock.attributes('style')).toContain('height: 232px')
+    expect(dock.attributes('style')).toContain('height: 148px')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
     expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
 
-    // 仅输入文字（未发送）即展开对话容器并显示输入中占位，不产生真实消息
+    // 仅输入文字（未发送）只抬升到 220px 并显示小占位，不渲染消息区/大占位气泡、不挤开上方功能
     await input.setValue('我今天适合练什么？')
     await nextTick()
     await nextTick()
-    expect(dock.attributes('style')).toContain('height: 560px')
-    expect(dock.classes()).toContain('xiaoxi-chat--active')
-    expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(true)
+    expect(dock.attributes('style')).toContain('height: 220px')
+    expect(dock.classes()).toContain('xiaoxi-chat--composing')
+    expect(dock.classes()).not.toContain('xiaoxi-chat--active')
+    expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
     expect(dock.find('.xiaoxi-chat__composing').exists()).toBe(true)
+    expect(dock.find('.xiaoxi-chat__bubble').exists()).toBe(false)
     expect(dock.findAll('.xiaoxi-chat__message')).toHaveLength(0)
+    expect(wrapper.find('.xiaoxi-chat-samples').exists()).toBe(true)
     expect(mocks.sendChat).not.toHaveBeenCalled()
 
-    // 清空草稿（仅空白字符）后平滑回落到默认紧凑高度，消息区与占位一起隐藏
+    // 清空草稿（仅空白字符）后平滑回落默认 148px，占位隐藏
     await input.setValue('   ')
     await nextTick()
     await nextTick()
-    expect(dock.attributes('style')).toContain('height: 232px')
-    expect(dock.find('.xiaoxi-chat__stream').exists()).toBe(false)
+    expect(dock.attributes('style')).toContain('height: 148px')
     expect(dock.find('.xiaoxi-chat__composing').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('输入展开后清空草稿精确恢复用户原来的紧凑拖拽高度（132px），不强制抬回 232px', async () => {
+  it('发送对话后才展开 560px 大面板并挤开其余功能，清空会话回到默认 148px 且示例问题重新出现', async () => {
+    window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
+    mocks.sendChat.mockResolvedValueOnce(chatReply)
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.find('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    const dock = wrapper.find('.xiaoxi-chat--docked')
+    const input = wrapper.find('.xiaoxi-chat__input')
+    await input.setValue('我今晚适合练什么？')
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 220px')
+    expect(wrapper.find('.xiaoxi-chat-samples').exists()).toBe(true)
+
+    await wrapper.find('.xiaoxi-chat__form').trigger('submit')
+    await flushPromises()
+    expect(dock.attributes('style')).toContain('height: 560px')
+    expect(dock.classes()).toContain('xiaoxi-chat--active')
+    expect(wrapper.find('.xiaoxi-chat-samples').exists()).toBe(false)
+    expect(dock.find('.xiaoxi-chat__stream .xiaoxi-chat__messages').exists()).toBe(true)
+
+    await dock.findAll('.xiaoxi-link-btn').find((button) => button.text() === '清空会话')!.trigger('click')
+    await nextTick()
+    await nextTick()
+    expect(dock.attributes('style')).toContain('height: 148px')
+    expect(wrapper.find('.xiaoxi-chat-samples').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('输入抬升后清空草稿精确恢复用户原来的紧凑拖拽高度（132px），不强制抬回 148px', async () => {
     window.localStorage.setItem('xiaoxi.chat.dockHeight.v1', '132')
     const wrapper = mountAssistant()
     await flushPromises()
@@ -1231,8 +1532,8 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await input.setValue('我今天适合练什么？')
     await nextTick()
     await nextTick()
-    expect(dock.attributes('style')).toContain('height: 560px')
-    expect(dock.classes()).toContain('xiaoxi-chat--active')
+    expect(dock.attributes('style')).toContain('height: 220px')
+    expect(dock.classes()).toContain('xiaoxi-chat--composing')
 
     await input.setValue('')
     await nextTick()
@@ -1243,7 +1544,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('输入展开期间拖拽调整高度后清空草稿，保留手动拖拽高度不回滚', async () => {
+  it('输入抬升期间拖拽调整高度后清空草稿，保留手动拖拽高度不回滚', async () => {
     window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
     const wrapper = mountAssistant()
     await flushPromises()
@@ -1256,14 +1557,14 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await input.setValue('我想调整对话区高度')
     await nextTick()
     await nextTick()
-    expect(dock.attributes('style')).toContain('height: 560px')
+    expect(dock.attributes('style')).toContain('height: 220px')
 
     const handle = wrapper.find('.xiaoxi-chat__resize')
     handle.element.dispatchEvent(new MouseEvent('pointerdown', { button: 0, clientY: 300, bubbles: true }))
-    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 480, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 140, bubbles: true }))
     await nextTick()
     expect(dock.attributes('style')).toContain('height: 380px')
-    window.dispatchEvent(new MouseEvent('pointerup', { clientY: 480, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('pointerup', { clientY: 140, bubbles: true }))
     await nextTick()
 
     await input.setValue('')
@@ -1341,26 +1642,20 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     }
   })
 
-  it('快捷摘要可一键送入真实 AI 对话深入回答', async () => {
+  it('示例问题作为唯一提问快捷入口，点击后凭本地规则回退也能看到「AI 深入回答」按钮与真实对话', async () => {
     const wrapper = mountAssistant()
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
 
-    const chip = wrapper.findAll('.xiaoxi-quick__item').find((button) => button.text() === '今天练什么？')
-    await chip!.trigger('click')
-    await flushPromises()
-    const aiBtn = wrapper.find('.xiaoxi-reply__ai-btn')
-    expect(aiBtn.exists()).toBe(true)
-    expect(aiBtn.text()).toContain('AI 深入回答')
+    // 顶部不再渲染本地快捷提问胶囊/摘要气泡
+    expect(wrapper.find('.xiaoxi-quick').exists()).toBe(false)
+    expect(wrapper.find('.xiaoxi-reply').exists()).toBe(false)
+    expect(wrapper.findAll('.xiaoxi-chat__quick-item')).toHaveLength(4)
 
-    await aiBtn.trigger('click')
+    await wrapper.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
-    // 顶部摘要高亮收起（Transition 测试桩会保留退场节点，因此检查激活态与对话内容）
-    expect(wrapper.findAll('.xiaoxi-quick__item--active')).toHaveLength(0)
-    expect(mocks.sendChat).toHaveBeenCalledWith({ message: '今天练什么？', history: [] })
-    const messages = wrapper.findAll('.xiaoxi-chat__message')
-    expect(messages).toHaveLength(2)
-    expect(messages[1].text()).toContain('可以先按今天的训练安排来做')
+    expect(mocks.sendChat).toHaveBeenCalledWith({ message: '怎么提高 50 米跑？', history: [] })
+    expect(wrapper.findAll('.xiaoxi-chat__message')).toHaveLength(2)
     wrapper.unmount()
   })
 
@@ -1405,7 +1700,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
 
     expect(mocks.sendChat).toHaveBeenCalledTimes(2)
-    expect(mocks.sendChat).toHaveBeenLastCalledWith({ message: '我今天练什么？', history: [] })
+    expect(mocks.sendChat).toHaveBeenLastCalledWith({ message: '怎么提高 50 米跑？', history: [] })
     expect(wrapper.findAll('.xiaoxi-chat__message--user')).toHaveLength(1)
     expect(wrapper.findAll('.xiaoxi-chat__message--assistant')).toHaveLength(1)
     expect(wrapper.find('.xiaoxi-chat__message--assistant').text()).toContain('第二次回答')

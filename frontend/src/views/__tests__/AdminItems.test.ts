@@ -10,10 +10,12 @@ const mocks = vi.hoisted(() => ({
   createItem: vi.fn(),
   updateItem: vi.fn(),
   push: vi.fn(),
+  replace: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
+  useRoute: () => ({ query: {} }),
 }))
 
 vi.mock('@/api/admin', () => ({

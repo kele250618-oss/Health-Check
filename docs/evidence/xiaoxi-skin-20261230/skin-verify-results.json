@@ -1,6 +1,15 @@
 {
-  "generatedAt": "2026-12-29T17:22:26.198Z",
+  "generatedAt": "2026-12-30T04:16:33.603Z",
   "base": "http://127.0.0.1:5173",
+  "routeFixtures": [
+    {
+      "path": "/api/v1/ext/assistant/status",
+      "response": {
+        "enabled": true,
+        "aiEnabled": true
+      }
+    }
+  ],
   "results": [
     {
       "name": "1440x900 主动问候气泡可见",
@@ -20,7 +29,7 @@
     {
       "name": "1440x900 默认档胶囊/问候显示默认 SVG 且无 img",
       "ok": true,
-      "detail": "{\"fabSkin\":\"default\",\"fabClass\":\"xiaoxi-fab xiaoxi-fab--docked xiaoxi-skin--default\",\"greetingSkin\":\"default\",\"greetingClass\":\"xiaoxi-greeting xiaoxi-skin--default\",\"hasFabGlyph\":true,\"hasGreetingGlyph\":true,\"imgCount\":0}"
+      "detail": "{\"fabSkin\":\"default\",\"fabClass\":\"xiaoxi-fab xiaoxi-fab--docked xiaoxi-skin--default\",\"fabMascotRadius\":\"8px\",\"fabMascotBorderColor\":\"rgb(239, 241, 240)\",\"greetingSkin\":\"default\",\"greetingClass\":\"xiaoxi-greeting xiaoxi-skin--default\",\"hasFabGlyph\":true,\"hasGreetingGlyph\":true,\"imgCount\":0}"
     },
     {
       "name": "1440x900 默认档无吉祥物 PNG 请求",
@@ -53,14 +62,19 @@
       "detail": ""
     },
     {
+      "name": "1440x900 默认档欢迎问候与示例问题气泡无尾巴小圆角",
+      "ok": true,
+      "detail": "{\"welcomeGreeting\":\"8px\",\"chatBubble\":null,\"chatQuick\":\"8px\"}"
+    },
+    {
       "name": "1440x900 默认档对话消息头像为默认 SVG",
       "ok": true,
       "detail": "{\"messageCount\":2,\"hasGlyph\":true,\"hasImg\":false,\"draft\":\"保留的输入草稿\"}"
     },
     {
-      "name": "1440x900 默认档标题/头像/快捷问题圆角为 8px",
+      "name": "1440x900 默认档标题/头像/对话气泡圆角为 8px",
       "ok": true,
-      "detail": "{\"radii\":{\"brand\":\"8px\",\"pokeAvatar\":null,\"chatAvatar\":\"8px\",\"chatBubble\":\"8px\",\"quick\":\"8px\",\"chatQuick\":\"8px\",\"fabMascot\":\"8px\",\"welcomeGreeting\":\"4px 8px 8px\"},\"corners\":{\"assistantTopLeft\":\"8px\",\"userTopRight\":\"8px\"}}"
+      "detail": "{\"radii\":{\"brand\":\"8px\",\"pokeAvatar\":null,\"chatAvatar\":\"8px\",\"chatBubble\":\"8px\",\"quick\":null,\"chatQuick\":null,\"fabMascot\":\"8px\",\"welcomeGreeting\":\"8px\"},\"corners\":{\"assistantTopLeft\":\"8px\",\"userTopRight\":\"8px\"}}"
     },
     {
       "name": "1440x900 默认档 SVG 吉祥物无动画",
@@ -95,12 +109,12 @@
     {
       "name": "1440x900 切换不改变面板/头像/对话区外框尺寸",
       "ok": true,
-      "detail": "{\"before\":{\"panel\":{\"x\":1040,\"y\":56,\"w\":400,\"h\":844},\"brand\":{\"x\":1057,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":1053,\"y\":455,\"w\":30,\"h\":30},\"dock\":{\"x\":1041,\"y\":306,\"w\":399,\"h\":560}},\"after\":{\"panel\":{\"x\":1040,\"y\":56,\"w\":400,\"h\":844},\"brand\":{\"x\":1057,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":1053,\"y\":455,\"w\":30,\"h\":30},\"dock\":{\"x\":1041,\"y\":306,\"w\":399,\"h\":560}}}"
+      "detail": "{\"before\":{\"panel\":{\"x\":1040,\"y\":56,\"w\":400,\"h\":844},\"brand\":{\"x\":1057,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":1053,\"y\":509,\"w\":30,\"h\":30},\"dock\":{\"x\":1041,\"y\":306,\"w\":399,\"h\":560}},\"after\":{\"panel\":{\"x\":1040,\"y\":56,\"w\":400,\"h\":844},\"brand\":{\"x\":1057,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":1053,\"y\":509,\"w\":30,\"h\":30},\"dock\":{\"x\":1041,\"y\":306,\"w\":399,\"h\":560}}}"
     },
     {
       "name": "1440x900 切换后还原卡通档原始圆角",
       "ok": true,
-      "detail": "{\"brand\":\"50%\",\"pokeAvatar\":null,\"chatAvatar\":\"50%\",\"chatBubble\":\"8px 4px 8px 8px\",\"quick\":\"999px\",\"chatQuick\":\"999px\",\"fabMascot\":\"0px\",\"welcomeGreeting\":\"4px 8px 8px\",\"assistantTopLeft\":\"4px\",\"userTopRight\":\"4px\"}"
+      "detail": "{\"brand\":\"50%\",\"pokeAvatar\":null,\"chatAvatar\":\"50%\",\"chatBubble\":\"8px 4px 8px 8px\",\"quick\":null,\"chatQuick\":null,\"fabMascot\":\"0px\",\"welcomeGreeting\":\"0px 4px 4px 0px\",\"assistantTopLeft\":\"4px\",\"userTopRight\":\"4px\"}"
     },
     {
       "name": "1440x900 切换皮肤不触发刷新接口",
@@ -139,7 +153,7 @@
     },
     {
       "name": "1440x900 深色主题下卡通面板可见",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -190,7 +204,7 @@
     {
       "name": "390x844 默认档胶囊/问候显示默认 SVG 且无 img",
       "ok": true,
-      "detail": "{\"fabSkin\":\"default\",\"fabClass\":\"xiaoxi-fab xiaoxi-fab--docked xiaoxi-skin--default\",\"greetingSkin\":\"default\",\"greetingClass\":\"xiaoxi-greeting xiaoxi-skin--default\",\"hasFabGlyph\":true,\"hasGreetingGlyph\":true,\"imgCount\":0}"
+      "detail": "{\"fabSkin\":\"default\",\"fabClass\":\"xiaoxi-fab xiaoxi-fab--docked xiaoxi-skin--default\",\"fabMascotRadius\":\"8px\",\"fabMascotBorderColor\":\"rgb(239, 241, 240)\",\"greetingSkin\":\"default\",\"greetingClass\":\"xiaoxi-greeting xiaoxi-skin--default\",\"hasFabGlyph\":true,\"hasGreetingGlyph\":true,\"imgCount\":0}"
     },
     {
       "name": "390x844 默认档无吉祥物 PNG 请求",
@@ -223,14 +237,19 @@
       "detail": ""
     },
     {
+      "name": "390x844 默认档欢迎问候与示例问题气泡无尾巴小圆角",
+      "ok": true,
+      "detail": "{\"welcomeGreeting\":\"8px\",\"chatBubble\":null,\"chatQuick\":\"8px\"}"
+    },
+    {
       "name": "390x844 默认档对话消息头像为默认 SVG",
       "ok": true,
       "detail": "{\"messageCount\":2,\"hasGlyph\":true,\"hasImg\":false,\"draft\":\"保留的输入草稿\"}"
     },
     {
-      "name": "390x844 默认档标题/头像/快捷问题圆角为 8px",
+      "name": "390x844 默认档标题/头像/对话气泡圆角为 8px",
       "ok": true,
-      "detail": "{\"radii\":{\"brand\":\"8px\",\"pokeAvatar\":null,\"chatAvatar\":\"8px\",\"chatBubble\":\"8px\",\"quick\":\"8px\",\"chatQuick\":\"8px\",\"fabMascot\":\"8px\",\"welcomeGreeting\":\"4px 8px 8px\"},\"corners\":{\"assistantTopLeft\":\"8px\",\"userTopRight\":\"8px\"}}"
+      "detail": "{\"radii\":{\"brand\":\"8px\",\"pokeAvatar\":null,\"chatAvatar\":\"8px\",\"chatBubble\":\"8px\",\"quick\":null,\"chatQuick\":null,\"fabMascot\":\"8px\",\"welcomeGreeting\":\"8px\"},\"corners\":{\"assistantTopLeft\":\"8px\",\"userTopRight\":\"8px\"}}"
     },
     {
       "name": "390x844 默认档 SVG 吉祥物无动画",
@@ -265,17 +284,17 @@
     {
       "name": "390x844 切换不改变面板/头像/对话区外框尺寸",
       "ok": true,
-      "detail": "{\"before\":{\"panel\":{\"x\":31,\"y\":56,\"w\":359,\"h\":788},\"brand\":{\"x\":48,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":44,\"y\":607,\"w\":30,\"h\":30},\"dock\":{\"x\":32,\"y\":263,\"w\":358,\"h\":547}},\"after\":{\"panel\":{\"x\":31,\"y\":56,\"w\":359,\"h\":788},\"brand\":{\"x\":48,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":44,\"y\":607,\"w\":30,\"h\":30},\"dock\":{\"x\":32,\"y\":263,\"w\":358,\"h\":547}}}"
+      "detail": "{\"before\":{\"panel\":{\"x\":31,\"y\":56,\"w\":359,\"h\":788},\"brand\":{\"x\":48,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":44,\"y\":489,\"w\":30,\"h\":30},\"dock\":{\"x\":32,\"y\":263,\"w\":358,\"h\":547}},\"after\":{\"panel\":{\"x\":31,\"y\":56,\"w\":359,\"h\":788},\"brand\":{\"x\":48,\"y\":71,\"w\":56,\"h\":56},\"avatar\":{\"x\":44,\"y\":489,\"w\":30,\"h\":30},\"dock\":{\"x\":32,\"y\":263,\"w\":358,\"h\":547}}}"
     },
     {
       "name": "390x844 切换后还原卡通档原始圆角",
       "ok": true,
-      "detail": "{\"brand\":\"50%\",\"pokeAvatar\":null,\"chatAvatar\":\"50%\",\"chatBubble\":\"8px 4px 8px 8px\",\"quick\":\"999px\",\"chatQuick\":\"999px\",\"fabMascot\":\"0px\",\"welcomeGreeting\":\"4px 8px 8px\",\"assistantTopLeft\":\"4px\",\"userTopRight\":\"4px\"}"
+      "detail": "{\"brand\":\"50%\",\"pokeAvatar\":null,\"chatAvatar\":\"50%\",\"chatBubble\":\"8px 4px 8px 8px\",\"quick\":null,\"chatQuick\":null,\"fabMascot\":\"0px\",\"welcomeGreeting\":\"0px 4px 4px 0px\",\"assistantTopLeft\":\"4px\",\"userTopRight\":\"4px\"}"
     },
     {
       "name": "390x844 切换皮肤不触发刷新接口",
       "ok": true,
-      "detail": "4 -> 4"
+      "detail": "2 -> 2"
     },
     {
       "name": "390x844 切到卡通后预加载四态 PNG",
@@ -309,7 +328,7 @@
     },
     {
       "name": "390x844 深色主题下卡通面板可见",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {

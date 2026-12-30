@@ -4,6 +4,9 @@ import com.healthcheck.ext.domain.ExtFeatureFlag;
 import com.healthcheck.ext.service.AmapVenueService;
 import com.healthcheck.ext.service.ExtAccessService;
 import com.healthcheck.ext.service.ExtAdminService;
+import com.healthcheck.ext.service.ExtAssistantAdminService;
+import com.healthcheck.ext.service.ExtAssistantAdminService.AssistantConfigUpdateRequest;
+import com.healthcheck.ext.service.ExtAssistantAdminService.AssistantConfigView;
 
 import com.healthcheck.ext.service.ExtFeatureFlagService;
 import com.healthcheck.ext.service.ExtAdminService.ClearRouteRequest;
@@ -27,15 +30,17 @@ import java.util.List;
 public class ExtAdminController {
 
     private final ExtAdminService adminService;
+    private final ExtAssistantAdminService assistantAdminService;
     private final AmapVenueService venueService;
     private final ExtAccessService accessService;
     private final ExtFeatureFlagService featureFlagService;
     private final AuditService auditService;
 
-    public ExtAdminController(ExtAdminService adminService, AmapVenueService venueService,
-                              ExtAccessService accessService, ExtFeatureFlagService featureFlagService,
-                              AuditService auditService) {
+    public ExtAdminController(ExtAdminService adminService, ExtAssistantAdminService assistantAdminService,
+                              AmapVenueService venueService, ExtAccessService accessService,
+                              ExtFeatureFlagService featureFlagService, AuditService auditService) {
         this.adminService = adminService;
+        this.assistantAdminService = assistantAdminService;
         this.venueService = venueService;
         this.accessService = accessService;
         this.featureFlagService = featureFlagService;
@@ -90,6 +95,20 @@ public class ExtAdminController {
         accessService.requireEnabled(null, null);
         adminService.clearScopedRoute(request);
         return adminService.listProviders();
+    }
+
+    @GetMapping("/assistant/config")
+    public AssistantConfigView assistantConfig() {
+        accessService.requireSuperAdmin();
+        accessService.requireEnabled(null, null);
+        return assistantAdminService.config();
+    }
+
+    @PutMapping("/assistant/config")
+    public AssistantConfigView updateAssistantConfig(@RequestBody AssistantConfigUpdateRequest request) {
+        SecurityUser actor = accessService.requireSuperAdmin();
+        accessService.requireEnabled(null, null);
+        return assistantAdminService.update(request, actor);
     }
 
     @GetMapping("/placeholders")

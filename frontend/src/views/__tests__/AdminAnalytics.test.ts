@@ -6,11 +6,13 @@ import type { AdminAnalyticsResponse } from '@/api/types'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  replace: vi.fn(),
   getAdminAnalytics: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
-  useRouter: () => ({ push: mocks.push }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
+  useRoute: () => ({ query: {} }),
 }))
 
 vi.mock('@/api/analytics', () => ({

@@ -618,3 +618,44 @@ export async function updateExtFeatureFlag(flagKey: string, payload: ExtFeatureF
   const { data } = await http.put<ExtFeatureFlag>(`${BASE}/admin/flags/${encodeURIComponent(flagKey)}`, payload)
   return data
 }
+
+// ============ 小析 AI 助手启停与模型选择 ============
+export type AssistantModelMode = 'GLOBAL' | 'SPECIFIC'
+
+export interface AssistantProviderOption {
+  id: number
+  providerCode: string
+  providerName: string
+  modelName: string
+  healthStatus: string
+  priority: number
+  isDefault: boolean
+}
+
+export interface AssistantConfigView {
+  enabled: boolean
+  aiEnabled: boolean
+  modelMode: AssistantModelMode | string
+  providerId: number | null
+  effectiveModelLabel: string | null
+  effectiveSource: 'SPECIFIC' | 'GLOBAL_DEFAULT' | 'FALLBACK' | 'NONE' | string
+  providers: AssistantProviderOption[]
+}
+
+export interface AssistantConfigUpdateRequest {
+  enabled: boolean
+  modelMode: AssistantModelMode
+  providerId?: number | null
+}
+
+export async function getAssistantConfig(): Promise<AssistantConfigView> {
+  const { data } = await http.get<AssistantConfigView>(`${BASE}/admin/assistant/config`)
+  return data
+}
+
+export async function updateAssistantConfig(payload: AssistantConfigUpdateRequest): Promise<AssistantConfigView> {
+  const { data } = await http.put<AssistantConfigView>(`${BASE}/admin/assistant/config`, payload, {
+    timeout: PROBE_TIMEOUT,
+  })
+  return data
+}
