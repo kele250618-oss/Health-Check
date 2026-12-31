@@ -420,7 +420,7 @@ const patrolPlanSummary = computed(() => {
   <div class="xiaoxi-living" :class="{ 'is-debug': debugVisible }" data-testid="xiaoxi-pet-living">
     <PetCanvasRenderer ref="engineRef" class="xiaoxi-legacy-hidden" :pet="pet" :drawer-open="drawerOpen" :debug="debugVisible"
       @ready="onReady" @visual-ready="onVisualReady" @action="onEngineEvent" />
-    <XiaoXiRigCanvas :pet="pet" />
+    <XiaoXiRigCanvas :pet="pet" :drawer-open="drawerOpen" />
     <section
       v-if="debugVisible"
       class="xiaoxi-pet-debug"

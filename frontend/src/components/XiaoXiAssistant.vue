@@ -261,6 +261,7 @@ const pet = useXiaoXiPet({
     clearAutoCollapseTimer()
   },
   onRestored: () => scheduleAutoCollapse(),
+  onPatrolEnabled: () => dismissGreeting(),
 })
 
 /**

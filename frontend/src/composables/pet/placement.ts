@@ -66,6 +66,8 @@ export interface PetPlacementContext {
     onDock?: () => void
     onHide?: () => void
     onRestored?: () => void
+    /** 显式开启散步后通知外层收起首屏问候气泡，避免问候暂留把散步再压住几秒。 */
+    onPatrolEnabled?: () => void
   }
   isDisposed: () => boolean
   getFabEl: () => HTMLElement | null
@@ -100,6 +102,8 @@ export interface PetPlacementApi {
   clampPositionToViewport: () => void
   setScale: (next: AssistantPetScale) => void
   togglePatrolMode: () => void
+  /** 点击巡逻中小人：仅退出本次页面会话的散步，不覆盖持久化偏好，刷新后仍可自动散步。 */
+  exitPatrolForSession: () => void
   collapseToEdge: () => void
   returnFromEdge: () => void
   dockToCorner: () => Promise<void>
@@ -289,6 +293,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
         base.refreshBounds(ctx.petTrackLeft())
         base.setPatrolAnchor(position.value.x, position.value.y)
         position.value = { x: base.x.value, y: base.y.value }
+        options.onPatrolEnabled?.()
         options.onInteract?.()
         return
       }
@@ -324,6 +329,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       base.refreshBounds(ctx.petTrackLeft())
       base.setPatrolAnchor(position.value.x, position.value.y)
       position.value = { x: base.x.value, y: base.y.value }
+      options.onPatrolEnabled?.()
       options.onInteract?.()
     } else {
       options.onInteract?.()
@@ -331,6 +337,31 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     if (base.reducedMotion.value && base.patrolPreference.value === true) {
       ctx.say('info', '已开启桌面散步（遵循减少动态效果，使用简化步态）', 3000)
     }
+  }
+  /**
+   * 点击巡逻中的小人：原地退出散步但保留持久化 patrolPreference。
+   * 这样一次点击不会把用户偏好永久写成 off，刷新页面后仍按原偏好恢复散步；
+   * 当前会话里右键菜单“散步模式”读取的是生效中的 patrolMode，可立即重新开启。
+   */
+  function exitPatrolForSession(): void {
+    if (!base.patrolMode.value) return
+    const livePatrolX = typeof canvasMotion.patrolX === 'number' && Number.isFinite(canvasMotion.patrolX)
+      ? canvasMotion.patrolX
+      : base.x.value
+    const livePatrolY = base.y.value
+    pendingPatrolExitX = livePatrolX
+    base.dismissPatrolForSession()
+    canvasMotion.patrolX = undefined
+    position.value = clampAssistantPosition(
+      { x: livePatrolX, y: livePatrolY },
+      size.value,
+      viewport.value,
+      0,
+    )
+    homePosition.value = { ...position.value }
+    lastEdgeY = null
+    saveAssistantPosition(position.value)
+    options.onInteract?.()
   }
   /**
    * 空闲归边：收为右侧边缘标签（侧边栏）。
@@ -581,6 +612,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     clampPositionToViewport,
     setScale,
     togglePatrolMode,
+    exitPatrolForSession,
     collapseToEdge,
     returnFromEdge,
     dockToCorner,

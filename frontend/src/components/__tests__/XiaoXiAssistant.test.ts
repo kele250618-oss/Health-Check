@@ -310,9 +310,12 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     vi.stubGlobal('Image', FakeImage)
     const wrapper = mountAssistant()
     await flushPromises()
-    // setup 阶段仅预加载当前穿搭 sport 的 16 帧（多组件共享同一预加载缓存，不重复 new Image）；
+    // setup 阶段仅预加载当前穿搭 sport 的 16 帧 + 新版 Rig 行走图（多组件共享同一预加载缓存，不重复 new Image）；
     // 默认档不额外预加载全部穿搭/雪碧图/半身/配饰 PNG。
-    const activePreload = XIAO_XI_WARDROBE_ACTIONS.map((action) => xiaoXiWardrobeFrame('sport', action).webp)
+    const activePreload = [
+      ...XIAO_XI_WARDROBE_ACTIONS.map((action) => xiaoXiWardrobeFrame('sport', action).webp),
+      '/characters/xiaoxi/walk.png',
+    ]
     expect(sources).toEqual(activePreload)
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
@@ -663,7 +666,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(dock.find(':scope > .xiaoxi-chat__form').exists()).toBe(true)
     // 输入框上方有独立的抽屉边界线，位于会话区与固定输入表单之间
     const divider = dock.get('.xiaoxi-chat__divider')
-    expect(divider.exists()).toBe(true)
+    expect(dock.find('.xiaoxi-chat__divider').exists()).toBe(true)
     expect(divider.element.previousElementSibling).toBe(history.element)
     expect(divider.element.nextElementSibling).toBe(dock.get('.xiaoxi-chat__form').element)
     expect(history.find('.xiaoxi-chat__stream').exists()).toBe(false)
@@ -2232,8 +2235,11 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
       expect(readStyle().left).toBeLessThan(hovered.left)
       const beforeOpen = readStyle().left
 
-      // 打开抽屉：桌宠隐藏、散步暂停；等待 900ms 不移动
-      await wrapper.find('.xiaoxi-fab').trigger('click')
+      // 散步中点击小人按新交互直接退出散步；打开抽屉走右键菜单“打开对话”，
+      // 验证抽屉打开时桌宠隐藏、散步暂停，关闭后恢复（不把点击退出与抽屉暂停混在一起）。
+      await wrapper.find('.xiaoxi-fab').trigger('contextmenu', { clientX: 1200, clientY: 800 })
+      await nextTick()
+      await wrapper.find('.xiaoxi-pet-menu [data-action="main"]').trigger('click')
       await flushPromises()
       await nextTick()
       expect(wrapper.find('#xiaoxi-panel').exists()).toBe(true)

@@ -2,25 +2,24 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { XiaoxiRigRenderer } from '@/pet/live2d/xiaoxiRigRenderer'
+import { resolveXiaoXiRigAnchor, resolveXiaoXiRigWalkPose } from '@/pet/live2d/xiaoxiRigLayout'
 import { PET_VISUAL_SIZE } from '@/pet/renderer'
 
-const props = defineProps<{ pet: XiaoXiPetApi }>()
+const props = withDefaults(defineProps<{ pet: XiaoXiPetApi; drawerOpen?: boolean }>(), {
+  drawerOpen: false,
+})
+
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const rig = new XiaoxiRigRenderer()
 
 // Original desktop pet walk.png sheet (4 cols × 4 rows, 336×756 per cell)
 let walkSheet: HTMLImageElement | null = null
-let walkFrameStartMs = 0
-let walkFrameCol = 0
-const WALK_FRAME_DURATION_MS = 150
 
 let raf = 0
+let loopStarted = false
 let disposed = false
 let pointerX = 0
 let pointerY = 0
-let lastX = 0
-let hasLastX = false
-let facing = 1
 let lastBlinkAt = 0
 let blinkDurationMs = 150
 let nextBlinkDelayMs = 3200
@@ -107,55 +106,48 @@ function drawFrame(nowMs: number) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
 
-  // Desktop pet model handles default ('sport') outfit in idle, walk, AND rest modes.
-  // Other wardrobe outfits fall through seamlessly to PetCanvasRenderer underneath.
-  if (props.pet.edgeTab.value) { walkFrameStartMs = 0; return }
+  // 抽屉打开 / 隐藏 / 收为侧边箭头时只保留 FAB 行为，画布彻底清空，避免残留精灵压住页面或位置错乱。
+  if (props.drawerOpen || props.pet.edgeTab.value || props.pet.hidden.value) return
 
   const scale = Number(props.pet.scale.value) || 1
   const visualSize = PET_VISUAL_SIZE * scale
   const boxSize = props.pet.size.value
   const visual = props.pet.visualPosition.value
   const isDragging = Boolean(props.pet.dragging?.value)
-  const isPatrolling = Boolean(props.pet.patrolMode?.value)
-  const patrolX = props.pet.canvasMotion?.patrolX
-  const livePatrol = !isDragging && isPatrolling && typeof patrolX === 'number' && Number.isFinite(patrolX)
-  // 与既有 96px 透明 FAB 命中框共用同一个左上缘坐标：渲染精灵（128px）以 FAB 框中心为水平中心、底边对齐脚底。
-  // 巡逻时 canvasMotion.patrolX 是逐帧写入的实时左缘（base.x 只在停步/commit 时更新），不能直接当中心使用。
-  const left = livePatrol ? patrolX : visual.x
-  const x = left + boxSize.width / 2
-  const ground = window.innerHeight - (isPatrolling ? 8 : 12)
-  const y = Math.max(0, Math.min(ground, visual.y + boxSize.height))
 
-  const dx = hasLastX ? x - lastX : 0
-  lastX = x
-  hasLastX = true
+  // 唯一位置事实源：巡逻实时左缘取 Walker 写入的 canvasMotion.patrolX，其余取 visualPosition；
+  // 水平中心 = 命中框中心，脚底 = 命中框底边。绝不在此处自行推进坐标或回写 patrolX。
+  const anchor = resolveXiaoXiRigAnchor({
+    visualX: visual.x,
+    visualY: visual.y,
+    boxWidth: boxSize.width,
+    boxHeight: boxSize.height,
+    patrolX: props.pet.canvasMotion?.patrolX,
+    patrolMode: Boolean(props.pet.patrolMode?.value),
+    dragging: isDragging,
+    edgeTab: Boolean(props.pet.edgeTab.value),
+    hidden: Boolean(props.pet.hidden.value),
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+  })
+  if (!anchor.visible) return
+  const x = anchor.centerX
+  const y = anchor.footY
 
   const isResting = props.pet.activityMode?.value === 'rest'
-  const petWalking = Boolean(props.pet.walking?.value)
-  const moving = !isResting && isPatrolling && !isDragging && Math.abs(dx) > 0.2
-  const walking = !isResting && !isDragging && (petWalking || moving)
-
-  if (!isDragging && isPatrolling && Math.abs(dx) > 0.35) {
-    facing = dx < 0 ? -1 : 1
-  } else if (props.pet.direction?.value < 0) {
-    facing = -1
-  } else {
-    facing = 1
-  }
+  // 步态只认 WalkController：巡逻暂停（悬停/拖拽/菜单/抽屉/停步）时状态不是 walk，精灵必须原地站立。
+  const walking = !isResting && !isDragging && props.pet.patrolState?.value === 'walk'
+  const facing = props.pet.direction?.value < 0 ? -1 : 1
 
   if (walking && walkSheet) {
-    if (walkFrameStartMs === 0) walkFrameStartMs = nowMs
-    const elapsed = nowMs - walkFrameStartMs
-    if (elapsed >= WALK_FRAME_DURATION_MS) {
-      walkFrameCol = (walkFrameCol + 1) % 4
-      walkFrameStartMs = nowMs
-    }
-    const phase = Math.min(1, (nowMs - walkFrameStartMs) / WALK_FRAME_DURATION_MS)
-    drawWalkSheetFrame(ctx, walkSheet, x, y, visualSize, facing, walkFrameCol, phase)
+    const pose = resolveXiaoXiRigWalkPose(
+      props.pet.walkFrameIndex?.value,
+      props.pet.patrolWalkFrameElapsedMs?.value,
+      props.pet.patrolWalkFrameMs?.value,
+    )
+    drawWalkSheetFrame(ctx, walkSheet, x, y, visualSize, facing, pose.col, pose.phase)
     return
   }
-
-  walkFrameStartMs = 0
 
   if (!rig.isReady) return
 
@@ -200,34 +192,42 @@ function drawFrame(nowMs: number) {
   })
 }
 
+function ensureRenderLoop(): void {
+  if (disposed || loopStarted) return
+  loopStarted = true
+  raf = requestAnimationFrame(drawFrame)
+}
+
 onMounted(async () => {
+  pointerX = window.innerWidth / 2
+  pointerY = window.innerHeight / 2
   resize()
   window.addEventListener('resize', resize)
   window.addEventListener('pointermove', onPointerMove, { passive: true })
 
   const img = new Image()
   img.crossOrigin = 'anonymous'
-  img.onload = () => {
-    if (!disposed) walkSheet = img
+  const onSheetReady = () => {
+    if (disposed) return
+    walkSheet = img
+    ensureRenderLoop()
   }
+  img.onload = onSheetReady
   img.src = '/characters/xiaoxi/walk.png'
   if (typeof img.decode === 'function') {
     img
       .decode()
-      .then(() => {
-        if (!disposed) walkSheet = img
-      })
+      .then(onSheetReady)
       .catch(() => {})
   }
 
   const ok = await rig.load('/characters/xiaoxi')
-  if ((ok || walkSheet) && !disposed) {
-    raf = requestAnimationFrame(drawFrame)
-  }
+  if (!disposed && (ok || walkSheet)) ensureRenderLoop()
 })
 
 onBeforeUnmount(() => {
   disposed = true
+  loopStarted = false
   cancelAnimationFrame(raf)
   window.removeEventListener('resize', resize)
   window.removeEventListener('pointermove', onPointerMove)

@@ -228,6 +228,34 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
   })
 
+  it('点击退出散步只暂停本次会话，不覆盖持久化偏好；菜单 togglePatrol 可直接重新开启', async () => {
+    active = setup({ width: 1440, height: 900 })
+    const { pet } = active
+    expect(pet.patrolMode.value).toBe(true)
+    expect(pet.patrolPreference.value).toBeNull()
+    pet.dismissPatrolForSession()
+    expect(pet.patrolMode.value).toBe(false)
+    expect(pet.walking.value).toBe(false)
+    expect(pet.patrolPreference.value).toBeNull()
+    expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBeNull()
+
+    // 菜单当前显示“关”；点一次应恢复散步并持久化 on，而不是再次写成 off。
+    pet.togglePatrol()
+    expect(pet.patrolMode.value).toBe(true)
+    expect(pet.walking.value).toBe(true)
+    expect(pet.patrolPreference.value).toBe(true)
+    expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
+
+    // 显式偏好 on 时点击退出同样不改写存储：模拟刷新重新初始化后仍自动散步。
+    pet.dismissPatrolForSession()
+    expect(pet.patrolMode.value).toBe(false)
+    expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
+    active.pet.dispose()
+    active = setup({ width: 1440, height: 900 })
+    expect(active.pet.patrolPreference.value).toBe(true)
+    expect(active.pet.patrolMode.value).toBe(true)
+  })
+
   it('隐藏/恢复：隐藏时停止散步并持久化，恢复后回到停靠栏继续', async () => {
     active = setup({ width: 1440, height: 900 })
     const { pet } = active

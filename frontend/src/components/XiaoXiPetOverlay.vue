@@ -713,6 +713,16 @@ function onClick(event: MouseEvent): void {
     border-color var(--motion-fast);
 }
 
+/* 新版 Rig 精灵视觉高度 128px、透明命中框 96px；向上补 36px 命中区，保证点/拖头部也能抓住小人。 */
+.xiaoxi-fab--living:not(.xiaoxi-fab--edge)::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: -38px;
+  bottom: -2px;
+}
+
 /* Canvas 拟真主视觉启用时：隐藏既有 64 帧 DOM 精灵（保留为无障碍/降级回退层），透明 FAB 仅作指针命中/菜单锚点。 */
 .xiaoxi-fab--living:not(.xiaoxi-fab--edge) .xiaoxi-fab__mascot,
 .xiaoxi-fab--living:not(.xiaoxi-fab--edge) .xiaoxi-fab__label {

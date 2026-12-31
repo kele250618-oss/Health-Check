@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useXiaoXiPet, type XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { XIAO_XI_PET_ACTIVITY_MODE_STORAGE_KEY } from '@/config/xiaoxiFrames'
 import { xiaoXiPatrolAnchorOffsetX } from '@/config/xiaoxiPatrol'
-import { ASSISTANT_PET_LAST_X_STORAGE_KEY } from '@/utils/assistantWardrobe'
+import { ASSISTANT_PATROL_STORAGE_KEY, ASSISTANT_PET_LAST_X_STORAGE_KEY } from '@/utils/assistantWardrobe'
 
 type PetVm = {
   pet: XiaoXiPetApi
@@ -267,9 +267,14 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       const committedX = vm.pet.x.value
       const liveX = Math.max(40, Math.min(window.innerWidth - vm.pet.size.value.width - 40, committedX - 42))
       vm.pet.canvasMotion.patrolX = liveX
+      const preferenceBefore = vm.pet.patrolPreference.value
+      const storedBefore = window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)
       vm.pet.onClick()
       await nextTick()
       expect(vm.pet.patrolMode.value).toBe(false)
+      // 点击退出只暂停本次会话，不能把持久化散步偏好覆盖成 off（否则刷新后小析再也不会散步）。
+      expect(vm.pet.patrolPreference.value).toBe(preferenceBefore)
+      expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe(storedBefore)
       expect(vm.pet.canvasMotion.patrolX).toBeUndefined()
       expect(vm.pet.position.value.x).toBeCloseTo(liveX, 1)
       expect(vm.pet.visualPosition.value.x).toBeCloseTo(liveX, 1)

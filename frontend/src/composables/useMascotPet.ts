@@ -129,6 +129,8 @@ export interface MascotPetApi {
   setAccessoriesEnabled: (enabled: boolean) => void
   toggleAccessories: () => void
   togglePatrol: () => void
+  /** 仅本次页面会话退出散步（用户点击巡逻中的小人）：不写 localStorage，刷新后仍按既有偏好自动恢复散步。 */
+  dismissPatrolForSession: () => void
   setPatrolPreference: (preference: AssistantPatrolPreference) => void
   refreshBounds: (left?: number) => void
   setPatrolAnchor: (anchorX?: number, anchorY?: number) => void
@@ -164,6 +166,8 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     const outfitConfig = computed(() => assistantOutfit(outfit.value))
     const accessoriesEnabled = ref(loadAssistantAccessories())
     const patrolPreference = ref<AssistantPatrolPreference>(loadAssistantPatrolPreference())
+    // 点击小人退出散步只暂停本次会话，绝不覆盖持久化偏好（否则刷新后小析再也不会散步）。
+    const patrolSessionDismissed = ref(false)
     const hidden = ref(loadAssistantHidden())
 
     // ---- 减少动态效果（系统偏好；可由 options 注入） ----
@@ -282,7 +286,9 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     syncWalkView()
 
     const patrolMode = computed(() =>
-      !hidden.value && isAssistantPatrolEnabled(patrolPreference.value, options.viewport.value.width, reducedMotion.value),
+      !hidden.value
+      && !patrolSessionDismissed.value
+      && isAssistantPatrolEnabled(patrolPreference.value, options.viewport.value.width, reducedMotion.value),
     )
     const thinkingActive = computed(() => Boolean(options.thinking?.()))
     const externalPaused = computed(() => Boolean(options.paused?.()))
@@ -484,13 +490,22 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
 
     // ---- 散步偏好 / 隐藏 ----
     function setPatrolPreference(preference: AssistantPatrolPreference) {
+      patrolSessionDismissed.value = false
       patrolPreference.value = preference
       saveAssistantPatrolPreference(preference)
       touch()
     }
     function togglePatrol() {
-      const current = isAssistantPatrolEnabled(patrolPreference.value, options.viewport.value.width, reducedMotion.value)
+      // 以当前生效的 patrolMode 为准：点击退出后 patrolMode=false（但仍保留持久化 on），
+      // 菜单“散步模式”点一下应能直接重新开启，而不是再次写成 off。
+      const current = patrolMode.value
+      patrolSessionDismissed.value = false
       setPatrolPreference(!current)
+    }
+    function dismissPatrolForSession() {
+      if (!patrolMode.value) return
+      patrolSessionDismissed.value = true
+      touch()
     }
     function hide() {
       hidden.value = true
@@ -633,6 +648,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       setAccessoriesEnabled,
       toggleAccessories,
       togglePatrol,
+      dismissPatrolForSession,
       setPatrolPreference,
       refreshBounds,
       setPatrolAnchor,

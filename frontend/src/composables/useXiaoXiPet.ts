@@ -137,6 +137,8 @@ export interface XiaoXiPetOptions {
   onDock?: () => void
   onHide?: () => void
   onRestored?: () => void
+  /** 右键菜单显式开启散步：通知外层收起首屏问候气泡，避免问候占位继续暂停散步。 */
+  onPatrolEnabled?: () => void
   onAlarmFire?: (alarm: AssistantPetAlarm) => void
   onAlwaysOnTop?: (on: boolean) => void
   now?: () => number
@@ -417,23 +419,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       activityMode.value !== null ||
       framePreset.value !== 'auto',
   )
-  if (import.meta.env.DEV && typeof window !== 'undefined') {
-    // TEMP DIAG: 删除
-    ;(window as unknown as { __xiaoxiPauseDebug?: () => Record<string, unknown> }).__xiaoxiPauseDebug = () => ({
-      drawerOpen: Boolean(options.drawerOpen?.()),
-      dragging: dragging.value,
-      settling: settling.value,
-      pressed: pressed.value,
-      hoverPatrolHold: hoverPatrolHold.value,
-      menuOpen: menuOpen.value,
-      alarmDialogOpen: alarmDialogOpen.value,
-      edgeTab: edgeTab.value,
-      waking: waking.value,
-      activityMode: activityMode.value,
-      framePreset: framePreset.value,
-      interactionPaused: interactionPaused.value,
-    })
-  }
 
 
   /**
@@ -594,6 +579,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     setLastEdgeY,
     setScale,
     togglePatrolMode,
+    exitPatrolForSession,
     collapseToEdge,
     returnFromEdge,
     dockToCorner,
@@ -884,7 +870,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     wakeFromRestMode,
     openMenu: (event) => openMenu(event),
     closeMenu: () => closeMenu(),
-    exitPatrol: () => togglePatrolMode(),
+    exitPatrol: () => exitPatrolForSession(),
   })
   const {
     landing,
