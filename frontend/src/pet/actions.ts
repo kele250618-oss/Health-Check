@@ -28,13 +28,30 @@ export function isOneShot(action: string): action is 'wave' | 'cheer' {
   return action === 'wave' || action === 'cheer'
 }
 
+/** 8 帧招手 / 元气应援的逐帧时长（ms）；元气应援由 110ms 放慢至 180ms，单轮约 1.44s。 */
+export const XIAO_XI_WAVE_FRAME_MS = 120
+export const XIAO_XI_CHEER_FRAME_MS = 180
+
+export interface ActionFrameOptions {
+  /**
+   * 是否循环播放 8 帧雪碧图。
+   * - 持续演示型帧预设传 true：8 帧无限循环，不回落跟随状态；
+   * - 招手、元气应援、自动模式悬停/情绪微动作传 false：8 帧播完一次即回落。
+   */
+  loop?: boolean
+}
+
 /** null 表示单次动作末帧已展示完毕；散步由原有 WalkController 取帧。 */
-export function actionFrame(action: Action, ms: number): number | null {
-  if (isOneShot(action)) {
-    const index = Math.floor(ms / (action === 'cheer' ? 110 : 120))
+export function actionFrame(action: Action, ms: number, options: ActionFrameOptions = {}): number | null {
+  const loop = options.loop !== false
+  if (isOneShot(action) && !loop) {
+    const step = action === 'cheer' ? XIAO_XI_CHEER_FRAME_MS : XIAO_XI_WAVE_FRAME_MS
+    const index = Math.floor(ms / step)
     return index < 8 ? index : null
   }
   if (action === 'sleep') return ms < 900 ? Math.floor(ms / 180) : 5 + Math.floor((ms - 900) / 400) % 3
+  if (action === 'wave') return Math.floor(ms / XIAO_XI_WAVE_FRAME_MS) % 8
+  if (action === 'cheer') return Math.floor(ms / XIAO_XI_CHEER_FRAME_MS) % 8
   return Math.floor(ms / 145) % 8
 }
 

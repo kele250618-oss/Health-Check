@@ -1,0 +1,657 @@
+{
+  "visualSize": 128,
+  "alphaThreshold": 16,
+  "calm": {
+    "outfit": "rest",
+    "frame": "idle_1",
+    "cell": [
+      200,
+      200
+    ],
+    "baselineY": 189,
+    "bbox": [
+      51,
+      14,
+      149,
+      190
+    ],
+    "contentW": 98,
+    "contentH": 176,
+    "renderedContentH": 112.64,
+    "renderedContentW": 62.72,
+    "renderedTop": 596.35,
+    "renderedBottom": 708.99,
+    "headCenterCanvasX": 1231.02,
+    "headWidthCanvas": 62.72,
+    "headWidthOverContentH": 0.5568
+  },
+  "sleep": {
+    "sheet": "frontend/public/assets/sleep/xiaoxi_sleep_sheet.png",
+    "sheetSize": [
+      1344,
+      756
+    ],
+    "sheetMode": "RGBA",
+    "sheetSpecOk": true,
+    "drawHeightRatio": 0.906376,
+    "drawRectAtVisual128": {
+      "x": 1180,
+      "y": 595,
+      "width": 103,
+      "height": 116
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "bbox": [
+          80,
+          4,
+          266,
+          371
+        ],
+        "contentW": 186,
+        "contentH": 367,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 112.62,
+        "renderedContentW": 57.02,
+        "renderedTop": 596.23,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1232.42,
+        "headWidthCanvas": 56.71
+      },
+      {
+        "frame": 1,
+        "bbox": [
+          73,
+          8,
+          308,
+          371
+        ],
+        "contentW": 235,
+        "contentH": 363,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 111.4,
+        "renderedContentW": 72.04,
+        "renderedTop": 597.46,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1230.43,
+        "headWidthCanvas": 57.02
+      },
+      {
+        "frame": 2,
+        "bbox": [
+          53,
+          38,
+          293,
+          371
+        ],
+        "contentW": 240,
+        "contentH": 333,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 102.19,
+        "renderedContentW": 73.57,
+        "renderedTop": 606.66,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1235.49,
+        "headWidthCanvas": 57.32
+      },
+      {
+        "frame": 3,
+        "bbox": [
+          52,
+          31,
+          293,
+          371
+        ],
+        "contentW": 241,
+        "contentH": 340,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 104.34,
+        "renderedContentW": 73.88,
+        "renderedTop": 604.51,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1235.49,
+        "headWidthCanvas": 58.24
+      },
+      {
+        "frame": 4,
+        "bbox": [
+          22,
+          81,
+          319,
+          371
+        ],
+        "contentW": 297,
+        "contentH": 290,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 88.99,
+        "renderedContentW": 91.04,
+        "renderedTop": 619.86,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1225.91,
+        "headWidthCanvas": 57.02
+      },
+      {
+        "frame": 5,
+        "bbox": [
+          22,
+          93,
+          324,
+          371
+        ],
+        "contentW": 302,
+        "contentH": 278,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 85.31,
+        "renderedContentW": 92.58,
+        "renderedTop": 623.54,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1224.99,
+        "headWidthCanvas": 65.29
+      },
+      {
+        "frame": 6,
+        "bbox": [
+          22,
+          54,
+          324,
+          371
+        ],
+        "contentW": 302,
+        "contentH": 317,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 97.28,
+        "renderedContentW": 92.58,
+        "renderedTop": 611.57,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1226.67,
+        "headWidthCanvas": 58.55
+      },
+      {
+        "frame": 7,
+        "bbox": [
+          22,
+          55,
+          324,
+          371
+        ],
+        "contentW": 302,
+        "contentH": 316,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 96.97,
+        "renderedContentW": 92.58,
+        "renderedTop": 611.88,
+        "renderedBottom": 708.85,
+        "headCenterCanvasX": 1226.67,
+        "headWidthCanvas": 58.55
+      }
+    ]
+  },
+  "relax": {
+    "sheet": "frontend/public/assets/relax/xiaoxi_relax_sheet.png",
+    "sheetSize": [
+      1344,
+      756
+    ],
+    "sheetMode": "RGBA",
+    "sheetSpecOk": true,
+    "drawHeightRatio": 0.978353,
+    "drawRectAtVisual128": {
+      "x": 1176,
+      "y": 586,
+      "width": 111,
+      "height": 125
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "bbox": [
+          78,
+          31,
+          261,
+          371
+        ],
+        "contentW": 183,
+        "contentH": 340,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 112.43,
+        "renderedContentW": 60.46,
+        "renderedTop": 596.25,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1232.08,
+        "headWidthCanvas": 60.46
+      },
+      {
+        "frame": 1,
+        "bbox": [
+          84,
+          31,
+          268,
+          371
+        ],
+        "contentW": 184,
+        "contentH": 340,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 112.43,
+        "renderedContentW": 60.79,
+        "renderedTop": 596.25,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1234.72,
+        "headWidthCanvas": 60.12
+      },
+      {
+        "frame": 2,
+        "bbox": [
+          58,
+          30,
+          266,
+          371
+        ],
+        "contentW": 208,
+        "contentH": 341,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 112.76,
+        "renderedContentW": 68.71,
+        "renderedTop": 595.92,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1233.48,
+        "headWidthCanvas": 63.1
+      },
+      {
+        "frame": 3,
+        "bbox": [
+          80,
+          30,
+          265,
+          371
+        ],
+        "contentW": 185,
+        "contentH": 341,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 112.76,
+        "renderedContentW": 61.12,
+        "renderedTop": 595.92,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1232.99,
+        "headWidthCanvas": 60.46
+      },
+      {
+        "frame": 4,
+        "bbox": [
+          65,
+          30,
+          266,
+          371
+        ],
+        "contentW": 201,
+        "contentH": 341,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 112.76,
+        "renderedContentW": 66.4,
+        "renderedTop": 595.92,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1233.07,
+        "headWidthCanvas": 65.08
+      },
+      {
+        "frame": 5,
+        "bbox": [
+          44,
+          54,
+          277,
+          371
+        ],
+        "contentW": 233,
+        "contentH": 317,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 104.83,
+        "renderedContentW": 76.97,
+        "renderedTop": 603.86,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1224.4,
+        "headWidthCanvas": 61.78
+      },
+      {
+        "frame": 6,
+        "bbox": [
+          88,
+          54,
+          287,
+          371
+        ],
+        "contentW": 199,
+        "contentH": 317,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 104.83,
+        "renderedContentW": 65.74,
+        "renderedTop": 603.86,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1236.46,
+        "headWidthCanvas": 62.11
+      },
+      {
+        "frame": 7,
+        "bbox": [
+          55,
+          33,
+          274,
+          371
+        ],
+        "contentW": 219,
+        "contentH": 338,
+        "bottomY": 370,
+        "touchesEdge": false,
+        "perFramePngMatchesSheet": true,
+        "perFrameSize": [
+          336,
+          378
+        ],
+        "renderedContentH": 111.77,
+        "renderedContentW": 72.35,
+        "renderedTop": 596.91,
+        "renderedBottom": 708.69,
+        "headCenterCanvasX": 1233.9,
+        "headWidthCanvas": 63.1
+      }
+    ]
+  },
+  "relaxAnimSheet": {
+    "sheet": "frontend/public/assets/relax/xiaoxi_relax_anim_sheet.webp",
+    "size": [
+      2688,
+      1890
+    ],
+    "cell": [
+      336,
+      378
+    ],
+    "columns": 8,
+    "rows": 5,
+    "frameCount": 40,
+    "frame0Bbox": [
+      78,
+      31,
+      261,
+      371
+    ],
+    "frame0MatchesKeyframe0Bbox": true,
+    "frame0RenderedContentH": 112.43,
+    "frame0HeightDeltaPx": -0.21,
+    "framesWithContentBelowBaseline": [
+      {
+        "frame": 23,
+        "lastRow": 372,
+        "rowsBelowBaseline": 2
+      },
+      {
+        "frame": 24,
+        "lastRow": 373,
+        "rowsBelowBaseline": 3
+      },
+      {
+        "frame": 25,
+        "lastRow": 373,
+        "rowsBelowBaseline": 3
+      },
+      {
+        "frame": 26,
+        "lastRow": 372,
+        "rowsBelowBaseline": 2
+      },
+      {
+        "frame": 28,
+        "lastRow": 373,
+        "rowsBelowBaseline": 3
+      },
+      {
+        "frame": 29,
+        "lastRow": 375,
+        "rowsBelowBaseline": 5
+      },
+      {
+        "frame": 30,
+        "lastRow": 375,
+        "rowsBelowBaseline": 5
+      },
+      {
+        "frame": 31,
+        "lastRow": 373,
+        "rowsBelowBaseline": 3
+      }
+    ],
+    "maxRowsBelowBaseline": 5,
+    "minMarginToCellBottomRows": 2
+  },
+  "sizeAlignment": {
+    "sleep": {
+      "frame0HeightDeltaPx": -0.02,
+      "frame0HeightRatio": 0.9998,
+      "frame0WidthDeltaPx": -5.7,
+      "frame0TopDeltaPx": -0.12,
+      "frame0BottomDeltaPx": -0.14,
+      "frame0HeadWidthDeltaPx": -6.01,
+      "frame0HeadCenterXDeltaPx": 1.4,
+      "footBaselineDeviationPx": 0.45,
+      "heightWithin1px": true
+    },
+    "relax": {
+      "frame0HeightDeltaPx": -0.21,
+      "frame0HeightRatio": 0.9981,
+      "frame0WidthDeltaPx": -2.26,
+      "frame0TopDeltaPx": -0.1,
+      "frame0BottomDeltaPx": -0.3,
+      "frame0HeadWidthDeltaPx": -2.26,
+      "frame0HeadCenterXDeltaPx": 1.06,
+      "footBaselineDeviationPx": 0.64,
+      "heightWithin1px": true
+    },
+    "byVisualSize": {
+      "96": {
+        "sleep": {
+          "idlePx": 84.48,
+          "renderedPx": 84.47,
+          "deltaPx": -0.01
+        },
+        "relax": {
+          "idlePx": 84.48,
+          "renderedPx": 84.55,
+          "deltaPx": 0.07
+        }
+      },
+      "128": {
+        "sleep": {
+          "idlePx": 112.64,
+          "renderedPx": 112.62,
+          "deltaPx": -0.02
+        },
+        "relax": {
+          "idlePx": 112.64,
+          "renderedPx": 112.43,
+          "deltaPx": -0.21
+        }
+      },
+      "160": {
+        "sleep": {
+          "idlePx": 140.8,
+          "renderedPx": 140.78,
+          "deltaPx": -0.02
+        },
+        "relax": {
+          "idlePx": 140.8,
+          "renderedPx": 141.22,
+          "deltaPx": 0.42
+        }
+      },
+      "192": {
+        "sleep": {
+          "idlePx": 168.96,
+          "renderedPx": 168.94,
+          "deltaPx": -0.02
+        },
+        "relax": {
+          "idlePx": 168.96,
+          "renderedPx": 169.1,
+          "deltaPx": 0.14
+        }
+      }
+    }
+  },
+  "style": {
+    "silhouetteIoU": {
+      "baselineOtherOutfitIdle": {
+        "sport": 0.9157,
+        "training": 0.9581,
+        "review": 0.9622
+      },
+      "sleepFrame0": 0.8066,
+      "relaxFrame0": 0.857,
+      "sleepVsRelaxFrame0": 0.8802
+    },
+    "sleepFrame0PaletteIntersection": 0.7761,
+    "sleepFrame0HeadWidthOverContentH": 0.5041,
+    "sleepFramePaletteIntersection": [
+      0.7761,
+      0.741,
+      0.7212,
+      0.7166,
+      0.7133,
+      0.6468,
+      0.6338,
+      0.6393
+    ],
+    "relaxFrame0PaletteIntersection": 0.7837,
+    "relaxFrame0HeadWidthOverContentH": 0.5382,
+    "relaxFramePaletteIntersection": [
+      0.7837,
+      0.76,
+      0.77,
+      0.7479,
+      0.7266,
+      0.7394,
+      0.7403,
+      0.7743
+    ],
+    "baselineOtherOutfitIdlePaletteIntersection": {
+      "sport": 0.6449,
+      "training": 0.7285,
+      "review": 0.7612
+    }
+  },
+  "checks": {
+    "sleepSheetSpecOk": true,
+    "relaxSheetSpecOk": true,
+    "sleepPerFramePngParity": true,
+    "relaxPerFramePngParity": true,
+    "sleepNoEdgeClipping": true,
+    "relaxNoEdgeClipping": true,
+    "sleepBaselineAligned": true,
+    "relaxBaselineAligned": true,
+    "sleep_frame0HeightDeltaPx": -0.02,
+    "sleep_frame0HeightRatio": 0.9998,
+    "sleep_frame0WidthDeltaPx": -5.7,
+    "sleep_frame0TopDeltaPx": -0.12,
+    "sleep_frame0BottomDeltaPx": -0.14,
+    "sleep_frame0HeadWidthDeltaPx": -6.01,
+    "sleep_frame0HeadCenterXDeltaPx": 1.4,
+    "sleep_footBaselineDeviationPx": 0.45,
+    "relax_frame0HeightDeltaPx": -0.21,
+    "relax_frame0HeightRatio": 0.9981,
+    "relax_frame0WidthDeltaPx": -2.26,
+    "relax_frame0TopDeltaPx": -0.1,
+    "relax_frame0BottomDeltaPx": -0.3,
+    "relax_frame0HeadWidthDeltaPx": -2.26,
+    "relax_frame0HeadCenterXDeltaPx": 1.06,
+    "relax_footBaselineDeviationPx": 0.64
+  },
+  "allOk": true
+}

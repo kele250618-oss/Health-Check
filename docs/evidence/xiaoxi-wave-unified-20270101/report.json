@@ -1,0 +1,233 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "checks": {
+    "waveUsesCorrespondingOutfitForAll4": true,
+    "waveActionFlowStopsForAll4": true,
+    "waveScaleStableForAll4": true,
+    "unifiedSpritesServedForAll4": true,
+    "waveHeightMatchesIdleForAll4": true,
+    "noBadResponses": true,
+    "noConsoleErrors": true
+  },
+  "outfits": {
+    "sport": {
+      "label": "运动装",
+      "canonical": "sport",
+      "expectedPack": "sport",
+      "expectedSource": "/characters/xiaoxi/actions/wave_sport_8f.png",
+      "outfitAttr": "sport",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "frames": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
+      ],
+      "otherActionSources": [],
+      "bitmapAfter": 15,
+      "scale": 0.3553428649902344,
+      "spriteF0ContentH": 318,
+      "idleBbox": {
+        "x0": 1203,
+        "y0": 596,
+        "x1": 1261,
+        "y1": 709,
+        "w": 58,
+        "h": 113
+      },
+      "waveBbox": {
+        "x0": 1203,
+        "y0": 595,
+        "x1": 1264,
+        "y1": 708,
+        "w": 61,
+        "h": 113
+      },
+      "checks": {
+        "outfitSelected": true,
+        "actionFlowAccepted": true,
+        "lockedClickRejected": true,
+        "endedInIdle": true,
+        "waveUsesOwnOutfitSprite": true,
+        "waveFramesComplete": true,
+        "cellsOk": true,
+        "scaleStable": true,
+        "spriteIsUnifiedVersion": true,
+        "scaleMatchesUnifiedRatio": true,
+        "idleBboxOk": true,
+        "waveHeightMatchesIdle": true
+      }
+    },
+    "training": {
+      "label": "训练装",
+      "canonical": "casual",
+      "expectedPack": "training",
+      "expectedSource": "/characters/xiaoxi/actions/wave_training_8f.png",
+      "outfitAttr": "casual",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "frames": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
+      ],
+      "otherActionSources": [],
+      "bitmapAfter": 15,
+      "scale": 0.3553428649902344,
+      "spriteF0ContentH": 318,
+      "idleBbox": {
+        "x0": 1201,
+        "y0": 596,
+        "x1": 1264,
+        "y1": 709,
+        "w": 63,
+        "h": 113
+      },
+      "waveBbox": {
+        "x0": 1203,
+        "y0": 595,
+        "x1": 1264,
+        "y1": 708,
+        "w": 61,
+        "h": 113
+      },
+      "checks": {
+        "outfitSelected": true,
+        "actionFlowAccepted": true,
+        "lockedClickRejected": true,
+        "endedInIdle": true,
+        "waveUsesOwnOutfitSprite": true,
+        "waveFramesComplete": true,
+        "cellsOk": true,
+        "scaleStable": true,
+        "spriteIsUnifiedVersion": true,
+        "scaleMatchesUnifiedRatio": true,
+        "idleBboxOk": true,
+        "waveHeightMatchesIdle": true
+      }
+    },
+    "review": {
+      "label": "复习装",
+      "canonical": "study",
+      "expectedPack": "review",
+      "expectedSource": "/characters/xiaoxi/actions/wave_review_8f.png",
+      "outfitAttr": "study",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "frames": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
+      ],
+      "otherActionSources": [],
+      "bitmapAfter": 15,
+      "scale": 0.3553428649902344,
+      "spriteF0ContentH": 319,
+      "idleBbox": {
+        "x0": 1200,
+        "y0": 596,
+        "x1": 1263,
+        "y1": 709,
+        "w": 63,
+        "h": 113
+      },
+      "waveBbox": {
+        "x0": 1203,
+        "y0": 596,
+        "x1": 1264,
+        "y1": 708,
+        "w": 61,
+        "h": 112
+      },
+      "checks": {
+        "outfitSelected": true,
+        "actionFlowAccepted": true,
+        "lockedClickRejected": true,
+        "endedInIdle": true,
+        "waveUsesOwnOutfitSprite": true,
+        "waveFramesComplete": true,
+        "cellsOk": true,
+        "scaleStable": true,
+        "spriteIsUnifiedVersion": true,
+        "scaleMatchesUnifiedRatio": true,
+        "idleBboxOk": true,
+        "waveHeightMatchesIdle": true
+      }
+    },
+    "rest": {
+      "label": "休息装",
+      "canonical": "rest",
+      "expectedPack": "rest",
+      "expectedSource": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "outfitAttr": "rest",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "frames": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
+      ],
+      "otherActionSources": [],
+      "bitmapAfter": 14,
+      "scale": 0.3553428649902344,
+      "spriteF0ContentH": 318,
+      "idleBbox": {
+        "x0": 1201,
+        "y0": 596,
+        "x1": 1263,
+        "y1": 709,
+        "w": 62,
+        "h": 113
+      },
+      "waveBbox": {
+        "x0": 1203,
+        "y0": 595,
+        "x1": 1264,
+        "y1": 708,
+        "w": 61,
+        "h": 113
+      },
+      "checks": {
+        "outfitSelected": true,
+        "actionFlowAccepted": true,
+        "lockedClickRejected": true,
+        "endedInIdle": true,
+        "waveUsesOwnOutfitSprite": true,
+        "waveFramesComplete": true,
+        "cellsOk": true,
+        "scaleStable": true,
+        "spriteIsUnifiedVersion": true,
+        "scaleMatchesUnifiedRatio": true,
+        "idleBboxOk": true,
+        "waveHeightMatchesIdle": true
+      }
+    }
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "allOk": true
+}

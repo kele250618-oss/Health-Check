@@ -1,6 +1,6 @@
 {
-  "name": "xiaoxi_sport_relax_8frames",
-  "version": "1.0.0",
+  "name": "xiaoxi_sport_relax_keyframes_8f",
+  "version": "3.0.0",
   "sheet": "xiaoxi_relax_sheet.png",
   "sheetSize": {
     "w": 1344,
@@ -18,75 +18,10 @@
     "x": 0.5,
     "y": 1.0
   },
-  "background": "transparent RGBA PNG (flood-fill from borders only)",
-  "frames": [
-    {
-      "index": 0,
-      "file": "relax_0.png",
-      "col": 0,
-      "row": 0,
-      "label": "运动后站立，准备补水",
-      "phase": "drink"
-    },
-    {
-      "index": 1,
-      "file": "relax_1.png",
-      "col": 1,
-      "row": 0,
-      "label": "拿起水瓶",
-      "phase": "drink"
-    },
-    {
-      "index": 2,
-      "file": "relax_2.png",
-      "col": 2,
-      "row": 0,
-      "label": "举瓶补水",
-      "phase": "drink"
-    },
-    {
-      "index": 3,
-      "file": "relax_3.png",
-      "col": 3,
-      "row": 0,
-      "label": "喝完收起水瓶",
-      "phase": "drink"
-    },
-    {
-      "index": 4,
-      "file": "relax_4.png",
-      "col": 0,
-      "row": 1,
-      "label": "水瓶放在脚边，双臂上举拉伸",
-      "phase": "stretch"
-    },
-    {
-      "index": 5,
-      "file": "relax_5.png",
-      "col": 1,
-      "row": 1,
-      "label": "侧向舒展肩颈",
-      "phase": "stretch"
-    },
-    {
-      "index": 6,
-      "file": "relax_6.png",
-      "col": 2,
-      "row": 1,
-      "label": "换侧拉伸放松",
-      "phase": "stretch"
-    },
-    {
-      "index": 7,
-      "file": "relax_7.png",
-      "col": 3,
-      "row": 1,
-      "label": "双臂收回，放松站立",
-      "phase": "stretch"
-    }
-  ],
-  "timingMs": {
-    "loopFrames": [
+  "background": "transparent RGBA; clean keyframes only, no RIFE inbetween, no white fringe",
+  "synthesis": {
+    "mode": "clean-keyframes",
+    "sourceKeyframes": [
       0,
       1,
       2,
@@ -96,153 +31,261 @@
       6,
       7
     ],
-    "loopFrameMs": 420,
-    "loopTotalMs": 3360,
-    "drinkFrames": [
-      0,
-      1,
-      2,
-      3
-    ],
-    "stretchFrames": [
-      4,
-      5,
-      6,
-      7
-    ]
+    "rifeInbetweenUsed": false,
+    "note": "旧 40 帧 RIFE 补间存在水瓶/手部黑块穿模与白边残影，已弃用；连续感由渲染层 60fps 呼吸/缓动微动实现。"
   },
-  "validation": {
-    "frames": [
-      {
-        "index": 0,
-        "col": 0,
-        "row": 0,
-        "opaquePixels": 34574,
-        "transparentRatio": 0.7278,
-        "contentBBox": {
-          "x0": 78,
-          "y0": 31,
-          "x1": 260,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 6127
-      },
-      {
-        "index": 1,
-        "col": 1,
-        "row": 0,
-        "opaquePixels": 35587,
-        "transparentRatio": 0.7198,
-        "contentBBox": {
-          "x0": 84,
-          "y0": 31,
-          "x1": 267,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 6752
-      },
-      {
-        "index": 2,
-        "col": 2,
-        "row": 0,
-        "opaquePixels": 35481,
-        "transparentRatio": 0.7206,
-        "contentBBox": {
-          "x0": 58,
-          "y0": 30,
-          "x1": 265,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 6069
-      },
-      {
-        "index": 3,
-        "col": 3,
-        "row": 0,
-        "opaquePixels": 37637,
-        "transparentRatio": 0.7037,
-        "contentBBox": {
-          "x0": 80,
-          "y0": 30,
-          "x1": 264,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 8259
-      },
-      {
-        "index": 4,
-        "col": 0,
-        "row": 1,
-        "opaquePixels": 37385,
-        "transparentRatio": 0.7056,
-        "contentBBox": {
-          "x0": 65,
-          "y0": 30,
-          "x1": 265,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 8668
-      },
-      {
-        "index": 5,
-        "col": 1,
-        "row": 1,
-        "opaquePixels": 37698,
-        "transparentRatio": 0.7032,
-        "contentBBox": {
-          "x0": 44,
-          "y0": 54,
-          "x1": 276,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 8717
-      },
-      {
-        "index": 6,
-        "col": 2,
-        "row": 1,
-        "opaquePixels": 37887,
-        "transparentRatio": 0.7017,
-        "contentBBox": {
-          "x0": 88,
-          "y0": 54,
-          "x1": 286,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 8477
-      },
-      {
-        "index": 7,
-        "col": 3,
-        "row": 1,
-        "opaquePixels": 38743,
-        "transparentRatio": 0.695,
-        "contentBBox": {
-          "x0": 55,
-          "y0": 33,
-          "x1": 273,
-          "y1": 370
-        },
-        "baselineY": 370,
-        "internalWhitePixels": 8318
-      }
+  "timingMs": {
+    "playMode": "once",
+    "loopTotalMs": 5600,
+    "fullDwellMs": [
+      550,
+      1050,
+      750,
+      700,
+      600,
+      650,
+      700,
+      600
     ],
-    "minPairDiffPixels": 20741,
-    "adjacentDiffPixels": [
-      24760,
-      25885,
-      21821,
-      32297,
-      52384,
-      57299,
-      55158
-    ]
+    "frameDurationsMs": [
+      550,
+      1050,
+      750,
+      700,
+      600,
+      650,
+      700,
+      600
+    ],
+    "transitionMode": "clean-keyframes-with-canvas-motion",
+    "transitionMs": 0,
+    "note": "无 alpha 交叉淡化；每帧内叠加 60fps Canvas 微动，帧定时按真实墙钟增量推进。"
+  },
+  "frames": [
+    {
+      "index": 0,
+      "col": 0,
+      "row": 0,
+      "x": 0,
+      "y": 0,
+      "file": "relax_0.png",
+      "label": "站立准备",
+      "durationMs": 550,
+      "opaquePixels": 34364,
+      "semiPixels": 348,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 78,
+        "y0": 31,
+        "x1": 261,
+        "y1": 371
+      }
+    },
+    {
+      "index": 1,
+      "col": 1,
+      "row": 0,
+      "x": 336,
+      "y": 0,
+      "file": "relax_1.png",
+      "label": "举瓶喝水",
+      "durationMs": 1050,
+      "opaquePixels": 35379,
+      "semiPixels": 345,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 84,
+        "y0": 31,
+        "x1": 268,
+        "y1": 371
+      }
+    },
+    {
+      "index": 2,
+      "col": 2,
+      "row": 0,
+      "x": 672,
+      "y": 0,
+      "file": "relax_2.png",
+      "label": "放下水瓶/呼气",
+      "durationMs": 750,
+      "opaquePixels": 35200,
+      "semiPixels": 459,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 58,
+        "y0": 30,
+        "x1": 266,
+        "y1": 371
+      }
+    },
+    {
+      "index": 3,
+      "col": 3,
+      "row": 0,
+      "x": 1008,
+      "y": 0,
+      "file": "relax_3.png",
+      "label": "擦嘴",
+      "durationMs": 700,
+      "opaquePixels": 37432,
+      "semiPixels": 342,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 80,
+        "y0": 30,
+        "x1": 265,
+        "y1": 371
+      }
+    },
+    {
+      "index": 4,
+      "col": 0,
+      "row": 1,
+      "x": 0,
+      "y": 378,
+      "file": "relax_4.png",
+      "label": "双臂上举拉伸",
+      "durationMs": 600,
+      "opaquePixels": 37133,
+      "semiPixels": 420,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 65,
+        "y0": 30,
+        "x1": 266,
+        "y1": 371
+      }
+    },
+    {
+      "index": 5,
+      "col": 1,
+      "row": 1,
+      "x": 336,
+      "y": 378,
+      "file": "relax_5.png",
+      "label": "右倾拉伸",
+      "durationMs": 650,
+      "opaquePixels": 37399,
+      "semiPixels": 498,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 44,
+        "y0": 54,
+        "x1": 277,
+        "y1": 371
+      }
+    },
+    {
+      "index": 6,
+      "col": 2,
+      "row": 1,
+      "x": 672,
+      "y": 378,
+      "file": "relax_6.png",
+      "label": "左倾拉伸",
+      "durationMs": 700,
+      "opaquePixels": 37623,
+      "semiPixels": 447,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 88,
+        "y0": 54,
+        "x1": 287,
+        "y1": 371
+      }
+    },
+    {
+      "index": 7,
+      "col": 3,
+      "row": 1,
+      "x": 1008,
+      "y": 378,
+      "file": "relax_7.png",
+      "label": "放松收势",
+      "durationMs": 600,
+      "opaquePixels": 38440,
+      "semiPixels": 521,
+      "semiWhitePixels": 0,
+      "contentBBox": {
+        "x0": 55,
+        "y0": 33,
+        "x1": 274,
+        "y1": 371
+      }
+    }
+  ],
+  "keyframes": [
+    {
+      "index": 0,
+      "file": "relax_0.png",
+      "label": "站立准备",
+      "opaquePixels": 34364,
+      "semiPixels": 348,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 1,
+      "file": "relax_1.png",
+      "label": "举瓶喝水",
+      "opaquePixels": 35379,
+      "semiPixels": 345,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 2,
+      "file": "relax_2.png",
+      "label": "放下水瓶/呼气",
+      "opaquePixels": 35200,
+      "semiPixels": 459,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 3,
+      "file": "relax_3.png",
+      "label": "擦嘴",
+      "opaquePixels": 37432,
+      "semiPixels": 342,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 4,
+      "file": "relax_4.png",
+      "label": "双臂上举拉伸",
+      "opaquePixels": 37133,
+      "semiPixels": 420,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 5,
+      "file": "relax_5.png",
+      "label": "右倾拉伸",
+      "opaquePixels": 37399,
+      "semiPixels": 498,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 6,
+      "file": "relax_6.png",
+      "label": "左倾拉伸",
+      "opaquePixels": 37623,
+      "semiPixels": 447,
+      "semiWhitePixels": 0
+    },
+    {
+      "index": 7,
+      "file": "relax_7.png",
+      "label": "放松收势",
+      "opaquePixels": 38440,
+      "semiPixels": 521,
+      "semiWhitePixels": 0
+    }
+  ],
+  "validation": {
+    "frameCount": 8,
+    "maxSemiWhitePixels": 0,
+    "framesOverWhiteThreshold": [],
+    "allFramesOpaqueEnough": true,
+    "allFramesBaselineConsistent": true
   }
 }

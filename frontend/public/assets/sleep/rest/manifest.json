@@ -1,0 +1,241 @@
+{
+  "name": "xiaoxi_sleep_8frames",
+  "version": "1.0.0",
+  "sheet": "xiaoxi_sleep_sheet.png",
+  "sheetSize": {
+    "w": 1344,
+    "h": 756
+  },
+  "cellSize": {
+    "w": 336,
+    "h": 378
+  },
+  "columns": 4,
+  "rows": 2,
+  "frameCount": 8,
+  "baselineY": 370,
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "background": "transparent RGBA PNG (flood-fill from borders only)",
+  "frames": [
+    {
+      "index": 0,
+      "file": "sleep_0.png",
+      "col": 0,
+      "row": 0,
+      "label": "抱被站立微笑"
+    },
+    {
+      "index": 1,
+      "file": "sleep_1.png",
+      "col": 1,
+      "row": 0,
+      "label": "困倦打哈欠枕头出现"
+    },
+    {
+      "index": 2,
+      "file": "sleep_2.png",
+      "col": 2,
+      "row": 0,
+      "label": "坐上枕头铺开被子"
+    },
+    {
+      "index": 3,
+      "file": "sleep_3.png",
+      "col": 3,
+      "row": 0,
+      "label": "闭眼拉好被子"
+    },
+    {
+      "index": 4,
+      "file": "sleep_4.png",
+      "col": 0,
+      "row": 1,
+      "label": "往枕头躺倒"
+    },
+    {
+      "index": 5,
+      "file": "sleep_5.png",
+      "col": 1,
+      "row": 1,
+      "label": "闭眼微笑飘 1 个 Z"
+    },
+    {
+      "index": 6,
+      "file": "sleep_6.png",
+      "col": 2,
+      "row": 1,
+      "label": "熟睡吸气 3 个 ZZZ"
+    },
+    {
+      "index": 7,
+      "file": "sleep_7.png",
+      "col": 3,
+      "row": 1,
+      "label": "熟睡呼气 ZZZ 变淡上飘"
+    }
+  ],
+  "timingMs": {
+    "enterFrames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "enterFrameMs": 520,
+    "enterTotalMs": 2600,
+    "loopFrames": [
+      5,
+      6,
+      7
+    ],
+    "loopFrameMs": 800,
+    "loopTotalMs": 2400,
+    "wakeFrameMs": 250,
+    "wakeOrder": [
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "wakeTotalMs": 1250
+  },
+  "validation": {
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "opaquePixels": 38804,
+        "transparentRatio": 0.6945,
+        "contentBBox": {
+          "x0": 80,
+          "y0": 4,
+          "x1": 265,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 6845
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "opaquePixels": 47124,
+        "transparentRatio": 0.629,
+        "contentBBox": {
+          "x0": 73,
+          "y0": 8,
+          "x1": 307,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 12386
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "opaquePixels": 48168,
+        "transparentRatio": 0.6207,
+        "contentBBox": {
+          "x0": 53,
+          "y0": 38,
+          "x1": 292,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 11320
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "opaquePixels": 49438,
+        "transparentRatio": 0.6107,
+        "contentBBox": {
+          "x0": 52,
+          "y0": 31,
+          "x1": 292,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 11485
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "opaquePixels": 47038,
+        "transparentRatio": 0.6296,
+        "contentBBox": {
+          "x0": 22,
+          "y0": 81,
+          "x1": 318,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 12039
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "opaquePixels": 47357,
+        "transparentRatio": 0.6271,
+        "contentBBox": {
+          "x0": 22,
+          "y0": 93,
+          "x1": 323,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 10022
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "opaquePixels": 48001,
+        "transparentRatio": 0.6221,
+        "contentBBox": {
+          "x0": 22,
+          "y0": 54,
+          "x1": 323,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 10173
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "opaquePixels": 47788,
+        "transparentRatio": 0.6237,
+        "contentBBox": {
+          "x0": 22,
+          "y0": 55,
+          "x1": 323,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 10126
+      }
+    ],
+    "minPairDiffPixels": 3973,
+    "adjacentDiffPixels": [
+      46892,
+      61174,
+      22872,
+      72814,
+      38401,
+      16164,
+      3973
+    ]
+  }
+}

@@ -1,5 +1,6 @@
-// 小析行动流库实机校验：真实浏览器内触发 neutral_wave / happy / angry_pout / sad，核对资源 200、单格 336×756 切片、
-// 帧序 0→336→672→1008、播放完自动回 idle、动作锁与冷却生效。
+// 小析行动流库实机校验：真实浏览器内触发 neutral_wave / happy / angry_pout / sad / wave / cheer（均为 loop:false 单次播放），
+// 核对资源 200、单格切片（4 帧 336×756 / 8 帧 192×448）、帧序、播放完自动回 idle、
+// 动作锁与冷却生效。
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
@@ -95,6 +96,12 @@ const assetWaits = [
   '/characters/xiaoxi/actions/happy_4f.png',
   '/characters/xiaoxi/actions/angry_pout_4f.png',
   '/characters/xiaoxi/actions/sad_4f.png',
+  '/characters/xiaoxi/actions/wave_8f.png',
+  '/characters/xiaoxi/actions/wave_sport_8f.png',
+  '/characters/xiaoxi/actions/wave_training_8f.png',
+  '/characters/xiaoxi/actions/wave_review_8f.png',
+  '/characters/xiaoxi/actions/wave_rest_8f.png',
+  '/characters/xiaoxi/actions/cheer_8f.png',
 ].map((part) => page.waitForResponse((r) => r.url().includes(part) && r.status() === 200, { timeout: 20000 }))
 await page.goto(`${BASE}/student/history`, { waitUntil: 'domcontentloaded' })
 const close = page.locator('.xiaoxi-greeting__close').first()
@@ -126,17 +133,22 @@ async function playFlow(id) {
   return { first, lockedClick, after: { snapshot: idleSnap, draws }, cooldownClick, replay }
 }
 
+// cheer 现为 loop:false 单次行动流（与其它行动流一致：播完自动回 idle），走同一 playFlow 校验路径。
 const neutral = await playFlow('neutral_wave')
 const happy = await playFlow('happy')
 const angry = await playFlow('angry_pout')
 const sad = await playFlow('sad')
+const wave = await playFlow('wave')
+const cheer = await playFlow('cheer')
 report.flows.neutral_wave = neutral
 report.flows.happy = happy
 report.flows.angry_pout = angry
 report.flows.sad = sad
+report.flows.wave = wave
+report.flows.cheer = cheer
 
 // 补充播放中实机截图（不影响上面的时序遍历断言）。sad 4fps 每帧 250ms，取 380ms 落在第 1~2 帧。
-for (const [id, waitMs] of [['neutral_wave', 320], ['happy', 350], ['angry_pout', 320], ['sad', 380]]) {
+for (const [id, waitMs] of [['neutral_wave', 320], ['happy', 350], ['angry_pout', 320], ['sad', 380], ['wave', 260], ['cheer', 320]]) {
   await page.evaluate((flowId) => window.__XIAOXI_ACTION_FLOW__.play(flowId), id)
   await page.waitForTimeout(waitMs)
   const fab = await page.locator('.xiaoxi-fab').boundingBox()
@@ -146,17 +158,32 @@ for (const [id, waitMs] of [['neutral_wave', 320], ['happy', 350], ['angry_pout'
       clip: { x: Math.max(0, fab.x - 80), y: Math.max(0, fab.y - 90), width: Math.min(1280, fab.width + 160), height: Math.min(720, fab.height + 180) },
     })
   }
+  // 截图落在 320ms 左右的播放中帧；cheer 8fps×8 帧=1s 亦在播放窗口内。
   await page.waitForTimeout(1100)
 }
 
 await browser.close()
 writeFileSync(`${OUT}/verify-live.json`, JSON.stringify(report, null, 2))
 
+const ACTION_SPECS = {
+  neutral_wave: { frameWidth: 336, frameHeight: 756, frameCount: 4 },
+  happy: { frameWidth: 336, frameHeight: 756, frameCount: 4 },
+  angry_pout: { frameWidth: 336, frameHeight: 756, frameCount: 4 },
+  sad: { frameWidth: 336, frameHeight: 756, frameCount: 4 },
+  wave: { frameWidth: 192, frameHeight: 448, frameCount: 8 },
+  cheer: { frameWidth: 192, frameHeight: 448, frameCount: 8 },
+}
 const checkFlow = (name, flow) => {
+  const spec = ACTION_SPECS[name]
   const draws = flow.after.draws
   const sxs = [...new Set(draws.map((d) => d.sx))]
-  const cellsOk = draws.every((d) => d.sy === 0 && d.sw === 336 && d.sh === 756)
-  const uniform = draws.every((d) => Math.abs(d.dw - 336) < 1e-6 && Math.abs(d.dh - 756) < 1e-6)
+  const expectedSx = Array.from({ length: spec.frameCount }, (_, index) => index * spec.frameWidth)
+  const cellsOk = draws.every(
+    (d) => d.sy === 0 && d.sw === spec.frameWidth && d.sh === spec.frameHeight,
+  )
+  const uniform = draws.every(
+    (d) => Math.abs(d.dw - spec.frameWidth) < 1e-6 && Math.abs(d.dh - spec.frameHeight) < 1e-6,
+  )
   return {
     name,
     firstAccepted: flow.first === true,
@@ -166,7 +193,7 @@ const checkFlow = (name, flow) => {
     replayAccepted: flow.replay === true,
     drawCount: draws.length,
     distinctSx: sxs.sort((a, b) => a - b),
-    allFramesUsed: [0, 336, 672, 1008].every((sx) => sxs.includes(sx)),
+    allFramesUsed: expectedSx.every((sx) => sxs.includes(sx)),
     cellsOk,
     uniform,
     allOk:
@@ -179,14 +206,33 @@ const checkFlow = (name, flow) => {
       flow.replay === true &&
       cellsOk &&
       uniform &&
-      [0, 336, 672, 1008].every((sx) => sxs.includes(sx)),
+      expectedSx.every((sx) => sxs.includes(sx)),
   }
 }
-const checks = [checkFlow('neutral_wave', neutral), checkFlow('happy', happy), checkFlow('angry_pout', angry), checkFlow('sad', sad)]
+const checks = [
+  checkFlow('neutral_wave', neutral),
+  checkFlow('happy', happy),
+  checkFlow('angry_pout', angry),
+  checkFlow('sad', sad),
+  checkFlow('wave', wave),
+  checkFlow('cheer', cheer),
+]
+const EXPECTED_ASSETS = [
+  '/characters/xiaoxi/actions/neutral_wave_4f.png',
+  '/characters/xiaoxi/actions/happy_4f.png',
+  '/characters/xiaoxi/actions/angry_pout_4f.png',
+  '/characters/xiaoxi/actions/sad_4f.png',
+  '/characters/xiaoxi/actions/wave_8f.png',
+  '/characters/xiaoxi/actions/wave_sport_8f.png',
+  '/characters/xiaoxi/actions/wave_training_8f.png',
+  '/characters/xiaoxi/actions/wave_review_8f.png',
+  '/characters/xiaoxi/actions/wave_rest_8f.png',
+  '/characters/xiaoxi/actions/cheer_8f.png',
+]
 const allOk =
   checks.every((c) => c.allOk) &&
+  EXPECTED_ASSETS.every((path) => report.assets[path] === 200) &&
   Object.values(report.assets).every((s) => s === 200) &&
-  Object.keys(report.assets).length === 4 &&
   report.requests404.length === 0 &&
   report.badResponses.length === 0 &&
   report.consoleErrors.length === 0

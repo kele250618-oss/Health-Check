@@ -46,7 +46,7 @@
       "endedInIdle": true,
       "cooldownRejected": true,
       "replayAccepted": true,
-      "drawCount": 46,
+      "drawCount": 45,
       "distinctSx": [
         0,
         336,
@@ -71,6 +71,52 @@
         336,
         672,
         1008
+      ],
+      "allFramesUsed": true,
+      "cellsOk": true,
+      "uniform": true,
+      "allOk": true
+    },
+    {
+      "name": "wave",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "cooldownRejected": true,
+      "replayAccepted": true,
+      "drawCount": 60,
+      "distinctSx": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
+      ],
+      "allFramesUsed": true,
+      "cellsOk": true,
+      "uniform": true,
+      "allOk": true
+    },
+    {
+      "name": "cheer",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "cooldownRejected": true,
+      "replayAccepted": true,
+      "drawCount": 59,
+      "distinctSx": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
       ],
       "allFramesUsed": true,
       "cellsOk": true,

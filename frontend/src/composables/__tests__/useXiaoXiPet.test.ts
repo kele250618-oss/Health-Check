@@ -489,6 +489,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     expect(Number.isFinite(afterUnmount)).toBe(true)
   })
   it('自动散步不中途驻留，悬停暂停、离开恢复', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
     try {
@@ -563,7 +564,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     wrapper.unmount()
   })
 
-  it('pat / hover 触发眨眼反应；低分、高负荷、冲刺结束触发喘气恢复并自动结束', async () => {
+  it('pat 递增摸头信号（blinkSignal），hover 不再触发；低分、高负荷、冲刺结束触发喘气恢复并自动结束', async () => {
     const wrapper = mount(PetHarness)
     const vm = wrapper.vm as unknown as PetVm
 
@@ -572,10 +573,11 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     await nextTick()
     expect(vm.pet.blinkSignal.value).toBe(initialBlink + 1)
 
+    // blinkSignal 已被摸头动画通道独占：悬停/触碰绝不能再递增（否则一碰就播放摸头雪碧图，抢占行动流）。
     const afterPat = vm.pet.blinkSignal.value
     vm.pet.onHoverStart()
     await nextTick()
-    expect(vm.pet.blinkSignal.value).toBe(afterPat + 1)
+    expect(vm.pet.blinkSignal.value).toBe(afterPat)
     vm.pet.onHoverEnd()
 
     // 低分：立即进入喘气态，3s 后自动结束。
@@ -780,5 +782,105 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     expect(vm2.pet.playAction('not_exists')).toBe(false)
     expect(vm2.pet.actionRejectReason.value).toBe('unknown')
     wrapper2.unmount()
+  })
+
+  it('自动跟随下悬停招手只播一次即回落待机，持续悬停不重播；离开后再悬停可再次触发', async () => {
+    const wrapper = mount(PetHarness)
+    const vm = wrapper.vm as unknown as PetVm
+    await nextTick()
+
+    vm.pet.onHoverStart()
+    await nextTick()
+    expect(vm.pet.hovering.value).toBe(true)
+    expect(vm.pet.frame.value).toBe('wave_happy')
+    expect(vm.pet.action.value).toBe('wave')
+
+    // 自动模式下 wave 是一次性动作：Canvas 播完一轮后调用 finishOneShot 立即回落 idle。
+    vm.pet.finishOneShot('wave')
+    await nextTick()
+    expect(vm.pet.action.value).toBe('idle')
+
+    // 同一段悬停持续期间不会重新触发招手。
+    await vi.advanceTimersByTimeAsync(2000)
+    await nextTick()
+    expect(vm.pet.hovering.value).toBe(true)
+    expect(vm.pet.action.value).toBe('idle')
+
+    // 离开悬停后再次进入可重新触发一次。
+    vm.pet.onHoverEnd()
+    await nextTick()
+    vm.pet.onHoverStart()
+    await nextTick()
+    expect(vm.pet.action.value).toBe('wave')
+    wrapper.unmount()
+  })
+
+  it('显式帧预设「招手」只播放一次，结束后恢复跟随状态', async () => {
+    const wrapper = mount(PetHarness)
+    const vm = wrapper.vm as unknown as PetVm
+    vm.pet.setFramePreset('wave', { silent: true })
+    await nextTick()
+    expect(vm.pet.framePreset.value).toBe('wave')
+    expect(vm.pet.action.value).toBe('wave')
+
+    vm.pet.finishOneShot('wave')
+    await nextTick()
+    expect(vm.pet.framePreset.value).toBe('auto')
+    expect(vm.pet.action.value).toBe('idle')
+    wrapper.unmount()
+  })
+
+  it('显式帧预设「元气应援」只播放一次，结束后回到跟随状态', async () => {
+    const wrapper = mount(PetHarness)
+    const vm = wrapper.vm as unknown as PetVm
+    vm.pet.setFramePreset('cheer', { silent: true })
+    await nextTick()
+    expect(vm.pet.framePreset.value).toBe('cheer')
+    expect(vm.pet.action.value).toBe('cheer')
+
+    vm.pet.finishOneShot('cheer')
+    await nextTick()
+    expect(vm.pet.framePreset.value).toBe('auto')
+    expect(vm.pet.action.value).toBe('idle')
+    wrapper.unmount()
+  })
+
+  it('自动散步无需人工干预：安静期后自动播放单次行动流，播完恢复散步', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    try {
+      const wrapper = mount(PetHarness)
+      const vm = wrapper.vm as unknown as PetVm
+      await nextTick()
+      expect(stateOf(wrapper)).toBe('walk')
+      expect(vm.pet.actionState.value).toBe('idle')
+
+      await vi.advanceTimersByTimeAsync(7999)
+      await nextTick()
+      expect(vm.pet.actionState.value).toBe('idle')
+      expect(stateOf(wrapper)).toBe('walk')
+
+      // 安静期下限 8000ms 到点：自动抽取并播放第一条行动流，原地暂停散步。
+      await vi.advanceTimersByTimeAsync(1)
+      await nextTick()
+      expect(vm.pet.actionState.value).toBe('neutral_wave')
+      expect(stateOf(wrapper)).toBe('idle')
+      const xDuringAction = vm.pet.x.value
+      await vi.advanceTimersByTimeAsync(300)
+      expect(vm.pet.x.value).toBe(xDuringAction)
+
+      // 渲染层按 dt 推进完单次 800ms 行动流 → 自动回 idle，散步自然继续。
+      for (let i = 0; i < 16; i += 1) vm.pet.tickActionFlow(50)
+      await nextTick()
+      expect(vm.pet.actionState.value).toBe('idle')
+      await nextTick()
+      expect(stateOf(wrapper)).toBe('walk')
+      await vi.advanceTimersByTimeAsync(200)
+      expect(vm.pet.x.value).not.toBe(xDuringAction)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
   })
 })

@@ -832,10 +832,11 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
   function pat(): { shown: boolean; text: string } {
     ctx.wakeFromRestMode()
     behavior.interrupt({ kind: 'click' })
-    base.react()
+    // 摸摸头走独立通道（blinkSignal → 16 帧摸摸头雪碧图），不再复用 react/happy 表情：
+    // base.react() 会把 state 置为 react/happy，经 resolveAction 映射成 cheer（举花球），
+    // 并通过 action 通道抢占/关闭 headpat 动画；playCues(wave_happy/heart_hands) 同理属于表情帧通道。
     if (!base.reducedMotion.value) ctx.triggerBlink()
-    const { shown, text, frame: patFrame } = bubbles.nextPatMessage()
-    ctx.playCues([{ frame: patFrame }], { interrupt: true })
+    const { shown, text } = bubbles.nextPatMessage()
     if (shown) bubbles.say('pat', text, ASSISTANT_PAT_BUBBLE_MS)
     return { shown, text }
   }
@@ -946,7 +947,8 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     behavior.interrupt({ kind: 'click' })
     holdPatrolForHover(false)
     base.touch()
-    if (!base.reducedMotion.value) ctx.triggerBlink()
+    // 注意：这里不能再触发 blinkSignal——该信号已被摸摸头动画通道占用（仅 pat() 递增），
+    // 悬停/触碰若递增会直接播放摸头雪碧图，抢占招手等行动流（实测反馈「一碰就摸头」）。
     options.onInteract?.()
     const hoverText = bubbles.nextHoverLine(!menuOpen.value && !base.hidden.value)
     if (hoverText !== null) bubbles.say('hover', hoverText, ASSISTANT_HOVER_BUBBLE_MS)

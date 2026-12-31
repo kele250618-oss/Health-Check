@@ -3,6 +3,8 @@
 // 2. 关闭休息模式：验证唤醒回退 4→3→2→1→0（约 250ms/帧）后切回穿搭精灵图；
 // 3. 快速重复开关：验证不叠加动画、重新从第 0 帧开始；
 // 4. 帧间绘制矩形恒定、整数像素、源单元格严格 336×378（无白边/缩放抖动）。
+// 说明：固定睡眠 8 帧雪碧图是休息装专属素材（与 /assets/outfits/rest 同款服装/画风），
+// 因此本脚本使用 rest 穿搭；其他穿搭的休息/睡眠由当前穿搭程序化姿态绘制，不使用本雪碧图。
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
@@ -41,7 +43,7 @@ await page.addInitScript(() => {
   localStorage.clear()
   localStorage.setItem('xiaoxi.pet.patrol.v1', 'off')
   localStorage.setItem('xiaoxi.pet.debug.v1', '1')
-  localStorage.setItem('xiaoxi.pet.wardrobeOutfit.v1', 'study')
+  localStorage.setItem('xiaoxi.pet.wardrobeOutfit.v1', 'rest')
   localStorage.setItem('xiaoxi.pet.wardrobeManual.v1', '1')
   const orig = CanvasRenderingContext2D.prototype.drawImage
   window.__sleepDraws = []
@@ -68,12 +70,12 @@ await page.addInitScript(() => {
   }
 })
 const sleepResp = page
-  .waitForResponse((r) => r.url().includes('xiaoxi_sleep_sheet.png') && r.status() === 200, { timeout: 20000 })
+  .waitForResponse((r) => r.url().includes('/assets/sleep/rest/xiaoxi_sleep_sheet.png') && r.status() === 200, { timeout: 20000 })
   .catch(() => null)
 await page.goto(`${BASE}/student/history`, { waitUntil: 'domcontentloaded' })
 const close = page.locator('.xiaoxi-greeting__close').first()
 if (await close.isVisible().catch(() => false)) await close.click().catch(() => {})
-await page.waitForResponse((r) => r.url().includes('/assets/outfits/review/spritesheet_all.png') && r.status() === 200, { timeout: 20000 })
+await page.waitForResponse((r) => r.url().includes('/assets/outfits/rest/spritesheet_all.png') && r.status() === 200, { timeout: 20000 })
 await sleepResp
 await page.waitForTimeout(900)
 

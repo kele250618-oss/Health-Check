@@ -3,7 +3,7 @@
 // xiaoxi-rig-canvas 每一次真实绘制的贴图来源，断言只出现当前穿搭对应的精灵图。
 // 同时巡检助手面板 <img> 在换装后的来源一致性。
 import { chromium } from 'playwright-core'
-import { mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 
 const ROOT = 'C:/Users/ASUS/Desktop/Health Check'
 const OUT = `${ROOT}/docs/evidence/xiaoxi-outfits-20261231/all-outfits`
@@ -18,9 +18,21 @@ for (const id of ['sport', 'training', 'review', 'rest']) {
   SIZE_TO_PACK[size] = id
 }
 
-// 睡觉模式专用 8 帧雪碧图同样经 createImageBitmap 解码：按文件大小单独标记，不计入 4 套穿搭
-const SLEEP_SHEET_SIZE = statSync(`${ROOT}/frontend/public/assets/sleep/xiaoxi_sleep_sheet.png`).size
-const SLEEP_LABEL = `pack:${SLEEP_SHEET_SIZE}`
+// 睡觉/运动休闲专用雪碧图同样经 createImageBitmap 解码：按文件大小标记，不计入 4 套穿搭
+// 睡觉雪碧图按当前穿搭绑定：sport（16 帧 4×4，assets/sleep/xiaoxi_sleep_sheet.png）、
+// rest（旧 8 帧 4×2，assets/sleep/rest/）、review（20 帧 5×4，assets/sleep/review/，若存在）。
+const SLEEP_SHEET_OUTFITS = new Map()
+for (const [outfit, rel] of [
+  ['sport', 'sleep/xiaoxi_sleep_sheet.png'],
+  ['rest', 'sleep/rest/xiaoxi_sleep_sheet.png'],
+  ['review', 'sleep/review/xiaoxi_sleep_review_sheet.png'],
+]) {
+  const file = `${ROOT}/frontend/public/assets/${rel}`
+  if (existsSync(file)) SLEEP_SHEET_OUTFITS.set(statSync(file).size, outfit)
+}
+const SLEEP_LABEL = `pack:${statSync(`${ROOT}/frontend/public/assets/sleep/xiaoxi_sleep_sheet.png`).size}`
+const RELAX_SHEET_SIZE = statSync(`${ROOT}/frontend/public/assets/relax/xiaoxi_relax_sheet.png`).size
+const RELAX_LABEL = `pack:${RELAX_SHEET_SIZE}`
 
 const CANONICAL_TO_PACK = { sport: 'sport', casual: 'training', study: 'review', rest: 'rest' }
 const OUTFITS = [
@@ -140,15 +152,29 @@ async function snapshot(name, expectedPack, screenshot = false) {
       visible,
     }
   })
-  // 休息/睡觉模式绘制专用 8 帧睡觉雪碧图（1344×756，SLEEP_LABEL）属正常预期；
+  // 休息/睡觉模式绘制专用睡觉雪碧图（SLEEP_LABEL），运动休闲模式绘制专用干净 8 帧喝水/拉伸雪碧图（RELAX_LABEL）；
   // 休息态拖拽抓起初段仍是睡觉帧、拎起后切回当前穿搭，因此名称含 -rest 的快照允许两种来源并存。
   const allowSleep = info.activity === 'rest' || name.includes('-rest')
+  const allowRelax = info.activity === 'leisure' || name.includes('-leisure')
+  // 已接入运行时的按服装 8 帧招手动作（idle/拖拽初段合法绘制）：映射为 wave-<outfit>，仅允许与当前穿搭同套。
+  const WAVE_8F_RE = /\/characters\/xiaoxi\/actions\/wave_(sport|training|review|rest)_8f\.png$/
   const resolved = Object.keys(info.sources).map((s) => {
-    if (s === SLEEP_LABEL) return 'sleep-sheet'
-    return s.startsWith('pack:') ? SIZE_TO_PACK[Number(s.slice(5))] ?? s : s
+    if (s.startsWith('pack:')) {
+      const size = Number(s.slice(5))
+      if (SLEEP_SHEET_OUTFITS.has(size)) return `sleep-${SLEEP_SHEET_OUTFITS.get(size)}`
+      if (s === RELAX_LABEL) return 'relax-sheet'
+      return SIZE_TO_PACK[size] ?? s
+    }
+    const wave = s.match(WAVE_8F_RE)
+    if (wave) return `wave-${wave[1]}`
+    if (s === 'Bitmap:1344x756') return 'sleep-rest'
+    return s
   })
   const passed = resolved.length > 0
-    && resolved.every((p) => p === expectedPack || (allowSleep && p === 'sleep-sheet'))
+    && resolved.every((p) => p === expectedPack
+      || p === `wave-${expectedPack}`
+      || (allowSleep && (p === `sleep-${expectedPack}` || p === 'sleep-rest' || p === 'sleep-sheet'))
+      || (allowRelax && p === 'relax-sheet'))
     && info.visible >= 100
   if (screenshot) {
     const fabBox = await page.locator('.xiaoxi-fab').boundingBox()

@@ -1,0 +1,531 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "outfits": {
+    "sport": {
+      "pack": "sport",
+      "calm": {
+        "bbox": {
+          "minX": 1202,
+          "minY": 597,
+          "maxX": 1260,
+          "maxY": 708,
+          "width": 59,
+          "height": 112,
+          "count": 3938
+        },
+        "lastDraw": {
+          "t": 1391,
+          "src": "bitmap",
+          "sx": 0,
+          "sy": 0,
+          "sw": 200,
+          "sh": 200,
+          "dw": 128,
+          "dh": 128,
+          "a": 1,
+          "d": 1,
+          "e": 1232,
+          "f": 708,
+          "alpha": 1,
+          "comp": "source-over"
+        }
+      },
+      "transition": {
+        "drawCount": 8,
+        "firstT": 805,
+        "lastT": 932,
+        "firstWaveT": 945,
+        "transitionMs": 140,
+        "scaleMin": 1,
+        "scaleMax": 1.0119,
+        "scaleAnimated": true,
+        "baselineAlignedWithCalm": true
+      },
+      "wave": {
+        "drawCount": 57,
+        "frameSources": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344
+        ],
+        "framesComplete": true,
+        "frameTimingsMs": [
+          945,
+          1055,
+          1171,
+          1305,
+          1422,
+          1539,
+          1656,
+          1772
+        ],
+        "baselineFPerFrame": [
+          {
+            "sx": 0,
+            "a": 0.3554,
+            "e": 1231.147,
+            "f": 708.64
+          },
+          {
+            "sx": 192,
+            "a": 0.3564,
+            "e": 1231.084,
+            "f": 708.64
+          },
+          {
+            "sx": 384,
+            "a": 0.356,
+            "e": 1230.874,
+            "f": 708.64
+          },
+          {
+            "sx": 576,
+            "a": 0.3547,
+            "e": 1230.691,
+            "f": 708.64
+          },
+          {
+            "sx": 768,
+            "a": 0.3543,
+            "e": 1230.407,
+            "f": 708.64
+          },
+          {
+            "sx": 960,
+            "a": 0.3552,
+            "e": 1230.179,
+            "f": 708.64
+          },
+          {
+            "sx": 1152,
+            "a": 0.3562,
+            "e": 1230.72,
+            "f": 708.64
+          },
+          {
+            "sx": 1344,
+            "a": 0.3562,
+            "e": 1230.92,
+            "f": 708.64
+          }
+        ]
+      },
+      "checks": {
+        "transitionDrawnBeforeWave": true,
+        "transitionMsInRange": true,
+        "transitionBaselineLocked": true,
+        "transitionScaleMicroBreath": true,
+        "waveFramesComplete": true,
+        "waveUniformScaleNoStretch": true,
+        "alphaCompositeClean": true,
+        "reducedMotionNotSet": true
+      }
+    },
+    "training": {
+      "pack": "training",
+      "calm": {
+        "bbox": {
+          "minX": 1201,
+          "minY": 595,
+          "maxX": 1263,
+          "maxY": 708,
+          "width": 63,
+          "height": 114,
+          "count": 3959
+        },
+        "lastDraw": {
+          "t": 894,
+          "src": "bitmap",
+          "sx": 0,
+          "sy": 200,
+          "sw": 200,
+          "sh": 200,
+          "dw": 128,
+          "dh": 128,
+          "a": 1,
+          "d": 1.0118,
+          "e": 1232,
+          "f": 708,
+          "alpha": 1,
+          "comp": "source-over"
+        }
+      },
+      "transition": {
+        "drawCount": 7,
+        "firstT": 762,
+        "lastT": 871,
+        "firstWaveT": 883,
+        "transitionMs": 121,
+        "scaleMin": 1,
+        "scaleMax": 1.0119,
+        "scaleAnimated": true,
+        "baselineAlignedWithCalm": true
+      },
+      "wave": {
+        "drawCount": 58,
+        "frameSources": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344
+        ],
+        "framesComplete": true,
+        "frameTimingsMs": [
+          883,
+          991,
+          1108,
+          1242,
+          1358,
+          1475,
+          1592,
+          1709
+        ],
+        "baselineFPerFrame": [
+          {
+            "sx": 0,
+            "a": 0.3554,
+            "e": 1232.604,
+            "f": 708.64
+          },
+          {
+            "sx": 192,
+            "a": 0.3564,
+            "e": 1232.566,
+            "f": 708.64
+          },
+          {
+            "sx": 384,
+            "a": 0.356,
+            "e": 1232.374,
+            "f": 708.64
+          },
+          {
+            "sx": 576,
+            "a": 0.3547,
+            "e": 1232.187,
+            "f": 708.64
+          },
+          {
+            "sx": 768,
+            "a": 0.3543,
+            "e": 1231.89,
+            "f": 708.64
+          },
+          {
+            "sx": 960,
+            "a": 0.3552,
+            "e": 1231.573,
+            "f": 708.64
+          },
+          {
+            "sx": 1152,
+            "a": 0.3562,
+            "e": 1232.174,
+            "f": 708.64
+          },
+          {
+            "sx": 1344,
+            "a": 0.3562,
+            "e": 1232.415,
+            "f": 708.64
+          }
+        ]
+      },
+      "checks": {
+        "transitionDrawnBeforeWave": true,
+        "transitionMsInRange": true,
+        "transitionBaselineLocked": true,
+        "transitionScaleMicroBreath": true,
+        "waveFramesComplete": true,
+        "waveUniformScaleNoStretch": true,
+        "alphaCompositeClean": true,
+        "reducedMotionNotSet": true
+      }
+    },
+    "review": {
+      "pack": "review",
+      "calm": {
+        "bbox": {
+          "minX": 1200,
+          "minY": 595,
+          "maxX": 1262,
+          "maxY": 708,
+          "width": 63,
+          "height": 114,
+          "count": 4207
+        },
+        "lastDraw": {
+          "t": 931,
+          "src": "bitmap",
+          "sx": 0,
+          "sy": 200,
+          "sw": 200,
+          "sh": 200,
+          "dw": 128,
+          "dh": 128,
+          "a": 1,
+          "d": 1.0117,
+          "e": 1232,
+          "f": 708,
+          "alpha": 1,
+          "comp": "source-over"
+        }
+      },
+      "transition": {
+        "drawCount": 7,
+        "firstT": 645,
+        "lastT": 755,
+        "firstWaveT": 772,
+        "transitionMs": 127,
+        "scaleMin": 1,
+        "scaleMax": 1.0119,
+        "scaleAnimated": true,
+        "baselineAlignedWithCalm": true
+      },
+      "wave": {
+        "drawCount": 58,
+        "frameSources": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344
+        ],
+        "framesComplete": true,
+        "frameTimingsMs": [
+          772,
+          879,
+          996,
+          1129,
+          1246,
+          1363,
+          1480,
+          1597
+        ],
+        "baselineFPerFrame": [
+          {
+            "sx": 0,
+            "a": 0.3554,
+            "e": 1231.289,
+            "f": 708.64
+          },
+          {
+            "sx": 192,
+            "a": 0.3564,
+            "e": 1231.289,
+            "f": 708.64
+          },
+          {
+            "sx": 384,
+            "a": 0.356,
+            "e": 1231.138,
+            "f": 708.64
+          },
+          {
+            "sx": 576,
+            "a": 0.3547,
+            "e": 1230.896,
+            "f": 708.64
+          },
+          {
+            "sx": 768,
+            "a": 0.3543,
+            "e": 1230.616,
+            "f": 708.995
+          },
+          {
+            "sx": 960,
+            "a": 0.3552,
+            "e": 1230.363,
+            "f": 708.64
+          },
+          {
+            "sx": 1152,
+            "a": 0.3562,
+            "e": 1230.966,
+            "f": 708.64
+          },
+          {
+            "sx": 1344,
+            "a": 0.3562,
+            "e": 1231.169,
+            "f": 708.64
+          }
+        ]
+      },
+      "checks": {
+        "transitionDrawnBeforeWave": true,
+        "transitionMsInRange": true,
+        "transitionBaselineLocked": true,
+        "transitionScaleMicroBreath": true,
+        "waveFramesComplete": true,
+        "waveUniformScaleNoStretch": true,
+        "alphaCompositeClean": true,
+        "reducedMotionNotSet": true
+      }
+    },
+    "rest": {
+      "pack": "rest",
+      "calm": {
+        "bbox": {
+          "minX": 1201,
+          "minY": 595,
+          "maxX": 1262,
+          "maxY": 708,
+          "width": 62,
+          "height": 114,
+          "count": 4088
+        },
+        "lastDraw": {
+          "t": 943,
+          "src": "bitmap",
+          "sx": 0,
+          "sy": 200,
+          "sw": 200,
+          "sh": 200,
+          "dw": 128,
+          "dh": 128,
+          "a": 1,
+          "d": 1.0116,
+          "e": 1232,
+          "f": 708,
+          "alpha": 1,
+          "comp": "source-over"
+        }
+      },
+      "transition": {
+        "drawCount": 7,
+        "firstT": 610,
+        "lastT": 720,
+        "firstWaveT": 736,
+        "transitionMs": 126,
+        "scaleMin": 1,
+        "scaleMax": 1.0119,
+        "scaleAnimated": true,
+        "baselineAlignedWithCalm": true
+      },
+      "wave": {
+        "drawCount": 58,
+        "frameSources": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344
+        ],
+        "framesComplete": true,
+        "frameTimingsMs": [
+          736,
+          842,
+          959,
+          1093,
+          1209,
+          1327,
+          1444,
+          1560
+        ],
+        "baselineFPerFrame": [
+          {
+            "sx": 0,
+            "a": 0.3554,
+            "e": 1231.431,
+            "f": 708.64
+          },
+          {
+            "sx": 192,
+            "a": 0.3564,
+            "e": 1231.457,
+            "f": 708.64
+          },
+          {
+            "sx": 384,
+            "a": 0.356,
+            "e": 1231.412,
+            "f": 708.64
+          },
+          {
+            "sx": 576,
+            "a": 0.3547,
+            "e": 1231.284,
+            "f": 708.64
+          },
+          {
+            "sx": 768,
+            "a": 0.3543,
+            "e": 1231.045,
+            "f": 708.64
+          },
+          {
+            "sx": 960,
+            "a": 0.3552,
+            "e": 1230.82,
+            "f": 708.64
+          },
+          {
+            "sx": 1152,
+            "a": 0.3562,
+            "e": 1231.36,
+            "f": 708.64
+          },
+          {
+            "sx": 1344,
+            "a": 0.3562,
+            "e": 1231.598,
+            "f": 708.64
+          }
+        ]
+      },
+      "checks": {
+        "transitionDrawnBeforeWave": true,
+        "transitionMsInRange": true,
+        "transitionBaselineLocked": true,
+        "transitionScaleMicroBreath": true,
+        "waveFramesComplete": true,
+        "waveUniformScaleNoStretch": true,
+        "alphaCompositeClean": true,
+        "reducedMotionNotSet": true
+      }
+    }
+  },
+  "reducedMotion": {
+    "waveDrawCount": 56,
+    "waveFrameSources": [
+      0
+    ],
+    "preloadPlaceholderDrawCount": 1,
+    "staticFrame0Only": true,
+    "noScaleBreath": true,
+    "noTransitionBreath": true,
+    "alphaClean": true,
+    "ok": true
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "checks": {
+    "allOutfitsTransition": true,
+    "allOutfitsTransitionBaseline": true,
+    "allOutfitsMicroBreath": true,
+    "allOutfitsWaveFrames": true,
+    "allOutfitsUniformScale": true,
+    "allOutfitsAlphaClean": true,
+    "reducedMotionOk": true,
+    "noBadResponses": true,
+    "noConsoleErrors": true
+  },
+  "allOk": true
+}

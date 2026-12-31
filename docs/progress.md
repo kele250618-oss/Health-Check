@@ -4067,3 +4067,191 @@ Edge 虚构会话实测手动模式与预设都在约 10 秒自动归边。XiaoX
 - **联动**：`frontend/scripts/preprocess_xiaoxi_avatars.py` 的 idle 源即本图，已按修复版重跑更新 `xiaoxi-idle.png`（哈希 `9eec24b93cfb`）；`xiaoxi_avatar_unify_verify.mjs` 复跑 11/11。
 - **验证**：定向 Vitest 6 文件 / 120 项通过（`xiaoxiActionFlow` 8、`xiaoxiActionFlowMachine` 10、`XiaoXiAssistant` 79、`XiaoXiMascot` 14、`assistantWardrobe` 7、`assistantAvatarAssets` 2）；`tests/e2e/xiaoxi_action_flow_verify.mjs` `allOk=true`、4 条行动流切片 `sx=0/336/672/1008`、`requests404=[]`、`consoleErrors=[]`；`npm run typecheck` exit 0、`npm run build` exit 0（28.23s），`dist/characters/xiaoxi/actions/neutral_wave_4f.png` 哈希一致。证据 `docs/evidence/xiaoxi-neutral-wave-repair-20261231/`（README、替换前后对照图、before 备份）。
 - **边界**：未改后端/数据库/权限/评分/AI 抽屉布局；未新增依赖；未提交/推送。
+
+## 2026-12-31 23:02～23:18 小析运动休闲 8 帧（补水→拉伸）独立模式验收（未提交）
+
+- **源图与资源**：`C:/Users/ASUS/Desktop/1/xiaoxi_sport_relax_8frames.jpg`（1344×756，4×2，SHA-256 `62e9ef06de5a…`）经 `frontend/scripts/preprocess_xiaoxi_relax.py` 去白底并归一化，产出 `frontend/public/assets/relax/{xiaoxi_relax_sheet.png,relax_0..7.png,manifest.json}`（sheet SHA-256 `f22c410c5df4…`）。上排 0–3 补水、下排 4–7 拉伸，完整循环 `0→1→…→7→0`，每帧 420ms。源图副本、GIF/联系表预览与实机报告存 `docs/evidence/xiaoxi-sport-relax-20261231/`。
+- **独立模式**：`frontend/src/config/xiaoxiSportRelax.ts` 提供 8 帧雪碧图/时序、严格 336×378 取格、整数像素固定绘制矩形与纯时间驱动 `XiaoXiSportRelaxAnimator`；`XiaoXiRigCanvas.vue` 在手动「运动休闲」模式下于睡觉动画之后、通用动作/穿搭之前绘制，拎起/拖拽/行走/转身/睡眠/休息时让位；通用动作预设 `/pet/actions/sport_relax.png` 保留不变。动作资源与渲染分支已在 `3968fc2` 基线中，本轮补齐源图归档、预览、实机验收与文档。
+- **验证**：定向 Vitest 5 文件 48 项通过（`xiaoxiSportRelax` 8、`xiaoxiSleep` 11、`xiaoxiFrames64` 6、`actions` 4、`useXiaoXiPet` 19）；`vue-tsc --noEmit` exit 0；`vite build` exit 0，`dist/assets/relax/xiaoxi_relax_sheet.png` 与 public 哈希一致；`tests/e2e/xiaoxi_sport_relax_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`ALL_OK=true`、`badResponses=[]`、`consoleErrors=[]`。9 秒内帧序 `0..7,0..7,0`，实测单帧停留 417–434ms（均值 417ms），绘制源为 `Bitmap:1344x756` 且未绘制通用 `sport_relax.png`，绘制矩形恒为 `1177,586,111,125`；退出后不再出现 1344×756 帧并恢复 1600×800 当前穿搭。
+- **回归**：同步更新 `xiaoxi_outfit_no_bleed_verify.mjs` / `xiaoxi_outfit_all_verify.mjs` 允许 leisure 独立 8 帧雪碧图；`no_bleed` 复跑 `ALL_OK=true`（7 阶段、0 旧 rig、0 错误）；`all_verify` 复跑 64/72，余下 8 项均为并行通用动作 `/pet/actions/wave.png` 接管 idle / 换装快照，与本轮运动休闲 8 帧无关（4 个 leisure 快照均已通过）。
+- **证据**：`docs/evidence/xiaoxi-sport-relax-20261231/`（README、report.json、2 张实机截图、`preview/relax-loop.gif`、`preview/relax-contact-sheet.png`、`source/`）。未改后端/数据库/权限/评分；未实测 Firefox/Safari；未执行 commit/push。
+
+## 2026-12-31 23:15～23:30 小析动作帧预设“只动一下/十几秒停住”修复（未提交）
+
+- **根因**：① `actions.ts` 的 `actionFrame` 把 `wave` / `cheer` 一律当一次性动作，`useXiaoXiPet` 的 `finishOneShot` 播完把 `framePreset` 强制改回 `auto`，导致菜单里的“招手/元气应援”只演约 1 秒就回落；② `useXiaoXiPet` 初始化与 `setFramePreset` 把 `wave/cheer/walking` 写成 `auto`，菜单不再保持勾选；③ `XiaoXiAssistant.vue` 的自动归边只豁免 `leisure/sport_relax`，其他固定预设（calm/wave/focus/cheer/rest）在巡逻关闭时空闲 10 秒会被 `collapseToEdge()` 收进侧边箭头，画布清空后动画停止。
+- **修复**：`actions.ts` 给 `actionFrame` 增加 `{ loop }`：显式固定帧预设永久 8 帧循环，自动模式悬停/情绪 `wave/cheer` 仍只播一次回落当前穿搭帧；`useXiaoXiPet` 保留所有显式预设的选中与 localStorage（新增 `walking` 与巡逻绑定、点击退出/关闭散步自动回 `auto`，`walking` 不再被 `interactionPaused` 暂停，选定后清 `hoverPatrolHold` 立即起步）；`XiaoXiAssistant` 将归边豁免扩大为任意手动活动模式或任意固定帧预设；`XiaoXiRigCanvas` 按 `presetLoop` 取帧；同步更新 `xiaoxiFrames64` 描述与 `actions.test.ts` / `XiaoXiAssistant.test.ts`。
+- **验证**：`npm run typecheck` exit 0；`npm test -- actions.test.ts xiaoxiFrames64.test.ts --maxWorkers=1` 10 项通过；`XiaoXiAssistant.test.ts` 通过（含 calm/wave/focus/cheer/rest 5 个固定预设 25 秒不归边、切回 auto 后 10 秒重新归边）；Edge headless 1280×720 实测巡逻关闭下 calm/wave/focus/cheer/rest 循环超过 10.7 秒不归边、预设保持（sport_relax 在当前工作区并行改动中为 8 帧 × 700ms 一次性播放 5.6s 后自动退出，本修复确保其播放期间不被 10 秒归边提前打断）；wave/cheer 3 秒内 8 帧回绕；walking 选择后立即起步并持续往返超过 12 秒，菜单勾选“散步循环”，点击小人退出并清预设；巡逻开启下 wave/cheer 仍循环；console/pageerror=0。补充无头验收 `tests/e2e/xiaoxi_preset_walk_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`allOk=true`：`wave` 预设 3.43s 内捕获 31 帧、3 次完整 `0→7→0` 回绕、预设保持未收边；`cheer` 预设 11.6s 内 13 轮以上持续循环、末帧落在 11.6s（超过 10s 归边阈值）仍不归边；`walking` 预设脚底中心 X 425→1220 再折返（位移 904px），方向 `right↔left`，捕获右边界 `bump_r_brake→bump_r_pivot→turn_front→turn_l` 与左边界 `bump_l_brake→bump_l_pivot→turn_r`，全程仅绘 `Bitmap:1600x800` 当前穿搭、无 `/pet/actions/*` 旧动作图，`data-pet-patrol=on` 且未收边；0 失败请求/0 console error；证据 `docs/evidence/xiaoxi-preset-walk-20261231/`（README、report.json、3 张实机截图）；`tests/e2e/xiaoxi_auto_cheer_verify.mjs` 触发 `check-in-done`：`/pet/actions/cheer.png` 仅 `0→7` 一轮（53 次绘制、跨度 868ms），随后回穿搭 Bitmap、overlay action 回 `idle`，4.2s 采样内无二次绘制、无其他动作图串入，`allOk=true`，证据 `docs/evidence/xiaoxi-auto-cheer-20261231/`（README、report.json、1 张实机截图）。收尾复核：`npm test` 99 文件 / 870 项全通过、`npm run build` exit 0（13.39s）。未改后端/数据库/权限/AI 抽屉布局，未新增依赖，未提交/推送。
+
+## 2026-12-31 23:20～23:35 运动休闲改为 8 帧 × 700ms 一轮自动结束（未提交）
+
+- **反馈与调整**：用户反馈「运动休闲一直循环而且频率太快有点鬼畜」。按确认方案：每帧 420ms→700ms、只播一轮 8 帧（5.6s），播完自动退出运动休闲模式并回到待机/散步；手动菜单「运动休闲」与「帧预设 → 运动休闲(sport_relax)」两条入口统一走新 8 帧雪碧图。此前 23:02 验收的“420ms 无限循环/再次点击退出”行为已被替换。
+- **代码**：
+  - `frontend/src/config/xiaoxiSportRelax.ts`：`XIAO_XI_SPORT_RELAX_FRAME_MS=700`、新增 `XIAO_XI_SPORT_RELAX_TOTAL_MS=5600`；`XiaoXiSportRelaxAnimator` 改为一次性状态机（一轮结束 `finished=true`、`frameIndex=null`、不再回绕；播放中/已结束 `activate` 幂等；`reset` 后才允许重播）；`resolveXiaoXiSportRelaxRequested` 同时识别 `activityMode='leisure'` 与 `framePreset='sport_relax'`，睡眠/休息优先。
+  - `frontend/src/components/XiaoXiRigCanvas.vue`：`sport_relax` 预设也走 8 帧分支；一轮结束只发起一次静默退出（`setActivityMode(null,{silent:true})` / `setFramePreset('auto',{silent:true})`），随即落到当前穿搭/待机/巡逻；拖拽/拎起/行走/转身/睡眠让位并重置；模式关闭立即停止绘制。
+  - `frontend/src/composables/useXiaoXiPet.ts`：`setFramePreset` 增加可选 `{ silent }`，自动结束预设时不弹“帧预设已切换”气泡；其余选择、持久化、互斥清理行为不变。
+  - `frontend/public/assets/relax/manifest.json` + `frontend/scripts/preprocess_xiaoxi_relax.py`：`version 1.1.0`、`timingMs.playMode=once`、`loopFrameMs=700`、`loopTotalMs=5600`；雪碧图与单帧 PNG 未改。
+  - 测试/E2E/证据：更新 `xiaoxiSportRelax.test.ts`（700ms、一轮结束、finished、预设识别）；`tests/e2e/xiaoxi_sport_relax_verify.mjs` 改为“一轮 8 帧 + 自动退出 + 预设路径”，共 24 项 checks；重生成 700ms 预览 GIF；更新 `docs/evidence/xiaoxi-sport-relax-20261231/README.md`、report.json 与 3 张实机截图。
+- **验证**：`vue-tsc --noEmit` exit 0；全量 Vitest **99 文件 / 870 项通过**（并行高负载下首轮 2 文件 5 项失败，含 `xiaoxiActionFlowMachine` 时序断言；静置重跑全绿）；`vite build` exit 0（15.74s）。E2E（Edge headless 1280×720 + Vite dev + mock `/api`）`ALL_OK=true`：手动模式帧序仅 `0..7` 一轮、完整帧间隔 701–702ms（均值 702ms）、5.6s 后 `data-activity-mode=none`、无第二轮、退出后恢复 1600×800 当前穿搭；`sport_relax` 预设同样只播 `0..7` 一轮（完整帧间隔 701–702ms、均值 701ms），播完预设自动回 `auto`、`activity=none`、无通用动作图绘制；绘制源 `Bitmap:1344x756`、矩形恒为 `1177,586,111,125`、`badResponses=[]`、`consoleErrors=[]`。
+- **边界**：仅 Edge headless 1280×720；自动微动作的通用 `/pet/actions/sport_relax.png` 流程未改；未测 Firefox/Safari/真机；未改后端/数据库/权限/评分；未提交。
+
+## 2026-12-31 23:10～23:33 小析招手类动作一直循环播放修复（自动微动作一次性 / 行动流播完即停）
+
+- **现象**：小析招手类动作一直循环播放，不会打个招呼就停止。
+- **根因**：① `frontend/src/pet/actions.ts` 的 `actionFrame()` 对 `wave` / `cheer` 也按 8 帧取模（`% 8`）无限循环，自动跟随下悬停/点击触发的 `wave` / `cheer` 永不返回 `null`，无法结束；② `frontend/src/components/XiaoXiRigCanvas.vue` 通用动作分支未区分自动微动作与显式固定帧预设，且 `finishOneShot` 完成后未回落当前穿搭待机帧；③ 表情「招呼」行动流 `neutral_wave` 本身配置为 `loop:false`/800ms，保持播完自动回 `idle`。
+- **修复**：`actionFrame(action, ms, { loop })` 新增循环开关：自动模式下 `wave` / `cheer` 按 8 帧只播一次并返回 `null`，末帧后 `finishOneShot` 锁存完成态并回落当前穿搭待机；显式固定帧预设（右键菜单「招手」「元气应援」）继续循环且不被重置为 `auto`；`XiaoXiRigCanvas.vue` 按 `presetLoop` 取帧，自动模式 `{ loop: false }`；待机不再走旧版 `/pet/actions/idle.png` 通用循环。新增 2 项 `useXiaoXiPet` 回归单测锁定“自动悬停招手只播一次、持续悬停不重播、离开再进入可重播”和“显式帧预设招手保持固定循环”。
+- **验证**：定向 Vitest 4 文件 43 项通过（`useXiaoXiPet` 21、`actions` 4、`xiaoxiActionFlow` 8、`xiaoxiActionFlowMachine` 10）；`npx vue-tsc --noEmit` exit 0；`npm run build` exit 0（27.05s）。`tests/e2e/xiaoxi_action_stop_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`allOk=true`：初始仅绘制穿搭 Bitmap；悬停自动招手四帧 `sx=0/336/672/1008` 仅一轮（约 949ms）后回穿搭待机且持续悬停无重播；表情「招呼」`neutral_wave_4f.png` 四帧一轮（绘制跨度约 768ms，state 约 785ms 回 `idle`）后回穿搭待机；0 pageerror / 0 失败请求。证据 `docs/evidence/xiaoxi-action-stop-20261231/`（README、report.json、after-action-stop.png）。
+- **边界**：右键菜单「帧预设 → 招手」按菜单定义（8 帧正面招手循环）保持循环，误选时切回「跟随状态」即可；未改后端/数据库/权限/评分/AI 抽屉布局，未新增依赖，未提交/推送。
+
+## 2026-12-31 23:36～23:52 运动休闲动作自然度与过渡动画（未提交）
+
+- **反馈**：用户反馈「运动休闲动作自然点，加一下过渡动画」。
+- **节奏**：保持一轮 8 帧、总时长 5600ms（均值 700ms/帧），改为逐帧时长 `[550, 550, 1050, 550, 750, 850, 800, 500]`——举瓶补水与左右拉伸停留更久，起手/换势/收势更快；`manifest` 升 `1.2.0`，新增 `frameDurationsMs / transitionMs / exitMs / breathPeriodMs / breathAmplitude`，`preprocess_xiaoxi_relax.py` 同步。
+- **过渡**：`XiaoXiSportRelaxAnimator` 增加 `frameDurationMs / frameElapsedMs / cycleElapsedMs / previousFrameIndex / transitionProgress / exitProgress`；`XiaoXiRigCanvas` 按 200ms 缓动交叉淡化相邻帧（上一帧 alpha 1→0、当前帧 0→1），进入首帧从当前穿搭待机帧淡入，末帧最后 180ms 淡出回穿搭待机帧（用与正常待机同一帧解析，避免退出换帧跳姿）；叠加 3200ms 周期的极轻呼吸（约 0.8px 纵移 + <1% 缩放，脚底锚点），`reducedMotion` 时关闭混合/呼吸；阴影只画一次。
+- **验证**：定向 `xiaoxiSportRelax` 9 + `useXiaoXiPet` 21（2 文件 30 项）通过；全量 Vitest **99 文件 / 871 项通过**；`vue-tsc --noEmit` exit 0；`vite build` exit 0（14.30s）。`tests/e2e/xiaoxi_sport_relax_verify.mjs` 更新为逐帧时长 + 过渡/呼吸断言，**27 项 checks 全 true**、`ALL_OK=true`、0 错误：手动序列仅 `0..7`、完整帧间隔 `551,1052,551,751,852,802`ms（期望 `550,1050,550,750,850,800`ms）、交叉淡化层 133 次、呼吸缩放采样 155 个、5.6s 自动退出并恢复穿搭；`sport_relax` 预设同样仅 `0..7`（130 次交叉淡化）、预设自动清空。`xiaoxi_outfit_no_bleed_verify.mjs` 复跑 `ALL_OK=true`。
+- **证据/边界**：更新 `docs/evidence/xiaoxi-sport-relax-20261231/README.md`、`report.json`、3 张截图、按逐帧时长重生的 GIF 与联系表；仅 8 张关键帧，过渡用交叉淡化 + 轻呼吸 + 缓动，不生成中间帧；未测 Firefox/Safari/真机；未改后端/数据库/权限/评分；未提交。
+
+## 2026-12-31 23:49～23:58 小析招手状态模型/服装与所选穿搭一致（未提交）
+
+- **问题**：可见画布 `XiaoXiRigCanvas.vue` 在「招手」预设与自动悬停招手时仍使用通用 `/pet/actions/wave.png`（1344×756、336×378/格，旧比例/旧模型），并按睡觉雪碧图比例缩放；换装后招手角色与当前所选穿搭的模型/服装/身高不一致，且仍请求通用招手图。
+- **修复**：`XiaoXiRigCanvas.vue` 新增 `preloadWaveStrips()`：挂载即预取 4 套穿搭的 8 帧招手条图 `/pet/wave/<pack>/wave-strip.webp`（1600×200，200×200/格，与穿搭同源同模型、同基线 y=189；png 回退），按 pack 缓存；新增 `drawOutfitWaveFrame()`，与 `drawOutfitSprite()` 共用同一 `visualSize`、底部中心锚点、基线比例与贴地阴影绘制；招手分支改用当前穿搭条图（`sport→sport / casual→training / study→review / rest→rest`），通用 `/pet/actions/wave.png` 不再加载/绘制，条图缺失时回退当前穿搭待机帧（不再回退旧通用招手图）；自动悬停与右键「招手」预设共用该路径。`actions.ts` 的 120ms/帧、自动一次性与预设循环规则不变；`neutral_wave` 行动流（4 帧 336×756）不变。
+- **验证**：新增 `tests/e2e/xiaoxi_wave_outfit_size_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`allOk=true`：4 套均只绘制对应穿搭的 `wave-strip.webp`，帧序完整 `sx=0/200/…/1400`，`/pet/actions/wave.png` 绘制 0 次/请求 0 次；待机与招手使用同一 200×200 源格、128×128 目标尺寸、底部中心锚点与脚底基线 y=708（待机呼吸造成亚像素高度差 ≤0.7px），像素包围盒高度比 0.929 / 0.893 / 0.938 / 0.946（抬臂姿势差异，模型缩放一致）；0 错误。`xiaoxi_action_stop_verify.mjs` 复跑 `allOk=true`：自动悬停招手源为 `/pet/wave/sport/wave-strip.webp`，8 帧 `0→7` 一圈约 949ms 回穿搭待机，持续悬停不重播。
+- **回归**：定向 6 文件 / 146 项通过；全量 Vitest **99 文件 / 871 项通过**；`npm run build`（vue-tsc + vite build）exit 0（18.00s）。证据 `docs/evidence/xiaoxi-wave-outfit-size-20261231/`（README、report.json、4 套招手态截图）；同步更新 `docs/evidence/xiaoxi-action-stop-20261231/README.md`。未改后端/数据库/权限/评分/AI 抽屉布局；未测 Firefox/Safari/真机；未提交/推送。
+
+## 2026-12-31 23:45～23:58 小析「元气应援」改为一次播放并放慢（未提交）
+
+- **用户要求**：元气应援播放一次后恢复到默认状态，当前速度过快。
+- **节奏**：`frontend/src/pet/actions.ts` 新增 `XIAO_XI_CHEER_FRAME_MS = 180`（原 110ms）与 `XIAO_XI_WAVE_FRAME_MS = 120`；8 帧一轮约 1.44s，循环/一次性分支共用该常量；打卡完成自动应援同样改为 180ms/帧。
+- **一次播放**：`XiaoXiRigCanvas.vue` 的 `presetLoop` 排除 `cheer`，元气应援按 `{loop:false}` 播一轮；`useXiaoXiPet.ts` 的 `finishOneShot` 允许 cheer 预设完成后写回 `auto` 并清空 localStorage，同时增加 1440ms 兜底定时器（Canvas 未运行/不可见时也回到默认）。其他显式预设及运动休闲保持各自现有行为。
+- **文案/验收**：`xiaoxiFrames64.ts` 的 cheer 描述改为“花球、点赞、挥手播放一次”；`tests/e2e/xiaoxi_preset_walk_verify.mjs` 的 cheer 段改为 8 帧仅一轮、时长约 1.27s、`preset=null`、3.6s 后回当前穿搭 bitmap，wave 段同步到当前穿搭 `wave-strip`；`xiaoxi_auto_cheer_verify.mjs` 的 span 断言改为 1100–1700ms。
+- **验证**：`vue-tsc --noEmit` exit 0；定向 Vitest 4 文件 115 项通过（actions 4、xiaoxiFrames64 6、useXiaoXiPet 22、XiaoXiAssistant 83）；`vite build` exit 0（32.79s）；`xiaoxi_preset_walk_verify.mjs` 5 项检查全 true（wave 循环 / cheer 一次回 auto / walking），`xiaoxi_auto_cheer_verify.mjs` allOk=true（8 帧 span 1436ms、bitmapAfter=167、idleReached=true）；0 console error / 0 bad response。
+- **证据**：`docs/evidence/xiaoxi-preset-walk-20261231/`（report.json、README、截图）；`docs/evidence/xiaoxi-cheer-demo-20261231/`（`cheer-once.gif`、`cheer-contact-sheet.png`、README）。未改后端/数据库/权限/评分；仅 Edge headless；未提交/推送。
+
+## 2027-01-01 00:20～00:32 小析「元气应援」花球版 8 帧接入行动流库 cheer（未提交）
+
+- **素材**：`C:/Users/ASUS/Desktop/1/小析二次元三视图与走路模板/小析_元气应援_花球点赞挥手_8帧_1536x448_透明底.png` 原样复制为 `frontend/public/characters/xiaoxi/actions/cheer_8f.png`（761,885 B，SHA-256 `4bbf0700c79a…`，1536×448 RGBA、8 格 192×448；源/目标/`dist` 哈希一致），替换旧无花球版（运动装 cheer 此前映射到 `happy` 4 帧/旧通用图）。
+- **行动流注册**：`frontend/src/config/xiaoxiActionFlow.ts` 新增 `cheer`：`label:'元气应援'`、`sprite:'./characters/xiaoxi/actions/cheer_8f.png'`、`layout:'horizontal'`、`frameWidth:192`、`frameHeight:448`、`frameCount:8`、`fps:8`、`loop:true`、`anchor:{x:0.5,y:1.0}`、`nextState:'idle'`、tags `['emotion','cheer','pompom','joy','应援','花球','点赞','挥手']`；行动流库由 5 条增至 6 条。`loadXiaoXiActionImages` 自动预加载并校验 `1536×448`；`resolveXiaoXiActionDurationMs(cheer)=null`、`resolveXiaoXiActionFrameIndex` 按 8 帧循环回绕。
+- **穿搭路由与防收边**：`frontend/src/pet/xiaoxiOutfitActionFx.ts` 运动装 `cheer` → `actionSprite 'cheer'`（8 帧，替换 `happy` 4 帧）；休息装保持休息装整段图、训练/复习装走当前穿搭程序化姿态（服装一致优先）。`XiaoXiAssistant.vue` 的 `persistentLoopVisible` 增加 `pet.actionState.value !== 'idle'`，避免 `loop:true` 的应援在 10 秒空闲归边时被中断（此前实测 1.75s 仅推进 184ms 即被收边）。
+- **验证**：定向 Vitest 4 文件 123 项通过；全量 **100 文件 / 881 项通过**；`npm run build`（含 `vue-tsc --noEmit`）exit 0（15.91s），`dist/.../cheer_8f.png` 与源哈希一致。`tests/e2e/xiaoxi_action_flow_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`allOk=true`：6 条行动流均通过；`cheer` 1.75s 采样 105 次绘制，完整 `0→192→…→1344→0` 回绕、播放中动作锁拒绝、`stop()` 回 idle 并可复播；10 张资源均 200、`requests404=[]`、`consoleErrors=[]`。`tests/e2e/xiaoxi_auto_cheer_verify.mjs` `allOk=true`：默认运动装打卡应援源为 `cheer_8f.png`，仅 `0→7` 一轮、跨度 1436ms（8×180ms），随后回穿搭 Bitmap、`overlayAction=idle`，无二次绘制。
+- **证据**：`docs/evidence/xiaoxi-action-flow-20261231/`（`summary.json`、`verify-live.json`、`live-cheer-playing.png`、README 已更新为 6 条/10 资源）；`docs/evidence/xiaoxi-auto-cheer-20261231/`（report/截图/README 已更新为 `cheer_8f.png`）。同时同步 `wave.outfitSprites`（4 套 wave 变体，工作区并行改动）相关断言与资源检查。未改后端/数据库/权限/评分/AI 抽屉布局；未测 Firefox/Safari/真机；未提交/推送。
+
+## 2027-01-01 00:24～00:38 小析 wave 行动流按 4 套服装绑定 8 帧透明底变体（未提交）
+
+- **素材**：从 `Desktop/1/小析二次元三视图与走路模板/` 复制 4 张 1536×448 RGBA PNG 到 `frontend/public/characters/xiaoxi/actions/`：`wave_sport_8f.png`（`e2511a7e8714…`）、`wave_training_8f.png`（`41077377c923…`）、`wave_review_8f.png`（`07e76a44a10c…`）、`wave_rest_8f.png`（`0ea23e27a44c…`）；源/目标逐字节哈希一致。
+- **绑定**：`xiaoxiActionFlow.ts` 的 `wave` 增加 `outfitSprites`（sport/training/review/rest 分别映射 4 张变体，统一 `horizontal / 192×448 / 8 帧 / 8fps / loop:false / anchor {0.5,1.0}`）；新增 `resolveXiaoXiActionSpriteForOutfit`、`listXiaoXiActionSpritePaths`。`xiaoxiOutfitActionFx.ts` 四套穿搭的 wave 统一解析为 actionSprite `wave`（training/review 不再走程序化），其余动作映射不变。`xiaoxiActionRenderer.ts` 预加载基础图与全部变体，新增 `resolveLoadedXiaoXiActionImage`；`XiaoXiRigCanvas.vue` 的行动流与「招手」预设按当前穿搭取图。
+- **测试**：`xiaoxiActionFlow.test.ts` 增加 4 张变体存在/尺寸/路径解析断言；`xiaoxiOutfitActionFx.test.ts` 更新 4 套 wave 映射；新增 `xiaoxiActionRendererImages.test.ts`；`xiaoxi_wave_outfit_size_verify.mjs` 改为直接播放 wave 核对 4 套源图/帧序/源格/缩放/一次结束；`xiaoxi_action_stop_verify.mjs` 自动悬停改用 `wave_sport_8f.png`；`xiaoxi_preset_walk_verify.mjs` 的「招手」预设核对 `wave_rest_8f.png`、cheer 一次回 `auto`；`xiaoxi_action_flow_verify.mjs` 核对 10 个行动流资源。
+- **验证**：`vue-tsc --noEmit` exit 0；`vite build` exit 0（16.13s），`dist` 中 4 张变体与源哈希一致；定向 Vitest 5 文件 35 项通过；`xiaoxi_wave_outfit_size_verify.mjs` allOk=true（4 套各自源图、帧序 0..1344、源格 192×448、动作锁、0 错误）；`xiaoxi_action_flow_verify.mjs`、`xiaoxi_action_stop_verify.mjs`、`xiaoxi_preset_walk_verify.mjs` 均通过；未改后端/数据库/权限/评分；未测 Firefox/Safari/真机；未提交/推送。
+- **证据**：`docs/evidence/xiaoxi-wave-outfit-size-20261231/`（README、report.json、4 张实机截图）、`docs/evidence/xiaoxi-action-stop-20261231/`、`docs/evidence/xiaoxi-preset-walk-20261231/`。
+
+## 2027-01-01 00:42～00:56 小析自动散步期间自主动作（无需人工干预，未提交）
+
+- **用户问题**：“怎么接入 api 了让小析自己散步走路做动作，不需要人为干预”；核对现有 `/api/pet/state`、`/api/pet/interactions` 仅做状态持久化/互动记录，`/api/v1/ext/assistant/chat` 仅在用户主动聊天时返回回复情绪，日常自主行为不由后端或外部模型 API 驱动。自动散步已由前端本地 `useMascotPet` fullPatrol 默认开启，但行为大脑要求 `base.state === 'idle'`，散步期间只走不做动作。
+- **实现（纯前端，不改后端 API/DB）**：新增 `frontend/src/pet/xiaoxiAutoActions.ts`（自动动作候选 `neutral_wave/happy/angry_pout/sad/wave`，权重 3/3/1/1/3，最近 2 条不重复，安静期 8–20s，过滤 `loop:true` 的 cheer）；`useXiaoXiPet.ts` 增加 `autoActionHold`（行动流播放时原地暂停散步、播完恢复）与 `autoActionEligible` 守卫（自动模式/巡逻步行中/页面可见/未拖拽/未悬停/菜单与抽屉关闭/无提醒/非休息或运动休闲/无减少动态效果），定时调用现有行动流接口 `playAction()`；新增行动流时长 + 260ms 兜底定时器、DEV 钩子 `__XIAOXI_PET_AUTO__` 与卸载清理。复用现有行动流接口，不新增依赖。
+- **测试**：纯规则单测 `xiaoxiAutoActions.test.ts` 3 项；`useXiaoXiPet.test.ts` 新增“自动散步无需人工干预：安静期后自动播放单次行动流，播完恢复散步”1 项，共 23 项通过；`actions.test.ts` 4 项；`XiaoXiAssistant.test.ts` 83 项通过；`vue-tsc --noEmit` exit 0；`npm run build` exit 0（35.34s）。
+- **E2E**：新增 `tests/e2e/xiaoxi_pet_auto_behavior_verify.mjs`（Edge headless 1440×900 + mock `/api`，无任何点击/悬停）`allOk=true`：自动巡逻行走（x 273–1324）→ 自动抽到 `happy` 动作 746ms（3 个不同 Canvas 动作帧）→ 动作期间 `patrolState=idle` 且横坐标稳定 ≤2px → 播完回 idle 并恢复行走，0 pageerror。证据 `docs/evidence/xiaoxi-auto-behavior-20270101/`（`README.md`、`report.json`、`auto-action-playing.png`）。
+- **说明**：显式右键「帧预设」固定演示项仍按设计保持循环/不参与自动散步，需切回「跟随状态」；仅验证 Edge headless + Vite dev，未提交/推送。
+
+## 2027-01-01 00:30～01:05 运动休闲 40 帧连贯动画（RIFE 补间 + 举臂侧倾 + 去白边，未提交）
+
+- **用户反馈**：「喝口水拉伸一下，动画效果不连贯，有白影，做成连贯的动画」。
+- **根因**：① 8 张关键帧跨度过大，700ms 逐格 + 200ms 交叉淡化只会“叠影翻页”；② 关键帧白底残留半透明白边 309–480 px/帧（穿搭精灵仅 0–17），交叉淡化/穿搭垫底形成白影；③ 非休息装被路由为当前穿搭程序化“轻呼吸+水滴”，`idle_1 ↔ lifted_4` 跳变且不是真正喝水/拉伸。
+- **合成**：对 8 张关键帧做边缘颜色去污（semiWhite 309–480 → 0–32）；用 Practical-RIFE 4.26 在 `0→1 / 1→2 / 2→3 / 3→4 / 4→7` 间补间（4/4/4/5/6 帧，alpha 单独插值、预乘黑底 RGB、去白边、移除 3→4 半透明落地水瓶）；删除 5/6 两帧，改为对关键帧 4 角色绕脚底 ±8° 侧倾 11 帧（地面水瓶固定）；合成 40 帧 / 5600ms（8×5、2688×1890、336×378 格，运行时 WebP 749,534 B）。
+- **代码**：`xiaoxiSportRelax.ts` 改为 40 帧顺序表状态机（逐帧 65–1050ms；移除 previous/transition/exit/breath）；`XiaoXiRigCanvas.vue` 运动休闲分支只做单帧全不透明绘制，移除交叉淡化/穿搭垫底/呼吸，所有穿搭统一使用 40 帧喝水/拉伸素材（仅素材未加载时回退程序化 relax），自动退出/让位逻辑不变；`manifest.json` 升 2.0.0；`preprocess_xiaoxi_relax.py` 改为输出 `manifest_keyframes.json`，不再覆盖运行时 manifest；`xiaoxi_outfit_all_verify.mjs` 的 relax 账本改为识别新 WebP，`xiaoxi_outfit_no_bleed_verify.mjs` 允许 leisure 的 `Bitmap:2688x1890`；同步更新 E2E `xiaoxi_sport_relax_verify.mjs`、证据 README/报告/预览/合成脚本。
+- **验证**：`xiaoxiSportRelax.test.ts` 8 项通过；全量 Vitest **102 文件 / 887 项通过**；`vue-tsc --noEmit` exit 0；`vite build` exit 0（19.75s）。`tests/e2e/xiaoxi_sport_relax_verify.mjs` 重写为 40 帧验收：**27 项 checks 全 true**、`ALL_OK=true`、0 错误：手动序列严格 `0..39` 一轮、完整帧间隔与 manifest 逐帧时长一致（均值 119ms）、5.6s 自动退出、`minAlpha=1` / 无交叉淡化 / 无穿搭垫底、退出恢复穿搭；`sport_relax` 预设同样 `0..39` 一轮并自动清回 `auto`；请求仅新 WebP。`xiaoxi_outfit_no_bleed_verify.mjs` `ALL_OK=true`；`xiaoxi_calm_sleep_relax_size_verify.mjs` `allOk=true`。
+- **取舍/边界**：喝水/拉伸原始素材只有休息装一套；本版所有穿搭在运动休闲期间临时显示休息装 40 帧动画，播完恢复当前穿搭；若必须全程保持当前穿搭，需另补各穿搭的放松动作素材。仅 Edge headless；RIFE 权重/torch 不入库，合成脚本归档 `docs/evidence/xiaoxi-sport-relax-20261231/tools/`；未改后端/数据库/权限/评分；未提交。
+## 2027-01-01 00:40～00:56 小析「招手」雪碧图对齐「安静陪伴」大小与内容（未提交）
+
+- **需求**：检查“招收（招手）陪伴”资源帧雪碧图，使其与“安静陪伴”（calm/idle_1）大小、风格一致，并修改图片内容。
+- **问题核对**：`wave_<pack>_8f.png` 为 192×448 单格并按 `visualSize*1.09` 绘制，而 calm 从 200×200 单格 `idle_1` 直接按 `visualSize` 绘制；原 wave 渲染后高度比 idle_1 大 3.7%–10.3%，4 套之间也不一致；另 `wave_sport_8f.png` 与通用 `wave_8f.png` 缺少运动装平板道具（review/rest 分别保留平板/水壶）。
+- **图片修改**：仅改 `frontend/public/characters/xiaoxi/actions/` 的 `wave_sport_8f.png`、`wave_training_8f.png`、`wave_review_8f.png`、`wave_rest_8f.png`、`wave_8f.png`。按各穿搭 `idle_1` 内容高度与头中心 X 对 8 帧做预乘 alpha LANCZOS 归一（缩放 0.92928 / 0.92741 / 0.90649 / 0.96967），脚底对齐 y=448；从 sport `idle_1` 提取平板道具按 `448/(200*1.09)` 比例补回 `wave_sport_8f` 8 帧左手后层，并将归一后的 sport 图镜像为通用 `wave_8f.png`；保持 1536×448 / 8 格 192×448 / 帧序 / anchor 不变，未改代码。
+- **对齐结果**：visualSize=128 下 idle 112.0–112.6px；改前 wave 116.8–124.3px，改后 112.1–113.4px，Δ≤0.75px；Edge 实机 Canvas（DPR=1）calm 112px vs wave 112–113px，Δ≤1px，4 套均通过。
+- **验证**：`npm.cmd run typecheck` exit 0；`npm.cmd run test -- xiaoxi XiaoXi` **19 文件 / 223 项通过**；`npm.cmd run build` exit 0 且 dist 5 张 wave 与 public SHA-256 一致；新增 `tests/e2e/xiaoxi_wave_calm_size_verify.mjs`（Vite dev + mock API + Edge headless 1280×720）`allOk=true`：4 套 calm 均走穿搭 atlas 的 200×200 单格，4 套 wave 均只绘制各自 `wave_<pack>_8f.png`、完整帧序 0..1344、0 失败请求 / 0 console error / 0 pageerror。
+- **证据**：`docs/evidence/xiaoxi-wave-calm-unify-20270101/`（README、`normalize_wave_frames.py`、`compare_wave_to_calm.py`、`before/` 原图、`before_after_compare.png`、`after_contact_sheet.png`、`normalize_report.json`、`metrics.json`、`e2e/report.json`、`e2e/e2e_canvas_compare.png`）。未改后端/数据库/评分/权限/AI 抽屉布局；未新增依赖；未提交/推送。
+
+## 2027-01-01 00:46～01:09 小析运动休闲/休息睡觉资源帧与「安静陪伴」大小风格一致性检查（未提交）
+
+- **需求**：检查小析「运动休闲（relax）」「休息/睡觉（sleep）」资源帧雪碧图，确认与「安静陪伴（calm → rest 穿搭 idle_1）」大小、风格一致，并做测试。
+- **口径核对**：calm 以 200×200 格 `idle_1` 按 `visualSize=128` 绘制（内容高 176/200 → 112.64px，叠加 ±1.2% 静态呼吸）；sleep/relax 为 336×378 格、baselineY=370，分别按 `XIAO_XI_SLEEP_DRAW_HEIGHT_RATIO=(176/200)×(378/367)`、`XIAO_XI_SPORT_RELAX_DRAW_HEIGHT_RATIO=(176/200)×(378/340)` 绘制（128 下目标矩形 103×116 / 111×125）。固定睡觉雪碧图仅 rest 穿搭使用；运动休闲 40 帧补间图（工作区同期改动，manifest 2.0.0，8×5 格 2688×1890）沿用同一 340 比例、所有穿搭共用。
+- **静态核对**：新增 `docs/evidence/xiaoxi-calm-sleep-relax-20270101/compare_calm_sleep_relax.py`，只读资源输出 `metrics.json`（24 项检查全通过）与同一 visualSize=128 参考站位对照图 `compare-calm-sleep-relax.png`。结果：sleep/relax 8 帧单帧 PNG 与雪碧图切格逐像素一致、无贴边裁切、底行全部 y=370；第 0 帧渲染内容高 sleep 112.62px（Δ−0.02）、relax 关键帧与 40 帧补间首格 112.43px（Δ−0.21）；基线偏差 0.45/0.64px，头中心 X 偏 +1.40/+1.06px；96/160/192 显示尺寸下高度差 ≤0.42px；rest `idle_1` 对 sleep_0/relax_0 剪影 IoU 0.8066/0.8570、调色板交集 0.7761/0.7841（rest 对其它穿搭 idle 为 0.916–0.962 / 0.645–0.761）；sleep 熟睡躺姿帧调色板 0.63–0.65 为被褥占比变化。
+- **实机验收**：新增 `tests/e2e/xiaoxi_calm_sleep_relax_size_verify.mjs`（Edge headless 1280×720 DPR=1 + Vite dev + mock `/api`，rest 穿搭）`allOk=true` 21 项：calm 走 `Bitmap:1600x800` 200×200 格（128×128，idle_1 或眨眼 idle_3）；relax 首帧 `Bitmap:2688x1890` 格 (0,0) 336×378 → 矩形 `1177,586,111,125`；sleep 首帧 `Bitmap:1344x756` 格 (0,0) → 矩形 `1181,594,103,116`；画布 α>128 包围盒 calm 62×112（呼吸采样 112–114）、relax 60×113、sleep 57×112，顶/底边差 ≤1px，矩形中心差 0.5px；实机 IoU 0.874/0.796、调色板交集 0.736/0.736；relax 5.6s 自动退出、rest 模式生效；0 失败请求 / 0 console error。截图与 `e2e/report.json` 存上述证据目录。
+- **测试修正与回归**：`tests/e2e/xiaoxi_sleep_verify.mjs` 原前置 `study` 穿搭与“固定睡觉图仅休息装”路由不符导致 `enterTimeline[0]` 崩溃，已改为 `rest` 穿搭并等待 `/assets/outfits/rest/spritesheet_all.png`，复跑 13 项 checks 全 true、`ALL_OK=true`。定向 Vitest 8 文件 49 项通过（`xiaoxiSleep` 11、`xiaoxiSportRelax` 8、`xiaoxiOutfits` 9、`xiaoxiOutfitActionFx` 10、`xiaoxiActionRendererImages` 2、`XiaoXiPetLiving` 1、`XiaoXiWardrobe` 4、`actions` 4）；`npm run typecheck` exit 0；`npm run build` exit 0（首次因并行构建同时清空 `dist` 报 `ENOTEMPTY`，重跑成功）。
+- **观察（不影响一致结论）**：① 运动休闲 40 帧共用休息装素材，非休息装触发时与当前穿搭 calm 服装不同（同期改动已记录的取舍）；② 40 帧补间图 `stretch-lean` 第 23–26、28–31 帧鞋底低于基线 2–5 行（画布 ≤1.7px，距格底仍有 2 行，无裁切）；③ sleep 整数矩形脚底比 calm 高约 0.6px。未改任何源码/资源图片；清理了临时检查目录与探针脚本；未提交/推送。
+
+## 招手和应援单次播放、原散步模式复测
+- 预设与行动流招手、应援均只播一次，显式选预设重置悬停留下的动画相位。保留现有穿搭与巡逻控制器。
+- 根目录 node tests/e2e/xiaoxi_once_patrol.mjs 无头 Edge 虚构会话通过。两次选择招手、两次悬停、应援与打卡均记录 0..7 单轮。散步重复开启，左右边界 x=268、1172 折返，应援后恢复行走，关闭站定。另观察当前版本运动休闲 40 帧单次及睡眠 012345675675，未改两者逻辑。
+- frontend 针对动作、行动流、桌宠、助手、巡逻、休闲、睡眠的 7 文件 172 测试通过，npm run build 通过。
+
+## 2027-01-01 00:50～01:25 小析行动流「画风/尺寸一致性」审查与逐动作身高修复
+
+- **背景**：用户录屏反馈招手状态与初始待机（安静陪伴）观感不一致、"被拉伸大"。逐帧测量与源素材审计结论：
+  1) 站立可见身高不一致是渲染层问题——全局单一 `XIAO_XI_ACTION_VISUAL_HEIGHT_RATIO = 1.09` 对内容占比不同的素材套用同一比例，实测 sad 偏大 +7.9%、angry_pout +5.3%、happy 偏小 -5.3%、cheer -4.4%（wave/neutral_wave 恰好一致）；
+  2) wave_8f 系列素材头身比偏 Q（裙装相对高度 0.125 vs 基准 0.32），为素材层面差异，代码不可修，需按底图重新生成（用户已另出「底图统一」新版素材，接入 langcore-live2d-studio，见该仓库记录）。
+- **修复**：`xiaoxiActionFlow.ts` 新增逐动作 `visualHeightRatio` 字段（配置唯一事实源）与 `XIAO_XI_ACTION_IDLE_CONTENT_RATIO = 0.88` 基准；`computeXiaoXiActionDrawRect` 改用 `action.visualHeightRatio ?? 全局默认`。六条行动流按 PNG alpha 实测站立帧内容高精确设置：neutral_wave 1.096（607/756）、happy 1.165（571/756）、angry_pout 1.044（637/756）、sad 1.016（655/756）、wave 1.095（360/448）、cheer 1.146（344/448）；`validateXiaoXiActionLibrary` 增加 [0.5,2] 区间校验。
+- **验证**：新增单测「站立身高一致性」（内容占比 × ratio = 0.88，偏差 ≤0.5%）并同步既有断言；`vue-tsc --noEmit` exit 0；全量 Vitest 102 文件 / 887 项通过；`npm run build` exit 0。无头浏览器实测（`tests/e2e/xiaoxi_style_consistency_verify.mjs`，真实画布 alpha 包围盒，脚底基线一致）：修复前 happy 0.947 / angry_pout 1.053 / sad 1.079 / cheer 0.956，修复后六条行动流全部 1.0088（统一 +1px 量化偏差，≤1%）；`tests/e2e/xiaoxi_action_flow_verify.mjs` 六条 allOk=true（切片/锁/冷却/回 idle 无回归）。证据 `docs/evidence/xiaoxi-action-flow-20261231/style-consistency/`（前后 report.json、对比条图、render_scale_compare.png）。未改后端/素材文件；未提交。
+
+## 2027-01-01 01:33～01:40 小析「底图统一版」4 套招手雪碧图替换到本工作区前端 + 无头浏览器校验
+
+- **需求**：用户要求把统一底图/统一身高（316–319px）的 4 套 8 帧透明底招手雪碧图应用到本工作区前端，替换旧版/变形招手素材，并做无头浏览器校验。
+- **替换**（`frontend/public/characters/xiaoxi/actions/`，均与源逐字节一致）：`wave_sport_8f.png`←卫衣版、`wave_training_8f.png`←训练装版、`wave_review_8f.png`←复习装版、`wave_rest_8f.png`←休息装版、`wave_8f.png`（默认回退）←卫衣版。旧版为 calm 归一化产物（站立帧内容高 360/364 且不一致）。
+- **配置**：`xiaoxiActionFlow.ts` wave `visualHeightRatio` 1.095→**1.2437**（0.88×448÷317，新站立帧 317/448），保证招手站立身高 = 安静陪伴 idle 112.64px@visualSize 128；`xiaoxiActionFlow.test.ts` 断言同步。
+- **静态 QA**（`C:/Users/ASUS/Desktop/1/_xiaoxi_wave_4pack_unified_qa.py`）：4 图 1536×448 RGBA、四角透明、无裁边、y_max=447、高度 316–319 跨套极差 ≤1px、脚部质心（α≥128 加权底 24px）偏移 0.62–0.96 ≤1.0；拼图 `_xiaoxi_wave_4pack_unified_contact_sheet.png`。
+- **无头校验**：`tests/e2e/xiaoxi_wave_outfit_size_verify.mjs` 扩展 4 项断言（服务端 PNG f0 内容高 317±2——页内 canvas 回读有 ±1~2 alpha 舍入差实测 318/318/319/318；绘制缩放=0.355343；待机/招手画布 α>128 包围盒 112–113px 高差 ≤3px）并输出到 `docs/evidence/xiaoxi-wave-unified-20270101/`（report.json + 4 截图 + README）。结果 **allOk=true**（7 项汇总全过：按服装取图、帧序 0→7、回 idle、动作锁、四套缩放一致、0 失败请求、0 console error）。
+- **回归**：`xiaoxiActionFlow.test.ts` 10 项通过；`npm run typecheck` exit 0；`npm run build` exit 0。
+- 观察：页内 `createImageBitmap+getImageData` 回读 alpha 与 PIL 存在 ±1~2 舍入差，断言用 317±2；同轮 langcore-live2d-studio 仓库已同步替换（wave_sport/training/review/rest/default.png + pack.json 按服装映射），见其仓库 QA `_xiaoxi_wave_4pack_unified_qa_result.json`。
+
+## 2027-01-01 01:44 旧版/变形招手素材与中间产物清理（经确认，均送回收站）
+
+- 工作区：`docs/evidence/xiaoxi-wave-calm-unify-20270101/`（6.2MB，含 before/ 5 张旧 360/364 素材、normalize/compare 脚本、旧版 e2e 截图）、`docs/evidence/xiaoxi-wave-outfit-size-20261231/`（旧变形素材时期 e2e 证据，已被 xiaoxi-wave-unified-20270101 取代）、`docs/evidence/xiaoxi-action-flow-20261231/style-consistency/backup-old-wave/`。
+- Desktop/1：`_xiaoxi_wave_qa.py/_result.json`、`_xiaoxi_wave_4pack_qa.py/_result.json`、`_xiaoxi_wave_contact_sheet.png`、`_xiaoxi_wave_default_qa.py/_result.json`、`xiaoxi_wave_8frames.jpg`（最老变形 JPG 备份）。
+- 保留：`_xiaoxi_wave_4pack_unified_*`（当前新版 QA 证据）、`xiaoxi-neutral-wave-repair-20261231`（neutral_wave 修复证据，非招手素材）。
+- 复核：工作区与 Desktop/1 已无任何 360/364 旧素材文件；代码/文档无指向已删路径的活引用；当前前端仅引用 wave_{outfit}_8f.png 与 wave_8f.png（底图统一版 316–319px）。
+
+## 2027-01-01 01:28～01:45 小析「底图统一」卫衣招手素材接入本工作区前端 + 无头浏览器校验
+
+- **素材接入**：`Desktop/1/小析_卫衣招手_底图统一_8帧_1536x448_透明底.png`（1536×448 RGBA 真透明，与初始 sport 穿搭同款服装/画风，头身比对齐穿搭基准）就地替换 `frontend/public/characters/xiaoxi/actions/wave_8f.png` 与 `wave_sport_8f.png`（与源字节一致，sha12 `5103e6d737c0`；旧版已备份至 `docs/evidence/xiaoxi-action-flow-20261231/style-consistency/backup-old-wave/`）。帧级 QA（复用 `_xiaoxi_wave_default_qa.py`）：8 帧全部脚底贴 y=447、高 317–318（波动 1）、无边缘裁切（x_max≤189<191）、脚部质心偏移 ≤0.8px、四角/顶带 alpha=0 → ok=true。并行会话同期将 `wave_{training,review,rest}_8f.png` 也替换为统一画风版本（内容高同 317）并把 wave `visualHeightRatio` 定为 1.2437（0.88×448÷317）、同步单测断言；本轮确认无冲突后撤掉了临时加的逐变体比例字段（全变体内容高已一致，无需 per-outfit 覆盖）。
+- **无头浏览器校验**：
+  1. `tests/e2e/xiaoxi_style_consistency_verify.mjs` 修复 idle 呼吸相位测量噪声（单次采样 → 覆盖呼吸周期 12 次采样取站立最高帧）；修复后实测六条行动流站立身高比全部 **1.0088**（统一 +1px 量化偏差，≤1%），脚底基线一致，0 console error。
+  2. `tests/e2e/xiaoxi_action_flow_verify.mjs` 修复过时的 cheer 期望（并行会话已把 cheer 改为 loop:false 单次播放，脚本仍按旧 loop:true 验证回绕导致整体 allOk=false）：cheer 改走与其余行动流相同的单次校验路径，删除 checkLoopFlow。重跑 `allOk=true`（6 条全过：切片 192×448/336×756 不跨格、8/4 帧全用到、动作锁拒绝、播完回 idle、冷却拒点、冷却后可复播），10 个行动流资源全 200、0 404、0 console error，脚本 exit 0。
+  3. 全量 Vitest 曾有 1 项失败：并行会话在 `XiaoXiRigCanvas.vue` 新增 `watch(props.pet.framePreset)` 而 `XiaoXiPetLiving.test.ts` 的 pet mock 缺该字段（挂载即抛错，与本轮素材替换无关）；已补 mock `framePreset: ref('auto')`。修复后全量 **102 文件 / 887 项通过**。
+- **验证汇总**：`vue-tsc --noEmit` exit 0；`npm run build` exit 0 且 `dist/characters/xiaoxi/actions/wave_8f.png`、`wave_sport_8f.png` 与源字节一致；目检截图（`live-wave-playing.png`、`style-consistency/strip_zoom_unified.png`）新卫衣招手与「安静陪伴」初始模型画风/身高一致。未改后端；未提交。
+
+## 2027-01-01 01:51～02:00 摸摸头「触碰即触发」修复 + 摸头身高比例校准 + 无头浏览器校验
+
+- **问题 1（触碰即摸头）**：并行会话把 `blinkSignal` 改接为摸头 16 帧雪碧图播放通道（`XiaoXiRigCanvas.vue` watch blinkSignal → headpatActive），但 `pointer.ts` 的 `onHoverStart()`（FAB `@mouseenter`）仍按旧语义调用 `ctx.triggerBlink()` → 悬停/触碰桌宠即播放摸头，抢占行动流。修复：移除 hover 路径的 `triggerBlink()`（`pat()` 内的调用保留，摸头按钮/双击为唯一触发源）；`useXiaoXiPet.test.ts` 用例同步改为「pat 递增、hover 不递增」。
+- **问题 2（摸头比例不一致）**：`drawHeadpatFrame` 原用 `scale = visualSize / 448`（无补偿），摸头站立帧可见身高仅 0.71×visualSize，比 idle（0.88×visualSize）小约 19%。修复：`xiaoxiActionFlow.ts` 新增摸头素材配置层（`XIAO_XI_HEADPAT_FRAME_*`、`XIAO_XI_HEADPAT_STANDING_CONTENT_HEIGHT`、`resolveXiaoXiHeadpatVisualHeightRatio`）；素材 alpha>10 实测站立帧内容高 sport/training=316、review/rest=317（16 帧全部脚底贴 y=447、无裁切，与统一画风一致）→ 比例 1.2476/1.2437（与 wave 1.2437 同源）；`drawHeadpatFrame` 按「实际命中的穿搭素材」解析比例，scale = visualSize × ratio ÷ 448，等比不变形。
+- **新增单测**（`xiaoxiActionFlow.test.ts` +2）：摸头 4 套雪碧图 IHDR 规格（3072×448 RGBA 16 格）；逐穿搭比例 × 内容高 = 0.88×128（与 idle 基准一致）、未知穿搭回退 sport。
+- **无头浏览器校验**（新增 `tests/e2e/xiaoxi_headpat_verify.mjs`，Edge headless，真实画布 alpha 包围盒）：`allOk=true, exit 0`——① hover 24 采样最大身高 115 ≤ idle 114×1.05（不再触发摸头）；② 双击摸头播放（max 138 = 中段抬手帧 ≈ idle×1.21）且站立帧 min 114 = idle（比例修复生效）、播完回 114；③ wave 回归 115/114 = 1.0088；④ 4 套 headpat 资源全 200、0 console error。截图 `docs/evidence/xiaoxi-action-flow-20261231/headpat-verify/`。
+- **验证汇总**：全量 Vitest **102 文件 / 890 项通过**；`vue-tsc --noEmit` exit 0；`npm run build` exit 0。未改后端；未提交。
+
+## 2027-01-01 02:00～02:15 「摸摸头按钮」显示成花球（cheer）问题修复 + 无头浏览器校验
+
+- **根因**：互动卡「摸摸头」按钮（`.xiaoxi-companion__action[data-topic="pet"]`）走 `interact('pet')`，其中调用 `pet.react()`（来自 `useXiaoXiPet` 返回对象 `...base` 展开的 `useMascotPet.react()`），它把 `override` 设为 `react`(900ms→`happy`) → `base.state='react'/'happy'` → `rawFrame` computed（useXiaoXiPet 第1193行 `state==='react'||'happy' → 'pom_cheer'`）与 `resolveAction`（第22行 `state==='react'||'happy' → 'cheer'`）双双映射成「举花球」；且未递增 `blinkSignal`，摸摸头 16 帧动画根本没播放。双击桌宠走 `pointer.ts` 的 `pat()`，其中同样残留 `base.react()` + `playCues(wave_happy/heart_hands)`（旧版 SVG 立绘表情通道），会让 `action` 变非 idle → `XiaoXiRigCanvas` 第711行 watch 关闭 `headpatActive`，花球/招手抢占摸摸头。
+- **修复**：
+  1. `pointer.ts` `pat()` 移除 `base.react()` 与 `playCues([...])`，只保留 `triggerBlink()`（递增 blinkSignal → 16 帧摸摸头雪碧图）+ 摸摸头气泡——纯 headpat 通道，state/action 不再被 react/happy 污染。
+  2. `XiaoXiAssistant.vue` `interact('pet')` 把 `pet.react()` 改为 `pet.pat()`，让「摸摸头」按钮走与双击一致的 headpat 通道；`companion.say({...reaction})` 文案保留（“比个心”）。
+  3. `XiaoXiAssistant.test.ts`「双击桌宠摸摸头」用例更新：`data-pet-state` 断言从 `react→happy→idle` 改为全程 `idle`（react 不再污染 state），并保持气泡显示/冷却断言。
+- **校验**（新增 `tests/e2e/xiaoxi_headpat_button_verify.mjs`，Edge headless，真实画布 alpha 包围盒 + `__XIAOXI_ACTION_FLOW__.snapshot()`）：点击「摸摸头按钮」后 `actionStaysIdle=true`（24 次采样全程 idle，无 cheer/wave）、`patPlayed=true`（摸头中段帧 138px > idle 114px×1.1）、`patReturnsToIdle=true`（after 114=idle）、4 套 headpat 资源全 200、0 console error → `allOk=true, exit 0`。回归：`xiaoxi_headpat_verify.mjs`（双击）allOk=true 无回归。
+- **验证汇总**：全量 Vitest **102 文件 / 890 项通过**；`vue-tsc --noEmit` exit 0；`npm run build` exit 0。未改后端；未提交。
+
+## 2027-01-01 02:16～02:34 小析「运动休闲」侧向拉伸脚部穿模/抽搐修复（Health Check，未提交）
+
+- **问题**：录屏 18.5–20.2s「双臂上举左右侧向拉伸」段双脚交替下沉、鞋底压进阴影/地面线并左右抽动。根因是旧 40 帧运行时雪碧图 `xiaoxi_relax_anim_sheet.webp` 的侧倾帧由整身（含腿脚）绕脚底锚点 ±8° 旋转生成，单帧仅 80–125ms；alpha 实测帧 23/24/25/26 右脚底边到 371/373/373/371、帧 28/29/30/31 左脚底边到 372/375/375/372（低于基线 y=370 最多 5px，低于基线像素最多 77 个），叠加整身左右平移形成穿模与抽搐。
+- **修复**：运行时切回 8 帧干净关键帧 `xiaoxi_relax_sheet.png`（4×2、1344×756、单格 336×378、baselineY=370、anchor 0.5/1.0，`XIAO_XI_SPORT_RELAX_ASSET_VERSION='sport-relax-clean-v3-20270101'`，manifest 3.0.0）：`xiaoxiSportRelax.ts` 8 帧一次性时长 `[550,1050,750,700,600,650,700,600]` 共 5600ms；`XiaoXiRigCanvas.vue` 的 `drawSportRelaxFrame` 单层全不透明绘制 8 帧并叠加受限 60fps 呼吸/缓动微动；侧倾交由专用干净关键帧 `relax_5.png`（右倾）/`relax_6.png`（左倾）承担，8 张关键帧 alpha 底边均严格为 y=370（y>=371 无像素），不再请求/绘制旧 40 帧整身旋转图。
+- **验证**：新增 `tests/e2e/xiaoxi_relax_foot_fix_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`allOk=true`（12/12）：仅请求 `/assets/relax/xiaoxi_relax_sheet.png`（200），旧 webp 未请求、`Bitmap:2688x1890` 绘制 0 次；帧序严格 0..7 单轮不循环；停留 534/1052/752/701/601/651/701ms；117 次真实画布 alpha>128 采样字符底边相对脚底锚点最大向下偏差 0.857 CSS px（整像素栅格化），帧 5（14 次）/帧 6（15 次）脚底底边范围均 0px；0 console error、0 bad response。`npx vitest run src/config/__tests__/xiaoxiSportRelax.test.ts --maxWorkers=1` 9/9 通过；`npx vue-tsc --noEmit` exit 0；`npm run build` exit 0（28.12s，dist 含 `assets/relax/xiaoxi_relax_sheet.png` 894,018B）。证据 `docs/evidence/xiaoxi-relax-foot-fix-20270101/`（README.md、report.json、before-after-lean-frames.png、live-canvas-frames-4-7.png、relax-frame4..7.png）。
+- **边界**：仅 Edge headless 1280×720；未改后端/数据库/评分/权限/AI 抽屉布局，未新增依赖，未提交/推送。
+
+## 2027-01-01 02:20～02:40 小析运动装（sport）睡眠模式升级为 16 帧（4×4）雪碧图（未提交）
+
+- **源素材**：本机未找到原述 1024×1024 透明 4×4 源图；按 0..15 帧序（抱被站立→犯困→哈欠→枕头→蹲下→展被→盖腿→拉被→后仰→躺倒→枕好→z→zZ→红脸→zZZ→Z 变淡）生成 1536×1536 4×4 源图 `C:\Users\ASUS\Desktop\1\xiaoxi_sleep_16frames_src.png`。`frontend/scripts/preprocess_xiaoxi_sleep.py`（sport profile，与并行会话的 review 20 帧 profile 共存）同时兼容 RGBA 透明源与近白底 RGB 源：四边泛洪去背、`clean_low_alpha_noise`、全局统一缩放 0.933718、逐帧底边对齐 baselineY=370 且水平居中 x=168，导出 `public/assets/sleep/xiaoxi_sleep_sheet.png`（1344×1512，单格 336×378，16 帧）、`sleep_0.png`~`sleep_15.png`、`manifest.json`（version 2.0.0，standingFrameContentHeight 313，drawHeightRatio 1.062748）。旧 8 帧 rest 睡眠资源平移至 `public/assets/sleep/rest/`。
+- **配置与状态机**（`frontend/src/config/xiaoxiSleep.ts`）：`XIAO_XI_SLEEP_ASSET_VERSION='sleep-v2-20270101'`；`XIAO_XI_SLEEP_SHEET`（1344×1512、4×4、336×378、16 帧、baselineY 370、anchor 0.5/1.0）；ENTER=[0..11] @250ms/帧、LOOP=[12..15] @700ms/帧、WAKE=140ms/帧（从当前 enter 索引逆序回落）；`XIAO_XI_SLEEP_DRAW_HEIGHT_RATIO=(176/200)*(378/313)≈1.0627`；`resolveXiaoXiSleepSheetRoute(packId)`：sport/未知→16 帧新图，rest→旧 8 帧（`XIAO_XI_REST_SLEEP_*`），training→程序化，review→并行会话的 20 帧学习服图；`XiaoXiSleepAnimator` 纯 rAF 钳制 dt 推进，支持 wake 中途打断与幂等。
+- **渲染**（`frontend/src/components/XiaoXiRigCanvas.vue`）：`drawSleepFrame` 统一按单格 336×378 切片、整数矩形、底边中心锚定，绘制前完整 DPR clearRect + `globalAlpha=1`/`globalCompositeOperation='source-over'`，呼吸改单一等比缩放（不再非等比拉伸）；拖拽/拎起/坠落/巡逻/转向时重置睡眠动画器与时钟，sportRelax、legacy 预设、换装重置与 `prefers-reduced-motion` 兼容保持。
+- **测试与探针**：`xiaoxiSleep.test.ts` 25 项通过（覆盖 0..15 钳制、enter→loop 自动切换、wake 中途打断回落、16f/rest 绘制矩形与比例一致性），`xiaoxiSportRelax.test.ts` 9 项通过；`npm run typecheck` exit 0；`npm run build -- --emptyOutDir false` exit 0（dist 产物哈希与 public 一致）。Edge headless 实测（见 `docs/evidence/xiaoxi-sleep-16f-20270101/`）：sport 帧序 `0..11→12..15→12..15`，enter 250–251ms/帧、loop 701–702ms/帧，wake `11..0`（133–151ms/帧）后回 idle，rest 仍走旧 8 帧，0 console error。同步调整 e2e 中旧睡眠路径到 `/assets/sleep/rest/`（`xiaoxi_sleep_verify.mjs`、`xiaoxi_calm_sleep_relax_size_verify.mjs`、`compare_calm_sleep_relax.py`、`xiaoxi_outfit_all_verify.mjs` 多睡眠雪碧图标签）。
+- **边界**：未改后端/数据库/权限/评分/AI 抽屉布局，未新增依赖，未提交/推送。
+
+## 2027-01-01 02:20～02:46 小析桌宠「L0–L5 图层建模 + idle→wave 动作切帧稳定性」修复（未提交）
+
+- **改动范围**：仅前端小析桌宠/助手模块（`xiaoxiActionFlow.ts`、`xiaoxiActionRenderer.ts`、`xiaoxiActionFlowMachine.ts`、`xiaoxiOutfitActionFx.ts`、`xiaoxiOutfitActionRenderer.ts`、`XiaoXiRigCanvas.vue`、`useXiaoXiPet.ts` 及对应测试），未改后端/数据库/权限/评分/AI 抽屉布局，未修改 `frontend/public/characters/xiaoxi/actions/*.png` 素材。
+- **实现**：L0 地面椭圆阴影 → L1 脚底锁定 + L2 躯干呼吸 + L3 头部阻尼 + L4 手臂前景（合并为单次 `drawImage` 的 `single-calibrated-frame`，不做帧间 alpha 淡化）→ L5 可选状态特效；每帧物理像素 `clearRect` + 复位 `globalAlpha/globalCompositeOperation/shadow/filter`。wave 四套 × 8 帧逐帧校准（contentHeight / bottomPaddingPx / footCenterOffsetX / headCenterOffsetX / anchorOffsetX / anchorOffsetY），`anchorOffsetY - bottomPaddingPx = 1.8` 源 px，f4 headCenterOffsetX 统一修正为 +6.5 并配更负 anchorOffsetX；帧间 X 重心 38ms 指数阻尼、垂直基线即时锁定；单一等比缩放。新增 `idle → transition(110ms 当前穿搭同源 idle_1 微呼吸 1→1.012→1) → playing(8 帧 wave)` 相位与总时长 1110ms。
+- **实跑发现并修复**：① 显式 wave 预设素材异步加载耗时吃掉过渡缓冲并跳过起始帧 → 素材未就绪时冻结动作时钟、仅画当前穿搭 idle_1 占位；② 兜底定时器在慢加载穿搭 review 截断 f7 → Canvas 可见时由 Canvas 播完调 `finishOneShot`，兜底定时器加 600ms 宽限（纯 DOM/单测环境仍按原准确时长）；③ reducedMotion 下显式 wave `waveTransitionMs` 归零，与兜底定时器口径一致。
+- **实测**：新增 `tests/e2e/xiaoxi_action_layers_verify.mjs`（Edge headless + Vite dev + mock API）`allOk=true`：4 套均完整经过渡（111–140ms、scale 峰值 1.0119）→ 8 帧 wave 全到齐（sx 0..1344）、alpha=1/source-over、过渡首帧 e/f 与 calm idle_1 完全一致、reducedMotion 仅静态帧 0 且无微呼吸、0 console/pageerror、0 bad response。像素复核（`xiaoxi_action_layers_pixel_audit.py` → `pixel-audit.json`、`contact-calm-vs-wave.png`）：4 套脚底底线 y=158 与 calm 偏差 0px；8 帧脚底中心 X 波动 0.67–1.22 CSS px、相对 calm 最大偏移 0.67–1.00；头中心 X 波动 1.88–2.15、相对 calm 最大偏移 2.08–2.32。证据目录 `docs/evidence/xiaoxi-action-layers-20270101/`。
+- **验证汇总**：`vue-tsc --noEmit` exit 0；`vitest run xiaoxi XiaoXi` 20 文件 / 250 项通过；`npm run build` exit 0（30.75s）；未提交/推送。

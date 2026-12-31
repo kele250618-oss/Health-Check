@@ -25,15 +25,18 @@ await page.route((url) => url.pathname.startsWith('/api/'), (route) => {
   return route.fulfill({ json })
 })
 const errors = []
-page.on('pageerror', error => errors.push(error.message))
+page.on('pageerror', error => {if(!errors.length)console.log(error.message);errors.push(error.message)})
+page.on('response', r => { if(r.status()>=400) console.log(r.status(),r.url().slice(-75)) })
 await page.addInitScript(() => {
   localStorage.setItem('xiaoxi.pet.patrol.v1', 'off')
+  if (!localStorage.getItem('xiaoxi.pet.wardrobeOutfit.v1')) localStorage.setItem('xiaoxi.pet.wardrobeOutfit.v1', 'sport')
+  localStorage.setItem('xiaoxi.pet.wardrobeManual.v1', '1')
   window.trace = []
   const draw = CanvasRenderingContext2D.prototype.drawImage
   CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
     if (this.canvas.classList.contains('xiaoxi-rig-canvas')) {
-      const name = img.src?.match(/pet\/actions\/(\w+)\.png/)?.[1] ?? img.width + 'x' + img.height
-      const cell = args[0] / 336 + args[1] / 378 * 4
+      const name = img.src?.match(/actions\/(wave|cheer|walk)[_.]/)?.[1] ?? img.width + 'x' + img.height
+      const cell = img.width === 1536 ? args[0] / 192 : args[0] / 336 + args[1] / 378 * (img.width / 336)
       const id = name + ':' + cell
       if (window.trace.at(-1) !== id) window.trace.push(id)
     }
@@ -43,7 +46,8 @@ await page.addInitScript(() => {
 await page.goto(server.resolvedUrls.local[0] + 'student/history')
 const fab = page.locator('.xiaoxi-fab').first()
 const moveAway = () => page.mouse.move(10, 10)
-await page.waitForFunction(() => window.trace.some(id => id.startsWith('idle:')))
+await page.waitForFunction(() => window.trace.length > 0,null,{timeout:16000}).catch(async err=>{console.log(await page.locator('body').innerText().then(t=>t.slice(0,180)),await fab.count());throw err})
+await page.waitForTimeout(2100)
 async function preset(id) {
   await fab.click({ button: 'right', force: true })
   await page.locator('[data-action="preset"]').click()
@@ -72,6 +76,17 @@ await page.evaluate(() => {
   window.dispatchEvent(new CustomEvent('xiaoxi:pet-event', { detail: { type: 'check-in-done' } }))
 })
 await verifyOnce('cheer')
+for (let pass = 1; pass <= 2; pass++) {
+  await moveAway()
+  await page.waitForTimeout(350)
+  await page.evaluate(() => { window.trace = [] })
+  await fab.hover()
+  console.log('hover', pass)
+  await verifyOnce('wave')
+}
+await moveAway()
+await preset('walking')
+await page.waitForTimeout(900)
 await preset('walking')
 const states = []
 for (let i = 0; i < 330; i++) {
@@ -88,9 +103,41 @@ for (const key of ['walk-left','turn-left','walk-right','turn-right']) assert.ok
 assert.equal(await page.evaluate(() => window.trace.some(x => x.startsWith('walk:'))), false)
 await preset('cheer')
 await verifyOnce('cheer', 'walk')
+async function toggle(mode) {
+  await fab.click({ button: 'right', force: true })
+  const button = page.locator('[data-action="' + mode + '"]')
+  if (mode === 'patrol') assert.equal(await button.getAttribute('aria-checked'), 'true')
+  await page.evaluate(() => { window.trace = [] })
+  await button.click()
+  await moveAway()
+}
+await toggle('patrol')
+await page.waitForTimeout(500)
+const start = (await fab.boundingBox()).x
+await page.waitForTimeout(1200)
+assert.equal((await fab.boundingBox()).x, start)
+assert.equal(await fab.getAttribute('data-patrol-state'), 'idle')
+console.log('patrol stopped at', start)
+await toggle('leisure')
+await page.waitForTimeout(7500)
+const relax = await page.evaluate(() => window.trace.filter(x => x.startsWith('2688x1890:')).map(x => Number(x.split(':')[1])))
+console.log('leisure',relax.length,relax.at(-1))
+assert.deepEqual(relax, Array.from({length:40}, (_,i)=>i))
+await page.evaluate(() => {
+  localStorage.setItem('xiaoxi.pet.wardrobeOutfit.v1', 'rest')
+  localStorage.setItem('xiaoxi.pet.wardrobeManual.v1', '1')
+})
+await page.reload()
+await page.waitForFunction(() => window.trace.length > 0,null,{timeout:16000}).catch(async err=>{console.log(await page.locator('body').innerText().then(t=>t.slice(0,180)),await fab.count());throw err})
+await page.waitForTimeout(2100)
+await toggle('rest')
+await page.waitForTimeout(7800)
+const sleep = await page.evaluate(() => window.trace.filter(x => x.startsWith('1344x756:')).map(x => x.split(':')[1]).join(''))
+console.log('sleep',sleep)
+assert.ok(sleep.startsWith('01234567567'))
+await toggle('rest')
 assert.deepEqual(errors, [])
 } finally {
   await browser?.close()
   await server.close()
 }
-

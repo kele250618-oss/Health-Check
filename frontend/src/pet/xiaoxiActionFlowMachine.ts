@@ -5,6 +5,8 @@ import {
   XIAO_XI_ACTION_MAX_DELTA_MS,
   resolveXiaoXiActionDurationMs,
   resolveXiaoXiActionFrameIndex,
+  resolveXiaoXiActionTotalDurationMs,
+  resolveXiaoXiActionTransitionMs,
   type XiaoXiActionFlowConfig,
   type XiaoXiActionFlowId,
 } from '@/config/xiaoxiActionFlow'
@@ -23,6 +25,8 @@ import { clampPetDeltaMs } from '@/pet/PetAnimationFSM'
 
 export type XiaoXiActionState = 'idle' | XiaoXiActionFlowId
 export type XiaoXiActionRejectReason = 'unknown' | 'locked' | 'cooldown'
+/** 行动流播放阶段：idle 空闲；transition 入场过渡缓冲（如 idle→wave 先停 idle_1 110ms）；playing 正式逐帧。 */
+export type XiaoXiActionFlowPhase = 'idle' | 'transition' | 'playing'
 
 export interface XiaoXiActionFlowSnapshot {
   state: XiaoXiActionState
@@ -33,6 +37,10 @@ export interface XiaoXiActionFlowSnapshot {
   progress: number
   playing: boolean
   cooldownRemainingMs: number
+  /** 当前阶段（transition 期间保持过渡缓冲帧，不推进行动流帧号）。 */
+  phase: XiaoXiActionFlowPhase
+  /** 入场过渡缓冲总时长（ms；无过渡为 0）。 */
+  transitionMs: number
 }
 
 export interface XiaoXiActionFlowMachineOptions {
@@ -102,7 +110,12 @@ export class XiaoXiActionFlowMachine {
 
   get snapshot(): XiaoXiActionFlowSnapshot {
     const cfg = this.currentAction
-    const duration = cfg ? resolveXiaoXiActionDurationMs(cfg) : null
+    const duration = cfg ? resolveXiaoXiActionTotalDurationMs(cfg) : null
+    const transitionMs = cfg ? resolveXiaoXiActionTransitionMs(cfg) : 0
+    let phase: XiaoXiActionFlowPhase = 'idle'
+    if (cfg && this.actionId !== null) {
+      phase = transitionMs > 0 && this.elapsed < transitionMs ? 'transition' : 'playing'
+    }
     return {
       state: this.state,
       actionId: this.actionId,
@@ -111,6 +124,8 @@ export class XiaoXiActionFlowMachine {
       progress: cfg && duration ? Math.min(1, Math.max(0, this.elapsed / duration)) : 0,
       playing: this.actionId !== null,
       cooldownRemainingMs: this.cooldownRemaining,
+      phase,
+      transitionMs,
     }
   }
 
@@ -159,15 +174,23 @@ export class XiaoXiActionFlowMachine {
       return this.snapshot
     }
     this.elapsed += dt
-    const duration = resolveXiaoXiActionDurationMs(cfg)
-    if (!cfg.loop && duration !== null && this.elapsed >= duration) {
-      // 非循环行动流播完：停在末帧后回落到 nextState（idle），并开始冷却计时。
-      this.elapsed = duration
-      this.frameIndex = resolveXiaoXiActionFrameIndex(cfg, duration)
+    const transitionMs = resolveXiaoXiActionTransitionMs(cfg)
+    const totalDuration = resolveXiaoXiActionTotalDurationMs(cfg)
+    if (!cfg.loop && totalDuration !== null && this.elapsed >= totalDuration) {
+      // 非循环行动流播完（含入场过渡）：停在末帧后回落到 nextState（idle），并开始冷却计时。
+      const baseDuration = resolveXiaoXiActionDurationMs(cfg)
+      this.elapsed = totalDuration
+      this.frameIndex = resolveXiaoXiActionFrameIndex(cfg, baseDuration ?? 0)
       this.finishAction()
       return this.snapshot
     }
-    this.frameIndex = resolveXiaoXiActionFrameIndex(cfg, this.elapsed)
+    // 过渡缓冲期间不推进正式帧；过渡结束后以扣减后的有效播放时间计算帧号。
+    if (transitionMs > 0 && this.elapsed < transitionMs) {
+      this.frameIndex = 0
+      return this.snapshot
+    }
+    const actionElapsed = Math.max(0, this.elapsed - transitionMs)
+    this.frameIndex = resolveXiaoXiActionFrameIndex(cfg, actionElapsed)
     return this.snapshot
   }
 

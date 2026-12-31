@@ -1,4 +1,4 @@
-import { isOneShot, resolveAction, type Action } from '@/pet/actions'
+import { isOneShot, resolveAction, XIAO_XI_WAVE_FRAME_MS, XIAO_XI_CHEER_FRAME_MS, type Action } from '@/pet/actions'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { useMascotPet, type MascotPetApi } from '@/composables/useMascotPet'
 import {
@@ -33,7 +33,17 @@ import {
   type XiaoXiWardrobeSuggestionContext,
 } from '@/config/xiaoxiWardrobe'
 import type { XiaoXiLiftedFrameKey } from '@/config/xiaoxiOutfits'
-import { getXiaoXiActionFlow } from '@/config/xiaoxiActionFlow'
+import {
+  getXiaoXiActionFlow,
+  resolveXiaoXiActionTotalDurationMs,
+  resolveXiaoXiActionTransitionMs,
+  type XiaoXiActionFlowId,
+} from '@/config/xiaoxiActionFlow'
+import {
+  nextXiaoXiAutoAction,
+  nextXiaoXiAutoActionQuietMs,
+  XIAO_XI_AUTO_ACTION_HISTORY_SIZE,
+} from '@/pet/xiaoxiAutoActions'
 import {
   XiaoXiActionFlowMachine,
   type XiaoXiActionFlowSnapshot,
@@ -224,7 +234,7 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   patrolDomDirection: ComputedRef<'left' | 'right' | null>
   /** 「穿搭与帧预设」当前选择（auto/calm/walking/focus/cheer/rest），持久化到 localStorage。 */
   framePreset: Ref<XiaoXiFramePresetId>
-  setFramePreset: (preset: XiaoXiFramePresetId | string) => void
+  setFramePreset: (preset: XiaoXiFramePresetId | string, options?: { silent?: boolean }) => void
   /** 过渡到指定 64 帧状态：带最短停留保护、可选桥接帧（fall_air→dizzy_spin→pant_bend、pant_bend→drink_bottle）与排队。 */
   transitionTo: (nextState: XiaoXiPetFrame | string, opts?: XiaoXiTransitionOptions) => void
   /** 拖拽松手后的重力回弹到底部停靠动画进行中。 */
@@ -389,12 +399,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   // 手动「运动休闲 / 休息模式」持久偏好（与散步模式互斥，切换散步时自动让位）。
   const activityMode = ref<XiaoXiPetActivityMode>(loadXiaoXiPetActivityMode())
   // 「穿搭与帧预设」：固定在某个演示帧组；自动模式下跟随交互/业务状态。
-  // 固定预设期间暂停巡逻位移，避免站立/招手/睡眠帧在屏幕上横向滑动。
+  // 固定站立/招手/睡眠预设期间暂停巡逻位移；散步循环预设保留选中态并由 WalkController 驱动往返。
   const savedPreset = loadXiaoXiFramePreset()
-  const framePreset = ref<XiaoXiFramePresetId>(
-    isOneShot(savedPreset) || savedPreset === 'walking' ? 'auto' : savedPreset,
-  )
-  if (savedPreset !== framePreset.value) saveXiaoXiFramePreset('auto')
+  const framePreset = ref<XiaoXiFramePresetId>(savedPreset)
   // 慢跑/冲刺巡逻：可由外部事件或测试切换；开启时巡逻速度提升且使用 run 帧。
   const sprintMode = ref(false)
   /** 悬停/聚焦离开后延迟 150ms 才恢复散步，避免鼠标掠过边缘时巡逻抖动闪烁。 */
@@ -427,11 +434,14 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       panting.value = false
     }, durationMs)
   }
+  /** 行动流播放期间暂停散步位移：原地做完动作再自然继续巡逻，避免边滑步边播动作。 */
+  const autoActionHold = ref(false)
   /** 散步节奏：短巡逻后自然停步（idle 呼吸），再继续巡逻；交互/菜单/抽屉期间不推进。 */
   /** 交互/外部浮层造成的暂停（不含自然停步）。 */
   const interactionPaused = computed(
     () =>
       Boolean(options.drawerOpen?.()) ||
+      autoActionHold.value ||
       dragging.value ||
       settling.value ||
       pressed.value ||
@@ -441,7 +451,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       edgeTab.value ||
       waking.value ||
       activityMode.value !== null ||
-      framePreset.value !== 'auto',
+      (framePreset.value !== 'auto' && framePreset.value !== 'walking'),
   )
 
 
@@ -916,6 +926,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const actionMachine = new XiaoXiActionFlowMachine({
     onStateChange: (state) => {
       actionState.value = state
+      autoActionHold.value = state !== 'idle'
     },
     onReject: (reason) => {
       actionRejectReason.value = reason
@@ -949,6 +960,114 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     return actionMachine.snapshot
   }
 
+  // ---------------------------------------------------------------- 自动散步期间的自主动作（无需人工干预）
+  // 现有自动巡逻是 fullPatrol（触边持续往返、不中途驻留），行为大脑要求 base.state==='idle'，
+  // 因此散步期间不会触发任何闲置动作。这里在「自动模式 + 正在散步 + 页面可见且无浮层/交互」时
+  // 按 8–20s 随机安静期复用行动流库 playAction 自动播一条单次动作，播完恢复散步。
+  // 不调用后端或外部模型 API：纯前端本地定时 + 当前穿搭行动流，离线/弱网也能工作。
+  const autoActionRecent: string[] = []
+  const lastAutoAction = ref<XiaoXiActionFlowId | null>(null)
+  let autoActionTimer: number | undefined
+  /** 兜底结束定时器：Canvas 不可见/未挂载导致 tickActionFlow 未推进时，到点自动收回行动流并恢复散步。 */
+  let autoActionFallbackTimer: number | undefined
+  const autoActionEligible = computed(
+    () =>
+      !disposed &&
+      !pageHidden.value &&
+      !base.reducedMotion.value &&
+      !base.hidden.value &&
+      !edgeTab.value &&
+      !dragging.value &&
+      !settling.value &&
+      !pressed.value &&
+      !hovering.value &&
+      !hoverPatrolHold.value &&
+      !menuOpen.value &&
+      !alarmDialogOpen.value &&
+      !waking.value &&
+      activityMode.value === null &&
+      framePreset.value === 'auto' &&
+      base.patrolMode.value &&
+      base.state.value === 'walk' &&
+      actionState.value === 'idle' &&
+      !activeCue.value &&
+      !chatSubmitActive.value &&
+      !(options.drawerOpen?.() ?? false) &&
+      !(options.panelOpen?.() ?? false),
+  )
+  function clearAutoActionTimer(): void {
+    if (autoActionTimer !== undefined && typeof window !== 'undefined') {
+      window.clearTimeout(autoActionTimer)
+    }
+    autoActionTimer = undefined
+  }
+  function clearAutoActionFallbackTimer(): void {
+    if (autoActionFallbackTimer !== undefined && typeof window !== 'undefined') {
+      window.clearTimeout(autoActionFallbackTimer)
+    }
+    autoActionFallbackTimer = undefined
+  }
+  function runAutoAction(): XiaoXiActionFlowId | null {
+    if (disposed || !autoActionEligible.value) return null
+    const next = nextXiaoXiAutoAction(autoActionRecent)
+    if (!next || !playAction(next)) return null
+    autoActionRecent.push(next)
+    while (autoActionRecent.length > XIAO_XI_AUTO_ACTION_HISTORY_SIZE) autoActionRecent.shift()
+    lastAutoAction.value = next
+    clearAutoActionFallbackTimer()
+    if (typeof window !== 'undefined') {
+      const flow = getXiaoXiActionFlow(next)
+      const durationMs = flow ? Math.max(300, Math.round(resolveXiaoXiActionTotalDurationMs(flow) ?? (flow.frameCount / flow.fps) * 1000)) : 1200
+      autoActionFallbackTimer = window.setTimeout(() => {
+        autoActionFallbackTimer = undefined
+        if (disposed) return
+        if (actionState.value === next) {
+          actionMachine.cancel()
+          autoActionHold.value = false
+        }
+      }, durationMs + 260)
+    }
+    return next
+  }
+  watch(actionState, (state) => {
+    if (state === 'idle') clearAutoActionFallbackTimer()
+  })
+  function scheduleAutoAction(): void {
+    clearAutoActionTimer()
+    if (disposed || !autoActionEligible.value || typeof window === 'undefined') return
+    const delay = nextXiaoXiAutoActionQuietMs()
+    autoActionTimer = window.setTimeout(() => {
+      autoActionTimer = undefined
+      if (disposed) return
+      const played = runAutoAction()
+      // 抽取失败（动作锁/冷却异常兜底）时重新排下一次，避免自动行为永久停摆。
+      if (!played && autoActionEligible.value) scheduleAutoAction()
+    }, delay)
+  }
+  watch(
+    autoActionEligible,
+    (eligible) => {
+      if (eligible) scheduleAutoAction()
+      else clearAutoActionTimer()
+    },
+    { immediate: true },
+  )
+  function autoActionSnapshot(): {
+    eligible: boolean
+    scheduled: boolean
+    lastAction: XiaoXiActionFlowId | null
+    recent: string[]
+    actionState: XiaoXiActionState
+  } {
+    return {
+      eligible: autoActionEligible.value,
+      scheduled: autoActionTimer !== undefined,
+      lastAction: lastAutoAction.value,
+      recent: [...autoActionRecent],
+      actionState: actionState.value,
+    }
+  }
+
   type FrameLoopName = XiaoXi64LoopName | 'analyze'
   const XIAO_XI_FAST_LOOPS: Record<FrameLoopName, readonly XiaoXiPetFrame[]> = {
     walk: XIAO_XI_64_LOOPS.walk,
@@ -965,7 +1084,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (activeCue.value) return null
     if (chatSubmitActive.value) return chatSubmitPhase.value === 'stream' ? 'stream' : null
     const preset = framePreset.value
-    if (preset === 'walking') return 'walk'
+    // 散步循环由 WalkController 的位移相位驱动（rawFrame 直接消费 walkFrameKey），不注册 64 帧定时器。
+    if (preset === 'walking') return null
     if (preset === 'wave') return null
     if (preset === 'focus') return 'presetFocus'
     if (preset === 'cheer') return 'presetCheer'
@@ -1062,9 +1182,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       return streamFrames[loopIndex.value % streamFrames.length] ?? streamPrimary.value
     }
     const preset = framePreset.value
-    if (preset !== 'auto') {
+    if (preset !== 'auto' && preset !== 'walking') {
       if (preset === 'calm') return 'idle'
-      // 8 帧招手独立于 64 帧集合：DOM 层识别 wave_happy 播放 8 帧，Canvas 层由 framePreset==='wave' 驱动。
+      // 8 帧招手独立于 64 帧集合：DOM 层识别 wave_happy 播放 8 帧，Canvas 层由 framePreset==='wave' 驱动单次播放。
       if (preset === 'wave') return 'wave_happy'
       const presetFrames = resolveLoopFrames(activeLoopName.value)
       if (presetFrames.length) return presetFrames[loopIndex.value % presetFrames.length]
@@ -1121,7 +1241,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const patrolFrameActive = computed<boolean>(() => {
     if (base.state.value !== 'walk' || (sprintMode.value && !base.turnPause.value)) return false
     if (dragging.value || settling.value || chatSubmitActive.value) return false
-    if (framePreset.value !== 'auto' || activityMode.value !== null) return false
+    if ((framePreset.value !== 'auto' && framePreset.value !== 'walking') || activityMode.value !== null) return false
     return base.patrolState.value === 'walk' || base.patrolState.value === 'turn'
   })
   /**
@@ -1258,31 +1378,95 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const action = computed<Action>(() => completed.value === requestedAction.value ? 'idle' : requestedAction.value)
 
   function finishOneShot(played: Action): void {
-    if (!isOneShot(played) || requestedAction.value !== played) return
-    if (framePreset.value === played) framePreset.value = 'auto'
-    if (requestedAction.value === played) completed.value = played
+    if (!isOneShot(played)) return
+    // 自动模式的一次性动作可判定完成；「招手」「元气应援」显式预设也只播一轮后回到跟随状态。
+    // 其余显式帧预设（安静陪伴/专注分析/运动休闲/休息）仍保持持续演示，不被一次性逻辑重置。
+    const oneShotPreset = framePreset.value === played
+    if (framePreset.value !== 'auto' && !oneShotPreset) return
+    if (requestedAction.value !== played) return
+    completed.value = played
+    if (oneShotPreset) {
+      framePreset.value = 'auto'
+      // 菜单引发的悬停或尚未结束的旧提示不能紧接着再播一段。
+      if (isOneShot(requestedAction.value)) completed.value = requestedAction.value
+      saveXiaoXiFramePreset('auto')
+      clearOneShotPresetTimer()
+    }
   }
+
+  /** 招手和应援预设只播放一轮，即使可见 Canvas 未运行/不可见也按时回到跟随状态。 */
+  let oneShotPresetTimer: number | undefined
+  function clearOneShotPresetTimer(): void {
+    if (oneShotPresetTimer !== undefined) {
+      window.clearTimeout(oneShotPresetTimer)
+      oneShotPresetTimer = undefined
+    }
+  }
+  function scheduleOneShotPresetFinish(): void {
+    clearOneShotPresetTimer()
+    const preset = framePreset.value
+    if (typeof window === 'undefined' || !isOneShot(preset)) return
+    const frameMs = 8 * (preset === 'wave' ? XIAO_XI_WAVE_FRAME_MS : XIAO_XI_CHEER_FRAME_MS)
+    // wave 入场缓冲与 Canvas 时钟对齐（reducedMotion 下跳过缓冲），避免兜底定时器提前截断末帧。
+    const transitionMs = preset === 'wave' && !base.reducedMotion.value
+      ? resolveXiaoXiActionTransitionMs(getXiaoXiActionFlow('wave'))
+      : 0
+    const settle = (): void => {
+      // 真实页面挂载了可见 Canvas 时，由 Canvas 在最后一帧播完后调用 finishOneShot 为主；
+      // 兜底定时器多等 600ms 素材加载/挂载宽限，避免慢加载的穿搭 wave 图集在 f7 前被提前截断。
+      // 无 Canvas 的纯 DOM/单测环境（或 Canvas 被抽屉/隐藏清空未推进）仍按原准确时长兜底结束。
+      const canvas = typeof document !== 'undefined' ? document.querySelector('.xiaoxi-rig-canvas') : null
+      const hasLiveCanvas = Boolean(canvas && (canvas as HTMLCanvasElement).width > 0 && (canvas as HTMLCanvasElement).height > 0)
+      if (hasLiveCanvas && framePreset.value === preset) {
+        oneShotPresetTimer = window.setTimeout(() => {
+          oneShotPresetTimer = undefined
+          if (framePreset.value === preset) finishOneShot(preset)
+        }, 600)
+        return
+      }
+      finishOneShot(preset)
+    }
+    oneShotPresetTimer = window.setTimeout(() => {
+      oneShotPresetTimer = undefined
+      settle()
+    }, frameMs + transitionMs)
+  }
+  watch(framePreset, scheduleOneShotPresetFinish, { immediate: true })
+
+  // 散步循环预设与巡逻绑定：点击退出散步、右键关闭散步或窗口缩窄导致巡逻停止时回到自动跟随，
+  // 避免菜单仍勾选“散步循环”但小人原地不动。
+  watch(
+    () => base.patrolMode.value,
+    (on) => {
+      if (on || framePreset.value !== 'walking') return
+      framePreset.value = 'auto'
+      saveXiaoXiFramePreset('auto')
+    },
+  )
 
   if (savedPreset === 'walking' && !base.patrolMode.value) togglePatrolMode()
 
-  function setFramePreset(preset: XiaoXiFramePresetId | string): void {
+  function setFramePreset(preset: XiaoXiFramePresetId | string, presetOptions: { silent?: boolean } = {}): void {
     const normalized = normalizeXiaoXiFramePreset(preset)
     completed.value = undefined
-    // 散步预设是原散步模式的入口，不另起原地步态或重复切换已开启的巡逻。
-    framePreset.value = normalized === 'walking' ? 'auto' : normalized
-    saveXiaoXiFramePreset(isOneShot(normalized) ? 'auto' : framePreset.value)
-    if (normalized === 'walking' && (!base.patrolMode.value || activityMode.value !== null)) {
-      togglePatrolMode()
-    }
     if (normalized !== 'auto' && activityMode.value !== null) {
-      // 帧预设与「运动休闲/休息模式」互斥：演示预设优先，避免两套循环互相抢帧。
-      activityMode.value = null
-      saveXiaoXiPetActivityMode(null)
+      // 帧预设与「运动休闲/休息模式」互斥：演示预设优先，走统一出口以正确解除睡觉打断。
+      setActivityMode(null, { silent: true })
+    }
+    // 单次预设结束后清除选择，其余预设保持选中。
+    framePreset.value = normalized
+    saveXiaoXiFramePreset(normalized)
+    if (normalized === 'walking') {
+      // 菜单点击后指针可能还停在原菜单/悬浮球命中区，清掉悬停保活避免散步延迟数秒才起步。
+      hoverPatrolHold.value = false
+      if (!base.patrolMode.value) togglePatrolMode()
     }
     clearCues()
     base.touch()
-    const option = getXiaoXiFramePreset(normalized)
-    say('info', `帧预设已切换为「${option.label}」：${option.description}`, 2200)
+    if (!presetOptions.silent) {
+      const option = getXiaoXiFramePreset(normalized)
+      say('info', `帧预设已切换为「${option.label}」：${option.description}`, 2200)
+    }
     options.onInteract?.()
   }
 
@@ -1619,6 +1803,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
         snapshot: () => getActionFlowSnapshot(),
         rejectReason: () => actionRejectReason.value,
       }
+      // 开发/自动化验收钩子：自动散步期间的自主动作调度（只读快照 + 立即强制抽一次）。
+      ;(window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTO__ = {
+        snapshot: () => autoActionSnapshot(),
+        force: () => runAutoAction(),
+      }
     }
   }
   reminders.init()
@@ -1633,9 +1822,12 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     clearBubbleTimer()
     clearCues()
     clearSubmitTimer()
+    clearAutoActionTimer()
+    clearAutoActionFallbackTimer()
     stopLoopTicker()
     clearWakeTimer()
     clearPantingTimer()
+    clearOneShotPresetTimer()
     actionMachine.reset()
     reminders.dispose()
     if (typeof window !== 'undefined') {
@@ -1645,6 +1837,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       if (import.meta.env.DEV) {
         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_BEHAVIOR__
         delete (window as unknown as Record<string, unknown>).__XIAOXI_ACTION_FLOW__
+        delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTO__
       }
     }
     base.dispose()

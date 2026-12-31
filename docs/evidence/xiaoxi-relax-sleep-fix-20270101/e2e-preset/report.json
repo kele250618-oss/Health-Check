@@ -1,0 +1,137 @@
+{
+  "checks": {
+    "enteredLeisure": true,
+    "autoExited": true,
+    "sourceBitmap": true,
+    "noGenericActionSheet": true,
+    "firstCycle": true,
+    "singleCycle": true,
+    "frameDwell": true,
+    "noCrossfade": true,
+    "noOutfitUnderlay": true,
+    "rectStable": true,
+    "rectInteger": true,
+    "sourceCellAligned": true,
+    "destAspect": true,
+    "exitedLeisure": true,
+    "stopsRelaxFrames": true,
+    "outfitVisibleAgain": true,
+    "presetEntered": true,
+    "presetSingleCycle": true,
+    "presetFrameDwell": true,
+    "presetNoCrossfade": true,
+    "presetAutoCleared": true,
+    "presetActivityNone": true,
+    "presetNoGenericSheet": true,
+    "presetOutfitVisibleAgain": true,
+    "relaxSheetRequested": true,
+    "noOldRifeSheetRequested": true,
+    "noBadResponses": true,
+    "noConsoleErrors": true
+  },
+  "frames": {
+    "sequence": {
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "expectedTimeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "dwellMs": [
+        391,
+        1052,
+        751,
+        701,
+        601,
+        651,
+        701,
+        null
+      ],
+      "expectedDwellMs": [
+        550,
+        1050,
+        750,
+        700,
+        600,
+        650,
+        700
+      ],
+      "meanMs": 693,
+      "startOffsetMs": 39
+    },
+    "transition": {
+      "mode": "full-opacity sequence (no crossfade)",
+      "relaxDrawCount": 327,
+      "minAlpha": 1
+    },
+    "rects": [
+      "-55.5,-122.35449735449735,111,125"
+    ],
+    "presetSequence": {
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "expectedTimeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "dwellMs": [
+        434,
+        1052,
+        752,
+        702,
+        600,
+        651,
+        702,
+        null
+      ],
+      "expectedDwellMs": [
+        550,
+        1050,
+        750,
+        700,
+        600,
+        650,
+        700
+      ],
+      "meanMs": 699,
+      "relaxDrawCount": 329,
+      "minAlpha": 1
+    }
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "requests": [
+    {
+      "path": "/assets/relax/xiaoxi_relax_sheet.png",
+      "status": 200
+    }
+  ]
+}

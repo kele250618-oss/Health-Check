@@ -27,7 +27,17 @@ import {
   xiaoXiPatrolStateFrameKeys,
 } from '@/config/xiaoxiPatrol'
 
-const props = defineProps<{ pet: XiaoXiPetApi; drawerOpen: boolean; debug: boolean }>()
+const props = withDefaults(defineProps<{
+  pet: XiaoXiPetApi
+  drawerOpen: boolean
+  debug: boolean
+  /**
+   * 是否绘制可见画面。小析网页端由 XiaoXiRigCanvas 承担可见渲染，
+   * 本组件仅作为隐藏的状态机/同步引擎挂载；传 false 时只推进 FSM、不执行整屏 Canvas 绘制
+   * （避免每帧重复渲染隐藏画布与睡眠被子/Zzz 特效造成掉帧）。
+   */
+  renderVisual?: boolean
+}>(), { renderVisual: true })
 const emit = defineEmits<{
   ready: [ok: boolean]
   /** Canvas 能力与会话就绪；随后图集加载完成并画出首帧才发出 visual-ready，用于切换隐藏 DOM 精灵。 */
@@ -475,7 +485,7 @@ function tick(ts: number) {
     // 抽屉/隐藏/收边/暂停期间：立即清空整幅画布一次，绝不保留上一帧造成“暂停残影/重影”。
     if (!canvasPaused) {
       canvasPaused = true
-      renderer.clear()
+      if (props.renderVisual) renderer.clear()
     }
     hidden = true
     waveStartKey = null
@@ -492,6 +502,14 @@ function tick(ts: number) {
   advance(dt)
   // 新穿搭图集尚未就绪：画布已在切换瞬间清空，这里保持空白等待原子换肤，避免旧图集串色。
   if (atlasSwitching) return
+  // 纯状态机/同步层模式：不执行整屏场景绘制（阴影、角色、被子、Zzz 等全部由可见渲染层负责）。
+  if (!props.renderVisual) {
+    if (!visualNotified) {
+      visualNotified = true
+      emit('visual-ready', true)
+    }
+    return
+  }
   const state = motionKey(snap.state)
   const reducedMotion = pet.reducedMotion.value
   const elapsedMs = snap.stateElapsedMs

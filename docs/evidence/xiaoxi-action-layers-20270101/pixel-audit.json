@@ -1,0 +1,594 @@
+{
+  "sport": {
+    "calm": {
+      "bbox": [
+        82,
+        47,
+        140,
+        158
+      ],
+      "w": 59,
+      "h": 112,
+      "headCenterX": 110.71,
+      "footCenterX": 110.83,
+      "footBottomY": 158,
+      "footWidth": 16.67
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "bbox": [
+          82,
+          46,
+          142,
+          158
+        ],
+        "w": 61,
+        "h": 113,
+        "headCenterX": 111.54,
+        "footCenterX": 110.67,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 1,
+        "bbox": [
+          82,
+          45,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.6,
+        "footCenterX": 110.78,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 2,
+        "bbox": [
+          81,
+          45,
+          142,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.1,
+        "footCenterX": 110.17,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 3,
+        "bbox": [
+          81,
+          46,
+          142,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 110.79,
+        "footCenterX": 110.11,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 4,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.94,
+        "footCenterX": 110.0,
+        "footBottomY": 158,
+        "footWidth": 17.89
+      },
+      {
+        "frame": 5,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 111.5,
+        "footCenterX": 110.0,
+        "footBottomY": 158,
+        "footWidth": 18.56
+      },
+      {
+        "frame": 6,
+        "bbox": [
+          81,
+          45,
+          142,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.32,
+        "footCenterX": 110.33,
+        "footBottomY": 158,
+        "footWidth": 18.33
+      },
+      {
+        "frame": 7,
+        "bbox": [
+          82,
+          45,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.53,
+        "footCenterX": 110.72,
+        "footBottomY": 158,
+        "footWidth": 18.44
+      }
+    ],
+    "footBottomY": {
+      "min": 158,
+      "max": 158,
+      "calm": 158,
+      "maxDeltaFromCalm": 0
+    },
+    "footCenterXRange": 0.78,
+    "headCenterXRange": 2.15,
+    "headCenterDeltaFromCalmMax": 2.23,
+    "footCenterDeltaFromCalmMax": 0.83
+  },
+  "training": {
+    "calm": {
+      "bbox": [
+        81,
+        45,
+        143,
+        158
+      ],
+      "w": 63,
+      "h": 114,
+      "headCenterX": 112.03,
+      "footCenterX": 112.06,
+      "footBottomY": 158,
+      "footWidth": 17.11
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "bbox": [
+          83,
+          46,
+          144,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.97,
+        "footCenterX": 112.11,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 1,
+        "bbox": [
+          83,
+          45,
+          144,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 113.07,
+        "footCenterX": 112.11,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 2,
+        "bbox": [
+          83,
+          45,
+          144,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 112.6,
+        "footCenterX": 112.06,
+        "footBottomY": 158,
+        "footWidth": 18.0
+      },
+      {
+        "frame": 3,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.29,
+        "footCenterX": 111.72,
+        "footBottomY": 158,
+        "footWidth": 18.0
+      },
+      {
+        "frame": 4,
+        "bbox": [
+          84,
+          46,
+          144,
+          158
+        ],
+        "w": 61,
+        "h": 113,
+        "headCenterX": 114.35,
+        "footCenterX": 111.17,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 5,
+        "bbox": [
+          83,
+          46,
+          144,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.79,
+        "footCenterX": 111.39,
+        "footBottomY": 158,
+        "footWidth": 18.67
+      },
+      {
+        "frame": 6,
+        "bbox": [
+          83,
+          45,
+          144,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 112.76,
+        "footCenterX": 111.94,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 7,
+        "bbox": [
+          83,
+          45,
+          144,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 113.1,
+        "footCenterX": 112.39,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      }
+    ],
+    "footBottomY": {
+      "min": 158,
+      "max": 158,
+      "calm": 158,
+      "maxDeltaFromCalm": 0
+    },
+    "footCenterXRange": 1.22,
+    "headCenterXRange": 2.06,
+    "headCenterDeltaFromCalmMax": 2.32,
+    "footCenterDeltaFromCalmMax": 0.89
+  },
+  "review": {
+    "calm": {
+      "bbox": [
+        80,
+        45,
+        142,
+        158
+      ],
+      "w": 63,
+      "h": 114,
+      "headCenterX": 110.81,
+      "footCenterX": 110.72,
+      "footBottomY": 158,
+      "footWidth": 17.11
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "bbox": [
+          82,
+          46,
+          142,
+          158
+        ],
+        "w": 61,
+        "h": 113,
+        "headCenterX": 111.72,
+        "footCenterX": 110.78,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 1,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 111.69,
+        "footCenterX": 110.78,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      },
+      {
+        "frame": 2,
+        "bbox": [
+          81,
+          45,
+          142,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.35,
+        "footCenterX": 110.72,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 3,
+        "bbox": [
+          81,
+          46,
+          142,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 111.01,
+        "footCenterX": 110.17,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 4,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 113.09,
+        "footCenterX": 109.72,
+        "footBottomY": 158,
+        "footWidth": 19.56
+      },
+      {
+        "frame": 5,
+        "bbox": [
+          82,
+          46,
+          142,
+          158
+        ],
+        "w": 61,
+        "h": 113,
+        "headCenterX": 111.54,
+        "footCenterX": 110.33,
+        "footBottomY": 158,
+        "footWidth": 18.33
+      },
+      {
+        "frame": 6,
+        "bbox": [
+          82,
+          45,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.47,
+        "footCenterX": 110.61,
+        "footBottomY": 158,
+        "footWidth": 18.44
+      },
+      {
+        "frame": 7,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 111.82,
+        "footCenterX": 110.78,
+        "footBottomY": 158,
+        "footWidth": 18.11
+      }
+    ],
+    "footBottomY": {
+      "min": 158,
+      "max": 158,
+      "calm": 158,
+      "maxDeltaFromCalm": 0
+    },
+    "footCenterXRange": 1.06,
+    "headCenterXRange": 2.08,
+    "headCenterDeltaFromCalmMax": 2.28,
+    "footCenterDeltaFromCalmMax": 1.0
+  },
+  "rest": {
+    "calm": {
+      "bbox": [
+        81,
+        45,
+        142,
+        158
+      ],
+      "w": 62,
+      "h": 114,
+      "headCenterX": 111.43,
+      "footCenterX": 111.39,
+      "footBottomY": 158,
+      "footWidth": 17.33
+    },
+    "frames": [
+      {
+        "frame": 0,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.18,
+        "footCenterX": 111.39,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 1,
+        "bbox": [
+          82,
+          45,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 112.32,
+        "footCenterX": 111.28,
+        "footBottomY": 158,
+        "footWidth": 18.44
+      },
+      {
+        "frame": 2,
+        "bbox": [
+          82,
+          45,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.63,
+        "footCenterX": 111.28,
+        "footBottomY": 158,
+        "footWidth": 18.44
+      },
+      {
+        "frame": 3,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.16,
+        "footCenterX": 111.11,
+        "footBottomY": 158,
+        "footWidth": 18.33
+      },
+      {
+        "frame": 4,
+        "bbox": [
+          83,
+          46,
+          143,
+          158
+        ],
+        "w": 61,
+        "h": 113,
+        "headCenterX": 113.51,
+        "footCenterX": 110.78,
+        "footBottomY": 158,
+        "footWidth": 18.33
+      },
+      {
+        "frame": 5,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.01,
+        "footCenterX": 110.72,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      },
+      {
+        "frame": 6,
+        "bbox": [
+          82,
+          45,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 114,
+        "headCenterX": 111.96,
+        "footCenterX": 111.11,
+        "footBottomY": 158,
+        "footWidth": 18.78
+      },
+      {
+        "frame": 7,
+        "bbox": [
+          82,
+          46,
+          143,
+          158
+        ],
+        "w": 62,
+        "h": 113,
+        "headCenterX": 112.25,
+        "footCenterX": 111.28,
+        "footBottomY": 158,
+        "footWidth": 18.22
+      }
+    ],
+    "footBottomY": {
+      "min": 158,
+      "max": 158,
+      "calm": 158,
+      "maxDeltaFromCalm": 0
+    },
+    "footCenterXRange": 0.67,
+    "headCenterXRange": 1.88,
+    "headCenterDeltaFromCalmMax": 2.08,
+    "footCenterDeltaFromCalmMax": 0.67
+  }
+}

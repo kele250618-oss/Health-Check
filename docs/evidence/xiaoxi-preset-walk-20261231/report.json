@@ -1,0 +1,459 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "checks": {
+    "wavePresetLoopsWithoutStopping": true,
+    "cheerPresetPlaysOnceThenAuto": true,
+    "walkingPresetUsesPatrolController": true,
+    "noBadResponses": true,
+    "noConsoleErrors": true
+  },
+  "wave": {
+    "startT": 2867,
+    "expectedSource": "/characters/xiaoxi/actions/wave_rest_8f.png",
+    "frames": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "otherWaveSources": [],
+    "genericWaveDraws": 0,
+    "durationMs": 3451,
+    "cycles": 3,
+    "state": {
+      "t": 6208,
+      "preset": "wave",
+      "patrolMode": "off",
+      "patrolState": "idle",
+      "patrolFrame": "idle",
+      "direction": "left",
+      "fabFrame": "wave_happy",
+      "edge": false,
+      "x": null,
+      "y": null,
+      "menuOpen": false
+    },
+    "hasFullCycle": true
+  },
+  "cheer": {
+    "startT": 6920,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "durationMs": 1269,
+    "cycles": 1,
+    "lastFrameOffsetMs": 1110,
+    "state": {
+      "t": 10553,
+      "preset": null,
+      "patrolMode": "off",
+      "patrolState": "idle",
+      "patrolFrame": "idle",
+      "direction": "left",
+      "fabFrame": "idle",
+      "edge": false,
+      "x": 398,
+      "y": 656,
+      "menuOpen": false
+    },
+    "bitmapAfter": 83,
+    "oneShotComplete": true,
+    "repeatedCycle": false
+  },
+  "walking": {
+    "startT": 11266,
+    "sampleCount": 194,
+    "xMin": 316,
+    "xMax": 1220,
+    "dxRange": 904,
+    "directions": [
+      "right",
+      "left"
+    ],
+    "transitions": [
+      {
+        "from": "right",
+        "to": "left",
+        "t": 8660
+      },
+      {
+        "from": "left",
+        "to": "right",
+        "t": 18207
+      }
+    ],
+    "patrolStates": [
+      "walk",
+      "turn"
+    ],
+    "patrolFrames": [
+      "walk_r_2",
+      "walk_r_3",
+      "walk_r_1",
+      "bump_r_brake",
+      "bump_r_pivot",
+      "turn_front",
+      "turn_l",
+      "walk_l_1",
+      "walk_l_2",
+      "walk_l_3",
+      "bump_l_brake",
+      "bump_l_pivot",
+      "turn_r"
+    ],
+    "path": [
+      {
+        "t": 120,
+        "x": 423,
+        "dir": "right"
+      },
+      {
+        "t": 372,
+        "x": 450,
+        "dir": "right"
+      },
+      {
+        "t": 604,
+        "x": 471,
+        "dir": "right"
+      },
+      {
+        "t": 834,
+        "x": 495,
+        "dir": "right"
+      },
+      {
+        "t": 1076,
+        "x": 520,
+        "dir": "right"
+      },
+      {
+        "t": 1318,
+        "x": 543,
+        "dir": "right"
+      },
+      {
+        "t": 1565,
+        "x": 568,
+        "dir": "right"
+      },
+      {
+        "t": 1802,
+        "x": 592,
+        "dir": "right"
+      },
+      {
+        "t": 2036,
+        "x": 615,
+        "dir": "right"
+      },
+      {
+        "t": 2270,
+        "x": 638,
+        "dir": "right"
+      },
+      {
+        "t": 2502,
+        "x": 662,
+        "dir": "right"
+      },
+      {
+        "t": 2737,
+        "x": 685,
+        "dir": "right"
+      },
+      {
+        "t": 2971,
+        "x": 709,
+        "dir": "right"
+      },
+      {
+        "t": 3208,
+        "x": 732,
+        "dir": "right"
+      },
+      {
+        "t": 3453,
+        "x": 757,
+        "dir": "right"
+      },
+      {
+        "t": 3695,
+        "x": 782,
+        "dir": "right"
+      },
+      {
+        "t": 3931,
+        "x": 805,
+        "dir": "right"
+      },
+      {
+        "t": 4170,
+        "x": 829,
+        "dir": "right"
+      },
+      {
+        "t": 4408,
+        "x": 852,
+        "dir": "right"
+      },
+      {
+        "t": 4642,
+        "x": 876,
+        "dir": "right"
+      },
+      {
+        "t": 4879,
+        "x": 899,
+        "dir": "right"
+      },
+      {
+        "t": 5109,
+        "x": 922,
+        "dir": "right"
+      },
+      {
+        "t": 5338,
+        "x": 946,
+        "dir": "right"
+      },
+      {
+        "t": 5567,
+        "x": 969,
+        "dir": "right"
+      },
+      {
+        "t": 5808,
+        "x": 992,
+        "dir": "right"
+      },
+      {
+        "t": 6041,
+        "x": 1016,
+        "dir": "right"
+      },
+      {
+        "t": 6283,
+        "x": 1041,
+        "dir": "right"
+      },
+      {
+        "t": 6512,
+        "x": 1063,
+        "dir": "right"
+      },
+      {
+        "t": 6747,
+        "x": 1086,
+        "dir": "right"
+      },
+      {
+        "t": 6979,
+        "x": 1109,
+        "dir": "right"
+      },
+      {
+        "t": 7228,
+        "x": 1134,
+        "dir": "right"
+      },
+      {
+        "t": 7465,
+        "x": 1158,
+        "dir": "right"
+      },
+      {
+        "t": 7708,
+        "x": 1183,
+        "dir": "right"
+      },
+      {
+        "t": 7947,
+        "x": 1206,
+        "dir": "right"
+      },
+      {
+        "t": 9016,
+        "x": 1181,
+        "dir": "left"
+      },
+      {
+        "t": 9248,
+        "x": 1158,
+        "dir": "left"
+      },
+      {
+        "t": 9478,
+        "x": 1134,
+        "dir": "left"
+      },
+      {
+        "t": 9708,
+        "x": 1111,
+        "dir": "left"
+      },
+      {
+        "t": 9946,
+        "x": 1087,
+        "dir": "left"
+      },
+      {
+        "t": 10181,
+        "x": 1064,
+        "dir": "left"
+      },
+      {
+        "t": 10423,
+        "x": 1041,
+        "dir": "left"
+      },
+      {
+        "t": 10673,
+        "x": 1016,
+        "dir": "left"
+      },
+      {
+        "t": 10920,
+        "x": 991,
+        "dir": "left"
+      },
+      {
+        "t": 11164,
+        "x": 966,
+        "dir": "left"
+      },
+      {
+        "t": 11402,
+        "x": 942,
+        "dir": "left"
+      },
+      {
+        "t": 11659,
+        "x": 917,
+        "dir": "left"
+      },
+      {
+        "t": 11891,
+        "x": 894,
+        "dir": "left"
+      },
+      {
+        "t": 12131,
+        "x": 869,
+        "dir": "left"
+      },
+      {
+        "t": 12373,
+        "x": 845,
+        "dir": "left"
+      },
+      {
+        "t": 12610,
+        "x": 822,
+        "dir": "left"
+      },
+      {
+        "t": 12859,
+        "x": 797,
+        "dir": "left"
+      },
+      {
+        "t": 13096,
+        "x": 772,
+        "dir": "left"
+      },
+      {
+        "t": 13332,
+        "x": 748,
+        "dir": "left"
+      },
+      {
+        "t": 13570,
+        "x": 725,
+        "dir": "left"
+      },
+      {
+        "t": 13819,
+        "x": 700,
+        "dir": "left"
+      },
+      {
+        "t": 14062,
+        "x": 677,
+        "dir": "left"
+      },
+      {
+        "t": 14294,
+        "x": 653,
+        "dir": "left"
+      },
+      {
+        "t": 14538,
+        "x": 628,
+        "dir": "left"
+      },
+      {
+        "t": 14783,
+        "x": 603,
+        "dir": "left"
+      },
+      {
+        "t": 15015,
+        "x": 581,
+        "dir": "left"
+      }
+    ],
+    "state": {
+      "t": 34441,
+      "preset": "walking",
+      "patrolMode": "on",
+      "patrolState": "walk",
+      "patrolFrame": "walk_r_2",
+      "direction": "right",
+      "fabFrame": "walk_r_2",
+      "edge": false,
+      "x": 813,
+      "y": 656,
+      "menuOpen": false
+    },
+    "legacyActionDraws": [],
+    "hasLeftBoundaryTurn": true,
+    "hasRightBoundaryTurn": true
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "allOk": true
+}

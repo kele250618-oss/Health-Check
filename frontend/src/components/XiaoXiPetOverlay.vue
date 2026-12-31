@@ -677,14 +677,8 @@ function onClick(event: MouseEvent): void {
   height: var(--xiaoxi-pet-dock-h);
   z-index: 0;
   pointer-events: none;
-  /* 停靠栏主体保持与页面同色不透明（仅顶部 10px 轻微过渡），避免滚动内容/表单文字透进停靠栏，
-     让桌宠始终视觉上落在停靠栏内而不是“飘在表单文字上方”。 */
-  background: linear-gradient(
-    to top,
-    var(--color-bg-page) 0%,
-    var(--color-bg-page) calc(100% - 10px),
-    color-mix(in srgb, var(--color-bg-page) 88%, transparent) 100%
-  );
+  /* 停靠栏只保留地面轨道线，背景保持透明：散步循环时角色直接叠在页面内容上方，不遮出底部色带。 */
+  background: transparent;
 }
 
 .xiaoxi-pet-dock__rail {

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""小析桌宠「运动休闲 / 补水拉伸」8 帧雪碧图预处理脚本（PIL + numpy）。
+"""小析桌宠「运动休闲 / 补水拉伸」8 张关键帧预处理脚本（PIL + numpy）。
+
+运行时直接使用本脚本输出的 4×2 干净关键帧雪碧图 `xiaoxi_relax_sheet.png`（1344×756 RGBA，
+单格 336×378，8 帧，脚底基线 y=370，锚点 0.5/1.0）与 `manifest.json`；
+旧 40 帧 RIFE 补间 WebP 因存在水瓶/手部黑块穿模与白边残影已整体弃用（不再被前端加载）。
+动作连续感改由前端渲染层在每帧内叠加 60fps 呼吸/落脚缓动/侧倾余摆实现，不做 alpha 交叉淡化。
 
 输入：`C:/Users/ASUS/Desktop/1/xiaoxi_sport_relax_8frames.jpg`（可用 --src 覆盖）
      原图 1344×756、4 列 × 2 行、纯白背景。上排 0–3 为补水段，下排 4–7 为拉伸段；
@@ -7,14 +12,16 @@
      再把每帧归一化到统一的 336×378 画布。
 输出：`frontend/public/assets/relax/xiaoxi_relax_sheet.png`（1344×756 RGBA，4×2 规范网格）
       `frontend/public/assets/relax/relax_0.png` ~ `relax_7.png`（336×378 RGBA 单帧）
-      `frontend/public/assets/relax/manifest.json`（帧坐标、8 帧循环时序与校验统计）
+      `frontend/public/assets/relax/manifest_keyframes.json`（关键帧坐标、校验统计）
 
 处理规则：
 1. 仅从画布四边泛洪去除与边缘连通的近白背景（min(R,G,B) ≥ 236 且通道极差 ≤ 16），
    保留角色白色短裤/袜子、水瓶高光及内部白色；浅色前景边缘按亮度做 1px 羽化；
 2. 8 帧共用同一水平偏移（以第 0 帧 alpha 加权重心对齐画布中线 x=168），保留帧间原始
    相对位置；垂直方向逐帧把内容底边（含落地的水瓶）对齐基线 y=370，保证切帧不上下跳；
-3. 帧序按从左到右、从上到下编号 0..7，完整 8 帧循环 = 补水段 → 拉伸段。
+3. 帧序按从左到右、从上到下编号 0..7，完整 8 帧序列 = 补水段 → 拉伸段；
+   运行时逐帧时长为 [550, 1050, 750, 700, 600, 650, 700, 600] ms（合计 5600ms），
+   播完由渲染层自动结束运动休闲模式（不再无限循环）。
 """
 
 from __future__ import annotations
@@ -44,7 +51,13 @@ MIN_COMPONENT_PIXELS = 18
 DRINK_FRAMES = [0, 1, 2, 3]
 STRETCH_FRAMES = [4, 5, 6, 7]
 LOOP_FRAMES = DRINK_FRAMES + STRETCH_FRAMES
-LOOP_FRAME_MS = 420
+# 逐帧停留时长（ms，合计 5600）：与 frontend/src/config/xiaoxiSportRelax.ts 保持一致。
+FRAME_DURATIONS_MS = [550, 1050, 750, 700, 600, 650, 700, 600]
+LOOP_FRAME_MS = 700
+TRANSITION_MS = 200
+EXIT_MS = 180
+BREATH_PERIOD_MS = 3200
+BREATH_AMPLITUDE = 0.01
 
 DEFAULT_SRC = Path('C:/Users/ASUS/Desktop/1/xiaoxi_sport_relax_8frames.jpg')
 DEFAULT_OUT = Path(__file__).resolve().parent.parent / 'public' / 'assets' / 'relax'
@@ -263,15 +276,21 @@ def build(src: Path, out_dir: Path) -> dict:
     Image.fromarray(sheet, mode='RGBA').save(out_dir / 'xiaoxi_relax_sheet.png', optimize=True)
 
     timing_ms = {
+        'playMode': 'once',
         'loopFrames': LOOP_FRAMES,
         'loopFrameMs': LOOP_FRAME_MS,
-        'loopTotalMs': len(LOOP_FRAMES) * LOOP_FRAME_MS,
+        'loopTotalMs': sum(FRAME_DURATIONS_MS),
+        'frameDurationsMs': FRAME_DURATIONS_MS,
+        'transitionMs': TRANSITION_MS,
+        'exitMs': EXIT_MS,
+        'breathPeriodMs': BREATH_PERIOD_MS,
+        'breathAmplitude': BREATH_AMPLITUDE,
         'drinkFrames': DRINK_FRAMES,
         'stretchFrames': STRETCH_FRAMES,
     }
     manifest = {
         'name': 'xiaoxi_sport_relax_8frames',
-        'version': '1.0.0',
+        'version': '1.2.0',
         'sheet': 'xiaoxi_relax_sheet.png',
         'sheetSize': {'w': CELL_W * COLS, 'h': CELL_H * ROWS},
         'cellSize': {'w': CELL_W, 'h': CELL_H},
@@ -292,7 +311,7 @@ def build(src: Path, out_dir: Path) -> dict:
         'timingMs': timing_ms,
         'validation': report,
     }
-    (out_dir / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (out_dir / 'manifest_keyframes.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return manifest
 
 

@@ -29,6 +29,7 @@ import {
   xiaoXiWardrobeFrame,
 } from '@/config/xiaoxiWardrobe'
 import { pendingNote, scheduleNote, weatherNote } from '@/utils/assistantCompanion'
+import { XIAO_XI_CHEER_FRAME_MS } from '@/pet/actions'
 
 function petX(node: { attributes: (name: string) => string | undefined }): number {
   return Number(node.attributes('data-pet-x'))
@@ -1015,6 +1016,29 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await vi.advanceTimersByTimeAsync(25_000)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     await toggle(false)
+    await vi.advanceTimersByTimeAsync(10_001)
+    expect(fab.classes()).toContain('xiaoxi-fab--edge')
+    wrapper.unmount()
+  })
+  it.each(['calm', 'focus', 'rest'])('固定帧预设 %s 持续循环，不因 10 秒空闲归边中断', async (preset) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    const wrapper = mountAssistant()
+    const fab = wrapper.get('.xiaoxi-fab')
+    await fab.trigger('contextmenu')
+    await wrapper.get('.xiaoxi-pet-menu [data-action="preset"]').trigger('click')
+    await wrapper.get(`.xiaoxi-pet-menu__sub--presets [data-preset="${preset}"]`).trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe(preset)
+    await vi.advanceTimersByTimeAsync(25_000)
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+
+    await fab.trigger('contextmenu')
+    await wrapper.get('.xiaoxi-pet-menu [data-action="preset"]').trigger('click')
+    await wrapper.get('.xiaoxi-pet-menu__sub--presets [data-preset="auto"]').trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
     await vi.advanceTimersByTimeAsync(10_001)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     wrapper.unmount()
@@ -2591,7 +2615,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     }
   })
 
-  it('双击桌宠摸摸头：第二击收回刚打开的抽屉并显示 react/气泡，气泡自动收起且冷却内不再弹', async () => {
+  it('双击桌宠摸摸头：第二击收回刚打开的抽屉并触发摸摸头信号/气泡，气泡自动收起且冷却内不再弹', async () => {
     fakeTimers()
     const wrapper = mountAssistant()
     await flushPromises()
@@ -2610,18 +2634,19 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await flushPromises()
     await vi.advanceTimersByTimeAsync(350)
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
-    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('react')
+    // 摸摸头走独立通道（blinkSignal → 16 帧摸摸头雪碧图），不再把 state 置为 react/happy
+    // 去抢占 Canvas 摸摸头动画（旧版会经 resolveAction 映射成 cheer 举花球）。
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
     const bubble = wrapper.find('.xiaoxi-pet-bubble')
     expect(bubble.exists()).toBe(true)
     expect(bubble.text().trim().length).toBeGreaterThan(2)
 
-    await vi.advanceTimersByTimeAsync(900)
-    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('happy')
-    await vi.advanceTimersByTimeAsync(1700)
+    // 摸摸头气泡按冷却自动收起；state 始终不被 react/happy 污染。
+    await vi.advanceTimersByTimeAsync(2600)
     expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
     expect(wrapper.find('.xiaoxi-pet-bubble').exists()).toBe(false)
 
-    // 冷却内（<4s）再次双击：仍反馈 react，但不再弹气泡
+    // 冷却内（<4s）再次双击：仍触发摸摸头信号，但不再弹气泡
     await fab.trigger('click', { clientX: cx, clientY: cy })
     await nextTick()
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy }))
@@ -2629,7 +2654,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await flushPromises()
     await vi.advanceTimersByTimeAsync(350)
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
-    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('react')
+    expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
     expect(wrapper.find('.xiaoxi-pet-bubble').exists()).toBe(false)
     wrapper.unmount()
   })
@@ -2724,7 +2749,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="cheer"]').trigger('click')
     await flushPromises()
     await nextTick()
-    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe('cheer')
     await vi.advanceTimersByTimeAsync(300)
     await nextTick()
     expect(wrapper.find('.xiaoxi-pet-menu').exists()).toBe(false)
@@ -2733,11 +2758,13 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     expect(overlay().attributes('data-pet-frame')).toBe('pom_cheer')
     expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-outfit')).toBe('review')
 
-    await vi.advanceTimersByTimeAsync(1200)
+    await vi.advanceTimersByTimeAsync(XIAO_XI_CHEER_FRAME_MS * 8)
     await nextTick()
-    expect(['pom_cheer', 'thumb_tip', 'wave_happy']).toContain(overlay().attributes('data-pet-frame'))
+    // 元气应援是显式一次性预设：8 帧 × 180ms 播完后回到跟随状态（auto）和默认待机。
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
+    expect(overlay().attributes('data-pet-frame')).toBe('idle')
 
-    // 「招手」预设：旧 DOM 8 帧招手衣柜图（/pet/wave/**）已随旧精灵组件移除，帧状态保持招手语义。
+    // 「招手」预设：旧 DOM 8 帧招手衣柜图（/pet/wave/**）已随旧精灵组件移除，帧状态保持招手语义并持久化。
     await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
     await nextTick()
     await wrapper.find('.xiaoxi-pet-menu [data-action="preset"]').trigger('click')
@@ -2745,7 +2772,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="wave"]').trigger('click')
     await flushPromises()
     await nextTick()
-    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe('wave')
     expect(overlay().attributes('data-pet-frame')).toBe('wave_happy')
     expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(false)
     const waveSources = wrapper.findAll('.xiaoxi-fab__mascot img').map((node) => node.attributes('src') ?? '')
@@ -2754,6 +2781,10 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await vi.advanceTimersByTimeAsync(140)
     await nextTick()
     expect(overlay().attributes('data-pet-frame')).toBe('wave_happy')
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
+    expect(overlay().attributes('data-pet-frame')).not.toBe('wave_happy')
 
     await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
     await nextTick()

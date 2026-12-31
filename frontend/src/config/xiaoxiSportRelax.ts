@@ -1,21 +1,17 @@
 /**
- * 小析桌宠「运动休闲」8 帧（补水 → 拉伸）雪碧图配置与循环状态机。
+ * 小析桌宠「运动休闲」干净关键帧动画（喝水 → 擦嘴 → 举臂侧向拉伸 → 放松）配置与一次性状态机。
  *
- * 资源由 `frontend/scripts/preprocess_xiaoxi_relax.py` 从本地 4×2 源图生成：
- *   public/assets/relax/xiaoxi_relax_sheet.png （1344×756 RGBA，单格 336×378，共 8 帧）
- *   public/assets/relax/relax_0.png ~ relax_7.png （单帧，兜底/调试用）
- *   public/assets/relax/manifest.json
+ * 素材来源：
+ * - 使用 `frontend/public/assets/relax/xiaoxi_relax_sheet.png`（4 列 × 2 行，1344×756 RGBA）
+ *   及其 8 张干净关键帧 `relax_0..7.png`（单格 336×378，脚底基线 y=370，锚点 0.5/1.0）；
+ * - 不再使用 RIFE 补间帧：旧 40 帧补间存在水瓶/手部黑块穿模与白边残影，已整体弃用；
+ * - 动画由 8 张全不透明干净关键帧按一次性时间轴播放（合计 5600ms），并在 Canvas 渲染层用
+ *   60fps 的呼吸/落脚缓动/侧倾微动叠加连续运动，不再做 alpha 交叉淡化，避免叠影与残影。
  *
- * 帧序（从左到右、从上到下 0..7）：
- *   0–3 补水段（站立准备 → 拿起水瓶 → 举瓶补水 → 喝完收起）
- *   → 4–7 拉伸段（水瓶放脚边、双臂上举 → 侧向舒展 → 换侧 → 放松收回）
- *
- * 「运动休闲」模式开启期间 0→1→…→7→0 循环，每帧 420ms（一轮 3360ms）。
- * 状态机纯时间驱动，不创建任何定时器，全部由渲染 rAF 的钳制 dt 推进；
- * activate / reset 幂等，快速重复开关不会叠加多套动画。
+ * 入口仍为手动「运动休闲」或 `sport_relax` 帧预设；睡眠/休息优先。
  */
 
-export const XIAO_XI_SPORT_RELAX_ASSET_VERSION = 'sport-relax-v1-20261231'
+export const XIAO_XI_SPORT_RELAX_ASSET_VERSION = 'sport-relax-clean-v3-20270101'
 
 export const XIAO_XI_SPORT_RELAX_SHEET = {
   url: `/assets/relax/xiaoxi_relax_sheet.png?v=${XIAO_XI_SPORT_RELAX_ASSET_VERSION}`,
@@ -32,19 +28,21 @@ export const XIAO_XI_SPORT_RELAX_SHEET = {
   anchor: { x: 0.5, y: 1.0 },
 } as const
 
-/** 补水段帧序（前 4 帧）。 */
-export const XIAO_XI_SPORT_RELAX_DRINK_FRAMES = [0, 1, 2, 3] as const
-/** 拉伸段帧序（后 4 帧）。 */
-export const XIAO_XI_SPORT_RELAX_STRETCH_FRAMES = [4, 5, 6, 7] as const
-/** 运动休闲模式完整循环帧序。 */
-export const XIAO_XI_SPORT_RELAX_LOOP_FRAMES = [
-  ...XIAO_XI_SPORT_RELAX_DRINK_FRAMES,
-  ...XIAO_XI_SPORT_RELAX_STRETCH_FRAMES,
+/**
+ * 逐帧停留时长（ms），合计 5600ms。
+ * 8 帧干净关键帧：站立准备 → 举瓶喝水 → 放下水瓶/呼气 → 擦嘴 → 双臂上举 → 右倾拉伸 → 左倾拉伸 → 放松收势。
+ * 喝水与拉伸关键帧停留更久；每帧内由渲染层叠加 60fps 连续微动，不存在 65ms 跳帧或 1 秒冻结。
+ */
+export const XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS = [
+  550, 1050, 750, 700, 600, 650, 700, 600,
 ] as const
-export const XIAO_XI_SPORT_RELAX_FRAME_MS = 420
+export const XIAO_XI_SPORT_RELAX_FRAME_COUNT = XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS.length
+/** 完整一轮（8 帧）的总时长：逐帧时长之和 = 5600ms。 */
+export const XIAO_XI_SPORT_RELAX_TOTAL_MS = XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS
+  .reduce((sum, ms) => sum + ms, 0)
 
 /**
- * 运动休闲 8 帧绘制高度相对 visualSize 的比例：
+ * 运动休闲 8 帧关键帧绘制高度相对 visualSize 的比例：
  * 第 0 帧站立角色内容高度 340/378 格高，按穿搭待机角色高度 176/200 等比对齐，
  * 进入/退出运动休闲与普通待机切换时角色不会忽大忽小；所有帧共用同一矩形。
  */
@@ -79,7 +77,7 @@ export function resolveXiaoXiSportRelaxDrawRect(
   }
 }
 
-/** 帧号 → 雪碧图单元格（col/row）与源像素坐标。非法帧号钳制到 0..7。 */
+/** 动画帧号（0..7）→ 雪碧图单元格（4 列 × 2 行）与源像素坐标。非法帧号钳制到 0..7。 */
 export function resolveXiaoXiSportRelaxFrameCell(frameIndex: number): {
   index: number
   col: number
@@ -88,7 +86,7 @@ export function resolveXiaoXiSportRelaxFrameCell(frameIndex: number): {
   sy: number
 } {
   const raw = Number.isFinite(frameIndex) ? Math.trunc(frameIndex) : 0
-  const index = Math.max(0, Math.min(XIAO_XI_SPORT_RELAX_SHEET.frameCount - 1, raw))
+  const index = Math.max(0, Math.min(XIAO_XI_SPORT_RELAX_FRAME_COUNT - 1, raw))
   const col = index % XIAO_XI_SPORT_RELAX_SHEET.columns
   const row = Math.floor(index / XIAO_XI_SPORT_RELAX_SHEET.columns)
   return {
@@ -100,75 +98,195 @@ export function resolveXiaoXiSportRelaxFrameCell(frameIndex: number): {
   }
 }
 
-/** 是否应显示运动休闲 8 帧循环：只由右键菜单的手动「运动休闲」模式触发，睡眠/休息优先。 */
+/** 第 frameIndex 帧的停留时长（非法帧号按 0 处理，越界钳制到末帧）。 */
+export function resolveXiaoXiSportRelaxFrameDuration(frameIndex: number): number {
+  const raw = Number.isFinite(frameIndex) ? Math.trunc(frameIndex) : 0
+  const index = Math.max(0, Math.min(XIAO_XI_SPORT_RELAX_FRAME_COUNT - 1, raw))
+  return XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS[index]
+}
+
+export interface XiaoXiSportRelaxMotion {
+  offsetX: number
+  offsetY: number
+  rotation: number
+  scaleX: number
+  scaleY: number
+}
+
+function easeOutCubic(t: number): number {
+  const x = Math.max(0, Math.min(1, t))
+  return 1 - Math.pow(1 - x, 3)
+}
+
+/**
+ * 每帧内部 60fps 连续微动（以脚底锚点为支点），让干净关键帧之间过渡不再像静态贴图跳帧：
+ * - 起步 180ms 的轻微弹入（scale 0.975→1），模拟落脚缓冲；
+ * - 帧内呼吸起伏与侧倾余摆，侧倾帧（5/6）额外绕脚底小幅摆动；
+ * - 举臂帧（4）与收势帧（7）有轻弹跳；所有幅度克制在 ±2.5% 以内，不产生穿模或变形。
+ */
+export function resolveXiaoXiSportRelaxMotion(
+  frameIndex: number,
+  frameElapsedMs: number,
+  frameDurationMs: number,
+  visualSize: number,
+): XiaoXiSportRelaxMotion {
+  const size = Number.isFinite(visualSize) ? Math.max(1, visualSize) : 1
+  const duration = Number.isFinite(frameDurationMs) ? Math.max(1, frameDurationMs) : 1
+  const elapsed = Number.isFinite(frameElapsedMs) ? Math.max(0, frameElapsedMs) : 0
+  const index = Math.max(0, Math.min(XIAO_XI_SPORT_RELAX_FRAME_COUNT - 1, Math.trunc(Number.isFinite(frameIndex) ? frameIndex : 0)))
+  const t = Math.max(0, Math.min(1, elapsed / duration))
+  const settle = easeOutCubic(elapsed / 180)
+  const breathe = Math.sin(t * Math.PI)
+  let offsetX = 0
+  let offsetY = 0
+  let rotation = 0
+  let scaleX = 0.975 + 0.025 * settle
+  let scaleY = 0.975 + 0.025 * settle
+  switch (index) {
+    case 0: // 站立准备：轻微呼吸，吸气上浮
+      offsetY = -size * 0.006 * breathe
+      scaleY *= 1 + 0.008 * breathe
+      break
+    case 1: // 举瓶喝水：小幅仰头节奏（整体绕脚底微摆），中途轻点两下
+      rotation = 0.018 * breathe + 0.009 * Math.sin(t * Math.PI * 3) * (1 - t)
+      scaleY *= 1 + 0.006 * breathe
+      offsetY = -size * 0.004 * breathe
+      break
+    case 2: // 放下水瓶呼气：胸口舒展，轻微左右回弹
+      offsetY = -size * 0.008 * breathe
+      scaleX *= 1 + 0.010 * breathe
+      scaleY *= 1 + 0.010 * breathe
+      break
+    case 3: // 擦嘴：轻晃收尾
+      rotation = -0.016 * Math.sin(t * Math.PI)
+      offsetY = -size * 0.004 * breathe
+      break
+    case 4: // 双臂上举：轻弹跳，落地时压扁缓冲
+      offsetY = -size * 0.024 * breathe
+      scaleY *= 1 + 0.016 * breathe
+      scaleX *= 1 - 0.006 * breathe
+      break
+    case 5: // 右倾拉伸：绕脚底小幅余摆 + 呼吸
+      rotation = 0.012 * Math.sin(t * Math.PI * 2) * 0.5 + 0.010 * breathe
+      offsetY = -size * 0.005 * breathe
+      break
+    case 6: // 左倾拉伸：与右倾对称
+      rotation = -0.012 * Math.sin(t * Math.PI * 2) * 0.5 - 0.010 * breathe
+      offsetY = -size * 0.005 * breathe
+      break
+    case 7: // 放松收势：开心轻弹
+      offsetY = -size * 0.018 * breathe
+      scaleY *= 1 + 0.010 * breathe
+      scaleX *= 1 + 0.004 * breathe
+      break
+    default:
+      break
+  }
+  return { offsetX, offsetY, rotation, scaleX, scaleY }
+}
+
+/** 是否应显示运动休闲：手动「运动休闲」模式或运动休闲帧预设触发，睡眠/休息优先。 */
 export function resolveXiaoXiSportRelaxRequested(sources: {
   activityMode?: string | null
+  framePreset?: string | null
   sleeping?: boolean
 }): boolean {
   if (sources.sleeping) return false
-  return sources.activityMode === 'leisure'
+  return sources.activityMode === 'leisure' || sources.framePreset === 'sport_relax'
 }
 
-const LOOP_TOTAL_MS =
-  XIAO_XI_SPORT_RELAX_LOOP_FRAMES.length * XIAO_XI_SPORT_RELAX_FRAME_MS
-
 /**
- * 运动休闲 8 帧循环状态机：
+ * 运动休闲 8 帧一次性状态机：
  * - inactive：不显示本动作；
- * - active：按 0→1→…→7→0 循环，每帧 420ms。
+ * - active：按 0→1→…→7 依次播放（逐帧 550–1050ms，合计 5600ms）；播完进入 finished，不再循环；
+ * - finished：等待渲染层结束运动休闲模式后 `reset`，再次激活才会从第 0 帧重播。
  *
- * 仅在渲染循环里用钳制后的 dt 调用 `advance`，不创建 setTimeout/setInterval/animationFrame；
- * `activate` / `reset` 幂等，快速重复触发只会保持同一套循环，不会叠加多套动画。
+ * 仅在渲染循环里用渲染层推进后的 dt 调用 `advance`，不创建 setTimeout/setInterval/animationFrame；
+ * `activate` / `reset` 幂等，快速重复触发只会保持同一套动画，不会叠加多套动画。
  */
 export class XiaoXiSportRelaxAnimator {
   private active = false
+  private finished = false
   private elapsedMs = 0
 
   get isActive(): boolean {
     return this.active
   }
 
+  /** 一轮 8 帧是否已经播完（渲染层据此自动结束运动休闲模式）。 */
+  get isFinished(): boolean {
+    return this.finished
+  }
+
   get visible(): boolean {
     return this.frameIndex !== null
   }
 
-  /** 当前应绘制的帧号（0..7）；未激活时为 null。 */
-  get frameIndex(): number | null {
-    if (!this.active) return null
-    const step = Math.floor(this.elapsedMs / XIAO_XI_SPORT_RELAX_FRAME_MS)
-    return XIAO_XI_SPORT_RELAX_LOOP_FRAMES[step % XIAO_XI_SPORT_RELAX_LOOP_FRAMES.length]
+  /** 解析当前落在第几帧以及该帧内已停留时长。 */
+  private resolvePosition(): { step: number; frameElapsedMs: number } | null {
+    if (!this.active || this.finished) return null
+    let remaining = this.elapsedMs
+    for (let step = 0; step < XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS.length; step++) {
+      const duration = XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS[step]
+      if (remaining < duration) return { step, frameElapsedMs: remaining }
+      remaining -= duration
+    }
+    return null
   }
 
-  /** 当前帧内已停留时长（ms），供调试/测试。 */
+  /** 当前应绘制的动画帧号（0..7，直接对应雪碧图格）；未激活或一轮已播完时为 null。 */
+  get frameIndex(): number | null {
+    return this.resolvePosition()?.step ?? null
+  }
+
+  /** 当前帧内已停留时长（ms），供调试/测试；未激活或已结束时为 0。 */
   get frameElapsedMs(): number {
-    if (!this.active) return 0
-    return this.elapsedMs % XIAO_XI_SPORT_RELAX_FRAME_MS
+    return this.resolvePosition()?.frameElapsedMs ?? 0
+  }
+
+  /** 当前帧的停留时长（ms）；未激活或已结束时为 0。 */
+  get frameDurationMs(): number {
+    const position = this.resolvePosition()
+    return position ? XIAO_XI_SPORT_RELAX_FRAME_DURATIONS_MS[position.step] : 0
+  }
+
+  /** 本轮已播放时长（ms）；未激活或结束时为 0。 */
+  get cycleElapsedMs(): number {
+    return this.active && !this.finished ? this.elapsedMs : 0
   }
 
   /**
-   * 开始循环：从第 0 帧开始，已在循环中时为幂等空操作（避免 mode 重复响应式触发时重启动画）。
+   * 开始一轮：从第 0 帧开始。播放中或已播完待复位时为幂等空操作，
+   * 避免 mode 重复响应式触发时重启动画，也避免 finished 状态下被下一帧误重启。
    */
   activate(): boolean {
     if (this.active) return false
     this.active = true
+    this.finished = false
     this.elapsedMs = 0
     return true
   }
 
-  /** 硬重置立即隐藏（退出运动休闲、拎起、拖拽、行走/转身让位时使用）。 */
+  /** 硬重置立即隐藏并清除 finished（退出运动休闲、拎起、拖拽、行走/转身让位时使用）。 */
   reset(): void {
     this.active = false
+    this.finished = false
     this.elapsedMs = 0
   }
 
   /**
    * 推进时间并返回当前帧号。
-   * 传入负值/NaN 按 0 处理；单次大步长会取模到循环内，不丢帧、不越界。
+   * 传入负值/NaN 按 0 处理；到达一轮总时长后标记 finished，返回 null，不再回绕。
    */
   advance(deltaMs: number): number | null {
-    if (!this.active) return null
+    if (!this.active || this.finished) return null
     const dt = Number.isFinite(deltaMs) ? Math.max(0, deltaMs) : 0
-    this.elapsedMs = (this.elapsedMs + dt) % LOOP_TOTAL_MS
+    this.elapsedMs += dt
+    if (this.elapsedMs >= XIAO_XI_SPORT_RELAX_TOTAL_MS) {
+      this.elapsedMs = XIAO_XI_SPORT_RELAX_TOTAL_MS
+      this.finished = true
+      return null
+    }
     return this.frameIndex
   }
 }

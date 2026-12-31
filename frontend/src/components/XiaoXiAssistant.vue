@@ -371,16 +371,21 @@ function clearAutoCollapseTimer(): void {
   }
 }
 
-// 仅手动选择的运动休闲持续展示，业务补水提示仍按原有时限结束。
-const leisureLoopVisible = computed(() =>
-  !visible.value && (pet.activityMode.value === 'leisure' || pet.framePreset.value === 'sport_relax'),
+// 手动运动休闲/休息模式、正在播放的固定帧预设与任何进行中的行动流（如 loop:true 的元气应援）
+// 不因 10 秒空闲归边而中断；切回自动跟随、结束手动模式或行动流回 idle 后才恢复空闲归边计时。
+const persistentLoopVisible = computed(() =>
+  !visible.value && (
+    pet.activityMode.value !== null
+    || pet.framePreset.value !== 'auto'
+    || pet.actionState.value !== 'idle'
+  ),
 )
-watch(leisureLoopVisible, () => scheduleAutoCollapse())
+watch(persistentLoopVisible, () => scheduleAutoCollapse())
 
 function scheduleAutoCollapse(): void {
   clearAutoCollapseTimer()
-  // 自动或手动散步、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
-  if (leisureLoopVisible.value || pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
+  // 持续演示循环、自动/手动散步、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
+  if (persistentLoopVisible.value || pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
     return
   }
   // 悬停/聚焦问候气泡也属于互动，暂停 10 秒归边倒计时。
@@ -389,7 +394,7 @@ function scheduleAutoCollapse(): void {
   }
   autoCollapseTimer = window.setTimeout(() => {
     autoCollapseTimer = undefined
-    if (leisureLoopVisible.value || pet.dragging.value || pet.menuOpen.value || pet.alarmDialogOpen.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
+    if (persistentLoopVisible.value || pet.dragging.value || pet.menuOpen.value || pet.alarmDialogOpen.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
       return
     }
     collapseToEdge()
@@ -1206,7 +1211,9 @@ function interact(topic: CompanionTopic): void {
   if (topic === 'pet') {
     const reaction = pokeReactions[pokeIndex++ % pokeReactions.length]
     pokeTick.value++
-    pet.react()
+    // 摸摸头走独立通道（blinkSignal → 16 帧摸摸头雪碧图）；pet.react() 会把状态置为
+    // react/happy，经 resolveAction 映射成 cheer（举花球）抢占摸摸头动画，故改用 pet.pat()。
+    pet.pat()
     companion.say({ topic, title: '小析', ...reaction })
     return
   }
@@ -2169,7 +2176,8 @@ onBeforeUnmount(() => {
   height: var(--xiaoxi-pet-dock-h);
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(to top, var(--color-bg-page) 0%, var(--color-bg-page) 46%, transparent 100%);
+  /* 停靠栏只保留地面轨道线，背景保持透明：散步循环时角色直接叠在页面内容上方，不遮出底部色带。 */
+  background: transparent;
 }
 
 .xiaoxi-pet-dock__rail {

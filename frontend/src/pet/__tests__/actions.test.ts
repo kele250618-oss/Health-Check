@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { actionFrame, resolveAction } from '../actions'
+import { actionFrame, resolveAction, XIAO_XI_CHEER_FRAME_MS, XIAO_XI_WAVE_FRAME_MS } from '../actions'
 
 describe('小析动作图', () => {
-  it.each([['wave', 120], ['cheer', 110]] as const)('%s 只播放八帧，结束后不回绕', (id, step) => {
-    expect(Array.from({ length: 8 }, (_, i) => actionFrame(id, i * step))).toEqual([0,1,2,3,4,5,6,7])
-    expect(actionFrame(id, step * 8 - 1)).toBe(7)
-    expect(actionFrame(id, step * 8)).toBeNull()
-    expect(actionFrame(id, 10000)).toBeNull()
+  it.each([['wave', XIAO_XI_WAVE_FRAME_MS], ['cheer', XIAO_XI_CHEER_FRAME_MS]] as const)('%s 的 8 帧循环与一次性帧序', (id, step) => {
+    // 显式帧预设：8 帧严格循环，不回绕失败也不在末帧停住
+    expect(Array.from({ length: 8 }, (_, i) => actionFrame(id, i * step, { loop: true }))).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(actionFrame(id, step * 8 - 1, { loop: true })).toBe(7)
+    expect(actionFrame(id, step * 8, { loop: true })).toBe(0)
+    expect(actionFrame(id, step * 9 + 1, { loop: true })).toBe(1)
+    expect(actionFrame(id, 10000, { loop: true })).toBe(Math.floor(10000 / step) % 8)
+
+    // 自动模式悬停/情绪微动作：仍只播一次，末帧展示结束后返回 null 触发回落
+    expect(Array.from({ length: 8 }, (_, i) => actionFrame(id, i * step, { loop: false }))).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(actionFrame(id, step * 8 - 1, { loop: false })).toBe(7)
+    expect(actionFrame(id, step * 8, { loop: false })).toBeNull()
+    expect(actionFrame(id, 10000, { loop: false })).toBeNull()
   })
   it('入睡前摇只播放一次', () => {
     expect([0, 180, 360, 540, 720, 900, 1300, 1700, 2100].map(ms =>

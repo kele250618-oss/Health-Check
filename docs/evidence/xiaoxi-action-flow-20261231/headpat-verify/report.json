@@ -1,0 +1,53 @@
+{
+  "allOk": true,
+  "dpr": 1,
+  "idle": {
+    "w": 1280,
+    "h": 720,
+    "minX": 1202,
+    "minY": 596,
+    "maxX": 1261,
+    "maxY": 709,
+    "width": 60,
+    "height": 114,
+    "area": 6840,
+    "dpr": 1
+  },
+  "hover": {
+    "samples": 24,
+    "max": 115,
+    "min": 112
+  },
+  "pat": {
+    "samples": 26,
+    "max": 138,
+    "min": 114,
+    "after": 114
+  },
+  "wave": {
+    "w": 1280,
+    "h": 720,
+    "minX": 1202,
+    "minY": 595,
+    "maxX": 1263,
+    "maxY": 709,
+    "width": 62,
+    "height": 115,
+    "area": 7130,
+    "dpr": 1
+  },
+  "assets": {
+    "headpat_sport.png": 200,
+    "headpat_training.png": 200,
+    "headpat_review.png": 200,
+    "headpat_rest.png": 200
+  },
+  "consoleErrors": [],
+  "checks": {
+    "hoverNoHeadpat": true,
+    "patPlayed": true,
+    "patStandingMatchesIdle": true,
+    "patReturnsToIdle": true,
+    "waveMatchesIdle": true
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "visualSize": {
+    "state": "idle",
+    "actionId": null,
+    "frameIndex": 0,
+    "elapsedMs": 0,
+    "progress": 0,
+    "playing": false,
+    "cooldownRemainingMs": 0,
+    "phase": "idle",
+    "transitionMs": 0
+  },
+  "dpr": 1,
+  "states": {
+    "idle": {
+      "w": 1280,
+      "h": 720,
+      "minX": 1202,
+      "minY": 596,
+      "maxX": 1260,
+      "maxY": 709,
+      "width": 59,
+      "height": 114,
+      "area": 6726,
+      "dpr": 1
+    },
+    "neutral_wave": {
+      "started": true,
+      "w": 1280,
+      "h": 720,
+      "minX": 1202,
+      "minY": 595,
+      "maxX": 1261,
+      "maxY": 709,
+      "width": 60,
+      "height": 115,
+      "area": 6900,
+      "dpr": 1
+    },
+    "happy": {
+      "started": true,
+      "w": 1280,
+      "h": 720,
+      "minX": 1200,
+      "minY": 595,
+      "maxX": 1263,
+      "maxY": 709,
+      "width": 64,
+      "height": 115,
+      "area": 7360,
+      "dpr": 1
+    },
+    "angry_pout": {
+      "started": true,
+      "w": 1280,
+      "h": 720,
+      "minX": 1203,
+      "minY": 594,
+      "maxX": 1260,
+      "maxY": 709,
+      "width": 58,
+      "height": 116,
+      "area": 6728,
+      "dpr": 1
+    },
+    "sad": {
+      "started": true,
+      "w": 1280,
+      "h": 720,
+      "minX": 1204,
+      "minY": 595,
+      "maxX": 1259,
+      "maxY": 709,
+      "width": 56,
+      "height": 115,
+      "area": 6440,
+      "dpr": 1
+    },
+    "wave": {
+      "started": true,
+      "w": 1280,
+      "h": 720,
+      "minX": 1201,
+      "minY": 595,
+      "maxX": 1260,
+      "maxY": 709,
+      "width": 60,
+      "height": 115,
+      "area": 6900,
+      "dpr": 1
+    },
+    "cheer": {
+      "started": true,
+      "w": 1280,
+      "h": 720,
+      "minX": 1204,
+      "minY": 595,
+      "maxX": 1262,
+      "maxY": 709,
+      "width": 59,
+      "height": 115,
+      "area": 6785,
+      "dpr": 1
+    }
+  },
+  "consoleErrors": [],
+  "comparison": {
+    "neutral_wave": {
+      "heightRatio": 1.0088,
+      "widthRatio": 1.0169
+    },
+    "happy": {
+      "heightRatio": 1.0088,
+      "widthRatio": 1.0847
+    },
+    "angry_pout": {
+      "heightRatio": 1.0175,
+      "widthRatio": 0.9831
+    },
+    "sad": {
+      "heightRatio": 1.0088,
+      "widthRatio": 0.9492
+    },
+    "wave": {
+      "heightRatio": 1.0088,
+      "widthRatio": 1.0169
+    },
+    "cheer": {
+      "heightRatio": 1.0088,
+      "widthRatio": 1
+    }
+  }
+}

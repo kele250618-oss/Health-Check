@@ -1,0 +1,706 @@
+{
+  "name": "xiaoxi_sleep_20frames_review",
+  "version": "1.0.0",
+  "outfit": "review",
+  "sheet": "xiaoxi_sleep_review_sheet.png",
+  "sheetSize": {
+    "w": 1120,
+    "h": 896
+  },
+  "cellSize": {
+    "w": 224,
+    "h": 224
+  },
+  "columns": 5,
+  "rows": 4,
+  "frameCount": 20,
+  "baselineY": 220,
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "background": "transparent RGBA PNG (alpha source or flood-fill from borders only)",
+  "source": {
+    "file": "xiaoxi_sleep_20frames_review_src.png",
+    "kind": "rgba-transparent",
+    "grid": "5x4",
+    "uniformScale": 1.0
+  },
+  "standingFrameContentHeight": 210,
+  "drawHeightRatio": 0.938667,
+  "drawHeightRatioCalibration": "idle visible height 176/200 = 0.88 * visualSize at frame 0",
+  "frames": [
+    {
+      "index": 0,
+      "file": "review_0.png",
+      "col": 0,
+      "row": 0,
+      "x": 0,
+      "y": 0,
+      "label": "戴眼镜穿奶白针织马甲站立（拿平板）"
+    },
+    {
+      "index": 1,
+      "file": "review_1.png",
+      "col": 1,
+      "row": 0,
+      "x": 224,
+      "y": 0,
+      "label": "半眯眼扶镜框"
+    },
+    {
+      "index": 2,
+      "file": "review_2.png",
+      "col": 2,
+      "row": 0,
+      "x": 448,
+      "y": 0,
+      "label": "摘下圆眼镜"
+    },
+    {
+      "index": 3,
+      "file": "review_3.png",
+      "col": 3,
+      "row": 0,
+      "x": 672,
+      "y": 0,
+      "label": "手持眼镜犯困"
+    },
+    {
+      "index": 4,
+      "file": "review_4.png",
+      "col": 4,
+      "row": 0,
+      "x": 896,
+      "y": 0,
+      "label": "蹲下将眼镜放在枕头旁"
+    },
+    {
+      "index": 5,
+      "file": "review_5.png",
+      "col": 0,
+      "row": 1,
+      "x": 0,
+      "y": 224,
+      "label": "解开奶白针织马甲"
+    },
+    {
+      "index": 6,
+      "file": "review_6.png",
+      "col": 1,
+      "row": 1,
+      "x": 224,
+      "y": 224,
+      "label": "滑下双肩"
+    },
+    {
+      "index": 7,
+      "file": "review_7.png",
+      "col": 2,
+      "row": 1,
+      "x": 448,
+      "y": 224,
+      "label": "脱出马甲露出白衬衫"
+    },
+    {
+      "index": 8,
+      "file": "review_8.png",
+      "col": 3,
+      "row": 1,
+      "x": 672,
+      "y": 224,
+      "label": "双手拿住脱下的马甲"
+    },
+    {
+      "index": 9,
+      "file": "review_9.png",
+      "col": 4,
+      "row": 1,
+      "x": 896,
+      "y": 224,
+      "label": "叠好放在眼镜与枕头旁并打哈欠"
+    },
+    {
+      "index": 10,
+      "file": "review_10.png",
+      "col": 0,
+      "row": 2,
+      "x": 0,
+      "y": 448,
+      "label": "抱出薄荷色叠被"
+    },
+    {
+      "index": 11,
+      "file": "review_11.png",
+      "col": 1,
+      "row": 2,
+      "x": 224,
+      "y": 448,
+      "label": "蹲到枕头旁"
+    },
+    {
+      "index": 12,
+      "file": "review_12.png",
+      "col": 2,
+      "row": 2,
+      "x": 448,
+      "y": 448,
+      "label": "展开被子"
+    },
+    {
+      "index": 13,
+      "file": "review_13.png",
+      "col": 3,
+      "row": 2,
+      "x": 672,
+      "y": 448,
+      "label": "盖住双腿"
+    },
+    {
+      "index": 14,
+      "file": "review_14.png",
+      "col": 4,
+      "row": 2,
+      "x": 896,
+      "y": 448,
+      "label": "开心闭眼把被子拉到胸口"
+    },
+    {
+      "index": 15,
+      "file": "review_15.png",
+      "col": 0,
+      "row": 3,
+      "x": 0,
+      "y": 672,
+      "label": "向枕头后仰"
+    },
+    {
+      "index": 16,
+      "file": "review_16.png",
+      "col": 1,
+      "row": 3,
+      "x": 224,
+      "y": 672,
+      "label": "躺好闭眼微笑"
+    },
+    {
+      "index": 17,
+      "file": "review_17.png",
+      "col": 2,
+      "row": 3,
+      "x": 448,
+      "y": 672,
+      "label": "轻鼾 z Z"
+    },
+    {
+      "index": 18,
+      "file": "review_18.png",
+      "col": 3,
+      "row": 3,
+      "x": 672,
+      "y": 672,
+      "label": "熟睡红脸 z Z"
+    },
+    {
+      "index": 19,
+      "file": "review_19.png",
+      "col": 4,
+      "row": 3,
+      "x": 896,
+      "y": 672,
+      "label": "z Z Z 呼气上飘衔接循环"
+    }
+  ],
+  "timingMs": {
+    "enterFrames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "enterFrameMs": 240,
+    "enterTotalMs": 4080,
+    "loopFrames": [
+      17,
+      18,
+      19
+    ],
+    "loopFrameMs": 720,
+    "loopTotalMs": 2160,
+    "wakeFrameMs": 100,
+    "wakeOrder": [
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "wakeTotalMs": 2000,
+    "wakeMode": "from-current-frame",
+    "wakeFromLastEnterTotalMs": 1700
+  },
+  "validation": {
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "opaquePixels": 15618,
+        "transparentRatio": 0.6884,
+        "contentBBox": {
+          "x0": 50,
+          "y0": 11,
+          "x1": 172,
+          "y1": 220
+        },
+        "contentHeight": 210,
+        "contentWidth": 123,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 2584
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "x": 224,
+        "y": 0,
+        "opaquePixels": 15928,
+        "transparentRatio": 0.6824,
+        "contentBBox": {
+          "x0": 47,
+          "y0": 12,
+          "x1": 176,
+          "y1": 220
+        },
+        "contentHeight": 209,
+        "contentWidth": 130,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 2817
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "x": 448,
+        "y": 0,
+        "opaquePixels": 16093,
+        "transparentRatio": 0.679,
+        "contentBBox": {
+          "x0": 46,
+          "y0": 10,
+          "x1": 177,
+          "y1": 220
+        },
+        "contentHeight": 211,
+        "contentWidth": 132,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 2409
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "x": 672,
+        "y": 0,
+        "opaquePixels": 15674,
+        "transparentRatio": 0.6874,
+        "contentBBox": {
+          "x0": 47,
+          "y0": 18,
+          "x1": 176,
+          "y1": 220
+        },
+        "contentHeight": 203,
+        "contentWidth": 130,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 1583
+      },
+      {
+        "index": 4,
+        "col": 4,
+        "row": 0,
+        "x": 896,
+        "y": 0,
+        "opaquePixels": 17693,
+        "transparentRatio": 0.6472,
+        "contentBBox": {
+          "x0": 23,
+          "y0": 35,
+          "x1": 200,
+          "y1": 220
+        },
+        "contentHeight": 186,
+        "contentWidth": 178,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 1954
+      },
+      {
+        "index": 5,
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 224,
+        "opaquePixels": 15389,
+        "transparentRatio": 0.6931,
+        "contentBBox": {
+          "x0": 50,
+          "y0": 12,
+          "x1": 172,
+          "y1": 220
+        },
+        "contentHeight": 209,
+        "contentWidth": 123,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 2632
+      },
+      {
+        "index": 6,
+        "col": 1,
+        "row": 1,
+        "x": 224,
+        "y": 224,
+        "opaquePixels": 15402,
+        "transparentRatio": 0.6929,
+        "contentBBox": {
+          "x0": 50,
+          "y0": 14,
+          "x1": 172,
+          "y1": 220
+        },
+        "contentHeight": 207,
+        "contentWidth": 123,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 2811
+      },
+      {
+        "index": 7,
+        "col": 2,
+        "row": 1,
+        "x": 448,
+        "y": 224,
+        "opaquePixels": 15490,
+        "transparentRatio": 0.6909,
+        "contentBBox": {
+          "x0": 50,
+          "y0": 12,
+          "x1": 172,
+          "y1": 220
+        },
+        "contentHeight": 209,
+        "contentWidth": 123,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 2460
+      },
+      {
+        "index": 8,
+        "col": 3,
+        "row": 1,
+        "x": 672,
+        "y": 224,
+        "opaquePixels": 15779,
+        "transparentRatio": 0.6852,
+        "contentBBox": {
+          "x0": 50,
+          "y0": 11,
+          "x1": 174,
+          "y1": 220
+        },
+        "contentHeight": 210,
+        "contentWidth": 125,
+        "centerOffsetX": 0.0,
+        "baselineY": 220,
+        "internalWhitePixels": 2623
+      },
+      {
+        "index": 9,
+        "col": 4,
+        "row": 1,
+        "x": 896,
+        "y": 224,
+        "opaquePixels": 17949,
+        "transparentRatio": 0.6421,
+        "contentBBox": {
+          "x0": 24,
+          "y0": 17,
+          "x1": 198,
+          "y1": 220
+        },
+        "contentHeight": 204,
+        "contentWidth": 175,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 2707
+      },
+      {
+        "index": 10,
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 448,
+        "opaquePixels": 16543,
+        "transparentRatio": 0.6702,
+        "contentBBox": {
+          "x0": 42,
+          "y0": 13,
+          "x1": 181,
+          "y1": 220
+        },
+        "contentHeight": 208,
+        "contentWidth": 140,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 1414
+      },
+      {
+        "index": 11,
+        "col": 1,
+        "row": 2,
+        "x": 224,
+        "y": 448,
+        "opaquePixels": 18806,
+        "transparentRatio": 0.6251,
+        "contentBBox": {
+          "x0": 22,
+          "y0": 29,
+          "x1": 200,
+          "y1": 220
+        },
+        "contentHeight": 192,
+        "contentWidth": 179,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 1496
+      },
+      {
+        "index": 12,
+        "col": 2,
+        "row": 2,
+        "x": 448,
+        "y": 448,
+        "opaquePixels": 20429,
+        "transparentRatio": 0.5926,
+        "contentBBox": {
+          "x0": 30,
+          "y0": 15,
+          "x1": 192,
+          "y1": 220
+        },
+        "contentHeight": 206,
+        "contentWidth": 163,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 4217
+      },
+      {
+        "index": 13,
+        "col": 3,
+        "row": 2,
+        "x": 672,
+        "y": 448,
+        "opaquePixels": 20209,
+        "transparentRatio": 0.5971,
+        "contentBBox": {
+          "x0": 26,
+          "y0": 18,
+          "x1": 196,
+          "y1": 220
+        },
+        "contentHeight": 203,
+        "contentWidth": 171,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 4427
+      },
+      {
+        "index": 14,
+        "col": 4,
+        "row": 2,
+        "x": 896,
+        "y": 448,
+        "opaquePixels": 25040,
+        "transparentRatio": 0.5007,
+        "contentBBox": {
+          "x0": 9,
+          "y0": 13,
+          "x1": 214,
+          "y1": 220
+        },
+        "contentHeight": 208,
+        "contentWidth": 206,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 4918
+      },
+      {
+        "index": 15,
+        "col": 0,
+        "row": 3,
+        "x": 0,
+        "y": 672,
+        "opaquePixels": 22452,
+        "transparentRatio": 0.5523,
+        "contentBBox": {
+          "x0": 4,
+          "y0": 30,
+          "x1": 219,
+          "y1": 220
+        },
+        "contentHeight": 191,
+        "contentWidth": 216,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 4999
+      },
+      {
+        "index": 16,
+        "col": 1,
+        "row": 3,
+        "x": 224,
+        "y": 672,
+        "opaquePixels": 23317,
+        "transparentRatio": 0.535,
+        "contentBBox": {
+          "x0": 4,
+          "y0": 28,
+          "x1": 218,
+          "y1": 220
+        },
+        "contentHeight": 193,
+        "contentWidth": 215,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 5080
+      },
+      {
+        "index": 17,
+        "col": 2,
+        "row": 3,
+        "x": 448,
+        "y": 672,
+        "opaquePixels": 23631,
+        "transparentRatio": 0.5286,
+        "contentBBox": {
+          "x0": 5,
+          "y0": 27,
+          "x1": 218,
+          "y1": 220
+        },
+        "contentHeight": 194,
+        "contentWidth": 214,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 5076
+      },
+      {
+        "index": 18,
+        "col": 3,
+        "row": 3,
+        "x": 672,
+        "y": 672,
+        "opaquePixels": 23589,
+        "transparentRatio": 0.5296,
+        "contentBBox": {
+          "x0": 8,
+          "y0": 29,
+          "x1": 215,
+          "y1": 220
+        },
+        "contentHeight": 192,
+        "contentWidth": 208,
+        "centerOffsetX": -0.5,
+        "baselineY": 220,
+        "internalWhitePixels": 4874
+      },
+      {
+        "index": 19,
+        "col": 4,
+        "row": 3,
+        "x": 896,
+        "y": 672,
+        "opaquePixels": 24737,
+        "transparentRatio": 0.5066,
+        "contentBBox": {
+          "x0": 6,
+          "y0": 22,
+          "x1": 216,
+          "y1": 220
+        },
+        "contentHeight": 199,
+        "contentWidth": 211,
+        "centerOffsetX": -1.0,
+        "baselineY": 220,
+        "internalWhitePixels": 5149
+      }
+    ],
+    "minPairDiffPixels": 3851,
+    "adjacentDiffPixels": [
+      10652,
+      9458,
+      12990,
+      20744,
+      20895,
+      6687,
+      5870,
+      9577,
+      20424,
+      19549,
+      20023,
+      17481,
+      12784,
+      19014,
+      15049,
+      8320,
+      3851,
+      6461,
+      9527
+    ],
+    "standingFrameContentHeight": 210
+  },
+  "outfitAliases": [
+    "review",
+    "study"
+  ],
+  "canonicalOutfitMap": {
+    "study": "review",
+    "review": "review"
+  },
+  "wakeFromCurrentFrame": true
+}

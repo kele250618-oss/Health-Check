@@ -117,6 +117,8 @@ function makeLivingPet() {
     hidden: ref(false),
     edgeTab: ref(false),
     scale: ref(1),
+    // XiaoXiRigCanvas 顶层 watch(framePreset)：mock 必须提供该 ref，否则挂载即抛错。
+    framePreset: ref<'auto' | 'calm' | 'walking' | 'wave' | 'focus' | 'cheer' | 'sport_relax' | 'rest'>('auto'),
     setActivityMode: vi.fn(),
     dockToCorner: vi.fn(async () => undefined),
   }

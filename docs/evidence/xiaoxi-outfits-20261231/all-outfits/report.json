@@ -1,8 +1,8 @@
 {
   "sizeToPack": {
-    "512520": "training",
-    "512592": "rest",
-    "532341": "review",
+    "519469": "training",
+    "519617": "rest",
+    "540167": "review",
     "745137": "sport"
   },
   "checks": [
@@ -11,11 +11,13 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
+        "wave-sport",
         "sport"
       ],
-      "visible": 4308,
+      "visible": 4312,
       "sources": {
-        "pack:745137": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 8,
+        "pack:745137": 6
       },
       "outfit": "sport",
       "activity": "none"
@@ -55,9 +57,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4299,
+      "visible": 4301,
       "sources": {
-        "pack:745137": 13
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -69,7 +71,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4297,
+      "visible": 4298,
       "sources": {
         "pack:745137": 14
       },
@@ -83,7 +85,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4295,
+      "visible": 4309,
       "sources": {
         "pack:745137": 14
       },
@@ -95,11 +97,11 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
-        "sleep-sheet"
+        "sport"
       ],
-      "visible": 3935,
+      "visible": 4405,
       "sources": {
-        "pack:1031298": 14
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "rest"
@@ -109,13 +111,11 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
-        "sleep-sheet",
         "sport"
       ],
-      "visible": 4296,
+      "visible": 4307,
       "sources": {
-        "pack:1031298": 2,
-        "pack:745137": 11
+        "pack:745137": 13
       },
       "outfit": "sport",
       "activity": "none"
@@ -141,9 +141,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4301,
+      "visible": 4299,
       "sources": {
-        "pack:745137": 14
+        "pack:745137": 13
       },
       "outfit": "sport",
       "activity": "none"
@@ -169,7 +169,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4241,
+      "visible": 4295,
       "sources": {
         "pack:745137": 14
       },
@@ -181,11 +181,13 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
+        "wave-training",
         "training"
       ],
-      "visible": 4205,
+      "visible": 4216,
       "sources": {
-        "pack:512520": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 11,
+        "pack:519469": 3
       },
       "outfit": "casual",
       "activity": "none"
@@ -197,7 +199,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4241,
+      "visible": 4295,
       "sources": {
         "pack:745137": 14
       },
@@ -209,11 +211,11 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
-        "sport"
+        "relax-sheet"
       ],
-      "visible": 4305,
+      "visible": 4095,
       "sources": {
-        "pack:745137": 14
+        "pack:894018": 14
       },
       "outfit": "sport",
       "activity": "leisure"
@@ -225,7 +227,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 3557,
+      "visible": 3246,
       "sources": {
         "pack:745137": 14
       },
@@ -239,7 +241,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 3265,
+      "visible": 3557,
       "sources": {
         "pack:745137": 14
       },
@@ -253,9 +255,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4308,
+      "visible": 4248,
       "sources": {
-        "pack:745137": 14
+        "pack:745137": 10
       },
       "outfit": "sport",
       "activity": "none"
@@ -265,11 +267,11 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
-        "training"
+        "wave-training"
       ],
-      "visible": 4211,
+      "visible": 4303,
       "sources": {
-        "pack:512520": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -279,11 +281,13 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
+        "wave-training",
         "training"
       ],
       "visible": 3888,
       "sources": {
-        "pack:512520": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 3,
+        "pack:519469": 11
       },
       "outfit": "casual",
       "activity": "none"
@@ -297,7 +301,7 @@
       ],
       "visible": 3883,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -311,7 +315,7 @@
       ],
       "visible": 3883,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -323,9 +327,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3883,
+      "visible": 3885,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -335,11 +339,13 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
-        "training"
+        "training",
+        "wave-training"
       ],
-      "visible": 4283,
+      "visible": 4301,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 3,
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 11
       },
       "outfit": "casual",
       "activity": "none"
@@ -349,11 +355,11 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
-        "sleep-sheet"
+        "training"
       ],
-      "visible": 3935,
+      "visible": 4362,
       "sources": {
-        "pack:1031298": 14
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "rest"
@@ -363,13 +369,11 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
-        "sleep-sheet",
         "training"
       ],
-      "visible": 3888,
+      "visible": 3889,
       "sources": {
-        "pack:1031298": 3,
-        "pack:512520": 11
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -381,9 +385,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3883,
+      "visible": 3880,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -395,9 +399,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3880,
+      "visible": 3879,
       "sources": {
-        "pack:512520": 13
+        "pack:519469": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -409,9 +413,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3884,
+      "visible": 3882,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -423,9 +427,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 4307,
+      "visible": 4289,
       "sources": {
-        "pack:512520": 13
+        "pack:519469": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -435,11 +439,13 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
+        "wave-sport",
         "sport"
       ],
-      "visible": 4309,
+      "visible": 4305,
       "sources": {
-        "pack:745137": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 13,
+        "pack:745137": 1
       },
       "outfit": "sport",
       "activity": "none"
@@ -451,9 +457,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 4241,
+      "visible": 4214,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -463,11 +469,11 @@
       "expectedPack": "training",
       "passed": true,
       "resolved": [
-        "training"
+        "relax-sheet"
       ],
-      "visible": 4287,
+      "visible": 4095,
       "sources": {
-        "pack:512520": 14
+        "pack:894018": 14
       },
       "outfit": "casual",
       "activity": "leisure"
@@ -479,9 +485,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3134,
+      "visible": 3386,
       "sources": {
-        "pack:512520": 13
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -493,9 +499,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3331,
+      "visible": 3332,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -507,9 +513,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 4287,
+      "visible": 4311,
       "sources": {
-        "pack:512520": 14
+        "pack:519469": 12
       },
       "outfit": "casual",
       "activity": "none"
@@ -519,11 +525,11 @@
       "expectedPack": "review",
       "passed": true,
       "resolved": [
-        "review"
+        "wave-review"
       ],
-      "visible": 4467,
+      "visible": 4429,
       "sources": {
-        "pack:532341": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_review_8f.png": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -533,11 +539,13 @@
       "expectedPack": "review",
       "passed": true,
       "resolved": [
+        "wave-review",
         "review"
       ],
-      "visible": 4022,
+      "visible": 4023,
       "sources": {
-        "pack:532341": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_review_8f.png": 2,
+        "pack:540167": 12
       },
       "outfit": "study",
       "activity": "none"
@@ -551,7 +559,7 @@
       ],
       "visible": 4017,
       "sources": {
-        "pack:532341": 13
+        "pack:540167": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -563,9 +571,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4017,
+      "visible": 4018,
       "sources": {
-        "pack:532341": 13
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -579,7 +587,7 @@
       ],
       "visible": 4027,
       "sources": {
-        "pack:532341": 14
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -591,9 +599,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4550,
+      "visible": 4567,
       "sources": {
-        "pack:532341": 13
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -603,11 +611,11 @@
       "expectedPack": "review",
       "passed": true,
       "resolved": [
-        "sleep-sheet"
+        "review"
       ],
-      "visible": 3935,
+      "visible": 4620,
       "sources": {
-        "pack:1031298": 15
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "rest"
@@ -617,13 +625,11 @@
       "expectedPack": "review",
       "passed": true,
       "resolved": [
-        "sleep-sheet",
         "review"
       ],
       "visible": 4022,
       "sources": {
-        "pack:1031298": 3,
-        "pack:532341": 11
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -635,9 +641,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4017,
+      "visible": 4018,
       "sources": {
-        "pack:532341": 13
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -649,9 +655,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4018,
+      "visible": 4017,
       "sources": {
-        "pack:532341": 14
+        "pack:540167": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -665,7 +671,7 @@
       ],
       "visible": 4027,
       "sources": {
-        "pack:532341": 14
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -677,9 +683,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4567,
+      "visible": 4559,
       "sources": {
-        "pack:532341": 14
+        "pack:540167": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -689,11 +695,11 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
-        "sport"
+        "wave-sport"
       ],
-      "visible": 4309,
+      "visible": 4352,
       "sources": {
-        "pack:745137": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -705,9 +711,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4513,
+      "visible": 4465,
       "sources": {
-        "pack:532341": 13
+        "pack:540167": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -717,11 +723,11 @@
       "expectedPack": "review",
       "passed": true,
       "resolved": [
-        "review"
+        "relax-sheet"
       ],
-      "visible": 4556,
+      "visible": 4103,
       "sources": {
-        "pack:532341": 14
+        "pack:894018": 14
       },
       "outfit": "study",
       "activity": "leisure"
@@ -733,9 +739,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 3382,
+      "visible": 3466,
       "sources": {
-        "pack:532341": 14
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -747,9 +753,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 3577,
+      "visible": 3388,
       "sources": {
-        "pack:532341": 14
+        "pack:540167": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -761,9 +767,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4572,
+      "visible": 4571,
       "sources": {
-        "pack:532341": 7
+        "pack:540167": 10
       },
       "outfit": "study",
       "activity": "none"
@@ -773,11 +779,11 @@
       "expectedPack": "rest",
       "passed": true,
       "resolved": [
-        "rest"
+        "wave-rest"
       ],
-      "visible": 4342,
+      "visible": 4433,
       "sources": {
-        "pack:512592": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_rest_8f.png": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -787,11 +793,13 @@
       "expectedPack": "rest",
       "passed": true,
       "resolved": [
+        "wave-rest",
         "rest"
       ],
       "visible": 4015,
       "sources": {
-        "pack:512592": 14
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_rest_8f.png": 3,
+        "pack:519617": 11
       },
       "outfit": "rest",
       "activity": "none"
@@ -803,9 +811,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4006,
+      "visible": 4005,
       "sources": {
-        "pack:512592": 13
+        "pack:519617": 13
       },
       "outfit": "rest",
       "activity": "none"
@@ -819,7 +827,7 @@
       ],
       "visible": 4011,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -833,7 +841,7 @@
       ],
       "visible": 4006,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -845,9 +853,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4428,
+      "visible": 4442,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -859,7 +867,7 @@
       "resolved": [
         "sleep-sheet"
       ],
-      "visible": 3935,
+      "visible": 3941,
       "sources": {
         "pack:1031298": 14
       },
@@ -874,10 +882,10 @@
         "sleep-sheet",
         "rest"
       ],
-      "visible": 4014,
+      "visible": 4015,
       "sources": {
-        "pack:1031298": 3,
-        "pack:512592": 11
+        "pack:1031298": 4,
+        "pack:519617": 10
       },
       "outfit": "rest",
       "activity": "none"
@@ -889,9 +897,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4011,
+      "visible": 4006,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 13
       },
       "outfit": "rest",
       "activity": "none"
@@ -905,7 +913,7 @@
       ],
       "visible": 4011,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -919,7 +927,7 @@
       ],
       "visible": 4006,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -931,9 +939,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4442,
+      "visible": 4439,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -943,11 +951,13 @@
       "expectedPack": "sport",
       "passed": true,
       "resolved": [
+        "wave-sport",
         "sport"
       ],
-      "visible": 4309,
+      "visible": 4305,
       "sources": {
-        "pack:745137": 13
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 12,
+        "pack:745137": 2
       },
       "outfit": "sport",
       "activity": "none"
@@ -959,9 +969,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4368,
+      "visible": 4350,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -971,11 +981,11 @@
       "expectedPack": "rest",
       "passed": true,
       "resolved": [
-        "rest"
+        "relax-sheet"
       ],
-      "visible": 4422,
+      "visible": 4095,
       "sources": {
-        "pack:512592": 14
+        "pack:894018": 14
       },
       "outfit": "rest",
       "activity": "leisure"
@@ -989,7 +999,7 @@
       ],
       "visible": 3445,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -1001,9 +1011,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 3374,
+      "visible": 3375,
       "sources": {
-        "pack:512592": 14
+        "pack:519617": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -1015,9 +1025,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4427,
+      "visible": 4449,
       "sources": {
-        "pack:512592": 16
+        "pack:519617": 12
       },
       "outfit": "rest",
       "activity": "none"
@@ -1028,28 +1038,28 @@
       "pack": "sport",
       "outfit": "sport",
       "srcs": [
-        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
       ]
     },
     {
       "pack": "training",
       "outfit": "casual",
       "srcs": [
-        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
       ]
     },
     {
       "pack": "review",
       "outfit": "study",
       "srcs": [
-        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
       ]
     },
     {
       "pack": "rest",
       "outfit": "rest",
       "srcs": [
-        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
       ]
     }
   ],

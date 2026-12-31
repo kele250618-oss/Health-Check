@@ -1,0 +1,497 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "requests": [
+    {
+      "path": "/assets/relax/xiaoxi_relax_sheet.png",
+      "status": 200
+    },
+    {
+      "path": "/assets/sleep/xiaoxi_sleep_sheet.png",
+      "status": 200
+    },
+    {
+      "path": "/assets/sleep/rest/xiaoxi_sleep_sheet.png",
+      "status": 200
+    }
+  ],
+  "badResponses": [],
+  "consoleErrors": [],
+  "checks": {
+    "relaxUsesClean8FrameSheet": true,
+    "relaxNoOldRifeSheetDraw": true,
+    "relaxNoOldRifeRequest": true,
+    "relaxCleanSheetRequested": true,
+    "relaxSingleCycleCells": true,
+    "relaxSpanNear5600": true,
+    "relaxMotionContinuous": true,
+    "relaxAllShotsCaptured": true,
+    "relaxOpaqueSingleLayer": true,
+    "relaxLegacyCanvasIdle": true,
+    "relaxAutoExit": true,
+    "sleepEnterSequence": true,
+    "sleepLoopSequence": true,
+    "sleepLoopBreathingContinuous": true,
+    "sleepAllLoopShots": true,
+    "sleepLegacyCanvasSkipped": true,
+    "sleepRafStable": true,
+    "noBadResponses": true,
+    "noConsoleErrors": true,
+    "allPassed": true
+  },
+  "relax": {
+    "startMode": "leisure",
+    "exitObserved": true,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "segments": [
+      {
+        "cell": 0,
+        "start": 4003,
+        "end": 4478,
+        "durationMs": 475,
+        "draws": 24,
+        "transformDistinct": 17,
+        "aMin": 0.9906,
+        "aMax": 1,
+        "dMin": 0.9929,
+        "dMax": 1.008,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 1,
+        "start": 4495,
+        "end": 5530,
+        "durationMs": 1035,
+        "draws": 63,
+        "transformDistinct": 63,
+        "aMin": 0.9755,
+        "aMax": 1,
+        "dMin": 0.9755,
+        "dMax": 1.0059,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 2,
+        "start": 5547,
+        "end": 6281,
+        "durationMs": 735,
+        "draws": 45,
+        "transformDistinct": 39,
+        "aMin": 0.9764,
+        "aMax": 1.01,
+        "dMin": 0.9764,
+        "dMax": 1.01,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 3,
+        "start": 6298,
+        "end": 6983,
+        "durationMs": 685,
+        "draws": 42,
+        "transformDistinct": 40,
+        "aMin": 0.9768,
+        "aMax": 1,
+        "dMin": 0.9768,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 4,
+        "start": 6999,
+        "end": 7584,
+        "durationMs": 585,
+        "draws": 36,
+        "transformDistinct": 35,
+        "aMin": 0.9772,
+        "aMax": 0.9997,
+        "dMin": 0.9778,
+        "dMax": 1.016,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 5,
+        "start": 7600,
+        "end": 8235,
+        "durationMs": 635,
+        "draws": 39,
+        "transformDistinct": 35,
+        "aMin": 0.9778,
+        "aMax": 1,
+        "dMin": 0.9778,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 6,
+        "start": 8252,
+        "end": 8936,
+        "durationMs": 685,
+        "draws": 42,
+        "transformDistinct": 37,
+        "aMin": 0.9783,
+        "aMax": 1,
+        "dMin": 0.9783,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 7,
+        "start": 8953,
+        "end": 9538,
+        "durationMs": 585,
+        "draws": 36,
+        "transformDistinct": 34,
+        "aMin": 0.979,
+        "aMax": 1.004,
+        "dMin": 0.9793,
+        "dMax": 1.01,
+        "labels": [
+          "1344x756"
+        ]
+      }
+    ],
+    "spanMs": 5535,
+    "shots": [
+      {
+        "cell": 0,
+        "capturedCell": 0,
+        "file": "relax-frame-0.png",
+        "t": 4003.1999999955297
+      },
+      {
+        "cell": 1,
+        "capturedCell": 1,
+        "file": "relax-frame-1.png",
+        "t": 4544.79999999702
+      },
+      {
+        "cell": 2,
+        "capturedCell": 2,
+        "file": "relax-frame-2.png",
+        "t": 5546.5
+      },
+      {
+        "cell": 3,
+        "capturedCell": 3,
+        "file": "relax-frame-3.png",
+        "t": 6298
+      },
+      {
+        "cell": 4,
+        "capturedCell": 4,
+        "file": "relax-frame-4.png",
+        "t": 7032.5999999940395
+      },
+      {
+        "cell": 5,
+        "capturedCell": 5,
+        "file": "relax-frame-5.png",
+        "t": 7600.39999999851
+      },
+      {
+        "cell": 6,
+        "capturedCell": 6,
+        "file": "relax-frame-6.png",
+        "t": 8285
+      },
+      {
+        "cell": 7,
+        "capturedCell": 7,
+        "file": "relax-frame-7.png",
+        "t": 8986.39999999851
+      }
+    ],
+    "legacyDrawCount": 0,
+    "raf": {
+      "n": 368,
+      "avg": 17.11,
+      "p50": 16.7,
+      "p95": 16.8,
+      "max": 116.9,
+      "over25": 3,
+      "over50": 2
+    },
+    "sheetLabels": [
+      "1344x756"
+    ],
+    "alphas": [
+      1
+    ],
+    "composites": [
+      "source-over"
+    ]
+  },
+  "sleep": {
+    "mode": "rest",
+    "enterCells": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "segments": [
+      {
+        "cell": 0,
+        "start": 11125,
+        "end": 11625,
+        "durationMs": 500,
+        "draws": 31,
+        "transformDistinct": 10,
+        "aMin": 0.9888,
+        "aMax": 1,
+        "dMin": 0.9888,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 1,
+        "start": 11641,
+        "end": 12142,
+        "durationMs": 501,
+        "draws": 31,
+        "transformDistinct": 10,
+        "aMin": 0.9883,
+        "aMax": 1,
+        "dMin": 0.9883,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 2,
+        "start": 12159,
+        "end": 12660,
+        "durationMs": 501,
+        "draws": 31,
+        "transformDistinct": 10,
+        "aMin": 0.9878,
+        "aMax": 1,
+        "dMin": 0.9878,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 3,
+        "start": 12677,
+        "end": 13178,
+        "durationMs": 501,
+        "draws": 31,
+        "transformDistinct": 10,
+        "aMin": 0.9873,
+        "aMax": 1,
+        "dMin": 0.9873,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 4,
+        "start": 13194,
+        "end": 13695,
+        "durationMs": 501,
+        "draws": 31,
+        "transformDistinct": 10,
+        "aMin": 0.9868,
+        "aMax": 1,
+        "dMin": 0.9868,
+        "dMax": 1,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 5,
+        "start": 13712,
+        "end": 14497,
+        "durationMs": 785,
+        "draws": 48,
+        "transformDistinct": 48,
+        "aMin": 0.9868,
+        "aMax": 1.0074,
+        "dMin": 0.9868,
+        "dMax": 1.0074,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 6,
+        "start": 14513,
+        "end": 15298,
+        "durationMs": 785,
+        "draws": 48,
+        "transformDistinct": 35,
+        "aMin": 0.994,
+        "aMax": 1.008,
+        "dMin": 0.994,
+        "dMax": 1.008,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 7,
+        "start": 15315,
+        "end": 16100,
+        "durationMs": 785,
+        "draws": 48,
+        "transformDistinct": 27,
+        "aMin": 0.9908,
+        "aMax": 1.0024,
+        "dMin": 0.9908,
+        "dMax": 1.0024,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 5,
+        "start": 16117,
+        "end": 16868,
+        "durationMs": 752,
+        "draws": 46,
+        "transformDistinct": 46,
+        "aMin": 0.9878,
+        "aMax": 1.0072,
+        "dMin": 0.9878,
+        "dMax": 1.0072,
+        "labels": [
+          "1344x756"
+        ]
+      }
+    ],
+    "loopSegments": [
+      {
+        "cell": 5,
+        "start": 13712,
+        "end": 14497,
+        "durationMs": 785,
+        "draws": 48,
+        "transformDistinct": 48,
+        "aMin": 0.9868,
+        "aMax": 1.0074,
+        "dMin": 0.9868,
+        "dMax": 1.0074,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 6,
+        "start": 14513,
+        "end": 15298,
+        "durationMs": 785,
+        "draws": 48,
+        "transformDistinct": 35,
+        "aMin": 0.994,
+        "aMax": 1.008,
+        "dMin": 0.994,
+        "dMax": 1.008,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 7,
+        "start": 15315,
+        "end": 16100,
+        "durationMs": 785,
+        "draws": 48,
+        "transformDistinct": 27,
+        "aMin": 0.9908,
+        "aMax": 1.0024,
+        "dMin": 0.9908,
+        "dMax": 1.0024,
+        "labels": [
+          "1344x756"
+        ]
+      },
+      {
+        "cell": 5,
+        "start": 16117,
+        "end": 16868,
+        "durationMs": 752,
+        "draws": 46,
+        "transformDistinct": 46,
+        "aMin": 0.9878,
+        "aMax": 1.0072,
+        "dMin": 0.9878,
+        "dMax": 1.0072,
+        "labels": [
+          "1344x756"
+        ]
+      }
+    ],
+    "loopStartDelayMs": 13712,
+    "shots": [
+      {
+        "cell": 5,
+        "capturedCell": 5,
+        "file": "sleep-loop-frame-5.png"
+      },
+      {
+        "cell": 6,
+        "capturedCell": 6,
+        "file": "sleep-loop-frame-6.png"
+      },
+      {
+        "cell": 7,
+        "capturedCell": 7,
+        "file": "sleep-loop-frame-7.png"
+      }
+    ],
+    "legacyDraws": {
+      "count": 0,
+      "samples": []
+    },
+    "raf": {
+      "n": 370,
+      "avg": 16.7,
+      "p50": 16.7,
+      "p95": 16.8,
+      "max": 18.4,
+      "over25": 0,
+      "over50": 0
+    },
+    "sheetLabels": [
+      "1344x756"
+    ]
+  },
+  "legacyCanvas": {
+    "idle": {
+      "legacyDrawCount": 0,
+      "rigDrawCount": 55
+    },
+    "sleepLoop": 0
+  }
+}
