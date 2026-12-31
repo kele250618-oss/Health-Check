@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "xiaoxi",
+  "creator": {
+    "name": "Local User"
+  },
+  "order": 99,
+  "accent": "#2E8B7D",
+  "assetBase": "./characters/xiaoxi",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": [
+      "avatar.png",
+      "parts/face_base.png"
+    ],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "bangsShadow": {
+      "alpha": 0.22,
+      "offsetY": 10,
+      "soft": 5,
+      "depth": 16,
+      "color": [
+        0.36,
+        0.3,
+        0.42
+      ],
+      "singleLayer": true
+    },
+    "lashBend": true,
+    "smileBend": true,
+    "frontHairUnified": true,
+    "light": {
+      "dir": [
+        -0.32,
+        -0.45,
+        0.83
+      ],
+      "softCast": true,
+      "maxReach": 2.4
+    },
+    "neckShadow": {
+      "alpha": 0.3,
+      "color": [
+        0.33,
+        0.25,
+        0.36
+      ],
+      "soft": 6,
+      "depth": {
+        "face": 18,
+        "side": 10
+      }
+    },
+    "backHairShadow": {
+      "alpha": 0.25,
+      "color": [
+        0.34,
+        0.35,
+        0.4
+      ],
+      "offsetX": 2,
+      "offsetY": 8,
+      "soft": 10,
+      "depth": {
+        "face": 22,
+        "side": 14,
+        "bangs": 16
+      }
+    }
+  },
+  "license": "Personal-Local-Only",
+  "i18n": {
+    "zh-CN": {
+      "name": "小析",
+      "studioTitle": "小析 Studio",
+      "tagline": "清新科技 · 44 件",
+      "featureHint": "心电图发带、翅膀耳饰、侧辫与新芽配饰随动作轻盈摆动",
+      "keywords": "小析 xiaoxi 新芽 薄荷绿 卫衣 平板 心电图 换角色 switch character"
+    },
+    "zh-TW": {
+      "name": "小析",
+      "studioTitle": "小析 Studio",
+      "tagline": "清新科技 · 44 件",
+      "featureHint": "心電圖髮帶、翅膀耳飾、側辮與新芽配飾隨動作輕盈擺動",
+      "keywords": "小析 xiaoxi 新芽 薄荷綠 衛衣 平板 心電圖 換角色 switch character"
+    },
+    "en": {
+      "name": "XiaoXi",
+      "studioTitle": "XiaoXi Studio",
+      "tagline": "Botanical Tech · 44 Parts",
+      "featureHint": "ECG headband, wing earpieces, side braids and sprout clips sway as she moves",
+      "keywords": "xiaoxi botanical tech mint hoodie tablet ecg sprout switch character"
+    },
+    "ja": {
+      "name": "小析 (XiaoXi)",
+      "studioTitle": "小析 Studio",
+      "tagline": "ボタニカルテック · 44パーツ",
+      "featureHint": "心電ヘアバンド・羽イヤピース・三つ編み・新芽クリップが動きに合わせて揺れる",
+      "keywords": "小析 xiaoxi ミント パーカー タブレット 新芽 キャラ切替"
+    },
+    "ko": {
+      "name": "샤오시 (XiaoXi)",
+      "studioTitle": "샤오시 Studio",
+      "tagline": "보태니컬 테크 · 44파츠",
+      "featureHint": "심전도 헤어밴드, 날개 이어피스, 땋은 머리와 새싹 핀이 움직임에 따라 흔들립니다",
+      "keywords": "샤오시 xiaoxi 민트 후드 태블릿 새싹 캐릭터 전환"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 /**
- * 新版 Rig 桌宠的纯布局计算：只负责把真实巡逻/拖拽状态映射为画布锚点与步态相位。
+ * 小析桌宠画布锚点布局：把真实巡逻/拖拽状态映射为画布锚点。
  * 不写回任何状态，禁止在渲染层偷偷推进/覆写 canvasMotion.patrolX。
+ * 旧 Rig 的 walk.png 步态相位 helper 已随独立 Electron 桌宠业务一并移除。
  */
 export interface XiaoXiRigAnchorInput {
   visualX: number
@@ -53,24 +54,4 @@ export function resolveXiaoXiRigAnchor(input: XiaoXiRigAnchorInput): XiaoXiRigAn
     footY,
     livePatrol,
   }
-}
-
-export interface XiaoXiRigWalkPose {
-  /** 0..3：walk.png 单行四列步态帧。 */
-  col: number
-  /** 0..1：当前步态帧内进度，用于脚底接地剪切的平滑过渡。 */
-  phase: number
-}
-
-/** 步态帧列与相位直接取 WalkController 的 100ms 节拍，不再用独立计时器。 */
-export function resolveXiaoXiRigWalkPose(
-  frameIndex: number | undefined,
-  elapsedMs: number | undefined,
-  frameMs: number | undefined,
-): XiaoXiRigWalkPose {
-  const rawIndex = typeof frameIndex === 'number' && Number.isFinite(frameIndex) ? Math.trunc(frameIndex) : 0
-  const col = ((rawIndex % 4) + 4) % 4
-  const duration = typeof frameMs === 'number' && Number.isFinite(frameMs) ? Math.max(1, frameMs) : 100
-  const elapsed = typeof elapsedMs === 'number' && Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0
-  return { col, phase: Math.max(0, Math.min(1, elapsed / duration)) }
 }

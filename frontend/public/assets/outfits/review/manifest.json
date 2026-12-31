@@ -1,7 +1,7 @@
 {
   "outfitId": "review",
   "label": "复习装",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "source": "小析二次元三视图与走路模板",
   "spritesheet": "./spritesheet_all.png",
   "anchor": {
@@ -24,7 +24,7 @@
   "columns": 8,
   "rows": 4,
   "frameCount": 33,
-  "uniqueCells": 17,
+  "uniqueCells": 18,
   "fps": {
     "idle": 3.5,
     "walk": 8,
@@ -73,7 +73,7 @@
       "row": 1
     },
     "idle_3": {
-      "col": 0,
+      "col": 1,
       "row": 1
     },
     "idle_4": {
@@ -85,35 +85,35 @@
       "row": 1
     },
     "bump_r_brake": {
-      "col": 1,
+      "col": 2,
       "row": 1
     },
     "bump_r_pivot": {
-      "col": 2,
+      "col": 3,
       "row": 1
     },
     "turn_l": {
-      "col": 3,
-      "row": 1
-    },
-    "bump_l_brake": {
       "col": 4,
       "row": 1
     },
+    "bump_l_brake": {
+      "col": 5,
+      "row": 1
+    },
     "bump_l_pivot": {
-      "col": 3,
+      "col": 4,
       "row": 1
     },
     "turn_r": {
-      "col": 2,
+      "col": 3,
       "row": 1
     },
     "turn_r2l_1": {
-      "col": 1,
+      "col": 2,
       "row": 1
     },
     "turn_r2l_2": {
-      "col": 2,
+      "col": 3,
       "row": 1
     },
     "turn_r2l_3": {
@@ -121,19 +121,19 @@
       "row": 1
     },
     "turn_r2l_4": {
-      "col": 3,
+      "col": 4,
       "row": 1
     },
     "turn_r2l_5": {
-      "col": 4,
+      "col": 5,
       "row": 1
     },
     "turn_l2r_1": {
-      "col": 4,
+      "col": 5,
       "row": 1
     },
     "turn_l2r_2": {
-      "col": 3,
+      "col": 4,
       "row": 1
     },
     "turn_l2r_3": {
@@ -141,27 +141,27 @@
       "row": 1
     },
     "turn_l2r_4": {
-      "col": 2,
+      "col": 3,
       "row": 1
     },
     "turn_l2r_5": {
-      "col": 1,
+      "col": 2,
       "row": 1
     },
     "lifted_1": {
-      "col": 5,
-      "row": 1
-    },
-    "lifted_2": {
       "col": 6,
       "row": 1
     },
-    "lifted_3": {
+    "lifted_2": {
       "col": 7,
       "row": 1
     },
-    "lifted_4": {
+    "lifted_3": {
       "col": 0,
+      "row": 2
+    },
+    "lifted_4": {
+      "col": 1,
       "row": 2
     }
   },

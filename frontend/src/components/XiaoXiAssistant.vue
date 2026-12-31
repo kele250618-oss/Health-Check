@@ -28,11 +28,11 @@ import {
   type AssistantWeatherView,
 } from '@/api/assistant'
 import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
-import XiaoXiPet from '@/components/XiaoXiPet.vue'
 import XiaoXiWardrobe from '@/components/XiaoXiWardrobe.vue'
 import XiaoXiPetOverlay from '@/components/XiaoXiPetOverlay.vue'
 import { XIAO_XI_PET_HEAVY_LOAD_THRESHOLD } from '@/config/xiaoxiFrames'
 import type { XiaoXiPetFrame } from '@/config/xiaoxiFrames64'
+import type { XiaoXiActionFlowId } from '@/config/xiaoxiActionFlow'
 import { onXiaoXiPetEvent, type XiaoXiPetExternalEvent } from '@/utils/xiaoXiPetBus'
 import {
   ASSISTANT_AUTO_COLLAPSE_MS,
@@ -192,6 +192,21 @@ const companionActions = [
   { topic: 'weather', label: '天气', icon: Sunny },
   { topic: 'progress', label: '达标', icon: Trophy },
 ] as const
+/**
+ * 用户可见的表情互动入口：复用行动流库的四条整段动画（轻柔招呼 / 开心喜乐 / 认真提醒 / 低落难过）。
+ * 播放期间由行动流状态机锁定按钮，播完回到当前穿搭待机；不改变穿搭、位置与巡逻状态。
+ */
+const emotionActions: ReadonlyArray<{
+  id: XiaoXiActionFlowId
+  label: string
+  icon: string
+  hint: string
+}> = [
+  { id: 'neutral_wave', label: '招呼', icon: '👋', hint: '轻柔招呼' },
+  { id: 'happy', label: '开心', icon: '😄', hint: '开心喜乐' },
+  { id: 'angry_pout', label: '生气', icon: '😤', hint: '认真提醒（可爱生气）' },
+  { id: 'sad', label: '难过', icon: '😢', hint: '低落难过' },
+]
 const companion = useAssistantCompanion({
   summary: () => summaryError.value ? null : summary.value,
   weather: () => weatherError.value ? null : weather.value,
@@ -353,10 +368,16 @@ function clearAutoCollapseTimer(): void {
   }
 }
 
+// 仅手动选择的运动休闲持续展示，业务补水提示仍按原有时限结束。
+const leisureLoopVisible = computed(() =>
+  !visible.value && (pet.activityMode.value === 'leisure' || pet.framePreset.value === 'sport_relax'),
+)
+watch(leisureLoopVisible, () => scheduleAutoCollapse())
+
 function scheduleAutoCollapse(): void {
   clearAutoCollapseTimer()
   // 自动或手动散步、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
-  if (pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
+  if (leisureLoopVisible.value || pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
     return
   }
   // 悬停/聚焦问候气泡也属于互动，暂停 10 秒归边倒计时。
@@ -365,7 +386,7 @@ function scheduleAutoCollapse(): void {
   }
   autoCollapseTimer = window.setTimeout(() => {
     autoCollapseTimer = undefined
-    if (pet.dragging.value || pet.menuOpen.value || pet.alarmDialogOpen.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
+    if (leisureLoopVisible.value || pet.dragging.value || pet.menuOpen.value || pet.alarmDialogOpen.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
       return
     }
     collapseToEdge()
@@ -1183,6 +1204,12 @@ function interact(topic: CompanionTopic): void {
   void companion.ask(topic)
 }
 
+/** 点击表情按钮：立即播放对应行动流；动作锁/冷却由 useXiaoXiPet 的行动流状态机统一处理。 */
+function playEmotion(actionId: XiaoXiActionFlowId): void {
+  pet.touch()
+  pet.playAction(actionId)
+}
+
 function cancelCompanionTimers(): void {
   // 悬停/长按计时已迁移到 useXiaoXiPet；这里保留为互动弹层/拖拽前的统一清理钩子。
 }
@@ -1442,14 +1469,13 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="xiaoxi-root"
-    :class="{ 'xiaoxi-root--top': pet.alwaysOnTop.value }"
     :style="{ '--xiaoxi-pet-dock-h': `${ASSISTANT_PET_DOCK_HEIGHT}px` }"
     :data-pet-state="pet.state.value"
     :data-pet-frame="pet.frame.value"
     :data-pet-outfit="pet.outfit.value"
     :data-pet-patrol="pet.patrolMode.value ? 'on' : 'off'"
     :data-pet-scale="pet.scale.value"
-    :data-pet-top-tier="pet.alwaysOnTop.value ? 'on' : 'off'"
+    :data-pet-action="pet.actionState.value"
   >
     <!-- 桌宠悬浮层：无边框桌宠 + 安全停靠栏 + 悬停/摸摸头气泡 + 自定义右键菜单 + 闹钟 + 恢复入口。 -->
     <XiaoXiPetOverlay
@@ -1491,11 +1517,8 @@ onBeforeUnmount(() => {
               @click="pokeMascot"
               @dblclick.stop="patPet({ inline: true })"
             >
-              <XiaoXiPet
-                :frame="pet.frame.value"
-                direction="right"
-                :landing="pet.landing.value"
-                :reduced-motion="pet.reducedMotion.value"
+              <XiaoXiMascot
+                :state="displayMascotState"
                 :skin="assistantSkin"
                 :outfit="pet.outfit.value"
                 :accessories="pet.accessoriesEnabled.value"
@@ -2074,6 +2097,23 @@ onBeforeUnmount(() => {
               {{ item.label }}
             </button>
           </div>
+          <div class="xiaoxi-emotion" role="group" aria-label="小析表情互动">
+            <span class="xiaoxi-emotion__label">表情</span>
+            <button
+              v-for="item in emotionActions"
+              :key="item.id"
+              type="button"
+              class="xiaoxi-emotion__action"
+              :data-emotion="item.id"
+              :data-testid="`xiaoxi-emotion-${item.id}`"
+              :disabled="pet.actionState.value !== 'idle'"
+              :title="`${item.label} · ${item.hint}`"
+              @click="playEmotion(item.id)"
+            >
+              <span class="xiaoxi-emotion__icon" aria-hidden="true">{{ item.icon }}</span>
+              {{ item.label }}
+            </button>
+          </div>
           <XiaoXiWardrobe
             :outfit="pet.outfit.value"
             :accessories="pet.accessoriesEnabled.value"
@@ -2101,11 +2141,6 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 36;
   pointer-events: none;
-}
-
-/* 最上层显示：桌宠/气泡/右键菜单/闹钟与主抽屉一起提升到高层级；同时通过 useXiaoXiPet 通知宿主置顶。 */
-.xiaoxi-root--top {
-  z-index: 2100;
 }
 
 .xiaoxi-fab,
@@ -2569,7 +2604,8 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
-.xiaoxi-companion__action {
+.xiaoxi-companion__action,
+.xiaoxi-emotion__action {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2591,14 +2627,42 @@ onBeforeUnmount(() => {
   font-size: 17px;
 }
 
+.xiaoxi-emotion__icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
 .xiaoxi-companion__action:hover,
-.xiaoxi-companion__action[aria-pressed="true"] {
+.xiaoxi-companion__action[aria-pressed="true"],
+.xiaoxi-emotion__action:hover:not(:disabled) {
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
-.xiaoxi-companion__action:focus-visible {
+.xiaoxi-companion__action:focus-visible,
+.xiaoxi-emotion__action:focus-visible {
   outline: 2px solid var(--color-focus-ring);
+}
+
+.xiaoxi-emotion__action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.xiaoxi-emotion {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--color-border-light);
+  cursor: default;
+}
+
+.xiaoxi-emotion__label {
+  grid-column: 1 / -1;
+  padding: 0 4px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-2xs);
 }
 
 .xiaoxi-greeting__dnd {

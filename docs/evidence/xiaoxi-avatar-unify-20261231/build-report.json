@@ -1,0 +1,108 @@
+{
+  "canvas": 512,
+  "maskDiameter": 464,
+  "states": {
+    "idle": {
+      "state": "idle",
+      "source": "frontend/public/characters/xiaoxi/actions/neutral_wave_4f.png",
+      "sourceCell": 0,
+      "desc": "neutral_wave 正面睁眼微笑",
+      "zoom": 1.36,
+      "headWidth": 319,
+      "headTop": 149,
+      "cropSide": 434,
+      "cropTop": 114,
+      "cropLeft": -50,
+      "canvas": 512,
+      "maskDiameter": 464,
+      "opaquePixels": 109869,
+      "opaqueRatioInDisc": 0.649,
+      "outsideMaxAlpha": 0,
+      "cornersAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 281747,
+      "sha256_12": "33e73d7ac1cd"
+    },
+    "happy": {
+      "state": "happy",
+      "source": "frontend/public/characters/xiaoxi/actions/happy_4f.png",
+      "sourceCell": 2,
+      "desc": "happy 眯眼大笑举手",
+      "zoom": 1.36,
+      "headWidth": 315,
+      "headTop": 174,
+      "cropSide": 428,
+      "cropTop": 140,
+      "cropLeft": -46,
+      "canvas": 512,
+      "maskDiameter": 464,
+      "opaquePixels": 116581,
+      "opaqueRatioInDisc": 0.6887,
+      "outsideMaxAlpha": 0,
+      "cornersAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 294127,
+      "sha256_12": "5f57a25dce70"
+    },
+    "remind": {
+      "state": "remind",
+      "source": "frontend/public/characters/xiaoxi/actions/angry_pout_4f.png",
+      "sourceCell": 1,
+      "desc": "angry_pout 叉腰鼓脸认真提醒",
+      "zoom": 1.36,
+      "headWidth": 324,
+      "headTop": 119,
+      "cropSide": 441,
+      "cropTop": 84,
+      "cropLeft": -54,
+      "canvas": 512,
+      "maskDiameter": 464,
+      "opaquePixels": 113105,
+      "opaqueRatioInDisc": 0.6682,
+      "outsideMaxAlpha": 0,
+      "cornersAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 292941,
+      "sha256_12": "b44da78211e3"
+    },
+    "rest": {
+      "state": "rest",
+      "source": "frontend/public/assets/relax/relax_2.png",
+      "sourceCell": null,
+      "desc": "relax 闭眼喝水休息",
+      "zoom": 1.24,
+      "headWidth": 196,
+      "headTop": 30,
+      "cropSide": 243,
+      "cropTop": 11,
+      "cropLeft": 44,
+      "canvas": 512,
+      "maskDiameter": 464,
+      "opaquePixels": 118073,
+      "opaqueRatioInDisc": 0.6975,
+      "outsideMaxAlpha": 0,
+      "cornersAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 275187,
+      "sha256_12": "d17b720a6f96"
+    }
+  },
+  "uniqueHashes": true,
+  "preview": "preview-avatar-unify.png"
+}

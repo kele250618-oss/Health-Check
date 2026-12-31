@@ -1,7 +1,7 @@
 {
   "outfitId": "sport",
   "label": "运动装",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "source": "小析二次元三视图与走路模板",
   "spritesheet": "./spritesheet_all.png",
   "anchor": {

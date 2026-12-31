@@ -13,9 +13,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4297,
+      "visible": 4308,
       "sources": {
-        "pack:745137": 13
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -27,7 +27,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4295,
+      "visible": 4294,
       "sources": {
         "pack:745137": 14
       },
@@ -41,9 +41,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4299,
+      "visible": 4301,
       "sources": {
-        "pack:745137": 13
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -55,7 +55,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4300,
+      "visible": 4299,
       "sources": {
         "pack:745137": 13
       },
@@ -69,7 +69,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4296,
+      "visible": 4297,
       "sources": {
         "pack:745137": 14
       },
@@ -112,9 +112,9 @@
         "sleep-sheet",
         "sport"
       ],
-      "visible": 4295,
+      "visible": 4296,
       "sources": {
-        "pack:1031298": 3,
+        "pack:1031298": 2,
         "pack:745137": 11
       },
       "outfit": "sport",
@@ -141,9 +141,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4299,
+      "visible": 4301,
       "sources": {
-        "pack:745137": 13
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -169,7 +169,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4305,
+      "visible": 4241,
       "sources": {
         "pack:745137": 14
       },
@@ -183,7 +183,7 @@
       "resolved": [
         "training"
       ],
-      "visible": 4223,
+      "visible": 4205,
       "sources": {
         "pack:512520": 14
       },
@@ -197,9 +197,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4295,
+      "visible": 4241,
       "sources": {
-        "pack:745137": 13
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -211,7 +211,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4241,
+      "visible": 4305,
       "sources": {
         "pack:745137": 14
       },
@@ -225,7 +225,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 3241,
+      "visible": 3557,
       "sources": {
         "pack:745137": 14
       },
@@ -239,7 +239,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 3261,
+      "visible": 3265,
       "sources": {
         "pack:745137": 14
       },
@@ -255,7 +255,7 @@
       ],
       "visible": 4308,
       "sources": {
-        "pack:745137": 13
+        "pack:745137": 14
       },
       "outfit": "sport",
       "activity": "none"
@@ -267,7 +267,7 @@
       "resolved": [
         "training"
       ],
-      "visible": 4208,
+      "visible": 4211,
       "sources": {
         "pack:512520": 14
       },
@@ -295,9 +295,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3879,
+      "visible": 3883,
       "sources": {
-        "pack:512520": 13
+        "pack:512520": 14
       },
       "outfit": "casual",
       "activity": "none"
@@ -337,7 +337,7 @@
       "resolved": [
         "training"
       ],
-      "visible": 4284,
+      "visible": 4283,
       "sources": {
         "pack:512520": 14
       },
@@ -366,30 +366,16 @@
         "sleep-sheet",
         "training"
       ],
-      "visible": 3883,
+      "visible": 3888,
       "sources": {
-        "pack:1031298": 4,
-        "pack:512520": 10
+        "pack:1031298": 3,
+        "pack:512520": 11
       },
       "outfit": "casual",
       "activity": "none"
     },
     {
       "name": "training-rest-drag-left",
-      "expectedPack": "training",
-      "passed": true,
-      "resolved": [
-        "training"
-      ],
-      "visible": 3879,
-      "sources": {
-        "pack:512520": 13
-      },
-      "outfit": "casual",
-      "activity": "none"
-    },
-    {
-      "name": "training-rest-drag-right",
       "expectedPack": "training",
       "passed": true,
       "resolved": [
@@ -403,13 +389,27 @@
       "activity": "none"
     },
     {
+      "name": "training-rest-drag-right",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3880,
+      "sources": {
+        "pack:512520": 13
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
       "name": "training-rest-drag-hover",
       "expectedPack": "training",
       "passed": true,
       "resolved": [
         "training"
       ],
-      "visible": 3883,
+      "visible": 3884,
       "sources": {
         "pack:512520": 14
       },
@@ -423,9 +423,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 4301,
+      "visible": 4307,
       "sources": {
-        "pack:512520": 14
+        "pack:512520": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -451,7 +451,7 @@
       "resolved": [
         "training"
       ],
-      "visible": 4243,
+      "visible": 4241,
       "sources": {
         "pack:512520": 14
       },
@@ -465,7 +465,7 @@
       "resolved": [
         "training"
       ],
-      "visible": 4304,
+      "visible": 4287,
       "sources": {
         "pack:512520": 14
       },
@@ -479,9 +479,9 @@
       "resolved": [
         "training"
       ],
-      "visible": 3395,
+      "visible": 3134,
       "sources": {
-        "pack:512520": 14
+        "pack:512520": 13
       },
       "outfit": "casual",
       "activity": "none"
@@ -493,7 +493,7 @@
       "resolved": [
         "training"
       ],
-      "visible": 3475,
+      "visible": 3331,
       "sources": {
         "pack:512520": 14
       },
@@ -521,9 +521,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4470,
+      "visible": 4467,
       "sources": {
-        "pack:532341": 13
+        "pack:532341": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -535,7 +535,7 @@
       "resolved": [
         "review"
       ],
-      "visible": 4023,
+      "visible": 4022,
       "sources": {
         "pack:532341": 14
       },
@@ -591,9 +591,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4549,
+      "visible": 4550,
       "sources": {
-        "pack:532341": 14
+        "pack:532341": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -607,7 +607,7 @@
       ],
       "visible": 3935,
       "sources": {
-        "pack:1031298": 14
+        "pack:1031298": 15
       },
       "outfit": "study",
       "activity": "rest"
@@ -620,10 +620,10 @@
         "sleep-sheet",
         "review"
       ],
-      "visible": 4023,
+      "visible": 4022,
       "sources": {
-        "pack:1031298": 4,
-        "pack:532341": 10
+        "pack:1031298": 3,
+        "pack:532341": 11
       },
       "outfit": "study",
       "activity": "none"
@@ -635,9 +635,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4018,
+      "visible": 4017,
       "sources": {
-        "pack:532341": 14
+        "pack:532341": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -649,9 +649,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4017,
+      "visible": 4018,
       "sources": {
-        "pack:532341": 13
+        "pack:532341": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -677,7 +677,7 @@
       "resolved": [
         "review"
       ],
-      "visible": 4551,
+      "visible": 4567,
       "sources": {
         "pack:532341": 14
       },
@@ -691,7 +691,7 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4241,
+      "visible": 4309,
       "sources": {
         "pack:745137": 14
       },
@@ -705,9 +705,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4538,
+      "visible": 4513,
       "sources": {
-        "pack:532341": 14
+        "pack:532341": 13
       },
       "outfit": "study",
       "activity": "none"
@@ -719,7 +719,7 @@
       "resolved": [
         "review"
       ],
-      "visible": 4566,
+      "visible": 4556,
       "sources": {
         "pack:532341": 14
       },
@@ -733,9 +733,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 3183,
+      "visible": 3382,
       "sources": {
-        "pack:532341": 13
+        "pack:532341": 14
       },
       "outfit": "study",
       "activity": "none"
@@ -747,7 +747,7 @@
       "resolved": [
         "review"
       ],
-      "visible": 3390,
+      "visible": 3577,
       "sources": {
         "pack:532341": 14
       },
@@ -761,9 +761,9 @@
       "resolved": [
         "review"
       ],
-      "visible": 4542,
+      "visible": 4572,
       "sources": {
-        "pack:532341": 14
+        "pack:532341": 7
       },
       "outfit": "study",
       "activity": "none"
@@ -789,7 +789,7 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4014,
+      "visible": 4015,
       "sources": {
         "pack:512592": 14
       },
@@ -805,7 +805,7 @@
       ],
       "visible": 4006,
       "sources": {
-        "pack:512592": 15
+        "pack:512592": 13
       },
       "outfit": "rest",
       "activity": "none"
@@ -845,7 +845,7 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4402,
+      "visible": 4428,
       "sources": {
         "pack:512592": 14
       },
@@ -874,7 +874,7 @@
         "sleep-sheet",
         "rest"
       ],
-      "visible": 4015,
+      "visible": 4014,
       "sources": {
         "pack:1031298": 3,
         "pack:512592": 11
@@ -889,9 +889,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4005,
+      "visible": 4011,
       "sources": {
-        "pack:512592": 13
+        "pack:512592": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -931,7 +931,7 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4420,
+      "visible": 4442,
       "sources": {
         "pack:512592": 14
       },
@@ -945,9 +945,9 @@
       "resolved": [
         "sport"
       ],
-      "visible": 4241,
+      "visible": 4309,
       "sources": {
-        "pack:745137": 15
+        "pack:745137": 13
       },
       "outfit": "sport",
       "activity": "none"
@@ -959,7 +959,7 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4409,
+      "visible": 4368,
       "sources": {
         "pack:512592": 14
       },
@@ -973,7 +973,7 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4442,
+      "visible": 4422,
       "sources": {
         "pack:512592": 14
       },
@@ -987,9 +987,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 3447,
+      "visible": 3445,
       "sources": {
-        "pack:512592": 13
+        "pack:512592": 14
       },
       "outfit": "rest",
       "activity": "none"
@@ -1001,7 +1001,7 @@
       "resolved": [
         "rest"
       ],
-      "visible": 3543,
+      "visible": 3374,
       "sources": {
         "pack:512592": 14
       },
@@ -1015,9 +1015,9 @@
       "resolved": [
         "rest"
       ],
-      "visible": 4412,
+      "visible": 4427,
       "sources": {
-        "pack:512592": 14
+        "pack:512592": 16
       },
       "outfit": "rest",
       "activity": "none"
@@ -1028,28 +1028,28 @@
       "pack": "sport",
       "outfit": "sport",
       "srcs": [
-        "/src/assets/mascot/xiaoxi/wardrobe/sport/f10.webp?v=q7-walk-dir-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
       ]
     },
     {
       "pack": "training",
       "outfit": "casual",
       "srcs": [
-        "/src/assets/mascot/xiaoxi/wardrobe/casual/f10.webp?v=q7-walk-dir-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
       ]
     },
     {
       "pack": "review",
       "outfit": "study",
       "srcs": [
-        "/src/assets/mascot/xiaoxi/wardrobe/study/f10.webp?v=q7-walk-dir-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
       ]
     },
     {
       "pack": "rest",
       "outfit": "rest",
       "srcs": [
-        "/src/assets/mascot/xiaoxi/wardrobe/rest/f10.webp?v=q7-walk-dir-20261230"
+        "/static/assistant/xiaoxi-remind.png?v=q6-20261230"
       ]
     }
   ],

@@ -1895,17 +1895,19 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 
 | 检查 | 结果 |
 | --- | --- |
-| 归档范围 | `docs/evidence/xiaoxi-assistant-materials-20261231/`：行动流素材库 32 文件、模板扩展动作 5 图、模型修复验收 20 文件、立体感验收 5 文件、睡觉源图 1、Studio `pack.json` 1；共 64 个源文件 |
-| 归档哈希 | 64/64 源/归档 SHA-256 一致；`mismatches=[]`；模板 33 张图 = 素材库 28 + 扩展 5，完整覆盖 |
+| 归档范围 | `docs/evidence/xiaoxi-assistant-materials-20261231/`：行动流素材库 32 文件、模板扩展动作 5 图、模型修复验收 20 文件、立体感验收 5 文件、睡觉源图 1、Studio 终版 rig 75 文件（`rig.json` + 74 部件）、live/volume 两份 `pack.json`；共 140 个源文件 |
+| 归档哈希 | 140/140 源/归档 SHA-256 一致；`mismatches=[]`；模板 33 张图 = 素材库 28 + 扩展 5，完整覆盖；`SHA256SUMS.txt` 142 行本地复核 142/142 通过 |
+| 归档图像 | 130/130 张 PNG/JPG/GIF 经 Pillow `verify()` 可读；素材库 28 张宽高/模式与自身 manifest 一致 |
 | 运行期行动流 | `frontend/public/characters/xiaoxi/actions/` 5 张与归档源图字节一致（`happy_4f.png` 对应 `_v2` 源文件） |
 | 运行期穿搭 | 4 套 `spritesheet_all.png` + 清单均在，清单版本 2.1.0；SHA-256 前 12 位 `9436c6c78940 / ca11e7de3b9c / 71c7c14d20d3 / ea7f33b2109f` |
-| 运行期 Live2D | `rig.json` 与 Studio 终版哈希一致（`5799938f949e…`）；44 个引用部件、74 个部件文件全部一致；`pack.json` 已归档但工作区不重复引入 Studio |
+| 运行期 Live2D | **18:53 核对时** `rig.json` 与 Studio 终版一致（`5799938f949e…`）、44 个引用部件 / 74 个部件文件全部一致（`manifest.initial_check`）；约 18:57 并行会话清理旧资源后当前工作区已无该 rig（git D），终版快照保存在归档 `live2d-delivery/rig/`；删除非本任务所为 |
+| pack 差异 | 立体感验收报告称 live pack 已含 `light/neckShadow/backHairShadow`，实测 live pack（14:38）仅 `lashBend/smileBend/frontHairUnified/bangsShadow`，三项仅在 `2/qa/after_volume_snapshot/pack.json`（13:09）；两份已归档并记录字段/哈希，未改写来源 |
 | 运行期睡觉 | 源图 `xiaoxi_sleep_8frames.jpg` 哈希 `727c97eef16d…`；8 帧 sheet `aade3c2a6ce4…`、清单 1.0.0、1344×756、单元格 336×378 |
 | 使用状态 | 模板 33 张：运行期已用 20、未用 13（8 外观参考 + 静止单图 + 2 备用转身 + 开心 v1 + 睡觉 4 帧被 8 帧版取代）；行动库 28 张：16 已用（15 构建 + neutral_3quarter）、11 参考/备用、1 睡觉 4 帧被取代 |
 | 定向单测 | Vitest 4 文件 / 38 项通过：`xiaoxiActionFlow.test.ts` 8、`xiaoxiOutfits.test.ts` 9、`xiaoxiSleep.test.ts` 11、`xiaoxiActionFlowMachine.test.ts` 10 |
 | 证据 | `docs/evidence/xiaoxi-assistant-materials-20261231/`（README、manifest.json、SHA256SUMS.txt、tools/build_manifest.py）；详见 `progress.md` 同节 |
 
-说明：未改业务代码/依赖/数据库/权限/评分；未重跑浏览器 E2E；未提交/推送。
+说明：未改业务代码/依赖/数据库/权限/评分；未重跑浏览器 E2E；本任务未执行 commit/push；另一会话于 19:00:58 提交 `613eb4c`，带入了本归档 18:59 的中间快照（68 个受控文件）与旧 rig 删除，本任务随后补充的终版 rig 快照、volume pack 与更新后的 README/manifest/SHA 仍为未提交工作区改动；定向测试于 19:04 提交后复跑 38/38 通过；核对期间并行会话的改动（旧 rig 删除、`.gitignore`、行动流 sad/angry 等）不属于本任务，未回退或覆盖。
 
 ## 2026-12-31 18:35～18:58 小析行动流库补全 4 条行动流（v2 喜乐 / 认真提醒 / 低落难过）
 
@@ -1919,3 +1921,32 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 | 证据 | `docs/evidence/xiaoxi-action-flow-20261231/`（README、verify-live.json、summary.json、4 张 `live-*-playing.png`）；详见 `progress.md` 同节 |
 
 说明：未改后端/数据库/权限/评分；真实浏览器仅 Edge headless 验证，Firefox/Safari 未测；未提交/推送。
+
+## 2026-12-31 19:15～19:38 小析过程素材整合补全：表情行动流接入用户可见入口
+
+| 检查 | 结果 |
+| --- | --- |
+| 4 套穿搭 | `xiaoxiOutfits.test.ts` 9 项通过；`tests/e2e/xiaoxi_outfit_all_verify.mjs` ALL_OK（四套 × 状态，`badResponses=0`、`consoleErrors=0`） |
+| 睡觉动画 | `xiaoxiSleep.test.ts` 11 项通过；`tests/e2e/xiaoxi_sleep_verify.mjs` ALL_OK（入睡 / 熟睡循环 / 唤醒 / 快速重启） |
+| 行动流 | `xiaoxiActionFlow.test.ts` 8 项、`xiaoxiActionFlowMachine.test.ts` 10 项、`useXiaoXiPet.test.ts` 19 项通过；`tests/e2e/xiaoxi_action_flow_verify.mjs` 4 条 ALL_OK |
+| 表情入口 | 「互动与换装」显示 4 个按钮：招呼 / 开心 / 生气 / 难过；点击「开心」→ `data-pet-action=happy`、`drawImage` 来源 `happy_4f.png`、源格 336×756、4 个按钮 disabled；约 0.7s 后回 `idle`、`data-pet-outfit` 仍为 `sport`、无 pageerror / 4xx |
+| 定向单测 | Vitest 6 文件 / 128 项通过：`XiaoXiAssistant.test.ts` 71、`xiaoxiActionFlow.test.ts` 8、`xiaoxiOutfits.test.ts` 9、`xiaoxiSleep.test.ts` 11、`xiaoxiActionFlowMachine.test.ts` 10、`useXiaoXiPet.test.ts` 19 |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 全量 Vitest | 并行会话改版进行中运行：96 文件 / 841 项中 8 项失败，失败项不在本轮小析定向 6 文件内；不作为本轮验收依据 |
+| 证据 | `docs/evidence/xiaoxi-emotion-ui-20261231/`（README、`01-emotion-buttons.png`）；穿搭/睡觉/行动流既有证据目录见 `docs/evidence/xiaoxi-outfits-20261231/`、`docs/evidence/xiaoxi-sleep-20261231/`、`docs/evidence/xiaoxi-action-flow-20261231/` |
+
+说明：本轮未修改 4 套穿搭与睡觉的渲染实现、素材文件、动作配置和后端；仅新增表情用户入口与对应单测；实机仅 Edge headless，Firefox / Safari 未测；未执行 commit / push。
+
+## 2026-12-31 19:40～19:52 小析待机眨眼帧统一（training/review/rest 补闭眼帧，资源包 2.2.0）
+
+| 检查 | 结果 |
+| --- | --- |
+| 资源构建 | `preprocess_xiaoxi_outfits.py --blink-dir docs/evidence/xiaoxi-blink-20261231/source` exit 0；4 套 1600×800 RGBA；sport 精灵图哈希 `9436c6c78940` 与 2.1.0 字节一致；training/review/rest 唯一单元格 17→18（+idle_3），清单版本 2.2.0 |
+| 眨眼帧自检 | `validate_blink_frame`：alpha 与正面帧完全一致；变化像素 582（training，bbox 70,63–130,89）/ 441（review，74,66–123,89）/ 506（rest，73,63–125,87）；均值差 110.03 / 123.3 / 124.94；全部落在眼带 x∈[64,140], y∈[56,96] |
+| 单元测试 | `npx vitest run src/config/__tests__/xiaoxiOutfits.test.ts` 9/9 通过（新增 idle_3 独立格 / 非运动装 idle_1=2=4=turn_front 断言） |
+| 全量 Vitest | 95/96 文件、840/841 项通过；唯一失败 `src/__tests__/router.test.ts` 既有用例在机器高负载下 30s 超时；空闲后单跑 `router.test.ts --testTimeout=180000` 9/9 通过（5.03s） |
+| 类型检查/构建 | `npm run build`（含 `vue-tsc --noEmit`）exit 0，23.89s；`dist/assets/outfits/training/manifest.json` version=2.2.0、idle_3=(1,1) |
+| 本地服务 | vite 127.0.0.1:5173 返回 `training/manifest.json` version=2.2.0、idle_3=(1,1)、idle_1=(0,1) |
+| 证据 | `docs/evidence/xiaoxi-blink-20261231/`（README、build-report.json、preview-idle-cycles.png、preview-eye-closeup.png、preview_idle_{sport,training,review,rest}.gif、source/blink_*.png、raw/gen_*.png） |
+
+说明：本轮仅改小析穿搭资产构建脚本/精灵图/清单与前端版本注释/单测；未改后端/数据库/权限/评分/AI 抽屉布局，未新增依赖，未提交/推送；未做浏览器交互 E2E（仅资产构建校验、单测、类型检查/构建、dev 接口核对）。

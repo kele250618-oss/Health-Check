@@ -47,7 +47,6 @@ export const ASSISTANT_HIDDEN_STORAGE_KEY = 'xiaoxi.pet.hidden.v1'
 export const ASSISTANT_PET_SCALE_STORAGE_KEY = 'xiaoxi.pet.scale.v1'
 export const ASSISTANT_PET_LAST_X_STORAGE_KEY = 'xiaoxi.pet.lastX.v1'
 export const ASSISTANT_PET_ALARM_STORAGE_KEY = 'xiaoxi.pet.alarm.v1'
-export const ASSISTANT_PET_TOP_TIER_STORAGE_KEY = 'xiaoxi.pet.topTier.v1'
 
 /** 桌宠可调尺寸档位（0.75x / 1.0x / 1.25x / 1.5x），持久化在 localStorage。 */
 export const ASSISTANT_PET_SCALE_OPTIONS = [0.75, 1, 1.25, 1.5] as const
@@ -279,8 +278,8 @@ export function defaultAssistantMascotAsset(state: AssistantMascotState): string
 }
 
 /**
- * 按套装解析当前状态立绘：优先套装专属资源，缺失时回退默认套装对应状态。
- * 当前四套均为“基础立绘 + 轻量配饰叠加”，因此未配置 assets，天然回退默认图。
+ * 按套装解析当前状态头像：优先套装专属资源，缺失时回退默认套装对应状态。
+ * 当前四套头像统一为“新版 Q 版头肩圆形徽章四态图”（默认运动装造型），未配置 assets，天然回退默认图。
  */
 export function assistantOutfitAsset(outfitId: AssistantOutfitId, state: AssistantMascotState): string {
   const outfit = assistantOutfit(outfitId)
@@ -349,23 +348,6 @@ export function saveAssistantPetLastX(x: number): void {
   if (!Number.isFinite(x)) return
   try {
     window.localStorage.setItem(ASSISTANT_PET_LAST_X_STORAGE_KEY, String(Math.round(x)))
-  } catch {
-    // 受限存储下仅本次会话生效
-  }
-}
-
-export function loadAssistantAlwaysOnTop(): boolean {
-  try {
-    return window.localStorage.getItem(ASSISTANT_PET_TOP_TIER_STORAGE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function saveAssistantAlwaysOnTop(on: boolean): void {
-  try {
-    if (on) window.localStorage.setItem(ASSISTANT_PET_TOP_TIER_STORAGE_KEY, '1')
-    else window.localStorage.removeItem(ASSISTANT_PET_TOP_TIER_STORAGE_KEY)
   } catch {
     // 受限存储下仅本次会话生效
   }

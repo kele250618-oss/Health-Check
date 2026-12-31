@@ -1,0 +1,228 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "version": "q7-20261231",
+  "checks": [
+    {
+      "name": "问候气泡头像可见且使用新版 q7 头像",
+      "ok": true,
+      "detail": [
+        {
+          "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 50,
+          "h": 50,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--remind xiaoxi-mascot--default"
+        }
+      ]
+    },
+    {
+      "name": "首次进入页面不再出现旧版 q6 头像",
+      "ok": true,
+      "detail": [
+        {
+          "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 50,
+          "h": 50,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--remind xiaoxi-mascot--default"
+        }
+      ]
+    },
+    {
+      "name": "抽屉品牌头像可见且使用新版 q7 头像",
+      "ok": true,
+      "detail": [
+        {
+          "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 56,
+          "h": 56,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--remind xiaoxi-mascot--default"
+        }
+      ]
+    },
+    {
+      "name": "抽屉内所有小析头像 <img> 均为新版 q7 资源",
+      "ok": true,
+      "detail": [
+        {
+          "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 56,
+          "h": 56,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--remind xiaoxi-mascot--default"
+        }
+      ]
+    },
+    {
+      "name": "戳一戳 3 次依次切换 happy/remind/rest 且图片为对应新版 q7 头像",
+      "ok": true,
+      "detail": [
+        {
+          "state": "happy",
+          "src": "/static/assistant/xiaoxi-happy.png?v=q7-20261231",
+          "naturalWidth": 512,
+          "bubbleAvatar": "/static/assistant/xiaoxi-happy.png?v=q7-20261231"
+        },
+        {
+          "state": "remind",
+          "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "naturalWidth": 512,
+          "bubbleAvatar": "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+        },
+        {
+          "state": "rest",
+          "src": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+          "naturalWidth": 512,
+          "bubbleAvatar": "/static/assistant/xiaoxi-rest.png?v=q7-20261231"
+        }
+      ]
+    },
+    {
+      "name": "戳一戳气泡头像与品牌头像同源新版 q7 资源",
+      "ok": true,
+      "detail": [
+        "/static/assistant/xiaoxi-happy.png?v=q7-20261231",
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+        "/static/assistant/xiaoxi-rest.png?v=q7-20261231"
+      ]
+    },
+    {
+      "name": "全页面所有头像 <img> 均为新旧不混用：全部 q7",
+      "ok": true,
+      "detail": [
+        {
+          "src": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 58,
+          "h": 58,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--rest xiaoxi-mascot--default"
+        },
+        {
+          "src": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 32,
+          "h": 32,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--rest xiaoxi-mascot--default"
+        }
+      ]
+    },
+    {
+      "name": "所有头像图片均 512×512 正常解码",
+      "ok": true,
+      "detail": [
+        {
+          "src": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 58,
+          "h": 58,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--rest xiaoxi-mascot--default"
+        },
+        {
+          "src": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+          "visible": true,
+          "naturalWidth": 512,
+          "naturalHeight": 512,
+          "w": 32,
+          "h": 32,
+          "parent": "xiaoxi-mascot xiaoxi-mascot--rest xiaoxi-mascot--default"
+        }
+      ]
+    },
+    {
+      "name": "所有头像请求均 200 且未请求旧版 q6 URL",
+      "ok": true,
+      "detail": [
+        {
+          "path": "/static/assistant/xiaoxi-idle.png?v=q7-20261231",
+          "status": 200
+        },
+        {
+          "path": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "status": 200
+        },
+        {
+          "path": "/static/assistant/xiaoxi-happy.png?v=q7-20261231",
+          "status": 200
+        },
+        {
+          "path": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "无 4xx/5xx 响应",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "无 console error",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "avatarRequests": [
+    {
+      "path": "/static/assistant/xiaoxi-idle.png?v=q7-20261231",
+      "status": 200
+    },
+    {
+      "path": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+      "status": 200
+    },
+    {
+      "path": "/static/assistant/xiaoxi-happy.png?v=q7-20261231",
+      "status": 200
+    },
+    {
+      "path": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+      "status": 200
+    }
+  ],
+  "badResponses": [],
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "[Vue warn]: Invalid prop: type check failed for prop \"unreadCount\". Expected Number with value NaN, got Undefined  \n  at <NotificationPanel visible=false onUpdate:visible=fn unread-count=undefined  .."
+  ],
+  "pokeStates": [
+    {
+      "state": "happy",
+      "src": "/static/assistant/xiaoxi-happy.png?v=q7-20261231",
+      "naturalWidth": 512,
+      "bubbleAvatar": "/static/assistant/xiaoxi-happy.png?v=q7-20261231"
+    },
+    {
+      "state": "remind",
+      "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+      "naturalWidth": 512,
+      "bubbleAvatar": "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+    },
+    {
+      "state": "rest",
+      "src": "/static/assistant/xiaoxi-rest.png?v=q7-20261231",
+      "naturalWidth": 512,
+      "bubbleAvatar": "/static/assistant/xiaoxi-rest.png?v=q7-20261231"
+    }
+  ],
+  "summary": {
+    "totalChecks": 11,
+    "passed": 11,
+    "failed": 0,
+    "allOk": true
+  }
+}

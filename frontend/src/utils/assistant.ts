@@ -39,7 +39,7 @@ export function saveAssistantSkin(skin: AssistantSkin): void {
 }
 
 /** 小析四态透明 PNG 版本号：用于覆盖 public 下同名素材后的浏览器缓存刷新。 */
-export const ASSISTANT_MASCOT_ASSET_VERSION = 'q6-20261230'
+export const ASSISTANT_MASCOT_ASSET_VERSION = 'q7-20261231'
 
 function mascotAssetUrl(filename: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
@@ -47,7 +47,7 @@ function mascotAssetUrl(filename: string): string {
   return `${prefix}/static/assistant/${filename}?v=${ASSISTANT_MASCOT_ASSET_VERSION}`
 }
 
-/** 小析四态透明 PNG 资源路径（Web 端 public 目录）。 */
+/** 小析四态 Q 版头肩圆形头像 PNG 资源路径（Web 端 public 目录）。 */
 export const ASSISTANT_MASCOT_ASSETS: Record<AssistantMascotState, string> = {
   idle: mascotAssetUrl('xiaoxi-idle.png'),
   happy: mascotAssetUrl('xiaoxi-happy.png'),
@@ -58,7 +58,7 @@ export const ASSISTANT_MASCOT_ASSETS: Record<AssistantMascotState, string> = {
 export const ASSISTANT_MASCOT_STATES: AssistantMascotState[] = ['idle', 'happy', 'remind', 'rest']
 
 /**
- * 桌宠全身立绘资源：仅用于收起态/散步态小析，和头像用的半身贴图分开，
+ * 桌宠全身立绘资源：仅用于收起态/散步态小析，和头像用的 Q 版头肩圆形徽章分开，
  * 避免桌面散步时只有一个头在飘。walkA / walkB 是朝右行走的两帧，向左时由组件水平翻转。
  */
 export const ASSISTANT_PET_ASSETS: Record<AssistantMascotState, string> & {

@@ -36,7 +36,7 @@ afterEach(() => {
 })
 
 describe('xiaoxiFrames64 64 帧动作图配置', () => {
-  it('完整覆盖 8×8 共 64 个语义键，行优先序号与 r{row}c{col}.png 资源一一对应', () => {
+  it('完整覆盖 8×8 共 64 个语义键，行优先序号与 r{row}c{col}.png 命名一一对应（旧位图已下架，src 为空）', () => {
     expect(XIAO_XI_64_ROWS).toHaveLength(8)
     for (const row of XIAO_XI_64_ROWS) expect(row).toHaveLength(8)
     expect(XIAO_XI_64_FRAME_IDS).toHaveLength(64)
@@ -53,7 +53,8 @@ describe('xiaoxiFrames64 64 帧动作图配置', () => {
       expect(meta.row).toBe(row)
       expect(meta.col).toBe(col)
       expect(meta.file).toBe(`r${row}c${col}.png`)
-      expect(meta.src).toContain(`/frames-64/r${row}c${col}.png`)
+      // 旧 64 帧逐帧 PNG（src/assets/mascot/xiaoxi/frames-64）已随旧 DOM 精灵组件下架：不再解析出可访问资源 URL。
+      expect(meta.src).toBe('')
       expect(meta.label.length).toBeGreaterThan(0)
       expect(meta.bubbleHint.length).toBeGreaterThan(0)
       expect(meta.durationMs).toBeGreaterThanOrEqual(100)
@@ -102,7 +103,7 @@ describe('xiaoxiFrames64 64 帧动作图配置', () => {
   })
 
   it('帧预设（穿搭与帧预设）支持校验、持久化与空值恢复 auto', () => {
-    expect(XIAO_XI_FRAME_PRESETS.map((preset) => preset.id)).toEqual(['auto', 'calm', 'walking', 'wave', 'focus', 'cheer', 'rest'])
+    expect(XIAO_XI_FRAME_PRESETS.map((preset) => preset.id)).toEqual(['auto', 'calm', 'walking', 'wave', 'focus', 'cheer', 'sport_relax', 'rest'])
     expect(normalizeXiaoXiFramePreset('walking')).toBe('walking')
     expect(normalizeXiaoXiFramePreset('wave')).toBe('wave')
     expect(normalizeXiaoXiFramePreset('invalid')).toBe('auto')
@@ -119,7 +120,7 @@ describe('xiaoxiFrames64 64 帧动作图配置', () => {
     expect(storage.getItem(XIAO_XI_FRAME_PRESET_STORAGE_KEY)).toBeNull()
   })
 
-  it('preloadXiaoXi64Frames 一次性预加载全部 64 帧静态资源', () => {
+  it('旧 64 帧逐帧 PNG 已下架：preloadXiaoXi64Frames 不再创建 Image，安全返回空数组', () => {
     const sources: string[] = []
     class FakeImage {
       decoding = ''
@@ -130,9 +131,8 @@ describe('xiaoxiFrames64 64 帧动作图配置', () => {
     }
     vi.stubGlobal('Image', FakeImage)
     const images = preloadXiaoXi64Frames()
-    expect(images).toHaveLength(64)
-    expect(sources).toEqual(XIAO_XI_64_FRAME_LIST.map((meta) => meta.src))
-    expect(new Set(sources).size).toBe(64)
+    expect(images).toEqual([])
+    expect(sources).toEqual([])
   })
 
   it('无 Image 构造器（SSR / 极简环境）时预加载安全返回空数组', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveXiaoXiRigAnchor, resolveXiaoXiRigWalkPose } from '@/pet/live2d/xiaoxiRigLayout'
+import { resolveXiaoXiRigAnchor } from '@/pet/live2d/xiaoxiRigLayout'
 
 const base = {
   visualX: 900,
@@ -54,15 +54,3 @@ describe('resolveXiaoXiRigAnchor', () => {
   })
 })
 
-describe('resolveXiaoXiRigWalkPose', () => {
-  it('帧列直接跟随 WalkController 的 walkFrameIndex，相位取 100ms 节拍内进度', () => {
-    expect(resolveXiaoXiRigWalkPose(0, 0, 100)).toEqual({ col: 0, phase: 0 })
-    expect(resolveXiaoXiRigWalkPose(2, 50, 100)).toEqual({ col: 2, phase: 0.5 })
-    expect(resolveXiaoXiRigWalkPose(3, 100, 100)).toEqual({ col: 3, phase: 1 })
-  })
-
-  it('异常/缺省参数安全回退，不产生 NaN 或越界列', () => {
-    expect(resolveXiaoXiRigWalkPose(undefined, undefined, undefined)).toEqual({ col: 0, phase: 0 })
-    expect(resolveXiaoXiRigWalkPose(-1, 999, 0)).toEqual({ col: 3, phase: 1 })
-  })
-})

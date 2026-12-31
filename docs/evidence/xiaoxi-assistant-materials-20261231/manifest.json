@@ -1,9 +1,23 @@
 {
   "name": "小析助手素材归档与接入核对",
   "version": 1,
-  "generated_at": "2026-12-31T18:53:24+08:00",
+  "generated_at": "2026-12-31T19:06:08+08:00",
   "source_root": "C:/Users/ASUS/Desktop/1",
   "archive_root": "docs/evidence/xiaoxi-assistant-materials-20261231",
+  "initial_check": {
+    "generated_at": "2026-12-31T18:53:24+08:00",
+    "rig": {
+      "rig_json": "frontend/public/characters/xiaoxi/rig.json",
+      "rig_json_sha256": "5799938f949e2fa8e674ca1c4d0259b5d94d17a4a5d742865f696949e360ee8e",
+      "source_rig_json_sha256": "5799938f949e2fa8e674ca1c4d0259b5d94d17a4a5d742865f696949e360ee8e",
+      "rig_json_matches_source": true,
+      "rig_parts_referenced": 44,
+      "part_files": 74,
+      "parts_match_source": true,
+      "pack_json_archived": "live2d-delivery/pack.json",
+      "pack_json_sha256": "3bf79a03c1bb2ce019e60485ab30a2819aeeace6738c22e73c2a74e7ac2c252d"
+    }
+  },
   "archive_groups": {
     "action-library": {
       "source_files": 32,
@@ -31,14 +45,14 @@
       "bytes": 612694
     },
     "live2d-delivery": {
-      "source_files": 1,
-      "archive_files": 1,
-      "bytes": 2237
+      "source_files": 77,
+      "archive_files": 77,
+      "bytes": 8489102
     }
   },
   "verification": {
-    "source_files_checked": 64,
-    "archive_files_checked": 64,
+    "source_files_checked": 140,
+    "archive_files_checked": 140,
     "archive_matches_source": true,
     "mismatches": [],
     "template_images": 33,
@@ -128,15 +142,53 @@
       }
     ],
     "rig": {
-      "rig_json": "frontend/public/characters/xiaoxi/rig.json",
-      "rig_json_sha256": "5799938f949e2fa8e674ca1c4d0259b5d94d17a4a5d742865f696949e360ee8e",
+      "runtime_rig_json": "frontend/public/characters/xiaoxi/rig.json",
+      "runtime_rig_present_now": false,
+      "runtime_rig_json_sha256": null,
+      "runtime_rig_json_matches_source": null,
+      "runtime_parts_present_now": false,
+      "runtime_part_files": 0,
+      "runtime_parts_match_source": null,
+      "archive_rig_json": "live2d-delivery/rig/rig.json",
+      "archive_rig_json_sha256": "5799938f949e2fa8e674ca1c4d0259b5d94d17a4a5d742865f696949e360ee8e",
       "source_rig_json_sha256": "5799938f949e2fa8e674ca1c4d0259b5d94d17a4a5d742865f696949e360ee8e",
-      "rig_json_matches_source": true,
       "rig_parts_referenced": 44,
-      "part_files": 74,
-      "parts_match_source": true,
-      "pack_json_archived": "live2d-delivery/pack.json",
-      "pack_json_sha256": "3bf79a03c1bb2ce019e60485ab30a2819aeeace6738c22e73c2a74e7ac2c252d"
+      "archive_part_files": 74,
+      "archive_parts_match_source": true,
+      "note": "18:53 首次核对时工作区 rig 与源逐文件一致；随后并行会话删除旧 rig（git 状态 D），当前运行期不再加载该 rig，最终快照保存在本归档 live2d-delivery/rig/。"
+    },
+    "live2d_packs": {
+      "live_pack": {
+        "file": "live2d-delivery/pack.json",
+        "sha256": "3bf79a03c1bb2ce019e60485ab30a2819aeeace6738c22e73c2a74e7ac2c252d",
+        "render_keys": [
+          "bangsShadow",
+          "frontHairUnified",
+          "lashBend",
+          "smileBend"
+        ]
+      },
+      "volume_snapshot_pack": {
+        "file": "live2d-delivery/pack.volume-snapshot.json",
+        "sha256": "6fbcbfd1e88467af330c8fb759efdcccc84df452726cddf0fdb969d6e417c608",
+        "render_keys": [
+          "backHairShadow",
+          "bangsShadow",
+          "frontHairUnified",
+          "lashBend",
+          "light",
+          "neckShadow",
+          "smileBend"
+        ]
+      },
+      "volume_render_fields": [
+        "light",
+        "neckShadow",
+        "backHairShadow"
+      ],
+      "live_has_volume_render_fields": false,
+      "snapshot_has_volume_render_fields": true,
+      "note": "立体感验收报告称 live pack 已含 light/neckShadow/backHairShadow，实测 Studio src pack（14:38）仅含 bangsShadow 等旧字段，上述字段只存在于 after_volume_snapshot/pack.json；两份均已归档，未改写任何来源文件。"
     },
     "sleep": {
       "source": "sleep-source/xiaoxi_sleep_8frames.jpg",
@@ -212,11 +264,11 @@
   "excluded_from_archive": [
     {
       "path": "C:/Users/ASUS/Desktop/1/langcore-live2d-studio",
-      "reason": "完整的第三方 Live2D Studio 工程（11,847 个文件）；本次只取小析角色包中与工作区运行期相关的 rig/pack 信息。工作区 frontend/public/characters/xiaoxi 已含 same rig 与 74 个部件。"
+      "reason": "完整的第三方 Live2D Studio 工程（11,847 个文件）不整体搬运；只归档小析角色包终版 rig.json + 74 个部件、两份 pack.json 及其验收材料。"
     },
     {
       "path": "C:/Users/ASUS/Desktop/1/2",
-      "reason": "Live2D 建模原始分层 PNG 与 3,566 个 QA/过程中间文件（3,602 个文件）；终版结果已体现在 rig 部件与两份验收报告中，不重复搬运过程文件。"
+      "reason": "建模顶层分层 PNG 与 3,566 个 QA/过程中间文件不搬运；仅取 after_volume_snapshot/pack.json 作为立体感渲染配置的证据版本。"
     },
     {
       "path": "C:/Users/ASUS/Desktop/1/小析二次元三视图与走路模板",
@@ -226,6 +278,8 @@
   "notes": [
     "归档副本按源文件字节原样复制；action-library 自身 README/manifest 中的绝对源路径保留原样，其“未接入”状态为生成时点口径，当前实际状态见 action_library_status。",
     "frontend/public/assets/outfits 的 4 张精灵图为构建脚本加工产物，按清单版本与文件哈希记录，不做字节级源映射。",
-    "frontend/public/characters/xiaoxi/actions 的 5 张图片与源动作 PNG 字节一致。"
+    "frontend/public/characters/xiaoxi/actions 的 5 张图片与源动作 PNG 字节一致。",
+    "18:53 首次核对时工作区 Live2D rig 与 Studio 终版一致（记录在 initial_check）；约 18:57 并行会话清理旧资源时删除 rig/parts/avatar/walk，当前工作区不再包含该 rig；本归档保留终版快照与验收证据。",
+    "立体感验收报告称 live pack 已含 light/neckShadow/backHairShadow，但 Studio src pack 实测没有这些字段（仅 after_volume_snapshot 版本有）；两份均归档，未改写来源。"
   ]
 }

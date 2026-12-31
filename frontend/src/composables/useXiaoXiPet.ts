@@ -1,3 +1,4 @@
+import { resolveAction, type Action } from '@/pet/actions'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { useMascotPet, type MascotPetApi } from '@/composables/useMascotPet'
 import {
@@ -22,11 +23,9 @@ import {
   XIAO_XI_WARDROBE_OUTFIT_LIST,
   normalizeXiaoXiWardrobeAction,
   normalizeXiaoXiWardrobeOutfit,
-  preloadXiaoXiWardrobeOutfit,
   suggestXiaoXiWardrobeOutfit,
   xiaoXiWardrobeFrame,
   xiaoXiWardrobeOutfitMeta,
-  type XiaoXiPreloadHandle,
   type XiaoXiWardrobeFrameMeta,
   type XiaoXiWardrobeLookupAction,
   type XiaoXiWardrobeOutfit,
@@ -85,14 +84,12 @@ import { createPetReminders } from '@/composables/pet/reminders'
 import { createPetPointer, type PetPointerApi } from '@/composables/pet/pointer'
 import type { PetBubbleKind } from '@/composables/pet/types'
 import {
-  loadAssistantAlwaysOnTop,
   loadAssistantPetScale,
   loadXiaoXiFramePreset,
   loadXiaoXiPetActivityMode,
   loadXiaoXiWardrobeManual,
   loadXiaoXiWardrobeOutfit,
   resolveInitialPetPosition,
-  saveAssistantAlwaysOnTop,
   saveAssistantPosition,
   saveXiaoXiFramePreset,
   saveXiaoXiPetActivityMode,
@@ -148,7 +145,6 @@ export interface XiaoXiPetOptions {
   /** 右键菜单显式开启散步：通知外层收起首屏问候气泡，避免问候占位继续暂停散步。 */
   onPatrolEnabled?: () => void
   onAlarmFire?: (alarm: AssistantPetAlarm) => void
-  onAlwaysOnTop?: (on: boolean) => void
   now?: () => number
 }
 
@@ -174,6 +170,7 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   overlayState: Ref<MascotPetState>
   /** 64 帧（8×8）动作图当前帧语义键（单一事实源），如 idle / walk_1..4 / greet_talk / pom_cheer 等。 */
   frame: Ref<XiaoXiPetFrame>
+  action: Ref<Action>
   /** 当前帧完整元数据（行优先序号、320×320 PNG 路径、时长、最短停留、阴影/离地档位等）。 */
   frameMeta: ComputedRef<XiaoXiFrame64Meta>
   frameStates: readonly XiaoXiPetFrame[]
@@ -295,7 +292,6 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   menuOpen: Ref<boolean>
   menuX: Ref<number>
   menuY: Ref<number>
-  alwaysOnTop: Ref<boolean>
   alarm: Ref<AssistantPetAlarm | null>
   alarmDialogOpen: Ref<boolean>
   alarmNow: Ref<number>
@@ -332,14 +328,12 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   setAlarmAtTime: (hhmm: string, label?: string) => AssistantPetAlarm | null
   clearAlarm: () => void
   requestNotificationPermission: () => Promise<'unsupported' | NotificationPermission>
-  toggleAlwaysOnTop: () => void
-  setAlwaysOnTop: (on: boolean) => void
   dispose: () => void
 }
 
 /**
  * 小析桌宠交互总控：状态机/巡逻（复用 useMascotPet）+ 悬浮定位与 GPU 缩放 + 拖拽 + 右键菜单
- * + 闹钟 + 悬停/摸摸头气泡 + 最上层显示。全部为前端 UI/偏好，不触达业务接口与数据。
+ * + 闹钟 + 悬停/摸摸头气泡。全部为页面内前端 UI/偏好，不触达业务接口与数据，也不调用桌面窗口能力。
  */
 export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const now = options.now ?? (() => Date.now())
@@ -385,12 +379,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   }
   let menuEl: HTMLElement | null = null
 
-  // ---------------------------------------------------------------- 菜单 / 闹钟 / 最上层状态（先声明供 paused 使用）
+  // ---------------------------------------------------------------- 菜单 / 闹钟状态（先声明供 paused 使用）
   const menuOpen = ref(false)
   const menuX = ref(0)
   const menuY = ref(0)
   const alarmDialogOpen = ref(false)
-  const alwaysOnTop = ref(loadAssistantAlwaysOnTop())
 
   // 手动「运动休闲 / 休息模式」持久偏好（与散步模式互斥，切换散步时自动让位）。
   const activityMode = ref<XiaoXiPetActivityMode>(loadXiaoXiPetActivityMode())
@@ -489,12 +482,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const wardrobeOutfits = XIAO_XI_WARDROBE_OUTFIT_LIST
   /** 手动选择后固定，不再被上下文自动建议覆盖；换新 localStorage key 后默认自动建议。 */
   const wardrobeManual = ref<boolean>(loadXiaoXiWardrobeManual())
-  /** 仅预加载当前穿搭 16 帧；其他穿搭在切换/进入上下文时懒加载解码。 */
-  let wardrobePreload: XiaoXiPreloadHandle | null = preloadXiaoXiWardrobeOutfit(wardrobeOutfit.value)
-  function bindWardrobePreload(next: XiaoXiWardrobeOutfit): void {
-    wardrobePreload?.dispose()
-    wardrobePreload = preloadXiaoXiWardrobeOutfit(next)
-  }
+  // 旧版 64 帧衣柜逐帧图（src/assets/mascot/xiaoxi/wardrobe）已随旧 DOM 精灵组件一起下架，
+  // 不再在初始化/换装时 new Image() 预热旧帧；新立绘与动作图集由各自的 Canvas / 四态立绘组件按需加载。
   if (typeof window !== 'undefined') {
     // 同步旧立绘/换装组件使用的 legacy 套装 ID，避免抽屉立绘与桌面精灵穿搭不一致。
     base.setOutfit(wardrobeOutfitConfig.value.legacyId)
@@ -515,7 +504,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       base.setOutfit(xiaoXiWardrobeOutfitMeta(normalized).legacyId)
     }
     if (changed) {
-      bindWardrobePreload(normalized)
       clearCues()
       base.touch()
     }
@@ -573,7 +561,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     activityMode,
     menuOpen,
     alarmDialogOpen,
-    alwaysOnTop,
     canvasMotion,
     base,
     options,
@@ -670,9 +657,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     return state === 'walk' ? 'walk' : 'idle'
   })
 
-  // ---------------------------------------------------------------- 64 帧（8×8）动作图状态机（预加载 / 最短停留 / 循环 / 桥接）
+  // ---------------------------------------------------------------- 64 帧（8×8）动作图状态机（最短停留 / 循环 / 桥接）
   const frameStates = XIAO_XI_64_FRAME_IDS
-  // 当前穿搭 16 帧已在初始化时预加载（见 bindWardrobePreload）；其余穿搭按需懒加载。
+  // 仅保留语义帧元数据与时长/桥接配置；旧 64 帧逐帧 PNG（frames-64）已随旧 DOM 精灵组件下架，不再预加载。
 
   /** 每帧默认保持时长（ms）与最短停留时长直接取 64 帧配置单一事实源。 */
   const FRAME_DURATION_MS = Object.fromEntries(
@@ -977,6 +964,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     if (preset === 'wave') return null
     if (preset === 'focus') return 'presetFocus'
     if (preset === 'cheer') return 'presetCheer'
+    if (preset === 'sport_relax') return 'leisure'
     if (preset === 'rest') return 'sleep'
     if (preset === 'calm') return null
     if (activityMode.value === 'rest') return 'sleep'
@@ -1565,39 +1553,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     options.onMenuClose?.()
   }
 
-  // ---------------------------------------------------------------- 最上层显示（CSS 层级 + 宿主 hook）
-  function applyAlwaysOnTop(on: boolean): void {
-    const g = globalThis as {
-      __xiaoxiSetAlwaysOnTop?: (value: boolean) => void
-      __TAURI__?: { window?: { getCurrentWindow?: () => { setAlwaysOnTop?: (value: boolean) => unknown } } }
-      dispatchEvent?: (event: Event) => boolean
-    }
-    try {
-      if (typeof g.__xiaoxiSetAlwaysOnTop === 'function') g.__xiaoxiSetAlwaysOnTop(on)
-      else g.__TAURI__?.window?.getCurrentWindow?.()?.setAlwaysOnTop?.(on)
-    } catch {
-      // 宿主不支持时仅使用 Web 高层级
-    }
-    try {
-      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-        window.dispatchEvent(new CustomEvent('xiaoxi:always-on-top', { detail: { on } }))
-      }
-    } catch {
-      // ignore
-    }
-    options.onAlwaysOnTop?.(on)
-  }
-  function setAlwaysOnTop(on: boolean): void {
-    alwaysOnTop.value = on
-    saveAssistantAlwaysOnTop(on)
-    applyAlwaysOnTop(on)
-    base.touch()
-    options.onInteract?.()
-  }
-  function toggleAlwaysOnTop(): void {
-    setAlwaysOnTop(!alwaysOnTop.value)
-  }
-
   function focusPet(): void {
     fabEl?.focus?.()
   }
@@ -1636,7 +1591,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     }
   }
   reminders.init()
-  if (alwaysOnTop.value) applyAlwaysOnTop(true)
 
   function dispose(): void {
     if (disposed) return
@@ -1652,8 +1606,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     clearWakeTimer()
     clearPantingTimer()
     actionMachine.reset()
-    wardrobePreload?.dispose()
-    wardrobePreload = null
     reminders.dispose()
     if (typeof window !== 'undefined') {
       window.removeEventListener('pointerdown', onMenuOutsidePointer, true)
@@ -1707,6 +1659,14 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     blushing,
     overlayState,
     frame,
+    action: computed<Action>(() => {
+      if (framePreset.value === 'auto') {
+        if (actionState.value === 'neutral_wave') return 'wave'
+        if (actionState.value === 'happy') return 'cheer'
+      }
+      return resolveAction(framePreset.value, activityMode.value, base.state.value,
+      frame.value, base.patrolState.value, clickHappy.value || hovering.value)
+    }),
     frameMeta,
     frameStates,
     behaviorState,
@@ -1767,7 +1727,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     menuOpen,
     menuX,
     menuY,
-    alwaysOnTop,
     alarm,
     alarmDialogOpen,
     alarmNow,
@@ -1804,8 +1763,6 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     setAlarmAtTime,
     clearAlarm,
     requestNotificationPermission,
-    toggleAlwaysOnTop,
-    setAlwaysOnTop,
     dispose,
   }
 }

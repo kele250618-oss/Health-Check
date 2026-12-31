@@ -25,7 +25,7 @@ const props = withDefaults(
     /** 是否叠加头带/眼镜/睡帽等轻量配饰；套装徽标始终展示。 */
     accessories?: boolean
     /**
-     * avatar：对话头像/品牌头像，继续使用半身四态贴图；
+     * avatar：对话头像/品牌头像，使用新版 Q 版头肩圆形徽章四态贴图（xiaoxi-{idle,happy,remind,rest}.png）；
      * pet：收起态桌宠/散步态，使用全身立绘与两帧行走动画，避免“只有一个头在飘”。
      */
     variant?: 'avatar' | 'pet'
@@ -81,7 +81,7 @@ const src = computed(() => {
   if (props.sprite && !useIdleFallback.value) return props.sprite
   return assistantOutfitAsset(resolvedOutfitId.value, state)
 })
-/** 桌宠全身立绘：与头像半身图分开；优先状态专属 sprite（walk/thinking/sleep），失败回退默认状态图→idle→文字徽章。 */
+/** 桌宠全身立绘：与头像用的 Q 版头肩圆形徽章分开；优先状态专属 sprite（walk/thinking/sleep），失败回退默认状态图→idle→文字徽章。 */
 const petSrc = computed(() => {
   const state: AssistantMascotState = useIdleFallback.value ? 'idle' : resolvedState.value
   if (props.sprite && !useIdleFallback.value && !useDefaultOutfitFallback.value) return props.sprite

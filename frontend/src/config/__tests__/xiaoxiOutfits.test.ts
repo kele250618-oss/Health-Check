@@ -131,15 +131,18 @@ describe('小析 4 套穿搭资源清单（public/assets/outfits）', () => {
           expect(resolveXiaoXiOutfitFramePos(manifest, frame), `${id}/${frame}`).not.toBeNull()
         }
       }
+      // 4 套穿搭待机眨眼统一：idle_3 为独立闭眼眨眼帧，与睁眼正面帧（idle_1/2/4）不同格
+      const pos = (f: string) => `${resolveXiaoXiOutfitFramePos(manifest, f)?.col},${resolveXiaoXiOutfitFramePos(manifest, f)?.row}`
+      expect(pos('idle_3'), `${id}/idle_3 应为闭眼眨眼帧`).not.toBe(pos('idle_1'))
       if (id !== 'sport') {
-        // training/review/rest 的 idle 4 帧共用正面帧；walk_l 与 walk_r 一一对应（镜像帧列序一致）
-        const idlePos = anims.idle.frames.map((f) => resolveXiaoXiOutfitFramePos(manifest, f))
-        expect(new Set(idlePos.map((p) => `${p?.col},${p?.row}`)).size).toBe(1)
+        // training/review/rest 的 idle_1/2/4 共用建模正面帧；walk_l 与 walk_r 一一对应（镜像帧列序一致）
+        expect(pos('idle_1')).toBe(pos('idle_2'))
+        expect(pos('idle_1')).toBe(pos('idle_4'))
+        expect(pos('turn_front')).toBe(pos('idle_1'))
         expect(anims.walk_l.frames).toHaveLength(XIAO_XI_OUTFIT_WALK_FRAMES)
       } else {
         // 运动装表情统一为闭口温柔微笑：转身正面与掉头正面共用同一闭口帧，
-        // idle 4 帧保留呼吸眨眼（互不共用单元格，闭口嘴部由构建脚本逐帧移植校验）
-        const pos = (f: string) => `${resolveXiaoXiOutfitFramePos(manifest, f)?.col},${resolveXiaoXiOutfitFramePos(manifest, f)?.row}`
+        // idle 4 帧为原始呼吸眨眼（互不共用单元格，闭口嘴部由构建脚本逐帧移植校验）
         expect(pos('turn_front')).toBe(pos('turn_r2l_3'))
         expect(pos('turn_front')).toBe(pos('turn_l2r_3'))
         expect(new Set(anims.idle.frames.map(pos)).size).toBe(4)

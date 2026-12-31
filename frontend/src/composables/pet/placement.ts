@@ -58,7 +58,6 @@ export interface PetPlacementContext {
   activityMode: Ref<XiaoXiPetActivityMode>
   menuOpen: Ref<boolean>
   alarmDialogOpen: Ref<boolean>
-  alwaysOnTop: Ref<boolean>
   canvasMotion: { enabled: boolean; patrolX?: number; align: (x: number, y: number) => void }
   base: MascotPetApi
   options: {
@@ -116,7 +115,7 @@ export interface PetPlacementApi {
 export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   const {
     viewport, scale, baseSize, size, position, homePosition, edgeTab, dragging, settling, pressed, hovering,
-    waking, activityMode, menuOpen, alwaysOnTop, canvasMotion, base, options,
+    waking, activityMode, menuOpen, canvasMotion, base, options,
   } = ctx
 
   /** 非巡逻模式下用户给小析选定的原始站位；贴边箭头/打开面板都不能覆盖它。 */
@@ -197,7 +196,6 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     'xiaoxi-fab--pet-sleep': base.state.value === 'sleep',
     'xiaoxi-fab--reacting': base.state.value === 'react',
     'xiaoxi-fab--hovering': hovering.value,
-    'xiaoxi-fab--top-tier': alwaysOnTop.value,
   }))
 
   // 初始若处于巡逻模式：以当前位置为锚点进入安全停靠栏

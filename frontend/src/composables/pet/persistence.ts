@@ -4,7 +4,7 @@
  * 这里不新增/修改任何 storage key：仅把既有 `@/utils/assistant`、`@/utils/assistantWardrobe`、
  * `@/config/xiaoxiFrames*`、`@/config/xiaoxiWardrobe` 中定义的读写函数收口到一处：
  * - 位置 / 最近安全横坐标：`assistant`（ASSISTANT_POSITION_STORAGE_KEY、last-x key）
- * - 缩放 / 闹钟 / 最上层：`assistantWardrobe`（scale / alarm / top-tier keys）
+ * - 缩放 / 闹钟：`assistantWardrobe`（scale / alarm keys）
  * - 手动活动模式（运动休闲 / 休息）：`xiaoxiFrames`（activity-mode key）
  * - 穿搭选择 / 手动标记：`xiaoxiWardrobe`（outfit / manual keys）
  * - 帧预设：`xiaoxiFrames64`（frame-preset key）
@@ -14,11 +14,9 @@
  */
 import { clampAssistantPosition, loadAssistantPosition, saveAssistantPosition, type AssistantPosition, type AssistantSize, type AssistantViewport } from '@/utils/assistant'
 import {
-  loadAssistantAlwaysOnTop,
   loadAssistantPetAlarm,
   loadAssistantPetLastX,
   loadAssistantPetScale,
-  saveAssistantAlwaysOnTop,
   saveAssistantPetAlarm,
   saveAssistantPetLastX,
   saveAssistantPetScale,
@@ -33,7 +31,6 @@ import {
 } from '@/config/xiaoxiWardrobe'
 
 export {
-  loadAssistantAlwaysOnTop,
   loadAssistantPetAlarm,
   loadAssistantPetLastX,
   loadAssistantPetScale,
@@ -42,7 +39,6 @@ export {
   loadXiaoXiPetActivityMode,
   loadXiaoXiWardrobeManual,
   loadXiaoXiWardrobeOutfit,
-  saveAssistantAlwaysOnTop,
   saveAssistantPetAlarm,
   saveAssistantPetLastX,
   saveAssistantPetScale,

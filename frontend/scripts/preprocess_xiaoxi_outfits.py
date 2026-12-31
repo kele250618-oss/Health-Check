@@ -2,6 +2,7 @@
 """小析桌宠 4 套穿搭精灵图构建脚本（PIL + numpy）。
 
 输入：`C:/Users/ASUS/Desktop/1/小析二次元三视图与走路模板/`（可用 --src 覆盖）
+      `docs/evidence/xiaoxi-blink-20261231/source/`（training/review/rest 闭眼眨眼帧，可用 --blink-dir 覆盖）
 输出：`frontend/public/assets/outfits/<outfitId>/spritesheet_all.png`
       `frontend/public/assets/outfits/<outfitId>/manifest.json`
       `frontend/public/assets/outfits/outfits_manifest.json`
@@ -29,7 +30,9 @@
      呼吸起伏、平板与眨眼动作，避免跨源替换导致眨眼瞬间脸型跳变；
    - 运动装 5 帧转身过渡改用闭口掉头素材按方向重组，消除张嘴帧；
    - training/review/rest 的 walk_l 由 walk_r 4 帧水平镜像生成；
-   - training/review/rest 的 idle 取 5 帧建模雪碧图第 3 帧（纯正面），4 帧均指向同一单元格；
+   - training/review/rest 的 idle 取 5 帧建模雪碧图第 3 帧（纯正面）：idle_1/2/4 共用该单元格
+     （呼吸感由绘制层绕脚底基线做 ±1.2% 呼吸），idle_3 为同穿搭配色重绘的闭眼眨眼帧（对齐 200 格、
+     仅双眼区域变化、alpha 与正面帧一致），4 套穿搭统一为「正面 → 正面 → 闭眼眨眼 → 正面」4 帧循环；
    - training/review/rest 的 bump_* / turn_* 由 5 帧建模雪碧图的左/3-4左/正/3-4右/右帧映射生成；
      sport 的 bump_* / turn_* 取两张「触碰边界掉头」4 帧图。
 7. 精灵图统一为 8 列 × 4 行（1600×800 RGBA），清单记录每个状态帧的单元格坐标、帧率、帧时长与状态锚点。
@@ -80,6 +83,16 @@ SRC = {
     'lifted_review': '小析_复习装_拎起状态_4帧.jpg',
     'lifted_rest': '小析_休息装_拎起状态_4帧.jpg',
 }
+
+# 闭眼眨眼帧（training/review/rest 来源：由各自建模正面帧按同一闭眼样式重绘、对齐到 200×200 规范画布）。
+BLINK_SRC = {
+    'training': 'blink_training.png',
+    'review': 'blink_review.png',
+    'rest': 'blink_rest.png',
+}
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_BLINK_DIR = REPO_ROOT / 'docs' / 'evidence' / 'xiaoxi-blink-20261231' / 'source'
+ASSET_VERSION = '2.2.0'
 
 TURN_FRAME_MS = [160, 130, 110, 120]  # bump_*_brake → bump_*_pivot → turn_front → turn_*
 WALK_FPS = 8
@@ -384,11 +397,43 @@ def transplant_mouth(
     return Image.fromarray(np.round(dst).astype(np.uint8), mode='RGBA')
 
 
+def load_blink_cell(blink_dir: Path, outfit: str) -> Image.Image:
+    """读取某套穿搭的闭眼眨眼帧（已按 200×200 规范画布对齐，与正面帧同基线/同水平重心）。"""
+    path = blink_dir / BLINK_SRC[outfit]
+    if not path.exists():
+        raise FileNotFoundError(path)
+    cell = Image.open(path).convert('RGBA')
+    if cell.size != (CELL, CELL):
+        raise RuntimeError(f'{outfit}: 眨眼帧画布应为 {CELL}x{CELL}，实际 {cell.size}')
+    return cell
+
+
+def validate_blink_frame(front: Image.Image, blink: Image.Image, outfit: str) -> dict:
+    """校验眨眼帧相对正面帧只在双眼区域变化：alpha 一致、变化像素集中在眼带、幅度足够。"""
+    f = np.asarray(front).astype(np.int16)
+    b = np.asarray(blink).astype(np.int16)
+    if not np.array_equal(f[..., 3], b[..., 3]):
+        raise RuntimeError(f'{outfit}: 眨眼帧 alpha 通道与正面帧不一致')
+    diff = np.abs(f[..., :3] - b[..., :3]).max(axis=2)
+    ys, xs = np.where(diff > 20)
+    if len(ys) < 150:
+        raise RuntimeError(f'{outfit}: 眨眼帧变化像素过少 {len(ys)}（疑似未闭眼）')
+    if xs.min() < 64 or xs.max() > 140 or ys.min() < 56 or ys.max() > 96:
+        raise RuntimeError(
+            f'{outfit}: 眨眼帧变化越出眼部区域 x=[{xs.min()},{xs.max()}] y=[{ys.min()},{ys.max()}]'
+        )
+    return {
+        'changedPixels': int(len(ys)),
+        'bbox': [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
+        'meanDelta': round(float(diff[diff > 20].mean()), 2),
+    }
+
+
 # ---------------------------------------------------------------------------
 # 4 套穿搭的帧映射
 # ---------------------------------------------------------------------------
 
-def build_outfit(outfit: str, src_dir: Path) -> tuple[dict[str, Image.Image], dict]:
+def build_outfit(outfit: str, src_dir: Path, blink_dir: Path) -> tuple[dict[str, Image.Image], dict]:
     """返回 (frame_name -> 200×200 RGBA, 动画清单)。重复帧复用同一 Image 对象（同单元格）。"""
     cells: dict[str, Image.Image] = {}
 
@@ -439,9 +484,13 @@ def build_outfit(outfit: str, src_dir: Path) -> tuple[dict[str, Image.Image], di
         for i, cell in enumerate(walk_r, 1):
             cells[f'walk_l_{i}'] = mirror_cell(cell)
         left_side, left_34, front, right_34, right_side = model
-        # idle 4 帧全部指向 5 帧建模图第 3 帧（纯正面）；呼吸感由绘制层绕脚底基线做轻微纵向缩放实现
-        for i in range(1, 5):
-            cells[f'idle_{i}'] = front
+        # idle 4 帧：1/2/4 共用 5 帧建模图第 3 帧（纯正面），呼吸感由绘制层绕脚底基线做轻微纵向缩放实现；
+        # 第 3 帧（与 sport 的 idle_3 同位）为闭眼眨眼帧，统一 4 套穿搭的待机眨眼节奏。
+        blink = load_blink_cell(blink_dir, outfit)
+        cells['idle_1'] = front
+        cells['idle_2'] = front
+        cells['idle_3'] = blink
+        cells['idle_4'] = front
         cells['turn_front'] = front
         # 右边界掉头（右 → 3/4右 → 正 → 3/4左）；左边界掉头反向（左 → 3/4左 → 正 → 3/4右）
         cells['bump_r_brake'] = right_side
@@ -552,18 +601,28 @@ def validate_three_states(cells: dict[str, Image.Image], animations: dict, outfi
         raise RuntimeError(f'{outfit}: lifted 抓取锚点不一致')
     if GROUND_ANCHOR != {'x': 0.5, 'y': 1.0} or LIFTED_ANCHOR != {'x': 0.5, 'y': 0.14}:
         raise RuntimeError('锚点常量与清单规范不一致')
+    # 待机眨眼：4 套穿搭统一由 idle_3 承担闭眼眨眼帧。
+    if outfit == 'sport':
+        if len({id(cells[name]) for name in ('idle_1', 'idle_2', 'idle_3', 'idle_4')}) != 4:
+            raise RuntimeError(f'{outfit}: idle 需要 4 个独立帧')
+    else:
+        if cells['idle_1'] is not cells['idle_2'] or cells['idle_1'] is not cells['idle_4']:
+            raise RuntimeError(f'{outfit}: idle_1/2/4 应共用建模正面帧')
+        if cells['idle_3'] is cells['idle_1']:
+            raise RuntimeError(f'{outfit}: idle_3 必须为独立闭眼眨眼帧')
 
 
-def build(src_dir: Path, out_root: Path) -> dict:
+def build(src_dir: Path, out_root: Path, blink_dir: Path) -> dict:
     out_root.mkdir(parents=True, exist_ok=True)
     report: dict = {'outfits': {}, 'files': []}
     root_outfits: dict[str, dict] = {}
 
     for outfit in OUTFIT_IDS:
-        cells, animations = build_outfit(outfit, src_dir)
+        cells, animations = build_outfit(outfit, src_dir, blink_dir)
         for cell in cells.values():
             validate_cell(cell)
         validate_three_states(cells, animations, outfit)
+        blink_report = validate_blink_frame(cells['idle_1'], cells['idle_3'], outfit) if outfit != 'sport' else None
 
         # 按唯一对象（同单元格只写一次）顺序分配 8×4 网格位置
         unique: list[tuple[str, Image.Image]] = []
@@ -608,7 +667,7 @@ def build(src_dir: Path, out_root: Path) -> dict:
         manifest = {
             'outfitId': outfit,
             'label': OUTFIT_LABELS[outfit],
-            'version': '2.1.0',
+            'version': ASSET_VERSION,
             'source': '小析二次元三视图与走路模板',
             'spritesheet': './spritesheet_all.png',
             'anchor': dict(GROUND_ANCHOR),
@@ -639,10 +698,15 @@ def build(src_dir: Path, out_root: Path) -> dict:
             'transparentRatio': round(transparent_ratio, 4),
             'anchors': {'ground': dict(GROUND_ANCHOR), 'lifted': dict(LIFTED_ANCHOR)},
             'liftedFrames': [f'lifted_{i}' for i in range(1, 5)],
+            'idleBlinkFrame': None,
             'animations': {k: v['frames'] for k, v in animations.items()},
         }
         if outfit == 'sport':
             report['outfits'][outfit]['mouthMae'] = validate_sport_mouth(cells)
+            report['outfits'][outfit]['idleBlinkFrame'] = 'idle_3'
+        else:
+            report['outfits'][outfit]['blinkFrame'] = blink_report
+            report['outfits'][outfit]['idleBlinkFrame'] = 'idle_3'
         report['files'] += [str(sheet_path), str(manifest_path)]
 
         root_outfits[outfit] = {
@@ -658,7 +722,7 @@ def build(src_dir: Path, out_root: Path) -> dict:
         }
 
     root_manifest = {
-        'version': '2.1.0',
+        'version': ASSET_VERSION,
         'source': '小析二次元三视图与走路模板',
         'anchor': dict(GROUND_ANCHOR),
         'anchors': {
@@ -686,11 +750,13 @@ def main() -> None:
     default_src = Path(r'C:/Users/ASUS/Desktop/1/小析二次元三视图与走路模板')
     default_out = Path(__file__).resolve().parent.parent / 'public' / 'assets' / 'outfits'
     parser.add_argument('--src', type=Path, default=default_src)
+    parser.add_argument('--blink-dir', type=Path, default=DEFAULT_BLINK_DIR,
+                        help='training/review/rest 闭眼眨眼帧目录（默认 docs/evidence/xiaoxi-blink-20261231/source）')
     parser.add_argument('--out', type=Path, default=default_out)
     parser.add_argument('--report', type=Path, default=None, help='可选：写入 JSON 构建报告')
     args = parser.parse_args()
 
-    report = build(args.src, args.out)
+    report = build(args.src, args.out, args.blink_dir)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

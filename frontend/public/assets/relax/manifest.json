@@ -1,0 +1,248 @@
+{
+  "name": "xiaoxi_sport_relax_8frames",
+  "version": "1.0.0",
+  "sheet": "xiaoxi_relax_sheet.png",
+  "sheetSize": {
+    "w": 1344,
+    "h": 756
+  },
+  "cellSize": {
+    "w": 336,
+    "h": 378
+  },
+  "columns": 4,
+  "rows": 2,
+  "frameCount": 8,
+  "baselineY": 370,
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "background": "transparent RGBA PNG (flood-fill from borders only)",
+  "frames": [
+    {
+      "index": 0,
+      "file": "relax_0.png",
+      "col": 0,
+      "row": 0,
+      "label": "运动后站立，准备补水",
+      "phase": "drink"
+    },
+    {
+      "index": 1,
+      "file": "relax_1.png",
+      "col": 1,
+      "row": 0,
+      "label": "拿起水瓶",
+      "phase": "drink"
+    },
+    {
+      "index": 2,
+      "file": "relax_2.png",
+      "col": 2,
+      "row": 0,
+      "label": "举瓶补水",
+      "phase": "drink"
+    },
+    {
+      "index": 3,
+      "file": "relax_3.png",
+      "col": 3,
+      "row": 0,
+      "label": "喝完收起水瓶",
+      "phase": "drink"
+    },
+    {
+      "index": 4,
+      "file": "relax_4.png",
+      "col": 0,
+      "row": 1,
+      "label": "水瓶放在脚边，双臂上举拉伸",
+      "phase": "stretch"
+    },
+    {
+      "index": 5,
+      "file": "relax_5.png",
+      "col": 1,
+      "row": 1,
+      "label": "侧向舒展肩颈",
+      "phase": "stretch"
+    },
+    {
+      "index": 6,
+      "file": "relax_6.png",
+      "col": 2,
+      "row": 1,
+      "label": "换侧拉伸放松",
+      "phase": "stretch"
+    },
+    {
+      "index": 7,
+      "file": "relax_7.png",
+      "col": 3,
+      "row": 1,
+      "label": "双臂收回，放松站立",
+      "phase": "stretch"
+    }
+  ],
+  "timingMs": {
+    "loopFrames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "loopFrameMs": 420,
+    "loopTotalMs": 3360,
+    "drinkFrames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "stretchFrames": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "validation": {
+    "frames": [
+      {
+        "index": 0,
+        "col": 0,
+        "row": 0,
+        "opaquePixels": 34574,
+        "transparentRatio": 0.7278,
+        "contentBBox": {
+          "x0": 78,
+          "y0": 31,
+          "x1": 260,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 6127
+      },
+      {
+        "index": 1,
+        "col": 1,
+        "row": 0,
+        "opaquePixels": 35587,
+        "transparentRatio": 0.7198,
+        "contentBBox": {
+          "x0": 84,
+          "y0": 31,
+          "x1": 267,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 6752
+      },
+      {
+        "index": 2,
+        "col": 2,
+        "row": 0,
+        "opaquePixels": 35481,
+        "transparentRatio": 0.7206,
+        "contentBBox": {
+          "x0": 58,
+          "y0": 30,
+          "x1": 265,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 6069
+      },
+      {
+        "index": 3,
+        "col": 3,
+        "row": 0,
+        "opaquePixels": 37637,
+        "transparentRatio": 0.7037,
+        "contentBBox": {
+          "x0": 80,
+          "y0": 30,
+          "x1": 264,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 8259
+      },
+      {
+        "index": 4,
+        "col": 0,
+        "row": 1,
+        "opaquePixels": 37385,
+        "transparentRatio": 0.7056,
+        "contentBBox": {
+          "x0": 65,
+          "y0": 30,
+          "x1": 265,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 8668
+      },
+      {
+        "index": 5,
+        "col": 1,
+        "row": 1,
+        "opaquePixels": 37698,
+        "transparentRatio": 0.7032,
+        "contentBBox": {
+          "x0": 44,
+          "y0": 54,
+          "x1": 276,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 8717
+      },
+      {
+        "index": 6,
+        "col": 2,
+        "row": 1,
+        "opaquePixels": 37887,
+        "transparentRatio": 0.7017,
+        "contentBBox": {
+          "x0": 88,
+          "y0": 54,
+          "x1": 286,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 8477
+      },
+      {
+        "index": 7,
+        "col": 3,
+        "row": 1,
+        "opaquePixels": 38743,
+        "transparentRatio": 0.695,
+        "contentBBox": {
+          "x0": 55,
+          "y0": 33,
+          "x1": 273,
+          "y1": 370
+        },
+        "baselineY": 370,
+        "internalWhitePixels": 8318
+      }
+    ],
+    "minPairDiffPixels": 20741,
+    "adjacentDiffPixels": [
+      24760,
+      25885,
+      21821,
+      32297,
+      52384,
+      57299,
+      55158
+    ]
+  }
+}

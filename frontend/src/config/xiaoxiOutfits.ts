@@ -18,7 +18,8 @@
  *   75ms 不均匀停留与循环末尾倒帧闪烁）。
  *
  * 三态统一口径（4 套穿搭完全一致，本文件只做清单类型、静态加载与纯映射，不持有任何渲染状态）：
- * - 待机 idle：4 帧循环、3.5fps；sport 为真实 4 帧呼吸眨眼，其余三套 4 帧共用建模正面帧并由绘制层补 ±1.2% 呼吸；
+ * - 待机 idle：4 帧循环、3.5fps；4 套穿搭的 idle_3 均为闭眼眨眼帧（sport 为原始 4 帧呼吸眨眼，
+ *   training/review/rest 的 idle_1/2/4 共用建模正面帧、idle_3 为同穿搭闭眼眨眼帧，由绘制层补 ±1.2% 呼吸）；
  * - 散步 walk_r / walk_l：4 帧循环、8fps（清单 fps.walk=8 → 125ms/帧，位移驱动 12.5px/帧，两步一循环 25px）；
  * - 拖拽 lifted：4 帧循环、8fps（frameMs 120/100/100/100，惊讶抓起 → 悬空左晃 → 悬空右晃 → 闭眼乖巧悬停）；
  * 全部帧统一 200×200 画布与脚底基线 y=189：地面状态（待机/散步/掉头/休息）采用底部中心锚点
@@ -33,9 +34,10 @@ export const XIAO_XI_OUTFIT_PACK_BASE = 'assets/outfits'
 export const XIAO_XI_OUTFIT_MANIFEST_PATH = `${XIAO_XI_OUTFIT_PACK_BASE}/outfits_manifest.json`
 /**
  * 精灵图包版本（与 outfits_manifest.json 的 version 保持一致）：
- * 作为 `?v=` 查询参数拼到清单/精灵图 URL，避免浏览器沿用旧版无 lifted 帧的缓存清单。
+ * 作为 `?v=` 查询参数拼到清单/精灵图 URL，避免浏览器沿用旧版缓存清单/精灵图
+ * （2.2.0 起 training/review/rest 增加 idle_3 闭眼眨眼帧）。
  */
-export const XIAO_XI_OUTFIT_ASSET_VERSION = '2.1.0'
+export const XIAO_XI_OUTFIT_ASSET_VERSION = '2.2.0'
 
 /** 与精灵图清单一致的脚底基线（200 高单元格内，内容底行 y=189）。 */
 export const XIAO_XI_OUTFIT_CELL_SIZE = 200
@@ -144,7 +146,7 @@ export interface LoadedXiaoXiOutfit {
   manifest: XiaoXiOutfitManifest
   /** 已解码的精灵图（浏览器为 ImageBitmap / HTMLImageElement）。 */
   image: CanvasImageSource & { width: number; height: number }
-  /** 该套 idle 4 帧是否指向同一单元格（true 时由绘制层补呼吸感）。 */
+  /** 该套 idle_1/idle_2 是否指向同一单元格（true 时由绘制层补呼吸感；idle_3 仍为独立闭眼眨眼帧）。 */
   staticIdle: boolean
 }
 

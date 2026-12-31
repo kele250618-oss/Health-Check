@@ -299,7 +299,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('挂载即预加载 64 帧独立动作资源；首次切到卡通档再预加载头像四态与桌宠配饰资源', async () => {
+  it('挂载不再预加载旧 64 帧衣柜资源；首次切到卡通档再预加载四态头像与桌宠立绘资源', async () => {
     const sources: string[] = []
     class FakeImage {
       decoding = ''
@@ -310,21 +310,17 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     vi.stubGlobal('Image', FakeImage)
     const wrapper = mountAssistant()
     await flushPromises()
-    // setup 阶段仅预加载当前穿搭 sport 的 16 帧（多组件共享同一预加载缓存，不重复 new Image）；
-    // 新 4 套穿搭精灵图为唯一视觉来源，不再请求旧 /characters/xiaoxi/walk.png；
-    // 默认档不额外预加载全部穿搭/雪碧图/半身/配饰 PNG。
-    const activePreload = [
-      ...XIAO_XI_WARDROBE_ACTIONS.map((action) => xiaoXiWardrobeFrame('sport', action).webp),
-    ]
-    expect(sources).toEqual(activePreload)
+    // 旧 64 帧衣柜逐帧图（src/assets/mascot/xiaoxi/wardrobe/**）已随旧 DOM 精灵组件下架：
+    // 挂载后不再 new Image() 预加载旧 wardrobe/**、frames-64/** 资源。
+    expect(sources.filter((src) => src.includes('wardrobe/') || src.includes('frames-64/'))).toEqual([])
+    expect(sources).toEqual([])
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
     await wrapper.find('.xiaoxi-skin-toggle').trigger('click')
     await flushPromises()
-    // 打开主抽屉后品牌头像复用同一份当前穿搭预加载缓存；切到卡通档再追加半身四态与旧全身资源。
+    // 首次切到卡通档才预加载四态头像与桌宠全身立绘资源；全程不请求旧 64 帧衣柜图。
     expect(sources).toEqual([
-      ...activePreload,
       ...Object.values(ASSISTANT_MASCOT_ASSETS),
       ...Object.values(ASSISTANT_PET_ASSETS),
     ])
@@ -333,22 +329,32 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     vi.unstubAllGlobals()
   })
 
-  it('桌宠 64 帧与问候头像数据态：打开抽屉播 greet_talk，模型反馈与雨天休息正确映射', async () => {
+  it('四态立绘数据态：收起态与抽屉品牌头像跟随 data-state，模型反馈与雨天休息正确映射', async () => {
     useCartoonSkin()
     const wrapper = mountAssistant()
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('idle')
+    // 收起态 FAB 降级立绘与头像同源（新设计四态全身立绘），不再回退旧 64 帧衣柜精灵。
+    const fabMascot = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot')
+    expect(fabMascot.exists()).toBe(true)
+    expect(fabMascot.classes()).toContain('xiaoxi-mascot--pet')
+    expect(fabMascot.attributes('data-state')).toBe('remind')
+    expect(fabMascot.find('img.xiaoxi-mascot__img--idle').attributes('src')).toBe(ASSISTANT_PET_ASSETS.remind)
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(false)
     expect(wrapper.find('.xiaoxi-greeting__avatar .xiaoxi-mascot').attributes('data-state')).toBe('remind')
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
-    // 主抽屉由关闭 → 打开：播欢迎问候动作帧（greet_talk 归一化为 16 动作 greet）。
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('greet')
+    // 主抽屉品牌头像使用四态立绘：跟随数据态（待办提醒）。
+    const brandMascot = wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot')
+    expect(brandMascot.exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').exists()).toBe(false)
+    expect(brandMascot.attributes('data-state')).toBe('remind')
+    expect(brandMascot.find('img.xiaoxi-mascot__img').attributes('src')).toBe(ASSISTANT_MASCOT_ASSETS.remind)
 
     await wrapper.findAll('.xiaoxi-mood-chip')[0].trigger('click')
     await wrapper.find('.xiaoxi-primary-btn').trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('happy')
     wrapper.unmount()
 
     mocks.fetchWeather.mockResolvedValue({ ...weather, weather: '小雨', advice: '有雨，建议室内运动。' })
@@ -371,26 +377,26 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await avatar.trigger('click')
     await flushPromises()
     expect(wrapper.find('.xiaoxi-poke-bubble').text()).toContain('比个心')
-    // 品牌头像为 4 套穿搭 16 动作桌宠：戳一戳按反应态映射（happy→happy / remind→analyze / rest→hydrate / idle→greet）。
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+    // 品牌头像为四态立绘：戳一戳按反应态切换 data-state（happy → remind → rest → idle）。
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('happy')
 
     await avatar.trigger('click')
     await flushPromises()
     expect(wrapper.find('.xiaoxi-poke-bubble').text()).toContain('待办')
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('analyze')
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('remind')
 
     const chips = wrapper.findAll('.xiaoxi-mood-chip')
     await chips[2].trigger('click')
     await flushPromises()
-    // 选择心情后生成状态参考会触发桌宠欢呼反馈，气泡随后清除。
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+    // 品牌头像已切换四态立绘：选择「疲惫」时同步预览 rest（不再跟随旧 64 帧欢呼帧）。
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('rest')
     await new Promise((resolve) => setTimeout(resolve, 260))
     await flushPromises()
     expect(wrapper.find('.xiaoxi-poke-bubble').exists()).toBe(false)
 
     await chips[0].trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot').attributes('data-state')).toBe('happy')
     wrapper.unmount()
   })
 
@@ -993,6 +999,26 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     }
   })
 
+  it.each(['leisure', 'preset'])('运动休闲 %s 持续循环，手动结束后恢复空闲归边', async (entry) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    const wrapper = mountAssistant()
+    const fab = wrapper.get('.xiaoxi-fab')
+    async function toggle(active: boolean) {
+      await fab.trigger('contextmenu')
+      await wrapper.get(`.xiaoxi-pet-menu [data-action="${entry}"]`).trigger('click')
+      if (entry === 'preset') {
+        await wrapper.get(`[data-preset="${active ? 'sport_relax' : 'auto'}"]`).trigger('click')
+      }
+      await flushPromises()
+    }
+    await toggle(true)
+    await vi.advanceTimersByTimeAsync(25_000)
+    expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
+    await toggle(false)
+    await vi.advanceTimersByTimeAsync(10_001)
+    expect(fab.classes()).toContain('xiaoxi-fab--edge')
+    wrapper.unmount()
+  })
   it('未展开的悬浮球空闲满 10 秒变为右侧箭头，点击打开，关闭后回到原站位动画精灵并重新计时', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
@@ -1407,6 +1433,51 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
+  it('互动与换装提供「招呼/开心/生气/难过」表情入口，点击即播放行动流并锁定重复触发', async () => {
+    useCompanionClock('18:30:00')
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.get('[data-testid="xiaoxi-greeting-more"]').trigger('click')
+
+    const buttons = wrapper.findAll('.xiaoxi-emotion__action')
+    expect(buttons).toHaveLength(4)
+    expect(buttons.map((button) => button.attributes('data-emotion'))).toEqual([
+      'neutral_wave',
+      'happy',
+      'angry_pout',
+      'sad',
+    ])
+    expect(buttons.map((button) => button.text().replace(/\s+/g, ''))).toEqual([
+      '👋招呼',
+      '😄开心',
+      '😤生气',
+      '😢难过',
+    ])
+
+    const root = wrapper.find('.xiaoxi-root')
+    expect(root.attributes('data-pet-action')).toBe('idle')
+    await wrapper.get('[data-emotion="happy"]').trigger('click')
+    await nextTick()
+    expect(root.attributes('data-pet-action')).toBe('happy')
+    // 行动流播放中：四个表情按钮均锁定，重复点击不会切换动作。
+    expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true)
+    await wrapper.get('[data-emotion="sad"]').trigger('click')
+    await nextTick()
+    expect(root.attributes('data-pet-action')).toBe('happy')
+
+    // 播放结束（此处用调试钩子手动结束）后回 idle 并解锁；原穿搭不因表情动画改变。
+    const actionHook = (window as unknown as {
+      __XIAOXI_ACTION_FLOW__?: { stop?: () => void; snapshot?: () => { state: string } }
+    }).__XIAOXI_ACTION_FLOW__
+    expect(actionHook?.snapshot?.().state).toBe('happy')
+    actionHook?.stop?.()
+    await nextTick()
+    expect(root.attributes('data-pet-action')).toBe('idle')
+    expect(root.attributes('data-pet-outfit')).toBe('sport')
+    expect(buttons.every((button) => button.attributes('disabled') === undefined)).toBe(true)
+    wrapper.unmount()
+  })
+
   it('课前 15 分钟自动提醒一次，箭头仍可拖动，不预取成绩', async () => {
     useCompanionClock()
     const wrapper = mountAssistant()
@@ -1679,32 +1750,37 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('桌宠使用 64 帧逐帧 PNG，问候与对话头像继续使用半身四态透明 PNG', async () => {
+  it('桌宠收起态降级立绘与抽屉头像/问候/对话头像统一使用新设计四态透明 PNG，不再渲染旧 64 帧衣柜精灵', async () => {
     useCartoonSkin()
     const wrapper = mountAssistant()
     await flushPromises()
 
     const expectedRemind = ASSISTANT_MASCOT_ASSETS.remind
-    const pet = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet')
+    const pet = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot')
     expect(pet.exists()).toBe(true)
-    expect(pet.attributes('data-frame')).toBe('idle')
-    expect(pet.attributes('data-render-mode')).toBe('frame')
-    const fabFrame = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame')
+    expect(pet.classes()).toContain('xiaoxi-mascot--pet')
+    expect(pet.attributes('data-state')).toBe('remind')
+    const fabFrame = pet.find('img.xiaoxi-mascot__img--idle')
     expect(fabFrame.exists()).toBe(true)
-    expect(fabFrame.attributes('src')).toBe(xiaoXiWardrobeFrame('sport', 'idle').webp)
+    expect(fabFrame.attributes('src')).toBe(ASSISTANT_PET_ASSETS.remind)
     expect(fabFrame.attributes('draggable')).toBe('false')
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet__sprite').exists()).toBe(false)
+    // 旧版 64 帧衣柜精灵（含旧紫色被子睡觉帧 source: src/assets/mascot/xiaoxi/wardrobe/**）不再渲染。
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(false)
+    const fabSources = wrapper.findAll('.xiaoxi-fab__mascot img').map((node) => node.attributes('src') ?? '')
+    expect(fabSources.length).toBeGreaterThan(0)
+    expect(fabSources.every((src) => !src.includes('wardrobe/'))).toBe(true)
     expect(wrapper.find('.xiaoxi-greeting__avatar img').attributes('src')).toBe(expectedRemind)
     expect(wrapper.find('.xiaoxi-greeting__avatar img').attributes('draggable')).toBe('false')
 
     await wrapper.find('.xiaoxi-fab').trigger('click')
     await flushPromises()
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').exists()).toBe(true)
-    const brandFrame = wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet__frame')
+    const brand = wrapper.find('.xiaoxi-brand__mascot .xiaoxi-mascot')
+    expect(brand.exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').exists()).toBe(false)
+    expect(brand.attributes('data-state')).toBe('remind')
+    const brandFrame = brand.find('img.xiaoxi-mascot__img')
     expect(brandFrame.exists()).toBe(true)
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet').attributes('data-frame')).toBe('greet')
-    expect(brandFrame.attributes('src')).toBe(xiaoXiWardrobeFrame('sport', 'greet').webp)
-    expect(wrapper.find('.xiaoxi-brand__mascot .xiaoxi-pet__sprite').exists()).toBe(false)
+    expect(brandFrame.attributes('src')).toBe(expectedRemind)
 
     await wrapper.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
@@ -2148,9 +2224,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     expect(wrapper.find('.xiaoxi-fab').attributes('data-xiaoxi-skin')).toBe('default')
     expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-skin--default')
-    // 收起态/品牌位统一使用 64 帧逐帧桌宠；问候与对话头像同样展示 Q 版立绘。
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(true)
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame').exists()).toBe(true)
+    // 收起态/品牌位统一使用新设计四态立绘；问候与对话头像同样展示 Q 版立绘。
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').exists()).toBe(true)
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot img.xiaoxi-mascot__img').exists()).toBe(true)
     expect(wrapper.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
 
     const greeting = wrapper.find('.xiaoxi-greeting')
@@ -2165,9 +2241,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     const panel = wrapper.find('#xiaoxi-panel')
     expect(panel.attributes('data-xiaoxi-skin')).toBe('default')
     expect(panel.classes()).toContain('xiaoxi-skin--default')
-    expect(panel.find('.xiaoxi-brand__mascot .xiaoxi-pet').exists()).toBe(true)
+    expect(panel.find('.xiaoxi-brand__mascot .xiaoxi-mascot').exists()).toBe(true)
     expect(panel.find('.xiaoxi-brand__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
-    expect(panel.find('.xiaoxi-brand__mascot .xiaoxi-pet__frame').exists()).toBe(true)
+    expect(panel.find('.xiaoxi-brand__mascot .xiaoxi-mascot img.xiaoxi-mascot__img').exists()).toBe(true)
 
     await wrapper.findAll('.xiaoxi-chat__quick-item')[0].trigger('click')
     await flushPromises()
@@ -2229,8 +2305,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
     expect(cartoon.find('.xiaoxi-fab').attributes('data-xiaoxi-skin')).toBe('cartoon')
     expect(cartoon.find('.xiaoxi-fab').classes()).toContain('xiaoxi-skin--cartoon')
-    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(true)
-    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame').exists()).toBe(true)
+    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-mascot').exists()).toBe(true)
+    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-mascot').classes()).toContain('xiaoxi-mascot--pet')
+    expect(cartoon.find('.xiaoxi-fab__mascot .xiaoxi-mascot img.xiaoxi-mascot__img--idle').exists()).toBe(true)
     // 卡通档不渲染默认 SVG 标识；配饰/徽标叠加层为独立 SVG，不计入默认标识。
     expect(cartoon.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
     cartoon.unmount()
@@ -2240,9 +2317,9 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     const fallback = mountAssistant()
     await flushPromises()
     expect(fallback.find('.xiaoxi-fab').attributes('data-xiaoxi-skin')).toBe('default')
-    expect(fallback.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(true)
+    expect(fallback.find('.xiaoxi-fab__mascot .xiaoxi-mascot').exists()).toBe(true)
     expect(fallback.find('.xiaoxi-fab__mascot svg.xiaoxi-mascot__glyph').exists()).toBe(false)
-    expect(fallback.find('.xiaoxi-fab__mascot .xiaoxi-pet__frame').exists()).toBe(true)
+    expect(fallback.find('.xiaoxi-fab__mascot .xiaoxi-mascot img.xiaoxi-mascot__img').exists()).toBe(true)
     fallback.unmount()
   })
 
@@ -2313,12 +2390,13 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-outfit')).toBe('casual')
     expect(window.localStorage.getItem(XIAO_XI_WARDROBE_STORAGE_KEY)).toBe('casual')
     expect(window.localStorage.getItem(ASSISTANT_OUTFIT_STORAGE_KEY)).toBe('training')
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('casual')
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-accessories')).toBe('on')
+    // 收起态四态立绘的 data-outfit 使用立绘套装 id（casual → training），配饰开关同步。
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-outfit')).toBe('training')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-accessories')).toBe('on')
 
     await wrapper.find('[aria-label="显示配饰"]').trigger('click')
     expect(window.localStorage.getItem(ASSISTANT_ACCESSORIES_STORAGE_KEY)).toBe('off')
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-accessories')).toBe('off')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-accessories')).toBe('off')
 
     // 显式开启散步：进入底部安全停靠栏并让主内容让出空间；关闭互动弹层后开始水平移动
     await wrapper.find('[aria-label="桌面散步模式"]').trigger('click')
@@ -2556,7 +2634,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
       expect(wrapper.find('[aria-label="桌面散步模式"] small').text()).toContain('减少动态效果')
       await wrapper.find('.pet-wardrobe__outfit[data-outfit="rest"]').trigger('click')
       expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-outfit')).toBe('rest')
-      expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('rest')
+      expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-outfit')).toBe('rest')
       wrapper.unmount()
     } finally {
       window.matchMedia = originalMatchMedia
@@ -2594,7 +2672,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     expect(window.localStorage.getItem(XIAO_XI_WARDROBE_STORAGE_KEY)).toBe('study')
     expect(window.localStorage.getItem(ASSISTANT_OUTFIT_STORAGE_KEY)).toBe('review')
     expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-outfit')).toBe('study')
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('study')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-outfit')).toBe('review')
 
     await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
     await nextTick()
@@ -2604,7 +2682,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await trigger.trigger('click')
     await nextTick()
     const presets = wrapper.findAll('.xiaoxi-pet-menu__sub--presets [data-preset]')
-    expect(presets.map((node) => node.attributes('data-preset'))).toEqual(['auto', 'calm', 'walking', 'wave', 'focus', 'cheer', 'rest'])
+    expect(presets.map((node) => node.attributes('data-preset'))).toEqual(['auto', 'calm', 'walking', 'wave', 'focus', 'cheer', 'sport_relax', 'rest'])
     expect(wrapper.findAll('.xiaoxi-pet-menu__sub--presets [data-outfit]')).toHaveLength(0)
 
     await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="cheer"]').trigger('click')
@@ -2614,15 +2692,16 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await vi.advanceTimersByTimeAsync(300)
     await nextTick()
     expect(wrapper.find('.xiaoxi-pet-menu').exists()).toBe(false)
-    // 固定帧组里的 pom_cheer → 新 16 动作 happy；同时手动选择的 study 穿搭不被覆盖。
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-outfit')).toBe('study')
+    // 固定帧组里的 pom_cheer 仍写入桌宠帧状态（overlay data-pet-frame）；同时手动选择的 study 穿搭不被覆盖。
+    const overlay = () => wrapper.find('.xiaoxi-pet-overlay')
+    expect(overlay().attributes('data-pet-frame')).toBe('pom_cheer')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-mascot').attributes('data-outfit')).toBe('review')
 
     await vi.advanceTimersByTimeAsync(1200)
     await nextTick()
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('happy')
+    expect(['pom_cheer', 'thumb_tip', 'wave_happy']).toContain(overlay().attributes('data-pet-frame'))
 
-    // 「招手」预设：8 帧换色素材随当前 study 穿搭加载，140ms 推进到下一帧。
+    // 「招手」预设：旧 DOM 8 帧招手衣柜图（/pet/wave/**）已随旧精灵组件移除，帧状态保持招手语义。
     await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
     await nextTick()
     await wrapper.find('.xiaoxi-pet-menu [data-action="preset"]').trigger('click')
@@ -2631,15 +2710,14 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await flushPromises()
     await nextTick()
     expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe('wave')
-    const wavePet = wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet')
-    expect(wavePet.attributes('data-frame')).toBe('happy')
-    expect(wavePet.attributes('data-wave-active')).toBe('true')
-    expect(wavePet.attributes('data-wave-index')).toBe('0')
-    expect(wrapper.find('.xiaoxi-fab__mascot img.xiaoxi-pet__frame').attributes('src')).toContain('/pet/wave/review/f00.webp')
+    expect(overlay().attributes('data-pet-frame')).toBe('wave_happy')
+    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(false)
+    const waveSources = wrapper.findAll('.xiaoxi-fab__mascot img').map((node) => node.attributes('src') ?? '')
+    expect(waveSources.length).toBeGreaterThan(0)
+    expect(waveSources.some((src) => src.includes('/pet/wave/'))).toBe(false)
     await vi.advanceTimersByTimeAsync(140)
     await nextTick()
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-wave-index')).toBe('1')
-    expect(wrapper.find('.xiaoxi-fab__mascot img.xiaoxi-pet__frame').attributes('src')).toContain('/pet/wave/review/f01.webp')
+    expect(overlay().attributes('data-pet-frame')).toBe('wave_happy')
 
     await wrapper.find('.xiaoxi-fab').trigger('contextmenu')
     await nextTick()
@@ -2648,7 +2726,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="auto"]').trigger('click')
     await nextTick()
     expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
-    expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').attributes('data-frame')).toBe('idle')
+    expect(overlay().attributes('data-pet-frame')).toBe('idle')
     wrapper.unmount()
   })
 })

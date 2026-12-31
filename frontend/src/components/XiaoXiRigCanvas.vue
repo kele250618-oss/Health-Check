@@ -24,6 +24,16 @@ import {
   resolveXiaoXiSleepRequested,
   type LoadedXiaoXiSleepSheet,
 } from '@/config/xiaoxiSleep'
+import {
+  XIAO_XI_SPORT_RELAX_SHEET,
+  XiaoXiSportRelaxAnimator,
+  loadXiaoXiSportRelaxSheet,
+  resolveXiaoXiSportRelaxDrawRect,
+  resolveXiaoXiSportRelaxFrameCell,
+  resolveXiaoXiSportRelaxRequested,
+  type LoadedXiaoXiSportRelaxSheet,
+} from '@/config/xiaoxiSportRelax'
+import { actionFrame as sampleFrame, actionLabels, loadAction, type Action } from '@/pet/actions'
 import { XIAO_XI_ACTION_LIBRARY } from '@/config/xiaoxiActionFlow'
 import {
   drawXiaoXiActionFrame,
@@ -46,6 +56,12 @@ let actionImages: LoadedXiaoXiActionImages | null = null
 // 休息/睡觉模式 8 帧雪碧图与两段式状态机（纯时间驱动，rAF 内用钳制 dt 推进，不创建独立定时器）。
 let sleepSheet: LoadedXiaoXiSleepSheet | null = null
 const sleepAnimator = new XiaoXiSleepAnimator()
+
+let sportRelaxSheet: LoadedXiaoXiSportRelaxSheet | null = null
+const sportRelaxAnimator = new XiaoXiSportRelaxAnimator()
+const sheets = new Map<Action, HTMLImageElement>()
+let previousAction: Action | undefined
+let elapsed = 0
 
 let raf = 0
 let loopStarted = false
@@ -188,6 +204,37 @@ function drawSleepFrame(
   )
 }
 
+function drawSportRelaxFrame(
+  ctx: CanvasRenderingContext2D,
+  sheet: LoadedXiaoXiSportRelaxSheet,
+  frameIndex: number,
+  x: number,
+  y: number,
+  visualSize: number,
+): void {
+  const cell = resolveXiaoXiSportRelaxFrameCell(frameIndex)
+  const rect = resolveXiaoXiSportRelaxDrawRect(x, y, visualSize)
+
+  ctx.save()
+  ctx.fillStyle = 'rgba(20, 60, 56, 0.16)'
+  ctx.beginPath()
+  ctx.ellipse(x, y - 2, visualSize * 0.21, visualSize * 0.03, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  ctx.drawImage(
+    sheet.image,
+    cell.sx,
+    cell.sy,
+    XIAO_XI_SPORT_RELAX_SHEET.cellWidth,
+    XIAO_XI_SPORT_RELAX_SHEET.cellHeight,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+  )
+}
+
 /** 悬停轻晃相位时钟（按钳制后的 dt 累加，掉帧/后台切回不跳相位）。 */
 let lastFrameTs = 0
 let swayClockMs = 0
@@ -297,6 +344,34 @@ function drawFrame(nowMs: number) {
     }
   }
 
+  const sportRelaxRequested = resolveXiaoXiSportRelaxRequested({
+    activityMode: props.pet.activityMode?.value,
+    sleeping: sleepRequested,
+  })
+  if (isDragging || lifted || walking || turning || !sportRelaxRequested) {
+    sportRelaxAnimator.reset()
+  } else {
+    sportRelaxAnimator.activate()
+    const frame = sportRelaxAnimator.advance(dtMs)
+    if (frame !== null && sportRelaxSheet) {
+      drawSportRelaxFrame(ctx, sportRelaxSheet, frame, x, y, visualSize)
+      return
+    }
+  }
+
+  // 原有巡逻（含驻留、转身）、手动休闲及睡眠始终由各自的动画器接管。
+  const selected = props.pet.action?.value
+  const image = sheets.get(selected)
+  if (image && !props.pet.patrolMode.value && !walking && !turning && !isDragging &&
+      !lifted && !liftFalling && !sleepRequested && !sportRelaxRequested) {
+    elapsed = previousAction === selected ? elapsed + dtMs : 0
+    previousAction = selected
+    const index = props.pet.reducedMotion.value ? 0 : sampleFrame(selected, elapsed, null)
+    drawSleepFrame(ctx, { image, url: image.src }, index, x, y, visualSize)
+    return
+  }
+  previousAction = undefined
+
   // 4 套穿搭精灵图是唯一视觉来源：待机 / 行走 / 掉头 / 拎起 / 休息 / 睡眠全部取当前穿搭帧。
   // 换装只切换绘制的 outfit 贴图，不触碰巡逻状态 / 位置 / 朝向 / 拎起帧进度，实现无感换装。
   const packId = resolveXiaoXiOutfitPackId(props.pet.outfit?.value)
@@ -350,6 +425,21 @@ function ensureRenderLoop(): void {
 }
 
 onMounted(() => {
+  sportRelaxAnimator.reset()
+  void loadXiaoXiSportRelaxSheet().then(loaded => {
+    if (disposed || !loaded) return
+    sportRelaxSheet = loaded
+    ensureRenderLoop()
+  })
+  if (import.meta.env.MODE !== 'test') {
+    for (const action of Object.keys(actionLabels) as Action[]) {
+      void loadAction(action).then(image => {
+        if (disposed) return
+        sheets.set(action, image)
+        ensureRenderLoop()
+      }).catch(() => console.warn('小析动作图加载失败', action))
+    }
+  }
   resize()
   window.addEventListener('resize', resize)
 
@@ -384,6 +474,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', resize)
   outfitPack = null
   actionImages = null
+  sportRelaxAnimator.reset()
+  sportRelaxSheet = null
+  sheets.clear()
   sleepSheet = null
 })
 </script>

@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, type ComponentPublicInstance } from 'vue'
-import XiaoXiPet from '@/components/XiaoXiPet.vue'
+import { actionLabels } from '@/pet/actions'
+import XiaoXiMascot from '@/components/XiaoXiMascot.vue'
 import XiaoXiPetLiving from '@/components/XiaoXiPetLiving.vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { XIAO_XI_PET_SCALE_MENU_OPTIONS } from '@/config/xiaoxiFrames'
 import { XIAO_XI_FRAME_PRESETS, type XiaoXiFramePresetId } from '@/config/xiaoxiFrames64'
 import type { AssistantMascotState, AssistantSkin } from '@/utils/assistant'
-import type { AssistantPetScale } from '@/utils/assistantWardrobe'
+import { resolvePetMascotState, type AssistantPetScale } from '@/utils/assistantWardrobe'
 
 /**
  * 小析桌宠悬浮层：无边框 fixed 容器（GPU translate3d + 持久化缩放）、悬停/摸摸头语音气泡、
- * 自定义右键菜单（打开对话 / 散步模式 / 休息模式 / 重设大小 / 隐藏 + 互动与换装 / 闹钟设定 / 最上层显示 / 运动休闲 / 穿搭与帧预设 / 停靠到角落）、
+ * 自定义右键菜单（打开对话 / 散步模式 / 休息模式 / 重设大小 / 隐藏 + 互动与换装 / 闹钟设定 / 运动休闲 / 穿搭与帧预设 / 停靠到角落）、
  * 轻量闹钟弹层与隐藏后的恢复入口。业务对话与完整分析仍由父级既有 AI 抽屉承载。
  */
 const props = withDefaults(
@@ -33,13 +34,27 @@ const emit = defineEmits<{
 
 const pet = props.pet
 
-// 拟真交互动画系统（Canvas 主视觉）：浏览器 Canvas 2D 可用时接管视觉；不可用/旧测试环境自动回退既有 DOM 精灵层。
+// 拟真交互动画系统（Canvas 主视觉）：浏览器 Canvas 2D 可用时接管视觉；不可用/旧测试环境自动回退四态立绘层。
 const livingReady = ref(false)
 function onLivingReady(supported: boolean): void {
   livingReady.value = Boolean(supported)
 }
 
-// ---------------------------------------------------------------- 桌宠 64 帧逐帧 PNG 渲染（XiaoXiPet.vue）
+/**
+ * Canvas 未就绪/不支持时的 DOM 降级立绘：使用与抽屉头像/问候头像同源的新设计四态立绘（XiaoXiMascot），
+ * 不再回退到旧版 64 帧衣柜精灵（含旧版紫色被子睡觉帧）。
+ */
+const fallbackMascotState = computed<AssistantMascotState>(() =>
+  resolvePetMascotState(pet.state.value, props.mascotState),
+)
+const fallbackWalking = computed<boolean>(() =>
+  pet.patrolState.value === 'walk'
+  && pet.activityMode.value === null
+  && !pet.dragging.value
+  && pet.state.value !== 'sleep',
+)
+
+// ---------------------------------------------------------------- 帧预设（右键菜单）
 const scaleMenuOptions = XIAO_XI_PET_SCALE_MENU_OPTIONS
 const framePresetOptions = XIAO_XI_FRAME_PRESETS
 const currentFramePresetLabel = computed(
@@ -68,7 +83,7 @@ function closeMenu(): void {
 function toggleSubmenu(name: 'size' | 'preset' | 'outfit'): void {
   submenu.value = submenu.value === name ? null : name
 }
-function runAction(action: 'main' | 'alarm' | 'patrol' | 'leisure' | 'rest' | 'top' | 'companion' | 'dock' | 'hide'): void {
+function runAction(action: 'main' | 'alarm' | 'patrol' | 'leisure' | 'rest' | 'companion' | 'dock' | 'hide'): void {
   switch (action) {
     case 'main':
       closeMenu()
@@ -88,10 +103,6 @@ function runAction(action: 'main' | 'alarm' | 'patrol' | 'leisure' | 'rest' | 't
       break
     case 'rest':
       pet.toggleRestMode()
-      closeMenu()
-      break
-    case 'top':
-      pet.toggleAlwaysOnTop()
       closeMenu()
       break
     case 'companion':
@@ -241,7 +252,7 @@ function onClick(event: MouseEvent): void {
 <template>
   <div
     class="xiaoxi-pet-overlay"
-    :class="{ 'xiaoxi-pet-overlay--top': pet.alwaysOnTop.value }"
+    :data-action-name="pet.action?.value"
     :data-pet-state="pet.state.value"
     :data-pet-frame="pet.frame.value"
     :data-pet-sprite="pet.overlayState.value"
@@ -313,24 +324,21 @@ function onClick(event: MouseEvent): void {
       @blur="pet.onBlur"
     >
       <span v-if="!pet.edgeTab.value" class="xiaoxi-fab__mascot">
-        <XiaoXiPet
+        <XiaoXiMascot
           v-if="!livingReady"
-          :frame="pet.patrolDomFrame.value"
-          :frame-src="pet.patrolDomFrameSrc.value"
-          :baked-facing="pet.patrolDomBakedFacing?.value ?? null"
-          :anchor-offset-x="pet.patrolDomAnchorOffsetX?.value ?? 0"
-          :direction="pet.patrolDomDirection?.value ?? (pet.direction.value < 0 ? 'left' : 'right')"
-          :dragging="pet.dragging.value"
-          :landing="pet.landing.value"
-          :waking="pet.waking.value"
-          :reduced-motion="pet.reducedMotion.value"
-          :bubble-visible="false"
+          variant="pet"
+          :state="fallbackMascotState"
+          :pet-state="pet.state.value"
           :skin="skin"
           :outfit="pet.outfit.value"
           :accessories="pet.accessoriesEnabled.value"
-          enable-wave
+          :dragging="pet.dragging.value"
+          :direction="pet.direction.value < 0 ? 'left' : 'right'"
+          :walking="fallbackWalking"
+          alt="小析当前状态"
         />
       </span>
+      <span v-if="pet.action && !pet.edgeTab.value && !pet.patrolMode.value && !pet.activityMode.value && pet.state.value !== 'sleep' && pet.framePreset.value !== 'rest'" class="xiaoxi-action-badge">{{ actionLabels[pet.action.value] }}</span>
       <span class="xiaoxi-fab__label">小析</span>
     </button>
 
@@ -497,20 +505,6 @@ function onClick(event: MouseEvent): void {
         <button
           type="button"
           class="xiaoxi-pet-menu__item"
-          role="menuitemcheckbox"
-          data-action="top"
-          :aria-checked="pet.alwaysOnTop.value"
-          @click="runAction('top')"
-        >
-          <span class="xiaoxi-pet-menu__icon" aria-hidden="true">⇪</span>
-          <span class="xiaoxi-pet-menu__label">最上层显示</span>
-          <span class="xiaoxi-pet-menu__hint">{{ pet.alwaysOnTop.value ? '置顶' : '普通' }}</span>
-          <span class="xiaoxi-pet-menu__check" aria-hidden="true">{{ pet.alwaysOnTop.value ? '✓' : '' }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="xiaoxi-pet-menu__item"
           role="menuitem"
           data-action="preset"
           aria-haspopup="menu"
@@ -648,6 +642,19 @@ function onClick(event: MouseEvent): void {
 </template>
 
 <style scoped>
+.xiaoxi-action-badge {
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 10px;
+  color: #205951;
+  background: rgb(242 255 251 / 95%);
+  font: 11px/1.4 sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .xiaoxi-pet-overlay {
   --xiaoxi-pet-dock-h: 112px;
   position: fixed;
