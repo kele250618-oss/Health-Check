@@ -3,7 +3,7 @@
     "sport": {
       "walk": {
         "found": true,
-        "visible": 3178,
+        "visible": 3177,
         "rect": {
           "x": 1099,
           "y": 616,
@@ -16,7 +16,7 @@
       },
       "turn": {
         "found": true,
-        "visible": 3569,
+        "visible": 3573,
         "rect": {
           "x": 268,
           "y": 616,
@@ -29,7 +29,7 @@
       },
       "idle": {
         "found": true,
-        "visible": 4230,
+        "visible": 4207,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -44,20 +44,20 @@
     "casual": {
       "walk": {
         "found": true,
-        "visible": 3058,
+        "visible": 3059,
         "rect": {
-          "x": 1104,
+          "x": 1099,
           "y": 616,
           "w": 96,
           "h": 96
         },
         "patrolState": "walk",
-        "patrolFrame": "walk_l_3",
+        "patrolFrame": "walk_l_2",
         "outfit": "casual"
       },
       "turn": {
         "found": true,
-        "visible": 3049,
+        "visible": 3409,
         "rect": {
           "x": 268,
           "y": 616,
@@ -70,7 +70,7 @@
       },
       "idle": {
         "found": true,
-        "visible": 4161,
+        "visible": 4165,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -85,9 +85,9 @@
     "study": {
       "walk": {
         "found": true,
-        "visible": 3119,
+        "visible": 3103,
         "rect": {
-          "x": 1097,
+          "x": 1099,
           "y": 616,
           "w": 96,
           "h": 96
@@ -98,7 +98,7 @@
       },
       "turn": {
         "found": true,
-        "visible": 3224,
+        "visible": 3521,
         "rect": {
           "x": 268,
           "y": 616,
@@ -111,7 +111,7 @@
       },
       "idle": {
         "found": true,
-        "visible": 4453,
+        "visible": 4416,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -126,20 +126,20 @@
     "rest": {
       "walk": {
         "found": true,
-        "visible": 3387,
+        "visible": 3087,
         "rect": {
-          "x": 1083,
+          "x": 1099,
           "y": 616,
           "w": 96,
           "h": 96
         },
         "patrolState": "walk",
-        "patrolFrame": "walk_l_1",
+        "patrolFrame": "walk_l_2",
         "outfit": "rest"
       },
       "turn": {
         "found": true,
-        "visible": 3472,
+        "visible": 3476,
         "rect": {
           "x": 268,
           "y": 616,
@@ -152,7 +152,7 @@
       },
       "idle": {
         "found": true,
-        "visible": 4276,
+        "visible": 4291,
         "rect": {
           "x": 1184,
           "y": 612,

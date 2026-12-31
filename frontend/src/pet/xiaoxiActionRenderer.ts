@@ -120,6 +120,12 @@ export interface XiaoXiActionRenderOptions {
   shadow?: boolean
   /** prefers-reduced-motion：关闭微弹性/呼吸缩放/过渡与状态特效，仅保留静态校准帧。 */
   reducedMotion?: boolean
+  /**
+   * 绘制前是否由本函数执行整幅物理像素 clearRect（默认 true，保持独立调用安全）。
+   * 可见渲染层每帧已在 DPR 物理像素下清过整屏，传入 false 可避免行动流播放期间重复全屏清屏；
+   * 此时仍会复位 globalAlpha/globalCompositeOperation/shadow/filter 与 DPR transform。
+   */
+  clearBeforeDraw?: boolean
 }
 
 export interface XiaoXiActionRenderResult {
@@ -266,8 +272,11 @@ export function drawXiaoXiActionFrame(
   const cleared = { x: 0, y: 0, width: pixelW, height: pixelH }
 
   // 每帧先以画布像素坐标整幅清屏，彻底清除上一帧残留，避免半透明叠加/重影/残影。
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.clearRect(cleared.x, cleared.y, cleared.width, cleared.height)
+  // （可见渲染层已清屏时通过 clearBeforeDraw=false 跳过重复清屏，仅复位绘制状态与 DPR transform。）
+  if (options.clearBeforeDraw !== false) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(cleared.x, cleared.y, cleared.width, cleared.height)
+  }
   resetCanvasPaintState(ctx)
   ctx.setTransform(safeDpr, 0, 0, safeDpr, 0, 0)
 

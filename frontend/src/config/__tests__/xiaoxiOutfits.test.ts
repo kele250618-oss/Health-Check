@@ -3,6 +3,13 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   XIAO_XI_OUTFIT_ASSET_VERSION,
+  XIAO_XI_OUTFIT_BLINK_DOUBLE_DURATION_MS,
+  XIAO_XI_OUTFIT_BLINK_DOUBLE_GAP_MS,
+  XIAO_XI_OUTFIT_BLINK_DURATION_MS,
+  XIAO_XI_OUTFIT_BLINK_FIRST_MAX_MS,
+  XIAO_XI_OUTFIT_BLINK_FIRST_MIN_MS,
+  XIAO_XI_OUTFIT_BLINK_INTERVAL_MAX_MS,
+  XIAO_XI_OUTFIT_BLINK_INTERVAL_MIN_MS,
   XIAO_XI_OUTFIT_CELL_SIZE,
   XIAO_XI_OUTFIT_LIFTED_ANCHOR,
   XIAO_XI_OUTFIT_LIFTED_FRAME_KEYS,
@@ -16,6 +23,7 @@ import {
   resolveXiaoXiOutfitDisplayFrame,
   resolveXiaoXiOutfitFramePos,
   resolveXiaoXiOutfitFramePosWithFallback,
+  resolveXiaoXiOutfitIdleBlink,
   resolveXiaoXiOutfitIdleIndex,
   resolveXiaoXiOutfitLiftSway,
   resolveXiaoXiOutfitLiftedState,
@@ -286,7 +294,111 @@ describe('小析 4 套穿搭资源清单（public/assets/outfits）', () => {
       walkDistancePx: 4,
       walkElapsedMs: 300,
     }).frameKey).toBe('walk_r_1')
-    expect(resolveXiaoXiOutfitDisplayFrame({ nowMs: 600, idleFps: 3.5 }).frameKey).toBe('idle_3')
+    // 待机默认走自然眨眼调度（睁眼 idle_1 为主，仅短闭合窗口切 idle_3），不再把 idle_3 当 3.5fps 循环帧；
+    // 600ms 尚未到首次眨眼（1.2–2.4s），应保持睁眼 idle_1。
+    expect(resolveXiaoXiOutfitDisplayFrame({ nowMs: 600, idleFps: 3.5, outfitId: 'sport' }).frameKey).toBe('idle_1')
+  })
+
+  it('待机自然眨眼：4 套穿搭首次眨眼 1.2–2.4s、单次闭合 120ms（偶发双眨 90ms）、间隔 2.8–5.6s、占空比 < 5%', () => {
+    for (const id of XIAO_XI_OUTFIT_PACK_IDS) {
+      const step = 5
+      const horizonMs = 120000
+      const closures: Array<{ start: number; duration: number }> = []
+      let closedMs = 0
+      let prevClosed = false
+      let currentStart = -1
+      let currentFrames = 0
+      for (let t = 0; t <= horizonMs; t += step) {
+        const closed = resolveXiaoXiOutfitIdleBlink(t, id).closed
+        if (closed) closedMs += step
+        if (closed && !prevClosed) {
+          currentStart = t
+          currentFrames = 0
+        }
+        if (closed) currentFrames += 1
+        if (!closed && prevClosed) {
+          closures.push({ start: currentStart, duration: currentFrames * step })
+          currentStart = -1
+          currentFrames = 0
+        }
+        prevClosed = closed
+      }
+      // 按起始间隔拆分眨眼事件：双眨的两段闭合相隔 120+150=270ms，归为同一次事件
+      const events: number[] = []
+      for (const c of closures) {
+        const prevEventStart = events[events.length - 1]
+        if (prevEventStart !== undefined && c.start - prevEventStart < 1000) continue
+        events.push(c.start)
+      }
+      expect(events.length, id).toBeGreaterThan(15)
+      expect(events[0], `${id} 首次眨眼延迟`).toBeGreaterThanOrEqual(XIAO_XI_OUTFIT_BLINK_FIRST_MIN_MS)
+      expect(events[0], `${id} 首次眨眼延迟`).toBeLessThanOrEqual(XIAO_XI_OUTFIT_BLINK_FIRST_MAX_MS)
+      for (let i = 1; i < events.length; i += 1) {
+        const gap = events[i] - events[i - 1]
+        expect(gap, `${id} 第 ${i} 次眨眼间隔`).toBeGreaterThanOrEqual(XIAO_XI_OUTFIT_BLINK_INTERVAL_MIN_MS - 10)
+        expect(gap, `${id} 第 ${i} 次眨眼间隔`).toBeLessThanOrEqual(XIAO_XI_OUTFIT_BLINK_INTERVAL_MAX_MS + 10)
+      }
+      // 每段闭合长度只能是单眨 120ms 或双眨第二段 90ms（采样步长 5ms 误差 ≤ 1 步）
+      for (const c of closures) {
+        const allowed = [XIAO_XI_OUTFIT_BLINK_DURATION_MS, XIAO_XI_OUTFIT_BLINK_DOUBLE_DURATION_MS]
+        expect(allowed.some((d) => Math.abs(c.duration - d) <= step), `${id} 闭合时长 ${c.duration}`).toBe(true)
+      }
+      // 占空比（闭眼时长 / 总时长）应接近真实眨眼 2–4%，且严格小于 5%（旧实现 25%）
+      const duty = closedMs / horizonMs
+      expect(duty, `${id} 眨眼占空比`).toBeGreaterThan(0.015)
+      expect(duty, `${id} 眨眼占空比`).toBeLessThan(0.05)
+    }
+    // 双眨：第二次闭合紧跟在首次闭合 + 150ms 间隔之后，间隔常量保持 150ms
+    expect(XIAO_XI_OUTFIT_BLINK_DOUBLE_GAP_MS).toBe(150)
+    // 非法时间一律睁眼；同一种子结果确定，不同穿搭种子节奏彼此独立
+    expect(resolveXiaoXiOutfitIdleBlink(Number.NaN, 'sport').closed).toBe(false)
+    expect(resolveXiaoXiOutfitIdleBlink(-100, 'sport').closed).toBe(false)
+    expect(resolveXiaoXiOutfitIdleBlink(5000, 'sport')).toEqual(resolveXiaoXiOutfitIdleBlink(5000, 'sport'))
+    const firstBlinkOf = (id: string) => {
+      for (let t = 0; t < 5000; t += 5) {
+        if (resolveXiaoXiOutfitIdleBlink(t, id).closed) return t
+      }
+      return -1
+    }
+    const firstTimes = XIAO_XI_OUTFIT_PACK_IDS.map(firstBlinkOf)
+    expect(firstTimes.every((t) => t > 0)).toBe(true)
+    expect(new Set(firstTimes).size).toBeGreaterThan(1)
+  })
+
+  it('待机显示帧：大部分时间睁眼 idle_1 + 60fps 呼吸，仅闭眼窗口切 idle_3；拖拽/休息/睡眠冻结为 idle_1 且不呼吸', () => {
+    for (const id of XIAO_XI_OUTFIT_PACK_IDS) {
+      // 找一个闭眼时刻与一个睁眼时刻
+      let closedAt = -1
+      for (let t = 0; t < 5000; t += 1) {
+        if (resolveXiaoXiOutfitIdleBlink(t, id).closed) {
+          closedAt = t
+          break
+        }
+      }
+      expect(closedAt, id).toBeGreaterThan(0)
+      const restingFrame = resolveXiaoXiOutfitDisplayFrame({ nowMs: closedAt, outfitId: id, staticIdle: id !== 'sport' })
+      expect(restingFrame.frameKey, `${id} 闭眼窗口`).toBe('idle_3')
+      expect(restingFrame.scaleY).toBeGreaterThanOrEqual(0.988)
+      expect(restingFrame.scaleY).toBeLessThanOrEqual(1.012)
+      const openFrame = resolveXiaoXiOutfitDisplayFrame({ nowMs: closedAt + 500, outfitId: id, staticIdle: id !== 'sport' })
+      expect(openFrame.frameKey, `${id} 睁眼`).toBe('idle_1')
+      expect(openFrame.scaleY).toBeGreaterThanOrEqual(0.988)
+      expect(openFrame.scaleY).toBeLessThanOrEqual(1.012)
+      // 冻结态（拖拽/休息/睡眠）不眨眼也不呼吸
+      for (const frozen of [{ dragging: true }, { resting: true }, { sleeping: true }]) {
+        const frame = resolveXiaoXiOutfitDisplayFrame({ nowMs: closedAt, outfitId: id, staticIdle: true, ...frozen })
+        expect(frame.frameKey, `${id}/${Object.keys(frozen)[0]}`).toBe('idle_1')
+        expect(frame.scaleY).toBe(1)
+      }
+    }
+    // 连续 2 秒采样（60fps）：睁眼占比 > 90%，不再出现 25% 闭眼占空比
+    let open = 0
+    let total = 0
+    for (let t = 2000; t < 4000; t += 16) {
+      total += 1
+      if (resolveXiaoXiOutfitDisplayFrame({ nowMs: t, outfitId: 'sport' }).frameKey === 'idle_1') open += 1
+    }
+    expect(open / total).toBeGreaterThan(0.9)
   })
 
   it('4 套服装均含 lifted 拎起 4 帧；ground/lifted 锚点分离配置，帧坐标合法且互异', () => {

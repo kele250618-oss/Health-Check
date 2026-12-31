@@ -141,11 +141,19 @@ report.checks.loopOrder = loopPart.length >= 4 && loopPart[0] === 5 && loopPart.
 // 熟睡循环每帧目标 800ms：单帧 700–900ms（放宽到 660–1000ms），均值落在 700–900ms
 report.checks.loopDwell = loopDwells.length >= 4 && loopDwells.every((d) => d >= 660 && d <= 1000)
   && mean(loopDwells) >= 730 && mean(loopDwells) <= 870
-// 所有睡觉帧绘制矩形恒定、整数、源格 336×378
+// 所有睡觉帧绘制矩形恒定、源格 336×378
 const sleepDraws = enterDraws.filter((d) => d.label === 'Bitmap:1344x756')
 const rectKey = (r) => r.join(',')
 const rects = new Set(enterTimeline.map((x) => rectKey(x.rect)))
-const integerRects = enterTimeline.every((x) => x.rect.every((v) => Number.isInteger(v)))
+// 渲染契约（2027-01 重构）：睡觉帧经 translate(底部中心锚点)+uniformScale(呼吸/入场) 绘制，
+// dest 偏移是锚点数学（dx=-dw/2、dy=-dh×baselineRatio，小数属预期）；整数性只要求 dw/dh。
+const REST_BASELINE_RATIO = 370 / 378
+const integerRects = enterTimeline.every((x) => {
+  const [dx, dy, dw, dh] = x.rect
+  return Number.isInteger(dw) && Number.isInteger(dh)
+    && Math.abs(dx - (-dw / 2)) < 1e-6
+    && Math.abs(dy - (-dh * REST_BASELINE_RATIO)) < 1e-6
+})
 const cellAligned = sleepDraws.every((d) => d.sw === 336 && d.sh === 378 && d.sx % 336 === 0 && d.sy % 378 === 0
   && d.sx >= 0 && d.sx <= 1008 && d.sy >= 0 && d.sy <= 378)
 report.frames.enterRect = [...rects]

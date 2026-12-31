@@ -544,13 +544,13 @@ const patrolPlanSummary = computed(() => {
   box-sizing: border-box;
   border: 1px solid rgba(122, 209, 184, 0.35);
   border-radius: 12px;
-  background: rgba(17, 38, 34, 0.94);
+  background: rgba(17, 38, 34, 0.97);
   box-shadow: 0 10px 28px rgba(7, 24, 20, 0.32);
   color: #e8f5ef;
   font-size: 11px;
   line-height: 1.45;
   pointer-events: auto;
-  backdrop-filter: blur(6px);
+  /* 调试台覆盖在逐帧重绘的全屏透明画布之上：不使用 backdrop-filter，避免每帧重算模糊导致查看四套穿搭时掉帧。 */
 }
 
 .xiaoxi-pet-debug__head {

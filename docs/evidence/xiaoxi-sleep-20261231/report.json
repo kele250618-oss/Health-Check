@@ -5,7 +5,7 @@
     "loopOrder": true,
     "loopDwell": true,
     "rectStable": true,
-    "rectInteger": false,
+    "rectInteger": true,
     "sourceCellAligned": true,
     "destAspect": true,
     "wakeSequence": true,
@@ -31,23 +31,23 @@
         5
       ],
       "dwellMs": [
-        421,
+        417,
+        518,
         518,
         517,
         518,
-        519,
         801,
         801,
         802,
         802,
-        801,
+        802,
         802,
         null
       ],
-      "startOffsetMs": 50
+      "startOffsetMs": 37
     },
     "enterMeans": {
-      "enter": 499,
+      "enter": 498,
       "loop": 802
     },
     "enterRect": [
@@ -71,12 +71,12 @@
       ],
       "dwellMs": [
         234,
-        250,
+        251,
         251,
         250,
         null
       ],
-      "meanMs": 246,
+      "meanMs": 247,
       "outfitBack": true
     },
     "rapid": [
@@ -86,7 +86,6 @@
       3,
       4,
       3,
-      2,
       0,
       1,
       2,
@@ -102,11 +101,11 @@
       "status": 200
     },
     {
-      "path": "/assets/sleep/review/xiaoxi_sleep_review_sheet.png",
+      "path": "/assets/sleep/rest/xiaoxi_sleep_sheet.png",
       "status": 200
     },
     {
-      "path": "/assets/sleep/rest/xiaoxi_sleep_sheet.png",
+      "path": "/assets/sleep/review/xiaoxi_sleep_review_sheet.png",
       "status": 200
     }
   ]

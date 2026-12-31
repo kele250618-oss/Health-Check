@@ -34,32 +34,30 @@
         "walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2"
       ],
       "badSequence": [],
-      "minDwellMs": 116.09999999962747,
+      "minDwellMs": 116.59999999403954,
       "shortDwell": 0,
       "dwellAvgMs": 125,
       "cruiseDwellAvgMs": 125,
       "cruiseDwellMinMaxMs": [
-        116,
+        117,
         134
       ],
       "frameDistAvgPx": 12.5,
       "frameDistMinMaxPx": [
         11.68,
-        13.36
+        13.37
       ],
       "frameDistSamples": [
-        13.36,
+        13.35,
         11.68,
         13.36,
         11.69,
-        13.35,
-        11.7,
         13.36,
-        11.69,
-        13.35,
         11.69,
         13.36,
         11.69,
+        13.36,
+        11.68,
         13.36,
         11.7,
         13.35,
@@ -68,10 +66,12 @@
         11.69,
         13.35,
         11.69,
+        13.37,
+        11.68,
         13.36,
-        11.69,
-        13.36,
-        11.68
+        11.7,
+        13.35,
+        11.69
       ],
       "slowDwells": []
     },
@@ -89,7 +89,7 @@
       },
       "ok": true,
       "drawEvents": 41,
-      "drawCalls": 301,
+      "drawCalls": 300,
       "segments": [
         {
           "side": "l",
@@ -108,44 +108,44 @@
         "walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2"
       ],
       "badSequence": [],
-      "minDwellMs": 116.5,
+      "minDwellMs": 116.29999999701977,
       "shortDwell": 0,
       "dwellAvgMs": 125,
       "cruiseDwellAvgMs": 125,
       "cruiseDwellMinMaxMs": [
-        117,
+        116,
         134
       ],
       "frameDistAvgPx": 12.5,
       "frameDistMinMaxPx": [
-        11.68,
+        11.67,
         13.37
       ],
       "frameDistSamples": [
-        13.36,
-        11.69,
-        13.35,
-        11.69,
-        13.36,
-        11.69,
         13.37,
+        11.69,
+        13.36,
         11.68,
         13.36,
         11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.7,
+        13.36,
+        11.67,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
         13.35,
         11.69,
         13.36,
-        11.69,
-        13.36,
-        11.69,
-        13.36,
-        11.69,
-        13.36,
-        11.69,
+        11.7,
         13.35,
         11.69,
-        13.37,
-        11.68
+        13.36,
+        11.69
       ],
       "slowDwells": []
     },
@@ -193,31 +193,31 @@
       "frameDistAvgPx": 12.5,
       "frameDistMinMaxPx": [
         11.68,
-        13.36
+        13.37
       ],
       "frameDistSamples": [
-        13.35,
-        11.7,
-        13.35,
-        11.69,
+        13.37,
+        11.68,
         13.36,
         11.7,
-        13.35,
-        11.69,
-        13.36,
-        11.69,
         13.36,
         11.68,
         13.36,
         11.69,
         13.36,
         11.69,
+        13.36,
+        11.69,
         13.35,
         11.69,
         13.36,
         11.69,
         13.36,
         11.69,
+        13.35,
+        11.7,
+        13.36,
+        11.68,
         13.36,
         11.69
       ],
@@ -266,16 +266,20 @@
       ],
       "frameDistAvgPx": 12.5,
       "frameDistMinMaxPx": [
-        11.67,
-        13.38
+        11.65,
+        13.4
       ],
       "frameDistSamples": [
-        13.36,
+        13.37,
         11.68,
         13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.35,
         11.7,
         13.35,
-        11.69,
+        11.7,
         13.36,
         11.69,
         13.35,
@@ -284,16 +288,12 @@
         11.68,
         13.37,
         11.69,
-        13.36,
-        11.69,
-        13.36,
-        11.69,
-        13.34,
+        13.35,
         11.7,
         13.36,
-        11.69,
-        13.36,
-        11.69
+        11.68,
+        13.4,
+        11.65
       ],
       "slowDwells": []
     }
@@ -311,7 +311,7 @@
       "boundaryApproachStillInSync": true
     },
     "ok": true,
-    "durationMs": 19551,
+    "durationMs": 20385,
     "turns": [
       {
         "stateId": "BUMP_TURN_LEFT",
@@ -333,9 +333,9 @@
           182,
           117,
           117,
-          118
+          117
         ],
-        "totalMs": 534
+        "totalMs": 533
       },
       {
         "stateId": "BUMP_TURN_RIGHT",
@@ -356,8 +356,8 @@
         "durationsMs": [
           167,
           133,
-          118,
-          116
+          117,
+          117
         ],
         "totalMs": 534
       }
@@ -367,37 +367,37 @@
         "afterTurn": "turn_r",
         "firstKey": "walk_r_1",
         "direction": 1,
-        "x": 268.49
+        "x": 268.48
       },
       {
         "afterTurn": "turn_l",
         "firstKey": "walk_l_1",
         "direction": -1,
-        "x": 1171.04
+        "x": 1171.02
       }
     ],
     "badSequence": [],
-    "minDwellMs": 115.90000000037253,
+    "minDwellMs": 116.5,
     "frameDistAvgPx": 12.49,
     "frameDistMinMaxPx": [
       11.68,
-      13.38
+      13.37
     ],
     "distOutliers": [],
     "slowDwells": [],
     "statesHead": [
       {
-        "t": 13.199999999254942,
+        "t": 13.100000001490116,
         "patrolState": "walk",
         "stateId": "WALK_LEFT",
         "turnFrame": null,
-        "x": 1138.6,
+        "x": 1140.27,
         "direction": -1,
         "vx": -100,
-        "dist": 33.4
+        "dist": 31.73
       },
       {
-        "t": 8731.299999998882,
+        "t": 8748,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_LEFT",
         "turnFrame": "bump_l_brake",
@@ -407,7 +407,7 @@
         "dist": 0
       },
       {
-        "t": 8913.5,
+        "t": 8930.29999999702,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_LEFT",
         "turnFrame": "bump_l_pivot",
@@ -417,7 +417,7 @@
         "dist": 0
       },
       {
-        "t": 9030.199999999255,
+        "t": 9047,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_LEFT",
         "turnFrame": "turn_front",
@@ -427,7 +427,7 @@
         "dist": 0
       },
       {
-        "t": 9147.299999998882,
+        "t": 9163.79999999702,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_LEFT",
         "turnFrame": "turn_r",
@@ -437,17 +437,37 @@
         "dist": 0
       },
       {
-        "t": 9265.299999998882,
+        "t": 9281.10000000149,
         "patrolState": "walk",
         "stateId": "WALK_RIGHT",
         "turnFrame": null,
-        "x": 268.49,
+        "x": 268.48,
         "direction": 1,
         "vx": 100,
-        "dist": 0.49
+        "dist": 0.48
       },
       {
-        "t": 18315,
+        "t": 15762,
+        "patrolState": "idle",
+        "stateId": "IDLE",
+        "turnFrame": null,
+        "x": 914.72,
+        "direction": 1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 16578.29999999702,
+        "patrolState": "walk",
+        "stateId": "WALK_RIGHT",
+        "turnFrame": null,
+        "x": 916.39,
+        "direction": 1,
+        "vx": 100,
+        "dist": 1.67
+      },
+      {
+        "t": 19149.69999999553,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_RIGHT",
         "turnFrame": "bump_r_brake",
@@ -457,7 +477,7 @@
         "dist": 0
       },
       {
-        "t": 18482,
+        "t": 19316.79999999702,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_RIGHT",
         "turnFrame": "bump_r_pivot",
@@ -467,7 +487,7 @@
         "dist": 0
       },
       {
-        "t": 18615.39999999851,
+        "t": 19450.10000000149,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_RIGHT",
         "turnFrame": "turn_front",
@@ -477,7 +497,7 @@
         "dist": 0
       },
       {
-        "t": 18733.299999998882,
+        "t": 19566.79999999702,
         "patrolState": "turn",
         "stateId": "BUMP_TURN_RIGHT",
         "turnFrame": "turn_l",
@@ -487,14 +507,14 @@
         "dist": 0
       },
       {
-        "t": 18849.299999998882,
+        "t": 19684,
         "patrolState": "walk",
         "stateId": "WALK_LEFT",
         "turnFrame": null,
-        "x": 1171.04,
+        "x": 1171.02,
         "direction": -1,
         "vx": -100,
-        "dist": 0.96
+        "dist": 0.98
       }
     ]
   },

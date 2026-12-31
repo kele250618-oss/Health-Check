@@ -18,8 +18,10 @@
  *   75ms 不均匀停留与循环末尾倒帧闪烁）。
  *
  * 三态统一口径（4 套穿搭完全一致，本文件只做清单类型、静态加载与纯映射，不持有任何渲染状态）：
- * - 待机 idle：4 帧循环、3.5fps；4 套穿搭的 idle_3 均为闭眼眨眼帧（sport 为原始 4 帧呼吸眨眼，
- *   training/review/rest 的 idle_1/2/4 共用建模正面帧、idle_3 为同穿搭闭眼眨眼帧，由绘制层补 ±1.2% 呼吸）；
+ * - 待机 idle：不使用 3.5fps 低帧翻页（原实现会把闭眼 idle_3 当作循环第 3 帧，导致每 1.14s 闭眼 286ms、
+ *   眨眼占空比 25% 且整身跳帧）。改为以睁眼 idle_1 为基准帧、由绘制层 60fps 连续补 ±1.2% 呼吸，
+ *   眨眼由 resolveXiaoXiOutfitIdleBlink 纯函数按穿搭种子调度：2.8–5.6s 随机间隔、单次闭合约 120ms、
+ *   偶发双眨（约 14%），只在闭合窗口切到同穿搭闭眼帧 idle_3，其余时间保持 idle_1；
  * - 散步 walk_r / walk_l：4 帧循环、8fps（清单 fps.walk=8 → 125ms/帧，位移驱动 12.5px/帧，两步一循环 25px）；
  * - 拖拽 lifted：4 帧循环、8fps（frameMs 120/100/100/100，惊讶抓起 → 悬空左晃 → 悬空右晃 → 闭眼乖巧悬停）；
  * 全部帧统一 200×200 画布与脚底基线 y=189：地面状态（待机/散步/掉头/休息）采用底部中心锚点
@@ -277,7 +279,7 @@ export function resolveXiaoXiOutfitIdleIndex(nowMs: number, fps = 3.5, frames = 
 }
 
 /**
- * 静态 idle 帧（training/review/rest 取 5 帧建模图正面帧）的绘制层呼吸系数：
+ * 待机静态帧（4 套穿搭统一取睁眼正面帧 idle_1）的绘制层呼吸系数：
  * 绕脚底锚点做 ±1.2% 纵向缩放（周期 3.2s），脚底基线不动。
  */
 export function resolveXiaoXiOutfitBreathScale(nowMs: number, periodMs = 3200, amplitude = 0.012): number {
@@ -285,6 +287,134 @@ export function resolveXiaoXiOutfitBreathScale(nowMs: number, periodMs = 3200, a
   const safePeriod = Number.isFinite(periodMs) && periodMs > 0 ? periodMs : 3200
   const safeAmp = Number.isFinite(amplitude) ? Math.max(0, Math.min(0.05, amplitude)) : 0.012
   return 1 + Math.sin((safeNow / safePeriod) * Math.PI * 2) * safeAmp
+}
+
+/**
+ * 待机自然眨眼调度参数（纯时间函数，由 rAF 的 nowMs 驱动，不创建定时器）：
+ * - 两次眨眼起始间隔 2.8–5.6s（按穿搭种子在 8 段周期表内伪随机分布，平均约 4.2s ≈ 14 次/分钟）；
+ * - 单次闭合约 120ms（真实眨眼 100–150ms），占空比约 2–3%，彻底替代旧 3.5fps 循环里 286ms/25% 的闭眼帧；
+ * - 约 14% 的眨眼为双眨：第一次闭合 120ms → 睁开约 150ms → 第二次轻闭合 90ms；
+ * - 首次眨眼延迟 1.2–2.4s，避免刚切入待机立刻闭眼；不同穿搭用 outfitId 作为种子，节奏彼此独立。
+ */
+export const XIAO_XI_OUTFIT_BLINK_DURATION_MS = 120
+export const XIAO_XI_OUTFIT_BLINK_DOUBLE_DURATION_MS = 90
+export const XIAO_XI_OUTFIT_BLINK_DOUBLE_GAP_MS = 150
+export const XIAO_XI_OUTFIT_BLINK_INTERVAL_MIN_MS = 2800
+export const XIAO_XI_OUTFIT_BLINK_INTERVAL_MAX_MS = 5600
+export const XIAO_XI_OUTFIT_BLINK_FIRST_MIN_MS = 1200
+export const XIAO_XI_OUTFIT_BLINK_FIRST_MAX_MS = 2400
+export const XIAO_XI_OUTFIT_BLINK_DOUBLE_PROBABILITY = 0.14
+const XIAO_XI_OUTFIT_BLINK_TABLE_SIZE = 8
+
+/** 32-bit 整数哈希（FNV-1a + 雪崩混洗），用于把穿搭 id 与调度序号映射为 0..1 的确定性伪随机数。 */
+function blinkHash01(seed: string, index: number): number {
+  let h = 2166136261 >>> 0
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  h ^= Math.imul(index + 1, 0x9e3779b1)
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b)
+  h ^= h >>> 13
+  h = Math.imul(h, 0xc2b2ae35)
+  h ^= h >>> 16
+  return (h >>> 0) / 4294967296
+}
+
+interface OutfitBlinkSchedule {
+  firstDelayMs: number
+  intervals: number[]
+  doubleFlags: boolean[]
+  cycleMs: number
+}
+
+const blinkScheduleCache = new Map<string, OutfitBlinkSchedule>()
+
+function getOutfitBlinkSchedule(seed: string): OutfitBlinkSchedule {
+  const key = seed || 'sport'
+  const cached = blinkScheduleCache.get(key)
+  if (cached) return cached
+  const intervals: number[] = []
+  const doubleFlags: boolean[] = []
+  let cycleMs = 0
+  for (let i = 0; i < XIAO_XI_OUTFIT_BLINK_TABLE_SIZE; i += 1) {
+    const raw = XIAO_XI_OUTFIT_BLINK_INTERVAL_MIN_MS
+      + blinkHash01(key, i) * (XIAO_XI_OUTFIT_BLINK_INTERVAL_MAX_MS - XIAO_XI_OUTFIT_BLINK_INTERVAL_MIN_MS)
+    // 10ms 量化，节奏稳定且不因浮点尾数抖动。
+    const interval = Math.round(raw / 10) * 10
+    intervals.push(interval)
+    cycleMs += interval
+    doubleFlags.push(blinkHash01(key, 100 + i) < XIAO_XI_OUTFIT_BLINK_DOUBLE_PROBABILITY)
+  }
+  const firstDelayMs = Math.round(
+    (XIAO_XI_OUTFIT_BLINK_FIRST_MIN_MS
+      + blinkHash01(key, 999) * (XIAO_XI_OUTFIT_BLINK_FIRST_MAX_MS - XIAO_XI_OUTFIT_BLINK_FIRST_MIN_MS)) / 10,
+  ) * 10
+  const schedule: OutfitBlinkSchedule = { firstDelayMs, intervals, doubleFlags, cycleMs }
+  blinkScheduleCache.set(key, schedule)
+  return schedule
+}
+
+export interface XiaoXiOutfitBlinkState {
+  /** 当前是否处于闭眼帧窗口（true 时绘制 idle_3，否则 idle_1）。 */
+  closed: boolean
+  /** 当前这轮眨眼的起始时刻（ms，绝对时间；无眨眼时为 -1）。 */
+  blinkStartMs: number
+  /** 距离本轮眨眼开始的时长（ms，未处于当前眨眼区间时为 -1）。 */
+  elapsedMs: number
+  /** 本轮是单眨还是双眨。 */
+  double: boolean
+  /** 本轮眨眼的起始间隔（ms）。 */
+  intervalMs: number
+  /** 全局第几轮眨眼（从 0 起，无则为 -1）。 */
+  index: number
+}
+
+/**
+ * 待机自然眨眼调度（纯函数，输入 nowMs 与穿搭 id 种子）：
+ * 在周期表内定位当前间隔，只在本轮眨眼起始后的闭合窗口返回 closed=true，其余时间睁眼。
+ * 传入非法时间或首眨延迟未到时一律睁眼；穿搭切换/页面停留时长变化都不会累积定时器状态。
+ */
+export function resolveXiaoXiOutfitIdleBlink(
+  nowMs: number,
+  outfitId?: string | null,
+): XiaoXiOutfitBlinkState {
+  const open: XiaoXiOutfitBlinkState = {
+    closed: false,
+    blinkStartMs: -1,
+    elapsedMs: -1,
+    double: false,
+    intervalMs: 0,
+    index: -1,
+  }
+  if (typeof nowMs !== 'number' || !Number.isFinite(nowMs)) return open
+  const schedule = getOutfitBlinkSchedule((outfitId ?? '').trim().toLowerCase() || 'sport')
+  const elapsedSinceFirst = nowMs - schedule.firstDelayMs
+  if (elapsedSinceFirst < 0) return open
+  const cycleIndex = Math.floor(elapsedSinceFirst / schedule.cycleMs)
+  let localMs = elapsedSinceFirst - cycleIndex * schedule.cycleMs
+  let intervalStartMs = schedule.firstDelayMs + cycleIndex * schedule.cycleMs
+  for (let i = 0; i < schedule.intervals.length; i += 1) {
+    const interval = schedule.intervals[i]
+    if (localMs < interval) {
+      const double = schedule.doubleFlags[i]
+      const firstEnd = XIAO_XI_OUTFIT_BLINK_DURATION_MS
+      const secondStart = firstEnd + XIAO_XI_OUTFIT_BLINK_DOUBLE_GAP_MS
+      const secondEnd = secondStart + XIAO_XI_OUTFIT_BLINK_DOUBLE_DURATION_MS
+      const closed = localMs < firstEnd || (double && localMs >= secondStart && localMs < secondEnd)
+      return {
+        closed,
+        blinkStartMs: intervalStartMs,
+        elapsedMs: localMs,
+        double,
+        intervalMs: interval,
+        index: cycleIndex * schedule.intervals.length + i,
+      }
+    }
+    localMs -= interval
+    intervalStartMs += interval
+  }
+  return open
 }
 
 function safeAnchor(value: XiaoXiOutfitAnchor | undefined | null): XiaoXiOutfitAnchor | null {
@@ -407,6 +537,8 @@ export interface XiaoXiOutfitDisplayFrameOptions {
   idleFps?: number
   idleFrames?: number
   staticIdle?: boolean
+  /** 当前穿搭包 id：作为待机自然眨眼节拍的确定性种子（不同穿搭节奏彼此独立）。 */
+  outfitId?: string | null
 }
 
 export interface XiaoXiOutfitDisplayFrame {
@@ -473,11 +605,15 @@ export function resolveXiaoXiOutfitDisplayFrame(
   }
   const now = Number.isFinite(options.nowMs) ? Number(options.nowMs) : 0
   const frozen = Boolean(options.dragging || options.resting || options.sleeping)
-  const index = frozen
-    ? 0
-    : resolveXiaoXiOutfitIdleIndex(now, options.idleFps, options.idleFrames)
-  const breath = options.staticIdle && !options.dragging ? resolveXiaoXiOutfitBreathScale(now) : 1
-  return groundFrame(`idle_${index + 1}`, breath)
+  // 待机不再按 3.5fps 翻页整组 idle 帧（旧实现每 1.14s 把闭眼 idle_3 当循环第 3 帧播放 286ms，运动装还会整身跳帧）。
+  // 改为睁眼 idle_1 + 60fps 连续呼吸；仅在自然眨眼闭合窗口（约 120ms，间隔 2.8–5.6s）切到同穿搭闭眼帧 idle_3。
+  const blink = frozen
+    ? { closed: false }
+    : resolveXiaoXiOutfitIdleBlink(now, options.outfitId)
+  const breath = frozen || options.dragging
+    ? 1
+    : resolveXiaoXiOutfitBreathScale(now)
+  return groundFrame(blink.closed ? 'idle_3' : 'idle_1', breath)
 }
 
 const TURN_FALLBACK_ANIMATION: Record<string, string> = {

@@ -1,31 +1,7 @@
 {
   "transition": [
     {
-      "t": 610,
-      "draw": {
-        "src": "bitmap",
-        "sx": 0,
-        "sw": 200,
-        "sh": 200,
-        "a": 1,
-        "d": 1,
-        "e": 1232,
-        "f": 708,
-        "alpha": 1,
-        "comp": "source-over"
-      },
-      "bbox": {
-        "minX": 1201,
-        "minY": 596,
-        "maxX": 1262,
-        "maxY": 708,
-        "width": 62,
-        "height": 113,
-        "count": 4035
-      }
-    },
-    {
-      "t": 633,
+      "t": 773,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -45,11 +21,11 @@
         "maxY": 708,
         "width": 64,
         "height": 114,
-        "count": 4095
+        "count": 4090
       }
     },
     {
-      "t": 653,
+      "t": 789,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -73,7 +49,7 @@
       }
     },
     {
-      "t": 692,
+      "t": 839,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -93,11 +69,11 @@
         "maxY": 708,
         "width": 64,
         "height": 114,
-        "count": 4113
+        "count": 4114
       }
     },
     {
-      "t": 720,
+      "t": 856,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -123,7 +99,7 @@
   ],
   "wave": [
     {
-      "t": 736,
+      "t": 873,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 0,
@@ -131,23 +107,23 @@
         "sh": 448,
         "a": 0.3554,
         "d": 0.3554,
-        "e": 1231.431,
+        "e": 1231.68,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1202,
+        "minX": 1203,
         "minY": 596,
         "maxX": 1263,
         "maxY": 708,
-        "width": 62,
+        "width": 61,
         "height": 113,
-        "count": 4052
+        "count": 4048
       }
     },
     {
-      "t": 842,
+      "t": 990,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 192,
@@ -155,23 +131,23 @@
         "sh": 448,
         "a": 0.3564,
         "d": 0.3564,
-        "e": 1231.457,
+        "e": 1231.693,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1202,
+        "minX": 1203,
         "minY": 595,
-        "maxX": 1263,
+        "maxX": 1264,
         "maxY": 708,
         "width": 62,
         "height": 114,
-        "count": 4088
+        "count": 4084
       }
     },
     {
-      "t": 959,
+      "t": 1107,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 384,
@@ -179,7 +155,7 @@
         "sh": 448,
         "a": 0.356,
         "d": 0.356,
-        "e": 1231.412,
+        "e": 1231.702,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
@@ -195,7 +171,7 @@
       }
     },
     {
-      "t": 1093,
+      "t": 1240,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 576,
@@ -203,31 +179,7 @@
         "sh": 448,
         "a": 0.3547,
         "d": 0.3547,
-        "e": 1231.284,
-        "f": 708.64,
-        "alpha": 1,
-        "comp": "source-over"
-      },
-      "bbox": {
-        "minX": 1202,
-        "minY": 596,
-        "maxX": 1263,
-        "maxY": 708,
-        "width": 62,
-        "height": 113,
-        "count": 4109
-      }
-    },
-    {
-      "t": 1209,
-      "draw": {
-        "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-        "sx": 768,
-        "sw": 192,
-        "sh": 448,
-        "a": 0.3543,
-        "d": 0.3543,
-        "e": 1231.045,
+        "e": 1231.681,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
@@ -239,11 +191,35 @@
         "maxY": 708,
         "width": 61,
         "height": 113,
-        "count": 4069
+        "count": 4114
       }
     },
     {
-      "t": 1327,
+      "t": 1357,
+      "draw": {
+        "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+        "sx": 768,
+        "sw": 192,
+        "sh": 448,
+        "a": 0.3543,
+        "d": 0.3543,
+        "e": 1231.68,
+        "f": 708.64,
+        "alpha": 1,
+        "comp": "source-over"
+      },
+      "bbox": {
+        "minX": 1203,
+        "minY": 596,
+        "maxX": 1264,
+        "maxY": 708,
+        "width": 62,
+        "height": 113,
+        "count": 4063
+      }
+    },
+    {
+      "t": 1474,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 960,
@@ -251,15 +227,15 @@
         "sh": 448,
         "a": 0.3552,
         "d": 0.3552,
-        "e": 1230.82,
+        "e": 1231.642,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1202,
+        "minX": 1203,
         "minY": 596,
-        "maxX": 1263,
+        "maxX": 1264,
         "maxY": 708,
         "width": 62,
         "height": 113,
@@ -267,7 +243,7 @@
       }
     },
     {
-      "t": 1444,
+      "t": 1591,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 1152,
@@ -275,7 +251,7 @@
         "sh": 448,
         "a": 0.3562,
         "d": 0.3562,
-        "e": 1231.36,
+        "e": 1231.653,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
@@ -287,11 +263,11 @@
         "maxY": 708,
         "width": 62,
         "height": 114,
-        "count": 4077
+        "count": 4081
       }
     },
     {
-      "t": 1560,
+      "t": 1708,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
         "sx": 1344,
@@ -299,25 +275,25 @@
         "sh": 448,
         "a": 0.3562,
         "d": 0.3562,
-        "e": 1231.598,
+        "e": 1231.793,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1202,
-        "minY": 596,
-        "maxX": 1263,
+        "minX": 1203,
+        "minY": 595,
+        "maxX": 1264,
         "maxY": 708,
         "width": 62,
-        "height": 113,
-        "count": 4060
+        "height": 114,
+        "count": 4069
       }
     }
   ],
   "allWaveDraws": [
     {
-      "t": 736,
+      "t": 873,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -327,13 +303,13 @@
       "dh": 448,
       "a": 0.3554,
       "d": 0.3554,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 746,
+      "t": 890,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -343,13 +319,13 @@
       "dh": 448,
       "a": 0.3556,
       "d": 0.3556,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 759,
+      "t": 906,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -359,13 +335,13 @@
       "dh": 448,
       "a": 0.3558,
       "d": 0.3558,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 775,
+      "t": 923,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -375,13 +351,13 @@
       "dh": 448,
       "a": 0.3559,
       "d": 0.3559,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 792,
+      "t": 940,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -391,13 +367,13 @@
       "dh": 448,
       "a": 0.3561,
       "d": 0.3561,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 809,
+      "t": 956,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -407,13 +383,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 826,
+      "t": 973,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 0,
       "sy": 0,
@@ -423,13 +399,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1231.431,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 842,
+      "t": 990,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -439,13 +415,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.457,
+      "e": 1231.693,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 869,
+      "t": 1006,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -455,13 +431,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.473,
+      "e": 1231.701,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 876,
+      "t": 1023,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -471,13 +447,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.484,
+      "e": 1231.706,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 893,
+      "t": 1040,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -487,13 +463,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.49,
+      "e": 1231.71,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 909,
+      "t": 1057,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -503,13 +479,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1231.495,
+      "e": 1231.712,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 926,
+      "t": 1073,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -519,13 +495,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1231.497,
+      "e": 1231.713,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 942,
+      "t": 1090,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 192,
       "sy": 0,
@@ -535,13 +511,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1231.499,
+      "e": 1231.714,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 959,
+      "t": 1107,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -551,13 +527,13 @@
       "dh": 448,
       "a": 0.356,
       "d": 0.356,
-      "e": 1231.412,
+      "e": 1231.702,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 985,
+      "t": 1123,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -567,13 +543,13 @@
       "dh": 448,
       "a": 0.3559,
       "d": 0.3559,
-      "e": 1231.356,
+      "e": 1231.694,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 992,
+      "t": 1140,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -583,13 +559,13 @@
       "dh": 448,
       "a": 0.3557,
       "d": 0.3557,
-      "e": 1231.319,
+      "e": 1231.689,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1009,
+      "t": 1157,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -599,13 +575,13 @@
       "dh": 448,
       "a": 0.3556,
       "d": 0.3556,
-      "e": 1231.296,
+      "e": 1231.686,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1026,
+      "t": 1173,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -615,13 +591,13 @@
       "dh": 448,
       "a": 0.3554,
       "d": 0.3554,
-      "e": 1231.281,
+      "e": 1231.684,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1043,
+      "t": 1190,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -631,13 +607,13 @@
       "dh": 448,
       "a": 0.3552,
       "d": 0.3552,
-      "e": 1231.271,
+      "e": 1231.683,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1059,
+      "t": 1207,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -647,13 +623,13 @@
       "dh": 448,
       "a": 0.355,
       "d": 0.355,
-      "e": 1231.265,
+      "e": 1231.682,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1076,
+      "t": 1224,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 384,
       "sy": 0,
@@ -663,13 +639,13 @@
       "dh": 448,
       "a": 0.3549,
       "d": 0.3549,
-      "e": 1231.261,
+      "e": 1231.681,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1093,
+      "t": 1240,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -679,13 +655,13 @@
       "dh": 448,
       "a": 0.3547,
       "d": 0.3547,
-      "e": 1231.284,
+      "e": 1231.681,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1117,
+      "t": 1257,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -695,13 +671,13 @@
       "dh": 448,
       "a": 0.3546,
       "d": 0.3546,
-      "e": 1231.298,
+      "e": 1231.681,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1126,
+      "t": 1274,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -711,13 +687,13 @@
       "dh": 448,
       "a": 0.3545,
       "d": 0.3545,
-      "e": 1231.308,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1143,
+      "t": 1290,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -727,13 +703,13 @@
       "dh": 448,
       "a": 0.3544,
       "d": 0.3544,
-      "e": 1231.314,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1159,
+      "t": 1307,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -743,13 +719,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1231.318,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1176,
+      "t": 1324,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -759,13 +735,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1231.32,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1193,
+      "t": 1340,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 576,
       "sy": 0,
@@ -775,13 +751,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1231.322,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1209,
+      "t": 1357,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 768,
       "sy": 0,
@@ -791,29 +767,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1231.045,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1234,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 768,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3544,
-      "d": 0.3544,
-      "e": 1230.866,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1243,
+      "t": 1374,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 768,
       "sy": 0,
@@ -823,13 +783,29 @@
       "dh": 448,
       "a": 0.3544,
       "d": 0.3544,
-      "e": 1230.751,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1260,
+      "t": 1391,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 768,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3544,
+      "d": 0.3544,
+      "e": 1231.68,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1407,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 768,
       "sy": 0,
@@ -839,13 +815,13 @@
       "dh": 448,
       "a": 0.3545,
       "d": 0.3545,
-      "e": 1230.677,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1277,
+      "t": 1424,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 768,
       "sy": 0,
@@ -855,13 +831,13 @@
       "dh": 448,
       "a": 0.3547,
       "d": 0.3547,
-      "e": 1230.63,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1293,
+      "t": 1441,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 768,
       "sy": 0,
@@ -871,13 +847,13 @@
       "dh": 448,
       "a": 0.3548,
       "d": 0.3548,
-      "e": 1230.599,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1310,
+      "t": 1457,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 768,
       "sy": 0,
@@ -887,13 +863,13 @@
       "dh": 448,
       "a": 0.355,
       "d": 0.355,
-      "e": 1230.579,
+      "e": 1231.68,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1327,
+      "t": 1474,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 960,
       "sy": 0,
@@ -903,13 +879,13 @@
       "dh": 448,
       "a": 0.3552,
       "d": 0.3552,
-      "e": 1230.82,
+      "e": 1231.642,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1355,
+      "t": 1491,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 960,
       "sy": 0,
@@ -919,13 +895,13 @@
       "dh": 448,
       "a": 0.3553,
       "d": 0.3553,
-      "e": 1230.974,
+      "e": 1231.618,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1360,
+      "t": 1508,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 960,
       "sy": 0,
@@ -935,13 +911,13 @@
       "dh": 448,
       "a": 0.3555,
       "d": 0.3555,
-      "e": 1231.073,
+      "e": 1231.602,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1377,
+      "t": 1524,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 960,
       "sy": 0,
@@ -951,13 +927,13 @@
       "dh": 448,
       "a": 0.3557,
       "d": 0.3557,
-      "e": 1231.138,
+      "e": 1231.592,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1394,
+      "t": 1541,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 960,
       "sy": 0,
@@ -967,13 +943,13 @@
       "dh": 448,
       "a": 0.3559,
       "d": 0.3559,
-      "e": 1231.179,
+      "e": 1231.585,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1410,
+      "t": 1558,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 960,
       "sy": 0,
@@ -983,125 +959,45 @@
       "dh": 448,
       "a": 0.356,
       "d": 0.356,
-      "e": 1231.206,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1427,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 960,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3561,
-      "d": 0.3561,
-      "e": 1231.223,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1444,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 1152,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3562,
-      "d": 0.3562,
-      "e": 1231.36,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1468,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 1152,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3563,
-      "d": 0.3563,
-      "e": 1231.449,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1477,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 1152,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3564,
-      "d": 0.3564,
-      "e": 1231.505,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1493,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 1152,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3564,
-      "d": 0.3564,
-      "e": 1231.542,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1510,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 1152,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3564,
-      "d": 0.3564,
-      "e": 1231.566,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1527,
-      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
-      "sx": 1152,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3564,
-      "d": 0.3564,
       "e": 1231.581,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1544,
+      "t": 1574,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 960,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3561,
+      "d": 0.3561,
+      "e": 1231.578,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1591,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 1152,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3562,
+      "d": 0.3562,
+      "e": 1231.653,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1608,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1111,13 +1007,93 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1231.591,
+      "e": 1231.7,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1560,
+      "t": 1624,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 1152,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3564,
+      "d": 0.3564,
+      "e": 1231.731,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1641,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 1152,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3564,
+      "d": 0.3564,
+      "e": 1231.751,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1658,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 1152,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3564,
+      "d": 0.3564,
+      "e": 1231.764,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1674,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 1152,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3564,
+      "d": 0.3564,
+      "e": 1231.772,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1691,
+      "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
+      "sx": 1152,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3563,
+      "d": 0.3563,
+      "e": 1231.777,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1708,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1127,13 +1103,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1231.598,
+      "e": 1231.793,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1584,
+      "t": 1725,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1143,13 +1119,13 @@
       "dh": 448,
       "a": 0.3561,
       "d": 0.3561,
-      "e": 1231.602,
+      "e": 1231.804,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1594,
+      "t": 1741,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1159,13 +1135,13 @@
       "dh": 448,
       "a": 0.356,
       "d": 0.356,
-      "e": 1231.604,
+      "e": 1231.81,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1610,
+      "t": 1758,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1175,13 +1151,13 @@
       "dh": 448,
       "a": 0.3558,
       "d": 0.3558,
-      "e": 1231.606,
+      "e": 1231.815,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1627,
+      "t": 1775,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1191,13 +1167,13 @@
       "dh": 448,
       "a": 0.3556,
       "d": 0.3556,
-      "e": 1231.607,
+      "e": 1231.817,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1644,
+      "t": 1791,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1207,13 +1183,13 @@
       "dh": 448,
       "a": 0.3555,
       "d": 0.3555,
-      "e": 1231.608,
+      "e": 1231.819,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1660,
+      "t": 1808,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1223,13 +1199,13 @@
       "dh": 448,
       "a": 0.3553,
       "d": 0.3553,
-      "e": 1231.608,
+      "e": 1231.82,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1677,
+      "t": 1825,
       "src": "/characters/xiaoxi/actions/wave_rest_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1239,7 +1215,7 @@
       "dh": 448,
       "a": 0.3551,
       "d": 0.3551,
-      "e": 1231.609,
+      "e": 1231.821,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"

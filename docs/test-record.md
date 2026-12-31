@@ -2196,3 +2196,24 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 - 修复：切换到 8 帧干净关键帧 `xiaoxi_relax_sheet.png`（4×2、1344×756、单格 336×378、baselineY=370；`XIAO_XI_SPORT_RELAX_ASSET_VERSION='sport-relax-clean-v3-20270101'`、manifest 3.0.0）；一次性 8 帧时长 `[550,1050,750,700,600,650,700,600]` 合计 5600ms；`drawSportRelaxFrame` 单层全不透明绘制 + 受限 60fps 微动；侧倾改由干净关键帧 `relax_5/6.png` 承担，8 张关键帧 alpha 底边均严格 y=370，旧 40 帧整身旋转图不再请求/绘制。
 - 校验：`tests/e2e/xiaoxi_relax_foot_fix_verify.mjs`（新增，Edge headless 1280×720）`allOk=true`（12/12）——只请求 clean-v3 sheet（200）、无旧 webp 请求/绘制；严格 0..7 单轮；停留 534/1052/752/701/601/651/701ms；117 次画布 alpha>128 采样底边最大向下偏差 0.857 CSS px（整像素栅格化），帧 5/6 脚底底边范围均 0px；0 console error/bad response。`xiaoxiSportRelax.test.ts` 9/9 通过；`vue-tsc --noEmit` exit 0；`npm run build` exit 0（28.12s，dist 含 894,018B sheet）。证据 `docs/evidence/xiaoxi-relax-foot-fix-20270101/`。
 - 边界：仅 Edge headless；未改后端/数据库/评分/权限/AI 抽屉布局，未新增依赖，未提交。
+
+### 2027-01-01 02:36～02:50 招手腿部朝向修复 + 校准重标定（Health Check）
+
+- 根因：招手雪碧图 f2/f3/f4 腿部并拢偏右（脚底中心摆幅 1.5-2.7px），与其余帧自然分开站姿不一致；旧 anchorOffsetX 校准基于该错误标定（f4 -5.9），换新素材后过度补偿。
+- 修复：用户 4 张修复素材就地替换 5 套 wave；校准参数按 THR=64 重新标定（锁定脚底中心，头部招手自然摆动保留），anchorOffsetY 统一 1.8。
+- 校验：新增 xiaoxi_wave_jitter_verify.mjs 量化脚底摆幅 1.3→0.69px；身高一致性/行动流全链路回归通过；全量 103 文件/914 项、tsc/build 0。
+- 经验：换素材后必须重新标定逐帧 anchorOffsetX（旧值基于旧素材的头部/腿部偏移）；校准标定用 THR=64 alpha 包围盒（与 pixel_audit.py 一致）；脚底是站立锚点应锁定，头部招手摆动是自然动画不应过度补偿。
+
+### 2027-01-01 03:00～03:24 小析 Web 端内嵌桌宠 rAF / 渲染性能优化
+
+| 项目 | 结果 |
+| --- | --- |
+| 定位 | 可见层为 Canvas（无 DOM background-position/布局抖动/双镜像）；真实开销：非可见态仍 rAF+整屏清屏、旧同步引擎空转、巡逻每帧 2 变量+transform 重复写、每帧读 window/DPR、relax dt 250ms 与 50ms 不一致、遗留 64 帧循环 setTimeout 切帧 |
+| 改动文件 | `XiaoXiRigCanvas.vue`、`useXiaoXiPet.ts`、`PetCanvasRenderer.vue`（+ docs）；`walkController`/`placement`/原生左右帧未改 |
+| 关键改动 | 抽屉/隐藏/收边/后台取消可见画布与旧同步引擎 rAF、只清屏一次，恢复时重启并重置时钟；`actionDtMs=50ms`；缓存视口/DPR；64 帧循环改 rAF+独立 50ms 累加器；巡逻 FAB 仅写变化的 CSS 变量/必要时 transform |
+| 类型检查 / 构建 | `vue-tsc --noEmit` exit 0；`vite build` exit 0（10.21s） |
+| 全量单测 | Vitest **103 文件 / 916 项通过**（含 PetCanvasRenderer 23、useXiaoXiPet 23） |
+| E2E | `xiaoxi_walk_sync_verify` ALL_OK（首跑偶发 hover 截断，重跑通过）；`xiaoxi_outfit_no_bleed_verify` ALL_OK；`xiaoxi_action_layers_verify` allOk；`xiaoxi_outfits_verify` 通过 |
+| 性能探针 | 待机/散步 DPR2 60fps、0 帧 >25ms、0 long task；散步 gbcr=0/LayoutCount=0、仅 300 次 `--xiaoxi-pet-x`/5s；4×CPU 降速 rAF 回调用时 317ms/5s（原 498ms）；抽屉/模拟后台 rAF=0、清屏/绘制=0，恢复后 180 次 rAF/1.5s、x 正常续走无跳变（探针已删） |
+| 已知边界 | `xiaoxi_calm_sleep_relax_size_verify` 4 项失败源于前一轮待机/放松呼吸微动（绘制矩形小数/身高 114 vs 112），非本轮改动；`xiaoxi_once_patrol` 断言已废弃的 40 帧 relax/旧睡眠，已过时 |
+| 边界 | 仅 Edge headless 1280×720；未改后端/数据库/权限/评分/AI 抽屉布局；未新增依赖；未推送 |

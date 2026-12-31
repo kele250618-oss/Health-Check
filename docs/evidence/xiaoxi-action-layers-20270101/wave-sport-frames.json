@@ -1,31 +1,7 @@
 {
   "transition": [
     {
-      "t": 805,
-      "draw": {
-        "src": "bitmap",
-        "sx": 0,
-        "sw": 200,
-        "sh": 200,
-        "a": 1,
-        "d": 1,
-        "e": 1232,
-        "f": 708,
-        "alpha": 1,
-        "comp": "source-over"
-      },
-      "bbox": {
-        "minX": 1202,
-        "minY": 597,
-        "maxX": 1260,
-        "maxY": 708,
-        "width": 59,
-        "height": 112,
-        "count": 3938
-      }
-    },
-    {
-      "t": 844,
+      "t": 817,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -45,11 +21,11 @@
         "maxY": 708,
         "width": 59,
         "height": 113,
-        "count": 3989
+        "count": 3992
       }
     },
     {
-      "t": 869,
+      "t": 834,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -73,7 +49,7 @@
       }
     },
     {
-      "t": 905,
+      "t": 884,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -93,11 +69,11 @@
         "maxY": 708,
         "width": 59,
         "height": 113,
-        "count": 4010
+        "count": 4011
       }
     },
     {
-      "t": 932,
+      "t": 901,
       "draw": {
         "src": "bitmap",
         "sx": 0,
@@ -117,13 +93,13 @@
         "maxY": 708,
         "width": 59,
         "height": 113,
-        "count": 3971
+        "count": 3970
       }
     }
   ],
   "wave": [
     {
-      "t": 945,
+      "t": 919,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
@@ -131,7 +107,7 @@
         "sh": 448,
         "a": 0.3554,
         "d": 0.3554,
-        "e": 1231.147,
+        "e": 1231.503,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
@@ -139,15 +115,15 @@
       "bbox": {
         "minX": 1202,
         "minY": 596,
-        "maxX": 1262,
+        "maxX": 1263,
         "maxY": 708,
-        "width": 61,
+        "width": 62,
         "height": 113,
-        "count": 3965
+        "count": 3961
       }
     },
     {
-      "t": 1055,
+      "t": 1035,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
@@ -155,7 +131,7 @@
         "sh": 448,
         "a": 0.3564,
         "d": 0.3564,
-        "e": 1231.084,
+        "e": 1231.464,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
@@ -167,11 +143,11 @@
         "maxY": 708,
         "width": 62,
         "height": 114,
-        "count": 4005
+        "count": 4003
       }
     },
     {
-      "t": 1171,
+      "t": 1152,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
@@ -179,23 +155,23 @@
         "sh": 448,
         "a": 0.356,
         "d": 0.356,
-        "e": 1230.874,
+        "e": 1231.437,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1201,
+        "minX": 1202,
         "minY": 595,
-        "maxX": 1262,
+        "maxX": 1263,
         "maxY": 708,
         "width": 62,
         "height": 114,
-        "count": 4028
+        "count": 4029
       }
     },
     {
-      "t": 1305,
+      "t": 1285,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
@@ -203,23 +179,23 @@
         "sh": 448,
         "a": 0.3547,
         "d": 0.3547,
-        "e": 1230.691,
+        "e": 1231.501,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1201,
+        "minX": 1202,
         "minY": 596,
-        "maxX": 1262,
+        "maxX": 1263,
         "maxY": 708,
         "width": 62,
         "height": 113,
-        "count": 4020
+        "count": 4022
       }
     },
     {
-      "t": 1422,
+      "t": 1402,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
@@ -227,23 +203,23 @@
         "sh": 448,
         "a": 0.3543,
         "d": 0.3543,
-        "e": 1230.407,
+        "e": 1231.502,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1202,
+        "minX": 1203,
         "minY": 596,
-        "maxX": 1263,
+        "maxX": 1264,
         "maxY": 708,
         "width": 62,
         "height": 113,
-        "count": 3968
+        "count": 3962
       }
     },
     {
-      "t": 1539,
+      "t": 1519,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
@@ -251,23 +227,23 @@
         "sh": 448,
         "a": 0.3552,
         "d": 0.3552,
-        "e": 1230.179,
+        "e": 1231.427,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
       },
       "bbox": {
-        "minX": 1202,
+        "minX": 1203,
         "minY": 596,
-        "maxX": 1263,
+        "maxX": 1264,
         "maxY": 708,
         "width": 62,
         "height": 113,
-        "count": 4054
+        "count": 4043
       }
     },
     {
-      "t": 1656,
+      "t": 1636,
       "draw": {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
@@ -275,31 +251,7 @@
         "sh": 448,
         "a": 0.3562,
         "d": 0.3562,
-        "e": 1230.72,
-        "f": 708.64,
-        "alpha": 1,
-        "comp": "source-over"
-      },
-      "bbox": {
-        "minX": 1201,
-        "minY": 595,
-        "maxX": 1262,
-        "maxY": 708,
-        "width": 62,
-        "height": 114,
-        "count": 4021
-      }
-    },
-    {
-      "t": 1772,
-      "draw": {
-        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
-        "sx": 1344,
-        "sw": 192,
-        "sh": 448,
-        "a": 0.3562,
-        "d": 0.3562,
-        "e": 1230.92,
+        "e": 1231.296,
         "f": 708.64,
         "alpha": 1,
         "comp": "source-over"
@@ -311,13 +263,37 @@
         "maxY": 708,
         "width": 62,
         "height": 114,
-        "count": 3988
+        "count": 3996
+      }
+    },
+    {
+      "t": 1753,
+      "draw": {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "sw": 192,
+        "sh": 448,
+        "a": 0.3562,
+        "d": 0.3562,
+        "e": 1231.264,
+        "f": 708.64,
+        "alpha": 1,
+        "comp": "source-over"
+      },
+      "bbox": {
+        "minX": 1202,
+        "minY": 595,
+        "maxX": 1263,
+        "maxY": 708,
+        "width": 62,
+        "height": 114,
+        "count": 3979
       }
     }
   ],
   "allWaveDraws": [
     {
-      "t": 945,
+      "t": 919,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -327,13 +303,13 @@
       "dh": 448,
       "a": 0.3554,
       "d": 0.3554,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 965,
+      "t": 935,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -343,13 +319,13 @@
       "dh": 448,
       "a": 0.3556,
       "d": 0.3556,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 971,
+      "t": 951,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -359,13 +335,13 @@
       "dh": 448,
       "a": 0.3558,
       "d": 0.3558,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 988,
+      "t": 968,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -375,13 +351,13 @@
       "dh": 448,
       "a": 0.3559,
       "d": 0.3559,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1005,
+      "t": 985,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -391,13 +367,13 @@
       "dh": 448,
       "a": 0.3561,
       "d": 0.3561,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1022,
+      "t": 1001,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -407,13 +383,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1038,
+      "t": 1018,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 0,
       "sy": 0,
@@ -423,13 +399,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1231.147,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1055,
+      "t": 1035,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -439,13 +415,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.084,
+      "e": 1231.464,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1081,
+      "t": 1051,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -455,13 +431,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.043,
+      "e": 1231.44,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1088,
+      "t": 1068,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -471,13 +447,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231.017,
+      "e": 1231.424,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1105,
+      "t": 1085,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -487,13 +463,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1231,
+      "e": 1231.414,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1122,
+      "t": 1102,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -503,13 +479,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1230.989,
+      "e": 1231.408,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1138,
+      "t": 1118,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -519,13 +495,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1230.982,
+      "e": 1231.404,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1155,
+      "t": 1135,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 192,
       "sy": 0,
@@ -535,13 +511,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1230.978,
+      "e": 1231.401,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1171,
+      "t": 1152,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -551,13 +527,13 @@
       "dh": 448,
       "a": 0.356,
       "d": 0.356,
-      "e": 1230.874,
+      "e": 1231.437,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1197,
+      "t": 1168,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -567,13 +543,13 @@
       "dh": 448,
       "a": 0.3559,
       "d": 0.3559,
-      "e": 1230.807,
+      "e": 1231.46,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1205,
+      "t": 1185,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -583,13 +559,13 @@
       "dh": 448,
       "a": 0.3557,
       "d": 0.3557,
-      "e": 1230.764,
+      "e": 1231.475,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1221,
+      "t": 1202,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -599,13 +575,13 @@
       "dh": 448,
       "a": 0.3556,
       "d": 0.3556,
-      "e": 1230.736,
+      "e": 1231.485,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1238,
+      "t": 1218,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -615,13 +591,13 @@
       "dh": 448,
       "a": 0.3554,
       "d": 0.3554,
-      "e": 1230.718,
+      "e": 1231.491,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1255,
+      "t": 1235,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -631,13 +607,13 @@
       "dh": 448,
       "a": 0.3552,
       "d": 0.3552,
-      "e": 1230.706,
+      "e": 1231.495,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1272,
+      "t": 1252,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -647,13 +623,13 @@
       "dh": 448,
       "a": 0.355,
       "d": 0.355,
-      "e": 1230.699,
+      "e": 1231.498,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1289,
+      "t": 1269,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 384,
       "sy": 0,
@@ -663,13 +639,13 @@
       "dh": 448,
       "a": 0.3549,
       "d": 0.3549,
-      "e": 1230.694,
+      "e": 1231.5,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1305,
+      "t": 1285,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -679,13 +655,13 @@
       "dh": 448,
       "a": 0.3547,
       "d": 0.3547,
-      "e": 1230.691,
+      "e": 1231.501,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1334,
+      "t": 1302,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -695,13 +671,13 @@
       "dh": 448,
       "a": 0.3546,
       "d": 0.3546,
-      "e": 1230.689,
+      "e": 1231.501,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1338,
+      "t": 1319,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -711,13 +687,13 @@
       "dh": 448,
       "a": 0.3545,
       "d": 0.3545,
-      "e": 1230.688,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1355,
+      "t": 1335,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -727,13 +703,13 @@
       "dh": 448,
       "a": 0.3544,
       "d": 0.3544,
-      "e": 1230.687,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1372,
+      "t": 1352,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -743,13 +719,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1230.686,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1389,
+      "t": 1369,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -759,13 +735,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1230.686,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1405,
+      "t": 1385,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 576,
       "sy": 0,
@@ -775,13 +751,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1230.686,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1422,
+      "t": 1402,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 768,
       "sy": 0,
@@ -791,29 +767,13 @@
       "dh": 448,
       "a": 0.3543,
       "d": 0.3543,
-      "e": 1230.407,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1449,
-      "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
-      "sx": 768,
-      "sy": 0,
-      "sw": 192,
-      "sh": 448,
-      "dw": 192,
-      "dh": 448,
-      "a": 0.3544,
-      "d": 0.3544,
-      "e": 1230.227,
-      "f": 708.64,
-      "alpha": 1,
-      "comp": "source-over"
-    },
-    {
-      "t": 1455,
+      "t": 1419,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 768,
       "sy": 0,
@@ -823,13 +783,29 @@
       "dh": 448,
       "a": 0.3544,
       "d": 0.3544,
-      "e": 1230.113,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1472,
+      "t": 1435,
+      "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+      "sx": 768,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3544,
+      "d": 0.3544,
+      "e": 1231.502,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1452,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 768,
       "sy": 0,
@@ -839,13 +815,13 @@
       "dh": 448,
       "a": 0.3545,
       "d": 0.3545,
-      "e": 1230.038,
+      "e": 1231.502,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1489,
+      "t": 1469,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 768,
       "sy": 0,
@@ -855,13 +831,13 @@
       "dh": 448,
       "a": 0.3547,
       "d": 0.3547,
-      "e": 1229.991,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1505,
+      "t": 1485,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 768,
       "sy": 0,
@@ -871,13 +847,13 @@
       "dh": 448,
       "a": 0.3548,
       "d": 0.3548,
-      "e": 1229.959,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1522,
+      "t": 1502,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 768,
       "sy": 0,
@@ -887,13 +863,13 @@
       "dh": 448,
       "a": 0.355,
       "d": 0.355,
-      "e": 1229.94,
+      "e": 1231.503,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1539,
+      "t": 1519,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 960,
       "sy": 0,
@@ -903,13 +879,29 @@
       "dh": 448,
       "a": 0.3552,
       "d": 0.3552,
-      "e": 1230.179,
+      "e": 1231.427,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1585,
+      "t": 1536,
+      "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+      "sx": 960,
+      "sy": 0,
+      "sw": 192,
+      "sh": 448,
+      "dw": 192,
+      "dh": 448,
+      "a": 0.3553,
+      "d": 0.3553,
+      "e": 1231.378,
+      "f": 708.64,
+      "alpha": 1,
+      "comp": "source-over"
+    },
+    {
+      "t": 1553,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 960,
       "sy": 0,
@@ -919,13 +911,13 @@
       "dh": 448,
       "a": 0.3555,
       "d": 0.3555,
-      "e": 1230.434,
+      "e": 1231.347,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1588,
+      "t": 1569,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 960,
       "sy": 0,
@@ -935,13 +927,13 @@
       "dh": 448,
       "a": 0.3557,
       "d": 0.3557,
-      "e": 1230.498,
+      "e": 1231.326,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1605,
+      "t": 1587,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 960,
       "sy": 0,
@@ -951,13 +943,13 @@
       "dh": 448,
       "a": 0.3559,
       "d": 0.3559,
-      "e": 1230.539,
+      "e": 1231.313,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1622,
+      "t": 1602,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 960,
       "sy": 0,
@@ -967,13 +959,13 @@
       "dh": 448,
       "a": 0.356,
       "d": 0.356,
-      "e": 1230.566,
+      "e": 1231.305,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1639,
+      "t": 1619,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 960,
       "sy": 0,
@@ -983,13 +975,13 @@
       "dh": 448,
       "a": 0.3561,
       "d": 0.3561,
-      "e": 1230.583,
+      "e": 1231.299,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1656,
+      "t": 1636,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -999,13 +991,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1230.72,
+      "e": 1231.296,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1684,
+      "t": 1653,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1015,13 +1007,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1230.809,
+      "e": 1231.293,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1689,
+      "t": 1670,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1031,13 +1023,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1230.866,
+      "e": 1231.292,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1706,
+      "t": 1686,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1047,13 +1039,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1230.903,
+      "e": 1231.291,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1723,
+      "t": 1703,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1063,13 +1055,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1230.927,
+      "e": 1231.29,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1739,
+      "t": 1719,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1079,13 +1071,13 @@
       "dh": 448,
       "a": 0.3564,
       "d": 0.3564,
-      "e": 1230.942,
+      "e": 1231.29,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1756,
+      "t": 1736,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1152,
       "sy": 0,
@@ -1095,13 +1087,13 @@
       "dh": 448,
       "a": 0.3563,
       "d": 0.3563,
-      "e": 1230.952,
+      "e": 1231.29,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1772,
+      "t": 1753,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1111,13 +1103,13 @@
       "dh": 448,
       "a": 0.3562,
       "d": 0.3562,
-      "e": 1230.92,
+      "e": 1231.264,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1800,
+      "t": 1769,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1127,13 +1119,13 @@
       "dh": 448,
       "a": 0.3561,
       "d": 0.3561,
-      "e": 1230.9,
+      "e": 1231.248,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1806,
+      "t": 1786,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1143,13 +1135,13 @@
       "dh": 448,
       "a": 0.356,
       "d": 0.356,
-      "e": 1230.887,
+      "e": 1231.237,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1823,
+      "t": 1803,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1159,13 +1151,13 @@
       "dh": 448,
       "a": 0.3558,
       "d": 0.3558,
-      "e": 1230.878,
+      "e": 1231.231,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1840,
+      "t": 1820,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1175,13 +1167,13 @@
       "dh": 448,
       "a": 0.3556,
       "d": 0.3556,
-      "e": 1230.873,
+      "e": 1231.226,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1856,
+      "t": 1836,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1191,13 +1183,13 @@
       "dh": 448,
       "a": 0.3555,
       "d": 0.3555,
-      "e": 1230.869,
+      "e": 1231.223,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1874,
+      "t": 1853,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1207,13 +1199,13 @@
       "dh": 448,
       "a": 0.3553,
       "d": 0.3553,
-      "e": 1230.867,
+      "e": 1231.222,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"
     },
     {
-      "t": 1889,
+      "t": 1870,
       "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
       "sx": 1344,
       "sy": 0,
@@ -1223,7 +1215,7 @@
       "dh": 448,
       "a": 0.3551,
       "d": 0.3551,
-      "e": 1230.866,
+      "e": 1231.22,
       "f": 708.64,
       "alpha": 1,
       "comp": "source-over"

@@ -376,15 +376,29 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const pressed = ref(false)
   const hovering = ref(false)
   let fabEl: HTMLElement | null = null
+  /** 逐帧巡逻写入去重：x/y/scale 未变化时不重复写样式；transform 仅在尚未切到 var() 模板或缩放变化时写一次。 */
+  let lastAlignedX: number | undefined
+  let lastAlignedY: number | undefined
+  let lastAlignedScale: number | undefined
   const canvasMotion: XiaoXiPetApi['canvasMotion'] = {
     enabled: false,
     align(x, y) {
-      if (fabEl && !edgeTab.value) {
-        // 写入 CSS 变量，供 fabStyle 的编译期 transform 模板引用：
-        // 组件因帧号/文案重渲染时 Vue 只会重新套用同一个 var() 模板，不会用陈旧 base.x 覆盖逐帧位移。
+      if (!fabEl || edgeTab.value) return
+      // 写入 CSS 变量，供 fabStyle 的编译期 transform 模板引用：
+      // 组件因帧号/文案重渲染时 Vue 只会重新套用同一个 var() 模板，不会用陈旧 base.x 覆盖逐帧位移。
+      if (lastAlignedX !== x) {
         fabEl.style.setProperty('--xiaoxi-pet-x', `${x}px`)
+        lastAlignedX = x
+      }
+      if (lastAlignedY !== y) {
         fabEl.style.setProperty('--xiaoxi-pet-y', `${y}px`)
+        lastAlignedY = y
+      }
+      // 巡逻态 fabStyle 已输出 translate3d(var(--xiaoxi-pet-x), var(--xiaoxi-pet-y), 0) scale(...)，
+      // 后续每帧只需更新变化的 CSS 变量；仅在首次进入巡逻/缩放变化/被非 var 模板覆盖时重写 transform。
+      if (lastAlignedScale !== scale.value || !fabEl.style.transform.includes('var(--xiaoxi-pet-x')) {
         fabEl.style.transform = `translate3d(var(--xiaoxi-pet-x), var(--xiaoxi-pet-y), 0) scale(${scale.value})`
+        lastAlignedScale = scale.value
       }
     },
   }
@@ -1109,13 +1123,19 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     return null
   })
   const loopIndex = ref(0)
-  let loopTimer: number | undefined
+  let loopRaf: number | undefined
   let loopSignature = ''
+  let loopElapsedMs = 0
+  let loopIntervalMs = 0
+  let loopFrameCount = 0
   function stopLoopTicker(): void {
-    if (loopTimer !== undefined) {
-      window.clearTimeout(loopTimer)
-      loopTimer = undefined
+    if (loopRaf !== undefined && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(loopRaf)
     }
+    loopRaf = undefined
+    loopElapsedMs = 0
+    loopIntervalMs = 0
+    loopFrameCount = 0
   }
   function resolveLoopFrames(name: FrameLoopName | null): readonly XiaoXiPetFrame[] {
     if (!name) return []
@@ -1130,7 +1150,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const RUN_STEP_INTERVAL_MS = 110
   watch(
     () => {
-      // 后台标签页暂停帧切换定时器；回前台由签名恢复触发重新计时。
+      // 后台标签页暂停帧切换；回前台由签名恢复触发重新计时（rAF 回到前台后重置基准）。
       if (pageHidden.value) return ''
       const name = activeLoopName.value
       if (!name) return ''
@@ -1141,32 +1161,46 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       stopLoopTicker()
       loopIndex.value = 0
       loopSignature = signature
-      if (!signature || typeof window === 'undefined') return
+      if (!signature || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return
       const [name, keys] = signature.split(':')
       const frames = keys.split(',') as XiaoXiPetFrame[]
       if (frames.length <= 1) return
       const loopName = name as FrameLoopName
-      const scheduleNext = () => {
-        if (disposed || loopSignature !== signature) return
-        const delay = loopName === 'walk'
-          ? WALK_STEP_INTERVAL_MS
-          : loopName === 'run'
-            ? RUN_STEP_INTERVAL_MS
-            : loopName === 'stream'
-              ? 620
-              : loopName === 'analyze'
-                ? 760
-                : loopName === 'presetFocus'
-                  ? 900
-                  : 1150
-        loopTimer = window.setTimeout(() => {
-          loopTimer = undefined
-          if (disposed || loopSignature !== signature) return
-          loopIndex.value = (loopIndex.value + 1) % frames.length
-          scheduleNext()
-        }, delay)
+      loopIntervalMs = loopName === 'walk'
+        ? WALK_STEP_INTERVAL_MS
+        : loopName === 'run'
+          ? RUN_STEP_INTERVAL_MS
+          : loopName === 'stream'
+            ? 620
+            : loopName === 'analyze'
+              ? 760
+              : loopName === 'presetFocus'
+                ? 900
+                : 1150
+      loopFrameCount = frames.length
+      loopElapsedMs = 0
+      let lastTs = 0
+      let firstTick = true
+      const tick = (ts: number): void => {
+        loopRaf = undefined
+        if (disposed || loopSignature !== signature || pageHidden.value) return
+        // 以启动时刻为时间基准：首帧回调也计入约 1 帧（≤16ms）的已过时长，
+        // 避免循环启动到首帧之间被“吃掉”一帧导致首帧切换偏晚。
+        if (firstTick) {
+          firstTick = false
+          lastTs = ts - 16
+        }
+        // 帧相位由独立时间累加器推进，dt 钳制 ≤50ms；与位移完全解耦，页面卡顿/后台切回不跳帧。
+        const delta = Math.min(50, Math.max(0, ts - lastTs))
+        lastTs = ts
+        loopElapsedMs += delta
+        while (loopElapsedMs >= loopIntervalMs) {
+          loopElapsedMs -= loopIntervalMs
+          loopIndex.value = (loopIndex.value + 1) % loopFrameCount
+        }
+        loopRaf = window.requestAnimationFrame(tick)
       }
-      scheduleNext()
+      loopRaf = window.requestAnimationFrame(tick)
     },
     { immediate: true },
   )

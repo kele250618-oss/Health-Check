@@ -6,13 +6,13 @@
       "sources": {
         "Bitmap:1600x800": 16
       },
-      "visible": 4554
+      "visible": 4486
     },
     "02-study-dragging": {
       "outfit": "study",
       "activity": "none",
       "sources": {
-        "Bitmap:1600x800": 15
+        "Bitmap:1600x800": 16
       },
       "visible": 4019
     },
@@ -22,7 +22,7 @@
       "sources": {
         "Bitmap:1600x800": 16
       },
-      "visible": 4480
+      "visible": 4522
     },
     "04-study-rest": {
       "outfit": "study",
@@ -30,15 +30,15 @@
       "sources": {
         "Bitmap:1120x896": 15
       },
-      "visible": 4921
+      "visible": 4859
     },
     "05-study-leisure": {
       "outfit": "study",
       "activity": "leisure",
       "sources": {
-        "Bitmap:1344x756": 17
+        "Bitmap:1344x756": 16
       },
-      "visible": 4192
+      "visible": 4094
     },
     "06-rest-idle": {
       "outfit": "rest",
@@ -46,7 +46,7 @@
       "sources": {
         "Bitmap:1344x756": 16
       },
-      "visible": 4299
+      "visible": 4245
     },
     "07-rest-dragging": {
       "outfit": "rest",

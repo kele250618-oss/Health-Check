@@ -459,30 +459,18 @@ function advance(dt: number) {
 
 function tick(ts: number) {
   if (!renderer || disposed) return
-  raf = requestAnimationFrame(tick)
-  // 后台标签页：显式暂停推进与绘制并清空画布；visibilitychange/回前台时 resetClock，回前台不跳帧/不残影。
+  // 后台标签页：显式暂停推进与绘制并清空画布，同时取消 rAF；回前台由 visibilitychange 重新启动并 resetClock。
   if (typeof document !== 'undefined' && document.hidden) {
     if (!canvasPaused) {
       canvasPaused = true
       renderer.clear()
     }
-    previous = 0
+    stopSyncLoopForInactive()
     return
   }
-  // 统一 dt 钳制：最多 50ms（0.05s），与 WalkController/FSM 一致；后台切回或掉帧时不会一步跨多帧。
-  const dt = previous ? clampPetDeltaMs(ts - previous, config.renderer.maxDeltaTimeMs) : 0
-  previous = ts
-  lastNowMs = ts
-  if (!sample) sample = ts
-  if (ts - sample >= 500) {
-    fps = Math.round(frames * 10000 / (ts - sample)) / 10
-    frames = 0
-    sample = ts
-  }
-  frames++
   const hide = props.drawerOpen || pet.hidden.value || pet.edgeTab.value
   if (hide) {
-    // 抽屉/隐藏/收边/暂停期间：立即清空整幅画布一次，绝不保留上一帧造成“暂停残影/重影”。
+    // 抽屉/隐藏/收边/暂停期间：立即清空整幅画布一次，绝不保留上一帧造成“暂停残影/重影”，并停止 rAF。
     if (!canvasPaused) {
       canvasPaused = true
       if (props.renderVisual) renderer.clear()
@@ -495,8 +483,21 @@ function tick(ts: number) {
       visualNotified = true
       emit('visual-ready', true)
     }
+    stopSyncLoopForInactive()
     return
   }
+  raf = requestAnimationFrame(tick)
+  // 统一 dt 钳制：最多 50ms（0.05s），与 WalkController/FSM 一致；后台切回或掉帧时不会一步跨多帧。
+  const dt = previous ? clampPetDeltaMs(ts - previous, config.renderer.maxDeltaTimeMs) : 0
+  previous = ts
+  lastNowMs = ts
+  if (!sample) sample = ts
+  if (ts - sample >= 500) {
+    fps = Math.round(frames * 10000 / (ts - sample)) / 10
+    frames = 0
+    sample = ts
+  }
+  frames++
   hidden = false
   canvasPaused = false
   advance(dt)
@@ -612,6 +613,34 @@ function startRenderLoop(allowProcedural = false): void {
   raf = requestAnimationFrame(tick)
 }
 
+/** 非动画态（抽屉/隐藏/收边/后台）取消状态同步 rAF，避免后台继续空转；恢复时由 watcher/visibilitychange 重启。 */
+function stopSyncLoopForInactive(): void {
+  if (raf) {
+    cancelAnimationFrame(raf)
+    raf = 0
+  }
+  loopStarted = false
+  previous = 0
+}
+
+function isSyncPausedState(): boolean {
+  return props.drawerOpen || pet.hidden.value || pet.edgeTab.value || (typeof document !== 'undefined' && Boolean(document.hidden))
+}
+
+function resumeSyncLoopIfVisible(): void {
+  if (disposed || !renderer || isSyncPausedState()) return
+  startRenderLoop(!renderer.hasAtlas)
+}
+
+function onVisibilityChange(): void {
+  resetClock()
+  if (typeof document !== 'undefined' && document.hidden) {
+    stopSyncLoopForInactive()
+    return
+  }
+  resumeSyncLoopIfVisible()
+}
+
 let atlasRequest = 0
 let waveRequest = 0
 /**
@@ -664,6 +693,14 @@ async function applyPatrolAtlas(outfit: string): Promise<void> {
   if (!renderer || renderer !== current || request !== patrolRequest) return
   if (typeof current.clearPatrolAtlas === 'function') current.clearPatrolAtlas()
 }
+// 抽屉/隐藏/收边切换：隐藏态由 tick 取消 rAF 并清屏；恢复可见时重启状态同步循环（后台标签页由 visibilitychange 处理）。
+watch(
+  [() => props.drawerOpen, () => pet.hidden.value, () => pet.edgeTab.value],
+  () => {
+    if (isSyncPausedState()) return
+    resumeSyncLoopIfVisible()
+  },
+)
 watch(pet.outfit, () => {
   const switchingOutfit = pet.outfit.value
   atlasSwitching = true
@@ -756,7 +793,7 @@ onMounted(() => {
   resetPosition(false)
   // 只请求当前穿搭，由 PetRenderer 缓存已解码图集。
   window.addEventListener('resize', resize)
-  document.addEventListener('visibilitychange', resetClock)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   // Canvas 能力同步就绪（供引擎会话/持久化初始化）；视觉接管等图集首帧绘制完成后再由 visual-ready 通知。
   emit('ready', true)
   const initialOutfit = normalizeXiaoXiWardrobeOutfit(pet.outfit.value)
@@ -789,7 +826,7 @@ onBeforeUnmount(() => {
   waveStartMs = 0
   cancelAnimationFrame(raf)
   window.removeEventListener('resize', resize)
-  document.removeEventListener('visibilitychange', resetClock)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
   renderer?.destroy()
   renderer = undefined
 })

@@ -133,6 +133,15 @@ watch(() => props.pet.outfit?.value, () => {
 let raf = 0
 let loopStarted = false
 let disposed = false
+let mounted = false
+/** 页面可见性（暂停 rAF，回到前台重置 lastFrameTs 后恢复，避免累计时间过长跳帧）。 */
+const pageHidden = ref(typeof document !== 'undefined' ? document.hidden : false)
+/** 视口/DPR 只在 resize 时读取一次并缓存，rAF 热路径不再反复读取 window.inner* / devicePixelRatio。 */
+let viewportWidth = 1
+let viewportHeight = 1
+let viewportDpr = 1
+/** 可见画布复用的 2D 上下文（仅按 canvas 元素身份校验，避免每帧重复 getContext）。 */
+let rigCtx: CanvasRenderingContext2D | null = null
 
 function resize() {
   const el = canvasRef.value
@@ -140,6 +149,9 @@ function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const w = window.innerWidth || 1
   const h = window.innerHeight || 1
+  viewportWidth = w
+  viewportHeight = h
+  viewportDpr = dpr
   if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
     el.width = Math.round(w * dpr)
     el.height = Math.round(h * dpr)
@@ -477,6 +489,8 @@ function drawCalibratedActionSprite(input: CalibratedActionSpriteInput): void {
     },
     uniformScale: breathScale,
     reducedMotion: input.reducedMotion,
+    // 可见渲染层 drawFrame 已按 DPR 物理像素完成整幅 clearRect 与状态复位，这里不再重复全屏清屏。
+    clearBeforeDraw: false,
   })
 }
 
@@ -542,15 +556,29 @@ let swayClockMs = 0
 let lastLiftFrameKey = ''
 
 function drawFrame(nowMs: number) {
+  raf = 0
   if (disposed) return
-  raf = requestAnimationFrame(drawFrame)
+  // 抽屉打开 / 收起为侧边箭头 / 隐藏 / 后台标签页：不进入绘制热路径，直接挂起 rAF 并只清屏一次。
+  if (!canAnimate()) {
+    suspendRenderLoop()
+    return
+  }
 
   const el = canvasRef.value
-  if (!el) return
-  const ctx = el.getContext('2d')
-  if (!ctx) return
+  if (!el) {
+    loopStarted = false
+    return
+  }
+  // 缓存 2D 上下文（画布元素在组件生命周期内不变），避免每帧 getContext 查找；尺寸变化由 resize() 处理。
+  if (!rigCtx || rigCtx.canvas !== el) rigCtx = el.getContext('2d')
+  const ctx = rigCtx
+  if (!ctx) {
+    loopStarted = false
+    return
+  }
+  raf = requestAnimationFrame(drawFrame)
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const dpr = viewportDpr
   // 每帧整幅物理像素清屏（不依赖当前 transform），并显式复位 globalAlpha / globalCompositeOperation / 阴影 / filter，
   // 避免上一帧或上一图层的半透明/混合状态残留造成重影。
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -562,16 +590,11 @@ function drawFrame(nowMs: number) {
   ctx.filter = 'none'
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-  // 行走/轻晃使用 50ms 钳制 dt，避免后台切回一步跳变；
-  // 睡眠/运动休闲等一次性按帧定时动作改用真实墙钟增量（上限 250ms），
-  // 低帧率或偶发掉帧时跳过应过的帧而不是把动画整体拖慢（修复帧率/时长对不上）。
+  // 所有状态统一使用 ≤50ms 的钳制 dt：后台切回/掉帧后单步最多推进 50ms，不跨多帧、不跳位移、不跳帧。
   const rawDeltaMs = lastFrameTs ? Math.max(0, nowMs - lastFrameTs) : 0
   const dtMs = Math.min(rawDeltaMs, 50)
-  const actionDtMs = Math.min(rawDeltaMs, 250)
+  const actionDtMs = dtMs
   lastFrameTs = nowMs
-
-  // 抽屉打开 / 隐藏 / 收为侧边箭头时只保留 FAB 行为，画布彻底清空，避免残留精灵压住页面或位置错乱。
-  if (props.drawerOpen || props.pet.edgeTab.value || props.pet.hidden.value) return
 
   const scale = Number(props.pet.scale.value) || 1
   const visualSize = PET_VISUAL_SIZE * scale
@@ -593,8 +616,8 @@ function drawFrame(nowMs: number) {
     dragging: isDragging,
     edgeTab: Boolean(props.pet.edgeTab.value),
     hidden: Boolean(props.pet.hidden.value),
-    viewportWidth: window.innerWidth,
-    viewportHeight: window.innerHeight,
+    viewportWidth,
+    viewportHeight,
   })
   if (!anchor.visible) return
   const x = anchor.centerX
@@ -977,6 +1000,8 @@ function drawFrame(nowMs: number) {
     idleFps: outfit.manifest.fps?.idle ?? (outfit.staticIdle ? 3 : 3.5),
     idleFrames: outfit.manifest.animations?.idle?.frames?.length ?? 4,
     staticIdle: outfit.staticIdle,
+    // 四套穿搭的待机自然眨眼与呼吸节奏都按穿搭 id 种子独立调度（睁眼 idle_1 + 偶发短闭眼 idle_3）。
+    outfitId: packId,
   })
 
   if (display.frameKey !== lastLiftFrameKey) {
@@ -997,11 +1022,76 @@ function drawFrame(nowMs: number) {
   })
 }
 
+/** 当前是否应继续可见画布 rAF：抽屉/收起为侧边箭头/隐藏/后台标签页期间完全停止绘制。 */
+function canAnimate(): boolean {
+  return mounted
+    && !disposed
+    && !props.drawerOpen
+    && !props.pet.edgeTab.value
+    && !props.pet.hidden.value
+    && !pageHidden.value
+}
+
+/** 只清一次画布（挂起 rAF 时用），保持与逐帧绘制相同的 DPR 物理像素清屏与状态复位。 */
+function clearCanvasSurface(): void {
+  const el = canvasRef.value
+  if (!el) return
+  if (!rigCtx || rigCtx.canvas !== el) rigCtx = el.getContext('2d')
+  const ctx = rigCtx
+  if (!ctx) return
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, el.width, el.height)
+  ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.shadowBlur = 0
+  ctx.shadowColor = 'rgba(0, 0, 0, 0)'
+  ctx.filter = 'none'
+}
+
+/** 挂起可见画布：取消 rAF、清空一次画布并重置时间基准，恢复时不会累计时间跳帧。 */
+function suspendRenderLoop(): void {
+  if (raf) {
+    cancelAnimationFrame(raf)
+    raf = 0
+  }
+  loopStarted = false
+  lastFrameTs = 0
+  swayClockMs = 0
+  lastLiftFrameKey = ''
+  clearCanvasSurface()
+}
+
+function syncRenderLoop(): void {
+  if (!canAnimate()) {
+    suspendRenderLoop()
+    return
+  }
+  ensureRenderLoop()
+}
+
+function onVisibilityChange(): void {
+  pageHidden.value = typeof document !== 'undefined' ? Boolean(document.hidden) : false
+  if (!pageHidden.value) {
+    // 回到前台时重新读取一次视口/DPR（例如页面在后台期间窗口被移动/缩放），并重置时间基准。
+    resize()
+    lastFrameTs = 0
+    swayClockMs = 0
+    lastLiftFrameKey = ''
+  }
+  syncRenderLoop()
+}
+
 function ensureRenderLoop(): void {
-  if (disposed || loopStarted) return
+  if (disposed || loopStarted || !canAnimate()) return
   loopStarted = true
   raf = requestAnimationFrame(drawFrame)
 }
+
+// 抽屉打开 / 收起为侧边箭头 / 隐藏 / 页面可见性变化：立即停止或恢复 rAF（非动画状态不再每帧空转清屏）。
+watch(
+  () => [props.drawerOpen, props.pet.edgeTab.value, props.pet.hidden.value, pageHidden.value] as const,
+  () => syncRenderLoop(),
+)
 
 // 16 帧透明底摸摸头雪碧图（3072×448，192×448/帧，8 fps，播完一轮 2s 自动回到待机/巡逻）
 const HEADPAT_FRAME_W = 192
@@ -1075,6 +1165,9 @@ watch(
 )
 
 onMounted(() => {
+  mounted = true
+  pageHidden.value = typeof document !== 'undefined' ? Boolean(document.hidden) : false
+  document.addEventListener('visibilitychange', onVisibilityChange)
   sportRelaxAnimator.reset()
   void loadXiaoXiSportRelaxSheet().then(loaded => {
     if (disposed || !loaded) return
@@ -1130,10 +1223,12 @@ onMounted(() => {
   ensureSleepSheetLoaded('sport')
   ensureSleepSheetLoaded('review')
   ensureSleepSheetLoaded('rest')
+  syncRenderLoop()
 })
 
 onBeforeUnmount(() => {
   disposed = true
+  mounted = false
   loopStarted = false
   lastFrameTs = 0
   swayClockMs = 0
@@ -1147,6 +1242,8 @@ onBeforeUnmount(() => {
   sleepMotionClockMs = 0
   lastSleepPackId = null
   cancelAnimationFrame(raf)
+  raf = 0
+  document.removeEventListener('visibilitychange', onVisibilityChange)
   window.removeEventListener('resize', resize)
   outfitPack = null
   actionImages = null
@@ -1158,6 +1255,7 @@ onBeforeUnmount(() => {
   restSleepSheet = null
   reviewSleepSheet = null
   sleepSheetLoads.clear()
+  rigCtx = null
 })
 </script>
 
