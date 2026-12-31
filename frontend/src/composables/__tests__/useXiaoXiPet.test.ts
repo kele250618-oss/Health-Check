@@ -740,4 +740,45 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     }
     wrapper.unmount()
   })
+
+  it('行动流库：playAction 动作锁 / dt 钳制 / 播完回 idle / 冷却期内拒绝连点', async () => {
+    const wrapper = mount(PetHarness)
+    const vm = wrapper.vm as unknown as PetVm
+    await nextTick()
+    expect(vm.pet.actionState.value).toBe('idle')
+    expect(vm.pet.getActionFlowSnapshot()).toMatchObject({ playing: false, actionId: null })
+
+    expect(vm.pet.playAction('neutral_wave')).toBe(true)
+    expect(vm.pet.actionState.value).toBe('neutral_wave')
+    // 播放中动作锁：再点同条或另一条均拒绝
+    expect(vm.pet.playAction('happy')).toBe(false)
+    expect(vm.pet.actionRejectReason.value).toBe('locked')
+    expect(vm.pet.actionState.value).toBe('neutral_wave')
+
+    // 单次 5000ms（模拟切后台回来）只推进 50ms 上限
+    const big = vm.pet.tickActionFlow(5000)
+    expect(big.elapsedMs).toBe(50)
+    expect(vm.pet.actionState.value).toBe('neutral_wave')
+
+    // 继续按 50ms 推进到 800ms 播完：自动回 idle 并进入 350ms 冷却
+    for (let i = 0; i < 15; i += 1) vm.pet.tickActionFlow(50)
+    expect(vm.pet.actionState.value).toBe('idle')
+    expect(vm.pet.getActionFlowSnapshot()).toMatchObject({ playing: false, actionId: null, cooldownRemainingMs: 350 })
+    expect(vm.pet.playAction('happy')).toBe(false)
+    expect(vm.pet.actionRejectReason.value).toBe('cooldown')
+
+    // 冷却结束（7×50ms=350ms）后可再次触发另一条行动流
+    for (let i = 0; i < 7; i += 1) vm.pet.tickActionFlow(50)
+    expect(vm.pet.getActionFlowSnapshot().cooldownRemainingMs).toBe(0)
+    expect(vm.pet.playAction('happy')).toBe(true)
+    expect(vm.pet.actionState.value).toBe('happy')
+
+    // 未知行动流 id 被拒绝
+    wrapper.unmount()
+    const wrapper2 = mount(PetHarness)
+    const vm2 = wrapper2.vm as unknown as PetVm
+    expect(vm2.pet.playAction('not_exists')).toBe(false)
+    expect(vm2.pet.actionRejectReason.value).toBe('unknown')
+    wrapper2.unmount()
+  })
 })

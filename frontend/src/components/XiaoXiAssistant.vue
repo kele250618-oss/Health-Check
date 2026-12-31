@@ -316,17 +316,21 @@ const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, 
   const width = Math.min(292, Math.max(160, viewport.width - 12))
   const visual = pet.visualPosition.value
   const visualSize = pet.visualSize.value
+  // 桌宠 Canvas 视觉（128px）比命中框（96px）高出约 38px：问候气泡按视觉头顶让位，
+  // 避免气泡底边/「互动与换装」按钮盖住头顶命中区导致无法直接拎起桌宠。
+  const PET_VISUAL_TOP_OVERFLOW = 38
+  const visualTop = visual.y - PET_VISUAL_TOP_OVERFLOW
   const left = Math.min(
     Math.max(visual.x + visualSize.width - width, 8),
     Math.max(8, viewport.width - width - 8),
   )
-  const above = visual.y
-  const below = viewport.height - above - visualSize.height
+  const above = Math.max(0, visualTop)
+  const below = viewport.height - visual.y - visualSize.height
   if (above >= below) {
     return {
       left: `${left}px`,
-      bottom: `${viewport.height - visual.y + 10}px`,
-      maxHeight: `${Math.max(0, above - 14)}px`,
+      bottom: `${viewport.height - visualTop + 10}px`,
+      maxHeight: `${Math.max(0, visualTop - 14)}px`,
       width: `${width}px`,
     }
   }
@@ -2192,6 +2196,8 @@ onBeforeUnmount(() => {
   cursor: grab;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   -webkit-tap-highlight-color: transparent;
   font: inherit;
   transition:
@@ -2229,7 +2235,8 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-.xiaoxi-fab--dragging {
+.xiaoxi-fab--dragging,
+.xiaoxi-fab--lifted {
   cursor: grabbing;
   transition: none;
 }

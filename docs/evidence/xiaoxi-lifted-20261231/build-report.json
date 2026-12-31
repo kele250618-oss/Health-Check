@@ -1,0 +1,336 @@
+{
+  "outfits": {
+    "sport": {
+      "sheet": "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\sport\\spritesheet_all.png",
+      "size": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "frameCount": 33,
+      "uniqueCells": 23,
+      "transparentRatio": 0.8363,
+      "anchors": {
+        "ground": {
+          "x": 0.5,
+          "y": 1.0
+        },
+        "lifted": {
+          "x": 0.5,
+          "y": 0.14
+        }
+      },
+      "liftedFrames": [
+        "lifted_1",
+        "lifted_2",
+        "lifted_3",
+        "lifted_4"
+      ],
+      "animations": {
+        "idle": [
+          "idle_1",
+          "idle_2",
+          "idle_3",
+          "idle_4"
+        ],
+        "walk_r": [
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4"
+        ],
+        "walk_l": [
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4"
+        ],
+        "bump_turn_right": [
+          "bump_r_brake",
+          "bump_r_pivot",
+          "turn_front",
+          "turn_l"
+        ],
+        "bump_turn_left": [
+          "bump_l_brake",
+          "bump_l_pivot",
+          "turn_front",
+          "turn_r"
+        ],
+        "turn_right_to_left": [
+          "turn_r2l_1",
+          "turn_r2l_2",
+          "turn_r2l_3",
+          "turn_r2l_4",
+          "turn_r2l_5"
+        ],
+        "turn_left_to_right": [
+          "turn_l2r_1",
+          "turn_l2r_2",
+          "turn_l2r_3",
+          "turn_l2r_4",
+          "turn_l2r_5"
+        ],
+        "lifted": [
+          "lifted_1",
+          "lifted_2",
+          "lifted_3",
+          "lifted_4"
+        ]
+      },
+      "mouthMae": {
+        "idle_1": 0.0,
+        "idle_2": 0.0,
+        "idle_4": 0.0
+      }
+    },
+    "training": {
+      "sheet": "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\training\\spritesheet_all.png",
+      "size": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "frameCount": 33,
+      "uniqueCells": 17,
+      "transparentRatio": 0.8857,
+      "anchors": {
+        "ground": {
+          "x": 0.5,
+          "y": 1.0
+        },
+        "lifted": {
+          "x": 0.5,
+          "y": 0.14
+        }
+      },
+      "liftedFrames": [
+        "lifted_1",
+        "lifted_2",
+        "lifted_3",
+        "lifted_4"
+      ],
+      "animations": {
+        "idle": [
+          "idle_1",
+          "idle_2",
+          "idle_3",
+          "idle_4"
+        ],
+        "walk_r": [
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4"
+        ],
+        "walk_l": [
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4"
+        ],
+        "bump_turn_right": [
+          "bump_r_brake",
+          "bump_r_pivot",
+          "turn_front",
+          "turn_l"
+        ],
+        "bump_turn_left": [
+          "bump_l_brake",
+          "bump_l_pivot",
+          "turn_front",
+          "turn_r"
+        ],
+        "turn_right_to_left": [
+          "turn_r2l_1",
+          "turn_r2l_2",
+          "turn_r2l_3",
+          "turn_r2l_4",
+          "turn_r2l_5"
+        ],
+        "turn_left_to_right": [
+          "turn_l2r_1",
+          "turn_l2r_2",
+          "turn_l2r_3",
+          "turn_l2r_4",
+          "turn_l2r_5"
+        ],
+        "lifted": [
+          "lifted_1",
+          "lifted_2",
+          "lifted_3",
+          "lifted_4"
+        ]
+      }
+    },
+    "review": {
+      "sheet": "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\review\\spritesheet_all.png",
+      "size": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "frameCount": 33,
+      "uniqueCells": 17,
+      "transparentRatio": 0.8814,
+      "anchors": {
+        "ground": {
+          "x": 0.5,
+          "y": 1.0
+        },
+        "lifted": {
+          "x": 0.5,
+          "y": 0.14
+        }
+      },
+      "liftedFrames": [
+        "lifted_1",
+        "lifted_2",
+        "lifted_3",
+        "lifted_4"
+      ],
+      "animations": {
+        "idle": [
+          "idle_1",
+          "idle_2",
+          "idle_3",
+          "idle_4"
+        ],
+        "walk_r": [
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4"
+        ],
+        "walk_l": [
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4"
+        ],
+        "bump_turn_right": [
+          "bump_r_brake",
+          "bump_r_pivot",
+          "turn_front",
+          "turn_l"
+        ],
+        "bump_turn_left": [
+          "bump_l_brake",
+          "bump_l_pivot",
+          "turn_front",
+          "turn_r"
+        ],
+        "turn_right_to_left": [
+          "turn_r2l_1",
+          "turn_r2l_2",
+          "turn_r2l_3",
+          "turn_r2l_4",
+          "turn_r2l_5"
+        ],
+        "turn_left_to_right": [
+          "turn_l2r_1",
+          "turn_l2r_2",
+          "turn_l2r_3",
+          "turn_l2r_4",
+          "turn_l2r_5"
+        ],
+        "lifted": [
+          "lifted_1",
+          "lifted_2",
+          "lifted_3",
+          "lifted_4"
+        ]
+      }
+    },
+    "rest": {
+      "sheet": "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\rest\\spritesheet_all.png",
+      "size": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "frameCount": 33,
+      "uniqueCells": 17,
+      "transparentRatio": 0.8834,
+      "anchors": {
+        "ground": {
+          "x": 0.5,
+          "y": 1.0
+        },
+        "lifted": {
+          "x": 0.5,
+          "y": 0.14
+        }
+      },
+      "liftedFrames": [
+        "lifted_1",
+        "lifted_2",
+        "lifted_3",
+        "lifted_4"
+      ],
+      "animations": {
+        "idle": [
+          "idle_1",
+          "idle_2",
+          "idle_3",
+          "idle_4"
+        ],
+        "walk_r": [
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4"
+        ],
+        "walk_l": [
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4"
+        ],
+        "bump_turn_right": [
+          "bump_r_brake",
+          "bump_r_pivot",
+          "turn_front",
+          "turn_l"
+        ],
+        "bump_turn_left": [
+          "bump_l_brake",
+          "bump_l_pivot",
+          "turn_front",
+          "turn_r"
+        ],
+        "turn_right_to_left": [
+          "turn_r2l_1",
+          "turn_r2l_2",
+          "turn_r2l_3",
+          "turn_r2l_4",
+          "turn_r2l_5"
+        ],
+        "turn_left_to_right": [
+          "turn_l2r_1",
+          "turn_l2r_2",
+          "turn_l2r_3",
+          "turn_l2r_4",
+          "turn_l2r_5"
+        ],
+        "lifted": [
+          "lifted_1",
+          "lifted_2",
+          "lifted_3",
+          "lifted_4"
+        ]
+      }
+    }
+  },
+  "files": [
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\sport\\spritesheet_all.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\sport\\manifest.json",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\training\\spritesheet_all.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\training\\manifest.json",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\review\\spritesheet_all.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\review\\manifest.json",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\rest\\spritesheet_all.png",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\rest\\manifest.json",
+    "C:\\Users\\ASUS\\Desktop\\Health Check\\frontend\\public\\assets\\outfits\\outfits_manifest.json"
+  ]
+}

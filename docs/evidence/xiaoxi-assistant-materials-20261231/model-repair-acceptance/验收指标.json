@@ -1,0 +1,526 @@
+{
+  "character": "xiaoxi",
+  "date": "2026-12-31",
+  "status": "passed",
+  "model": {
+    "parts": 44,
+    "live_dir": "langcore-live2d-studio/public/characters/xiaoxi",
+    "snapshot": "2/qa/after_mouth_fix/xiaoxi",
+    "live_matches_snapshot_sha256": null,
+    "snapshotNote": "Snapshot captured 2026-12-31 12:50 with mouth cleanup; live was concurrently updated by another task's neck-bridge work afterward. Mouth-fix files parts/face_base.png and parts/mouth_closed.png match the snapshot SHA-256.",
+    "pack_matches_snapshot": true,
+    "frontHairUnified": true,
+    "armSwing": {
+      "in": 0.1,
+      "out": 0.26,
+      "keepInFrame": true
+    },
+    "zOrder": {
+      "lower_body_R": 2.0,
+      "lower_body_L": 2.1,
+      "arm_R": 2.3,
+      "arm_L": 2.4,
+      "hand_R": 2.5,
+      "hand_L": 2.6,
+      "pleated_skirt": 3,
+      "white_tshirt": 4,
+      "hair_side_R": 6.2,
+      "hair_side_L": 6.3,
+      "hoodie_jacket": 7,
+      "hoodie_charms": 8,
+      "smartwatch": 9,
+      "tablet_prop": 10
+    },
+    "changedPartsVsPreGusset": [
+      "rig.json",
+      "parts/hoodie_jacket.png"
+    ],
+    "hoodieJacketBounds": {
+      "x": 298,
+      "y": 554,
+      "w": 268,
+      "h": 264
+    },
+    "mouthFix": {
+      "changedPartsVsPreMouthFix": [
+        "parts/face_base.png",
+        "parts/mouth_closed.png"
+      ],
+      "rigUnchanged": true,
+      "rootCause": "face_base.png had a baked-in smile; mouth_closed.png duplicated the nose line; under head turn both layers deform from different anchors and ghost/double.",
+      "fix": "Inpaint baked smile out of face_base (Telea radius 4px); clear duplicate nose rows y0..14 in mouth_closed while keeping bounds unchanged.",
+      "poseMatrixChecked": {
+        "angleX": [
+          -30,
+          -15,
+          0,
+          15,
+          30
+        ],
+        "mouthOpenY": [
+          0,
+          0.5,
+          1
+        ],
+        "mouthForm": [
+          -1,
+          0,
+          1
+        ],
+        "total": 45,
+        "ghostingFound": false
+      },
+      "unrelatedLaterChanges": "After the mouth fix, live parts were re-baked at 13:09 (RGB-only volume shading + neck bridge; alpha unchanged) by parallel work documented in report sections 7-8."
+    },
+    "eyeFix": {
+      "version": "v2 (final); v1 rejected by user",
+      "problem": "静止姿态双眼略向内聚，观感有些斗鸡眼",
+      "rootCause": "两眼主高光位置不一致：右眼大光斑相对虹膜中心 +23px、贴住鼻侧眼白；左眼仅 +7px 悬在虹膜中部。原始美术两眼大光斑均在虹膜中心右侧 +19~21px（同一光源）。",
+      "v1Rejected": {
+        "summary": "眼眶整体外移 3px + 高光统一 +19px（已回退）",
+        "socketDx": {
+          "R": -3,
+          "L": 3
+        },
+        "highlightDx": {
+          "R": -7,
+          "L": 15
+        },
+        "eyeCenters": [
+          [
+            330,
+            420
+          ],
+          [
+            534,
+            420
+          ]
+        ],
+        "innerCornerGapPx": 115,
+        "irisCenterDistancePx": 204.6,
+        "rejectReason": "用户复核：眼眶外移后双眼过宽、中庭留白过大，观感更差"
+      },
+      "fix": "眼眶内收 2px（眼白/上下睫毛/闭眼层/眉毛同步）+ 虹膜相对原点位净外移 1px（相对眼眶外偏 3px）+ 主高光统一到各自虹膜中心右侧 +19px。仅改 rig.json bounds/pivot/eye centers，PNG 像素未变/未重采样。",
+      "changedFiles": [
+        "public/characters/xiaoxi/rig.json",
+        "fix_xiaoxi_rig.py (5.5 节 v2)"
+      ],
+      "partsPngChanged": false,
+      "faceCenterX": 432,
+      "socketDx": {
+        "R": 2,
+        "L": -2
+      },
+      "irisDx": {
+        "R": -1,
+        "L": 1
+      },
+      "highlightDx": {
+        "R": -5,
+        "L": 13
+      },
+      "browDx": {
+        "R": 2,
+        "L": -2
+      },
+      "boundsX": {
+        "eye_R_sclera": 287,
+        "eye_R_iris": 297,
+        "eye_R_highlight_main": 306,
+        "eye_R_lashes_upper": 259,
+        "eye_R_lashes_lower": 301,
+        "eye_R_closed": 259,
+        "brow_R": 284,
+        "eye_L_sclera": 481,
+        "eye_L_iris": 498,
+        "eye_L_highlight_main": 506,
+        "eye_L_lashes_upper": 478,
+        "eye_L_lashes_lower": 500,
+        "eye_L_closed": 479,
+        "brow_L": 485
+      },
+      "eyeCenters": {
+        "original": [
+          [
+            333,
+            420
+          ],
+          [
+            531,
+            420
+          ]
+        ],
+        "v1": [
+          [
+            330,
+            420
+          ],
+          [
+            534,
+            420
+          ]
+        ],
+        "after": [
+          [
+            335,
+            420
+          ],
+          [
+            529,
+            420
+          ]
+        ]
+      },
+      "metrics": {
+        "scleraApertureX": {
+          "original": {
+            "R": [
+              287,
+              377
+            ],
+            "L": [
+              486,
+              575
+            ]
+          },
+          "v1": {
+            "R": [
+              284,
+              374
+            ],
+            "L": [
+              489,
+              578
+            ]
+          },
+          "after": {
+            "R": [
+              289,
+              379
+            ],
+            "L": [
+              484,
+              573
+            ]
+          }
+        },
+        "innerCornerGapPx": {
+          "original": 109,
+          "v1": 115,
+          "after": 105
+        },
+        "irisCenterDistancePx": {
+          "original": 198.6,
+          "v1": 204.6,
+          "after": 200.6
+        },
+        "irisMarginPx_outer_nasal": {
+          "original": "13/14",
+          "v1": "13/14",
+          "after": "10/16-17"
+        },
+        "highlightOffsetFromIrisCenterPx": {
+          "original": {
+            "R": 23,
+            "L": 7
+          },
+          "v1": {
+            "R": 18.8,
+            "L": 19.2
+          },
+          "after": {
+            "R": 18.8,
+            "L": 19.2
+          }
+        }
+      },
+      "candidateSearch": {
+        "candidates": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "axis": "socket inward 0..3px x iris outward 0..4px x highlight +19px",
+        "chosen": "D (socket inward 2px, iris outward 3px)",
+        "dir": "2/qa/face_prop/cands"
+      }
+    },
+    "neckFix": {
+      "section": "报告 §7",
+      "problem": "歪头 + 张口时下巴与颈部连接处出现水平平切边和直角缺口（断层）。",
+      "rootCause": "原始美术里颈部画到 y≈555 即被平切，中部还有下凹到 y≈558 的弧形缺口；静息时被 face_base 下巴弧线（最低 y≈562）遮住，歪头/转头/仰俯/身体反向倾斜时暴露。",
+      "fix": "fix_xiaoxi_rig.py 第 7 节：取颈部第 562 行横截面向上延伸 64px 颈柱（y 492..555，顶部单侧收窄 5px、越靠上压暗 3.5%）；y556..558 弧形缺口逐列补成实心肤色（内部列 406..457，保留两侧描边）；紧贴切线 10px 内由逐列基准色平滑过渡到剖面。",
+      "bodyInnerBounds": {
+        "before": {
+          "x": 283,
+          "y": 553,
+          "w": 298,
+          "h": 574
+        },
+        "after": {
+          "x": 284,
+          "y": 491,
+          "w": 296,
+          "h": 635
+        }
+      },
+      "bodyInnerPivot": [
+        432,
+        574
+      ],
+      "otherPartsChanged": 0,
+      "metrics": {
+        "extremePosesCutVisible": {
+          "checked": 12,
+          "before": "多组可见切边/弧口/描边断头",
+          "after": 0
+        },
+        "strongSwing72CutVisible": {
+          "checked": 72,
+          "after": 0,
+          "maxDiffPxBeforeAfter": {
+            "value": 176,
+            "frame": "f042"
+          }
+        },
+        "restPoseNeckRegionDiff": "y556..620 最大差值 6，0 个像素差值 >6（静止外观不变）",
+        "stress96Errors": [],
+        "stress96BindingError": "与基线一致（见 stressTest.bindingErrorPx）"
+      },
+      "qaDir": "2/qa/neck_fix",
+      "snapshotAfterFix": "2/qa/after_neckfix/xiaoxi"
+    },
+    "volumeLighting": {
+      "section": "报告 §8",
+      "problem": "用户反馈五官看起来“有点病态”（面色发灰发白、缺刘海投影与颈部接触阴影、纸片感）。",
+      "bakedPartsPng": {
+        "script": "apply_xiaoxi_volume.py :: shade_model（由 fix_xiaoxi_rig.py 第 8 节调用）",
+        "parts": 24,
+        "change": "只烘焙 RGB 体积光影与接触阴影，alpha 逐字节不变（24/24 遮罩一致），bounds / 网格 / rig 未动"
+      },
+      "packRenderEnabled": {
+        "bangsShadow": {
+          "alpha": 0.22,
+          "offsetY": 10,
+          "soft": 5,
+          "depth": 16,
+          "color": [
+            0.36,
+            0.3,
+            0.42
+          ],
+          "singleLayer": true
+        },
+        "light": {
+          "dir": [
+            -0.32,
+            -0.45,
+            0.83
+          ],
+          "softCast": true,
+          "maxReach": 2.4
+        },
+        "neckShadow": {
+          "alpha": 0.3,
+          "color": [
+            0.33,
+            0.25,
+            0.36
+          ],
+          "soft": 6,
+          "depth": {
+            "face": 18,
+            "side": 10
+          }
+        },
+        "backHairShadow": {
+          "alpha": 0.25,
+          "color": [
+            0.34,
+            0.35,
+            0.4
+          ],
+          "offsetX": 2,
+          "offsetY": 8,
+          "soft": 10,
+          "depth": {
+            "face": 22,
+            "side": 14,
+            "bangs": 16
+          }
+        }
+      },
+      "verification": {
+        "extremePoseFaceSweep": {
+          "poses": 12,
+          "dir": "2/qa/face_live_1324",
+          "errors": [],
+          "result": "双眼/睫毛/眉/嘴位置一致，无错位、无眼白穿帮、无重影"
+        },
+        "liveRestFaceCompare": {
+          "render": "2/qa/face_live_rest_1345/rest.png",
+          "errors": [],
+          "result": "与原始美术合成图逐部位核对：虹膜大小与高光、腮红、嘴位一致"
+        },
+        "stress96": "见 stressTest / eyeFixStress（errors=[], 绑定误差持平）"
+      },
+      "note": "静止姿态_终版.png 取自较早的隔离快照（未带 live pack.render 的颈部/后发实时投影），与当前 live 静止渲染的差别仅限这些动态投影；live 实测以 2/qa/face_live_rest_1345/rest.png（图 14 右栏）为准。"
+    }
+  },
+  "stressTest": {
+    "tag": "after_mouth_stress",
+    "outDir": "2/qa/after_mouth_stress",
+    "canvas": {
+      "width": 864,
+      "height": 1152
+    },
+    "zoom": 0.94,
+    "fps": 24,
+    "frames": 96,
+    "errors": [],
+    "nonBackgroundBBox": {
+      "xMin": 16,
+      "xMax": 852,
+      "yMin": 52,
+      "yMax": 1093
+    },
+    "bindingErrorPx": {
+      "max": {
+        "watch_a1": 4.178179672449772e-05,
+        "watch_a2": 5.638095360858103e-05,
+        "tablet_a1": 4.042683025962813e-05,
+        "tablet_a2": 7.955101150164726e-05,
+        "handL_armL": 0.00974983805620535,
+        "handR_armR": 0.009448436109821025
+      },
+      "mean": {
+        "watch_a1": 2.4375474295335235e-05,
+        "watch_a2": 2.4728164935073528e-05,
+        "tablet_a1": 2.3126807203580946e-05,
+        "tablet_a2": 3.0680667762657504e-05,
+        "handL_armL": 0.00788922284996273,
+        "handR_armR": 0.007672287036904513
+      }
+    }
+  },
+  "baseline": {
+    "tag": "baseline094_stress",
+    "outDir": "2/qa/baseline094_stress",
+    "frames": 96,
+    "zoom": 0.94,
+    "errors": [],
+    "bindingErrorPx": "null (old 41-part rig has no hand_L layer)"
+  },
+  "checks": {
+    "tscNoEmit": "TSC_OK",
+    "characterDecoupling": "PASS (32 standalone packs, 0 hardcoded literals in src/)",
+    "fullBuild": "not run (pnpm unavailable on PATH)",
+    "gitCommitPush": "not performed"
+  },
+  "knownLimits": [
+    "lower_body_R/L are independent layers with own bounds/pivots/mesh, but no leg swing parameter, gait or IK was added; they follow body transform only.",
+    "frontHairUnified is a pack-level global switch; not regression-tested on all expressions/presets.",
+    "keepInFrame constrains arm layers only, not tablet_prop; tested only at zoom 0.94 and current swing amplitude.",
+    "Shoulder/armpit gusset is a fixed patch validated within current out=0.26 rad arm swing.",
+    "Old socks_shoes part no longer exists; external references to 41 parts or socks_shoes need updating."
+  ],
+  "deliverables": [
+    "关键帧修复前后对比.png",
+    "01_终版_96帧动作总览.png",
+    "02_细节_肩袖与手臂道具.png",
+    "03_细节_头发遮挡.png",
+    "04_细节_腿部与袜口.png",
+    "静止姿态_终版.png",
+    "05_嘴部重影修复前后对比.png",
+    "06_嘴部侧转与张口检查.png",
+    "07_眼距修复_脸部前后对比.png",
+    "08_眼距修复_眼部放大对比.png",
+    "09_眼距修复_多状态检查.png",
+    "10_眼距修复_96帧关键帧面部检查.png",
+    "11_颈部断层修复_极限姿态前后对比.png",
+    "12_颈部断层修复_强摆动前后对比.png",
+    "13_颈部断层修复_强摆动72帧全量抽检.png",
+    "14_五官修复_原画vs修复前后_面部对比.png",
+    "15_五官修复_12极限姿态面部抽检.png",
+    "终版_96帧预览.gif",
+    "验收报告.md",
+    "验收指标.json"
+  ],
+  "preMouthFixStress": "2/qa/final_delivery_stress",
+  "eyeFixStress": {
+    "tag": "eye_fix_v2",
+    "outDir": "2/qa/face_prop/stress_v2",
+    "snapshot": "2/qa/eye_fix/static (13:17 refreshed from live public/characters/xiaoxi and verified identical by file SHA-256)",
+    "frames": 96,
+    "errors": [],
+    "nonBackgroundBBox": {
+      "xMin": 16,
+      "xMax": 852,
+      "yMin": 52,
+      "yMax": 1092
+    },
+    "bindingErrorPx": {
+      "max": {
+        "watch_a1": 4.178179672449772e-05,
+        "watch_a2": 5.638095360858103e-05,
+        "tablet_a1": 4.042683025962813e-05,
+        "tablet_a2": 7.955101150164726e-05,
+        "handL_armL": 0.00974983805620535,
+        "handR_armR": 0.009448436109821025
+      },
+      "mean": {
+        "watch_a1": 2.4375474295335235e-05,
+        "watch_a2": 2.4728164935073528e-05,
+        "tablet_a1": 2.3126807203580946e-05,
+        "tablet_a2": 3.0680667762657504e-05,
+        "handL_armL": 0.00788922284996273,
+        "handR_armR": 0.007672287036904513
+      }
+    },
+    "eyeStates": [
+      "rest",
+      "blink_closed",
+      "half_blink",
+      "gaze_left",
+      "gaze_right",
+      "gaze_up",
+      "head_left_25",
+      "head_right_25",
+      "head_tilt"
+    ],
+    "eyeStatesOutDir": "2/qa/face_prop/states_v2",
+    "likeForLikeRefs": {
+      "orig": "2/qa/face_prop/refs/orig/rest.png",
+      "v1": "2/qa/face_prop/refs/v1/rest.png"
+    }
+  },
+  "eyeFixStressV1Deprecated": "2/qa/eye_fix/stress_iso (v1 outward shift, rejected)",
+  "deprecated": {
+    "eyeFixV1": {
+      "socketDx": {
+        "R": -3,
+        "L": 3
+      },
+      "highlightDx": {
+        "R": -7,
+        "L": 15
+      },
+      "stressOut": "2/qa/eye_fix/stress_iso",
+      "statesOut": "2/qa/eye_fix/states_iso"
+    }
+  },
+  "liveState": {
+    "checkedAt": "2026-12-31T14:22+08:00",
+    "rigMtime": "2026-12-31 13:17:34",
+    "rigSha256": "a7255fbf0499b5c44033eda46f9138d58ad8c73a908d512a2af1a6c1bfac3d74",
+    "packSha256": "6fbcbfd1e88467af330c8fb759efdcccc84df452726cddf0fdb969d6e417c608",
+    "rigContainsEyeFixV2": true,
+    "liveRestRender": "2/qa/face_live_rest_1345/rest.png",
+    "note": "live rig unchanged since 13:17:34 (eye-fix v2); live pack.render carries dynamic bangs/neck/back-hair shadows and key light added in section 8."
+  }
+}

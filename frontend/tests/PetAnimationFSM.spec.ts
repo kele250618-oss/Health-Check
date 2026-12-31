@@ -25,10 +25,18 @@ describe('PetAnimationFSM v5', () => {
       cells.add(x + ',' + y);
     }
     expect(cells.size).toBe(32);
-    expect(Object.keys(cfg.states)).toHaveLength(17);
+    // 17 个既有状态 + 新增拎起悬空状态 lifted。
+    expect(Object.keys(cfg.states)).toHaveLength(18);
     for (const state of Object.values(timeline.states)) {
       expect(state.frames.length).toBeGreaterThan(0);
-      for (const name of state.frames) expect(Object.hasOwn(sheet.frames, name), name).toBe(true);
+      for (const name of state.frames) {
+        // lifted 帧属于新穿搭图集（public/assets/outfits/<id>/manifest.json），不在旧 v4 图集内。
+        if (state === timeline.states.lifted) {
+          expect(['lifted_1', 'lifted_2', 'lifted_3', 'lifted_4']).toContain(name);
+          continue;
+        }
+        expect(Object.hasOwn(sheet.frames, name), name).toBe(true);
+      }
       expect(existsSync(file(state.fallbackVideo)), state.fallbackVideo).toBe(true);
       if (state.nextState) expect(Object.hasOwn(cfg.states, state.nextState)).toBe(true);
     }

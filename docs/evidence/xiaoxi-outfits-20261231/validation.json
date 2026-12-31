@@ -1,0 +1,143 @@
+{
+  "root": {
+    "version": "2.0.0",
+    "anchor": {
+      "x": 0.5,
+      "y": 1.0
+    },
+    "baselineY": 189,
+    "grid": [
+      8,
+      4,
+      200,
+      200
+    ]
+  },
+  "outfits": {
+    "sport": {
+      "pngSize": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "isRGBA": true,
+      "grid1600x800": true,
+      "transparentRatio": 0.8341,
+      "opaqueRatio": 0.1329,
+      "softEdgeRatio": 0.033,
+      "cornerAlphaZero": true,
+      "manifestFrames": 29,
+      "manifestFrameCount": 29,
+      "baselineY": 189,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "badFrames": [],
+      "distinctWalkRFrames": 4,
+      "walkLMirrorsWalkR": null,
+      "animFps": {
+        "idle": 3.5,
+        "walk": 8,
+        "turn": 9
+      },
+      "sheetPath": "./sport/spritesheet_all.png",
+      "manifestPath": "./sport/manifest.json",
+      "ok": true
+    },
+    "training": {
+      "pngSize": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "isRGBA": true,
+      "grid1600x800": true,
+      "transparentRatio": 0.9165,
+      "opaqueRatio": 0.0662,
+      "softEdgeRatio": 0.0173,
+      "cornerAlphaZero": true,
+      "manifestFrames": 29,
+      "manifestFrameCount": 29,
+      "baselineY": 189,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "badFrames": [],
+      "distinctWalkRFrames": 4,
+      "walkLMirrorsWalkR": true,
+      "animFps": {
+        "idle": 3.0,
+        "walk": 8,
+        "turn": 9
+      },
+      "sheetPath": "./training/spritesheet_all.png",
+      "manifestPath": "./training/manifest.json",
+      "ok": true
+    },
+    "review": {
+      "pngSize": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "isRGBA": true,
+      "grid1600x800": true,
+      "transparentRatio": 0.9135,
+      "opaqueRatio": 0.0692,
+      "softEdgeRatio": 0.0174,
+      "cornerAlphaZero": true,
+      "manifestFrames": 29,
+      "manifestFrameCount": 29,
+      "baselineY": 189,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "badFrames": [],
+      "distinctWalkRFrames": 4,
+      "walkLMirrorsWalkR": true,
+      "animFps": {
+        "idle": 3.0,
+        "walk": 8,
+        "turn": 9
+      },
+      "sheetPath": "./review/spritesheet_all.png",
+      "manifestPath": "./review/manifest.json",
+      "ok": true
+    },
+    "rest": {
+      "pngSize": [
+        1600,
+        800
+      ],
+      "mode": "RGBA",
+      "isRGBA": true,
+      "grid1600x800": true,
+      "transparentRatio": 0.9144,
+      "opaqueRatio": 0.0688,
+      "softEdgeRatio": 0.0168,
+      "cornerAlphaZero": true,
+      "manifestFrames": 29,
+      "manifestFrameCount": 29,
+      "baselineY": 189,
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "badFrames": [],
+      "distinctWalkRFrames": 4,
+      "walkLMirrorsWalkR": true,
+      "animFps": {
+        "idle": 3.0,
+        "walk": 8,
+        "turn": 9
+      },
+      "sheetPath": "./rest/spritesheet_all.png",
+      "manifestPath": "./rest/manifest.json",
+      "ok": true
+    }
+  },
+  "allOk": true
+}

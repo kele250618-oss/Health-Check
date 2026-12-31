@@ -20,6 +20,7 @@ frontend/.env.local
 # 构建产物
 backend/target/
 frontend/dist/
+frontend/dist_prev_*/
 frontend/node_modules/
 frontend/.vite/
 tests/e2e/node_modules/

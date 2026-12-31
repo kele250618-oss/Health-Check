@@ -1,0 +1,65 @@
+{
+  "01-study-idle": {
+    "outfit": "study",
+    "state": "idle",
+    "activity": "none",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 54
+    }
+  },
+  "02-study-dragging": {
+    "outfit": "study",
+    "state": "idle",
+    "activity": "none",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 60
+    }
+  },
+  "03-study-after-drag": {
+    "outfit": "study",
+    "state": "idle",
+    "activity": "none",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 60
+    }
+  },
+  "04-study-rest": {
+    "outfit": "study",
+    "state": "idle",
+    "activity": "rest",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 60
+    }
+  },
+  "05-study-leisure": {
+    "outfit": "study",
+    "state": "idle",
+    "activity": "leisure",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 60
+    }
+  },
+  "06-rest-idle": {
+    "outfit": "rest",
+    "state": "idle",
+    "activity": "leisure",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 60
+    }
+  },
+  "07-rest-dragging": {
+    "outfit": "rest",
+    "state": "idle",
+    "activity": "leisure",
+    "patrolState": "idle",
+    "sources": {
+      "Bitmap:1600x800": 60
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "version": "2.1.0",
+  "source": "小析二次元三视图与走路模板",
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "anchors": {
+    "ground": {
+      "x": 0.5,
+      "y": 1.0
+    },
+    "lifted": {
+      "x": 0.5,
+      "y": 0.14
+    }
+  },
+  "baselineY": 189,
+  "scaleMode": "aspectFit",
+  "cellWidth": 200,
+  "cellHeight": 200,
+  "columns": 8,
+  "rows": 4,
+  "defaultOutfitId": "sport",
+  "fps": {
+    "idle": 3.5,
+    "walk": 8,
+    "turn": 9,
+    "lifted": 8
+  },
+  "outfits": {
+    "sport": {
+      "id": "sport",
+      "label": "运动装",
+      "spritesheet": "./sport/spritesheet_all.png",
+      "manifest": "./sport/manifest.json",
+      "cellWidth": 200,
+      "cellHeight": 200,
+      "columns": 8,
+      "rows": 4,
+      "frames": 33
+    },
+    "training": {
+      "id": "training",
+      "label": "训练装",
+      "spritesheet": "./training/spritesheet_all.png",
+      "manifest": "./training/manifest.json",
+      "cellWidth": 200,
+      "cellHeight": 200,
+      "columns": 8,
+      "rows": 4,
+      "frames": 33
+    },
+    "review": {
+      "id": "review",
+      "label": "复习装",
+      "spritesheet": "./review/spritesheet_all.png",
+      "manifest": "./review/manifest.json",
+      "cellWidth": 200,
+      "cellHeight": 200,
+      "columns": 8,
+      "rows": 4,
+      "frames": 33
+    },
+    "rest": {
+      "id": "rest",
+      "label": "休息装",
+      "spritesheet": "./rest/spritesheet_all.png",
+      "manifest": "./rest/manifest.json",
+      "cellWidth": 200,
+      "cellHeight": 200,
+      "columns": 8,
+      "rows": 4,
+      "frames": 33
+    }
+  }
+}

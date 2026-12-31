@@ -311,6 +311,14 @@ function debugReset(): void {
   refreshStats()
 }
 
+function debugAction(actionId: 'neutral_wave' | 'happy' | 'angry_pout' | 'sad'): void {
+  const ok = props.pet.playAction?.(actionId) ?? false
+  stats.autoNote = ok
+    ? `行动流 ${actionId} 播放中`
+    : `行动流 ${actionId} 已拒绝（${props.pet.actionRejectReason?.value ?? 'locked'}）`
+  refreshStats()
+}
+
 // ---------------------------------------------------------------- 既有行为桥接（仅状态级 watch，不逐帧）
 
 watch(
@@ -500,6 +508,10 @@ const patrolPlanSummary = computed(() => {
         <button type="button" data-debug-action="wake" data-testid="pet-debug-wake" @click="debugWake">唤醒</button>
         <button type="button" data-debug-action="fall" data-testid="pet-debug-fall" @click="debugFall">触发跌落</button>
         <button type="button" data-debug-action="reset" data-testid="pet-debug-reset" @click="debugReset">重置位置</button>
+        <button type="button" data-debug-action="neutral_wave" data-testid="pet-debug-action-neutral-wave" @click="debugAction('neutral_wave')">轻柔招呼</button>
+        <button type="button" data-debug-action="happy" data-testid="pet-debug-action-happy" @click="debugAction('happy')">开心喜乐</button>
+        <button type="button" data-debug-action="angry_pout" data-testid="pet-debug-action-angry-pout" @click="debugAction('angry_pout')">认真提醒</button>
+        <button type="button" data-debug-action="sad" data-testid="pet-debug-action-sad" @click="debugAction('sad')">低落难过</button>
       </div>
       <p v-if="!stats.supported" class="xiaoxi-pet-debug__warn">当前环境不支持 Canvas 2D，已回退既有 DOM 精灵层。</p>
       <p v-else-if="stats.autoNote" class="xiaoxi-pet-debug__note">{{ stats.autoNote }}</p>

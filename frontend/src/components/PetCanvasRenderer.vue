@@ -39,11 +39,11 @@ const config = timeline as PetTimelineConfig
 const pet = props.pet
 const labels = {
   greet_chat: '问候', think_analyze: '分析', emotions_happy: '开心',
-  emotions_negative: '惊讶', exhausted_hydrate: '休息补水',
+  emotions_negative: '惊讶', exhausted_hydrate: '休息补水', lifted: '拎起',
 }
 const motionKeys = {
   greet_chat: 'happy', think_analyze: 'thinking', emotions_happy: 'happy',
-  emotions_negative: 'idle', exhausted_hydrate: 'idle',
+  emotions_negative: 'idle', exhausted_hydrate: 'idle', lifted: 'idle',
 } as const
 function motionKey(state: PetStateId): PetAnimationStateId {
   return state in motionKeys ? motionKeys[state as keyof typeof motionKeys] : state as PetAnimationStateId
@@ -79,6 +79,8 @@ let lastPatrolFrameGuardOk = true
 /** 画布已因暂停/隐藏/后台而清空；恢复时先重绘，避免残留上一帧（重影）。 */
 let canvasPaused = false
 let touched = false, restored = false, pendingGrab = false, dragging = false, hidden = false
+/** 拎起悬空（新 lifted 状态）是否由外层指针层驱动：与旧 grabbed 自由悬浮路径分开，保留旧测试语义。 */
+let liftActive = false
 /** 切换穿搭后等待新图集加载完成；期间清空画布并暂停绘制，绝不沿用旧穿搭图集画出串色帧。 */
 let atlasSwitching = false
 /** 图集就绪前不启动 Canvas 帧循环，避免首屏绘制程序化绿色占位球；由 DOM 精灵无缝兜底。 */
@@ -239,6 +241,41 @@ function releaseFromExternal() {
   signal('dragEnd')
 }
 /**
+ * 拎起悬空（lifted）入口：位置仍由外层指针层写入 visualPosition，这里只接管旧 FSM 状态/动作锁/帧时钟，
+ * 供调试快照与隐藏层保持同帧。与 grabbed/releaseDragInPlace 自由悬浮路径互不影响。
+ */
+function startLiftExternal() {
+  if (snap.state === 'falling' || snap.state === 'impact_fall') {
+    resetPosition(false)
+  }
+  touched = true
+  ambientLatch = null
+  liftActive = true
+  const a = anchor()
+  fsm.startLift(a.x, a.y)
+  if (pet.liftFrameKey?.value) fsm.setLiftFrameKey(pet.liftFrameKey.value)
+  snap = fsm.getSnapshot()
+  blanket = groundBlanket()
+  signal('dragStart')
+}
+/** 松手/取消：高于地面基线时交给 FSM falling（重力 980px/s² 落回地面基线），落地后恢复 idle。 */
+function releaseLiftExternal() {
+  if (!liftActive) return
+  liftActive = false
+  if (snap.state === 'lifted') {
+    fsm.releaseLift()
+  }
+  snap = fsm.getSnapshot()
+  signal('dragEnd')
+}
+/** 指针层已落地（切回底部锚点 + idle/散步）：旧层清回 idle，等待下一次拎起。 */
+function finishLiftExternal() {
+  if (liftActive) releaseLiftExternal()
+  if (fallPhase(snap.state) || snap.state === 'lifted') {
+    resetPosition(false)
+  }
+}
+/**
  * 还原服务端状态。
  *
  * 只恢复服务端独有的睡着/被子状态；x / y / facing / scale 有意以本地为准：
@@ -329,6 +366,10 @@ function getSnapshot() {
     patrolIdleRemainingMs: pet.patrolIdleRemainingMs?.value ?? 0,
     blink: renderer?.currentBlinkAmount ?? 0, blinkTotal: renderer?.blinkTotal ?? 0,
     supported: !!renderer, running: !!raf, externalDragging: dragging, restored, hidden, pendingGrab,
+    lifted: liftActive || snap.state === 'lifted', liftActionLock: fsm.liftActionLock,
+    liftFrameKey: pet.liftFrameKey?.value ?? snap.liftFrameKey, liftPhase: snap.liftPhase,
+    liftElapsedMs: Math.round(snap.liftElapsedMs), liftVx: Math.round(snap.liftVx),
+    liftFalling: Boolean(pet.liftFalling?.value),
     reducedMotion: pet.reducedMotion?.value ?? false, chain: sleepPhase(state) ? 'sleep_with_blanket' : fallPhase(state) ? 'drag_and_drop' : 'ambient',
   }
 }
@@ -364,7 +405,12 @@ function advance(dt: number) {
     }
   }
   snap = fsm.update(dt)
-  if (snap.state === 'grabbed' || !busy()) {
+  // 拎起帧由指针层统一决策（liftFrameKey）；FSM 只负责动作锁/时钟，此处对齐同一帧避免双时钟不同步。
+  if (snap.state === 'lifted' && pet.liftFrameKey?.value) {
+    fsm.setLiftFrameKey(pet.liftFrameKey.value)
+    snap = fsm.getSnapshot()
+  }
+  if (snap.state === 'grabbed' || snap.state === 'lifted' || !busy()) {
     // 巡逻轨道和拖动由唯一一层命中区控制，避免两次积分。
     fsm.follow(a.x, a.y, pet.direction.value < 0 ? -1 : 1, dt)
   } else if (snap.state === 'grab_blanket') {
@@ -628,6 +674,25 @@ watch(() => pet.blinkSignal.value, () => {
   if (!renderer || pet.reducedMotion.value) return
   renderer.requestBlink()
 })
+// 新拎起状态（pet.lifted / pet.liftFalling / pet.liftFrameKey）：仅当 pet 提供这些字段时生效，
+// 旧测试桩只切换 pet.dragging 时继续走 grabbed/releaseDragInPlace 兼容路径。
+watch(() => Boolean(pet.lifted?.value), (liftNow) => {
+  if (!renderer) return
+  if (liftNow && !liftActive && !pet.edgeTab?.value) startLiftExternal()
+  else if (!liftNow && liftActive) {
+    if (fallPhase(snap.state) || snap.state === 'lifted') resetPosition(false)
+    liftActive = false
+  }
+}, { flush: 'sync' })
+watch(() => pet.liftFrameKey?.value, (key) => {
+  if (key && liftActive) {
+    fsm.setLiftFrameKey(key)
+    snap = fsm.getSnapshot()
+  }
+})
+watch(() => Boolean(pet.liftFalling?.value), (falling) => {
+  if (falling && liftActive) releaseLiftExternal()
+}, { flush: 'sync' })
 watch([pet.dragging, pet.edgeTab], ([active, edge], [previousActive]) => {
   if (!renderer) return
   if (edge) {
@@ -638,6 +703,7 @@ watch([pet.dragging, pet.edgeTab], ([active, edge], [previousActive]) => {
     // 不触发 falling/dragEnd 与任何交互上报；回到页面后由新的操作重新开始。
     const wasDragging = dragging
     dragging = false
+    liftActive = false
     pendingGrab = false
     if (wasDragging || snap.state === 'grabbed' || fallPhase(snap.state)) resetPosition(false)
     return
@@ -648,8 +714,9 @@ watch([pet.dragging, pet.edgeTab], ([active, edge], [previousActive]) => {
   const shouldGrabAfterEdge = activeChangedWhileEdged && active
   activeChangedWhileEdged = false
   if (active) {
-    if ((activeChanged || shouldGrabAfterEdge) && !dragging) grabFromExternal()
-  } else if (dragging && (activeChanged || shouldGrabAfterEdge)) {
+    // 新版拎起路径（liftActive / pet.lifted）接管期间，旧 grabbed 自由悬浮不得抢占状态机。
+    if ((activeChanged || shouldGrabAfterEdge) && !dragging && !liftActive && !pet.lifted?.value) grabFromExternal()
+  } else if (dragging && (activeChanged || shouldGrabAfterEdge) && !liftActive && !pet.lifted?.value) {
     releaseFromExternal()
   }
 }, { flush: 'sync' })

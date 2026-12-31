@@ -1,0 +1,510 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "outfits": {
+    "sport": {
+      "checks": {
+        "hasBothDirectionsOrFourFrames": true,
+        "allFourFramesInLongSegments": true,
+        "forwardCyclicOnly": true,
+        "noFlickerShortDwell": true,
+        "cruiseDwellNear125": true,
+        "cruiseDwellWithinRaf": true,
+        "frameDistanceNear12_5": true,
+        "frameDistanceBounded": true,
+        "noCrossDirectionFrames": true
+      },
+      "ok": true,
+      "drawEvents": 41,
+      "drawCalls": 301,
+      "segments": [
+        {
+          "side": "l",
+          "frames": 41,
+          "keys": [
+            "walk_l_2",
+            "walk_l_3",
+            "walk_l_4",
+            "walk_l_1"
+          ],
+          "first": "walk_l_2",
+          "last": "walk_l_2"
+        }
+      ],
+      "sequences": [
+        "walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2"
+      ],
+      "badSequence": [],
+      "minDwellMs": 116.09999999962747,
+      "shortDwell": 0,
+      "dwellAvgMs": 125,
+      "cruiseDwellAvgMs": 125,
+      "cruiseDwellMinMaxMs": [
+        116,
+        134
+      ],
+      "frameDistAvgPx": 12.5,
+      "frameDistMinMaxPx": [
+        11.68,
+        13.36
+      ],
+      "frameDistSamples": [
+        13.36,
+        11.68,
+        13.36,
+        11.69,
+        13.35,
+        11.7,
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.7,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.68
+      ],
+      "slowDwells": []
+    },
+    "casual": {
+      "checks": {
+        "hasBothDirectionsOrFourFrames": true,
+        "allFourFramesInLongSegments": true,
+        "forwardCyclicOnly": true,
+        "noFlickerShortDwell": true,
+        "cruiseDwellNear125": true,
+        "cruiseDwellWithinRaf": true,
+        "frameDistanceNear12_5": true,
+        "frameDistanceBounded": true,
+        "noCrossDirectionFrames": true
+      },
+      "ok": true,
+      "drawEvents": 41,
+      "drawCalls": 301,
+      "segments": [
+        {
+          "side": "l",
+          "frames": 41,
+          "keys": [
+            "walk_l_2",
+            "walk_l_3",
+            "walk_l_4",
+            "walk_l_1"
+          ],
+          "first": "walk_l_2",
+          "last": "walk_l_2"
+        }
+      ],
+      "sequences": [
+        "walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2"
+      ],
+      "badSequence": [],
+      "minDwellMs": 116.5,
+      "shortDwell": 0,
+      "dwellAvgMs": 125,
+      "cruiseDwellAvgMs": 125,
+      "cruiseDwellMinMaxMs": [
+        117,
+        134
+      ],
+      "frameDistAvgPx": 12.5,
+      "frameDistMinMaxPx": [
+        11.68,
+        13.37
+      ],
+      "frameDistSamples": [
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.37,
+        11.68,
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.37,
+        11.68
+      ],
+      "slowDwells": []
+    },
+    "study": {
+      "checks": {
+        "hasBothDirectionsOrFourFrames": true,
+        "allFourFramesInLongSegments": true,
+        "forwardCyclicOnly": true,
+        "noFlickerShortDwell": true,
+        "cruiseDwellNear125": true,
+        "cruiseDwellWithinRaf": true,
+        "frameDistanceNear12_5": true,
+        "frameDistanceBounded": true,
+        "noCrossDirectionFrames": true
+      },
+      "ok": true,
+      "drawEvents": 41,
+      "drawCalls": 300,
+      "segments": [
+        {
+          "side": "l",
+          "frames": 41,
+          "keys": [
+            "walk_l_2",
+            "walk_l_3",
+            "walk_l_4",
+            "walk_l_1"
+          ],
+          "first": "walk_l_2",
+          "last": "walk_l_2"
+        }
+      ],
+      "sequences": [
+        "walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2"
+      ],
+      "badSequence": [],
+      "minDwellMs": 116.5,
+      "shortDwell": 0,
+      "dwellAvgMs": 125,
+      "cruiseDwellAvgMs": 125,
+      "cruiseDwellMinMaxMs": [
+        117,
+        134
+      ],
+      "frameDistAvgPx": 12.5,
+      "frameDistMinMaxPx": [
+        11.68,
+        13.36
+      ],
+      "frameDistSamples": [
+        13.35,
+        11.7,
+        13.35,
+        11.69,
+        13.36,
+        11.7,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.68,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.69
+      ],
+      "slowDwells": []
+    },
+    "rest": {
+      "checks": {
+        "hasBothDirectionsOrFourFrames": true,
+        "allFourFramesInLongSegments": true,
+        "forwardCyclicOnly": true,
+        "noFlickerShortDwell": true,
+        "cruiseDwellNear125": true,
+        "cruiseDwellWithinRaf": true,
+        "frameDistanceNear12_5": true,
+        "frameDistanceBounded": true,
+        "noCrossDirectionFrames": true
+      },
+      "ok": true,
+      "drawEvents": 41,
+      "drawCalls": 300,
+      "segments": [
+        {
+          "side": "l",
+          "frames": 41,
+          "keys": [
+            "walk_l_2",
+            "walk_l_3",
+            "walk_l_4",
+            "walk_l_1"
+          ],
+          "first": "walk_l_2",
+          "last": "walk_l_2"
+        }
+      ],
+      "sequences": [
+        "walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2 walk_l_3 walk_l_4 walk_l_1 walk_l_2"
+      ],
+      "badSequence": [],
+      "minDwellMs": 116.5,
+      "shortDwell": 0,
+      "dwellAvgMs": 125,
+      "cruiseDwellAvgMs": 125,
+      "cruiseDwellMinMaxMs": [
+        117,
+        134
+      ],
+      "frameDistAvgPx": 12.5,
+      "frameDistMinMaxPx": [
+        11.67,
+        13.38
+      ],
+      "frameDistSamples": [
+        13.36,
+        11.68,
+        13.36,
+        11.7,
+        13.35,
+        11.69,
+        13.36,
+        11.69,
+        13.35,
+        11.69,
+        13.36,
+        11.68,
+        13.37,
+        11.69,
+        13.36,
+        11.69,
+        13.36,
+        11.69,
+        13.34,
+        11.7,
+        13.36,
+        11.69,
+        13.36,
+        11.69
+      ],
+      "slowDwells": []
+    }
+  },
+  "roundtrip": {
+    "checks": {
+      "turnGroupsAtLeast2": true,
+      "turnOrderOk": true,
+      "turnXFixed": true,
+      "turnDurationNear520": true,
+      "firstWalkAfterTurnStartsAtFrame1": true,
+      "noBackwardFrames": true,
+      "noFlicker": true,
+      "frameDistanceNear12_5": true,
+      "boundaryApproachStillInSync": true
+    },
+    "ok": true,
+    "durationMs": 19551,
+    "turns": [
+      {
+        "stateId": "BUMP_TURN_LEFT",
+        "expected": [
+          "bump_l_brake",
+          "bump_l_pivot",
+          "turn_front",
+          "turn_r"
+        ],
+        "frames": [
+          "bump_l_brake",
+          "bump_l_pivot",
+          "turn_front",
+          "turn_r"
+        ],
+        "orderOk": true,
+        "xSpread": 0,
+        "durationsMs": [
+          182,
+          117,
+          117,
+          118
+        ],
+        "totalMs": 534
+      },
+      {
+        "stateId": "BUMP_TURN_RIGHT",
+        "expected": [
+          "bump_r_brake",
+          "bump_r_pivot",
+          "turn_front",
+          "turn_l"
+        ],
+        "frames": [
+          "bump_r_brake",
+          "bump_r_pivot",
+          "turn_front",
+          "turn_l"
+        ],
+        "orderOk": true,
+        "xSpread": 0,
+        "durationsMs": [
+          167,
+          133,
+          118,
+          116
+        ],
+        "totalMs": 534
+      }
+    ],
+    "walkAfterTurn": [
+      {
+        "afterTurn": "turn_r",
+        "firstKey": "walk_r_1",
+        "direction": 1,
+        "x": 268.49
+      },
+      {
+        "afterTurn": "turn_l",
+        "firstKey": "walk_l_1",
+        "direction": -1,
+        "x": 1171.04
+      }
+    ],
+    "badSequence": [],
+    "minDwellMs": 115.90000000037253,
+    "frameDistAvgPx": 12.49,
+    "frameDistMinMaxPx": [
+      11.68,
+      13.38
+    ],
+    "distOutliers": [],
+    "slowDwells": [],
+    "statesHead": [
+      {
+        "t": 13.199999999254942,
+        "patrolState": "walk",
+        "stateId": "WALK_LEFT",
+        "turnFrame": null,
+        "x": 1138.6,
+        "direction": -1,
+        "vx": -100,
+        "dist": 33.4
+      },
+      {
+        "t": 8731.299999998882,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_LEFT",
+        "turnFrame": "bump_l_brake",
+        "x": 268,
+        "direction": -1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 8913.5,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_LEFT",
+        "turnFrame": "bump_l_pivot",
+        "x": 268,
+        "direction": -1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 9030.199999999255,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_LEFT",
+        "turnFrame": "turn_front",
+        "x": 268,
+        "direction": -1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 9147.299999998882,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_LEFT",
+        "turnFrame": "turn_r",
+        "x": 268,
+        "direction": -1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 9265.299999998882,
+        "patrolState": "walk",
+        "stateId": "WALK_RIGHT",
+        "turnFrame": null,
+        "x": 268.49,
+        "direction": 1,
+        "vx": 100,
+        "dist": 0.49
+      },
+      {
+        "t": 18315,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_RIGHT",
+        "turnFrame": "bump_r_brake",
+        "x": 1172,
+        "direction": 1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 18482,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_RIGHT",
+        "turnFrame": "bump_r_pivot",
+        "x": 1172,
+        "direction": 1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 18615.39999999851,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_RIGHT",
+        "turnFrame": "turn_front",
+        "x": 1172,
+        "direction": 1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 18733.299999998882,
+        "patrolState": "turn",
+        "stateId": "BUMP_TURN_RIGHT",
+        "turnFrame": "turn_l",
+        "x": 1172,
+        "direction": 1,
+        "vx": 0,
+        "dist": 0
+      },
+      {
+        "t": 18849.299999998882,
+        "patrolState": "walk",
+        "stateId": "WALK_LEFT",
+        "turnFrame": null,
+        "x": 1171.04,
+        "direction": -1,
+        "vx": -100,
+        "dist": 0.96
+      }
+    ]
+  },
+  "errors": [],
+  "checks": {},
+  "allOk": true,
+  "groupOk": {
+    "sport": true,
+    "casual": true,
+    "study": true,
+    "rest": true
+  }
+}

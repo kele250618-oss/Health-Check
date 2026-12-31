@@ -1841,3 +1841,81 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 | 证据 | `docs/evidence/xiaoxi-patrol-fallback-20261231/`（README、`edge.json`）；详见 `progress.md` 同节 |
 
 说明：未改后端/数据库/权限/评分规则/AI 抽屉；未新增图片；未提交/推送。
+
+## 2026-12-31 17:55～18:15 小析散步「帧率-动作-位移」同步修复
+
+| 检查 | 结果 |
+| --- | --- |
+| 单测（本轮修改时） | `xiaoxiOutfits.test.ts` 6 项通过；全量 `vitest run` 93 文件 / 808 项通过；收尾单跑 `xiaoxiOutfits.test.ts` 9 项通过（含并行会话三态/lifted 用例） |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 修复前探针 | 8s 仅 `walk_l_1..4`，切帧 ~15fps（121 次/8s），dwell 均值 66.2ms（15.6–84.8ms），每帧位移 1.68/8.33/6.68px，帧序 `l2 l3 l4 l1 l2 l1…` 倒帧 |
+| 根因 | 旧 `resolveXiaoXiOutfitWalkColumn()` 把 3 拍循环（100ms/拍）重映射到 4 帧 8fps 精灵图 → 每帧 75ms、3 拍往返出现 `4→2` 倒帧，与 100px/s 的 12.5px/帧脱钩 |
+| 修复 | 行走帧改由真实位移驱动：`col = floor(patrolDistanceAccumulated / 12.5) % 4`（100px/s ÷ 8fps），`walk_r/l_1..4` 正向循环，缺位移 125ms/帧兜底；`XiaoXiRigCanvas.vue` 传位移/耗时/清单 fps；单测改为位移驱动断言 |
+| 实机验收 | `tests/e2e/xiaoxi_walk_sync_verify.mjs`（Edge headless 1280×720，Vite dev mock `/api`，hook 可见 Canvas 绘制帧键 + `engine.getSnapshot()` 逐帧对齐）：`ALL_OK=true`、`errors=[]` |
+| 4 套穿搭 5s | sport/casual/study/rest：巡航 dwell 均值均 125ms（116–134 / 117–134 / 117–134 / 117–134ms）；每帧位移均值 12.5px（11.67–13.38px）；严格 `1→2→3→4→1` 正向循环；`badSequenceCount=0`、`shortDwell=0`；9 项 checks 全 true |
+| sport 完整往返 | 转身 `BUMP_TURN_LEFT` 182/117/117/118=534ms、`BUMP_TURN_RIGHT` 167/133/118/116=534ms，帧序正确、`xSpread=0`；翻面后首帧 `walk_r_1`（x=268.49）/`walk_l_1`（x=1171.04）；全程每帧位移 12.49px（11.68–13.38px）；9 项 checks 全 true |
+| 实机画面条 | `sport-walk-8frames-sheet.png`（2x 画布裁切 4×2）：`l_1 x=1218→1207→1195→1182→l_1 1170→1157→1145→1132`，每帧 11–13px |
+| 证据 | `docs/evidence/xiaoxi-walk-sync-20261231/`（README、result.json、sport-walk-frames.json、sport-frame-1..8.png、8 帧条图、2 张实机截图）；详见 `progress.md` 同节 |
+
+说明：未改后端/数据库/权限/评分；headless 2x 画布或并行重负载下 rAF 量化会把 dwell/位移观测放大为 67/183ms、10.0–15.0px 的假异常，时序断言须在 1x 且无并发重负载下运行；未提交/推送。
+
+## 2026-12-31 18:18～18:35 小析行动流库接入（轻柔招呼 / 开心喜乐）
+
+| 检查 | 结果 |
+| --- | --- |
+| 新增单测 | `src/config/__tests__/xiaoxiActionFlow.test.ts` 8 项、`src/pet/__tests__/xiaoxiActionFlowMachine.test.ts` 9 项全通过；`useXiaoXiPet.test.ts` 追加行动流 API 用例后 19 项通过 |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 构建 | `npm run build` exit 0；`dist/characters/xiaoxi/actions/` 三张 PNG 与 `public/` 源文件字节一致（864×1152 / 1344×756 / 1344×756，RGBA） |
+| 全量测试 | `vitest run` 97 文件 / 848 项：847 通过，`xiaoxiSleep.test.ts` 1 项在并行负载下时序抖动失败，单独重跑 10 项全通过（与本轮改动无关） |
+| 实机验收 | `tests/e2e/xiaoxi_action_flow_verify.mjs`（Edge headless 1280×720，Vite dev + mock `/api`）：`allOk=true` |
+| neutral_wave | 首次触发接受；播放中再点被动作锁拒绝；实际绘制 47 次，源切片仅 `sx=0/336/672/1008`、`sy=0, sw=336, sh=756`、目标 336×756 等比；播完 `state=idle / playing=false`；冷却期再点被拒（`cooldown`）；450ms 后可重播 |
+| happy | 首次触发接受；动作锁拒绝；绘制 39 次，4 帧全用到、切片/等比断言同上；播完回 idle；冷却拒点、冷却后可重播 |
+| 网络/控制台 | 两张行动流 PNG 均 200、`requests404=[]`、`consoleErrors=[]`（中立站姿为参考资源不参与播放加载） |
+| 证据 | `docs/evidence/xiaoxi-action-flow-20261231/`（`verify-live.json`、`summary.json`、`live-neutral_wave-playing.png`、`live-happy-playing.png`）；详见 `progress.md` 同节 |
+
+说明：未改后端/数据库/权限/评分；真实外部浏览器仅 Edge headless 验证，Firefox/Safari 未测；未提交/推送。
+
+## 2026-12-31 18:30～18:55 小析休息/睡觉模式 8 帧雪碧图接入
+
+| 检查 | 结果 |
+| --- | --- |
+| 资源预处理 | `frontend/scripts/preprocess_xiaoxi_sleep.py`：四边泛洪去白底（保留短裤/袜子/枕头/被子内部白色）+ 按实际空白带识别 4×2 区域 + 统一 336×378 画布（基线 y=370、共水平偏移）；`public/assets/sleep/{xiaoxi_sleep_sheet.png,sleep_0..7.png,manifest.json}`，sheet 1344×756 RGBA |
+| 状态机 | `frontend/src/config/xiaoxiSleep.ts`：入睡 0→1→2→3→4 @520ms → 循环 5→6→7 @800ms；唤醒 4→3→2→1→0 @250ms；rAF 钳制 dt 推进、无独立定时器、activate/deactivate 幂等、reset 硬重置 |
+| 渲染接入 | `XiaoXiRigCanvas.vue`：rest/sleep 状态绘制睡觉帧（整数像素固定矩形，站立帧与穿搭待机等高）；拎起/拖拽 reset 让位；贴图未就绪回退穿搭帧；行动流播放期间保持其优先 |
+| 新增单测 | `src/config/__tests__/xiaoxiSleep.test.ts` 10 项全通过 |
+| 类型检查 / 构建 | `vue-tsc --noEmit` exit 0；`npm run build -- --emptyOutDir false` exit 0（dist/assets/sleep 9 个文件，sheet 哈希 `aade3c2a6ce4…` 与源一致） |
+| 全量测试 | `vitest run` 98 文件 / 852 项：847 通过；5 项失败为并行会话修改中的 `XiaoXiAssistant.test.ts` 拖拽失焦 / 散步 walking 用例（与本轮无关） |
+| 实机验收 | `tests/e2e/xiaoxi_sleep_verify.mjs`（Edge headless 1280×720，Vite dev + mock `/api`）：`ALL_OK=true`、`badResponses=0`、`consoleErrors=0`；入睡帧序 `0,1,2,3,4,5,6,7,5,6,7,5`（均值 501ms / 802ms），唤醒 `4,3,2,1,0`（均值 255ms）后切回穿搭；绘制矩形恒 `1181,594,103,116`；快速开关仅一套 `0→1→2→3→4` |
+| 回归 | `xiaoxi_outfit_no_bleed_verify.mjs` ALL_OK；`xiaoxi_outfit_all_verify.mjs` 72/72 项通过 ALL_OK（rest 态允许睡觉雪碧图，其余仍只允许当前穿搭精灵图） |
+| 证据 | `docs/evidence/xiaoxi-sleep-20261231/`（README、report.json、frame-0..7.png、02-sleep-loop.png、03-after-wake-outfit.png）；详见 `progress.md` 同节 |
+
+说明：未改后端/数据库/权限/评分；未实测 Firefox/Safari；未提交/推送。
+
+## 2026-12-31 18:48～19:00 小析助手素材归档整合（docs/evidence）
+
+| 检查 | 结果 |
+| --- | --- |
+| 归档范围 | `docs/evidence/xiaoxi-assistant-materials-20261231/`：行动流素材库 32 文件、模板扩展动作 5 图、模型修复验收 20 文件、立体感验收 5 文件、睡觉源图 1、Studio `pack.json` 1；共 64 个源文件 |
+| 归档哈希 | 64/64 源/归档 SHA-256 一致；`mismatches=[]`；模板 33 张图 = 素材库 28 + 扩展 5，完整覆盖 |
+| 运行期行动流 | `frontend/public/characters/xiaoxi/actions/` 5 张与归档源图字节一致（`happy_4f.png` 对应 `_v2` 源文件） |
+| 运行期穿搭 | 4 套 `spritesheet_all.png` + 清单均在，清单版本 2.1.0；SHA-256 前 12 位 `9436c6c78940 / ca11e7de3b9c / 71c7c14d20d3 / ea7f33b2109f` |
+| 运行期 Live2D | `rig.json` 与 Studio 终版哈希一致（`5799938f949e…`）；44 个引用部件、74 个部件文件全部一致；`pack.json` 已归档但工作区不重复引入 Studio |
+| 运行期睡觉 | 源图 `xiaoxi_sleep_8frames.jpg` 哈希 `727c97eef16d…`；8 帧 sheet `aade3c2a6ce4…`、清单 1.0.0、1344×756、单元格 336×378 |
+| 使用状态 | 模板 33 张：运行期已用 20、未用 13（8 外观参考 + 静止单图 + 2 备用转身 + 开心 v1 + 睡觉 4 帧被 8 帧版取代）；行动库 28 张：16 已用（15 构建 + neutral_3quarter）、11 参考/备用、1 睡觉 4 帧被取代 |
+| 定向单测 | Vitest 4 文件 / 38 项通过：`xiaoxiActionFlow.test.ts` 8、`xiaoxiOutfits.test.ts` 9、`xiaoxiSleep.test.ts` 11、`xiaoxiActionFlowMachine.test.ts` 10 |
+| 证据 | `docs/evidence/xiaoxi-assistant-materials-20261231/`（README、manifest.json、SHA256SUMS.txt、tools/build_manifest.py）；详见 `progress.md` 同节 |
+
+说明：未改业务代码/依赖/数据库/权限/评分；未重跑浏览器 E2E；未提交/推送。
+
+## 2026-12-31 18:35～18:58 小析行动流库补全 4 条行动流（v2 喜乐 / 认真提醒 / 低落难过）
+
+| 检查 | 结果 |
+| --- | --- |
+| 资源 | `public/characters/xiaoxi/actions/` 5 张 PNG 与源目录 SHA-256 一致：`neutral_3quarter.png` 864×1152、`neutral_wave_4f.png` / `happy_4f.png`(v2) / `angry_pout_4f.png` / `sad_4f.png` 均 1344×756 8bit RGBA |
+| 注册 | `src/config/xiaoxiActionFlow.ts` 注册 `neutral_wave`(5fps) / `happy`(6fps) / `angry_pout`(5fps) / `sad`(4fps)，字段与需求一致；`neutral_3quarter` 作为静态参考保留 |
+| 单测 | `xiaoxiActionFlow.test.ts` 8 项、`xiaoxiActionFlowMachine.test.ts` 10 项、`useXiaoXiPet.test.ts` 19 项全通过；全量 Vitest 97 文件 / 852 项中 851 通过（`router.test.ts` 1 项在并行重负载下 30s 超时，单独重跑 9/9 通过，与行动流无关）；收尾复核（18:58）全量 Vitest 97 文件 / 852 项全部通过 |
+| 类型检查 / 构建 | `npm run typecheck` exit 0；`npm run build` exit 0，`dist/characters/xiaoxi/actions/` 5 张 PNG 齐全 |
+| 实机验收 | `tests/e2e/xiaoxi_action_flow_verify.mjs`（Edge headless 1280×720，Vite dev + mock `/api`）：`allOk=true`；4 条行动流均首次接受、播放中连点被动作锁 `locked` 拒绝、源切片仅 `sx=0/336/672/1008, sy=0, sw=336, sh=756`、目标 336×756 等比、播完回 `idle`、冷却 350ms 内 `cooldown` 拒绝、冷却后可重播；4 张 PNG 均 200、`requests404=[]`、`consoleErrors=[]` |
+| 证据 | `docs/evidence/xiaoxi-action-flow-20261231/`（README、verify-live.json、summary.json、4 张 `live-*-playing.png`）；详见 `progress.md` 同节 |
+
+说明：未改后端/数据库/权限/评分；真实浏览器仅 Edge headless 验证，Firefox/Safari 未测；未提交/推送。

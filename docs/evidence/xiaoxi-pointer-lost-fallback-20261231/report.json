@@ -1,0 +1,25 @@
+{
+  "engines": {
+    "firefox": {
+      "ok": false,
+      "error": "TypeError: Cannot read properties of null (reading 'x')"
+    },
+    "webkit": {
+      "ok": false,
+      "error": "TypeError: Cannot read properties of null (reading 'x')"
+    }
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "failedChecks": [
+    {
+      "name": "firefox:run",
+      "detail": "TypeError: Cannot read properties of null (reading 'x')\n    at liftUp (file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pointer_lost_fallback_verify.mjs:90:18)\n    at async runScenarios (file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pointer_lost_fallback_verify.mjs:132:3)\n    at async file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pointer_lost_fallback_verify.mjs:173:21"
+    },
+    {
+      "name": "webkit:run",
+      "detail": "TypeError: Cannot read properties of null (reading 'x')\n    at liftUp (file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pointer_lost_fallback_verify.mjs:90:18)\n    at async runScenarios (file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pointer_lost_fallback_verify.mjs:132:3)\n    at async file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_pointer_lost_fallback_verify.mjs:173:21"
+    }
+  ],
+  "allOk": false
+}

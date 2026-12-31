@@ -1,3 +1,8 @@
+import {
+  XIAO_XI_OUTFIT_LIFTED_GRAB_MS,
+  resolveXiaoXiOutfitLiftedState,
+} from '@/config/xiaoxiOutfits'
+
 export type PetStateId =
   | 'idle'
   | 'walk'
@@ -8,6 +13,7 @@ export type PetStateId =
   | 'sleeping_loop'
   | 'wake_up'
   | 'grabbed'
+  | 'lifted'
   | 'falling'
   | 'impact_fall'
   | 'recover'
@@ -39,7 +45,10 @@ export interface PetTimelineConfig {
     defaultFps: number;
   };
   states: Record<PetStateId, PetStateConfig>;
+  interactions: Record<string, string[]>;
 }
+
+export type PetLiftPhase = 'none' | 'grab' | 'left' | 'right' | 'hover' | 'falling'
 
 export interface PetRuntimeSnapshot {
   state: PetStateId;
@@ -51,6 +60,16 @@ export interface PetRuntimeSnapshot {
   targetX: number | null;
   stateElapsedMs: number;
   frameIndex: number;
+  /** 拎起状态当前帧键：lifted_1..4（非拎起时保留上一值/默认 lifted_1）。 */
+  liftFrameKey: string;
+  /** 拎起阶段：grab 惊讶抓起 / left 左晃 / right 右晃 / hover 闭眼悬停 / falling 松手落体中。 */
+  liftPhase: PetLiftPhase;
+  /** 进入拎起后的累计时长（ms）。 */
+  liftElapsedMs: number;
+  /** 最近水平速度（px/s，正值向右），无新输入时在 update 中衰减。 */
+  liftVx: number;
+  /** 动作锁：lifted 期间拒绝 walk / bump 等动作抢占。 */
+  liftLocked: boolean;
 }
 
 /**
@@ -252,6 +271,11 @@ export class PetAnimationFSM {
       targetX: null,
       stateElapsedMs: 0,
       frameIndex: 0,
+      liftFrameKey: 'lifted_1',
+      liftPhase: 'none',
+      liftElapsedMs: 0,
+      liftVx: 0,
+      liftLocked: false,
     };
   }
 
@@ -270,7 +294,9 @@ export class PetAnimationFSM {
     const s = this.snapshot;
     s.x = this.clampX(s.x);
     if (s.targetX !== null) s.targetX = this.clampX(s.targetX);
-    s.y = s.state === 'falling' || s.state === 'grabbed' ? Math.min(s.y, this.groundY) : this.groundY;
+    s.y = s.state === 'falling' || s.state === 'grabbed' || s.state === 'lifted'
+      ? Math.min(s.y, this.groundY)
+      : this.groundY;
   }
 
   /** 跟随已有悬浮入口，不重置抓起时的动画时钟。 */
@@ -287,7 +313,81 @@ export class PetAnimationFSM {
   }
 
   private enter(state: PetStateId, targetX: number | null = null): void {
-    Object.assign(this.snapshot, { state, stateElapsedMs: 0, frameIndex: 0, vx: 0, vy: 0, targetX });
+    Object.assign(this.snapshot, {
+      state,
+      stateElapsedMs: 0,
+      frameIndex: 0,
+      vx: 0,
+      vy: 0,
+      targetX,
+      liftLocked: state === 'lifted',
+      liftPhase: state === 'lifted' ? 'grab' : 'none',
+      liftElapsedMs: 0,
+      liftVx: 0,
+    });
+  }
+
+  /** 动作锁：lifted 期间禁止 walk_* / bump_* 等其它动作抢占（仅允许显式 releaseLift 走 falling/idle）。 */
+  public get liftActionLock(): boolean {
+    return this.snapshot.state === 'lifted' && this.snapshot.liftLocked;
+  }
+
+  /** 按当前拎起时钟与水平速度刷新 lifted 帧索引（grab 120ms → 左/右晃 → 闭眼悬停）。 */
+  private applyLiftFrame(): void {
+    const state = resolveXiaoXiOutfitLiftedState({
+      elapsedMs: this.snapshot.liftElapsedMs,
+      vx: this.snapshot.liftVx,
+    });
+    this.snapshot.liftFrameKey = state.frameKey;
+    this.snapshot.liftPhase = state.phase;
+    const index = Number(state.frameKey.slice('lifted_'.length)) - 1;
+    this.snapshot.frameIndex = Number.isFinite(index) && index >= 0 ? index : 0;
+  }
+
+  /** 进入拎起悬空（抓取瞬间播 lifted_1）：加动作锁并暂停其它动作，位置继续由跟随层写入。 */
+  public startLift(pointerX: number, pointerY: number): void {
+    this.enter('lifted');
+    this.snapshot.liftLocked = true;
+    this.snapshot.liftPhase = 'grab';
+    this.snapshot.liftFrameKey = 'lifted_1';
+    this.snapshot.frameIndex = 0;
+    this.follow(pointerX, pointerY, this.snapshot.facing, 0);
+  }
+
+  /** 外部更新水平拖拽速度（px/s，正值向右）：立即按当前时钟重算帧（抓取帧窗口内仍保持 lifted_1）。 */
+  public setLiftVelocity(vx: number): void {
+    if (this.snapshot.state !== 'lifted') return;
+    const value = Number.isFinite(vx) ? Math.max(-2400, Math.min(2400, vx)) : 0;
+    this.snapshot.liftVx = value;
+    if (this.snapshot.liftElapsedMs >= XIAO_XI_OUTFIT_LIFTED_GRAB_MS) this.applyLiftFrame();
+  }
+
+  /** 指针层已决策好的拎起帧键（与 XiaoXiRigCanvas 的 lifted_1..4 保持同帧）。 */
+  public setLiftFrameKey(frameKey: string): void {
+    if (this.snapshot.state !== 'lifted') return;
+    if (!/^lifted_[1-4]$/.test(frameKey)) return;
+    this.snapshot.liftFrameKey = frameKey;
+    const index = Number(frameKey.slice('lifted_'.length)) - 1;
+    this.snapshot.frameIndex = index;
+    this.snapshot.liftPhase = index === 0 ? 'grab' : index === 1 ? 'left' : index === 2 ? 'right' : 'hover';
+  }
+
+  /**
+   * 松手/取消：高于地面基线则进入 falling（重力 980px/s² 平滑落回地面基线，不瞬移），
+   * 落地后按链条 impact_fall → recover → idle；已在地面则直接回到 idle。
+   * 用于 lifted 拎起路径（旧 grabbed 自由悬浮路径 releaseDragInPlace 保留兼容）。
+   */
+  public releaseLift(): void {
+    if (this.snapshot.state !== 'lifted') return;
+    this.snapshot.liftLocked = false;
+    if (this.snapshot.y < this.groundY - 4) {
+      this.enter('falling');
+      this.snapshot.liftPhase = 'falling';
+      this.snapshot.liftFrameKey = 'lifted_1';
+    } else {
+      this.snapshot.y = this.groundY;
+      this.enter('idle');
+    }
   }
 
   public requestState(next: PetStateId, targetX?: number | null): boolean {
@@ -298,6 +398,11 @@ export class PetAnimationFSM {
     if (this.snapshot.state === next) {
       if (targetX !== undefined) this.snapshot.targetX = targetX;
       return true;
+    }
+
+    // 动作锁：lifted 拎起期间只允许维持 / 显式落入 falling，绝不被 walk_* / bump_* 等抢占。
+    if (this.snapshot.state === 'lifted' && next !== 'lifted' && next !== 'falling') {
+      return false;
     }
 
     if (!currentCfg.interruptible && nextCfg.priority <= currentCfg.priority) {
@@ -352,7 +457,12 @@ export class PetAnimationFSM {
 
     const frameDurationMs = 1000 / Math.max(1, cfg.fps);
     const totalFrames = Math.max(1, cfg.frames.length);
-    if (cfg.loop) {
+    if (this.snapshot.state === 'lifted') {
+      // 帧索引与位移/朝向解耦：只由拎起时钟与水平速度驱动（120ms 惊讶 → 左/右晃 → 闭眼悬停）。
+      this.snapshot.liftElapsedMs = Math.min(60000, this.snapshot.liftElapsedMs + dtMs);
+      if (dtMs > 0) this.snapshot.liftVx *= Math.max(0, 1 - dtMs / 140);
+      this.applyLiftFrame();
+    } else if (cfg.loop) {
       this.snapshot.frameIndex = Math.floor(this.snapshot.stateElapsedMs / frameDurationMs) % totalFrames;
     } else {
       this.snapshot.frameIndex = Math.min(

@@ -1,0 +1,786 @@
+{
+  "checks": [
+    {
+      "name": "sport-base",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-auto",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-calm",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-walking",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-wave",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-focus",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-cheer",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-preset-rest",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-poke",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-pat",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-after-drag",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-action-rest",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-action-leisure",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-action-patrol",
+      "expected": "sport",
+      "categories": [],
+      "canvasPacks": [
+        "sport"
+      ],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-switch-away",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "sport-switch-back",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-base",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-auto",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-calm",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-walking",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-wave",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-focus",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-cheer",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-preset-rest",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-poke",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-pat",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-after-drag",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-action-rest",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-action-leisure",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-action-patrol",
+      "expected": "casual",
+      "categories": [],
+      "canvasPacks": [
+        "training"
+      ],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-switch-away",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "casual-switch-back",
+      "expected": "casual",
+      "categories": [
+        "wardrobe:casual"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-base",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-auto",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-calm",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-walking",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-wave",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-focus",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-cheer",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-preset-rest",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-poke",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-pat",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-after-drag",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-action-rest",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-action-leisure",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-action-patrol",
+      "expected": "study",
+      "categories": [],
+      "canvasPacks": [
+        "review"
+      ],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-switch-away",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "study-switch-back",
+      "expected": "study",
+      "categories": [
+        "wardrobe:study"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-base",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-auto",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-calm",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-walking",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-wave",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-focus",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-cheer",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-preset-rest",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-poke",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-pat",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-after-drag",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest",
+        "shared-avatar"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-action-rest",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-action-leisure",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-action-patrol",
+      "expected": "rest",
+      "categories": [],
+      "canvasPacks": [
+        "rest"
+      ],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-switch-away",
+      "expected": "sport",
+      "categories": [
+        "wardrobe:sport"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    },
+    {
+      "name": "rest-switch-back",
+      "expected": "rest",
+      "categories": [
+        "wardrobe:rest"
+      ],
+      "canvasPacks": [],
+      "unexpected": [],
+      "unexpectedCanvas": [],
+      "broken": [],
+      "passed": true
+    }
+  ],
+  "badResponses": [],
+  "consoleErrors": [],
+  "brokenImages": []
+}

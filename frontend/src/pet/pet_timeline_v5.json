@@ -137,6 +137,20 @@
       "fallbackVideo": "/pet/videos/fall_dizzy.mp4",
       "nextState": null
     },
+    "lifted": {
+      "priority": 92,
+      "interruptible": false,
+      "loop": true,
+      "fps": 8,
+      "frames": [
+        "lifted_1",
+        "lifted_2",
+        "lifted_3",
+        "lifted_4"
+      ],
+      "fallbackVideo": "/pet/videos/fall_dizzy.mp4",
+      "nextState": null
+    },
     "falling": {
       "priority": 95,
       "interruptible": false,
@@ -263,6 +277,13 @@
       "falling",
       "impact_fall",
       "recover"
+    ],
+    "lift_and_drop": [
+      "lifted",
+      "falling",
+      "impact_fall",
+      "recover",
+      "idle"
     ]
   }
 }

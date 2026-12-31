@@ -1,0 +1,81 @@
+{
+  "allOk": true,
+  "checks": [
+    {
+      "name": "neutral_wave",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "cooldownRejected": true,
+      "replayAccepted": true,
+      "drawCount": 47,
+      "distinctSx": [
+        0,
+        336,
+        672,
+        1008
+      ],
+      "allFramesUsed": true,
+      "cellsOk": true,
+      "uniform": true,
+      "allOk": true
+    },
+    {
+      "name": "happy",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "cooldownRejected": true,
+      "replayAccepted": true,
+      "drawCount": 39,
+      "distinctSx": [
+        0,
+        336,
+        672,
+        1008
+      ],
+      "allFramesUsed": true,
+      "cellsOk": true,
+      "uniform": true,
+      "allOk": true
+    },
+    {
+      "name": "angry_pout",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "cooldownRejected": true,
+      "replayAccepted": true,
+      "drawCount": 46,
+      "distinctSx": [
+        0,
+        336,
+        672,
+        1008
+      ],
+      "allFramesUsed": true,
+      "cellsOk": true,
+      "uniform": true,
+      "allOk": true
+    },
+    {
+      "name": "sad",
+      "firstAccepted": true,
+      "lockedClickRejected": true,
+      "endedInIdle": true,
+      "cooldownRejected": true,
+      "replayAccepted": true,
+      "drawCount": 59,
+      "distinctSx": [
+        0,
+        336,
+        672,
+        1008
+      ],
+      "allFramesUsed": true,
+      "cellsOk": true,
+      "uniform": true,
+      "allOk": true
+    }
+  ]
+}

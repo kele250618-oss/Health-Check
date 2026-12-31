@@ -120,6 +120,10 @@ interface TestPet {
   walkFrameIndex: ReturnType<typeof ref<number>>
   direction: ReturnType<typeof ref<number>>
   dragging: ReturnType<typeof ref<boolean>>
+  lifted: ReturnType<typeof ref<boolean>>
+  liftFalling: ReturnType<typeof ref<boolean>>
+  liftFrameKey: ReturnType<typeof ref<string>>
+  liftVx: ReturnType<typeof ref<number>>
   edgeTab: ReturnType<typeof ref<boolean>>
   hidden: ReturnType<typeof ref<boolean>>
   scale: ReturnType<typeof ref<number>>
@@ -153,6 +157,10 @@ function makePet(options: { outfit?: string; dragging?: boolean; edgeTab?: boole
     walkFrameIndex: ref(0),
     direction: ref(1),
     dragging: ref(options.dragging ?? false),
+    lifted: ref(false),
+    liftFalling: ref(false),
+    liftFrameKey: ref('lifted_1'),
+    liftVx: ref(0),
     edgeTab: ref(options.edgeTab ?? false),
     hidden: ref(false),
     scale: ref(1),
@@ -178,6 +186,11 @@ interface RendererVm {
     pendingGrab: boolean
     externalDragging: boolean
     restored: boolean
+    lifted: boolean
+    liftActionLock: boolean
+    liftFrameKey: string
+    liftPhase: string
+    liftFalling: boolean
     x: number
     y: number
     vy: number
@@ -857,6 +870,64 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
     await advanceFrame(50)
     expect(instance.frames.length).toBeGreaterThan(0)
     expect(instance.clearCalls).toBe(clearsBefore + 1)
+    wrapper.unmount()
+  })
+
+  it('拎起：lifted 同步到旧 FSM 并加动作锁、帧键跟随 liftFrameKey，松手高于地面进入 falling 落地后清理', async () => {
+    const pet = makePet()
+    pet.visualPosition.value = { x: 1184, y: 300 }
+    const { wrapper, vm } = await mountRenderer(pet)
+
+    pet.lifted.value = true
+    // 实际指针层同拍还会把 dragging 置 true；旧 grabbed 路径不得抢占 lifted 状态机。
+    pet.dragging.value = true
+    await nextTick()
+    let snap = vm.getSnapshot()
+    expect(snap.state).toBe('lifted')
+    expect(snap.lifted).toBe(true)
+    expect(snap.liftActionLock).toBe(true)
+    expect(snap.liftFrameKey).toBe('lifted_1')
+    expect(snap.liftPhase).toBe('grab')
+    expect(actionTypes(wrapper)).toContain('dragStart')
+
+    // 帧键与拎起帧时钟同步到旧 FSM；悬空期间动作锁拒绝自动动作抢占。
+    pet.liftFrameKey.value = 'lifted_3'
+    await nextTick()
+    await advanceFrame(50)
+    snap = vm.getSnapshot()
+    expect(snap.state).toBe('lifted')
+    expect(snap.liftFrameKey).toBe('lifted_3')
+    await advanceFrame(500)
+    snap = vm.getSnapshot()
+    expect(snap.state).toBe('lifted')
+    expect(snap.liftActionLock).toBe(true)
+
+    // 松手仍高于地面基线 → 进入旧 FSM falling（不瞬移），经过落地/恢复后回到 idle。
+    pet.dragging.value = false
+    pet.liftFalling.value = true
+    await nextTick()
+    snap = vm.getSnapshot()
+    expect(snap.state).toBe('falling')
+    expect(snap.liftActionLock).toBe(false)
+    expect(snap.lifted).toBe(false)
+    expect(actionTypes(wrapper).filter((type) => type === 'dragEnd')).toHaveLength(1)
+
+    pet.lifted.value = false
+    let lowestY = 0
+    for (let i = 0; i < 80 && vm.getSnapshot().state !== 'idle'; i += 1) {
+      await advanceFrame(50)
+      lowestY = Math.max(lowestY, vm.getSnapshot().y)
+    }
+    snap = vm.getSnapshot()
+    expect(snap.state).toBe('idle')
+    expect(snap.lifted).toBe(false)
+    // 触地瞬间到达地面基线（之后旧层按 stub 的 visualPosition 跟随，真实链路由指针层把位置更新为地面）。
+    expect(Math.abs(lowestY - 708)).toBeLessThanOrEqual(1)
+    // 落地后由指针层同步清除 liftFalling（与 lifted=false 一同在 finishLanding 写入）。
+    pet.liftFalling.value = false
+    await nextTick()
+    snap = vm.getSnapshot()
+    expect(snap.liftFalling).toBe(false)
     wrapper.unmount()
   })
 })

@@ -1,0 +1,287 @@
+{
+  "outfitId": "training",
+  "label": "训练装",
+  "version": "2.1.0",
+  "source": "小析二次元三视图与走路模板",
+  "spritesheet": "./spritesheet_all.png",
+  "anchor": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "anchors": {
+    "ground": {
+      "x": 0.5,
+      "y": 1.0
+    },
+    "lifted": {
+      "x": 0.5,
+      "y": 0.14
+    }
+  },
+  "baselineY": 189,
+  "cellWidth": 200,
+  "cellHeight": 200,
+  "columns": 8,
+  "rows": 4,
+  "frameCount": 33,
+  "uniqueCells": 17,
+  "fps": {
+    "idle": 3.5,
+    "walk": 8,
+    "turn": 9,
+    "lifted": 8
+  },
+  "frames": {
+    "walk_r_1": {
+      "col": 0,
+      "row": 0
+    },
+    "walk_r_2": {
+      "col": 1,
+      "row": 0
+    },
+    "walk_r_3": {
+      "col": 2,
+      "row": 0
+    },
+    "walk_r_4": {
+      "col": 3,
+      "row": 0
+    },
+    "walk_l_1": {
+      "col": 4,
+      "row": 0
+    },
+    "walk_l_2": {
+      "col": 5,
+      "row": 0
+    },
+    "walk_l_3": {
+      "col": 6,
+      "row": 0
+    },
+    "walk_l_4": {
+      "col": 7,
+      "row": 0
+    },
+    "idle_1": {
+      "col": 0,
+      "row": 1
+    },
+    "idle_2": {
+      "col": 0,
+      "row": 1
+    },
+    "idle_3": {
+      "col": 0,
+      "row": 1
+    },
+    "idle_4": {
+      "col": 0,
+      "row": 1
+    },
+    "turn_front": {
+      "col": 0,
+      "row": 1
+    },
+    "bump_r_brake": {
+      "col": 1,
+      "row": 1
+    },
+    "bump_r_pivot": {
+      "col": 2,
+      "row": 1
+    },
+    "turn_l": {
+      "col": 3,
+      "row": 1
+    },
+    "bump_l_brake": {
+      "col": 4,
+      "row": 1
+    },
+    "bump_l_pivot": {
+      "col": 3,
+      "row": 1
+    },
+    "turn_r": {
+      "col": 2,
+      "row": 1
+    },
+    "turn_r2l_1": {
+      "col": 1,
+      "row": 1
+    },
+    "turn_r2l_2": {
+      "col": 2,
+      "row": 1
+    },
+    "turn_r2l_3": {
+      "col": 0,
+      "row": 1
+    },
+    "turn_r2l_4": {
+      "col": 3,
+      "row": 1
+    },
+    "turn_r2l_5": {
+      "col": 4,
+      "row": 1
+    },
+    "turn_l2r_1": {
+      "col": 4,
+      "row": 1
+    },
+    "turn_l2r_2": {
+      "col": 3,
+      "row": 1
+    },
+    "turn_l2r_3": {
+      "col": 0,
+      "row": 1
+    },
+    "turn_l2r_4": {
+      "col": 2,
+      "row": 1
+    },
+    "turn_l2r_5": {
+      "col": 1,
+      "row": 1
+    },
+    "lifted_1": {
+      "col": 5,
+      "row": 1
+    },
+    "lifted_2": {
+      "col": 6,
+      "row": 1
+    },
+    "lifted_3": {
+      "col": 7,
+      "row": 1
+    },
+    "lifted_4": {
+      "col": 0,
+      "row": 2
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4"
+      ],
+      "fps": 3.5,
+      "loop": true,
+      "kind": "idle"
+    },
+    "walk_r": {
+      "frames": [
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4"
+      ],
+      "fps": 8,
+      "loop": true,
+      "kind": "walk"
+    },
+    "walk_l": {
+      "frames": [
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4"
+      ],
+      "fps": 8,
+      "loop": true,
+      "kind": "walk"
+    },
+    "bump_turn_right": {
+      "frames": [
+        "bump_r_brake",
+        "bump_r_pivot",
+        "turn_front",
+        "turn_l"
+      ],
+      "frameMs": [
+        160,
+        130,
+        110,
+        120
+      ],
+      "fps": 9,
+      "loop": false,
+      "kind": "turn",
+      "note": "右边界掉头：bump_r_brake → bump_r_pivot → turn_front → turn_l"
+    },
+    "bump_turn_left": {
+      "frames": [
+        "bump_l_brake",
+        "bump_l_pivot",
+        "turn_front",
+        "turn_r"
+      ],
+      "frameMs": [
+        160,
+        130,
+        110,
+        120
+      ],
+      "fps": 9,
+      "loop": false,
+      "kind": "turn",
+      "note": "左边界掉头：bump_l_brake → bump_l_pivot → turn_front → turn_r"
+    },
+    "turn_right_to_left": {
+      "frames": [
+        "turn_r2l_1",
+        "turn_r2l_2",
+        "turn_r2l_3",
+        "turn_r2l_4",
+        "turn_r2l_5"
+      ],
+      "fps": 9,
+      "loop": false,
+      "kind": "turn",
+      "note": "5 帧转身：右正侧 → 3/4右 → 正 → 3/4左 → 左正侧"
+    },
+    "turn_left_to_right": {
+      "frames": [
+        "turn_l2r_1",
+        "turn_l2r_2",
+        "turn_l2r_3",
+        "turn_l2r_4",
+        "turn_l2r_5"
+      ],
+      "fps": 9,
+      "loop": false,
+      "kind": "turn",
+      "note": "5 帧转身：左正侧 → 3/4左 → 正 → 3/4右 → 右正侧"
+    },
+    "lifted": {
+      "frames": [
+        "lifted_1",
+        "lifted_2",
+        "lifted_3",
+        "lifted_4"
+      ],
+      "fps": 8,
+      "frameMs": [
+        120,
+        100,
+        100,
+        100
+      ],
+      "loop": true,
+      "kind": "lifted",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.14
+      },
+      "note": "0 惊讶抓起 → 1 悬空左晃 → 2 悬空右晃 → 3 闭眼乖巧悬停"
+    }
+  }
+}

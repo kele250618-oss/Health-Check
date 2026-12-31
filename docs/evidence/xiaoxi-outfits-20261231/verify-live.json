@@ -1,0 +1,182 @@
+{
+  "outfits": {
+    "sport": {
+      "walk": {
+        "found": true,
+        "visible": 3178,
+        "rect": {
+          "x": 1099,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "walk",
+        "patrolFrame": "walk_l_2",
+        "outfit": "sport"
+      },
+      "turn": {
+        "found": true,
+        "visible": 3569,
+        "rect": {
+          "x": 268,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "turn",
+        "patrolFrame": "bump_l_brake",
+        "outfit": "sport"
+      },
+      "idle": {
+        "found": true,
+        "visible": 4230,
+        "rect": {
+          "x": 1184,
+          "y": 612,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "idle",
+        "patrolFrame": "idle",
+        "outfit": "sport"
+      }
+    },
+    "casual": {
+      "walk": {
+        "found": true,
+        "visible": 3058,
+        "rect": {
+          "x": 1104,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "walk",
+        "patrolFrame": "walk_l_3",
+        "outfit": "casual"
+      },
+      "turn": {
+        "found": true,
+        "visible": 3049,
+        "rect": {
+          "x": 268,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "turn",
+        "patrolFrame": "bump_l_brake",
+        "outfit": "casual"
+      },
+      "idle": {
+        "found": true,
+        "visible": 4161,
+        "rect": {
+          "x": 1184,
+          "y": 612,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "idle",
+        "patrolFrame": "idle",
+        "outfit": "casual"
+      }
+    },
+    "study": {
+      "walk": {
+        "found": true,
+        "visible": 3119,
+        "rect": {
+          "x": 1097,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "walk",
+        "patrolFrame": "walk_l_2",
+        "outfit": "study"
+      },
+      "turn": {
+        "found": true,
+        "visible": 3224,
+        "rect": {
+          "x": 268,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "turn",
+        "patrolFrame": "bump_l_brake",
+        "outfit": "study"
+      },
+      "idle": {
+        "found": true,
+        "visible": 4453,
+        "rect": {
+          "x": 1184,
+          "y": 612,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "idle",
+        "patrolFrame": "idle",
+        "outfit": "study"
+      }
+    },
+    "rest": {
+      "walk": {
+        "found": true,
+        "visible": 3387,
+        "rect": {
+          "x": 1083,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "walk",
+        "patrolFrame": "walk_l_1",
+        "outfit": "rest"
+      },
+      "turn": {
+        "found": true,
+        "visible": 3472,
+        "rect": {
+          "x": 268,
+          "y": 616,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "turn",
+        "patrolFrame": "bump_l_brake",
+        "outfit": "rest"
+      },
+      "idle": {
+        "found": true,
+        "visible": 4276,
+        "rect": {
+          "x": 1184,
+          "y": 612,
+          "w": 96,
+          "h": 96
+        },
+        "patrolState": "idle",
+        "patrolFrame": "idle",
+        "outfit": "rest"
+      }
+    }
+  },
+  "assets": {
+    "/assets/outfits/outfits_manifest.json": 200,
+    "/assets/outfits/sport/manifest.json": 200,
+    "/assets/outfits/training/manifest.json": 200,
+    "/assets/outfits/review/manifest.json": 200,
+    "/assets/outfits/rest/manifest.json": 200,
+    "/assets/outfits/sport/spritesheet_all.png": 200,
+    "/assets/outfits/training/spritesheet_all.png": 200,
+    "/assets/outfits/review/spritesheet_all.png": 200,
+    "/assets/outfits/rest/spritesheet_all.png": 200
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "requests404": []
+}

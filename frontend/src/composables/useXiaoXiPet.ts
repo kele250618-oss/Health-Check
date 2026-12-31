@@ -33,6 +33,14 @@ import {
   type XiaoXiWardrobeOutfitMeta,
   type XiaoXiWardrobeSuggestionContext,
 } from '@/config/xiaoxiWardrobe'
+import type { XiaoXiLiftedFrameKey } from '@/config/xiaoxiOutfits'
+import { getXiaoXiActionFlow } from '@/config/xiaoxiActionFlow'
+import {
+  XiaoXiActionFlowMachine,
+  type XiaoXiActionFlowSnapshot,
+  type XiaoXiActionRejectReason,
+  type XiaoXiActionState,
+} from '@/pet/xiaoxiActionFlowMachine'
 import {
   XIAOXI_PATROL_FALLBACK_WALK_POSES,
   isXiaoXiPatrolFrameKey,
@@ -223,8 +231,26 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   transitionTo: (nextState: XiaoXiPetFrame | string, opts?: XiaoXiTransitionOptions) => void
   /** 拖拽松手后的重力回弹到底部停靠动画进行中。 */
   settling: Ref<boolean>
+  /** 拎起悬空（抓起帧 / 拖拽 / 松手后自由落体）中；落地切回地面底部锚点并恢复 idle/散步。 */
+  lifted: Ref<boolean>
+  /** 已松手、正在重力落回地面基线过程中。 */
+  liftFalling: Ref<boolean>
+  /** 当前拎起帧键：lifted_1 惊讶抓起 / lifted_2 左晃 / lifted_3 右晃 / lifted_4 闭眼悬停。 */
+  liftFrameKey: Ref<XiaoXiLiftedFrameKey>
+  /** 最近一次水平拖拽速度（px/s，正值向右；静止 120ms 后归零）。 */
+  liftVx: Ref<number>
   /** 重力落地瞬间的 1 次微回弹动画触发。 */
   landing: Ref<boolean>
+  /** 行动流库当前状态：'idle' 或正在播放的行动流 id（neutral_wave / happy / angry_pout / sad）。 */
+  actionState: Ref<XiaoXiActionState>
+  /** 最近一次 playAction 被拒原因（成功或尚未请求时为 null）。 */
+  actionRejectReason: Ref<XiaoXiActionRejectReason | null>
+  /** 请求播放行动流：播放中动作锁拒绝抢占，播完冷却期内拒绝连点；成功返回 true。 */
+  playAction: (actionId: string) => boolean
+  /** 由可见渲染层每帧调用：按钳制后的 dt 推进行动流状态机并返回当前帧快照。 */
+  tickActionFlow: (rawDtMs: number) => XiaoXiActionFlowSnapshot
+  /** 只读行动流调试快照。 */
+  getActionFlowSnapshot: () => XiaoXiActionFlowSnapshot
   /** 从睡眠/休息唤醒的短暂苏醒过渡中（期间暂停巡逻）。 */
   waking: Ref<boolean>
   /** 自主眨眼触发信号：递增即让渲染层立即眨一次眼（pat / hover 唤醒等反应耦合）。 */
@@ -874,6 +900,10 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   })
   const {
     landing,
+    lifted,
+    liftFalling,
+    liftFrameKey,
+    liftVx,
     onPointerDown,
     onTouchEnd,
     onClick,
@@ -885,6 +915,47 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     registerPoke,
     triggerDizzySpin,
   } = pointerApi
+
+  // ---------------------------------------------------------------- 行动流库（neutral_wave / happy / angry_pout / sad；动作锁 + 冷却）
+  // 时钟由可见渲染层每帧调用 tickActionFlow(dt) 推进（dt 在状态机内部钳制 ≤50ms）；
+  // 这里只暴露最小响应式状态（仅开始/结束瞬间变更，不逐帧写 ref）与调用入口。
+  const actionState = ref<XiaoXiActionState>('idle')
+  const actionRejectReason = ref<XiaoXiActionRejectReason | null>(null)
+  const actionMachine = new XiaoXiActionFlowMachine({
+    onStateChange: (state) => {
+      actionState.value = state
+    },
+    onReject: (reason) => {
+      actionRejectReason.value = reason
+    },
+  })
+
+  function playAction(actionId: string): boolean {
+    if (disposed || base.hidden.value || edgeTab.value) {
+      actionRejectReason.value = 'locked'
+      return false
+    }
+    // 拎起/拖拽期间优先保持拖拽动画，不允许行动流抢占。
+    if (lifted.value || dragging.value) {
+      actionRejectReason.value = 'locked'
+      return false
+    }
+    if (!getXiaoXiActionFlow(actionId)) {
+      actionRejectReason.value = 'unknown'
+      return false
+    }
+    const ok = actionMachine.play(actionId)
+    if (ok) actionRejectReason.value = null
+    return ok
+  }
+
+  function tickActionFlow(rawDtMs: number): XiaoXiActionFlowSnapshot {
+    return actionMachine.update(rawDtMs)
+  }
+
+  function getActionFlowSnapshot(): XiaoXiActionFlowSnapshot {
+    return actionMachine.snapshot
+  }
 
   type FrameLoopName = XiaoXi64LoopName | 'analyze'
   const XIAO_XI_FAST_LOOPS: Record<FrameLoopName, readonly XiaoXiPetFrame[]> = {
@@ -1552,6 +1623,16 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
         forceAuto: () => behaviorForceAuto(),
         interruptReminder: (payload: Parameters<typeof interruptReminder>[0]) => interruptReminder(payload),
       }
+      // 开发/自动化验收钩子：行动流库预览与核对（生产构建不挂载）。
+      ;(window as unknown as Record<string, unknown>).__XIAOXI_ACTION_FLOW__ = {
+        play: (id: string) => playAction(id),
+        stop: () => {
+          actionMachine.cancel()
+          actionRejectReason.value = null
+        },
+        snapshot: () => getActionFlowSnapshot(),
+        rejectReason: () => actionRejectReason.value,
+      }
     }
   }
   reminders.init()
@@ -1570,6 +1651,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     stopLoopTicker()
     clearWakeTimer()
     clearPantingTimer()
+    actionMachine.reset()
     wardrobePreload?.dispose()
     wardrobePreload = null
     reminders.dispose()
@@ -1579,6 +1661,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       window.removeEventListener('scroll', onMenuScroll, true)
       if (import.meta.env.DEV) {
         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_BEHAVIOR__
+        delete (window as unknown as Record<string, unknown>).__XIAOXI_ACTION_FLOW__
       }
     }
     base.dispose()
@@ -1637,7 +1720,16 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     setFramePreset,
     transitionTo,
     settling,
+    lifted,
+    liftFalling,
+    liftFrameKey,
+    liftVx,
     landing,
+    actionState,
+    actionRejectReason,
+    playAction,
+    tickActionFlow,
+    getActionFlowSnapshot,
     waking,
     blinkSignal,
     triggerBlink,

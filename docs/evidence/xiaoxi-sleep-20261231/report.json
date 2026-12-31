@@ -1,0 +1,106 @@
+{
+  "checks": {
+    "enterSequence": true,
+    "enterDwell": true,
+    "loopOrder": true,
+    "loopDwell": true,
+    "rectStable": true,
+    "rectInteger": true,
+    "sourceCellAligned": true,
+    "destAspect": true,
+    "wakeSequence": true,
+    "wakeDwell": true,
+    "wakeReturnsToOutfit": true,
+    "rapidRestartFromZero": true,
+    "rapidSingleRun": true
+  },
+  "frames": {
+    "enter": {
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        5,
+        6,
+        7,
+        5
+      ],
+      "dwellMs": [
+        431,
+        518,
+        518,
+        519,
+        516,
+        801,
+        802,
+        802,
+        802,
+        802,
+        802,
+        null
+      ],
+      "startOffsetMs": 49
+    },
+    "enterMeans": {
+      "enter": 500,
+      "loop": 802
+    },
+    "enterRect": [
+      "1181,594,103,116"
+    ],
+    "wake": {
+      "allFrames": [
+        5,
+        6,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "timeline": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "dwellMs": [
+        267,
+        251,
+        250,
+        250,
+        null
+      ],
+      "meanMs": 255,
+      "outfitBack": true
+    },
+    "rapid": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      3,
+      2,
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "requests": [
+    {
+      "path": "/assets/sleep/xiaoxi_sleep_sheet.png",
+      "status": 200
+    }
+  ]
+}

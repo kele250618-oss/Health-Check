@@ -269,6 +269,7 @@ function onClick(event: MouseEvent): void {
           'xiaoxi-fab--greeting-open': greetingOpen,
           'xiaoxi-fab--menu-open': pet.menuOpen.value,
           'xiaoxi-fab--living': livingReady,
+          'xiaoxi-fab--lifted': Boolean(pet.lifted?.value),
         },
         `xiaoxi-skin--${skin}`,
       ]"
@@ -289,6 +290,10 @@ function onClick(event: MouseEvent): void {
       :data-patrol-idle="pet.patrolIdle.value ? 'true' : 'false'"
       :data-pet-x="pet.visualPosition.value.x"
       :data-pet-y="pet.visualPosition.value.y"
+      :data-lifted="pet.lifted?.value ? 'true' : 'false'"
+      :data-lift-frame="pet.liftFrameKey?.value ?? 'lifted_1'"
+      :data-lift-falling="pet.liftFalling?.value ? 'true' : 'false'"
+      draggable="false"
       :style="pet.fabStyle.value"
       :aria-expanded="drawerOpen"
       aria-controls="xiaoxi-panel"
@@ -299,6 +304,7 @@ function onClick(event: MouseEvent): void {
       @keydown.shift.f10.prevent="onOpenCompanionKey"
       @keydown.up.prevent="onOpenCompanionKey"
       @click="onClick"
+      @dragstart.prevent
       @pointerdown="pet.onPointerDown"
       @touchend="pet.onTouchEnd"
       @mouseenter="pet.onHoverStart"
@@ -704,6 +710,8 @@ function onClick(event: MouseEvent): void {
   cursor: grab;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   -webkit-tap-highlight-color: transparent;
   font: inherit;
   will-change: transform;
@@ -774,7 +782,8 @@ function onClick(event: MouseEvent): void {
   }
 }
 
-.xiaoxi-fab--dragging {
+.xiaoxi-fab--dragging,
+.xiaoxi-fab--lifted {
   cursor: grabbing;
   transition: none;
 }
