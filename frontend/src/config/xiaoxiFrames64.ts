@@ -321,10 +321,10 @@ export interface XiaoXiFramePresetOption {
 export const XIAO_XI_FRAME_PRESETS: readonly XiaoXiFramePresetOption[] = [
   { id: 'auto', label: '跟随状态', description: '按互动与业务事件自动切帧', frames: ['idle'] },
   { id: 'calm', label: '安静陪伴', description: '待机站立 / 平静陪伴', frames: ['idle'] },
-  { id: 'walking', label: '散步循环', description: '5 帧直行，边界 3 帧转身', frames: XIAO_XI_64_LOOPS.walk },
-  { id: 'wave', label: '招手', description: '8 帧正面招手循环', frames: ['wave_happy'] },
+  { id: 'walking', label: '散步循环', description: '开启散步模式，沿当前轨道往返', frames: XIAO_XI_64_LOOPS.walk },
+  { id: 'wave', label: '招手', description: '招手一次后跟随状态', frames: ['wave_happy'] },
   { id: 'focus', label: '专注分析', description: '扫描 / 记录 / 讲图表循环', frames: XIAO_XI_64_LOOPS.presetFocus },
-  { id: 'cheer', label: '元气应援', description: '花球 / 点赞 / 挥手循环', frames: XIAO_XI_64_LOOPS.presetCheer },
+  { id: 'cheer', label: '元气应援', description: '花球、点赞、挥手，播放一次', frames: XIAO_XI_64_LOOPS.presetCheer },
   { id: 'sport_relax', label: '运动休闲', description: '补水放松中', frames: XIAO_XI_64_LOOPS.leisure },
   { id: 'rest', label: '休息睡眠', description: '入睡后循环呼吸', frames: XIAO_XI_64_LOOPS.sleep },
 ]

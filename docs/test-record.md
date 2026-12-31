@@ -1950,3 +1950,29 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 | 证据 | `docs/evidence/xiaoxi-blink-20261231/`（README、build-report.json、preview-idle-cycles.png、preview-eye-closeup.png、preview_idle_{sport,training,review,rest}.gif、source/blink_*.png、raw/gen_*.png） |
 
 说明：本轮仅改小析穿搭资产构建脚本/精灵图/清单与前端版本注释/单测；未改后端/数据库/权限/评分/AI 抽屉布局，未新增依赖，未提交/推送；未做浏览器交互 E2E（仅资产构建校验、单测、类型检查/构建、dev 接口核对）。
+
+## 2026-12-31 20:00～20:10 小析四态头像统一为新版 Q 版头肩圆形徽章
+
+| 检查 | 结果 |
+| --- | --- |
+| 头像资源 | `preprocess_xiaoxi_avatars.py` exit 0；四张 512×512 RGBA 透明底，圆外 alpha=0、四角透明；最终哈希 idle `9eec24b93cfb` / happy `5f57a25dce70` / remind `b44da78211e3` / rest `d17b720a6f96` |
+| 单元测试 | `assistantAvatarAssets.test.ts` 2、`assistantWardrobe.test.ts` 7、`XiaoXiMascot.test.ts` 14、`XiaoXiAssistant.test.ts` 79 等 6 文件 / 120 项通过（含行动流套件） |
+| 实机验收 | `tests/e2e/xiaoxi_avatar_unify_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）**11/11**：问候气泡 / 抽屉品牌 / 戳一戳三态均为 `?v=q7-20261231`、`naturalWidth=512`，无 q6 请求、`badResponses=[]`、`consoleErrors=[]` |
+| 类型检查 / 构建 | `npm run typecheck` exit 0；`npm run build` exit 0，dist 含新头像与 `q7-20261231` |
+| 全量 Vitest | 本机高负载下两次超时未跑完，未取得全量结果；以定向套件与实机校验为准 |
+| 证据 | `docs/evidence/xiaoxi-avatar-unify-20261231/`（README、preview-avatar-unify.png、前后截图、report.json、build-report.json、before 原图） |
+
+说明：仅替换 public 下四张头像资源、版本号与注释，新增构建脚本与单测；未改布局／接口／逻辑、未新增依赖、未提交推送。
+
+## 2026-12-31 23:03～23:08 行动流 neutral_wave 替换为透明底修复版精灵图
+
+| 检查 | 结果 |
+| --- | --- |
+| 素材替换 | `neutral_wave_4f.png` 与源文件 SHA256 一致 `503b38fefd69`，1,004,753 B，1344×756 RGBA；旧版 `1419ee1518cd` 备份到证据目录 |
+| 配置核对 | `XIAO_XI_ACTION_LIBRARY.neutral_wave` 字段与需求一致（横向 4 格 336×756、fps 5、loop false、anchor 0.5/1.0），无需改动；`xiaoxiActionFlow.test.ts` 8/8 |
+| 单元测试 | 定向 Vitest 6 文件 / 120 项通过（`xiaoxiActionFlow` 8、`xiaoxiActionFlowMachine` 10、`XiaoXiAssistant` 79、`XiaoXiMascot` 14、`assistantWardrobe` 7、`assistantAvatarAssets` 2） |
+| 实机验收 | `tests/e2e/xiaoxi_action_flow_verify.mjs` `allOk=true`；4 条行动流源切片 `sx=0/336/672/1008, sy=0, sw=336, sh=756`；`requests404=[]`、`consoleErrors=[]`；`xiaoxi_avatar_unify_verify.mjs` 11/11 |
+| 类型检查 / 构建 | `npm run typecheck` exit 0；`npm run build` exit 0（28.23s）；`dist/.../neutral_wave_4f.png` 哈希 `503b38fefd69`、字节一致 |
+| 证据 | `docs/evidence/xiaoxi-neutral-wave-repair-20261231/`（README、`neutral_wave_old_vs_repaired.png`、`neutral_wave_4f.before.png`） |
+
+说明：仅替换行动流 neutral_wave 精灵图并联动重跑 idle 头像；配置本身已符合要求未改动；未改后端／数据库／权限／评分／AI 抽屉布局，未新增依赖、未提交推送。

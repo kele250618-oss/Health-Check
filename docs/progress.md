@@ -4046,3 +4046,24 @@ ode tests/e2e/xiaoxi_companion_verify.mjs 通过（新增 getComputedStyle(fab,'
 
 ## 运动休闲循环中断修复
 Edge 虚构会话实测手动模式与预设都在约 10 秒自动归边。XiaoXiAssistant.vue 对手动运动休闲及 sport_relax 预设暂停归边，退出后恢复。复测 15 秒可见画布分别完成 4、12 轮并继续播放。npm test -- XiaoXiAssistant.test.ts xiaoxiSportRelax.test.ts --maxWorkers=1 通过 81 项，npm run build 通过。
+
+## 小析问答情绪控制
+- 复用 /ext/assistant/chat、服务端加密渠道及最近 8 轮脱敏上下文。模型 JSON 三字段 reply、emotion、intensity，接口保留来源等原有元数据。ChatExpression 校验五种情绪和整数 1～3，异常与安全提示使用 neutral/1。回复旁按强度显示表情、轻动作、四帧行动流，惊讶复用招呼素材与上跳标记。未改桌宠模式。
+- 虚构打卡问题直连默认智谱 glm-5.3-flash 收到 happy/2，DeepSeek 返回 HTTP 402。Edge 用模拟问答核对五种情绪头像和动作。未运行含数据库重置的集成测试，未以真实学生账号端到端联调。
+- backend 下 mvn -o -Dtest=ChatExpressionTest test 通过 2 项，frontend 下 npm test -- XiaoXiAssistant.test.ts assistantApi.test.ts --maxWorkers=1 通过 80 项，npm run build 通过。
+
+## 2026-12-31 20:00～20:10 小析四态头像统一为新版 Q 版头肩圆形徽章（未提交）
+
+- **问题**：`frontend/public/static/assistant/xiaoxi-{idle,happy,remind,rest}.png` 仍是旧版插画（`q6-20261230`），而桌宠已用新版 Q 版素材；抽屉品牌头像、问候气泡、戳一戳气泡、对话头像、思考中头像 5 处（`XiaoXiMascot` 的 avatar 形态）仍显示旧图。
+- **素材**：新增 `frontend/scripts/preprocess_xiaoxi_avatars.py`，从新版 Q 版运行期素材裁头肩并套 464/512 圆形徽章蒙版，覆盖四张 512×512 RGBA 透明底 PNG：idle ← `neutral_wave_4f.png` 第 1 格、happy ← `happy_4f.png` 第 3 格、remind ← `angry_pout_4f.png` 第 2 格、rest ← `assets/relax/relax_2.png`；旧图备份于 `docs/evidence/xiaoxi-avatar-unify-20261231/before/`。
+- **代码**：`frontend/src/utils/assistant.ts` 的 `ASSISTANT_MASCOT_ASSET_VERSION` `q6-20261230 → q7-20261231` 清缓存；同步 `XiaoXiMascot.vue`、`assistantWardrobe.ts` 注释；新增 `frontend/src/utils/__tests__/assistantAvatarAssets.test.ts`。未改布局/接口/逻辑。
+- **验证**：定向 Vitest（头像/助手相关 4 文件 94 项，其后并入行动流等 6 文件 120 项）通过；Edge headless `tests/e2e/xiaoxi_avatar_unify_verify.mjs` **11/11**（q7 资源、naturalWidth=512、戳一戳 happy/remind/rest 切图、无 q6 请求、0 错）；`typecheck`/`build` exit 0。证据 `docs/evidence/xiaoxi-avatar-unify-20261231/`（README、preview-avatar-unify.png、前后截图、report.json、build-report.json）。
+- **边界**：全量 `npm test` 两次在本机高负载下超时未跑完，以定向套件 + 实机校验为准；未提交/推送。
+
+## 2026-12-31 23:03～23:08 行动流 neutral_wave 替换为透明底修复版精灵图（未提交）
+
+- **素材替换**：将 `C:\Users\ASUS\Desktop\1\小析二次元三视图与走路模板\小析_全身动作序列_4帧_1344x756_透明底_修复版.png` 原样复制覆盖 `frontend/public/characters/xiaoxi/actions/neutral_wave_4f.png`（1344×756 RGBA，横向 4 格 336×756；SHA256 `1419ee1518cd → 503b38fefd69`，1,003,343 → 1,004,753 B；旧文件存 `docs/evidence/xiaoxi-neutral-wave-repair-20261231/neutral_wave_4f.before.png`）。修复版主要清理第 2/3 格约 10 万像素透明边缘/线稿，第 1/4 格仅 356/375 像素边缘 alpha 修复。
+- **配置核对**：`frontend/src/config/xiaoxiActionFlow.ts` 的 `XIAO_XI_ACTION_LIBRARY.neutral_wave` 已与要求完全一致（`layout:'horizontal'`、`frameWidth:336`、`frameHeight:756`、`frameCount:4`、`fps:5`、`loop:false`、`anchor:{x:0.5,y:1.0}`、`nextState:'idle'`、`sprite:'./characters/xiaoxi/actions/neutral_wave_4f.png'`），无需改动数值；`xiaoxiActionFlow.test.ts` 8 项断言通过。
+- **联动**：`frontend/scripts/preprocess_xiaoxi_avatars.py` 的 idle 源即本图，已按修复版重跑更新 `xiaoxi-idle.png`（哈希 `9eec24b93cfb`）；`xiaoxi_avatar_unify_verify.mjs` 复跑 11/11。
+- **验证**：定向 Vitest 6 文件 / 120 项通过（`xiaoxiActionFlow` 8、`xiaoxiActionFlowMachine` 10、`XiaoXiAssistant` 79、`XiaoXiMascot` 14、`assistantWardrobe` 7、`assistantAvatarAssets` 2）；`tests/e2e/xiaoxi_action_flow_verify.mjs` `allOk=true`、4 条行动流切片 `sx=0/336/672/1008`、`requests404=[]`、`consoleErrors=[]`；`npm run typecheck` exit 0、`npm run build` exit 0（28.23s），`dist/characters/xiaoxi/actions/neutral_wave_4f.png` 哈希一致。证据 `docs/evidence/xiaoxi-neutral-wave-repair-20261231/`（README、替换前后对照图、before 备份）。
+- **边界**：未改后端/数据库/权限/评分/AI 抽屉布局；未新增依赖；未提交/推送。

@@ -360,15 +360,26 @@ function drawFrame(nowMs: number) {
   }
 
   // 原有巡逻（含驻留、转身）、手动休闲及睡眠始终由各自的动画器接管。
-  const selected = props.pet.action?.value
-  const image = sheets.get(selected)
-  if (image && !props.pet.patrolMode.value && !walking && !turning && !isDragging &&
+  let selected = props.pet.action?.value
+  let image = sheets.get(selected)
+  const preset = props.pet.framePreset.value !== 'auto'
+  if (image && (preset || (!props.pet.patrolMode.value && !walking && !turning)) && !isDragging &&
       !lifted && !liftFalling && !sleepRequested && !sportRelaxRequested) {
     elapsed = previousAction === selected ? elapsed + dtMs : 0
     previousAction = selected
-    const index = props.pet.reducedMotion.value ? 0 : sampleFrame(selected, elapsed, null)
-    drawSleepFrame(ctx, { image, url: image.src }, index, x, y, visualSize)
-    return
+    let index = sampleFrame(selected, elapsed)
+    if (index === null) {
+      props.pet.finishOneShot(selected)
+      selected = props.pet.action.value
+      elapsed = 0
+      previousAction = selected
+      index = 0
+      image = props.pet.patrolMode.value ? undefined : sheets.get(selected)
+    }
+    if (image) {
+      drawSleepFrame(ctx, { image, url: image.src }, props.pet.reducedMotion.value ? 0 : index, x, y, visualSize)
+      return
+    }
   }
   previousAction = undefined
 
@@ -433,6 +444,7 @@ onMounted(() => {
   })
   if (import.meta.env.MODE !== 'test') {
     for (const action of Object.keys(actionLabels) as Action[]) {
+      if (action === 'walk') continue
       void loadAction(action).then(image => {
         if (disposed) return
         sheets.set(action, image)

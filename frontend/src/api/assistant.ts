@@ -122,6 +122,8 @@ export interface AssistantChatTurn {
 }
 
 export interface AssistantChatView {
+  emotion?: import('@/pet/chatExpression').ChatEmotion
+  intensity?: 1 | 2 | 3
   reply: string
   source: 'MODEL' | 'RULE' | 'SAFETY' | string
   aiGenerated: boolean

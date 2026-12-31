@@ -24,10 +24,18 @@ export function resolveAction(preset: XiaoXiFramePresetId, mode: string | null, 
   return state === 'walk' && (patrol === 'walk' || patrol === 'turn') ? 'walk' : 'idle'
 }
 
-export function actionFrame(action: Action, ms: number, turn: number | null): number {
+export function isOneShot(action: string): action is 'wave' | 'cheer' {
+  return action === 'wave' || action === 'cheer'
+}
+
+/** null 表示单次动作末帧已展示完毕；散步由原有 WalkController 取帧。 */
+export function actionFrame(action: Action, ms: number): number | null {
+  if (isOneShot(action)) {
+    const index = Math.floor(ms / (action === 'cheer' ? 110 : 120))
+    return index < 8 ? index : null
+  }
   if (action === 'sleep') return ms < 900 ? Math.floor(ms / 180) : 5 + Math.floor((ms - 900) / 400) % 3
-  if (action === 'walk') return turn === null ? Math.floor(ms / 125) % 5 : 5 + Math.min(2, Math.floor(turn * 3))
-  return Math.floor(ms / (action === 'cheer' ? 110 : action === 'wave' ? 120 : 145)) % 8
+  return Math.floor(ms / 145) % 8
 }
 
 export async function loadAction(action: Action) {

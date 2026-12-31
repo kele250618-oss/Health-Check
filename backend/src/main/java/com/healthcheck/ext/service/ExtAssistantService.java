@@ -75,7 +75,8 @@ public class ExtAssistantService {
             "诊断", "确诊", "抑郁", "焦虑症", "疾病", "处方", "处方药", "药物", "服药", "治疗", "病因", "病症",
             "补剂", "减重", "减肥", "减肥药", "减重药", "剂量", "极端节食");
     private static final List<String> CHAT_RED_FLAG_TERMS = List.of(
-            "胸痛", "胸部疼痛", "胸口疼", "胸闷", "晕厥", "晕倒", "呼吸困难", "喘不上气", "喘不过气",
+            "身体不适", "身体有点不适", "身体感觉不适", "身体不太舒服", "不舒服", "不太舒服", "头昏", "眩晕", "头晕", "头疼", "头痛", "恶心", "心慌", "心悸", "受伤了", "膝盖疼", "膝盖痛", "脚踝疼",
+            "心情非常低落", "心情极度低落", "严重情绪低落", "情绪严重低落", "情绪非常低落", "情绪很低落", "情绪极度低落", "撑不下去", "胸痛", "胸部疼痛", "胸口疼", "胸闷", "晕厥", "晕倒", "呼吸困难", "喘不上气", "喘不过气",
             "严重低落", "极度低落", "严重焦虑", "惊恐发作", "绝望", "自杀", "自伤", "想死", "不想活");
     private static final Pattern PHONE_PATTERN = Pattern.compile("(?<!\\d)1[3-9]\\d{9}(?!\\d)");
     private static final Pattern ID_CARD_PATTERN = Pattern.compile("(?<!\\d)\\d{17}[\\dXx](?!\\d)");
@@ -202,7 +203,7 @@ public class ExtAssistantService {
 
     public record ChatView(String reply, String source, boolean aiGenerated, String modelName,
                            String fallbackReason, String disclaimer, String safetyGuidance,
-                           List<String> usedFacts, LocalDateTime generatedAt) {
+                           List<String> usedFacts, LocalDateTime generatedAt, String emotion, int intensity) {
     }
 
     public record AssistantStatusView(boolean enabled, boolean aiEnabled, String modelMode, String modelLabel,
@@ -268,7 +269,7 @@ public class ExtAssistantService {
                 .anyMatch(turn -> containsRedFlag(turn.content()))) {
             return new ChatView(CHAT_SAFETY_GUIDANCE, "SAFETY", false, "safety-guidance-v1",
                     "SAFETY_RED_FLAG", CHAT_DISCLAIMER, CHAT_SAFETY_GUIDANCE, List.of(),
-                    LocalDateTime.now(clock));
+                    LocalDateTime.now(clock), "neutral", 1);
         }
 
         DailySummaryView summary = buildDailySummary(user);
@@ -303,7 +304,7 @@ public class ExtAssistantService {
                 usedFacts.add("SIMULATION");
             }
             return new ChatView(direct.reply(), "RULE", false, direct.modelName(), direct.fallbackReason(),
-                    CHAT_DISCLAIMER, null, List.copyOf(usedFacts), LocalDateTime.now(clock));
+                    CHAT_DISCLAIMER, null, List.copyOf(usedFacts), LocalDateTime.now(clock), "neutral", 1);
         }
 
         ChatView model = tryModelChat(user, message, history, summary, score, profile, weather, usedFacts);
@@ -312,7 +313,7 @@ public class ExtAssistantService {
         }
         return new ChatView(ruleChatReply(message, summary, score, weather), "RULE", false,
                 "rule-qa-template-v1", "MODEL_UNAVAILABLE", CHAT_DISCLAIMER, null,
-                List.copyOf(usedFacts), LocalDateTime.now(clock));
+                List.copyOf(usedFacts), LocalDateTime.now(clock), "neutral", 1);
     }
 
     private String validateChatMessage(ChatRequest request) {
@@ -439,7 +440,7 @@ public class ExtAssistantService {
                     + "与最近 8 轮对话作答，用简体中文给出温和、可执行的建议。"
                     + "若用户问及维度画像、相对优势或关注项，必须使用 facts.profile 中的真实维度与项目，不得编造分数或复述页面说明；"
                     + "单项原始值情景模拟由系统按同一评分规则确定性计算，不要自行计算或编造模拟结果。"
-                    + "只输出 JSON：{\"reply\":\"回答文本\"}；回答 1–4 句、不超过 300 字。"
+                    + ChatExpression.PROMPT
                     + "禁止医疗或心理诊断，禁止药物、处方、补剂、减重或高风险强训练建议；"
                     + "不要复述或编造姓名、学号、登录名、身份证号等身份信息，不处理或猜测他人数据；"
                     + "数据不足时明确说明；若出现身体不适或严重情绪低落，立即建议停止运动并联系体育教师、校医或学校心理中心。";
@@ -450,10 +451,11 @@ public class ExtAssistantService {
             JsonNode node = jsonUtils.extractObject(outcome.content());
             String reply = node.path("reply").isTextual() ? node.path("reply").asText("") : "";
             reply = validateModelChatReply(reply, user);
+            ChatExpression expression = ChatExpression.parse(node);
             String modelName = outcome.actualModelVersion() == null || outcome.actualModelVersion().isBlank()
                     ? outcome.modelName() : outcome.actualModelVersion();
             return new ChatView(reply, "MODEL", true, modelName, null, CHAT_DISCLAIMER, null,
-                    List.copyOf(usedFacts), LocalDateTime.now(clock));
+                    List.copyOf(usedFacts), LocalDateTime.now(clock), expression.emotion(), expression.intensity());
         } catch (Exception ex) {
             return null;
         }
@@ -1166,8 +1168,13 @@ public class ExtAssistantService {
 
     private static String validateModelChatReply(String raw, SecurityUser user) {
         String reply = raw == null ? "" : raw.replaceAll("\\s+", " ").trim();
-        if (reply.length() < 6 || reply.length() > 360) {
+        if (reply.isBlank() || ensureTerminalPunctuation(reply).length() > 300) {
             throw new IllegalArgumentException("CHAT_MODEL_OUTPUT_LENGTH");
+        }
+        if (ID_CARD_PATTERN.matcher(reply).find() || PHONE_PATTERN.matcher(reply).find()
+                || STUDENT_NUMBER_PATTERN.matcher(reply).find()
+                || containsAny(reply, "你的姓名是", "你的登录名是", "极限冲刺", "练到力竭", "带伤训练")) {
+            throw new IllegalArgumentException("CHAT_MODEL_OUTPUT_UNSAFE");
         }
         for (String banned : CHAT_BANNED_MODEL_TERMS) {
             if (reply.contains(banned)) {

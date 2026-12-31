@@ -1976,6 +1976,42 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ['happy', 2, 'happy_4f'],
+    ['angry', 3, 'angry_pout_4f'],
+    ['sad', 1, 'sad_4f'],
+    ['surprised', 3, 'neutral_wave_4f'],
+    ['neutral', 2, 'neutral_wave_4f'],
+  ] as const)('按模型回复展示小析自己的表情 %s 和强度 %i', async (emotion, intensity, sprite) => {
+    mocks.sendChat.mockResolvedValueOnce({ ...chatReply, emotion, intensity })
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.get('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await wrapper.get('.xiaoxi-chat__input').setValue('今天怎么样？')
+    await wrapper.get('.xiaoxi-chat__form').trigger('submit')
+    await flushPromises()
+    const face = wrapper.get('.xiaoxi-chat__avatar .reply-face')
+    expect(face.attributes('data-emotion')).toBe(emotion)
+    expect(face.attributes('data-intensity')).toBe(String(intensity))
+    expect(face.get('img').attributes('src')).toContain(sprite)
+    wrapper.unmount()
+  })
+
+  it('安全回复忽略意外携带的强烈表情', async () => {
+    mocks.sendChat.mockResolvedValueOnce({ ...chatReply, source: 'SAFETY', emotion: 'angry', intensity: 3 })
+    const wrapper = mountAssistant()
+    await flushPromises()
+    await wrapper.get('.xiaoxi-fab').trigger('click')
+    await flushPromises()
+    await wrapper.get('.xiaoxi-chat__input').setValue('我感觉不舒服')
+    await wrapper.get('.xiaoxi-chat__form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.get('.xiaoxi-chat__avatar .xiaoxi-mascot').attributes('data-state')).toBe('idle')
+    expect(wrapper.find('.reply-face').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('发送对话后才展开 560px 大面板并挤开其余功能，清空对话回到默认 112px 且示例问题重新出现', async () => {
     window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
     mocks.sendChat.mockResolvedValueOnce(chatReply)
@@ -2688,7 +2724,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="cheer"]').trigger('click')
     await flushPromises()
     await nextTick()
-    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe('cheer')
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
     await vi.advanceTimersByTimeAsync(300)
     await nextTick()
     expect(wrapper.find('.xiaoxi-pet-menu').exists()).toBe(false)
@@ -2709,7 +2745,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', () 
     await wrapper.find('.xiaoxi-pet-menu__sub--presets [data-preset="wave"]').trigger('click')
     await flushPromises()
     await nextTick()
-    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBe('wave')
+    expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
     expect(overlay().attributes('data-pet-frame')).toBe('wave_happy')
     expect(wrapper.find('.xiaoxi-fab__mascot .xiaoxi-pet').exists()).toBe(false)
     const waveSources = wrapper.findAll('.xiaoxi-fab__mascot img').map((node) => node.attributes('src') ?? '')

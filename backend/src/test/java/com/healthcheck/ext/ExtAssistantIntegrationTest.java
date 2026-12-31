@@ -168,7 +168,7 @@ class ExtAssistantIntegrationTest {
                         : "{\"hint\":\"你可能已经确诊焦虑症，需要服药治疗。\"}";
             } else if (chat) {
                 content = "{\"reply\":\"可以按今天的待执行课次来安排；50 米跑先从起跑与摆臂练习开始。"
-                        + "运动前充分热身、及时补水，如有不适请停止并联系体育教师或校医。\"}";
+                        + "运动前充分热身、及时补水，如有不适请停止并联系体育教师或校医。\",\"emotion\":\"happy\",\"intensity\":2}";
             } else {
                 content = "{\"hint\":\"近 3 天记录有些波动，建议适当放慢节奏、注意补水与休息。\"}";
             }
@@ -548,6 +548,8 @@ class ExtAssistantIntegrationTest {
         JsonNode safe = expectOk(doPost(studentA, BASE + "/chat", map("message", "我胸痛，今天还能跑步吗？")));
         assertThat(safe.path("source").asText()).isEqualTo("SAFETY");
         assertThat(safe.path("aiGenerated").asBoolean()).isFalse();
+        assertThat(safe.path("emotion").asText()).isEqualTo("neutral");
+        assertThat(safe.path("intensity").asInt()).isEqualTo(1);
         assertThat(safe.path("reply").asText()).contains("停止运动").contains("体育教师").contains("校医")
                 .contains("学校心理中心");
         assertThat(safe.path("disclaimer").asText()).isEqualTo("AI生成 · 仅供参考，不构成医疗或心理诊断");
@@ -593,6 +595,8 @@ class ExtAssistantIntegrationTest {
             assertThat(model.path("aiGenerated").asBoolean()).isTrue();
             assertThat(model.path("modelName").asText()).contains("assistant-mock");
             assertThat(model.path("fallbackReason").isNull()).isTrue();
+            assertThat(model.path("emotion").asText()).isEqualTo("happy");
+            assertThat(model.path("intensity").asInt()).isEqualTo(2);
             assertThat(model.path("reply").asText()).contains("待执行课次").contains("起跑与摆臂");
             assertThat(model.path("disclaimer").asText()).contains("仅供参考").contains("不构成医疗或心理诊断");
             assertThat(lastModelRequest).contains("weakItems").contains("50 米跑").contains("立定跳远")

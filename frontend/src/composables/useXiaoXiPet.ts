@@ -1,4 +1,4 @@
-import { resolveAction, type Action } from '@/pet/actions'
+import { isOneShot, resolveAction, type Action } from '@/pet/actions'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { useMascotPet, type MascotPetApi } from '@/composables/useMascotPet'
 import {
@@ -171,6 +171,7 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   /** 64 帧（8×8）动作图当前帧语义键（单一事实源），如 idle / walk_1..4 / greet_talk / pom_cheer 等。 */
   frame: Ref<XiaoXiPetFrame>
   action: Ref<Action>
+  finishOneShot: (action: Action) => void
   /** 当前帧完整元数据（行优先序号、320×320 PNG 路径、时长、最短停留、阴影/离地档位等）。 */
   frameMeta: ComputedRef<XiaoXiFrame64Meta>
   frameStates: readonly XiaoXiPetFrame[]
@@ -389,7 +390,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const activityMode = ref<XiaoXiPetActivityMode>(loadXiaoXiPetActivityMode())
   // 「穿搭与帧预设」：固定在某个演示帧组；自动模式下跟随交互/业务状态。
   // 固定预设期间暂停巡逻位移，避免站立/招手/睡眠帧在屏幕上横向滑动。
-  const framePreset = ref<XiaoXiFramePresetId>(loadXiaoXiFramePreset())
+  const savedPreset = loadXiaoXiFramePreset()
+  const framePreset = ref<XiaoXiFramePresetId>(
+    isOneShot(savedPreset) || savedPreset === 'walking' ? 'auto' : savedPreset,
+  )
+  if (savedPreset !== framePreset.value) saveXiaoXiFramePreset('auto')
   // 慢跑/冲刺巡逻：可由外部事件或测试切换；开启时巡逻速度提升且使用 run 帧。
   const sprintMode = ref(false)
   /** 悬停/聚焦离开后延迟 150ms 才恢复散步，避免鼠标掠过边缘时巡逻抖动闪烁。 */
@@ -1239,10 +1244,36 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   // 行为机 watch 在帧/睡眠 watch 之后挂载，保持与拆分前一致的触发顺序。
   behavior.attach()
 
+  // 同一次悬停或同一串打卡提示只演一次。触发源消失后，下次事件可再次播放。
+  const requestedAction = computed<Action>(() => {
+    if (framePreset.value === 'auto') {
+      if (actionState.value === 'neutral_wave') return 'wave'
+      if (actionState.value === 'happy') return 'cheer'
+    }
+    return resolveAction(framePreset.value, activityMode.value, base.state.value,
+      frame.value, base.patrolState.value, clickHappy.value || hovering.value)
+  })
+  const completed = ref<Action>()
+  watch(requestedAction, () => { completed.value = undefined }, { flush: 'sync' })
+  const action = computed<Action>(() => completed.value === requestedAction.value ? 'idle' : requestedAction.value)
+
+  function finishOneShot(played: Action): void {
+    if (!isOneShot(played) || requestedAction.value !== played) return
+    if (framePreset.value === played) framePreset.value = 'auto'
+    if (requestedAction.value === played) completed.value = played
+  }
+
+  if (savedPreset === 'walking' && !base.patrolMode.value) togglePatrolMode()
+
   function setFramePreset(preset: XiaoXiFramePresetId | string): void {
     const normalized = normalizeXiaoXiFramePreset(preset)
-    framePreset.value = normalized
-    saveXiaoXiFramePreset(normalized)
+    completed.value = undefined
+    // 散步预设是原散步模式的入口，不另起原地步态或重复切换已开启的巡逻。
+    framePreset.value = normalized === 'walking' ? 'auto' : normalized
+    saveXiaoXiFramePreset(isOneShot(normalized) ? 'auto' : framePreset.value)
+    if (normalized === 'walking' && (!base.patrolMode.value || activityMode.value !== null)) {
+      togglePatrolMode()
+    }
     if (normalized !== 'auto' && activityMode.value !== null) {
       // 帧预设与「运动休闲/休息模式」互斥：演示预设优先，避免两套循环互相抢帧。
       activityMode.value = null
@@ -1659,14 +1690,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     blushing,
     overlayState,
     frame,
-    action: computed<Action>(() => {
-      if (framePreset.value === 'auto') {
-        if (actionState.value === 'neutral_wave') return 'wave'
-        if (actionState.value === 'happy') return 'cheer'
-      }
-      return resolveAction(framePreset.value, activityMode.value, base.state.value,
-      frame.value, base.patrolState.value, clickHappy.value || hovering.value)
-    }),
+    action,
+    finishOneShot,
     frameMeta,
     frameStates,
     behaviorState,

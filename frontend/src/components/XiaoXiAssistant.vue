@@ -32,6 +32,8 @@ import XiaoXiWardrobe from '@/components/XiaoXiWardrobe.vue'
 import XiaoXiPetOverlay from '@/components/XiaoXiPetOverlay.vue'
 import { XIAO_XI_PET_HEAVY_LOAD_THRESHOLD } from '@/config/xiaoxiFrames'
 import type { XiaoXiPetFrame } from '@/config/xiaoxiFrames64'
+import XiaoXiReplyFace from './XiaoXiReplyFace.vue'
+import { chatExpression, type ChatExpression } from '@/pet/chatExpression'
 import type { XiaoXiActionFlowId } from '@/config/xiaoxiActionFlow'
 import { onXiaoXiPetEvent, type XiaoXiPetExternalEvent } from '@/utils/xiaoXiPetBus'
 import {
@@ -63,6 +65,7 @@ const emit = defineEmits<{
 }>()
 
 interface ChatMessage {
+  expression?: ChatExpression
   id: number
   role: 'user' | 'assistant'
   content: string
@@ -812,13 +815,19 @@ async function sendChatMessage(rawText: string): Promise<void> {
         id: ++chatMessageSeq,
         role: 'assistant',
         content: response.reply,
+        expression: response.emotion || response.source === 'SAFETY' ? chatExpression(response) : undefined,
         source: response.source,
         aiGenerated: response.aiGenerated,
         disclaimer: response.disclaimer || ASSISTANT_CHAT_DISCLAIMER,
         safetyGuidance: response.safetyGuidance,
       },
     )
-    pet.triggerChatResponse(response.reply, { source: response.source })
+    // 对话时桌宠画布隐藏，表情在本条回复上播放，避免旧关键词逻辑把关心误播成应援。
+    if (response.source === 'SAFETY' || !response.emotion) {
+      pet.triggerChatResponse(response.reply, { source: response.source })
+    } else {
+      pet.finishChatRequest()
+    }
     if (chatDraft.value.trim() === text) {
       chatDraft.value = ''
     }
@@ -1908,13 +1917,12 @@ onBeforeUnmount(() => {
                   class="xiaoxi-chat__message"
                   :class="message.role === 'user' ? 'xiaoxi-chat__message--user' : 'xiaoxi-chat__message--assistant'"
                 >
-                  <span v-if="message.role === 'assistant'" class="xiaoxi-chat__avatar" aria-hidden="true">
-                    <XiaoXiMascot
-                  :state="displayMascotState"
-                  :skin="assistantSkin"
-                  :outfit="pet.outfit.value"
-                  :accessories="pet.accessoriesEnabled.value"
-                />
+                  <span v-if="message.role === 'assistant'" class="xiaoxi-chat__avatar"
+                        :class="{ 'xiaoxi-chat__avatar--flow': message.expression?.intensity === 3 }">
+                    <XiaoXiReplyFace v-if="message.expression && (message.expression.emotion !== 'neutral' || message.expression.intensity > 1)"
+                      v-bind="message.expression" />
+                    <XiaoXiMascot v-else :state="message.expression ? 'idle' : displayMascotState"  :skin="assistantSkin" :outfit="pet.outfit.value"
+                      :accessories="pet.accessoriesEnabled.value" />
                   </span>
                   <div
                     class="xiaoxi-chat__bubble"
@@ -4055,6 +4063,11 @@ onBeforeUnmount(() => {
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
+}
+
+.xiaoxi-chat__avatar--flow {
+  width: 48px;
+  height: 106px;
 }
 
 .xiaoxi-chat__bubble {

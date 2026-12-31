@@ -15,8 +15,8 @@
       "cropLeft": -50,
       "canvas": 512,
       "maskDiameter": 464,
-      "opaquePixels": 109869,
-      "opaqueRatioInDisc": 0.649,
+      "opaquePixels": 109590,
+      "opaqueRatioInDisc": 0.6474,
       "outsideMaxAlpha": 0,
       "cornersAlpha": [
         0,
@@ -24,8 +24,8 @@
         0,
         0
       ],
-      "bytes": 281747,
-      "sha256_12": "33e73d7ac1cd"
+      "bytes": 281241,
+      "sha256_12": "9eec24b93cfb"
     },
     "happy": {
       "state": "happy",
