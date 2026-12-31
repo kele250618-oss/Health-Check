@@ -60,7 +60,7 @@ describe('XiaoXiWardrobe 小析换装与散步控件', () => {
     const wrapper = mountWardrobe({ patrol: true, patrolPreference: null })
     const patrolBtn = wrapper.find('[aria-label="桌面散步模式"]')
     expect(patrolBtn.attributes('aria-checked')).toBe('true')
-    expect(wrapper.find('[aria-label="桌面散步模式"] small').text()).toContain('10 秒无操作归边')
+    expect(wrapper.find('[aria-label="桌面散步模式"] small').text()).toContain('沿底部持续往返')
     await patrolBtn.trigger('click')
     expect(wrapper.emitted('toggle-patrol')).toHaveLength(1)
 

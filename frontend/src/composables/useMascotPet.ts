@@ -64,7 +64,7 @@ export interface MascotPetOptions {
   patBubbleMs?: number
   /** 非边界到达 targetX 后的静默驻留时长（ms）；默认 6500ms。 */
   patrolIdleMs?: number
-  /** 散步单帧间隔（ms），默认 120；控制器会钳制在 [80, 200]ms。 */
+  /** 散步单帧间隔（ms），默认 100；控制器会钳制在 [80, 200]ms。 */
   patrolWalkFrameMs?: number
   /** 可注入随机数（单测控制步距与驻留后的同向/反向选择）。 */
   random?: () => number
@@ -86,7 +86,7 @@ export interface MascotPetApi {
   x: Ref<number>
   y: Ref<number>
   direction: Ref<-1 | 1>
-  /** 控制器是否处于 turn（边界四段 520ms 或驻留后 2 帧温和转身，期间 vx=0、x 不动）。 */
+  /** 控制器是否处于 turn（边界四段 540ms 或驻留后 2 帧温和转身，期间 vx=0、x 不动）。 */
   turnPause: Ref<boolean>
   /** 控制器实时速度（px/s，带符号；起步加速/近边界减速时为非满速小数）。 */
   patrolVx: Ref<number>
@@ -104,7 +104,7 @@ export interface MascotPetApi {
   walkElapsedMs: Ref<number>
   /** 当前散步帧在帧间隔内已播放时长（ms）。 */
   patrolWalkFrameElapsedMs: Ref<number>
-  /** 当前散步帧间隔（ms，默认 120，已钳制到 [80, 200]）。 */
+  /** 当前散步帧间隔（ms，默认 100，已钳制到 [80, 200]）。 */
   patrolWalkFrameMs: Ref<number>
   /** WalkCycle 当前相位 [0, 1)；独立于组件渲染，暂停/拖拽/聊天/思考时归零。 */
   walkPhase: Ref<number>
@@ -232,7 +232,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
     const patrolStateId = ref<PetPatrolStateId>(PET_PATROL_STATES.IDLE)
     const walkElapsedMs = ref(0)
     const patrolWalkFrameElapsedMs = ref(0)
-    const patrolWalkFrameMs = ref(120)
+    const patrolWalkFrameMs = ref(100)
     const walkPhase = ref(0)
     const walkFrameIndex = ref(0)
     const walkFrameKey = ref('idle')
@@ -294,10 +294,8 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
         && !thinkingActive.value
         && !externalPaused.value,
     )
-    /** 用户显式开启散步时不再 10 秒自动归边；自动/关闭/小屏默认仍保持既有空闲归边行为。 */
-    const autoCollapseSuppressed = computed(
-      () => patrolPreference.value === true && patrolMode.value && !hidden.value,
-    )
+    // 自动与手动巡逻都持续往返，关闭散步后才恢复空闲归边。
+    const autoCollapseSuppressed = computed(() => patrolMode.value)
 
     // ---- 行为状态与交互覆盖（react/happy） ----
     const override = ref<'react' | 'happy' | null>(null)
@@ -383,7 +381,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       // 所有朝向、边缘缓冲、冷却、步态相位均由 WalkController 统一闭环处理；
       // 这里不再根据 next >= right / next <= left 比较直接翻转 facing。
       const result = walkController.step(deltaSeconds * 1000, {
-        fullPatrol: patrolPreference.value === true,
+        fullPatrol: true,
         speed,
         speedMultiplier: multiplier,
         active: walking.value,

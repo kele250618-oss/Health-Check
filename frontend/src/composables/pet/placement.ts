@@ -112,7 +112,7 @@ export interface PetPlacementApi {
 export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   const {
     viewport, scale, baseSize, size, position, homePosition, edgeTab, dragging, settling, pressed, hovering,
-    waking, activityMode, menuOpen, alwaysOnTop, base, options,
+    waking, activityMode, menuOpen, alwaysOnTop, canvasMotion, base, options,
   } = ctx
 
   /** 非巡逻模式下用户给小析选定的原始站位；贴边箭头/打开面板都不能覆盖它。 */
@@ -120,6 +120,8 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   let lastEdgeY: number | null = null
   let lastXSaveTimer: number | undefined
   let mainObserver: ResizeObserver | null = null
+  /** 退出散步时暂存的实时左缘：patrolMode watcher 落位时优先使用，避免读回尚未 commit 的 base.x。 */
+  let pendingPatrolExitX: number | null = null
 
   function setLastEdgeY(y: number | null): void {
     lastEdgeY = y
@@ -292,11 +294,19 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       }
     }
     const wasPatrolling = base.patrolMode.value
+    // 巡逻中逐帧位移写入 canvasMotion.patrolX，base.x 要等 cancelFrame/commitPatrol 才落库；
+    // 关闭散步必须在切换前捕获实时左缘，否则退出瞬间会跳回上一处已提交坐标。
+    const livePatrolX = typeof canvasMotion.patrolX === 'number' && Number.isFinite(canvasMotion.patrolX)
+      ? canvasMotion.patrolX
+      : base.x.value
+    const livePatrolY = base.y.value
+    if (wasPatrolling) pendingPatrolExitX = livePatrolX
     base.togglePatrol()
     const nowPatrolling = base.patrolMode.value
     if (!nowPatrolling && wasPatrolling) {
+      canvasMotion.patrolX = undefined
       position.value = clampAssistantPosition(
-        { x: base.x.value, y: base.y.value },
+        { x: livePatrolX, y: livePatrolY },
         size.value,
         viewport.value,
         0,
@@ -306,6 +316,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       saveAssistantPosition(position.value)
       options.onInteract?.()
     } else if (nowPatrolling) {
+      pendingPatrolExitX = null
       // 进入巡逻：先取消自由模式可能仍在进行的落体残余，再立刻吸附回停靠栏地面线并刷新巡逻锚点。
       ctx.getPointer()?.cancelSettle()
       edgeTab.value = false
@@ -475,14 +486,17 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     () => base.patrolMode.value,
     (on, wasOn) => {
       if (on) {
+        pendingPatrolExitX = null
         ctx.getPointer()?.cancelSettle()
         edgeTab.value = false
         base.refreshBounds(ctx.petTrackLeft())
         base.setPatrolAnchor(position.value.x, position.value.y)
         position.value = { x: base.x.value, y: base.y.value }
       } else if (wasOn && !base.hidden.value && !edgeTab.value) {
+        const exitX = pendingPatrolExitX ?? base.x.value
+        pendingPatrolExitX = null
         position.value = clampAssistantPosition(
-          { x: base.x.value, y: base.y.value },
+          { x: exitX, y: base.y.value },
           size.value,
           viewport.value,
           0,

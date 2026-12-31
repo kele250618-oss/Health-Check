@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "4.0.0",
   "source": "xiaoxi_walk_turn_bump_complete.zip",
   "outfit": "sport",
   "cellSize": 200,
@@ -14,84 +14,18 @@
     "walk_l_3",
     "bump_r_brake",
     "bump_r_pivot",
-    "bump_l_brake",
-    "bump_l_pivot",
     "turn_front",
     "turn_l",
+    "bump_l_brake",
+    "bump_l_pivot",
     "turn_r"
   ],
   "anchor": {
     "x": 0.5,
-    "y": 1.0
+    "y": 1
   },
   "baselineY": 189,
-  "sequence": {
-    "walkRightLoop": [
-      {
-        "frame": "walk_r_1",
-        "ms": 120
-      },
-      {
-        "frame": "walk_r_2",
-        "ms": 120
-      },
-      {
-        "frame": "walk_r_3",
-        "ms": 120
-      }
-    ],
-    "turnRightToLeft": [
-      {
-        "frame": "bump_r_brake",
-        "ms": 160
-      },
-      {
-        "frame": "bump_r_pivot",
-        "ms": 130
-      },
-      {
-        "frame": "turn_front",
-        "ms": 110
-      },
-      {
-        "frame": "turn_l",
-        "ms": 120
-      }
-    ],
-    "walkLeftLoop": [
-      {
-        "frame": "walk_l_1",
-        "ms": 120
-      },
-      {
-        "frame": "walk_l_2",
-        "ms": 120
-      },
-      {
-        "frame": "walk_l_3",
-        "ms": 120
-      }
-    ],
-    "turnLeftToRight": [
-      {
-        "frame": "bump_l_brake",
-        "ms": 160
-      },
-      {
-        "frame": "bump_l_pivot",
-        "ms": 130
-      },
-      {
-        "frame": "turn_front",
-        "ms": 110
-      },
-      {
-        "frame": "turn_r",
-        "ms": 120
-      }
-    ]
-  },
-  "walkFrameMs": 120,
+  "walkFrameMs": 100,
   "states": {
     "IDLE": {
       "loop": false,
@@ -102,15 +36,19 @@
       "frames": [
         {
           "frame": "walk_r_1",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_r_2",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_r_3",
-          "ms": 120
+          "ms": 100
+        },
+        {
+          "frame": "walk_r_2",
+          "ms": 100
         }
       ]
     },
@@ -119,15 +57,19 @@
       "frames": [
         {
           "frame": "walk_l_1",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_l_2",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_l_3",
-          "ms": 120
+          "ms": 100
+        },
+        {
+          "frame": "walk_l_2",
+          "ms": 100
         }
       ]
     },
@@ -136,7 +78,7 @@
       "frames": [
         {
           "frame": "bump_r_brake",
-          "ms": 160
+          "ms": 180
         },
         {
           "frame": "bump_r_pivot",
@@ -157,7 +99,7 @@
       "frames": [
         {
           "frame": "bump_l_brake",
-          "ms": 160
+          "ms": 180
         },
         {
           "frame": "bump_l_pivot",
@@ -173,5 +115,79 @@
         }
       ]
     }
+  },
+  "sequence": {
+    "walkRightLoop": [
+      {
+        "frame": "walk_r_1",
+        "ms": 100
+      },
+      {
+        "frame": "walk_r_2",
+        "ms": 100
+      },
+      {
+        "frame": "walk_r_3",
+        "ms": 100
+      },
+      {
+        "frame": "walk_r_2",
+        "ms": 100
+      }
+    ],
+    "turnRightToLeft": [
+      {
+        "frame": "bump_r_brake",
+        "ms": 180
+      },
+      {
+        "frame": "bump_r_pivot",
+        "ms": 130
+      },
+      {
+        "frame": "turn_front",
+        "ms": 110
+      },
+      {
+        "frame": "turn_l",
+        "ms": 120
+      }
+    ],
+    "walkLeftLoop": [
+      {
+        "frame": "walk_l_1",
+        "ms": 100
+      },
+      {
+        "frame": "walk_l_2",
+        "ms": 100
+      },
+      {
+        "frame": "walk_l_3",
+        "ms": 100
+      },
+      {
+        "frame": "walk_l_2",
+        "ms": 100
+      }
+    ],
+    "turnLeftToRight": [
+      {
+        "frame": "bump_l_brake",
+        "ms": 180
+      },
+      {
+        "frame": "bump_l_pivot",
+        "ms": 130
+      },
+      {
+        "frame": "turn_front",
+        "ms": 110
+      },
+      {
+        "frame": "turn_r",
+        "ms": 120
+      }
+    ]
   }
 }

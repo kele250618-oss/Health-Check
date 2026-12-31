@@ -3,24 +3,26 @@
  *
  * 唯一事实源：
  * - 位移、朝向、转身相位与行走帧索引全部由 WalkController 驱动；
- * - 运动装（sport）使用 520ms 四段碰边转身（160/130/110/120ms）与按时间驱动的 3 帧步态；
- * - 其余穿搭无独立转身帧时，由渲染层 resolveXiaoXiPatrolDraw 回退 idle 正面帧；
+ * - 运动装（sport）使用 540ms 四段碰边转身（180/130/110/120ms）与按时间驱动的四拍循环；
+ * - 其余穿搭无独立转身帧时，由渲染层 resolveXiaoXiPatrolDraw 按旧素材镜像做分阶段转身（bump 用 walk_1/walk_2、turn_front 用 idle、turn_l/turn_r 用新朝向 walk_1）；
  * - 帧间不测 DOM：边界与 sidebarRight 由 useMascotPet 在挂载/resize/侧栏变化时缓存后传入。
  *
  * 精确规则（修复抽搐/重影版）：
  * - minX = max(12, sidebarRight + 12)；maxX = max(minX, viewportWidth - petWidth - 12)
  * - trackWidth < 120 保持 idle；方向剩余距离 < 48px 出发前改向更大剩余侧
  * - 单次步距 ∈ [min(120, trackWidth*0.25), min(420, trackWidth*0.65)]
- * - 普通散步只播放 walk_r_1→walk_r_2→walk_r_3 / walk_l_1→walk_l_2→walk_l_3 三帧循环；
+ * - 普通散步只播放 walk_r_1→walk_r_2→walk_r_3→walk_r_2 / walk_l_1→walk_l_2→walk_l_3→walk_l_2 四拍循环；
  *   bump_*_brake / bump_*_pivot / turn_front / turn_* 只属于独立 BUMP_TURN_LEFT / BUMP_TURN_RIGHT 状态；
- * - direction=+1 且 x >= maxX-2 → x=maxX，进入 BUMP_TURN_RIGHT（520ms，vx=0、x 固定，禁止反向滑行）
- * - direction=-1 且 x <= minX+2 → x=minX，进入 BUMP_TURN_LEFT（520ms，vx=0、x 固定）
+ * - direction=+1 且 x >= maxX-2 → x=maxX，进入 BUMP_TURN_RIGHT（540ms，vx=0、x 固定，禁止反向滑行）
+ * - direction=-1 且 x <= minX+2 → x=minX，进入 BUMP_TURN_LEFT（540ms，vx=0、x 固定）
  * - 非边界到达 targetX：不播碰边帧，静默驻留 PATROL_IDLE_MS 后再决定同向或温和反向
- * - 起步 180ms ease-out 加速；距边界/目标 <=36px 二次/线性减速（边界保留 ~35% 速度衔接 bump_brake）
- * - 物理位移 x 按连续 dt 步进，与动画帧切换完全解耦；行走帧由独立时间时钟驱动（默认 120ms/帧，
+ * - 完整往返匀速；随机短途起步 180ms ease-out 加速；距边界/目标 <=36px 二次/线性减速（边界保留 ~35% 速度衔接 bump_brake）
+ * - 物理位移 x 按连续 dt 步进，与动画帧切换完全解耦；行走帧由独立时间时钟驱动（默认 100ms/帧，
  *   可配置并钳制在 [80, 200]ms）；状态切换时 elapsed 与 frameIndex 归零；
  * - dt 钳制 ≤ 0.05s（50ms）：后台切回/大间隔时单步最多推进 50ms，不可能跨多帧或位移瞬移；
- *   基础速度钳制 92–110 px/s，起步/减速只改变位移速度，不改变帧间隔。
+ *   基础速度钳制 92–110 px/s，起步/减速只改变位移速度，不改变帧间隔；
+ * - 转身在本次 dt 内提前结束的剩余时间（rAF 帧长通常不能整除 540ms）结转给下一段散步，
+ *   使 100ms 步行帧相位锚定真实时间轴，不随每次转身的零头累计偏慢。
  */
 import {
   XIAOXI_PATROL_GENTLE_TURN,
@@ -204,17 +206,17 @@ export const PATROL_STEP_MIN_CAP = 120
 export const PATROL_STEP_MAX_CAP = 420
 export const PATROL_STEP_MIN_RATIO = 0.25
 export const PATROL_STEP_MAX_RATIO = 0.65
-/** 基础速度范围（px/s）；起步/减速只影响位移速度，不改变 120ms 的动画帧间隔。 */
+/** 基础速度范围（px/s）；起步/减速只影响位移速度，不改变 100ms 的动画帧间隔。 */
 export const PATROL_SPEED_MIN = 92
 export const PATROL_SPEED_MAX = 110
 export const DEFAULT_PATROL_SPEED = 100
-/** 散步单帧间隔：默认 120ms，可配置但钳制在 [80, 200]ms，防止过快抽搐/过慢拖影。 */
+/** 散步单帧间隔：默认 100ms，可配置但钳制在 [80, 200]ms，防止过快抽搐/过慢拖影。 */
 export const PATROL_WALK_FRAME_MS = XIAOXI_PATROL_WALK_FRAME_MS
 export const PATROL_WALK_FRAME_MIN_MS = PET_PATROL_WALK_FRAME_MIN_MS
 export const PATROL_WALK_FRAME_MAX_MS = PET_PATROL_WALK_FRAME_MAX_MS
 export const DEFAULT_PATROL_WALK_FRAME_MS = PATROL_WALK_FRAME_MS
 /**
- * 兼容旧诊断字段的标称步距（px/拍）：默认 100px/s × 120ms = 12px。
+ * 兼容旧诊断字段的标称步距（px/拍）：默认 100px/s × 100ms = 10px。
  * 注意：仅用于调试/旧测试参考，动画帧切换已不再由位移驱动，而是由独立时间时钟决定。
  */
 export const PATROL_WALK_STRIDE_PX = Math.round(DEFAULT_PATROL_SPEED * (PATROL_WALK_FRAME_MS / 1000))
@@ -222,7 +224,7 @@ export const PATROL_WALK_STRIDE_PX = Math.round(DEFAULT_PATROL_SPEED * (PATROL_W
 export const PATROL_START_ACCEL_MS = 180
 /** 距边界/目标提前减速距离（px）。 */
 export const PATROL_APPROACH_DECEL_PX = 36
-/** 接近边界时保留的最低速度比例（随后由 bump_brake 压扁吸收刹停）。 */
+/** 接近边界时保留的最低速度比例（限随机短途）。 */
 export const PATROL_BOUNDARY_MIN_SPEED_FACTOR = 0.35
 /** 接近非边界驻留目标时保留的最低速度比例（低于此值立即收尾，避免无限逼近）。 */
 export const PATROL_TARGET_MIN_SPEED_FACTOR = 0.08
@@ -514,10 +516,10 @@ export function patrolGentleTurnSequence(kind: XiaoxiPatrolTurnKind): readonly X
 // ---------------------------------------------------------------------------
 
 export interface WalkStepOptions {
-  /** 手动开启散步时连续走完整条轨道，自动模式按随机步距驻留。 */
+  /** 连续走完整条轨道。桌宠自动和手动散步均启用。 */
   fullPatrol?: boolean
   bounds?: WalkBounds
-  /** 基础行走速度；控制器钳制到 92–110 px/s（默认 100）；帧间隔独立为 120ms/帧、不受速度影响。 */
+  /** 基础行走速度；控制器钳制到 92–110 px/s（默认 100）；帧间隔独立为 100ms/帧、不受速度影响。 */
   speed?: number
   /** 可选倍率（如慢跑/冲刺）：仅按调用方传入值相乘。 */
   speedMultiplier?: number
@@ -536,7 +538,7 @@ export interface WalkControllerOptions {
   bounds?: WalkBounds
   speed?: number
   patrolIdleMs?: number
-  /** 散步单帧间隔（ms），默认 120；运行时钳制在 [PATROL_WALK_FRAME_MIN_MS, PATROL_WALK_FRAME_MAX_MS]。 */
+  /** 散步单帧间隔（ms），默认 100；运行时钳制在 [PATROL_WALK_FRAME_MIN_MS, PATROL_WALK_FRAME_MAX_MS]。 */
   walkFrameMs?: number
   random?: () => number
   // 以下为旧调用兼容保留：
@@ -573,7 +575,7 @@ export interface WalkSnapshot {
   walkElapsedMs: number
   /** 当前帧在帧间隔内已播放时长（ms）。 */
   walkFrameElapsedMs: number
-  /** 当前散步帧间隔（ms，默认 120，已钳制到安全区间）。 */
+  /** 当前散步帧间隔（ms，默认 100，已钳制到安全区间）。 */
   walkFrameMs: number
   frameIndex: number
   frameKey: string
@@ -602,7 +604,7 @@ export class WalkController {
   private walkAccelMs = 0
   /** 当前一次 walk 状态内累计位移（px），仅用于诊断/调试快照，不参与换帧。 */
   private walkLegDistance = 0
-  /** 独立巡逻动画状态机：状态切换时自动把 elapsed/frameIndex 归零；散步帧只按 dt 累加，默认 120ms/帧。 */
+  /** 独立巡逻动画状态机：状态切换时自动把 elapsed/frameIndex 归零；散步帧只按 dt 累加，默认 100ms/帧。 */
   private patrolClock: PetPatrolStateMachine
   private turnElapsedMs = 0
   private turnKind: XiaoxiPatrolTurnKind | null = null
@@ -684,7 +686,7 @@ export class WalkController {
   }
 
   /**
-   * 按独立时间时钟推进散步帧：dt 已在 step() 中钳制到 ≤50ms，帧间隔默认 120ms，
+   * 按独立时间时钟推进散步帧：dt 已在 step() 中钳制到 ≤50ms，帧间隔默认 100ms，
    * 因此单步最多推进 1 帧；位移由 simulateWalk 连续积分，不参与换帧。
    */
   private advanceWalkClock(dtMs: number): void {
@@ -747,17 +749,23 @@ export class WalkController {
       return false
     }
     const previousFacing = this.currentFacing
-    const plan = planPatrolTarget({
-      x: this.posX,
-      direction: this.currentFacing,
-      minX: this.trackMinX,
-      maxX: this.trackMaxX,
-      trackWidth: this.trackWidth,
-      random: this.random,
-    })
-    this.currentFacing = plan.direction
-    this.target = this.fullPatrol ? this.edgeTarget() : plan.targetX
-    this.stepDistance = this.fullPatrol ? Math.abs(this.target - this.posX) : plan.step
+    if (this.fullPatrol) {
+      // 悬停或拖拽后即使只剩几像素，也要先走完再掉头。
+      this.target = this.edgeTarget()
+      this.stepDistance = Math.abs(this.target - this.posX)
+    } else {
+      const plan = planPatrolTarget({
+        x: this.posX,
+        direction: this.currentFacing,
+        minX: this.trackMinX,
+        maxX: this.trackMaxX,
+        trackWidth: this.trackWidth,
+        random: this.random,
+      })
+      this.currentFacing = plan.direction
+      this.target = plan.targetX
+      this.stepDistance = plan.step
+    }
     this.motion = 'walk'
     // 进入独立 WALK_LEFT / WALK_RIGHT 状态：从第 0 帧、elapsed=0 起步，绝不继承转身/上一段散步相位。
     this.patrolClock.enter(xiaoXiPatrolStateForFacing(this.currentFacing))
@@ -766,8 +774,7 @@ export class WalkController {
     this.turnKind = null
     this.gentleTurn = false
     this.idleRemainingMs = 0
-    // 起步从 0 速度开始，由 simulateWalk 的 180ms ease-out 曲线在前几帧内平滑拉起。
-    this.currentVx = 0
+    this.currentVx = this.fullPatrol ? speed * this.currentFacing : 0
     this.pausedFlag = false
     return previousFacing !== this.currentFacing
   }
@@ -778,6 +785,23 @@ export class WalkController {
 
   private simulateWalk(dtMs: number, speed: number): void {
     if (this.motion !== 'walk') return
+    if (this.fullPatrol) {
+      const edge = this.edgeTarget()
+      const remaining = Math.abs(edge - this.posX)
+      const distance = speed * dtMs / 1000
+      if (distance + 1e-9 >= remaining) {
+        this.posX = edge
+        this.beginBoundaryTurn(this.currentFacing === 1 ? 'rightToLeft' : 'leftToRight')
+        // 将本次刷新中触边后剩余的时间计入刹停，避免每次转身累积延迟。
+        this.turnElapsedMs = Math.max(0, dtMs - remaining * 1000 / speed)
+      } else {
+        this.currentVx = this.currentFacing * speed
+        this.posX += this.currentFacing * distance
+        this.walkLegDistance += distance
+        this.advanceWalkClock(dtMs)
+      }
+      return
+    }
     const boundary = patrolBoundaryTurnKind(this.posX, this.currentFacing, this.trackMinX, this.trackMaxX)
     if (boundary) {
       this.posX = boundary === 'rightToLeft' ? this.trackMaxX : this.trackMinX
@@ -890,6 +914,10 @@ export class WalkController {
         return this.snapshot()
       }
       const kind = this.turnKind
+      // 转身在本次 dt 内提前结束的那部分时间（>0 时最多为一个 rAF 帧长）：结转给下一段散步，
+      // 避免每次转身丢掉零头造成行走帧相位逐步滞后（GIF 等固定帧延迟下为严格 540ms → 100ms 网格）。
+      const remaining = Math.max(0, total - this.turnElapsedMs)
+      const leftover = Math.max(0, dt - remaining)
       this.turnElapsedMs = total
       // 转身完全结束才翻转朝向/速度符号；转身期间 x 固定、vx=0，绝不反向滑行。
       this.currentFacing = kind === 'rightToLeft' ? -1 : 1
@@ -900,6 +928,7 @@ export class WalkController {
       this.currentVx = 0
       this.patrolClock.enter(PET_PATROL_STATES.IDLE)
       this.planNewOuting(speed)
+      if (leftover > 1e-6 && this.isWalkingState()) this.simulateWalk(leftover, speed)
       return this.snapshot()
     }
 
@@ -917,8 +946,8 @@ export class WalkController {
         this.planNewOuting(speed)
         return this.snapshot()
       }
-      // 精确触边优先于出发改向：direction=+1 且 x>=maxX-2 → 碰边转身（左边界对称）。
-      const boundary = patrolBoundaryTurnKind(this.posX, this.currentFacing, this.trackMinX, this.trackMaxX)
+      // 连续模式严格触边，短途模式沿用原有容差。
+      const boundary = patrolBoundaryTurnKind(this.posX, this.currentFacing, this.trackMinX, this.trackMaxX, this.fullPatrol ? 0 : PATROL_TURN_EPSILON)
       if (boundary) {
         this.posX = boundary === 'rightToLeft' ? this.trackMaxX : this.trackMinX
         this.beginBoundaryTurn(boundary)
@@ -985,7 +1014,7 @@ export class WalkController {
       walkElapsedMs = clock.elapsedMs
       walkFrameElapsedMs = clock.frameElapsedMs
       distanceAccumulated = Math.max(0, this.walkLegDistance)
-      // 相位 = (当前帧 + 帧内时间进度) / 3，供旧渲染回退与诊断使用；只由时间决定，不由位移决定。
+      // 相位 = (当前帧 + 帧内时间进度) / 循环拍数，供旧渲染回退与诊断使用；只由时间决定，不由位移决定。
       phase = (beat + Math.min(1, clock.frameElapsedMs / Math.max(1, clock.frameMs))) / Math.max(1, loop.length)
       speedFactor = this.lastSpeed > 0 ? Math.min(1, Math.abs(this.currentVx) / this.lastSpeed) : 0
     } else if (this.motion === 'turn') {

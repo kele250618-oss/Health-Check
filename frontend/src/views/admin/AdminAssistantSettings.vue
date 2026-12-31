@@ -81,7 +81,7 @@ async function loadConfig(): Promise<void> {
     config.value = result
     syncForm(result)
   } catch (error) {
-    loadError.value = messageOf(error, '小析助手配置加载失败，请稍后重试')
+    loadError.value = messageOf(error, 'AI助手配置加载失败，请稍后重试')
     config.value = null
   } finally {
     loading.value = false
@@ -112,8 +112,8 @@ async function handleSave(): Promise<void> {
   if (config.value.enabled && !form.enabled) {
     try {
       await ElMessageBox.confirm(
-        '停用后学生端将隐藏小析入口，问答与状态提示接口暂停使用；体测、报告、训练、饮食等主流程不受影响。',
-        '停用小析 AI 助手',
+        '停用后学生端将隐藏AI助手入口，问答与状态提示接口暂停使用；体测、报告、训练、饮食等主流程不受影响。',
+        '停用AI助手',
         {
           confirmButtonText: '确认停用',
           cancelButtonText: '取消',
@@ -133,9 +133,9 @@ async function handleSave(): Promise<void> {
     })
     config.value = updated
     syncForm(updated)
-    ElMessage.success('小析助手设置已保存，约 10 秒内生效')
+    ElMessage.success('AI助手设置已保存，约 10 秒内生效')
   } catch (error) {
-    saveError.value = messageOf(error, '小析助手设置保存失败，请稍后重试')
+    saveError.value = messageOf(error, 'AI助手设置保存失败，请稍后重试')
     ElMessage.error(saveError.value)
   } finally {
     saving.value = false
@@ -146,15 +146,15 @@ onMounted(loadConfig)
 </script>
 
 <template>
-  <section class="panel assistant-panel" aria-label="小析 AI 助手设置">
+  <section class="panel assistant-panel" aria-label="AI助手设置">
     <div class="panel__head">
       <div>
-        <h2>小析 AI 助手</h2>
-        <p>控制学生端小析入口是否启用，以及小析调用哪个模型渠道。模型密钥与连通性仍在「模型渠道」中维护。</p>
+        <h2>AI助手</h2>
+        <p>控制学生端AI助手入口是否启用，以及AI助手调用哪个模型渠道。模型密钥与连通性仍在「模型渠道」中维护。</p>
       </div>
       <div class="assistant-panel__actions">
         <PageHelpTip
-          label="小析助手说明"
+          label="AI助手说明"
           content="总开关关闭后学生端入口隐藏，问答与状态提示接口返回 403；天气与每日摘要接口不受影响。指定模型渠道会同时作用于对话问答和状态参考提示，保存后约 10 秒内生效。"
         />
         <el-button :loading="loading" @click="loadConfig">
@@ -168,7 +168,7 @@ onMounted(loadConfig)
     <StatePanel
       v-else-if="loadError"
       type="error"
-      title="小析助手配置加载失败"
+      title="AI助手配置加载失败"
       :description="loadError"
       retry-text="重试加载"
       @retry="loadConfig"
@@ -202,8 +202,8 @@ onMounted(loadConfig)
       <div class="assistant-form">
         <div class="assistant-field assistant-field--switch">
           <div class="assistant-field__head">
-            <strong>启用小析 AI 助手</strong>
-            <span>学生端学生账号可见小析悬浮入口并可使用问答、状态参考；关闭后隐藏入口并暂停相关接口。</span>
+            <strong>启用AI助手</strong>
+            <span>学生端学生账号可见AI助手悬浮入口并可使用问答、状态参考；关闭后隐藏入口并暂停相关接口。</span>
           </div>
           <el-switch
             v-model="form.enabled"
@@ -252,7 +252,7 @@ onMounted(loadConfig)
 
         <div v-if="providers.length === 0" class="assistant-notice assistant-notice--empty">
           <el-icon><Setting /></el-icon>
-          <span>尚未配置可用模型渠道。可先到「模型渠道」新增、启用并探测渠道，再回来指定小析接入模型。</span>
+          <span>尚未配置可用模型渠道。可先到「模型渠道」新增、启用并探测渠道，再回来指定AI助手接入模型。</span>
           <el-button type="primary" plain size="small" @click="emit('go-channels')">前往模型渠道</el-button>
         </div>
 

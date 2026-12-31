@@ -1827,3 +1827,17 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 | 证据 | `docs/evidence/xiaoxi-walk-ghost-fix-20261231/`（README、edge.json、12 张视口×穿搭截图）；详见 `progress.md` 同节 |
 
 说明：未改后端/数据库/权限/评分/抽屉布局；未新增角色图片；与并行巡逻 WIP 同在工作区，未提交/推送。
+
+## 2026-12-31 02:14～02:26 小析缺帧穿搭转身镜像 / 步态起伏 / 调试输出
+
+| 检查 | 结果 |
+| --- | --- |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 全量测试 | **91 文件 / 788 项通过**（新增/更新 `xiaoxiPatrol.test.ts`、`walkController.test.ts`、`PetCanvasRenderer.test.ts`、`useXiaoXiPet.test.ts`；`src/test/setup.ts` 为 Node 26 补内存 `localStorage`，仅测试环境） |
+| 生产构建 | `npm run build` exit 0（12.23s） |
+| 浏览器实跑（回退穿搭） | `tests/e2e/xiaoxi_patrol_fallback_verify.mjs`（Edge headless 1280×720，casual）：`ALL_OK`；左边界 `walk_2→walk_1→idle→turn_r(walk_1 镜像)`、右边界 `walk_2→walk_1→idle→turn_l(walk_1 不镜像)`；直行仅 `walk_1/walk_2`、移动中无 `idle`；`bobMin=-0.9px`；`motionScale 0.997–1.006`；`faults=[]`、`errors=[]`；调试日志 82 条 |
+| 浏览器实跑（原生运动装回归） | `tests/e2e/xiaoxi_patrol_loop.mjs` 1280×720 / 1440×900 / 390×844 均通过：双向各 3 帧、转身 8 段顺序正确、`faults=[]`、暂停清屏、4 套穿搭 0 errors |
+| 新增断言 | 回退转身按帧键阶段镜像（bump 旧朝向 / turn_front 正面 / turn_l_r 新朝向）；直行启用步态起伏与阴影跟随、保留锚点；DOM 回退 `patrolDomDirection` 按阶段输出；无位移 610ms 内只进入一次边界转身、只翻一次面；debug 输出 `state/direction/frameIndex/x` 且关闭时不输出 |
+| 证据 | `docs/evidence/xiaoxi-patrol-fallback-20261231/`（README、`edge.json`）；详见 `progress.md` 同节 |
+
+说明：未改后端/数据库/权限/评分规则/AI 抽屉；未新增图片；未提交/推送。

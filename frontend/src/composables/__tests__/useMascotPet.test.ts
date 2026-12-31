@@ -208,13 +208,13 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.walking.value).toBe(false)
   })
 
-  it('显式开启持续散步时不自动归边；关闭后恢复自动归边抑制解除', async () => {
+  it('自动和手动散步均不自动归边；关闭后恢复自动归边抑制解除', async () => {
     active = setup({ width: 1440, height: 900 })
     const { pet } = active
-    // 自动模式（未显式设置）仍由组件按 10 秒规则归边
+    // 自动模式不受空闲归边计时打断
     expect(pet.patrolPreference.value).toBeNull()
     expect(pet.patrolMode.value).toBe(true)
-    expect(pet.autoCollapseSuppressed.value).toBe(false)
+    expect(pet.autoCollapseSuppressed.value).toBe(true)
 
     pet.togglePatrol()
     expect(pet.patrolPreference.value).toBe(false)
@@ -296,18 +296,16 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
 
     active.pet.dispose()
     active = setup({ width: 1440, height: 900, sleepAfterMs: 5000, random: () => 0.1 })
-    // t≈8s 处于单次散步后的 6500ms 静默驻留（patrolState=idle），但散步模式仍激活，不得误入 sleep。
     await vi.advanceTimersByTimeAsync(8000)
     expect(active.pet.patrolMode.value).toBe(true)
-    expect(active.pet.patrolState.value).toBe('idle')
-    expect(active.pet.state.value).toBe('idle')
-    // 驻留结束（≈8.84s）后重新出发继续散步，仍未进入 sleep。
+    expect(active.pet.patrolState.value).toBe('walk')
+    expect(active.pet.patrolIdleRemainingMs.value).toBe(0)
     await vi.advanceTimersByTimeAsync(1500)
     expect(active.pet.state.value).toBe('walk')
     expect(active.pet.patrolState.value).toBe('walk')
   })
 
-  it('触边立即停步：520ms 四段碰边转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
+  it('触边立即停步：540ms 四段碰边转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
     // 轨道宽 120（minX=12, maxX=132）：x=55 朝右、random=1 → 步距 78 被钳到边界 132（剩余 77px）
     active = setup({ width: 240, height: 900, speed: 64, random: () => 1 })
     const { pet } = active
@@ -333,20 +331,20 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.y.value).toBe(796)
     const xDuringTurn = pet.x.value
 
-    // 约 +170ms（turn≈170..186ms）：进入 130ms 的 bump_r_pivot 段，期间 x 不变、不翻面
-    await vi.advanceTimersByTimeAsync(170)
+    // 约 +200ms（turn≈200..216ms）：进入 130ms 的 bump_r_pivot 段，期间 x 不变、不翻面
+    await vi.advanceTimersByTimeAsync(200)
     expect(pet.turnPause.value).toBe(true)
     expect(pet.x.value).toBe(xDuringTurn)
     expect(pet.direction.value).toBe(1)
     expect(pet.walkFrameKey.value).toBe('bump_r_pivot')
 
-    // 继续 140ms（turn≈310..326ms）：进入 110ms 的 turn_front 段，仍不位移
+    // 继续 140ms（turn≈340..356ms）：进入 110ms 的 turn_front 段，仍不位移
     await vi.advanceTimersByTimeAsync(140)
     expect(pet.patrolState.value).toBe('turn')
     expect(pet.walkFrameKey.value).toBe('turn_front')
     expect(pet.x.value).toBe(xDuringTurn)
 
-    // 再 250ms（转身总时长 520ms 已满）：翻面朝左开始行走，脚底基线不变
+    // 再 250ms（转身总时长 540ms 已满）：翻面朝左开始行走，脚底基线不变
     await vi.advanceTimersByTimeAsync(250)
     expect(pet.turnPause.value).toBe(false)
     expect(pet.direction.value).toBe(-1)

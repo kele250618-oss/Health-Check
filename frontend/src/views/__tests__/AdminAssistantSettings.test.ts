@@ -61,7 +61,7 @@ function findButton(wrapper: ReturnType<typeof mountSettings>, text: string) {
   return wrapper.findAll('button').find((button) => button.text().replace(/\s+/g, '') === text)
 }
 
-describe('AdminAssistantSettings 小析助手启停与模型接入', () => {
+describe('AdminAssistantSettings AI助手启停与模型接入', () => {
   let confirmSpy: MockInstance<typeof ElMessageBox.confirm>
   let successSpy: MockInstance<typeof ElMessage.success>
   let errorSpy: MockInstance<typeof ElMessage.error>
@@ -99,8 +99,8 @@ describe('AdminAssistantSettings 小析助手启停与模型接入', () => {
     await flushPromises()
 
     const text = wrapper.text()
-    expect(text).toContain('小析 AI 助手')
-    expect(text).toContain('控制学生端小析入口是否启用')
+    expect(text).toContain('AI助手')
+    expect(text).toContain('控制学生端AI助手入口是否启用')
     expect(text).toContain('已启用')
     expect(text).toContain('跟随全局默认：智谱 · glm-4-flash')
     expect(text).toContain('全局默认')
@@ -134,7 +134,7 @@ describe('AdminAssistantSettings 小析助手启停与模型接入', () => {
     expect(confirmSpy).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('DeepSeek · deepseek-chat')
     expect(wrapper.text()).toContain('指定渠道')
-    expect(successSpy).toHaveBeenCalledWith('小析助手设置已保存，约 10 秒内生效')
+    expect(successSpy).toHaveBeenCalledWith('AI助手设置已保存，约 10 秒内生效')
     wrapper.unmount()
   })
 
@@ -149,7 +149,7 @@ describe('AdminAssistantSettings 小析助手启停与模型接入', () => {
     await findButton(wrapper, '保存设置')!.trigger('click')
     await flushPromises()
     expect(confirmSpy).toHaveBeenCalledTimes(1)
-    expect(String(confirmSpy.mock.calls[0][0])).toContain('停用后学生端将隐藏小析入口')
+    expect(String(confirmSpy.mock.calls[0][0])).toContain('停用后学生端将隐藏AI助手入口')
     expect(mocks.updateConfig).not.toHaveBeenCalled()
 
     confirmSpy.mockResolvedValueOnce('confirm' as never)
@@ -179,7 +179,7 @@ describe('AdminAssistantSettings 小析助手启停与模型接入', () => {
 
     expect(errorSpy).toHaveBeenCalled()
     expect(wrapper.get('[role="alert"]').text()).toContain('连通性校验未通过')
-    expect(wrapper.text()).not.toContain('小析助手设置已保存')
+    expect(wrapper.text()).not.toContain('AI助手设置已保存')
     expect(wrapper.text()).toContain('跟随全局默认：智谱 · glm-4-flash')
     wrapper.unmount()
   })

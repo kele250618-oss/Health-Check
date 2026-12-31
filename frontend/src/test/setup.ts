@@ -1,5 +1,30 @@
 import { config } from '@vue/test-utils'
 
+// Node 22+/26 内置的 localStorage 在未传 --localstorage-file 时为 undefined，
+// 会遮蔽 jsdom 自带的实现，导致测试里的 window.localStorage.clear() 抛错。
+// 仅在测试环境缺失时补一个内存 Storage，不改变生产构建与浏览器行为。
+if (typeof window !== 'undefined' && typeof window.localStorage === 'undefined') {
+  const store = new Map<string, string>()
+  const memoryStorage: Storage = {
+    get length() { return store.size },
+    clear() { store.clear() },
+    getItem(key: string) { return store.has(key) ? store.get(key) ?? null : null },
+    key(index: number) { return Array.from(store.keys())[index] ?? null },
+    removeItem(key: string) { store.delete(key) },
+    setItem(key: string, value: string) { store.set(String(key), String(value)) },
+  }
+  try {
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: memoryStorage })
+  } catch {
+    // 环境不允许覆盖时保持原样
+  }
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: memoryStorage })
+  } catch {
+    // 环境不允许覆盖时保持原样
+  }
+}
+
 class ResizeObserverMock {
   observe() {}
   unobserve() {}

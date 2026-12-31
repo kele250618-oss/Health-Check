@@ -368,7 +368,7 @@ describe('AdminExtFeatureFlags 扩展灰度开关与回退面板', () => {
 
     expect(wrapper.text()).toContain('模型接入与切换控制台')
     expect(wrapper.text()).toContain('灰度开关与回退')
-    expect(wrapper.text()).toContain('小析助手')
+    expect(wrapper.text()).toContain('AI助手')
     expect(wrapper.text()).toContain('占位图说明')
     expect(wrapper.html()).toContain('冲突仅提示，以规则层为准')
     expect(wrapper.text()).not.toContain('图片三态为')

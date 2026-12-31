@@ -14,36 +14,40 @@
     "walk_l_3",
     "bump_r_brake",
     "bump_r_pivot",
-    "bump_l_brake",
-    "bump_l_pivot",
     "turn_front",
     "turn_l",
+    "bump_l_brake",
+    "bump_l_pivot",
     "turn_r"
   ],
   "anchor": {
     "x": 0.5,
-    "y": 1.0
+    "y": 1
   },
   "baselineY": 189,
   "sequence": {
     "walkRightLoop": [
       {
         "frame": "walk_r_1",
-        "ms": 120
+        "ms": 100
       },
       {
         "frame": "walk_r_2",
-        "ms": 120
+        "ms": 100
       },
       {
         "frame": "walk_r_3",
-        "ms": 120
+        "ms": 100
+      },
+      {
+        "frame": "walk_r_2",
+        "ms": 100
       }
     ],
     "turnRightToLeft": [
       {
         "frame": "bump_r_brake",
-        "ms": 160
+        "ms": 180
       },
       {
         "frame": "bump_r_pivot",
@@ -61,21 +65,25 @@
     "walkLeftLoop": [
       {
         "frame": "walk_l_1",
-        "ms": 120
+        "ms": 100
       },
       {
         "frame": "walk_l_2",
-        "ms": 120
+        "ms": 100
       },
       {
         "frame": "walk_l_3",
-        "ms": 120
+        "ms": 100
+      },
+      {
+        "frame": "walk_l_2",
+        "ms": 100
       }
     ],
     "turnLeftToRight": [
       {
         "frame": "bump_l_brake",
-        "ms": 160
+        "ms": 180
       },
       {
         "frame": "bump_l_pivot",
@@ -91,7 +99,7 @@
       }
     ]
   },
-  "walkFrameMs": 120,
+  "walkFrameMs": 100,
   "states": {
     "IDLE": {
       "loop": false,
@@ -102,15 +110,19 @@
       "frames": [
         {
           "frame": "walk_r_1",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_r_2",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_r_3",
-          "ms": 120
+          "ms": 100
+        },
+        {
+          "frame": "walk_r_2",
+          "ms": 100
         }
       ]
     },
@@ -119,15 +131,19 @@
       "frames": [
         {
           "frame": "walk_l_1",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_l_2",
-          "ms": 120
+          "ms": 100
         },
         {
           "frame": "walk_l_3",
-          "ms": 120
+          "ms": 100
+        },
+        {
+          "frame": "walk_l_2",
+          "ms": 100
         }
       ]
     },
@@ -136,7 +152,7 @@
       "frames": [
         {
           "frame": "bump_r_brake",
-          "ms": 160
+          "ms": 180
         },
         {
           "frame": "bump_r_pivot",
@@ -157,7 +173,7 @@
       "frames": [
         {
           "frame": "bump_l_brake",
-          "ms": 160
+          "ms": 180
         },
         {
           "frame": "bump_l_pivot",

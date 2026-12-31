@@ -481,7 +481,7 @@ onMounted(loadConsole)
       </section>
         </el-tab-pane>
 
-        <el-tab-pane label="小析助手" name="assistant">
+        <el-tab-pane label="AI助手" name="assistant">
           <AdminAssistantSettings @go-channels="goChannels" />
         </el-tab-pane>
 

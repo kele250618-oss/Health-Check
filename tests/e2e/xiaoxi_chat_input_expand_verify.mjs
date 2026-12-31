@@ -273,7 +273,7 @@ try {
   // 清空会话与草稿 → 平滑收起回默认 148，示例问题重新出现
   await input.fill('')
   await page.waitForTimeout(60)
-  await dock.locator('.xiaoxi-link-btn', { hasText: '清空会话' }).click()
+  await dock.locator('.xiaoxi-link-btn', { hasText: '清空对话' }).click()
   const collapseSamples = await sampleHeights(page, 360)
   await page.waitForTimeout(80)
   const collapsed = await dockState(page)

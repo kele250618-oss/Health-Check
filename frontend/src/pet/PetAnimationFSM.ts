@@ -77,7 +77,7 @@ export function clampPetDeltaSeconds(rawDeltaSeconds: number, maxDeltaSeconds = 
  * 小析散步/碰边转身的独立状态。
  *
  * 与普通行走帧区间严格拆分：
- * - WALK_LEFT / WALK_RIGHT：只允许 walk_l_1..3 / walk_r_1..3 三帧循环，绝不混入 bump/turn；
+ * - WALK_LEFT / WALK_RIGHT：只允许 walk_l_1..3 / walk_r_1..3 四拍循环，绝不混入 bump/turn；
  * - BUMP_TURN_LEFT / BUMP_TURN_RIGHT：只允许 bump_*_brake / bump_*_pivot / turn_front / turn_* 帧；
  * - IDLE：不播放行走帧。
  *
@@ -130,10 +130,10 @@ export function petPatrolTurnKindForState(state: PetPatrolStateId): 'rightToLeft
   return null
 }
 
-/** 散步单帧间隔默认 120ms（约 8.33fps）；允许配置，但限制在安全区间 [80, 200]ms，防止过快抽搐/过慢拖影。 */
+/** 散步单帧间隔默认 100ms（10fps）；允许配置，但限制在安全区间 [80, 200]ms，防止过快抽搐/过慢拖影。 */
 export const PET_PATROL_WALK_FRAME_MIN_MS = 80
 export const PET_PATROL_WALK_FRAME_MAX_MS = 200
-export const PET_PATROL_WALK_FRAME_MS = 120
+export const PET_PATROL_WALK_FRAME_MS = 100
 
 export function clampPetPatrolWalkFrameMs(value: number | undefined | null): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return PET_PATROL_WALK_FRAME_MS
@@ -151,7 +151,7 @@ export interface PetPatrolClockSnapshot {
 /**
  * 巡逻动画时钟：只负责状态、帧累加器与帧索引，不参与位移积分（x 始终由 dt 连续推进）。
  * - 状态切换 `enter(next)`：若状态不同，强制 elapsed=0、frameIndex=0；
- * - 散步帧切换按钳制后的 dt 累加，默认 120ms/帧，dt ≤ 50ms，因此单步最多前进 1 帧、不会跨多帧；
+ * - 散步帧切换按钳制后的 dt 累加，默认 100ms/帧，dt ≤ 50ms，因此单步最多前进 1 帧、不会跨多帧；
  * - 转身状态的帧区间由 XIAOXI_PATROL_SEQUENCE 的逐帧时长独立采样。
  */
 export class PetPatrolStateMachine {

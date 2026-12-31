@@ -100,9 +100,9 @@ const panelRef = ref<HTMLElement | null>(null)
 const CHAT_INPUT_MIN_HEIGHT = 34
 const CHAT_INPUT_MAX_HEIGHT = 132
 /** 「对话问答」容器（底部停靠区）：默认紧凑高度；有对话时自动弹开；可整体上下缩放。 */
-const CHAT_DOCK_MIN_HEIGHT = 132
-/** 默认空闲紧凑高度：只保留标题 + 单行输入框 + 发送按钮（与截图一致，不显示快捷问题/提示）。 */
-const CHAT_DOCK_DEFAULT_HEIGHT = 148
+const CHAT_DOCK_MIN_HEIGHT = 104
+/** 默认空闲紧凑高度：刚好容纳标题 + 单行输入（内嵌发送按钮）+ 字数统计，避免输入区上方留白。 */
+const CHAT_DOCK_DEFAULT_HEIGHT = 112
 /** 输入文字（尚未发送）时小幅抬升到的高度，只显示一行小占位，不挤占其他功能卡片。 */
 const CHAT_DOCK_COMPOSE_HEIGHT = 220
 /** 真正开始对话（发送/思考/回复）时自动弹开到的高度：尽量占用面板可见区域（上限 560px）。 */
@@ -350,7 +350,7 @@ function clearAutoCollapseTimer(): void {
 
 function scheduleAutoCollapse(): void {
   clearAutoCollapseTimer()
-  // 显式开启桌面散步（持续巡逻）、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
+  // 自动或手动散步、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
   if (pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
     return
   }
@@ -516,7 +516,7 @@ function collapseToEdge(): void {
 /**
  * 手动关闭（关闭按钮 / 点击面板外 / Esc / 路由跳转）：
  * 普通模式下回到用户放置的原始站位；开启散步时回到安全停靠栏原横坐标继续散步；
- * 关闭后保留可拖动、可互动的动画角色精灵并重新开始 10 秒空闲计时（显式散步时不归边）。
+ * 关闭后保留可拖动、可互动的动画角色精灵并重新开始 10 秒空闲计时（散步时不归边）。
  */
 function closePanel(): void {
   clearAutoCollapseTimer()
@@ -1353,7 +1353,6 @@ watch(
     // 仅当桌宠真正位于默认底部停靠栏巡逻（未隐藏、未收回侧边标签、也未拖到其他高度悬浮）时才保留底部停靠栏与主内容让位；
     // 收回侧边栏 / 隐藏 / 自由悬浮后释放 112px 占位，避免底部仍留空白条与轨道。
     syncPetDockClass(on && !hidden && !edge && docked)
-    if (on && pet.patrolPreference.value === true) clearAutoCollapseTimer()
     scheduleAutoCollapse()
   },
   { immediate: true },
@@ -1830,7 +1829,7 @@ onBeforeUnmount(() => {
             'xiaoxi-chat--composing': chatDockComposing,
           }"
           :style="{ height: `${chatDockBaseHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
-          aria-label="对话问答"
+          aria-label="历史对话"
           @transitionend="onChatDockTransitionEnd"
         >
           <div
@@ -1838,22 +1837,22 @@ onBeforeUnmount(() => {
             :class="{ 'xiaoxi-chat__resize--active': chatDockResizing }"
             role="separator"
             aria-orientation="horizontal"
-            aria-label="拖动调整对话问答区高度"
+            aria-label="拖动调整历史对话区高度"
             :aria-valuemin="CHAT_DOCK_MIN_HEIGHT"
             :aria-valuemax="chatDockMaxHeight"
             :aria-valuenow="chatDockBaseHeight"
             tabindex="0"
-            title="上下拖动调整对话问答区高度，双击恢复默认"
+            title="上下拖动调整历史对话区高度，双击恢复默认"
             @pointerdown="onChatDockResizeStart"
             @dblclick="onChatDockResizeDoubleClick"
             @keydown="onChatDockResizeKeydown"
           >
             <span class="xiaoxi-chat__resize-grip" aria-hidden="true"></span>
           </div>
+          <div class="xiaoxi-chat__history">
           <div class="xiaoxi-chat__head">
             <div class="xiaoxi-chat__heading">
-              <h3>对话问答</h3>
-              <span class="xiaoxi-chip">最近 8 轮</span>
+              <h3>历史对话</h3>
             </div>
             <button
               type="button"
@@ -1861,14 +1860,14 @@ onBeforeUnmount(() => {
               :disabled="chatMessages.length === 0 && !chatLoading && !chatError"
               @click="clearChat"
             >
-              清空会话
+              清空对话
             </button>
           </div>
           <p v-if="chatDockComposing" class="xiaoxi-chat__composing" role="status">
             <span class="xiaoxi-chat__composing-dot" aria-hidden="true"></span>
             <span>正在输入… 发送后小析会结合你的脱敏摘要回答</span>
           </p>
-          <section v-if="chatDockActive" ref="chatStreamRef" class="xiaoxi-chat__stream" aria-label="对话问答记录">
+          <section v-if="chatDockActive" ref="chatStreamRef" class="xiaoxi-chat__stream" aria-label="历史对话记录">
             <div
               ref="chatMessagesRef"
               class="xiaoxi-chat__messages"
@@ -1949,34 +1948,36 @@ onBeforeUnmount(() => {
             <button type="button" class="xiaoxi-link-btn" :disabled="chatLoading" @click="retryChat">重试</button>
           </div>
           <p class="xiaoxi-chat__hint">回答由 AI 或本地规则模板生成，仅供参考，不构成医疗或心理诊断。Enter 发送，Shift+Enter 换行。</p>
+          </div>
+          <div class="xiaoxi-chat__divider" aria-hidden="true"></div>
           <form class="xiaoxi-chat__form" @submit.prevent="handleSendChat">
-            <textarea
-              ref="chatInputRef"
-              v-model="chatDraft"
-              class="xiaoxi-chat__input"
-              rows="1"
-              maxlength="500"
-              placeholder="例如：我今天练什么？"
-              aria-label="向小析提问"
-              enterkeyhint="send"
-              :disabled="chatLoading"
-              @keydown.enter.exact="onChatInputEnter"
-              @focus="onChatInputFocus"
-              @blur="onChatInputBlur"
-            />
+            <div class="xiaoxi-chat__composer">
+              <textarea
+                ref="chatInputRef"
+                v-model="chatDraft"
+                class="xiaoxi-chat__input"
+                rows="1"
+                maxlength="500"
+                placeholder="例如：我今天练什么？"
+                aria-label="向小析提问"
+                enterkeyhint="send"
+                :disabled="chatLoading"
+                @keydown.enter.exact="onChatInputEnter"
+                @focus="onChatInputFocus"
+                @blur="onChatInputBlur"
+              />
+              <button
+                type="submit"
+                class="xiaoxi-chat__send"
+                :disabled="chatLoading || !chatDraft.trim()"
+                aria-label="发送问题"
+              >
+                <el-icon aria-hidden="true"><Promotion /></el-icon>
+                <span>{{ chatLoading ? '思考中…' : '发送' }}</span>
+              </button>
+            </div>
             <div class="xiaoxi-chat__foot">
               <span class="xiaoxi-muted">{{ chatDraft.length }}/500</span>
-              <div class="xiaoxi-chat__actions">
-                <button
-                  type="submit"
-                  class="xiaoxi-chat__send"
-                  :disabled="chatLoading || !chatDraft.trim()"
-                  aria-label="发送问题"
-                >
-                  <el-icon aria-hidden="true"><Promotion /></el-icon>
-                  <span>{{ chatLoading ? '思考中…' : '发送' }}</span>
-                </button>
-              </div>
             </div>
           </form>
         </section>
@@ -2200,12 +2201,12 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-fab--edge {
-  width: 30px;
+  width: 18px;
   height: 56px;
   border: 1px solid var(--color-primary-border);
   border-right: 0;
-  border-radius: 15px 0 0 15px;
-  background: var(--color-primary-soft);
+  border-radius: 9px 0 0 9px;
+  background: color-mix(in srgb, var(--color-primary-soft) 72%, transparent);
   color: var(--color-primary);
   opacity: 0.7;
   cursor: ns-resize;
@@ -2225,10 +2226,6 @@ onBeforeUnmount(() => {
 
 .xiaoxi-fab--edge::after {
   display: none;
-}
-
-.xiaoxi-fab__arrow {
-  font-size: 18px;
 }
 
 .xiaoxi-fab--dragging {
@@ -2302,7 +2299,7 @@ onBeforeUnmount(() => {
   scale: 0.96;
 }
 
-/* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开小析”提示。 */
+/* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开AI助手”提示。 */
 .xiaoxi-fab::after {
   content: none;
   position: absolute;
@@ -2392,7 +2389,8 @@ onBeforeUnmount(() => {
   bottom: var(--drawer-bottom);
   display: flex;
   flex-direction: column;
-  width: min(388px, calc(100vw - 24px));
+  /* 宽度按视口比例自适应（约 28%，下限 360px / 上限 440px）：1280 约 360px、1440 约 403px、1920 封顶 440px，避免大屏窄条、小屏过宽；移动端由下方媒体查询改为左右 8px 铺满。 */
+  width: clamp(360px, 28vw, 440px);
   height: calc(100vh - var(--drawer-top) - var(--drawer-bottom));
   height: calc(100dvh - var(--drawer-top) - var(--drawer-bottom));
   max-width: calc(100vw - 24px);
@@ -2853,11 +2851,10 @@ onBeforeUnmount(() => {
  *   在最后一条消息和输入区之间夹出一大段空白；消息变多超出后自动回到顶部正常滚动；
  * - 用 auto 外边距而非 justify-content:flex-end，内容溢出时不会被裁切。 */
 .xiaoxi-chat__stream {
-  flex: 1 1 88px;
-  height: 88px;
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-height: 88px;
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -3681,9 +3678,9 @@ onBeforeUnmount(() => {
 }
 
 /*
- * 底部「对话问答」容器：整块停靠在抽屉底部（位于上方信息滚动区之外、页脚之上），
- * 拖动值作为基础高度，输入换行和错误提示可自然撑高，超过可用高度时在本区滚动。
- * 内部结构：顶部拖拽条 → 标题 → 消息滚动区（flex:1）→ 快捷问题 → 输入框（随字数自动增高）→ 提示。
+ * 底部「历史对话」容器：整块停靠在抽屉底部（位于上方信息滚动区之外、页脚之上）。
+ * 外层高度只负责“会话区域”收纳：内部 .xiaoxi-chat__history（标题 + 消息/错误）为唯一可伸缩区域，
+ * 输入框所在的 .xiaoxi-chat__form 始终固定在底部、不随收纳/拖拽被压缩或滚出视口。
  */
 .xiaoxi-chat--docked {
   position: relative;
@@ -3696,13 +3693,33 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   box-shadow: 0 -6px 16px -12px rgba(0, 0, 0, 0.18);
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   /* 收起更快（200ms 加速离场）；展开态由 .xiaoxi-chat--active 覆盖为 280ms 减速入场。 */
   transition:
     height 200ms cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 240ms ease;
   will-change: height;
+}
+
+/* 会话区域（历史标题 + 消息/错误）：随容器高度收缩/展开并独立滚动，输入区不在其中。 */
+.xiaoxi-chat__history {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* 收纳抽屉（历史会话）与固定输入区之间的边界线。 */
+.xiaoxi-chat__divider {
+  flex: none;
+  height: 1px;
+  margin: 0 0 6px;
+  background: var(--color-border);
 }
 
 /* 输入文字小幅抬升、发送消息展开：参考底部弹层节拍，快起慢停、无回弹。 */
@@ -3735,17 +3752,16 @@ onBeforeUnmount(() => {
 .xiaoxi-chat-samples {
   flex: none;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
   min-width: 0;
-  padding: 7px 12px 8px;
+  padding: 6px 12px 7px;
   border-top: 1px solid var(--color-hairline-soft);
   background: var(--color-bg-surface);
 }
 
 .xiaoxi-chat-samples__label {
-  flex: none;
-  margin-top: 5px;
+  margin: 0;
   color: var(--color-text-tertiary);
   font-size: var(--text-2xs);
   line-height: 1.4;
@@ -3753,24 +3769,43 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-chat-samples__list {
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 6px;
+  width: 100%;
   min-width: 0;
-  overflow: visible;
 }
 
 .xiaoxi-chat-samples .xiaoxi-chat__quick-item {
-  flex: 0 1 auto;
-  width: auto;
-  max-width: 100%;
-  min-height: 26px;
-  padding: 3px 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 25px;
+  padding: 2px 5px;
   font-size: var(--text-2xs);
   line-height: 1.45;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 420px) {
+  .xiaoxi-chat-samples__list {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 1px;
+    scrollbar-width: none;
+  }
+
+  .xiaoxi-chat-samples__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .xiaoxi-chat-samples .xiaoxi-chat__quick-item {
+    flex: 0 0 auto;
+    width: auto;
+  }
 }
 
 /* 消息流首次出现：淡入 + 轻微上移，与高度过渡保持同一节奏；移除时立即卸载不拖延状态清理。 */
@@ -3791,7 +3826,7 @@ onBeforeUnmount(() => {
 
 /* 紧凑态（用户把对话容器缩到阈值以下）：隐藏快捷推荐问题与提示语，只保留标题 + 输入框。 */
 .xiaoxi-chat--compact {
-  padding-top: 12px;
+  padding-top: 10px;
 }
 
 .xiaoxi-chat--compact .xiaoxi-chat__head {
@@ -4086,6 +4121,14 @@ onBeforeUnmount(() => {
   margin-top: auto;
 }
 
+/* 发送按钮内嵌在输入框右侧（红框位置）：输入区保持单行紧凑，多行时按钮贴右下角。 */
+.xiaoxi-chat__composer {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 /* 对话问答容器顶部拖拽条：绝对定位压在容器上边框，不占用内部高度。 */
 .xiaoxi-chat__resize {
   position: absolute;
@@ -4124,6 +4167,7 @@ onBeforeUnmount(() => {
 
 /* 输入框：默认单行，高度由 JS 按内容 scrollHeight 自动增长（34~132px），超过上限后框内滚动。 */
 .xiaoxi-chat__input {
+  display: block;
   width: 100%;
   height: 34px;
   min-height: 34px;
@@ -4131,7 +4175,7 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   resize: none;
   overflow-y: hidden;
-  padding: 6px 10px;
+  padding: 6px 100px 6px 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-muted);
@@ -4172,13 +4216,18 @@ onBeforeUnmount(() => {
 }
 
 .xiaoxi-chat__send {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 1;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
-  padding: 5px 10px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
   background: var(--color-primary);
@@ -4186,6 +4235,7 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
   transition:
     background-color var(--motion-fast),
@@ -4333,15 +4383,19 @@ onBeforeUnmount(() => {
   }
 
   .xiaoxi-chat__stream {
-    flex-basis: 52px;
-    height: 52px;
-    min-height: 52px;
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .xiaoxi-chat__form {
     flex-direction: row;
     align-items: center;
     gap: 6px;
+  }
+
+  .xiaoxi-chat__composer {
+    flex: 1;
+    width: auto;
   }
 
   .xiaoxi-chat__input {
@@ -4465,7 +4519,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 触屏/窄屏：角色仍保持较大，但适当收敛避免遮挡主内容；侧边箭头维持原始 30×56 尺寸。 */
+/* 触屏/窄屏：角色仍保持较大，但适当收敛避免遮挡主内容；侧边标签维持原始 18×56 尺寸。 */
 @media (max-width: 480px) {
   .xiaoxi-fab:not(.xiaoxi-fab--edge) {
     width: 84px;

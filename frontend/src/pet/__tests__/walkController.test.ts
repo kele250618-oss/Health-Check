@@ -86,43 +86,43 @@ describe('WalkCycle: 显式帧组与闭环相位（旧 24 帧/通用循环兼容
 })
 
 describe('巡逻素材时序与纯函数数学规则', () => {
-  it('素材包巡逻时序：walk 3 帧×120ms（向右/向左各 3 帧，无 bump/turn）；碰边转身 160/130/110/120 合计 520ms', () => {
+  it('素材包巡逻时序：walk 4 拍×100ms（向右/向左各 4 拍，无 bump/turn）；碰边转身 180/130/110/120 合计 540ms', () => {
     expect(XIAOXI_PATROL_SEQUENCE.walkRightLoop.map((f) => `${f.frame}:${f.ms}`)).toEqual([
-      'walk_r_1:120', 'walk_r_2:120', 'walk_r_3:120',
+      'walk_r_1:100', 'walk_r_2:100', 'walk_r_3:100', 'walk_r_2:100',
     ])
     expect(XIAOXI_PATROL_SEQUENCE.walkLeftLoop.map((f) => `${f.frame}:${f.ms}`)).toEqual([
-      'walk_l_1:120', 'walk_l_2:120', 'walk_l_3:120',
+      'walk_l_1:100', 'walk_l_2:100', 'walk_l_3:100', 'walk_l_2:100',
     ])
     expect(XIAOXI_PATROL_SEQUENCE.turnRightToLeft.map((f) => `${f.frame}:${f.ms}`)).toEqual([
-      'bump_r_brake:160', 'bump_r_pivot:130', 'turn_front:110', 'turn_l:120',
+      'bump_r_brake:180', 'bump_r_pivot:130', 'turn_front:110', 'turn_l:120',
     ])
     expect(XIAOXI_PATROL_SEQUENCE.turnLeftToRight.map((f) => `${f.frame}:${f.ms}`)).toEqual([
-      'bump_l_brake:160', 'bump_l_pivot:130', 'turn_front:110', 'turn_r:120',
+      'bump_l_brake:180', 'bump_l_pivot:130', 'turn_front:110', 'turn_r:120',
     ])
     expect(XIAOXI_PATROL_GENTLE_TURN.rightToLeft.map((f) => `${f.frame}:${f.ms}`)).toEqual(['turn_front:90', 'turn_l:100'])
     expect(XIAOXI_PATROL_GENTLE_TURN.leftToRight.map((f) => `${f.frame}:${f.ms}`)).toEqual(['turn_front:90', 'turn_r:100'])
-    expect(PATROL_TURN_DURATION_MS).toBe(520)
+    expect(PATROL_TURN_DURATION_MS).toBe(540)
 
     const right = samplePatrolLoop(patrolLoopForFacing(1), 0)
     expect(right.frame).toBe('walk_r_1')
-    expect(samplePatrolLoop(patrolLoopForFacing(1), 119).frame).toBe('walk_r_1')
-    expect(samplePatrolLoop(patrolLoopForFacing(1), 120).frame).toBe('walk_r_2')
-    expect(samplePatrolLoop(patrolLoopForFacing(1), 240).frame).toBe('walk_r_3')
-    expect(samplePatrolLoop(patrolLoopForFacing(1), 360).frame).toBe('walk_r_1')
-    expect(samplePatrolLoop(patrolLoopForFacing(1), 480).frame).toBe('walk_r_2')
+    expect(samplePatrolLoop(patrolLoopForFacing(1), 99).frame).toBe('walk_r_1')
+    expect(samplePatrolLoop(patrolLoopForFacing(1), 100).frame).toBe('walk_r_2')
+    expect(samplePatrolLoop(patrolLoopForFacing(1), 200).frame).toBe('walk_r_3')
+    expect(samplePatrolLoop(patrolLoopForFacing(1), 400).frame).toBe('walk_r_1')
+    expect(samplePatrolLoop(patrolLoopForFacing(1), 500).frame).toBe('walk_r_2')
 
     const turn = patrolBoundaryTurnSequence('rightToLeft')
     expect(samplePatrolTurn(turn, 0).frame).toBe('bump_r_brake')
-    expect(samplePatrolTurn(turn, 159).frame).toBe('bump_r_brake')
-    expect(samplePatrolTurn(turn, 160).frame).toBe('bump_r_pivot')
-    expect(samplePatrolTurn(turn, 289).frame).toBe('bump_r_pivot')
-    expect(samplePatrolTurn(turn, 290).frame).toBe('turn_front')
-    expect(samplePatrolTurn(turn, 399).frame).toBe('turn_front')
-    expect(samplePatrolTurn(turn, 400).frame).toBe('turn_l')
-    const end = samplePatrolTurn(turn, 520)
+    expect(samplePatrolTurn(turn, 179).frame).toBe('bump_r_brake')
+    expect(samplePatrolTurn(turn, 180).frame).toBe('bump_r_pivot')
+    expect(samplePatrolTurn(turn, 309).frame).toBe('bump_r_pivot')
+    expect(samplePatrolTurn(turn, 310).frame).toBe('turn_front')
+    expect(samplePatrolTurn(turn, 419).frame).toBe('turn_front')
+    expect(samplePatrolTurn(turn, 420).frame).toBe('turn_l')
+    const end = samplePatrolTurn(turn, 540)
     expect(end.frame).toBe('turn_l')
     expect(end.finished).toBe(true)
-    expect(end.totalMs).toBe(520)
+    expect(end.totalMs).toBe(540)
     expect(patrolGentleTurnSequence('leftToRight').map((f) => f.frame)).toEqual(['turn_front', 'turn_r'])
   })
 
@@ -238,17 +238,24 @@ describe('巡逻素材时序与纯函数数学规则', () => {
     expect(patrolBoundaryTurnKind(14, 1, 12, 1332)).toBeNull()
   })
 
-  it('素材解析：sport 命中原生 13 帧；其余穿搭转身回退 idle 正面帧、行走回退旧 walk_1..3', () => {
+  it('素材解析：sport 命中原生 13 帧；其余穿搭行走与转身按旧素材朝左实际朝向镜像回退', () => {
     expect(resolveXiaoXiPatrolDraw('walk_l_1', true, 'left')).toEqual({
       pose: 'walk_l_1', mirror: false, nativePatrol: true,
     })
     expect(resolveXiaoXiPatrolDraw('bump_l_brake', true, 'left')).toEqual({
       pose: 'bump_l_brake', mirror: false, nativePatrol: true,
     })
+    // 无原生转身帧时不再整段定格 idle：bump 沿用旧朝向，turn_l/turn_r 取新朝向，turn_front 才正面。
     expect(resolveXiaoXiPatrolDraw('bump_r_pivot', false, 'right')).toEqual({
-      pose: 'idle', mirror: false, nativePatrol: false,
+      pose: 'walk_1', mirror: true, nativePatrol: false,
     })
     expect(resolveXiaoXiPatrolDraw('turn_l', false, 'left')).toEqual({
+      pose: 'walk_1', mirror: false, nativePatrol: false,
+    })
+    expect(resolveXiaoXiPatrolDraw('turn_r', false, 'left')).toEqual({
+      pose: 'walk_1', mirror: true, nativePatrol: false,
+    })
+    expect(resolveXiaoXiPatrolDraw('turn_front', false, 'left')).toEqual({
       pose: 'idle', mirror: false, nativePatrol: false,
     })
     expect(resolveXiaoXiPatrolDraw('walk_l_2', false, 'left')).toEqual({
@@ -285,7 +292,35 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     })
   }
 
-  it('手动散步如 GIF 连续往返，不在中途切 idle，触边四拍后反向', () => {
+  it.each([1, -1] as const)('GIF 方向 %i 每 100ms 换拍，起步到触边保持匀速', facing => {
+    const c = makeController({ x: 150, facing, bounds: narrowBounds })
+    const side = facing === 1 ? 'r' : 'l'
+    for (let t = 10; t <= 1300; t += 10) {
+      const s = c.step(10, { fullPatrol: true, speed: 100 })
+      expect(s.frameKey).toBe('walk_' + side + '_' + [1, 2, 3, 2][Math.floor(t / 100) % 4])
+      expect(s.x).toBeCloseTo(150 + facing * t / 10, 6)
+      expect(s.vx).toBe(facing * 100)
+    }
+  })
+
+  it.each([1, -1] as const)('连续巡逻恢复时方向 %i 距边 12px 仍然走到边界，转身计时不丢帧', facing => {
+    const edge = facing === 1 ? narrowBounds.right : narrowBounds.left
+    const c = makeController({ x: edge - facing * 12, facing, bounds: narrowBounds, random: () => { throw new Error('连续巡逻不能随机选步距') } })
+    const opts = { fullPatrol: true, speed: 100 }
+    c.step(50, opts)
+    const near = c.step(50, opts)
+    expect(near.x).toBe(edge - facing * 2)
+    expect(near.vx).toBe(facing * 100)
+    const hit = c.step(40, opts)
+    expect(hit.x).toBe(edge)
+    expect(hit.turnRemainingMs).toBe(520)
+    for (let i = 0; i < 10; i++) expect(c.step(50, opts).x).toBe(edge)
+    const away = c.step(30, opts)
+    expect(away.x).toBe(edge - facing)
+    expect(away.facing).toBe(-facing)
+  })
+
+  it('自动和手动散步如 GIF 连续往返，不在中途切 idle，触边四拍后反向', () => {
     const c = makeController({ x: 12, bounds: narrowBounds })
     const turns: string[] = []
     let previous = ''
@@ -298,7 +333,7 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
         if (previous !== s.frameKey) turns.push(s.frameKey)
       } else {
         expect(s.targetX).toBe(s.facing === 1 ? 300 : 12)
-        expect(s.facing === 1 ? s.distToRight : s.distToLeft).toBeGreaterThan(2)
+        expect(s.facing === 1 ? s.distToRight : s.distToLeft).toBeGreaterThan(0)
         expect(Math.abs(s.vx)).toBeLessThanOrEqual(PATROL_SPEED_MAX + 1e-6)
         expect(s.vx * s.facing).toBeGreaterThanOrEqual(-1e-9)
       }
@@ -314,7 +349,7 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
       expect(s).toMatchObject({ x: facing === 1 ? 300 : 12, frameKey: pose, vx: 0 })
     })
 
-  it('右向触边：立即 x=maxX、vx=0，完整播放 520ms 四段帧后翻面并重新规划向左步距', () => {
+  it('右向触边：立即 x=maxX、vx=0，完整播放 540ms 四段帧后翻面并重新规划向左步距', () => {
     const controller = makeController({ x: 300, y: 796, facing: 1, bounds: narrowBounds })
     const first = controller.step(16, { bounds: narrowBounds, active: true, speed: 100 })
     expect(first.state).toBe('turn')
@@ -325,7 +360,7 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(first.facing).toBe(1)
     expect(first.y).toBe(796)
 
-    // 10ms 步进核对各阶段边界：160/130/110/120 → 总计 520ms
+    // 10ms 步进核对各阶段边界：180/130/110/120 → 总计 540ms
     const expectTurnAt = (elapsed: number, frame: string, stageIndex: number) => {
       const c = makeController({ x: 300, y: 796, facing: 1, bounds: narrowBounds })
       c.step(1, { bounds: narrowBounds, active: true, speed: 100 })
@@ -344,19 +379,19 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
       expect(snap.turnStageIndex).toBe(stageIndex)
     }
     expectTurnAt(0, 'bump_r_brake', 0)
-    expectTurnAt(159, 'bump_r_brake', 0)
-    expectTurnAt(160, 'bump_r_pivot', 1)
-    expectTurnAt(289, 'bump_r_pivot', 1)
-    expectTurnAt(290, 'turn_front', 2)
-    expectTurnAt(399, 'turn_front', 2)
-    expectTurnAt(400, 'turn_l', 3)
-    expectTurnAt(519, 'turn_l', 3)
+    expectTurnAt(179, 'bump_r_brake', 0)
+    expectTurnAt(180, 'bump_r_pivot', 1)
+    expectTurnAt(309, 'bump_r_pivot', 1)
+    expectTurnAt(310, 'turn_front', 2)
+    expectTurnAt(419, 'turn_front', 2)
+    expectTurnAt(420, 'turn_l', 3)
+    expectTurnAt(539, 'turn_l', 3)
 
-    // 520ms 整：翻面 → 向左并规划下一步（起步 vx 从 0 由 ease-out 加速拉起）
+    // 540ms 整：翻面 → 向左并规划下一步（起步 vx 从 0 由 ease-out 加速拉起）
     const c2 = makeController({ x: 300, y: 796, facing: 1, bounds: narrowBounds })
     c2.step(1, { bounds: narrowBounds, active: true, speed: 100 })
     let snap = c2.snapshot()
-    for (let i = 0; i < 51; i += 1) {
+    for (let i = 0; i < 53; i += 1) {
       snap = c2.step(10, { bounds: narrowBounds, active: true, speed: 100 })
     }
     expect(snap.state).toBe('turn')
@@ -389,27 +424,27 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(snap.frameKey).toBe('bump_l_brake')
     expect(snap.x).toBe(12)
     expect(snap.facing).toBe(-1)
-    for (let i = 0; i < 15; i += 1) {
+    for (let i = 0; i < 17; i += 1) {
       snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
       expect(snap.vx).toBe(0)
       expect(snap.x).toBe(12)
     }
-    // 150ms：仍在 bump_l_brake，剩 10ms
+    // 170ms：仍在 bump_l_brake，剩 10ms
     expect(snap.frameKey).toBe('bump_l_brake')
     expect(snap.turnRemainingMs).toBe(370)
     snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
-    // 160ms：bump_l_pivot
+    // 180ms：bump_l_pivot
     expect(snap.frameKey).toBe('bump_l_pivot')
     for (let i = 0; i < 12; i += 1) snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
     expect(snap.frameKey).toBe('bump_l_pivot')
     snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
-    // 290ms：turn_front
+    // 310ms：turn_front
     expect(snap.frameKey).toBe('turn_front')
     expect(snap.facing).toBe(-1)
     for (let i = 0; i < 10; i += 1) snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
     expect(snap.frameKey).toBe('turn_front')
     snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
-    // 400ms：turn_r
+    // 420ms：turn_r
     expect(snap.frameKey).toBe('turn_r')
     expect(snap.turnKind).toBe('leftToRight')
     for (let i = 0; i < 11; i += 1) snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
@@ -418,7 +453,7 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(snap.facing).toBe(-1)
     expect(snap.turnRemainingMs).toBe(10)
     snap = controller.step(10, { bounds: narrowBounds, active: true, speed: 100 })
-    // 520ms 整完成翻面
+    // 540ms 整完成翻面
     expect(snap.state).toBe('walk')
     expect(snap.facing).toBe(1)
     expect(snap.frameKey).toBe('walk_r_1')
@@ -427,48 +462,48 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(snap.y).toBe(796)
   })
 
-  it('转身阶段进度 0..1 精确对应 160/130/110/120ms，供微弹性采样', () => {
+  it('转身阶段进度 0..1 精确对应 180/130/110/120ms，供微弹性采样', () => {
     const opts = { bounds: narrowBounds, active: true, speed: 100 }
     const c = makeController({ x: 300, y: 796, facing: 1, bounds: narrowBounds })
     c.step(1, opts)
-    let s = c.step(40, opts)
-    s = c.step(40, opts) // 80ms / 160ms
+    let s = c.step(45, opts)
+    s = c.step(45, opts) // 90ms / 180ms
     expect(s.frameKey).toBe('bump_r_brake')
     expect(s.turnStageProgress).toBeCloseTo(0.5, 6)
-    s = c.step(40, opts)
-    s = c.step(40, opts) // 160ms → pivot 起点
+    s = c.step(45, opts)
+    s = c.step(45, opts) // 180ms → pivot 起点
     expect(s.frameKey).toBe('bump_r_pivot')
     expect(s.turnStageProgress).toBeCloseTo(0, 6)
     s = c.step(40, opts)
-    s = c.step(25, opts) // 160 + 65 = 225ms → pivot 50%
+    s = c.step(25, opts) // 180 + 65 = 245ms → pivot 50%
     expect(s.frameKey).toBe('bump_r_pivot')
     expect(s.turnStageProgress).toBeCloseTo(0.5, 6)
     s = c.step(40, opts)
-    s = c.step(25, opts) // 290ms → turn_front 起点
+    s = c.step(25, opts) // 310ms → turn_front 起点
     expect(s.frameKey).toBe('turn_front')
     expect(s.turnStageProgress).toBeCloseTo(0, 6)
     s = c.step(40, opts)
     s = c.step(40, opts)
-    s = c.step(30, opts) // 400ms → turn_l 起点
+    s = c.step(30, opts) // 420ms → turn_l 起点
     expect(s.frameKey).toBe('turn_l')
     expect(s.turnStageProgress).toBeCloseTo(0, 6)
     s = c.step(40, opts)
     s = c.step(40, opts)
-    s = c.step(40, opts) // 520ms → 完成
+    s = c.step(40, opts) // 540ms → 完成
     expect(s.state).toBe('walk')
     expect(s.frameKey).toBe('walk_l_1')
     expect(s.vx).toBe(0)
   })
 
-  it('行走帧由独立时间时钟驱动：默认 120ms/帧、严格 3 帧循环 walk_r_1→2→3，与位移解耦', () => {
+  it('行走帧由独立时间时钟驱动：默认 100ms/帧、严格 四拍循环 walk_r_1→2→3→2，与位移解耦', () => {
     const controller = makeController({ x: 200, facing: 1, speed: 100, random: () => 0 })
     let snap = controller.step(1, { bounds: wideBounds, active: true, speed: 100 })
     expect(snap.state).toBe('walk')
     expect(snap.patrolStateId).toBe(PET_PATROL_STATES.WALK_RIGHT)
     expect(snap.frameKey).toBe('walk_r_1')
-    expect(snap.walkFrameMs).toBe(120)
-    expect(PATROL_WALK_FRAME_MS).toBe(120)
-    expect(DEFAULT_PATROL_WALK_FRAME_MS).toBe(120)
+    expect(snap.walkFrameMs).toBe(100)
+    expect(PATROL_WALK_FRAME_MS).toBe(100)
+    expect(DEFAULT_PATROL_WALK_FRAME_MS).toBe(100)
     expect(PATROL_WALK_FRAME_MIN_MS).toBe(80)
     expect(PATROL_WALK_FRAME_MAX_MS).toBe(200)
     let previousKey = snap.frameKey
@@ -484,18 +519,18 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
         previousKey = snap.frameKey
       }
     }
-    // 严格三帧循环，绝不混入 bump_*_brake / bump_*_pivot / turn_front / turn_*。
+    // 严格四拍循环，绝不混入 bump_*_brake / bump_*_pivot / turn_front / turn_*。
     expect(transitions.map((t) => t.key)).toEqual([
-      'walk_r_2', 'walk_r_3', 'walk_r_1', 'walk_r_2', 'walk_r_3', 'walk_r_1', 'walk_r_2',
+      'walk_r_2', 'walk_r_3', 'walk_r_2', 'walk_r_1', 'walk_r_2', 'walk_r_3', 'walk_r_2',
     ])
     for (const t of transitions) {
       expect(t.patrolStateId).toBe(PET_PATROL_STATES.WALK_RIGHT)
       expect(t.key).toMatch(/^walk_r_[123]$/)
-      expect(t.walkElapsedMs).toBeGreaterThanOrEqual(120)
+      expect(t.walkElapsedMs).toBeGreaterThanOrEqual(100)
     }
-    // 帧间隔只由时间时钟决定：每 120ms 切一次，和 100px/s 位移像素数无关。
+    // 帧间隔只由时间时钟决定：每 100ms 切一次，和 100px/s 位移像素数无关。
     for (let i = 1; i < transitions.length; i += 1) {
-      expect(transitions[i].elapsed - transitions[i - 1].elapsed, `transition ${i}`).toBe(120)
+      expect(transitions[i].elapsed - transitions[i - 1].elapsed, `transition ${i}`).toBe(100)
     }
     expect(snap.walkElapsedMs).toBeGreaterThan(0)
     expect(snap.walkFrameElapsedMs).toBeGreaterThanOrEqual(0)
@@ -514,8 +549,8 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
       }
       return keys
     }
-    expect(run(92).slice(0, 4)).toEqual(['walk_r_1', 'walk_r_2', 'walk_r_3', 'walk_r_1'])
-    expect(run(110).slice(0, 4)).toEqual(['walk_r_1', 'walk_r_2', 'walk_r_3', 'walk_r_1'])
+    expect(run(92).slice(0, 4)).toEqual(['walk_r_1', 'walk_r_2', 'walk_r_3', 'walk_r_2'])
+    expect(run(110).slice(0, 4)).toEqual(['walk_r_1', 'walk_r_2', 'walk_r_3', 'walk_r_2'])
   })
 
   it('状态切换重置累加器：散步→BUMP_TURN_RIGHT 时 elapsed/frameIndex=0，转身期间 x 固定/vx=0，结束后翻面再走', () => {
@@ -555,12 +590,40 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     }
     expect(walkedDuringTurn).toBe(true)
     expect(seenTurnFrames.has('bump_r_brake') && seenTurnFrames.has('bump_r_pivot') && seenTurnFrames.has('turn_front') && seenTurnFrames.has('turn_l')).toBe(true)
-    // 转身完成后才翻面并切到 WALK_LEFT 三帧循环，帧累加器归零。
+    // 转身完成后才翻面并切到 WALK_LEFT 四拍循环，帧累加器归零。
     expect(snap.facing).toBe(-1)
     expect(snap.patrolStateId).toBe(PET_PATROL_STATES.WALK_LEFT)
     expect(snap.frameIndex).toBe(0)
     expect(snap.frameKey).toBe('walk_l_1')
     expect(snap.walkElapsedMs).toBe(0)
+  })
+
+  it('16ms 非整除帧长：转身结束的剩余 dt 结转给下一段散步，步态相位仍锚定 540ms → 100ms 真实时间轴', () => {
+    const opts = { bounds: narrowBounds, active: true, speed: 100 }
+    const c = makeController({ x: narrowBounds.right, facing: 1, bounds: narrowBounds, speed: 100, random: () => 0.9 })
+    let snap = c.step(16, opts)
+    expect(snap.state).toBe('turn')
+    expect(snap.turnRemainingMs).toBe(540)
+    // 33 拍 × 16ms = 528ms：仍在 turn_l（420~540ms 区间）。
+    for (let i = 0; i < 33; i += 1) {
+      snap = c.step(16, opts)
+      expect(snap.state).toBe('turn')
+    }
+    expect(snap.frameKey).toBe('turn_l')
+    // 第 34 拍（544ms）：转身在 540ms 处已结束，多出的 4ms 立即推进新一段散步，而不是把零头丢掉。
+    snap = c.step(16, opts)
+    expect(snap.state).toBe('walk')
+    expect(snap.facing).toBe(-1)
+    expect(snap.frameKey).toBe('walk_l_1')
+    expect(snap.frameIndex).toBe(0)
+    expect(snap.walkElapsedMs).toBeCloseTo(4, 6)
+    expect(snap.x).toBeLessThan(narrowBounds.right)
+    expect(snap.vx).toBeLessThan(0)
+    // 再过 6 拍（96ms）：行走时钟 4 + 96 = 100ms，恰好切到 walk_l_2（距真实转身结束正好 100ms）。
+    for (let i = 0; i < 6; i += 1) snap = c.step(16, opts)
+    expect(snap.frameKey).toBe('walk_l_2')
+    expect(snap.frameIndex).toBe(1)
+    expect(snap.walkElapsedMs).toBeCloseTo(100, 6)
   })
 
   it('dt 钳制 0.05s（50ms）且帧间隔可配置并钳制在 [80,200]ms：大间隔不会跨多帧/瞬移', () => {
@@ -573,9 +636,9 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(snap.frameKey).toBe('walk_r_1')
     const next = c.step(1000, { bounds: wideBounds, active: true, speed: 100 })
     expect(next.walkElapsedMs).toBe(100)
-    expect(next.frameKey).toBe('walk_r_1')
+    expect(next.frameKey).toBe('walk_r_2')
     const third = c.step(1000, { bounds: wideBounds, active: true, speed: 100 })
-    expect(third.walkElapsedMs).toBe(150) // 50+50+50，仅越过 120ms 一次 → 只进 1 帧
+    expect(third.walkElapsedMs).toBe(150) // 50+50+50，仅越过 100ms 一次 → 只进 1 帧
     expect(third.frameKey).toBe('walk_r_2')
 
     // 可配置帧间隔：显式 160ms → 120ms 时仍在第 0 帧，160ms 切到第 1 帧；越界值被钳制。
@@ -624,7 +687,7 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(seen[3].sf).toBeCloseTo(1, 6)
     expect(seen[3].x).toBeCloseTo(200 + 12, 4)
 
-    // 向左连续巡逻（fullPatrol=true）直至左边界，记录 <=36px 减速区
+    // 向左连续巡逻（fullPatrol=true）直至左边界，记录 <=36px 触边前的匀速区
     const d = makeController({ x: 200, facing: -1, speed: 100, random: () => 0 })
     const zone: Array<{ dist: number; sf: number; vx: number }> = []
     let turned = false
@@ -644,13 +707,9 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(turned).toBe(true)
     expect(zone.length).toBeGreaterThan(8)
     for (const z of zone) {
-      expect(z.sf).toBeGreaterThanOrEqual(PATROL_BOUNDARY_MIN_SPEED_FACTOR - 1e-3)
-      expect(z.sf).toBeLessThanOrEqual(1 + 1e-6)
-      expect(z.vx).toBeLessThan(0)
+      expect(z.sf).toBe(1)
+      expect(z.vx).toBe(-100)
     }
-    expect(zone[0].sf).toBeGreaterThan(0.98)
-    expect(zone[zone.length - 1].sf).toBeLessThan(0.4)
-    expect(zone[zone.length - 1].sf).toBeGreaterThanOrEqual(0.35 - 1e-3)
     expect(zone[zone.length - 1].dist).toBeLessThan(6)
   })
 
@@ -816,6 +875,37 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
     expect(idleSnap.vx).toBe(0)
   })
 
+  it('边界判定防抖：贴边反复步进不重启转身计时，转身完成前只进入一次、只翻一次面', () => {
+    const c = makeController({ x: narrowBounds.right, facing: 1, speed: 100, random: () => 0.9 })
+    let snap = c.step(10, { bounds: narrowBounds, active: true, speed: 100 })
+    expect(snap.state).toBe('turn')
+    expect(snap.patrolStateId).toBe(PET_PATROL_STATES.BUMP_TURN_RIGHT)
+    expect(snap.x).toBe(narrowBounds.right)
+    let turnEntries = 1
+    let flips = 0
+    let lastFacing = snap.facing
+    let lastState = snap.state
+    for (let i = 0; i < 120; i += 1) {
+      snap = c.step(5, { bounds: narrowBounds, active: true, speed: 100 })
+      if (snap.state === 'turn' && lastState !== 'turn') turnEntries += 1
+      if (snap.facing !== lastFacing) {
+        flips += 1
+        lastFacing = snap.facing
+      }
+      if (snap.state === 'turn') {
+        expect(snap.x).toBe(narrowBounds.right)
+        expect(snap.vx).toBe(0)
+        expect(snap.turnKind).toBe('rightToLeft')
+      }
+      lastState = snap.state
+    }
+    // 610ms 内只允许一次 540ms 转身：完成后朝左离开边界，不得因仍在边界附近再次进入转身。
+    expect(turnEntries).toBe(1)
+    expect(flips).toBe(1)
+    expect(snap.state).toBe('walk')
+    expect(snap.patrolStateId).toBe(PET_PATROL_STATES.WALK_LEFT)
+  })
+
   it('dt 钳制 <=50ms；速度钳制 92–110 px/s；脚底基线 y 恒定', () => {
     const controller = makeController({ x: 200, facing: 1, random: () => 0 })
     const snap = controller.step(1000, { bounds: wideBounds, active: true, speed: 64 })
@@ -867,7 +957,7 @@ describe('WalkController: 精确散步、碰边四段转身与保护', () => {
         expect(snap.patrolStateId === PET_PATROL_STATES.WALK_LEFT || snap.patrolStateId === PET_PATROL_STATES.WALK_RIGHT).toBe(true)
         expect(snap.frameKey).toMatch(/^walk_[rl]_[123]$/) // 普通散步绝不混入 bump/turn 帧
         expect(snap.walkElapsedMs).toBeGreaterThanOrEqual(0)
-        expect(snap.walkFrameMs).toBe(120)
+        expect(snap.walkFrameMs).toBe(100)
         expect(snap.patrolStateId).toBe(snap.facing > 0 ? PET_PATROL_STATES.WALK_RIGHT : PET_PATROL_STATES.WALK_LEFT)
       }
       if (snap.state === 'idle') {

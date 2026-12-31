@@ -4,11 +4,13 @@
  * 素材包：xiaoxi_walk_turn_bump_complete.zip（分镜 2 组 × 10 帧：walk 组 + boundary-bump turn 组，运动装 sport）
  * - 200×200 RGBA 透明底；脚底锚点 { x: 0.5, y: 1.0 }；脚底基线 Baseline y=189。
  * - 13 个独立帧打包为 13×1 横向条图 public/pet/patrol/sport/patrol_sheet.{webp,png}。
- * - 普通散步（WALK_RIGHT/WALK_LEFT）仅播放 walk_r_1..3 / walk_l_1..3 三帧循环（默认 120ms/帧）；
+ * - 普通散步（WALK_RIGHT/WALK_LEFT）仅播放 walk_r_1..3 / walk_l_1..3 四拍循环（默认 100ms/帧）；
  *   bump_*_brake / bump_*_pivot / turn_front / turn_l / turn_r 只属于独立 BUMP_TURN_* 状态。
- * - 其余穿搭暂无独立触边/转身帧：行走回退既有 Q 版 walk_1..3，转身阶段回退各自 idle 正面帧。
+ * - 无独立条图的穿搭：行走回退既有 Q 版 walk_1/walk_2 并按朝向镜像；
+ *   转身按阶段镜像旧朝向 → 正面 → 新朝向（bump_* / turn_front / turn_*），不再整段定格正面 idle。
  */
 import {
+  XIAO_XI_WAVE_PACK_OUTFIT,
   normalizeXiaoXiWardrobeOutfit,
   type XiaoXiWardrobeOutfit,
 } from './xiaoxiWardrobe'
@@ -28,13 +30,13 @@ export interface XiaoxiPatrolTimedFrame {
   readonly ms: number
 }
 
-/** 散步单帧间隔（ms）：默认 120ms，运行时可在安全区间 [80, 200]ms 内配置。 */
-export const XIAOXI_PATROL_WALK_FRAME_MS = 120
+/** 散步单帧间隔（ms）：默认 100ms，运行时可在安全区间 [80, 200]ms 内配置。 */
+export const XIAOXI_PATROL_WALK_FRAME_MS = 100
 
 /**
  * 巡逻唯一时序（严格拆分行走与边界碰撞转向）：
- * - 向右散步只循环 walk_r_1 → walk_r_2 → walk_r_3；向左只循环 walk_l_1 → walk_l_2 → walk_l_3（固定 120ms/帧）；
- * - 边界碰边转入独立 BUMP_TURN_RIGHT / BUMP_TURN_LEFT 状态（4 帧共 520ms：160 刹停 → 130 蓄力 → 110 正面 → 120 出步）；
+ * - 向右散步只循环 walk_r_1 → walk_r_2 → walk_r_3 → walk_r_2；向左只循环 walk_l_1 → walk_l_2 → walk_l_3 → walk_l_2（固定 100ms/帧）；
+ * - 边界碰边转入独立 BUMP_TURN_RIGHT / BUMP_TURN_LEFT 状态（4 帧共 540ms：180 刹停 → 130 蓄力 → 110 正面 → 120 出步）；
  * - 普通散步帧区间内绝不包含 bump_*_brake / bump_*_pivot / turn_front / turn_r / turn_l。
  */
 export const XIAOXI_PATROL_SEQUENCE = {
@@ -42,10 +44,11 @@ export const XIAOXI_PATROL_SEQUENCE = {
     { frame: 'walk_r_1', ms: XIAOXI_PATROL_WALK_FRAME_MS },
     { frame: 'walk_r_2', ms: XIAOXI_PATROL_WALK_FRAME_MS },
     { frame: 'walk_r_3', ms: XIAOXI_PATROL_WALK_FRAME_MS },
+    { frame: 'walk_r_2', ms: XIAOXI_PATROL_WALK_FRAME_MS },
   ],
   // 右边界碰边（BUMP_TURN_RIGHT）：bump_r_* → turn_front → turn_l（转向左）。
   turnRightToLeft: [
-    { frame: 'bump_r_brake', ms: 160 },
+    { frame: 'bump_r_brake', ms: 180 },
     { frame: 'bump_r_pivot', ms: 130 },
     { frame: 'turn_front', ms: 110 },
     { frame: 'turn_l', ms: 120 },
@@ -54,10 +57,11 @@ export const XIAOXI_PATROL_SEQUENCE = {
     { frame: 'walk_l_1', ms: XIAOXI_PATROL_WALK_FRAME_MS },
     { frame: 'walk_l_2', ms: XIAOXI_PATROL_WALK_FRAME_MS },
     { frame: 'walk_l_3', ms: XIAOXI_PATROL_WALK_FRAME_MS },
+    { frame: 'walk_l_2', ms: XIAOXI_PATROL_WALK_FRAME_MS },
   ],
   // 左边界碰边（BUMP_TURN_LEFT）：bump_l_* → turn_front → turn_r（转向右）。
   turnLeftToRight: [
-    { frame: 'bump_l_brake', ms: 160 },
+    { frame: 'bump_l_brake', ms: 180 },
     { frame: 'bump_l_pivot', ms: 130 },
     { frame: 'turn_front', ms: 110 },
     { frame: 'turn_r', ms: 120 },
@@ -68,7 +72,12 @@ export type XiaoxiPatrolSegmentKey = keyof typeof XIAOXI_PATROL_SEQUENCE
 export type XiaoxiPatrolTurnKind = 'rightToLeft' | 'leftToRight'
 export type XiaoxiPatrolOutfit = XiaoXiWardrobeOutfit
 
-/** 与切片脚本 `frontend/scripts/preprocess_xiaoxi_patrol_pack.py` 的顺序严格一致。 */
+/**
+ * 与切片脚本 `frontend/scripts/preprocess_xiaoxi_patrol_pack.py` 的雪碧图列顺序严格一致：
+ * 1-3 向右散步 → 4-6 向左散步；
+ * 7-10 右边界碰边转向左（bump_r_brake → bump_r_pivot → turn_front → turn_l，4 帧连续）；
+ * 11-13 左边界碰边转向右（bump_l_brake → bump_l_pivot → turn_r；正面 turn_front 复用第 9 格）。
+ */
 export const XIAOXI_PATROL_FRAME_KEYS = [
   'walk_r_1',
   'walk_r_2',
@@ -78,10 +87,10 @@ export const XIAOXI_PATROL_FRAME_KEYS = [
   'walk_l_3',
   'bump_r_brake',
   'bump_r_pivot',
-  'bump_l_brake',
-  'bump_l_pivot',
   'turn_front',
   'turn_l',
+  'bump_l_brake',
+  'bump_l_pivot',
   'turn_r',
 ] as const
 
@@ -175,8 +184,9 @@ export const XIAOXI_PATROL_ANCHOR = { x: 0.5, y: 1.0 } as const
 export const XIAOXI_PATROL_COLUMNS = XIAOXI_PATROL_FRAME_KEYS.length
 export const XIAOXI_PATROL_SHEET_WIDTH = XIAOXI_PATROL_CELL_SIZE * XIAOXI_PATROL_COLUMNS
 export const XIAOXI_PATROL_SHEET_HEIGHT = XIAOXI_PATROL_CELL_SIZE
-export const XIAOXI_PATROL_ASSET_VERSION = 'patrol-v4-20261231'
-export const XIAOXI_PATROL_PACK_OUTFITS: readonly XiaoXiWardrobeOutfit[] = ['sport']
+export const XIAOXI_PATROL_ASSET_VERSION = 'patrol-v6-20261231'
+/** 已提供独立 13 帧巡逻条图的规范穿搭 id（casual 对应素材包目录 training）。 */
+export const XIAOXI_PATROL_PACK_OUTFITS: readonly XiaoXiWardrobeOutfit[] = ['sport', 'casual']
 
 /** 温和转身（非边界到达 targetX 驻留结束后的 2 帧转身）；同属 BUMP_TURN_* 转身状态，不混入散步循环。 */
 export const XIAOXI_PATROL_GENTLE_TURN = {
@@ -231,13 +241,14 @@ function publicAsset(path: string): string {
   return `${url}${url.includes('?') ? '&' : '?'}v=${XIAOXI_PATROL_ASSET_VERSION}`
 }
 
-/** 仅运动装提供独立 13 帧巡逻条图；其他穿搭返回空，由渲染层走各自 idle/walk 回退。 */
+/** 已提供独立 13 帧巡逻条图的穿搭返回 webp/png 候选（casual → /pet/patrol/training/）；其他穿搭返回空并走旧图集回退。 */
 export function xiaoXiPatrolSheetCandidates(outfit: string | null | undefined): string[] {
   const normalized = normalizeXiaoXiWardrobeOutfit(outfit)
   if (!XIAOXI_PATROL_PACK_OUTFITS.includes(normalized)) return []
+  const pack = XIAO_XI_WAVE_PACK_OUTFIT[normalized]
   return [
-    publicAsset(`/pet/patrol/${normalized}/patrol_sheet.webp`),
-    publicAsset(`/pet/patrol/${normalized}/patrol_sheet.png`),
+    publicAsset(`/pet/patrol/${pack}/patrol_sheet.webp`),
+    publicAsset(`/pet/patrol/${pack}/patrol_sheet.png`),
   ]
 }
 
@@ -249,7 +260,8 @@ export function xiaoXiPatrolFrameUrl(
 ): string {
   const normalized = normalizeXiaoXiWardrobeOutfit(outfit)
   if (!XIAOXI_PATROL_PACK_OUTFITS.includes(normalized) || !isXiaoXiPatrolFrameKey(frameKey)) return ''
-  return publicAsset(`/pet/patrol/${normalized}/frames/${frameKey}.${format}`)
+  const pack = XIAO_XI_WAVE_PACK_OUTFIT[normalized]
+  return publicAsset(`/pet/patrol/${pack}/frames/${frameKey}.${format}`)
 }
 
 export interface XiaoxiPatrolDrawResolution {
@@ -262,7 +274,7 @@ export interface XiaoxiPatrolDrawResolution {
 }
 
 /** 旧主图集 walk_3 在多套穿搭中偏正面朝向（L%=0.49~0.55），混入循环会造成侧面↔正面来回扭头抽搐；仅保留朝向一致的 walk_1/walk_2。 */
-export const XIAOXI_PATROL_FALLBACK_WALK_POSES = ['walk_1', 'walk_2', 'walk_1'] as const
+export const XIAOXI_PATROL_FALLBACK_WALK_POSES = ['walk_1', 'walk_2', 'walk_1', 'walk_2'] as const
 
 export function xiaoXiPatrolLegacyWalkPose(frameKey: string): string {
   if (frameKey.endsWith('_1')) return 'walk_1'
@@ -271,7 +283,7 @@ export function xiaoXiPatrolLegacyWalkPose(frameKey: string): string {
   return 'walk_2'
 }
 
-/** 按 3 拍索引取旧直行帧：0→walk_1、1→walk_2、2→walk_1（避开正面扭头帧 walk_3 与转身帧 walk_4）。 */
+/** 按 4 拍索引取旧直行帧：0→walk_1、1→walk_2、2→walk_1、3→walk_2（避开正面扭头帧 walk_3 与转身帧 walk_4）。 */
 export function xiaoXiPatrolFallbackWalkPoseByIndex(index?: number, frameKey = ''): string {
   if (typeof index === 'number' && Number.isFinite(index)) {
     const safe = ((Math.trunc(index) % XIAOXI_PATROL_FALLBACK_WALK_POSES.length) + XIAOXI_PATROL_FALLBACK_WALK_POSES.length) % XIAOXI_PATROL_FALLBACK_WALK_POSES.length
@@ -281,11 +293,33 @@ export function xiaoXiPatrolFallbackWalkPoseByIndex(index?: number, frameKey = '
 }
 
 /**
+ * 无独立侧身/转身帧时的镜像转身过渡（旧 Q 版素材本身朝左，向右时镜像一次）。
+ *
+ * 与原生 4 段转身视觉节奏对齐：旧朝向刹停步 → 旧朝向蓄力步 → 正面帧 → 新朝向出步。
+ * 朝向一律取帧键自己的 bakedFacing（bump_* 属于旧朝向，turn_l/turn_r 属于新朝向），
+ * 不能取 pet.direction——控制器在整个转身结束时才翻面，否则最后 120ms 的新朝向出步会被反向镜像。
+ */
+export interface XiaoxiPatrolFallbackTurnPose {
+  pose: string
+  mirror: boolean
+}
+
+export function xiaoXiPatrolFallbackTurnPose(frameKey: string): XiaoxiPatrolFallbackTurnPose | null {
+  if (!isXiaoXiPatrolBumpTurnFrameKey(frameKey)) return null
+  const baked = XIAOXI_PATROL_BAKED_FACING[frameKey]
+  if (baked === 'front') return { pose: 'idle', mirror: false }
+  // brake 保留上一拍步态（walk_2），pivot 收步（walk_1），出步（turn_l/turn_r）接下一段 walk_1。
+  const pose = frameKey.endsWith('_brake') ? 'walk_2' : 'walk_1'
+  return { pose, mirror: baked === 'right' }
+}
+
+/**
  * 将控制器帧键解析为当前穿搭实际可绘制的 pose：
  * - sport 且条图就绪：直接使用原生巡逻帧（帧已带正确朝向，不镜像）；
  * - 无独立素材（training/review/rest 或条图未就绪）：
- *   walk_r_* / walk_l_* → 既有 Q 版 walk_1..3（素材本身朝左，右向由渲染器镜像）；
- *   任意 bump/turn 帧 → 当前穿搭 idle 正面帧（不镜像、不串色）。
+ *   walk_r_* / walk_l_* → 既有 Q 版 walk_1/walk_2/walk_1/walk_2（素材本身朝左，按移动方向镜像）；
+ *   bump_* / turn_l / turn_r → 对应阶段镜像 walk_1/walk_2（旧朝向 → 新朝向过渡），turn_front → idle。
+ *   这样缺帧素材也能看到转身，而不是整段 540ms 定在正面 idle 上。
  */
 export function resolveXiaoXiPatrolDraw(
   frameKey: string,
@@ -303,10 +337,14 @@ export function resolveXiaoXiPatrolDraw(
       nativePatrol: false,
     }
   }
+  const turnPose = xiaoXiPatrolFallbackTurnPose(frameKey)
+  if (turnPose) {
+    return { pose: turnPose.pose, mirror: turnPose.mirror, nativePatrol: false }
+  }
   return { pose: 'idle', mirror: false, nativePatrol: false }
 }
 
-/** DOM 降级层：无独立素材时的旧穿搭动作键映射（walk_a/b/c 三帧循环）。 */
+/** DOM 降级层：无独立素材时的旧穿搭动作键映射（walk_a/b/c 四拍循环）。 */
 export function xiaoXiPatrolLegacyDomAction(frameKey: string): string {
   if (frameKey.endsWith('_1')) return 'walk_a'
   if (frameKey.endsWith('_2')) return 'walk_b'

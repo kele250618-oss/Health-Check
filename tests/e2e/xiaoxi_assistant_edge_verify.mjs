@@ -1,6 +1,6 @@
 // 智能助手收回侧边栏（边缘箭头）专项验收：1280×720 / 1920×1080 / 390×844 + reduced-motion
 // 覆盖：空闲/面板静置自动收回；收回后释放底部停靠栏与主内容 112px 占位；箭头贴右下底部安全线；
-// 悬停只显示左侧“展开小析”tooltip、不弹桌宠气泡/不进入悬停态；点击箭头展开抽屉、关闭后恢复巡逻/停靠；
+// 悬停只显示左侧“展开AI助手”tooltip、不弹桌宠气泡/不进入悬停态；点击箭头展开抽屉、关闭后恢复巡逻/停靠；
 // 箭头上下拖动不改写站位；面板展开后静置自动收回；无脚本错误。
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -187,7 +187,7 @@ async function scenario1280() {
   check('1280 收回后 Canvas 清空、无宠物气泡/无悬停残留', edge1.state.canvasPixels === 0 && edge1.state.bubble === null && edge1.state.hoverCls === false, { pixels: edge1.state.canvasPixels, bubble: edge1.state.bubble })
   check('1280 收回标签可见（实心卡片 + 细握把/箭头，非透明贴图）', edge1.state.fab.bg !== 'rgba(0, 0, 0, 0)' && Number(edge1.state.fab.opacity) >= 0.9 && edge1.state.arrow?.color, { bg: edge1.state.fab.bg, opacity: edge1.state.fab.opacity, arrow: edge1.state.arrow })
 
-  // 2) 悬停收回标签：只显示左侧“展开小析”tooltip，不弹气泡、不进入悬停态
+  // 2) 悬停收回标签：只显示左侧“展开AI助手”tooltip，不弹气泡、不进入悬停态
   const box = await page.locator('.xiaoxi-fab').boundingBox()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await sleep(450)
@@ -195,7 +195,7 @@ async function scenario1280() {
   r.hover = { bubble: hover.bubble, hoverCls: hover.hoverCls, tooltip: hover.tooltip }
   await sh(page, '1280-02-edge-hover.png')
   check('1280 悬停收回标签：不弹桌宠 hover 气泡、不进入悬停动画态', hover.bubble === null && hover.hoverCls === false, r.hover)
-  check('1280 悬停 tooltip=“展开小析”，位于标签左侧且未被右缘裁切', hover.tooltip?.content?.includes('展开小析') && hover.tooltip.display === 'block' && Number(hover.tooltip.opacity) >= 0.9 && hover.tooltip.right && hover.tooltip.right !== 'auto' && hover.tooltip.right !== '-50%', hover.tooltip)
+  check('1280 悬停 tooltip=“展开AI助手”，位于标签左侧且未被右缘裁切', hover.tooltip?.content?.includes('展开AI助手') && hover.tooltip.display === 'block' && Number(hover.tooltip.opacity) >= 0.9 && hover.tooltip.right && hover.tooltip.right !== 'auto' && hover.tooltip.right !== '-50%', hover.tooltip)
   check('1280 悬停时标签高亮（白色/主色混合背景、opacity=1）', Number(hover.fab.opacity) === 1 && hover.fab.bg !== edge1.state.fab.bg, { bg: hover.fab.bg, opacity: hover.fab.opacity })
 
   // 3) 点击标签展开面板；关闭后恢复巡逻 + 停靠栏
@@ -260,7 +260,7 @@ async function scenario1920() {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await sleep(450)
   const hover = await read(page)
-  check('1920 悬停收回标签：无气泡、tooltip 在左侧可见', hover.bubble === null && hover.hoverCls === false && hover.tooltip?.content?.includes('展开小析') && Number(hover.tooltip.opacity) >= 0.9, { bubble: hover.bubble, tooltip: hover.tooltip })
+  check('1920 悬停收回标签：无气泡、tooltip 在左侧可见', hover.bubble === null && hover.hoverCls === false && hover.tooltip?.content?.includes('展开AI助手') && Number(hover.tooltip.opacity) >= 0.9, { bubble: hover.bubble, tooltip: hover.tooltip })
   await sh(page, '1920-02-edge-hover.png')
   await clickFabAt(page, { pauseByHover: false })
   const panel = await read(page)
@@ -288,7 +288,7 @@ async function scenario390() {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await sleep(450)
   const hover = await read(page)
-  check('390 窄屏悬停收回标签：仅显示“展开小析”tooltip，不弹气泡', hover.bubble === null && hover.tooltip?.content?.includes('展开小析') && Number(hover.tooltip.opacity) >= 0.9, { bubble: hover.bubble, tooltip: hover.tooltip })
+  check('390 窄屏悬停收回标签：仅显示“展开AI助手”tooltip，不弹气泡', hover.bubble === null && hover.tooltip?.content?.includes('展开AI助手') && Number(hover.tooltip.opacity) >= 0.9, { bubble: hover.bubble, tooltip: hover.tooltip })
   await clickFabAt(page, { pauseByHover: false })
   const panel = await read(page)
   check('390 点击收回标签：打开抽屉', panel.panel, { panel: panel.panel })
@@ -316,7 +316,7 @@ async function scenarioReduced() {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await sleep(400)
   const hover = await read(page)
-  check('reduced-motion 悬停标签：无气泡、tooltip 可用', hover.bubble === null && hover.tooltip?.content?.includes('展开小析'), { bubble: hover.bubble, tooltip: hover.tooltip })
+  check('reduced-motion 悬停标签：无气泡、tooltip 可用', hover.bubble === null && hover.tooltip?.content?.includes('展开AI助手'), { bubble: hover.bubble, tooltip: hover.tooltip })
   await clickFabAt(page, { pauseByHover: false })
   const panel = await read(page)
   check('reduced-motion 点击标签仍可展开抽屉', panel.panel, { panel: panel.panel })

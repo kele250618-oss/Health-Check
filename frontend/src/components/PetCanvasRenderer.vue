@@ -24,6 +24,7 @@ import {
   xiaoXiPatrolBakedFacing,
   xiaoXiPatrolOutfitSupportsPack,
   xiaoXiPatrolSheetCandidates,
+  xiaoXiPatrolStateFrameKeys,
 } from '@/config/xiaoxiPatrol'
 
 const props = defineProps<{ pet: XiaoXiPetApi; drawerOpen: boolean; debug: boolean }>()
@@ -70,6 +71,9 @@ let lastPatrolPose = ''
 let lastPatrolKey = ''
 let lastPatrolMirror = false
 let lastPatrolStageProgress = 0
+/** 开发调试输出节流：状态/朝向/帧索引/x 变化后最多每 250ms 打印一次，避免逐帧刷屏。 */
+let patrolDebugLogAt = 0
+let patrolDebugLogKey = ''
 /** 最近一帧巡逻状态与帧键区间是否匹配（WALK_* 只能画 walk_*；BUMP_TURN_* 只能画 bump/turn）。 */
 let lastPatrolFrameGuardOk = true
 /** 画布已因暂停/隐藏/后台而清空；恢复时先重绘，避免残留上一帧（重影）。 */
@@ -102,7 +106,7 @@ function patrolDraw() {
     facing(), pet.walkFrameIndex.value)
 }
 const basePose = (): string => {
-  // 运动装独立巡逻帧（walk_r/l、bump、turn）与其余穿搭回退（idle/walk_1..3）统一在这里解析。
+  // 运动装独立巡逻帧（walk_r/l、bump、turn）与其余穿搭回退（walk_1/walk_2 + 转身镜像 / idle）统一在这里解析。
   if (patrolActive()) return patrolDraw().pose
   // 行为大脑自动动作：空闲态优先展示行为帧（动作结束后由 pet.behaviorPose 清空，回归时间线 idle）。
   const behavior = pet.behaviorPose.value
@@ -282,7 +286,7 @@ function getSnapshot() {
     patrolStateId: pet.patrolStateId?.value ?? 'IDLE',
     walkElapsedMs: Math.round((pet.walkElapsedMs?.value ?? 0) * 100) / 100,
     walkFrameElapsedMs: Math.round((pet.patrolWalkFrameElapsedMs?.value ?? 0) * 100) / 100,
-    patrolWalkFrameMs: pet.patrolWalkFrameMs?.value ?? 120,
+    patrolWalkFrameMs: pet.patrolWalkFrameMs?.value ?? 100,
     patrolFrameGuardOk: lastPatrolFrameGuardOk,
     patrolClearRect: renderDebug?.clearRect ?? null,
     patrolRenderAlpha: renderDebug?.alphaAfter ?? 1,
@@ -462,13 +466,40 @@ function tick(ts: number) {
       patrolStateId, patrolKey, patrolPose: patrolInfo?.pose, facing: facing(),
     })
   }
-  // 原生 13 帧运动装巡逻态（walk_2 上浮 -2px / bump_brake 压扁回弹 / bump_pivot 小跳 -5px）走独立纯 transform 微物理；
-  // 非原生回退/非巡逻态沿用通用呼吸/摆动/下落姿态。之前这里把 patrolActive() 并入 reducedMotion 会禁用全部巡逻微弹性。
+  // 开发模式调试输出：仅调试面板打开（?xiaoxiPetDebug=1 / localStorage / Alt+Shift+P）时输出，
+  // 便于核对 state、direction、frameIndex、x 是否随位移与折返同步；值未变化或间隔不足 250ms 不重复打印。
+  if (props.debug && import.meta.env.DEV) {
+    const liveX = Math.round(pet.canvasMotion?.patrolX ?? pet.x?.value ?? snap.x)
+    const frameIndex = pet.walkFrameIndex.value
+    const debugKey = `${patrolStateId}|${pet.direction.value}|${frameIndex}|${liveX}`
+    if (debugKey !== patrolDebugLogKey && ts - patrolDebugLogAt >= 250) {
+      patrolDebugLogKey = debugKey
+      patrolDebugLogAt = ts
+      // 按诊断口径同时输出当前状态帧表的长度与首尾帧名，便于核对 walk 区间绝不混入 bump/turn 帧。
+      const seqKeys = patrolStateId ? xiaoXiPatrolStateFrameKeys(patrolStateId) : []
+      console.debug('[XiaoXi][patrol]', {
+        state: pet.state.value,
+        patrolStateId,
+        direction: pet.direction.value < 0 ? 'left' : 'right',
+        frameIndex,
+        x: liveX,
+        frameKey: patrolKey,
+        sequenceLength: seqKeys.length,
+        firstFrame: seqKeys[0] ?? null,
+        lastFrame: seqKeys[seqKeys.length - 1] ?? null,
+        frameElapsedMs: Math.round((pet.patrolWalkFrameElapsedMs?.value ?? 0) * 10) / 10,
+      })
+    }
+  }
+  // GIF 已包含完整步姿，原生巡逻不叠加跳动、拉伸或压扁。
+  // 非原生回退/非巡逻态沿用通用呼吸/摆动/下落姿态。
+  // 缺独立巡逻帧的穿搭在「直行」时也要保留轻微步态上下起伏与阴影跟随，不能为了回退把 motion 全关掉导致角色平移滑行；
+  // 转身阶段（state=idle）与真实 idle 仍收敛为呼吸，避免把行走起伏叠到转身帧上。
   const motion = nativePatrol
     ? computePatrolPoseMotion({
         frameKey: patrolKey,
         stageProgress: pet.patrolTurnStageProgress?.value ?? 0,
-        reducedMotion,
+        reducedMotion: true,
       })
     : computePoseMotion({
         state,
@@ -477,8 +508,7 @@ function tick(ts: number) {
         verticalSpeed: snap.vy,
         // 散步起伏使用 WalkController/WalkCycle 同一相位，避免独立正弦与步帧互相拍频造成鬼畜。
         phase: state === 'walk' ? pet.walkPhase?.value : undefined,
-        // 无原生巡逻帧的回退穿搭：旧行为是巡逻态关闭通用程序化起伏，保持硬切帧（不叠加位移）。
-        reducedMotion: reducedMotion || (isPatrol && !nativePatrol),
+        reducedMotion: reducedMotion || (isPatrol && !nativePatrol && state !== 'walk'),
       })
   lastMotion = motion
   lastAnchorOffsetX = nativePatrol ? xiaoXiPatrolAnchorOffsetX(patrolKey) : 0
@@ -553,7 +583,7 @@ async function applyWaveStrip(outfit: string): Promise<void> {
   waveStartMs = 0
 }
 let patrolRequest = 0
-/** 仅运动装加载 13 帧独立巡逻条图；其他穿搭/全部候选失败时清空，渲染层回退各自 idle/walk_1..3。 */
+/** 仅运动装加载 13 帧独立巡逻条图；其他穿搭/全部候选失败时清空，渲染层回退各自 walk_1/walk_2 并按朝向镜像。 */
 async function applyPatrolAtlas(outfit: string): Promise<void> {
   const current = renderer
   if (!current || typeof current.loadPatrolAtlas !== 'function') return

@@ -55,41 +55,41 @@ describe('散步防抽搐/防重影：PetAnimationFSM 状态机与 dt 钳制', (
     expect(petPatrolBumpTurnStateForKind('leftToRight')).toBe(PET_PATROL_STATES.BUMP_TURN_LEFT)
   })
 
-  it('散步帧时钟：默认 120ms/帧、3 帧循环、状态切换 elapsed=0/frameIndex=0、帧间隔可配置并限幅', () => {
-    expect(PET_PATROL_WALK_FRAME_MS).toBe(120)
+  it('散步帧时钟：默认 100ms/帧、四拍循环、状态切换 elapsed=0/frameIndex=0、帧间隔可配置并限幅', () => {
+    expect(PET_PATROL_WALK_FRAME_MS).toBe(100)
     expect(PET_PATROL_WALK_FRAME_MIN_MS).toBe(80)
     expect(PET_PATROL_WALK_FRAME_MAX_MS).toBe(200)
-    expect(clampPetPatrolWalkFrameMs(120)).toBe(120)
+    expect(clampPetPatrolWalkFrameMs(100)).toBe(100)
     expect(clampPetPatrolWalkFrameMs(10)).toBe(80)
     expect(clampPetPatrolWalkFrameMs(999)).toBe(200)
-    expect(clampPetPatrolWalkFrameMs(Number.NaN)).toBe(120)
+    expect(clampPetPatrolWalkFrameMs(Number.NaN)).toBe(100)
 
     const clock = new PetPatrolStateMachine()
     expect(clock.state).toBe(PET_PATROL_STATES.IDLE)
-    expect(clock.frameMs).toBe(120)
+    expect(clock.frameMs).toBe(100)
     clock.enter(PET_PATROL_STATES.WALK_RIGHT)
     expect(clock.elapsedMs).toBe(0)
     expect(clock.frameIndex).toBe(0)
-    // dt 每次 50ms（最大钳制）：0/50/100ms 仍第 0 帧；150/200ms 第 1 帧；250/300/350ms 第 2 帧；400ms 回到第 0 帧。
-    const expected = [0, 0, 0, 1, 1, 2, 2, 2, 0]
+    // 每 100ms 进一拍，每 400ms 完成一个步态周期。
+    const expected = [0, 0, 1, 1, 2, 2, 3, 3, 0]
     for (let i = 0; i < expected.length; i += 1) {
-      expect(clock.advanceWalk(i === 0 ? 0 : 50, 3).frameIndex, `step ${i}`).toBe(expected[i])
+      expect(clock.advanceWalk(i === 0 ? 0 : 50, 4).frameIndex, `step ${i}`).toBe(expected[i])
     }
     expect(clock.elapsedMs).toBe(400)
     // 大间隔被钳制为 50ms：从 1000ms 只累加 50ms，不会一次跨到第 1 帧。
     clock.reset()
-    const big = clock.advanceWalk(1000, 3)
+    const big = clock.advanceWalk(1000, 4)
     expect(big.elapsedMs).toBe(50)
     expect(big.frameIndex).toBe(0)
 
     // 状态切换必须归零（WALK_RIGHT → BUMP_TURN_RIGHT → WALK_LEFT）。
-    for (let i = 0; i < 5; i += 1) clock.advanceWalk(50, 3) // 50+5×50 = 300ms → 第 2 帧
+    for (let i = 0; i < 5; i += 1) clock.advanceWalk(50, 4) // 50+5×50 = 300ms → 第 3 帧
     expect(clock.elapsedMs).toBe(300)
-    expect(clock.frameIndex).toBe(2)
+    expect(clock.frameIndex).toBe(3)
     clock.enter(PET_PATROL_STATES.BUMP_TURN_RIGHT)
     expect(clock.elapsedMs).toBe(0)
     expect(clock.frameIndex).toBe(0)
-    clock.advanceWalk(500, 3)
+    clock.advanceWalk(500, 4)
     expect(clock.frameIndex).toBe(0) // 转身状态不推进散步帧
     clock.enter(PET_PATROL_STATES.WALK_LEFT)
     expect(clock.elapsedMs).toBe(0)
@@ -98,11 +98,11 @@ describe('散步防抽搐/防重影：PetAnimationFSM 状态机与 dt 钳制', (
     // 可配置帧间隔：显式 160ms 时 150ms 仍第 0 帧，200ms 第 1 帧。
     const custom = new PetPatrolStateMachine({ walkFrameMs: 160 })
     custom.enter(PET_PATROL_STATES.WALK_LEFT)
-    custom.advanceWalk(50, 3)
-    custom.advanceWalk(50, 3)
-    custom.advanceWalk(50, 3)
+    custom.advanceWalk(50, 4)
+    custom.advanceWalk(50, 4)
+    custom.advanceWalk(50, 4)
     expect(custom.frameIndex).toBe(0)
-    expect(custom.advanceWalk(50, 3).frameIndex).toBe(1)
+    expect(custom.advanceWalk(50, 4).frameIndex).toBe(1)
     custom.setWalkFrameMs(5)
     expect(custom.frameMs).toBe(80)
     custom.setWalkFrameMs(5000)

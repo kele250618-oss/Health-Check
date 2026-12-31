@@ -1,0 +1,91 @@
+{
+  "width": 1280,
+  "height": 720,
+  "outfit": "casual",
+  "report": {
+    "turns": [
+      {
+        "key": "BUMP_TURN_LEFT",
+        "frames": [
+          "bump_l_brake>walk_2@unm",
+          "bump_l_pivot>walk_1@unm",
+          "turn_front>idle@unm",
+          "turn_r>walk_1@m"
+        ],
+        "x": 268
+      },
+      {
+        "key": "BUMP_TURN_RIGHT",
+        "frames": [
+          "bump_r_brake>walk_2@m",
+          "bump_r_pivot>walk_1@m",
+          "turn_front>idle@unm",
+          "turn_l>walk_1@unm"
+        ],
+        "x": 1172
+      }
+    ],
+    "walkPoses": [
+      "walk_1",
+      "walk_2"
+    ],
+    "walkSamples": 1063,
+    "bobMin": -0.9,
+    "motionScaleMin": 0.997,
+    "motionScaleMax": 1.006,
+    "faults": [],
+    "elapsedMs": 19790
+  },
+  "debugLogCount": 78,
+  "debugSample": [
+    {
+      "state": "idle",
+      "patrolStateId": "IDLE",
+      "direction": "left",
+      "frameIndex": 0,
+      "x": 1172,
+      "frameKey": "",
+      "sequenceLength": 0,
+      "firstFrame": null,
+      "lastFrame": null,
+      "frameElapsedMs": 0
+    },
+    {
+      "state": "walk",
+      "patrolStateId": "WALK_LEFT",
+      "direction": "left",
+      "frameIndex": 0,
+      "x": 1172,
+      "frameKey": "walk_l_1",
+      "sequenceLength": 3,
+      "firstFrame": "walk_l_1",
+      "lastFrame": "walk_l_3",
+      "frameElapsedMs": 16.7
+    },
+    {
+      "state": "walk",
+      "patrolStateId": "WALK_LEFT",
+      "direction": "left",
+      "frameIndex": 2,
+      "x": 1151,
+      "frameKey": "walk_l_3",
+      "sequenceLength": 3,
+      "firstFrame": "walk_l_1",
+      "lastFrame": "walk_l_3",
+      "frameElapsedMs": 27.1
+    },
+    {
+      "state": "walk",
+      "patrolStateId": "WALK_LEFT",
+      "direction": "left",
+      "frameIndex": 1,
+      "x": 1126,
+      "frameKey": "walk_l_2",
+      "sequenceLength": 3,
+      "firstFrame": "walk_l_1",
+      "lastFrame": "walk_l_3",
+      "frameElapsedMs": 37.6
+    }
+  ],
+  "errors": []
+}

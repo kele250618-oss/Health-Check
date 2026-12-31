@@ -57,7 +57,7 @@ export const DEFAULT_ASSISTANT_PET_SCALE: AssistantPetScale = 1
 /** 桌宠基础尺寸（宽屏 96；≤480px 视觉上为 84，与既有 CSS 一致）。 */
 export const ASSISTANT_PET_BASE_SIZE = 96
 export const ASSISTANT_PET_COMPACT_SIZE = 84
-export const ASSISTANT_EDGE_TAB_SIZE = { width: 30, height: 56 } as const
+export const ASSISTANT_EDGE_TAB_SIZE = { width: 18, height: 56 } as const
 
 /** 悬停/轻触时的小析短句（完整问答与分析仍在 AI 抽屉内）。 */
 export const MASCOT_HOVER_LINES = [

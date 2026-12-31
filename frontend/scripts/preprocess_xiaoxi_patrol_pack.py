@@ -25,9 +25,12 @@ from PIL import Image
 
 CELL = 200
 BASELINE_Y = 189
-PACK_VERSION = "2.0.0"
+PACK_VERSION = "4.0.0"
 
-# Canonical frame order shared with frontend/src/config/xiaoxiPatrol.ts.
+# Canonical sheet column order shared with frontend/src/config/xiaoxiPatrol.ts.
+# 1-3 向右散步；4-6 向左散步；
+# 7-10 右边界碰边转向左（bump_r_brake → bump_r_pivot → turn_front → turn_l，4 帧连续）；
+# 11-13 左边界碰边转向右（bump_l_brake → bump_l_pivot → turn_r；正面 turn_front 复用第 9 格）。
 FRAMES: list[tuple[str, str]] = [
     ("walk_r_1", "return_walk_200x200/01_walk_r_1.png"),
     ("walk_r_2", "return_walk_200x200/02_walk_r_2.png"),
@@ -37,24 +40,25 @@ FRAMES: list[tuple[str, str]] = [
     ("walk_l_3", "return_walk_200x200/10_walk_l_3.png"),
     ("bump_r_brake", "return_walk_200x200/04_bump_r_brake.png"),
     ("bump_r_pivot", "return_walk_200x200/05_bump_r_pivot.png"),
-    ("bump_l_brake", "bump_frames_200x200/bump_l_brake.png"),
-    ("bump_l_pivot", "bump_frames_200x200/bump_l_pivot.png"),
     ("turn_front", "return_walk_200x200/06_turn_front.png"),
     ("turn_l", "return_walk_200x200/07_turn_l.png"),
+    ("bump_l_brake", "bump_frames_200x200/bump_l_brake.png"),
+    ("bump_l_pivot", "bump_frames_200x200/bump_l_pivot.png"),
     ("turn_r", "outward_walk_200x200/07_turn_r.png"),
 ]
 
-WALK_FRAME_MS = 120
+WALK_FRAME_MS = 100
 
-# 行走与边界碰撞转向严格拆分：普通散步只循环 3 帧；bump/turn 帧单独放在 BUMP_TURN_* 状态。
+# 行走与边界碰撞转向严格拆分：普通散步每四拍循环 1→2→3→2；bump/turn 帧单独放在 BUMP_TURN_* 状态。
 SEQUENCE = {
     "walkRightLoop": [
         {"frame": "walk_r_1", "ms": WALK_FRAME_MS},
         {"frame": "walk_r_2", "ms": WALK_FRAME_MS},
         {"frame": "walk_r_3", "ms": WALK_FRAME_MS},
+        {"frame": "walk_r_2", "ms": WALK_FRAME_MS},
     ],
     "turnRightToLeft": [
-        {"frame": "bump_r_brake", "ms": 160},
+        {"frame": "bump_r_brake", "ms": 180},
         {"frame": "bump_r_pivot", "ms": 130},
         {"frame": "turn_front", "ms": 110},
         {"frame": "turn_l", "ms": 120},
@@ -63,9 +67,10 @@ SEQUENCE = {
         {"frame": "walk_l_1", "ms": WALK_FRAME_MS},
         {"frame": "walk_l_2", "ms": WALK_FRAME_MS},
         {"frame": "walk_l_3", "ms": WALK_FRAME_MS},
+        {"frame": "walk_l_2", "ms": WALK_FRAME_MS},
     ],
     "turnLeftToRight": [
-        {"frame": "bump_l_brake", "ms": 160},
+        {"frame": "bump_l_brake", "ms": 180},
         {"frame": "bump_l_pivot", "ms": 130},
         {"frame": "turn_front", "ms": 110},
         {"frame": "turn_r", "ms": 120},

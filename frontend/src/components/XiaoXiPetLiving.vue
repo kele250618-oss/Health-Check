@@ -1,8 +1,9 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { PET_DEBUG_STORAGE_KEY, resolvePetDebugEnabled } from '@/pet/debugFlag'
 import PetCanvasRenderer from './PetCanvasRenderer.vue'
+import XiaoXiRigCanvas from './XiaoXiRigCanvas.vue'
 import type { PetDebugSnapshot, PetEngineEvent } from '@/pet/engine'
 import type { PetStateId } from '@/pet/PetAnimationFSM'
 import { PET_ANIMATION_STATES } from '@/pet/animationConfig'
@@ -417,8 +418,9 @@ const patrolPlanSummary = computed(() => {
 
 <template>
   <div class="xiaoxi-living" :class="{ 'is-debug': debugVisible }" data-testid="xiaoxi-pet-living">
-    <PetCanvasRenderer ref="engineRef" :pet="pet" :drawer-open="drawerOpen" :debug="debugVisible"
+    <PetCanvasRenderer ref="engineRef" class="xiaoxi-legacy-hidden" :pet="pet" :drawer-open="drawerOpen" :debug="debugVisible"
       @ready="onReady" @visual-ready="onVisualReady" @action="onEngineEvent" />
+    <XiaoXiRigCanvas :pet="pet" />
     <section
       v-if="debugVisible"
       class="xiaoxi-pet-debug"
@@ -662,5 +664,11 @@ const patrolPlanSummary = computed(() => {
     top: 72px;
     width: min(300px, calc(100vw - 16px));
   }
+}
+</style>
+
+<style scoped>
+.xiaoxi-legacy-hidden {
+  opacity: 0 !important;
 }
 </style>

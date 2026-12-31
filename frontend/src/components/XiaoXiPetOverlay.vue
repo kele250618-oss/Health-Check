@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, type ComponentPublicInstance } from 'vue'
-import { ArrowLeft } from '@element-plus/icons-vue'
 import XiaoXiPet from '@/components/XiaoXiPet.vue'
 import XiaoXiPetLiving from '@/components/XiaoXiPetLiving.vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
@@ -307,15 +306,14 @@ function onClick(event: MouseEvent): void {
       @focus="pet.onFocus"
       @blur="pet.onBlur"
     >
-      <el-icon v-if="pet.edgeTab.value" class="xiaoxi-fab__arrow" aria-hidden="true"><ArrowLeft /></el-icon>
-      <span v-else class="xiaoxi-fab__mascot">
+      <span v-if="!pet.edgeTab.value" class="xiaoxi-fab__mascot">
         <XiaoXiPet
           v-if="!livingReady"
           :frame="pet.patrolDomFrame.value"
           :frame-src="pet.patrolDomFrameSrc.value"
           :baked-facing="pet.patrolDomBakedFacing?.value ?? null"
           :anchor-offset-x="pet.patrolDomAnchorOffsetX?.value ?? 0"
-          :direction="pet.direction.value < 0 ? 'left' : 'right'"
+          :direction="pet.patrolDomDirection?.value ?? (pet.direction.value < 0 ? 'left' : 'right')"
           :dragging="pet.dragging.value"
           :landing="pet.landing.value"
           :waking="pet.waking.value"
@@ -723,31 +721,35 @@ function onClick(event: MouseEvent): void {
 }
 
 .xiaoxi-fab--edge {
-  width: 30px;
+  width: 18px;
   height: 56px;
   box-sizing: border-box;
   border: 1px solid var(--color-primary-border);
   border-right: 0;
-  border-radius: 15px 0 0 15px;
+  border-radius: 9px 0 0 9px;
   background: var(--color-bg-surface);
+  background: color-mix(in srgb, var(--color-bg-surface) 56%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
   color: var(--color-primary);
   opacity: 0.94;
-  box-shadow: -4px 4px 14px rgba(16, 48, 42, 0.16);
+  box-shadow: -3px 3px 12px rgba(16, 48, 42, 0.14);
   cursor: ns-resize;
   animation: xiaoxi-edge-tab-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 侧边标签左侧的细握把，让收起后的“侧边栏”更易辨认（不拦截指针）。 */
+/* 侧边标签居中的细握把，让收窄后的“侧边栏”仍易辨认（不拦截指针）。 */
 .xiaoxi-fab--edge::before {
   content: '';
   position: absolute;
-  left: 4px;
+  left: 50%;
   top: 16px;
   bottom: 16px;
   width: 3px;
   border-radius: 2px;
   background: var(--color-primary);
   opacity: 0.42;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -760,12 +762,6 @@ function onClick(event: MouseEvent): void {
     opacity: 0.94;
     transform: translateX(0);
   }
-}
-
-.xiaoxi-fab__arrow {
-  position: relative;
-  z-index: 1;
-  font-size: 19px;
 }
 
 .xiaoxi-fab--dragging {
@@ -806,7 +802,8 @@ function onClick(event: MouseEvent): void {
   opacity: 1;
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
-  box-shadow: -6px 6px 18px rgba(16, 48, 42, 0.22);
+  background: color-mix(in srgb, var(--color-primary-soft) 72%, transparent);
+  box-shadow: -4px 4px 14px rgba(16, 48, 42, 0.2);
 }
 
 .xiaoxi-fab:focus-visible {
@@ -820,7 +817,7 @@ function onClick(event: MouseEvent): void {
   scale: 0.96;
 }
 
-/* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开小析”提示。 */
+/* 普通桌宠悬停/聚焦不显示名字+套装气泡；仅收起后的侧边箭头保留“展开AI助手”提示。 */
 .xiaoxi-fab::after {
   content: none;
   position: absolute;
@@ -848,9 +845,9 @@ function onClick(event: MouseEvent): void {
   transform: translate(-50%, 0);
 }
 
-/* 收回后的侧边标签：tooltip 改到左侧并垂直居中，避免贴右缘被裁剪；文案改为“展开小析”。 */
+/* 收回后的侧边标签：tooltip 改到左侧并垂直居中，避免贴右缘被裁剪；文案改为“展开AI助手”。 */
 .xiaoxi-fab--edge::after {
-  content: '展开小析';
+  content: '展开AI助手';
   left: auto;
   right: calc(100% + 8px);
   bottom: 50%;

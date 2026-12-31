@@ -15,7 +15,7 @@ import { ApiError } from '@/api/http'
 import { formatDateTime } from '@/utils/format'
 
 const KNOWN_FLAGS = [
-  { flagKey: 'V2_ASSISTANT_ENABLED', label: '小析 AI 助手总开关' },
+  { flagKey: 'V2_ASSISTANT_ENABLED', label: 'AI助手总开关' },
   { flagKey: 'V2_REPORT_AI', label: '分层报告 AI 解读' },
   { flagKey: 'V2_QUALITY_EVAL', label: '综合素质评价' },
   { flagKey: 'V2_PRESCRIPTION', label: 'FITT-VP 运动处方' },

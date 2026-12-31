@@ -38,6 +38,7 @@ import {
   isXiaoXiPatrolFrameKey,
   xiaoXiPatrolAnchorOffsetX,
   xiaoXiPatrolBakedFacing,
+  xiaoXiPatrolFallbackTurnPose,
   xiaoXiPatrolFallbackWalkPoseByIndex,
   xiaoXiPatrolFrameUrl,
   xiaoXiPatrolOutfitSupportsPack,
@@ -211,6 +212,8 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   patrolDomAnchorOffsetX: ComputedRef<number>
   /** DOM 回退层专用：无独立素材时映射到旧 Q 版 walk_a/b/c 或 idle 的动作键。 */
   patrolDomFrame: ComputedRef<XiaoXiPetFrame>
+  /** DOM 回退层专用：按帧键阶段（旧朝向→正向→新朝向）给出的镜像方向；原生预烘焙帧返回 null。 */
+  patrolDomDirection: ComputedRef<'left' | 'right' | null>
   /** 「穿搭与帧预设」当前选择（auto/calm/walking/focus/cheer/rest），持久化到 localStorage。 */
   framePreset: Ref<XiaoXiFramePresetId>
   setFramePreset: (preset: XiaoXiFramePresetId | string) => void
@@ -414,6 +417,23 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       activityMode.value !== null ||
       framePreset.value !== 'auto',
   )
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    // TEMP DIAG: 删除
+    ;(window as unknown as { __xiaoxiPauseDebug?: () => Record<string, unknown> }).__xiaoxiPauseDebug = () => ({
+      drawerOpen: Boolean(options.drawerOpen?.()),
+      dragging: dragging.value,
+      settling: settling.value,
+      pressed: pressed.value,
+      hoverPatrolHold: hoverPatrolHold.value,
+      menuOpen: menuOpen.value,
+      alarmDialogOpen: alarmDialogOpen.value,
+      edgeTab: edgeTab.value,
+      waking: waking.value,
+      activityMode: activityMode.value,
+      framePreset: framePreset.value,
+      interactionPaused: interactionPaused.value,
+    })
+  }
 
 
   /**
@@ -864,6 +884,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     wakeFromRestMode,
     openMenu: (event) => openMenu(event),
     closeMenu: () => closeMenu(),
+    exitPatrol: () => togglePatrolMode(),
   })
   const {
     landing,
@@ -1055,7 +1076,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   })
   /**
    * DOM 回退层：运动装直接走 200×200 独立巡逻帧 URL（无需 background-position）；
-   * 其余穿搭在转身阶段回退各自 idle 正面帧，行走回退既有 Q 版 walk_a/b/c。
+   * 其余穿搭行走回退既有 Q 版 walk_a/b，转身按阶段镜像旧朝向 → 正面 → 新朝向（turn_front 才用 idle）。
    */
   const patrolFrameKey = computed<string>(() => (patrolFrameActive.value ? base.walkFrameKey.value : ''))
   const patrolDomFrameSrc = computed<string>(() => {
@@ -1084,7 +1105,23 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       return (xiaoXiPatrolFallbackWalkPoseByIndex(base.walkFrameIndex.value, key) ??
         XIAOXI_PATROL_FALLBACK_WALK_POSES[0]) as XiaoXiPetFrame
     }
+    // 无独立巡逻帧的穿搭：转身也用旧 Q 版走姿做“旧朝向 → 正面 → 新朝向”过渡（与 Canvas 解析一致）。
+    const turnPose = xiaoXiPatrolFallbackTurnPose(key)
+    if (turnPose) return turnPose.pose as XiaoXiPetFrame
     return 'idle'
+  })
+  /**
+   * DOM 回退层的镜像方向：不能直接用 pet.direction——控制器要到整段转身结束才翻面，
+   * 最后 120ms 的新朝向出步（turn_l/turn_r）会被反向镜像。原生 13 帧自带朝向，无需 CSS 翻转。
+   */
+  const patrolDomDirection = computed<'left' | 'right' | null>(() => {
+    if (!patrolFrameActive.value) return null
+    const key = base.walkFrameKey.value
+    if (xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value) && isXiaoXiPatrolFrameKey(key)) return null
+    if (key.startsWith('walk_')) return base.direction.value < 0 ? 'left' : 'right'
+    const turnPose = xiaoXiPatrolFallbackTurnPose(key)
+    if (!turnPose || turnPose.pose === 'idle') return null
+    return turnPose.mirror ? 'right' : 'left'
   })
 
   function clearWakeTimer(): void {
@@ -1582,6 +1619,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     patrolDomBakedFacing,
     patrolDomAnchorOffsetX,
     patrolDomFrame,
+    patrolDomDirection,
     scale,
     size,
     baseSize,

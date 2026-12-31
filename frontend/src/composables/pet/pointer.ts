@@ -56,6 +56,8 @@ export interface PetPointerContext {
     onCloseMain?: () => void
     onInteract?: () => void
   }
+  /** 散步中点击小人：直接退出散步模式并在当前位置站定，不打开抽屉/问候。 */
+  exitPatrol?: () => void
   viewport: Ref<AssistantViewport>
   size: Ref<AssistantSize>
   baseSize: ComputedRef<number>
@@ -580,6 +582,13 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     }
     if (menuOpen.value) {
       ctx.closeMenu()
+      return
+    }
+    // 散步中点击小人：直接退出散步模式并原地站定（不触发问候/打开抽屉）。
+    if (base.patrolMode.value && !edgeTab.value) {
+      ctx.wakeFromRestMode()
+      base.touch()
+      ctx.exitPatrol?.()
       return
     }
     ctx.wakeFromRestMode()
