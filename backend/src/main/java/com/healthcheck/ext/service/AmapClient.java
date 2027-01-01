@@ -204,10 +204,7 @@ public class AmapClient {
                 if (typeName.isEmpty()) {
                     typeName = "训练场所";
                 }
-                String address = poi.path("address").asText("");
-                if (address.isBlank() && poi.has("adname")) {
-                    address = poi.path("adname").asText("");
-                }
+                String address = composeFullAddress(poi);
                 JsonNode photos = poi.path("photos");
                 boolean photoFieldPresent = photos.isArray() && !photos.isEmpty();
                 String photoUrl = null;
@@ -235,6 +232,49 @@ public class AmapClient {
         } catch (Exception ex) {
             throw new AmapException("AMAP_INVALID_RESPONSE", "高德响应解析失败");
         }
+    }
+
+    /**
+     * 将高德 POI 的省 / 市 / 区县（及接口返回时的乡镇街道）与详细街道地址拼成完整地址，
+     * 同时兼容直辖市省市重名、地址已包含行政区前缀以及缺失行政区字段的旧数据。
+     */
+    static String composeFullAddress(JsonNode poi) {
+        String province = textField(poi, "pname");
+        String city = textField(poi, "cityname");
+        String district = textField(poi, "adname");
+        String township = textField(poi, "township");
+        String street = textField(poi, "address");
+
+        StringBuilder prefix = new StringBuilder();
+        for (String part : new String[]{province, city, district, township}) {
+            if (!part.isEmpty() && !prefix.toString().contains(part)) {
+                prefix.append(part);
+            }
+        }
+        String base = prefix.toString();
+        if (street.isEmpty()) {
+            return base.isEmpty() ? district : base;
+        }
+        if (base.isEmpty()) {
+            return street;
+        }
+        // 若详细地址已带有区县/城市前缀，去掉与行政区前缀尾部重叠的部分，避免重复拼接。
+        int maxOverlap = Math.min(base.length(), street.length());
+        for (int overlap = maxOverlap; overlap > 0; overlap--) {
+            if (base.endsWith(street.substring(0, overlap))) {
+                return base + street.substring(overlap);
+            }
+        }
+        return base + street;
+    }
+
+    private static String textField(JsonNode poi, String field) {
+        JsonNode node = poi.path(field);
+        if (node.isMissingNode() || node.isNull() || node.isArray() || node.isObject()) {
+            return "";
+        }
+        String value = node.asText("");
+        return value == null ? "" : value.trim();
     }
 
     private static boolean isValidHttpUrl(String url) {

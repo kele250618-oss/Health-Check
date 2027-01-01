@@ -64,6 +64,9 @@ class ExtAssistantIntegrationTest {
     private static final AtomicInteger WEATHER_CALLS = new AtomicInteger();
     private static volatile String weatherMode = "NORMAL";
     private static volatile String lastWeatherQuery = "";
+    private static volatile String lastRegeoQuery = "";
+    private static volatile String regeoMode = "NORMAL";
+    private static final AtomicInteger REGEO_CALLS = new AtomicInteger();
     private static volatile String llmMode = "NORMAL";
     private static volatile String lastModelRequest = "";
     private static final AtomicInteger LLM_CALLS = new AtomicInteger();
@@ -76,6 +79,7 @@ class ExtAssistantIntegrationTest {
             mockServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             mockPort = mockServer.getAddress().getPort();
             mockServer.createContext("/weather", ExtAssistantIntegrationTest::handleWeather);
+            mockServer.createContext("/regeo", ExtAssistantIntegrationTest::handleRegeo);
             mockServer.createContext("/assistant/v1/chat/completions", ExtAssistantIntegrationTest::handleLlm);
             mockServer.start();
         } catch (IOException ex) {
@@ -99,6 +103,7 @@ class ExtAssistantIntegrationTest {
         registry.add("app.ext-v2.allow-private-endpoints", () -> "true");
         registry.add("app.ext-v2.amap.api-key", () -> "mock-weather-key");
         registry.add("app.ext-v2.amap.weather-base-url", () -> "http://127.0.0.1:" + mockPort + "/weather");
+        registry.add("app.ext-v2.amap.regeo-base-url", () -> "http://127.0.0.1:" + mockPort + "/regeo");
         registry.add("app.ext-v2.amap.cache-ttl-minutes", () -> "30");
         registry.add("app.ext-v2.amap.timeout-seconds", () -> "3");
         registry.add("app.growth.enabled", () -> "true");
@@ -136,13 +141,43 @@ class ExtAssistantIntegrationTest {
         }
         WEATHER_CALLS.incrementAndGet();
         String query = lastWeatherQuery == null ? "" : lastWeatherQuery;
-        String adcode = query.contains("city=350200") ? "350200" : "350100";
-        String city = "350200".equals(adcode) ? "厦门市" : "福州市";
-        String temp = "350200".equals(adcode) ? "26" : "21";
+        String adcode = "350100";
+        if (query.contains("city=350200")) {
+            adcode = "350200";
+        } else if (query.contains("city=310000")) {
+            adcode = "310000";
+        }
+        String city = "350200".equals(adcode) ? "厦门市" : ("310000".equals(adcode) ? "上海市" : "福州市");
+        String temp = "350200".equals(adcode) ? "26" : ("310000".equals(adcode) ? "24" : "21");
         String body = "{\"status\":\"1\",\"info\":\"OK\",\"lives\":[{\"province\":\"福建省\",\"city\":\"" + city
                 + "\",\"adcode\":\"" + adcode + "\",\"weather\":\"多云\",\"temperature\":\"" + temp
                 + "\",\"winddirection\":\"东北风\",\"windpower\":\"3\",\"humidity\":\"65\","
                 + "\"reporttime\":\"2026-12-29 10:00:00\"}]}";
+        sendJson(exchange, 200, body);
+    }
+
+    private static void handleRegeo(HttpExchange exchange) throws IOException {
+        lastRegeoQuery = exchange.getRequestURI().getRawQuery();
+        REGEO_CALLS.incrementAndGet();
+        if ("FAIL".equals(regeoMode)) {
+            sendJson(exchange, 200, "{\"status\":\"0\",\"info\":\"INVALID_USER_KEY\",\"infocode\":\"10001\"}");
+            return;
+        }
+        String query = lastRegeoQuery == null ? "" : lastRegeoQuery;
+        String adcode;
+        String province;
+        if (query.contains("location=121.47")) {
+            adcode = "310101";
+            province = "上海市";
+        } else if (query.contains("location=116.40")) {
+            adcode = "110101";
+            province = "北京市";
+        } else {
+            adcode = "350111";
+            province = "福建省";
+        }
+        String body = "{\"status\":\"1\",\"info\":\"OK\",\"regeocode\":{\"addressComponent\":{\"adcode\":\""
+                + adcode + "\",\"province\":\"" + province + "\"}}}";
         sendJson(exchange, 200, body);
     }
 
@@ -330,6 +365,76 @@ class ExtAssistantIntegrationTest {
             assertThat(recovered.path("city").asText()).isEqualTo("福州市");
         } finally {
             weatherMode = "NORMAL";
+        }
+
+        // 按浏览器定位坐标解析当地城市：WGS-84 转换后反查 -> 城市级 adcode -> 天气
+        int callsBeforeLocated = WEATHER_CALLS.get();
+        JsonNode shanghai = expectOk(doGet(studentA,
+                BASE + "/weather?longitude=121.4737&latitude=31.2304&coordinateSystem=WGS84"));
+        assertThat(shanghai.path("located").asBoolean()).isTrue();
+        assertThat(shanghai.path("adcode").asText()).isEqualTo("310000");
+        assertThat(shanghai.path("city").asText()).isEqualTo("上海市");
+        assertThat(shanghai.path("temperature").asText()).isEqualTo("24");
+        assertThat(shanghai.path("degraded").asBoolean()).isFalse();
+        assertThat(lastRegeoQuery).contains("location=121.47").contains("extensions=base");
+        assertThat(shanghai.toString()).doesNotContain("mock-weather-key");
+        assertThat(lastWeatherQuery).contains("city=310000");
+        assertThat(WEATHER_CALLS.get()).isEqualTo(callsBeforeLocated + 1);
+
+        // 同城市已缓存，换坐标仍命中缓存且标记为当前定位
+        JsonNode shanghaiCached = expectOk(doGet(studentA,
+                BASE + "/weather?longitude=121.4737&latitude=31.2304&coordinateSystem=WGS84"));
+        assertThat(shanghaiCached.path("located").asBoolean()).isTrue();
+        assertThat(shanghaiCached.path("cacheHit").asBoolean()).isTrue();
+        assertThat(shanghaiCached.path("adcode").asText()).isEqualTo("310000");
+        assertThat(WEATHER_CALLS.get()).isEqualTo(callsBeforeLocated + 1);
+
+        // 普通地级市按区县 adcode 取城市级 adcode（350111 -> 350100）
+        JsonNode fuzhou = expectOk(doGet(studentA,
+                BASE + "/weather?longitude=119.4005&latitude=26.0805&coordinateSystem=GCJ02"));
+        assertThat(fuzhou.path("located").asBoolean()).isTrue();
+        assertThat(fuzhou.path("adcode").asText()).isEqualTo("350100");
+        assertThat(fuzhou.path("city").asText()).isEqualTo("福州市");
+        assertThat(fuzhou.path("cacheHit").asBoolean()).isTrue();
+        assertThat(lastRegeoQuery).contains("location=119.4005");
+
+        // 不传坐标时保持原行为：默认地区、located=false
+        JsonNode defaulted = expectOk(doGet(teacher1, BASE + "/weather?adcode=350200"));
+        assertThat(defaulted.path("located").asBoolean()).isFalse();
+
+        // 坐标参数校验
+        expectError(doGet(studentA, BASE + "/weather?longitude=121.4737"), 422, "INVALID_COORDINATES");
+        expectError(doGet(studentA, BASE + "/weather?longitude=999&latitude=31.2304"), 422, "INVALID_COORDINATES");
+        expectError(doGet(studentA, BASE + "/weather?longitude=121.4737&latitude=31.2304&coordinateSystem=BD09"),
+                422, "INVALID_COORDINATE_SYSTEM");
+
+        // 无 Key：定位查询同样返回演示降级且不请求上游
+        int regeoBeforeDemo = REGEO_CALLS.get();
+        int weatherBeforeDemo = WEATHER_CALLS.get();
+        try {
+            appProperties.getExtV2().getAmap().setApiKey("");
+            JsonNode demoLocated = expectOk(doGet(studentA,
+                    BASE + "/weather?longitude=121.4737&latitude=31.2304&coordinateSystem=WGS84"));
+            assertThat(demoLocated.path("degraded").asBoolean()).isTrue();
+            assertThat(demoLocated.path("demo").asBoolean()).isTrue();
+            assertThat(demoLocated.path("degradedReason").asText()).isEqualTo("AMAP_KEY_MISSING");
+            assertThat(demoLocated.path("located").asBoolean()).isFalse();
+            assertThat(REGEO_CALLS.get()).isEqualTo(regeoBeforeDemo);
+            assertThat(WEATHER_CALLS.get()).isEqualTo(weatherBeforeDemo);
+        } finally {
+            appProperties.getExtV2().getAmap().setApiKey(originalKey);
+        }
+
+        // 逆地理失败：降级但不抛错、不标记当前位置
+        regeoMode = "FAIL";
+        try {
+            JsonNode regeoFailed = expectOk(doGet(studentA,
+                    BASE + "/weather?longitude=116.397&latitude=39.908&coordinateSystem=GCJ02"));
+            assertThat(regeoFailed.path("degraded").asBoolean()).isTrue();
+            assertThat(regeoFailed.path("degradedReason").asText()).isEqualTo("AMAP_UPSTREAM_ERROR");
+            assertThat(regeoFailed.path("located").asBoolean()).isFalse();
+        } finally {
+            regeoMode = "NORMAL";
         }
     }
 

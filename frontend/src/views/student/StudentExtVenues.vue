@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import { Aim, ArrowDown, Location, Search, TopRight, Warning } from '@element-plus/icons-vue'
@@ -9,6 +9,14 @@ import VenueImage from '@/components/VenueImage.vue'
 import { searchVenues, type VenueItem, type VenueSearchResult } from '@/api/ext'
 import { ApiError } from '@/api/http'
 import { readPositiveIntQuery, readStringQuery, useRouteQuery } from '@/utils/queryState'
+import {
+  geolocationPermissionGranted,
+  getUserLocationFix,
+  readBrowserLocationFix,
+  readGeolocationPosition,
+  setUserLocationFix,
+  type UserLocationFix,
+} from '@/utils/userLocation'
 
 type CenterSource = 'current' | 'default' | 'manual'
 
@@ -86,13 +94,25 @@ const pageLoading = ref(false)
 const pageError = ref('')
 const error = ref('')
 const locating = ref(false)
+// 首次进入时解析当前定位（已授权则读取新鲜定位，否则复用内存中最近一次定位）期间显示加载态
+const resolvingCenter = ref(true)
 const consentRequired = ref(false)
 const result = ref<VenueSearchResult | null>(null)
 const page = ref(1)
 const pendingPage = ref<number | null>(null)
 
 let requestSeq = 0
-let reloadQueued = false
+let reloadQueued: number | null = null
+// 用户已主动操作过中心点/搜索后，首次异步定位解析不得再覆盖其选择
+let centerTouched = false
+// 页面卸载/切页签后丢弃迟到的定位回调，避免旧页面覆盖新页面或共享定位
+let pageDisposed = false
+let refreshingCurrentLocation = false
+
+function sameFix(a: Pick<UserLocationFix, 'longitude' | 'latitude'>, b: Pick<UserLocationFix, 'longitude' | 'latitude'>): boolean {
+  // 6 位小数约 0.1m，超出视为位置确实变化
+  return Math.abs(a.longitude - b.longitude) < 1e-6 && Math.abs(a.latitude - b.latitude) < 1e-6
+}
 
 // 结果区展示最近一次实际搜索的中心来源与范围，避免表单改动后与结果不一致
 const lastSearch = reactive({
@@ -145,7 +165,7 @@ function buildVenueQuery(pageNumber: number, search = lastSearch) {
 
 async function load(targetPage = 1) {
   if (loading.value) {
-    reloadQueued = true
+    reloadQueued = targetPage
     return
   }
   const longitude = coordinateValue(form.longitude)
@@ -197,9 +217,10 @@ async function load(targetPage = 1) {
   } finally {
     if (seq === requestSeq) {
       loading.value = false
-      if (reloadQueued) {
-        reloadQueued = false
-        void load()
+      if (reloadQueued !== null) {
+        const queuedPage = reloadQueued
+        reloadQueued = null
+        void load(queuedPage)
         return
       }
     }
@@ -207,6 +228,7 @@ async function load(targetPage = 1) {
 }
 
 function handleSearch(targetPage = 1) {
+  centerTouched = true
   pageError.value = ''
   pendingPage.value = null
   void load(targetPage)
@@ -251,12 +273,14 @@ function retryPage() {
 }
 
 function onManualCoordinateChange() {
+  centerTouched = true
   // 手填坐标默认按高德 GCJ-02 解释；定位成功后才使用浏览器 WGS-84
   form.coordinateSystem = 'GCJ02'
   centerSource.value = 'manual'
 }
 
 function restoreDefaultCenter() {
+  centerTouched = true
   form.longitude = DEFAULT_CENTER.longitude
   form.latitude = DEFAULT_CENTER.latitude
   form.coordinateSystem = 'GCJ02'
@@ -264,7 +288,74 @@ function restoreDefaultCenter() {
   handleSearch()
 }
 
+/** 将当前定位（浏览器 WGS-84）写入搜索中心。 */
+function applyCurrentLocation(fix: UserLocationFix) {
+  form.longitude = fix.longitude
+  form.latitude = fix.latitude
+  form.coordinateSystem = 'WGS84'
+  centerSource.value = 'current'
+}
+
+/**
+ * 进入页面/session 恢复时解析「我的位置」：
+ * - 本会话已有定位（用户点过「使用我的位置」）或浏览器已授予定位权限：始终重新读取一次高精度新鲜定位
+ *   （enableHighAccuracy + maximumAge=0），即使 Permissions API 暂时显示 prompt（浏览器「仅本次允许」）也尝试，
+ *   避免直接沿用旧坐标；成功且坐标变化时通知小析天气刷新；
+ * - 未授权且本会话没有定位：不主动调用定位，避免无故弹授权框，也无需默认区域以外的回退；
+ * - 读取失败/被拒绝：才回退本会话内存中最近一次定位；两者都没有时保持默认区域。
+ */
+async function resolveInitialCenter() {
+  const remembered = getUserLocationFix()
+  const canRequestFresh = Boolean(remembered) || (await geolocationPermissionGranted())
+  if (canRequestFresh) {
+    const fresh = await readBrowserLocationFix()
+    if (pageDisposed) return
+    if (fresh && !centerTouched) {
+      applyCurrentLocation(fresh)
+      setUserLocationFix(fresh, { notify: !remembered || !sameFix(remembered, fresh) })
+      return
+    }
+  }
+  if (pageDisposed || centerTouched) return
+  if (remembered) applyCurrentLocation(remembered)
+}
+
+/**
+ * 浏览器页签/窗口切回前台（或 bfcache 恢复）时：若当前中心仍是「我的位置」，
+ * 重新取一次新鲜定位；坐标确有变化才更新中心并重查，避免停留在上一次/浏览器缓存的坐标。
+ */
+async function refreshCurrentLocationOnReturn() {
+  if (pageDisposed || refreshingCurrentLocation || resolvingCenter.value || loading.value || locating.value) return
+  if (centerSource.value !== 'current') return
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+  refreshingCurrentLocation = true
+  try {
+    const fresh = await readBrowserLocationFix()
+    if (pageDisposed || !fresh || centerSource.value !== 'current') return
+    if (sameFix(fresh, form)) {
+      setUserLocationFix(fresh, { notify: false })
+      return
+    }
+    applyCurrentLocation(fresh)
+    setUserLocationFix(fresh, { notify: true })
+    handleSearch(1)
+  } finally {
+    refreshingCurrentLocation = false
+  }
+}
+
+function handleVisibilityChange() {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+  void refreshCurrentLocationOnReturn()
+}
+
+function handlePageShow(event: PageTransitionEvent) {
+  if (!event.persisted) return
+  void refreshCurrentLocationOnReturn()
+}
+
 function useMyLocation() {
+  centerTouched = true
   if (!('geolocation' in navigator) || !navigator.geolocation) {
     ElMessage.warning(LOCATION_FAILED_MESSAGE)
     return
@@ -272,20 +363,23 @@ function useMyLocation() {
   locating.value = true
   navigator.geolocation.getCurrentPosition(
     (pos) => {
+      if (pageDisposed) return
       // 浏览器 Geolocation 返回 WGS-84；服务端会转换后再查询，且不落库位置
-      form.longitude = Number(pos.coords.longitude.toFixed(6))
-      form.latitude = Number(pos.coords.latitude.toFixed(6))
-      form.coordinateSystem = 'WGS84'
-      centerSource.value = 'current'
+      const fix = readGeolocationPosition(pos)
+      applyCurrentLocation(fix)
       locating.value = false
+      // 共享给同一页面的小析助手等模块用于当地天气查询（仅内存，不写入本地存储）
+      setUserLocationFix(fix)
       ElMessage.success('已定位到当前位置')
       handleSearch()
     },
     () => {
+      if (pageDisposed) return
       locating.value = false
       ElMessage.warning(LOCATION_FAILED_MESSAGE)
     },
-    { timeout: 8000 },
+    // enableHighAccuracy + maximumAge=0：强制取高精度新鲜定位，不复用浏览器缓存的粗粒度位置
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
   )
 }
 
@@ -310,8 +404,40 @@ function openMap(venue: VenueItem) {
   window.open(url, '_blank', 'noopener')
 }
 
-onMounted(() => {
+// 路由 query 变化（浏览器前进/后退或手动修改地址栏）时同步筛选条件并用当前中心点重查；
+// 页面自身搜索后写入 query 的变化与 lastSearch 一致，直接忽略避免重复请求。
+watch(routeQuery.query, (query) => {
+  const next = readVenueUrlFilters(query)
+  if (
+    next.keywords === lastSearch.keywords &&
+    next.types === lastSearch.types &&
+    next.radius === lastSearch.radius &&
+    next.pageNumber === page.value
+  ) return
+  form.keywords = next.keywords
+  form.types = next.types
+  form.radius = next.radius
+  centerTouched = true
+  void load(next.pageNumber)
+})
+
+onMounted(async () => {
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  window.addEventListener('pageshow', handlePageShow)
+  try {
+    await resolveInitialCenter()
+  } finally {
+    resolvingCenter.value = false
+  }
+  // 解析定位期间用户已自行操作（点定位/搜索/改坐标）则不再重复首查
+  if (centerTouched) return
   handleSearch(initialFilters.pageNumber)
+})
+
+onBeforeUnmount(() => {
+  pageDisposed = true
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  window.removeEventListener('pageshow', handlePageShow)
 })
 </script>
 
@@ -431,8 +557,8 @@ onMounted(() => {
       <span v-else>实时场馆数据暂不可用，当前页没有可用的缓存数据。</span>
     </div>
 
-    <div class="results-area" :aria-busy="loading || pageLoading">
-      <StatePanel v-if="loading && !result" type="loading" />
+    <div class="results-area" :aria-busy="loading || pageLoading || resolvingCenter">
+      <StatePanel v-if="(loading || resolvingCenter) && !result" type="loading" />
     <StatePanel
       v-else-if="consentRequired"
       type="empty"
@@ -490,7 +616,7 @@ onMounted(() => {
             </p>
             <p class="address">
               <el-icon><Location /></el-icon>
-              <span>{{ v.address || '地址未提供' }}</span>
+              <span :title="v.address || '地址未提供'">{{ v.address || '地址未提供' }}</span>
             </p>
             <div class="venue-card__foot">
               <span class="distance">{{ formatDistance(v.distanceM) }}</span>
@@ -874,13 +1000,10 @@ onMounted(() => {
 }
 
 .address span {
-  min-height: 3.2em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  flex: 1;
   min-width: 0;
-  overflow: hidden;
   overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .venue-card__foot {

@@ -1,18 +1,19 @@
 ﻿<script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import * as echarts from 'echarts/core'
-import { BarChart, LineChart } from 'echarts/charts'
+import { BarChart, LineChart, RadarChart } from 'echarts/charts'
 import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
-import { ArrowRight, Download } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowRight, Download } from '@element-plus/icons-vue'
 import { useTheme } from '@/composables/useTheme'
 import { chartPalette, chartTheme, type ChartDataTable } from '@/utils/chart'
 
-// FR-06 R10：ECharts 按需注册（柱状/折线 + 网格/悬浮提示/图例/参考线 + Canvas 渲染器），
+// FR-06 R10：ECharts 按需注册（柱状/折线/雷达 + 网格/悬浮提示/图例/参考线 + Canvas 渲染器），
 // 替代全量 `import * as echarts from 'echarts'`，削减 analytics/student 图表 chunk 体积；
 // 新增图表类型/组件时需在此同步注册，否则运行时静默缺组件。
-echarts.use([AriaComponent, BarChart, LineChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, CanvasRenderer])
+// 2027-01-01：体质画像与情景模拟页新增「素质分布画像」雷达图，按需补注册 RadarChart（RadarChart 自带雷达坐标系）。
+echarts.use([AriaComponent, BarChart, LineChart, RadarChart, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, CanvasRenderer])
 
 /**
  * 图表统一封装：
@@ -32,6 +33,8 @@ const props = withDefaults(
     dataTable?: ChartDataTable | null
     tableToggleLabel?: string
     exportName?: string
+    /** 为 true 时长描述折叠为“查看详情”按钮，点击以浮层展示，不展开容器高度。 */
+    descriptionCollapsible?: boolean
   }>(),
   {
     height: '280px',
@@ -40,6 +43,7 @@ const props = withDefaults(
     dataTable: null,
     tableToggleLabel: '查看数据表',
     exportName: '',
+    descriptionCollapsible: false,
   },
 )
 
@@ -182,7 +186,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <figure class="echart">
+  <figure class="echart" :class="{ 'echart--collapsible': descriptionCollapsible && hasDescription }">
     <div
       ref="el"
       class="echart__canvas"
@@ -192,7 +196,31 @@ onBeforeUnmount(() => {
       :aria-describedby="hasDescription ? descriptionId : undefined"
     ></div>
 
-    <p v-if="hasDescription" :id="descriptionId" class="echart__description">{{ ariaDescription }}</p>
+    <template v-if="hasDescription">
+      <p v-if="!descriptionCollapsible" :id="descriptionId" class="echart__description">{{ ariaDescription }}</p>
+      <template v-else>
+        <p :id="descriptionId" class="echart__sr-only">{{ ariaDescription }}</p>
+        <div class="echart__description-toggle">
+          <el-popover
+            placement="bottom-start"
+            :width="560"
+            trigger="click"
+            :show-after="0"
+            :hide-after="0"
+            popper-class="echart-desc-popover"
+          >
+            <template #reference>
+              <button type="button" class="echart__toggle" aria-haspopup="dialog">
+                <el-icon class="echart__toggle-icon echart__desc-arrow" aria-hidden="true"><ArrowDown /></el-icon>
+                <span>查看详情</span>
+                <span class="echart__sr-only">：{{ ariaLabel }}说明</span>
+              </button>
+            </template>
+            <div class="echart__description-popover">{{ ariaDescription }}</div>
+          </el-popover>
+        </div>
+      </template>
+    </template>
 
     <div v-if="hasDataTable || hasExport" class="echart__table-panel">
       <div v-if="hasExport" class="echart__actions">
@@ -309,6 +337,58 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 
+.echart__description-toggle {
+  display: flex;
+}
+
+/* 可折叠长描述与数据表入口合并为同一操作行：左侧「查看详情」，右侧「查看数据表」 */
+.echart--collapsible {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.echart--collapsible .echart__canvas,
+.echart--collapsible .echart__print-only {
+  grid-column: 1 / -1;
+}
+
+.echart--collapsible .echart__description-toggle {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.echart--collapsible .echart__table-panel {
+  grid-column: 2;
+  justify-self: end;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.echart__desc-arrow {
+  font-size: var(--text-xs);
+}
+
+.echart__description-popover {
+  margin: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+:global(.echart-desc-popover.el-popover) {
+  max-width: min(560px, 92vw);
+}
+
 .echart__table-panel {
   display: flex;
   flex-direction: column;
@@ -316,30 +396,63 @@ onBeforeUnmount(() => {
   gap: 8px;
 }
 
+.echart__actions {
+  display: inline-flex;
+}
+
+/* 图表操作按钮统一对齐站内 Element Plus 按钮体系：
+   次操作（查看详情、导出 PNG）为描边次按钮，数据表入口为主题绿主按钮。 */
 .echart__toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid var(--color-border-strong);
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 15px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
-  color: var(--color-text-secondary);
-  font-size: var(--text-xs);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1;
   cursor: pointer;
-  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .echart__toggle:hover {
   border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-hover);
+  background: var(--color-bg-hover);
+  color: var(--color-primary);
+}
+
+.echart__toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .echart__toggle-icon {
-  font-size: var(--text-xs);
+  font-size: 14px;
+}
+
+.echart__table-panel > .echart__toggle {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-bg-surface);
+}
+
+.echart__table-panel > .echart__toggle:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-bg-surface);
+}
+
+/* 主按钮箭头置右，与站内主操作（如“历史与对比 ›”）一致。 */
+.echart__table-panel > .echart__toggle .echart__toggle-icon {
+  order: 2;
 }
 
 /* 打印专用数据表：屏幕上不占位，仅在打印媒体中显示 */

@@ -1258,7 +1258,8 @@ function goAccountCenter() {
       <main id="main" ref="mainContent" class="content" tabindex="-1">
         <RouterView v-slot="{ Component }">
           <Transition name="fade-up" mode="out-in">
-            <component :is="Component" :key="route.fullPath" />
+            <!-- 仅按路径重建页面：筛选条件同步到 query 时不再销毁重挂载，避免页面内定位/分页等状态被重置 -->
+            <component :is="Component" :key="route.path" />
           </Transition>
         </RouterView>
       </main>
@@ -1786,13 +1787,8 @@ function goAccountCenter() {
  * 打开/关闭面板不再改变 .main 的宽度或 padding，避免挤压 5 列事实卡片与表格。
  * 抽屉宽度/层级/单滚动容器样式统一在 XiaoXiAssistant.vue 内维护。
  *
- * 桌面散步模式（body.assistant-patrol-on）下，桌宠只走底部 112px 安全停靠栏；
- * 主内容底部让出同等高度，确保滚动到页尾时分数卡/表格/主按钮不被停靠栏覆盖。
- * 窄屏默认不开启散步，因此不会默认产生底部留白。
+ * 散步模式不再置底停靠，也不给主内容保留底部空白；桌宠可在页面任意位置/高度自由行走。
  */
-body.assistant-patrol-on .main {
-  padding-bottom: var(--assistant-pet-dock-h, 112px);
-}
 
 /* ---------- 顶栏：与页面底色融合 + 1px 底边，无毛玻璃 ---------- */
 .topbar {

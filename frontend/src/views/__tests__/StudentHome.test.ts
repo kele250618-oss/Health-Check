@@ -40,7 +40,14 @@ vi.mock('@/api/growth', () => ({
 vi.mock('@/components/EChart.vue', () => ({
   default: {
     name: 'EChartStub',
-    props: ['option', 'height', 'ariaLabel', 'ariaDescription', 'dataTable'],
+    props: {
+      option: null,
+      height: null,
+      ariaLabel: null,
+      ariaDescription: null,
+      dataTable: null,
+      descriptionCollapsible: Boolean,
+    },
     template: '<div class="echart-stub" />',
   },
 }))
@@ -215,6 +222,7 @@ describe('StudentHome 学生图表与等级带', () => {
     const chart = wrapper.findComponent({ name: 'EChartStub' })
     expect(chart.exists()).toBe(true)
     expect(chart.props('ariaLabel')).toBe('各评分项目得分条形图')
+    expect(chart.props('descriptionCollapsible')).toBe(true)
 
     const option = chart.props('option') as {
       series: {
@@ -295,6 +303,98 @@ describe('StudentHome 学生图表与等级带', () => {
     expect(wrapper.find('.hero-card__level').exists()).toBe(false)
     expect(text).not.toContain('未配置等级带')
     expect(text).not.toContain('演示规则仅用于流程演示，不映射正式等级')
+    wrapper.unmount()
+  })
+
+  it('身高体重作为 BMI 辅助录入项展示原始值与权重来源，不计入未测项，真实缺测仍不补 0', async () => {
+    const gbDetail = {
+      ...makeDetail(gbLevelInfo),
+      total: 47.0,
+      results: [
+        item({ itemCode: 'height', itemName: '身高', value: 175, unit: 'cm', ruleId: null, lower: null, upper: null, points: null, weight: null, contribution: null }),
+        item({ itemCode: 'weight', itemName: '体重', value: 68, unit: 'kg', ruleId: null, lower: null, upper: null, points: null, weight: null, contribution: null }),
+        item({
+          itemCode: 'bmi',
+          itemName: 'BMI',
+          value: 22.2,
+          unit: 'kg/m²',
+          ruleId: 8,
+          lower: null,
+          upper: 23.9,
+          points: 100,
+          weight: 0.15,
+          contribution: 15,
+          derived: true,
+          components: [
+            { factor: 1, itemCode: 'weight' },
+            { factor: 1, itemCode: 'height' },
+          ],
+        }),
+        item({}),
+        item({
+          itemCode: 'vital',
+          itemName: '肺活量',
+          value: null as unknown as number,
+          unit: 'ml',
+          ruleId: null,
+          lower: null,
+          upper: null,
+          points: null,
+          weight: null,
+          contribution: null,
+        }),
+      ],
+    }
+    mocks.getMyTest.mockResolvedValue(gbDetail)
+    const wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    const chart = wrapper.findComponent({ name: 'EChartStub' })
+    const option = chart.props('option') as {
+      series: { data: { value: number | null }[] }[]
+      yAxis: { data: string[] }
+      tooltip: { formatter: (params: { dataIndex: number }[]) => string }
+    }
+    // 辅助项不画入得分柱状图：仅保留 BMI、50 米跑与真正缺测的肺活量
+    expect(option.yAxis.data).toEqual(['肺活量（未测）', '50 米跑', 'BMI'])
+    expect(option.series[0].data.map((d) => d.value)).toEqual([null, 80, 100])
+
+    // BMI 悬浮窗补充展示计算来源：身高、体重（按身高在前展示）
+    const bmiTooltip = option.tooltip.formatter([{ dataIndex: 2 }])
+    expect(bmiTooltip).toContain('原始值：22.2 kg/m²')
+    expect(bmiTooltip).toContain('身高：175.0 cm')
+    expect(bmiTooltip).toContain('体重：68.0 kg')
+    expect(bmiTooltip.indexOf('身高：')).toBeLessThan(bmiTooltip.indexOf('体重：'))
+    expect(bmiTooltip).toContain('派生指标：由系统按公式计算')
+    const runTooltip = option.tooltip.formatter([{ dataIndex: 1 }])
+    expect(runTooltip).not.toContain('身高：')
+    expect(runTooltip).not.toContain('体重：')
+
+    const table = chart.props('dataTable') as ChartDataTable
+    expect(table.caption).toContain('共 3 个计分项')
+    expect(table.caption).toContain('已评分 2 项')
+    expect(table.caption).toContain('未测 1 项')
+    expect(table.caption).toContain('另有 2 项辅助录入项不单独计分')
+    expect(table.rows.find((row) => row.itemName === '身高')).toBeUndefined()
+    expect(table.rows.find((row) => row.itemName === '体重')).toBeUndefined()
+
+    const description = chart.props('ariaDescription') as string
+    expect(description).toContain('身高 175.0 cm（用于计算 BMI，不单独计分）、体重 68.0 kg（用于计算 BMI，不单独计分）')
+    expect(description).toContain('肺活量未测，不计入总分，不按 0 分绘制')
+
+    const text = flat(wrapper)
+    expect(text).toMatch(/评分项目\s*3 项/)
+    expect(text).toContain('已评分 2/3 项 · 辅助项 2 项')
+    const chartText = wrapper.find('.chart-card').text()
+    expect(wrapper.find('.chart-card__aux').exists()).toBe(false)
+    expect(chartText).not.toContain('辅助录入项')
+    expect(chartText).not.toContain('身高 175.0 cm')
+    expect(chartText).not.toContain('体重 68.0 kg')
+    expect(chartText).not.toContain('不单独计分；BMI')
+    expect(text).toContain('身高、体重仅作为计算 BMI 的辅助录入项，不单独计分')
+    expect(text).not.toContain('身高（未测）')
+    expect(text).not.toContain('体重（未测）')
     wrapper.unmount()
   })
 

@@ -151,6 +151,8 @@ app:
       base-url: ${AMAP_BASE_URL:https://restapi.amap.com/v5/place/around}
       # 桌面 AI 小助手「小康」天气代理（高德 v3 实况）
       weather-base-url: ${AMAP_WEATHER_BASE_URL:https://restapi.amap.com/v3/weather/weatherInfo}
+      # 小析天气按浏览器定位解析当地城市（高德 v3 逆地理编码）
+      regeo-base-url: ${AMAP_REGEO_BASE_URL:https://restapi.amap.com/v3/geocode/regeo}
       default-adcode: ${AMAP_DEFAULT_ADCODE:350100}
       timeout-seconds: ${AMAP_TIMEOUT_SECONDS:8}
       cache-ttl-minutes: ${AMAP_CACHE_TTL_MINUTES:30}

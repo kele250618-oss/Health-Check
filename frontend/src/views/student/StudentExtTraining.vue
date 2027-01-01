@@ -437,7 +437,7 @@ onMounted(() => {
                   class="plan-link-btn"
                   @click="goCreatePlanFromPrescription"
                 >
-                  <el-icon><Calendar /></el-icon><span>按此草案生成本周计划</span>
+                  <el-icon><Calendar /></el-icon><span>按指南一键生成计划草案</span>
                 </el-button>
               </div>
             </template>

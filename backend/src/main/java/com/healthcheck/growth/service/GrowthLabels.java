@@ -39,7 +39,7 @@ public final class GrowthLabels {
     public static final Map<String, String> DIMENSION_NOTES = ordered(
             "SPEED", "以短距离计时项目为依据，用时越短表示表现越好。",
             "EXPLOSIVE", "以下肢跳跃距离项目为依据，距离越远表示表现越好。",
-            "ENDURANCE", "以中长距离计时项目为依据，用时越短表示表现越好。",
+            "ENDURANCE", "以中长距离计时项目（1000 米/800 米跑）与肺活量等心肺耐力项目为依据，按各项目分别判定方向。",
             "FLEXIBILITY", "以柔韧性测量项目为依据。",
             "STRENGTH", "以上肢或核心力量项目为依据。",
             "BODY", "形态类指标单列，不参与优势/短板排名。");
@@ -47,7 +47,8 @@ public final class GrowthLabels {
     public static final Map<String, String> DIRECTION_LABELS = ordered(
             "LOWER", "越低越好（计时类）",
             "HIGHER", "越高越好（距离/次数类）",
-            "RANGE", "区间型（不推断优劣方向）");
+            "RANGE", "区间型（不推断优劣方向）",
+            "MIXED", "按各项目分别判定");
 
     public static final Map<String, String> SLOT_TIMES = ordered(
             "MORNING", "08:00",

@@ -6,6 +6,13 @@ import type { CurrentUser } from '@/api/types'
 // 测试侧预热：全量并行时首次 beforeEach 的 router.replace('/login') 会懒加载登录页；
 // 预热模块可避免冷启动编译挤占 30s hook 预算。此处不改业务路由的懒加载实现。
 import '@/views/LoginView.vue'
+// 已登录重定向用例会首次懒加载 AppLayout 与各角色首页；一并预热，避免全量并行冷启动时
+// 在测试用例默认 30s 预算内等待大模块图编译而偶发超时（单文件复跑正常）。
+import '@/layouts/AppLayout.vue'
+import '@/views/student/StudentHome.vue'
+import '@/views/teacher/TeacherHome.vue'
+import '@/views/ForbiddenView.vue'
+import '@/views/NotFoundView.vue'
 
 const student: CurrentUser = { id: 4, login: 'student_a', displayName: '学生甲', role: 'STUDENT' }
 const teacher: CurrentUser = { id: 2, login: 'teacher1', displayName: '王老师', role: 'TEACHER' }
@@ -181,5 +188,5 @@ describe('路由守卫：登录态、角色边界与静态页', () => {
 
     await router.push('/no-such-page')
     expect(router.currentRoute.value.name).toBe('not-found')
-  })
+  }, 60_000)
 })

@@ -383,7 +383,8 @@ public class GrowthReviewService {
             }
         }
         WeeklyReviewBuilder.BuilderInput input = new WeeklyReviewBuilder.BuilderInput(weekStart, LocalDate.now(clock),
-                plan.getStatus(), plan.getGoalItemName(), sessions, logs, rows, retestProvided, retestComparable, retestNote);
+                plan.getStatus(), plan.getGoalItemName(), sessions, logs, rows, retestProvided, retestComparable,
+                retestNote, planService.prescriptionSourceOf(plan));
         WeeklyReviewBuilder.BuiltReview built = WeeklyReviewBuilder.build(input);
         return new WeekContext(plan, sessions, logs, built, sourceVersion(plan, sessions, logs), rows,
                 retestProvided, retestComparable, retestNote);
@@ -474,7 +475,7 @@ public class GrowthReviewService {
                 ctx.plan().getGoalItemCode(), ctx.plan().getGoalItemName(), ctx.built().stats(), ctx.built().cards(),
                 sessionViews, review == null ? null : review.getId(), status,
                 status == null ? "未生成" : GrowthLabels.label(GrowthLabels.REVIEW_STATUS_LABELS, status), visible,
-                explanation, options, notices);
+                explanation, options, notices, ctx.plan().getPrescriptionId(), planService.prescriptionSourceOf(ctx.plan()));
     }
 
     private String fallbackText(ReviewContent content) {
@@ -503,12 +504,15 @@ public class GrowthReviewService {
                     content.fallbackReason(), fallbackText(content), showText ? content.conclusionText() : null,
                     content.durationMs(), content.generatedAt());
         }
+        GrowthPlan plan = planMapper.findLatestByStudentAndWeek(r.getStudentId(), r.getWeekStart());
+        Long prescriptionId = plan == null ? null : plan.getPrescriptionId();
+        PlanDtos.PrescriptionSourceView prescriptionSource = plan == null ? null : planService.prescriptionSourceOf(plan);
         return new ReviewDtos.ReviewView(r.getId(), r.getStudentId(), user == null ? null : user.getDisplayName(),
                 user == null ? null : user.getLogin(), r.getWeekStart(), r.getSourceVersion(), r.getStatus(),
                 GrowthLabels.label(GrowthLabels.REVIEW_STATUS_LABELS, r.getStatus()), r.getModelSource(), r.getModelName(),
                 r.getFallbackReason(), r.getPromptVersion(), r.getDurationMs() == null ? 0 : r.getDurationMs(), visible,
                 explanation, content == null ? List.of() : content.cards(), r.getCreatedAt(), r.getReviewedAt(),
-                r.getReviewComment());
+                r.getReviewComment(), prescriptionId, prescriptionSource);
     }
 
     private void requireStaffForStudent(SecurityUser staff, Long studentId) {

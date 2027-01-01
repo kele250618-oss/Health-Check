@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.healthcheck.config.AppProperties;
 import com.healthcheck.growth.domain.PlanSession;
 import com.healthcheck.growth.domain.SessionLog;
+import com.healthcheck.growth.dto.PlanDtos;
 import com.healthcheck.growth.dto.ReviewDtos;
 import com.healthcheck.growth.service.GrowthReviewGenerator;
 import com.healthcheck.growth.service.WeeklyReviewBuilder;
@@ -273,5 +274,25 @@ class WeeklyReviewTest {
         GrowthReviewGenerator.GenerationResult accepted = generator(props(true), good).generate(built);
         assertThat(accepted.modelSource()).isEqualTo("MODEL");
         assertThat(accepted.tipId()).isEqualTo("TIP_REST");
+    }
+
+    @Test
+    @DisplayName("周报事实卡与事实字典可追溯来源训练指南的编号、运动类型、强度区间与安全提示")
+    void prescriptionSourceCardTracesApprovedGuidance() {
+        PlanDtos.PrescriptionSourceView source = new PlanDtos.PrescriptionSourceView(
+                301L, 101L, 2, "LOW", "王老师", java.time.LocalDateTime.of(2026, 12, 29, 10, 0),
+                3, 4, 6, 20, 45, List.of("run50"),
+                new PlanDtos.PrescriptionTypeView(List.of("慢跑"), List.of("自重深蹲"), List.of("拉伸")),
+                List.of("出现胸痛立即停止"),
+                "有氧：慢跑；力量：自重深蹲；柔韧：拉伸", "RPE 4–6（中等强度）", "出现胸痛立即停止",
+                "运动类型：有氧：慢跑；力量：自重深蹲；柔韧：拉伸；强度区间：RPE 4–6（中等强度）");
+        WeeklyReviewBuilder.BuiltReview built = WeeklyReviewBuilder.build(new WeeklyReviewBuilder.BuilderInput(
+                WEEK_START, TODAY, "ACTIVE", "50 米跑", List.of(session(1, 2, "SPRINT_STARTS", 6)),
+                Map.of(), List.of(), false, false, null, source));
+        ReviewDtos.CardView card = built.cards().stream()
+                .filter(c -> c.code().equals("CARD_PRESCRIPTION_SOURCE")).findFirst().orElseThrow();
+        assertThat(card.title()).isEqualTo("训练指南来源");
+        assertThat(card.body()).contains("#301", "王老师", "RPE 4–6", "出现胸痛立即停止");
+        assertThat(built.facts().get("F_PRESCRIPTION_SOURCE")).contains("#301", "自重深蹲");
     }
 }

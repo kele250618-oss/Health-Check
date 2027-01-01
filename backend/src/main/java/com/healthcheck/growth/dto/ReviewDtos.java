@@ -35,7 +35,8 @@ public final class ReviewDtos {
                                  WeekStatsView stats, List<CardView> cards, List<PlanDtos.SessionView> sessions,
                                  Long reviewId, String reviewStatus, String reviewStatusLabel,
                                  boolean explanationVisible, ExplanationView explanation,
-                                 List<ProfileDtos.TestOption> retestOptions, List<String> notices) {
+                                 List<ProfileDtos.TestOption> retestOptions, List<String> notices,
+                                 Long prescriptionId, PlanDtos.PrescriptionSourceView prescriptionSource) {
     }
 
     public record ReviewGenerateRequest(LocalDate weekStart, Long baseTestId, Long otherTestId) {
@@ -45,7 +46,8 @@ public final class ReviewDtos {
                              String sourceVersion, String status, String statusLabel, String modelSource,
                              String modelName, String fallbackReason, String promptVersion, int durationMs,
                              boolean explanationVisible, ExplanationView explanation, List<CardView> cards,
-                             LocalDateTime createdAt, LocalDateTime reviewedAt, String reviewComment) {
+                             LocalDateTime createdAt, LocalDateTime reviewedAt, String reviewComment,
+                             Long prescriptionId, PlanDtos.PrescriptionSourceView prescriptionSource) {
     }
 
     public record FocusItemCount(String itemCode, String itemName, int studentCount) {

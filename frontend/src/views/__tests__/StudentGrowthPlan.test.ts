@@ -10,8 +10,11 @@ import type {
   EvidenceView,
   GrowthLabels,
   GrowthStatus,
+  PlanHistoryItem,
+  PlanPreviewResponse,
   PlanView,
   ProfileResponse,
+  SessionView,
 } from '@/api/growth'
 
 const mocks = vi.hoisted(() => ({
@@ -102,7 +105,7 @@ const labels: GrowthLabels = {
   directions: {},
   slots: { MORNING: '上午', AFTERNOON: '下午', EVENING: '晚上' },
   slotTimes: {},
-  venues: { TRACK: '田径场', GYM: '健身房' },
+  venues: { ANY: '任意场地', TRACK: '田径场', GYM: '健身房' },
   equipment: { NONE: '无器材', DUMBBELL: '哑铃' },
   planStatuses: {},
   freezeReasons: {},
@@ -232,8 +235,80 @@ interface MountOptions {
   trainingStatus?: string
   profileData?: ProfileResponse | null
   currentPlan?: PlanView | null
+  history?: PlanHistoryItem[]
+  calendar?: SessionView[]
   prescription?: PrescriptionView
   prescriptionError?: unknown
+  previewData?: PlanPreviewResponse
+}
+
+function prescriptionPreview(overrides: Partial<PlanPreviewResponse> = {}): PlanPreviewResponse {
+  return {
+    previewId: 'PV-1',
+    previewNo: 'PV-1',
+    expiresAt: '2026-12-30T10:00:00',
+    testId: 11,
+    testRevision: 1,
+    sourceRevision: 'test:11:r1',
+    weekStart: '2026-12-28',
+    strategyVersion: 'PLAN-STRATEGY-v1',
+    focusItemCode: 'run50',
+    focusItemName: '50 米跑',
+    targetSessions: 3,
+    feasible: true,
+    conflictMessage: null,
+    sessions: [
+      {
+        day: 1,
+        date: '2026-12-28',
+        slot: 'EVENING',
+        startTime: '19:00',
+        templateId: 1,
+        templateCode: 'SPRINT_STARTS',
+        templateVersion: 1,
+        name: '起跑反应练习',
+        category: '速度',
+        durationMinutes: 15,
+        intensityLow: 4,
+        intensityHigh: 6,
+        venue: 'TRACK',
+        equipment: [],
+        reason: '目标项目为50 米跑；已按训练指南 #301 补充运动类型、强度区间与安全提示',
+        description: '练习起跑与加速。\n训练指南要点：运动类型：有氧：慢跑；力量：自重深蹲；柔韧：拉伸；强度区间：RPE 4–6（中等强度）',
+        alternatives: [],
+        warmup: '热身',
+        cooldown: '放松',
+        stopTips: '出现不适应立即停止。\n训练指南安全提示：出现胸痛立即停止',
+        prescriptionId: 301,
+        prescriptionGuide: '运动类型：有氧：慢跑；力量：自重深蹲；柔韧：拉伸；强度区间：RPE 4–6（中等强度）',
+        prescriptionSafety: ['出现胸痛立即停止'],
+      },
+    ],
+    unfilledReasons: [],
+    notes: ['已引用教师审核通过的训练指南 #301'],
+    prescriptionId: 301,
+    prescriptionSource: {
+      prescriptionId: 301,
+      testId: 11,
+      sourceLockVersion: 1,
+      screeningLevel: 'LOW',
+      reviewerName: '王老师',
+      reviewedAt: '2026-12-29T10:00:00',
+      sessionsPerWeek: 3,
+      rpeLow: 4,
+      rpeHigh: 6,
+      minutesLow: 20,
+      minutesHigh: 45,
+      focusItems: ['run50'],
+      type: { aerobic: ['慢跑'], strength: ['自重深蹲'], flexibility: ['拉伸'] },
+      safety: ['出现胸痛立即停止'],
+      contentSummary: '有氧：慢跑；力量：自重深蹲；柔韧：拉伸',
+      intensitySummary: 'RPE 4–6（中等强度）',
+      safetySummary: '出现胸痛立即停止',
+      guideSummary: '运动类型：有氧：慢跑；力量：自重深蹲；柔韧：拉伸；强度区间：RPE 4–6（中等强度）',
+    },
+    ...overrides,
+  }
 }
 
 async function mountPlan(
@@ -251,9 +326,12 @@ async function mountPlan(
   )
   mocks.getGrowthLabels.mockResolvedValue(labels)
   mocks.getCurrentPlan.mockResolvedValue(options.currentPlan ?? null)
-  mocks.listPlanHistory.mockResolvedValue([])
-  mocks.listPlanCalendar.mockResolvedValue([])
+  mocks.listPlanHistory.mockResolvedValue(options.history ?? [])
+  mocks.listPlanCalendar.mockResolvedValue(options.calendar ?? [])
   mocks.getProfile.mockResolvedValue(options.profileData === undefined ? profile() : options.profileData)
+  if (options.previewData) {
+    mocks.previewPlan.mockResolvedValue(options.previewData)
+  }
   if (options.prescriptionError !== undefined) {
     mocks.getMyPrescription.mockRejectedValue(options.prescriptionError)
   } else {
@@ -303,12 +381,18 @@ afterEach(async () => {
   ElMessage.closeAll()
   await flushPromises()
   document.body.innerHTML = ''
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
 describe('StudentGrowthPlan 处方草案安全预填', () => {
-  it('仅根据 prescriptionId 重新拉取 APPROVED 且非 HIGH 的处方，预填项目/次数/时长并显示顶部提示；不自动预览或提交', async () => {
-    const wrapper = await mountPlan({ prescriptionId: '301' }, { prescription: prescription() })
+  it('校验处方后自动带入项目/次数/时长/默认可用时段并直接触发一次预览，带 prescriptionId 且不自动确认', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    const wrapper = await mountPlan(
+      { prescriptionId: '301' },
+      { prescription: prescription(), previewData: prescriptionPreview() },
+    )
 
     expect(mocks.getMyPrescription).toHaveBeenCalledTimes(1)
     expect(mocks.getMyPrescription).toHaveBeenCalledWith(301)
@@ -317,14 +401,78 @@ describe('StudentGrowthPlan 处方草案安全预填', () => {
     expect(maxMinutes.props('modelValue')).toBe(45)
     expect(targetSessions.props('modelValue')).toBe(3)
 
+    expect(mocks.previewPlan).toHaveBeenCalledTimes(1)
+    expect(mocks.previewPlan).toHaveBeenCalledWith({
+      focus: 'run50',
+      venue: 'ANY',
+      weekStart: '2027-01-04',
+      availabilityWindows: [
+        { startAt: '2027-01-05T19:00:00', endAt: '2027-01-05T20:00:00' },
+        { startAt: '2027-01-07T19:00:00', endAt: '2027-01-07T20:00:00' },
+        { startAt: '2027-01-09T19:00:00', endAt: '2027-01-09T20:00:00' },
+      ],
+      maxMinutes: 45,
+      equipment: [],
+      targetSessions: 3,
+      prescriptionId: 301,
+    })
+    expect(mocks.confirmPlan).not.toHaveBeenCalled()
+
     const hint = wrapper.find('.prescription-prefill-alert')
     expect(hint.exists()).toBe(true)
     expect(hint.text()).toContain(
-      '已按教师审核通过的处方草案预填目标与时长；最终课表仍由已审核动作模板与规则算法生成，请补充本周有空时段与器材后点击预览。',
+      '已按教师审核通过的训练指南自动带入关注项目、每周次数、单次时长上限与默认可用时段，并直接生成计划预览',
     )
     expect(hint.text()).toContain('关注项目「50 米跑」')
-    expect(wrapper.find('.preview-result').exists()).toBe(false)
-    expect(mocks.previewPlan).not.toHaveBeenCalled()
+    expect(hint.text()).toContain('周一、周三、周五 晚上')
+
+    const previewResult = wrapper.find('.preview-result')
+    expect(previewResult.exists()).toBe(true)
+    expect(previewResult.find('.preview-prescription-source').text()).toContain('已按训练指南 #301 生成预览')
+    expect(previewResult.text()).toContain('RPE 4–6')
+    expect(previewResult.text()).toContain('安全提示：出现胸痛立即停止')
+  })
+
+  it('自动预览后学生可调整日期时间区间与条件重新预览，仍携带来源 prescriptionId 且不自动确认', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    const wrapper = await mountPlan(
+      { prescriptionId: '301' },
+      { prescription: prescription(), previewData: prescriptionPreview() },
+    )
+    const vm = wrapper.vm as unknown as {
+      previewForm: { maxMinutes: number; windows: { range: string[] }[] }
+    }
+    vm.previewForm.maxMinutes = 30
+    vm.previewForm.windows = [
+      { range: ['2027-01-06 09:30:15', '2027-01-06 10:15:15'] },
+      { range: ['2027-01-08 09:30:15', '2027-01-08 10:15:15'] },
+      { range: ['2027-01-10 09:30:15', '2027-01-10 10:15:15'] },
+    ]
+    await nextTick()
+    mocks.previewPlan.mockClear()
+    mocks.previewPlan.mockResolvedValue(prescriptionPreview())
+
+    const previewBtn = wrapper.findAll('button').find((b) => b.text().includes('生成预览'))
+    await previewBtn!.trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(mocks.previewPlan).toHaveBeenCalledTimes(1)
+    expect(mocks.previewPlan).toHaveBeenCalledWith({
+      focus: 'run50',
+      venue: 'ANY',
+      weekStart: '2027-01-04',
+      availabilityWindows: [
+        { startAt: '2027-01-06T09:30:15', endAt: '2027-01-06T10:15:15' },
+        { startAt: '2027-01-08T09:30:15', endAt: '2027-01-08T10:15:15' },
+        { startAt: '2027-01-10T09:30:15', endAt: '2027-01-10T10:15:15' },
+      ],
+      maxMinutes: 30,
+      equipment: [],
+      targetSessions: 3,
+      prescriptionId: 301,
+    })
     expect(mocks.confirmPlan).not.toHaveBeenCalled()
   })
 
@@ -600,5 +748,521 @@ describe('StudentGrowthPlan 手动调整草稿离开保护（S-04）', () => {
     window.dispatchEvent(dirtyEvent)
     expect(dirtyEvent.defaultPrevented).toBe(true)
     wrapper.unmount()
+  })
+})
+
+describe('StudentGrowthPlan 本周已有计划时的确认冲突提示', () => {
+  const previewFixture = {
+    previewId: 'pv-1',
+    previewNo: 'pv-1',
+    expiresAt: '2027-01-02T00:00:00',
+    testId: 11,
+    testRevision: 1,
+    sourceRevision: 'test:11:r1',
+    weekStart: '2026-12-28',
+    strategyVersion: 'PLAN-STRATEGY-v1',
+    focusItemCode: 'run50',
+    focusItemName: '50 米跑',
+    targetSessions: 2,
+    feasible: true,
+    conflictMessage: null,
+    sessions: [],
+    unfilledReasons: [],
+    notes: [],
+  }
+
+  function activeExistingPlan() {
+    return plan({ status: 'ACTIVE', statusLabel: '执行中', editable: true, sessions: [] })
+  }
+
+  it('所选计划周已有生效中计划时，预览表单展示不可覆盖提示并禁用确认按钮', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    mocks.previewPlan.mockResolvedValue(previewFixture)
+    const wrapper = await mountPlan({}, { currentPlan: activeExistingPlan() })
+    const vm = wrapper.vm as unknown as {
+      previewForm: { focus: string; weekStart: string; windows: { range: string[] }[] }
+      showPreviewForm: boolean
+    }
+    vm.showPreviewForm = true
+    vm.previewForm.focus = 'run50'
+    // 默认会自动跳到下一周（2027-01-04）；手动选回已有生效计划的 2026-12-28 才触发冲突提示
+    vm.previewForm.weekStart = '2026-12-28'
+    vm.previewForm.windows = [
+      { range: ['2027-01-02 19:00:00', '2027-01-02 20:00:00'] },
+      { range: ['2027-01-03 19:00:00', '2027-01-03 20:00:00'] },
+    ]
+    await nextTick()
+
+    const alert = wrapper.find('.plan-blocks-confirm-alert')
+    expect(alert.exists()).toBe(true)
+    expect(alert.text()).toContain('所选计划周（2026-12-28）已有生效中的训练计划（执行中）')
+    expect(alert.text()).toContain('409')
+
+    const previewBtn = wrapper.findAll('button').find((b) => b.text().includes('生成预览'))
+    await previewBtn!.trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(wrapper.find('.preview-result').exists()).toBe(true)
+    const confirmBtn = wrapper.find('.preview-result__actions .el-button')
+    expect(confirmBtn.attributes('disabled')).toBeDefined()
+    await confirmBtn.trigger('click')
+    expect(mocks.confirmPlan).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('所选计划周已有生效中的训练计划，不能重复确认或覆盖')
+  })
+
+  it('默认跳到下一周时可确认下周计划，不被本周已有计划误拦截', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    mocks.previewPlan.mockResolvedValue({ ...previewFixture, weekStart: '2027-01-04' })
+    const wrapper = await mountPlan({}, { currentPlan: activeExistingPlan() })
+    const vm = wrapper.vm as unknown as { showPreviewForm: boolean; previewForm: { focus: string } }
+    vm.showPreviewForm = true
+    vm.previewForm.focus = 'run50'
+    await nextTick()
+    expect(wrapper.find('.plan-blocks-confirm-alert').exists()).toBe(false)
+
+    const previewBtn = wrapper.findAll('button').find((b) => b.text().includes('生成预览'))
+    await previewBtn!.trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    const payload = mocks.previewPlan.mock.calls[0][0]
+    expect(payload.weekStart).toBe('2027-01-04')
+    expect(payload.availabilityWindows.length).toBeGreaterThan(0)
+    expect(wrapper.find('.preview-result__actions .el-button').attributes('disabled')).toBeUndefined()
+  })
+
+  it('确认接口返回 409 PLAN_ALREADY_EXISTS 时保留表单与明确报错，不再清空错误并静默收起', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    mocks.previewPlan.mockResolvedValue(previewFixture)
+    mocks.confirmPlan.mockRejectedValue(
+      new ApiError(409, 'PLAN_ALREADY_EXISTS', '本周已存在生效中的训练计划，不能重复创建；可在计划页调整或申请恢复'),
+    )
+    const wrapper = await mountPlan({}, { currentPlan: null })
+    await flushPromises()
+    await nextTick()
+    // 模拟并发会话已创建本周计划：确认被后端 409 拒绝后刷新计划应看到执行中计划。
+    mocks.getCurrentPlan.mockResolvedValueOnce(activeExistingPlan())
+
+    const previewBtn = wrapper.findAll('button').find((b) => b.text().includes('生成预览'))
+    await previewBtn!.trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(wrapper.find('.preview-result').exists()).toBe(true)
+
+    const confirmBtn = wrapper.find('.preview-result__actions .el-button')
+    expect(confirmBtn.attributes('disabled')).toBeUndefined()
+    await confirmBtn.trigger('click')
+    await flushPromises()
+    await nextTick()
+
+    expect(mocks.confirmPlan).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('.preview-form').exists()).toBe(true)
+    expect(wrapper.find('.preview-result').exists()).toBe(true)
+    expect(wrapper.find('.form-error').text()).toContain('本周已存在生效中的训练计划，不能重复创建')
+    expect(wrapper.find('.plan-blocks-confirm-alert').exists()).toBe(true)
+    expect(wrapper.find('.preview-result__actions .el-button').attributes('disabled')).toBeDefined()
+  })
+
+  it('支持周几选择自动跳日期、早上/中午/晚上快捷时段与秒级时间区间选择器', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    const wrapper = await mountPlan({}, { currentPlan: activeExistingPlan() })
+    const vm = wrapper.vm as unknown as {
+      showPreviewForm: boolean
+      previewForm: { weekStart: string; windows: { range: string[] }[] }
+      windowWeekday: (index: number) => number | null
+      windowDateValue: (index: number) => string
+      windowPeriod: (index: number) => string
+      windowTimes: (index: number) => string[]
+      setWindowWeekday: (index: number, offset: number | null) => void
+      setWindowDate: (index: number, date: string | null) => void
+      setWindowTimes: (index: number, value: string[] | null) => void
+      applyWindowPeriod: (index: number, period: string) => void
+    }
+    vm.showPreviewForm = true
+    await nextTick()
+    expect(wrapper.findAll('.availability-window-row').length).toBe(2)
+    expect(wrapper.find('.availability-window-row .schedule-control--time').exists()).toBe(true)
+    const periodLabels = wrapper.findAll('.availability-window-row .schedule-control .chip').slice(0, 3).map((c) => c.text())
+    expect(periodLabels).toEqual(['早上', '中午', '晚上'])
+
+    // 默认周二/周四 19:00–20:00
+    expect(vm.windowWeekday(0)).toBe(1)
+    expect(vm.windowDateValue(0)).toBe('2027-01-05')
+    expect(vm.windowPeriod(0)).toBe('EVENING')
+    expect(vm.windowTimes(0)).toEqual(['19:00:00', '20:00:00'])
+
+    // 选择周几 → 日期自动跳到计划周内对应日期
+    vm.setWindowWeekday(0, 2)
+    expect(vm.windowWeekday(0)).toBe(2)
+    expect(vm.windowDateValue(0)).toBe('2027-01-06')
+    expect(vm.previewForm.windows[0].range).toEqual(['2027-01-06 19:00:00', '2027-01-06 20:00:00'])
+
+    // 早上/中午快捷时段
+    vm.applyWindowPeriod(0, 'MORNING')
+    expect(vm.windowPeriod(0)).toBe('MORNING')
+    expect(vm.previewForm.windows[0].range).toEqual(['2027-01-06 08:00:00', '2027-01-06 09:00:00'])
+    vm.applyWindowPeriod(0, 'NOON')
+    expect(vm.windowPeriod(0)).toBe('NOON')
+    expect(vm.previewForm.windows[0].range).toEqual(['2027-01-06 12:00:00', '2027-01-06 13:00:00'])
+
+    // 时间区间选择器精确到秒，并保留所选日期；直接改日期后周几同步变化
+    vm.setWindowTimes(0, ['08:15:45', '08:45:45'])
+    expect(vm.previewForm.windows[0].range).toEqual(['2027-01-06 08:15:45', '2027-01-06 08:45:45'])
+    expect(vm.windowPeriod(0)).toBe('')
+    vm.setWindowDate(0, '2027-01-07')
+    expect(vm.windowWeekday(0)).toBe(3)
+    expect(vm.previewForm.windows[0].range).toEqual(['2027-01-07 08:15:45', '2027-01-07 08:45:45'])
+  })
+})
+
+describe('StudentGrowthPlan 日期时间区间校验与秒级改期', () => {
+  it('预览前拦截非周一、过短、跨周、重叠区间并给出中文原因', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    const wrapper = await mountPlan({})
+    const vm = wrapper.vm as unknown as {
+      previewForm: { focus: string; weekStart: string; windows: { range: string[] }[] }
+      previewError: string
+      runPreview: () => Promise<void>
+    }
+    vm.previewForm.focus = 'run50'
+
+    vm.previewForm.weekStart = '2027-01-05'
+    vm.previewForm.windows = [{ range: ['2027-01-06 09:00:00', '2027-01-06 09:40:00'] }]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('必须为周一')
+
+    vm.previewForm.weekStart = '2027-01-04'
+    vm.previewForm.windows = [{ range: ['2027-01-05 09:00:00', '2027-01-05 09:10:00'] }]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('至少 15 分钟')
+
+    vm.previewForm.windows = [{ range: ['2027-01-04 09:00:00', '2027-01-05 09:40:00'] }]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('最长 12 小时')
+
+    vm.previewForm.windows = [{ range: ['2027-01-12 09:00:00', '2027-01-12 09:40:00'] }]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('必须完全位于所选计划周内')
+
+    vm.previewForm.weekStart = '2026-12-28'
+    vm.previewForm.windows = [{ range: ['2026-12-29 09:00:00', '2026-12-29 09:40:00'] }]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('不能早于当前时间')
+
+    vm.previewForm.weekStart = '2027-01-04'
+    vm.previewForm.windows = [
+      { range: ['2027-01-05 09:00:00', '2027-01-05 10:00:00'] },
+      { range: ['2027-01-05 10:30:00', '2027-01-05 11:30:00'] },
+    ]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('同一天同一时段')
+
+    vm.previewForm.windows = [
+      { range: ['2027-01-05 11:30:00', '2027-01-05 12:30:00'] },
+      { range: ['2027-01-05 12:00:00', '2027-01-05 13:00:00'] },
+    ]
+    await vm.runPreview()
+    expect(vm.previewError).toContain('不能与其他时间区间重叠')
+    expect(mocks.previewPlan).not.toHaveBeenCalled()
+  })
+
+  it('改期弹窗按秒提交 startAt/endAt，并拦截短于课次时长的区间', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-30T10:00:00'))
+    const session = {
+      id: 71,
+      date: '2026-12-31',
+      day: 4,
+      slot: 'EVENING',
+      startTime: '19:00',
+      templateCode: 'T_WALK',
+      templateVersion: 1,
+      name: '快走有氧',
+      category: 'AEROBIC',
+      durationMinutes: 25,
+      intensityLow: 3,
+      intensityHigh: 5,
+      venue: '田径场',
+      equipment: [],
+      reason: '循序渐进',
+      status: 'SCHEDULED',
+      version: 1,
+      alternatives: [],
+      description: '保持轻松节奏',
+      instructions: '快走',
+      warmup: '热身',
+      cooldown: '放松',
+      stopTips: '不适停止',
+      source: 'ALGORITHM',
+      log: null,
+    }
+    mocks.rescheduleSession.mockResolvedValue(session)
+    const wrapper = await mountPlan({}, { currentPlan: plan({ sessions: [session], editable: true }) })
+    const vm = wrapper.vm as unknown as {
+      openReschedule: (s: typeof session) => void
+      submitReschedule: () => Promise<void>
+      rescheduleForm: { range: string[] }
+      rescheduleError: string
+    }
+    vm.openReschedule(session)
+    await nextTick()
+    expect(vm.rescheduleForm.range).toEqual(['2026-12-31 19:00:00', '2026-12-31 19:25:00'])
+
+    vm.rescheduleForm.range = ['2027-01-02 08:15:45', '2027-01-02 08:25:45']
+    await vm.submitReschedule()
+    expect(vm.rescheduleError).toContain('至少需覆盖本次训练时长（25 分钟）')
+    expect(mocks.rescheduleSession).not.toHaveBeenCalled()
+
+    vm.rescheduleForm.range = ['2027-01-02 08:15:45', '2027-01-02 08:45:45']
+    await vm.submitReschedule()
+    expect(mocks.rescheduleSession).toHaveBeenCalledWith(71, {
+      startAt: '2027-01-02T08:15:45',
+      endAt: '2027-01-02T08:45:45',
+    })
+  })
+})
+
+describe('StudentGrowthPlan 多周计划保留与历史查看', () => {
+  it('默认展示本周计划，历史列表可单独查看新生成的未来周计划而不覆盖旧计划', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-30T10:00:00'))
+    const current = plan({ id: 1, weekStart: '2026-12-28', statusLabel: '执行中' })
+    const future = plan({ id: 3, weekStart: '2027-01-25', statusLabel: '执行中' })
+    const historyRows: PlanHistoryItem[] = [
+      {
+        id: 1,
+        weekStart: '2026-12-28',
+        goalItemCode: 'run50',
+        goalItemName: '50 米跑',
+        status: 'ACTIVE',
+        version: 1,
+        confirmedAt: '2026-12-25T10:00:00',
+      },
+      {
+        id: 3,
+        weekStart: '2027-01-25',
+        goalItemCode: 'run50',
+        goalItemName: '50 米跑',
+        status: 'ACTIVE',
+        version: 1,
+        confirmedAt: '2027-01-02T00:36:00',
+      },
+    ]
+    const wrapper = await mountPlan({}, { currentPlan: current, history: historyRows })
+    expect(wrapper.text()).toContain('本周计划 · 周起始 2026-12-28')
+    expect(wrapper.find('.table-shell').text()).toContain('2027-01-25')
+
+    mocks.getCurrentPlan.mockResolvedValueOnce(future)
+    const vm = wrapper.vm as unknown as { selectPlan: (item: PlanHistoryItem) => Promise<void> }
+    await vm.selectPlan(historyRows[1])
+    await flushPromises()
+    expect(mocks.getCurrentPlan).toHaveBeenLastCalledWith(3)
+    expect(wrapper.text()).toContain('未来周计划 · 周起始 2027-01-25')
+  })
+})
+
+describe('StudentGrowthPlan 完整训练计划滚动查看', () => {
+  function calendarSession(overrides: Partial<SessionView> & Pick<SessionView, 'id' | 'date' | 'startTime' | 'name'>): SessionView {
+    return {
+      day: 2,
+      slot: 'EVENING',
+      templateCode: 'SPRINT_STARTS',
+      templateVersion: 1,
+      category: 'SPEED',
+      durationMinutes: 15,
+      intensityLow: 4,
+      intensityHigh: 6,
+      venue: 'TRACK',
+      equipment: [],
+      reason: '',
+      status: 'SCHEDULED',
+      version: 1,
+      alternatives: [],
+      description: '',
+      instructions: '',
+      warmup: '',
+      cooldown: '',
+      stopTips: '',
+      source: 'ALGORITHM',
+      log: null,
+      ...overrides,
+    }
+  }
+
+  function historyItem(id: number, weekStart: string): PlanHistoryItem {
+    return {
+      id,
+      weekStart,
+      goalItemCode: 'run50',
+      goalItemName: '50 米跑',
+      status: 'ACTIVE',
+      version: 1,
+      confirmedAt: `${weekStart}T10:00:00`,
+    }
+  }
+
+  it('按全部计划周范围加载课次，完整训练计划区域可上下滚动查看所有计划周', async () => {
+    const historyRows = [
+      historyItem(1, '2026-12-28'),
+      historyItem(2, '2027-01-04'),
+      historyItem(3, '2027-01-25'),
+    ]
+    const sessions = [
+      calendarSession({ id: 6, date: '2027-01-28', startTime: '19:00', name: '原地摆臂节奏练习' }),
+      calendarSession({ id: 1, date: '2026-12-29', startTime: '19:00', name: '起跑反应练习', status: 'CANCELLED' }),
+      calendarSession({ id: 5, date: '2027-01-26', startTime: '19:00', name: '起跑反应练习' }),
+      calendarSession({ id: 2, date: '2026-12-31', startTime: '19:00', name: '原地摆臂节奏练习' }),
+      calendarSession({ id: 4, date: '2027-01-07', startTime: '19:00', name: '原地摆臂节奏练习' }),
+      calendarSession({ id: 3, date: '2027-01-05', startTime: '19:00', name: '起跑反应练习' }),
+    ]
+    const wrapper = await mountPlan({}, { currentPlan: plan(), history: historyRows, calendar: sessions })
+
+    expect(mocks.listPlanCalendar).toHaveBeenCalledTimes(1)
+    expect(mocks.listPlanCalendar).toHaveBeenCalledWith('2026-12-28', '2027-02-07')
+    expect(wrapper.text()).toContain('完整训练计划')
+    expect(wrapper.text()).toContain('共 6 个课次')
+    const scroll = wrapper.find('.calendar-scroll')
+    expect(scroll.exists()).toBe(true)
+    expect(scroll.attributes('aria-label')).toContain('可上下滚动')
+    const cells = wrapper.findAll('.calendar-cell')
+    expect(cells).toHaveLength(6)
+    expect(cells[0].text()).toContain('12-29')
+    expect(cells[5].text()).toContain('01-28')
+    expect(scroll.text()).toContain('01-26')
+  })
+
+  it('计划周跨度超过 60 天时按段请求并保持每段不超过接口上限', async () => {
+    const wrapper = await mountPlan(
+      {},
+      {
+        currentPlan: plan(),
+        history: [historyItem(1, '2026-12-28'), historyItem(2, '2027-04-05')],
+      },
+    )
+
+    expect(mocks.listPlanCalendar).toHaveBeenCalledTimes(2)
+    expect(mocks.listPlanCalendar).toHaveBeenNthCalledWith(1, '2026-12-28', '2027-01-10')
+    expect(mocks.listPlanCalendar).toHaveBeenNthCalledWith(2, '2027-04-05', '2027-04-18')
+    expect(wrapper.find('.calendar-scroll').exists()).toBe(false)
+  })
+})
+
+describe('StudentGrowthPlan 课次详情弹窗', () => {
+  it('卡片不再内联展开长详情，点击查看详情后在弹窗展示动作说明、热身、放松与停止提示', async () => {
+    const session = {
+      id: 72,
+      templateId: 1,
+      templateCode: 'SPRINT_STARTS',
+      templateVersion: 1,
+      name: '起跑反应练习',
+      category: 'SPEED',
+      date: '2026-12-29',
+      day: 2,
+      slot: 'EVENING',
+      startTime: '19:00',
+      durationMinutes: 15,
+      intensityLow: 4,
+      intensityHigh: 6,
+      venue: '田径场',
+      equipment: [],
+      reason: '目标项目为50 米跑；单次 15 分钟 ≤ 上限 20 分钟',
+      status: 'CANCELLED',
+      version: 1,
+      alternatives: [],
+      description: '在跑道或空地练习听信号起跑与前三步加速。',
+      instructions: '听信号后快速摆臂起跑',
+      warmup: '慢跑热身 5 分钟',
+      cooldown: '慢走放松',
+      stopTips: '如有不适立即停止并告知教师',
+      source: 'ALGORITHM',
+      log: null,
+    }
+    const wrapper = await mountPlan(
+      {},
+      { currentPlan: plan({ status: 'CANCELLED', editable: false, sessions: [session] }) },
+    )
+    expect(wrapper.find('.session-card__detail').exists()).toBe(false)
+    expect(wrapper.find('.session-card__why').exists()).toBe(false)
+    const detailButton = wrapper.findAll('button').find((b) => b.text().includes('查看详情'))
+    expect(detailButton).toBeTruthy()
+    await detailButton!.trigger('click')
+    await flushPromises()
+    await nextTick()
+    const vm = wrapper.vm as unknown as { sessionDetailDialog: boolean; sessionDetailSession: typeof session | null }
+    expect(vm.sessionDetailDialog).toBe(true)
+    expect(vm.sessionDetailSession?.id).toBe(72)
+    expect(document.body.textContent).toContain('课次详情 · 起跑反应练习')
+    expect(document.body.textContent).toContain('听信号后快速摆臂起跑')
+    expect(document.body.textContent).toContain('慢跑热身 5 分钟')
+    expect(document.body.textContent).toContain('慢走放松')
+    expect(document.body.textContent).toContain('如有不适立即停止并告知教师')
+  })
+})
+
+describe('StudentGrowthPlan 预览条件按钮', () => {
+  it('点击后按钮变灰并展开定位，再次点击同一按钮收起，按钮保留且恢复普通样式', async () => {
+    const scrollIntoView = vi.fn()
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    })
+    try {
+      const wrapper = await mountPlan({}, { currentPlan: plan() })
+      const buttonByText = (text: string) =>
+        wrapper.findAll('button').find((b) => b.text().replace(/\s+/g, '') === text)
+
+      const toggle = buttonByText('查看预览条件')
+      expect(toggle).toBeTruthy()
+      expect(wrapper.find('.preview-block').exists()).toBe(false)
+
+      await toggle!.trigger('click')
+      await nextTick()
+
+      const active = buttonByText('查看预览条件')
+      expect(active).toBeTruthy()
+      expect(active!.classes()).toContain('preview-conditions-btn--active')
+      expect(active!.attributes('aria-pressed')).toBe('true')
+      expect(wrapper.find('.preview-block').exists()).toBe(true)
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      expect(scrollIntoView.mock.instances[0]).toBe(wrapper.find('.preview-block').element)
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+
+      // 再次点击激活按钮：收起预览条件，按钮仍保留并恢复普通样式，不额外滚动
+      await active!.trigger('click')
+      await nextTick()
+      expect(wrapper.find('.preview-block').exists()).toBe(false)
+      const collapsed = buttonByText('查看预览条件')
+      expect(collapsed).toBeTruthy()
+      expect(collapsed!.classes()).not.toContain('preview-conditions-btn--active')
+      expect(collapsed!.attributes('aria-pressed')).toBe('false')
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+
+      // 收起后再次点击可重新展开并定位
+      await collapsed!.trigger('click')
+      await nextTick()
+      expect(wrapper.find('.preview-block').exists()).toBe(true)
+      expect(buttonByText('查看预览条件')!.classes()).toContain('preview-conditions-btn--active')
+      expect(scrollIntoView).toHaveBeenCalledTimes(2)
+
+      // 预览表单内的「收起」按钮同样生效，顶部按钮保留并恢复普通样式
+      await buttonByText('收起')!.trigger('click')
+      await nextTick()
+      expect(wrapper.find('.preview-block').exists()).toBe(false)
+      const reset = buttonByText('查看预览条件')
+      expect(reset).toBeTruthy()
+      expect(reset!.classes()).not.toContain('preview-conditions-btn--active')
+      expect(reset!.attributes('aria-pressed')).toBe('false')
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, 'scrollIntoView', original)
+      else Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    }
   })
 })

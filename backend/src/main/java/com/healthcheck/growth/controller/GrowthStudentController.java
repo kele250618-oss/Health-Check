@@ -83,9 +83,9 @@ public class GrowthStudentController {
     }
 
     @GetMapping("/plans/current")
-    public ResponseEntity<PlanDtos.PlanView> current() {
+    public ResponseEntity<PlanDtos.PlanView> current(@RequestParam(required = false) Long planId) {
         accessService.requireEnabled();
-        PlanDtos.PlanView view = planService.current(me());
+        PlanDtos.PlanView view = planService.current(me(), planId);
         return view == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(view);
     }
 

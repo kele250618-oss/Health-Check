@@ -16,6 +16,8 @@ public class PlanPreview {
     private String requestDigest;
     private String requestJson;
     private String resultJson;
+    private Long prescriptionId;
+    private String prescriptionSnapshot;
     private Boolean feasible;
     private String status;
     private String idempotencyKey;

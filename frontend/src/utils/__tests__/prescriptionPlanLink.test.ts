@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { FittVpDraft, PrescriptionView } from '@/api/ext'
 import {
   PRESCRIPTION_PLAN_ACTIVE_NOTICE,
+  PRESCRIPTION_PLAN_DEFAULT_SLOT,
   PRESCRIPTION_PLAN_PREFILL_NOTICE,
   buildPrescriptionPlanPrefill,
+  defaultPrescriptionPlanDays,
   parsePrescriptionPlanId,
   prescriptionPlanBlockReason,
 } from '@/utils/prescriptionPlanLink'
@@ -67,14 +69,30 @@ describe('处方草案联动周计划：prescriptionId 与安全预填规则', (
     expect(prescriptionPlanBlockReason(prescription({ fittVpDraft: null }))).toBe('NO_DRAFT')
   })
 
-  it('预填 focusItems[0]、sessionsPerWeek 与 minutesHigh，且只使用首个关注项目', () => {
+  it('预填 focusItems[0]、sessionsPerWeek、minutesHigh，并自动带入默认可用星期与晚上时段', () => {
     expect(buildPrescriptionPlanPrefill(prescription(), ['run50', 'jump'])).toEqual({
       focus: 'run50',
       focusRequested: 'run50',
       focusAvailable: true,
       targetSessions: 3,
       maxMinutes: 45,
+      days: [1, 3, 5],
+      slot: 'EVENING',
     })
+    expect(PRESCRIPTION_PLAN_DEFAULT_SLOT).toBe('EVENING')
+  })
+
+  it('默认可用星期按每周次数 1–7 错开并留出恢复间隔，异常值按 1–7 钳制', () => {
+    expect(defaultPrescriptionPlanDays(1)).toEqual([3])
+    expect(defaultPrescriptionPlanDays(2)).toEqual([2, 4])
+    expect(defaultPrescriptionPlanDays(3)).toEqual([1, 3, 5])
+    expect(defaultPrescriptionPlanDays(4)).toEqual([1, 2, 4, 6])
+    expect(defaultPrescriptionPlanDays(5)).toEqual([1, 2, 3, 5, 6])
+    expect(defaultPrescriptionPlanDays(6)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(defaultPrescriptionPlanDays(7)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(defaultPrescriptionPlanDays(0)).toEqual([3])
+    expect(defaultPrescriptionPlanDays(99)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(defaultPrescriptionPlanDays(Number.NaN)).toEqual([2, 4])
   })
 
   it('关注项目不在当前可选列表、为空或列表尚未加载时留空，数值仍按边界钳制', () => {
@@ -150,7 +168,7 @@ describe('处方草案联动周计划：prescriptionId 与安全预填规则', (
 
   it('顶部提示文案与需求约定一致', () => {
     expect(PRESCRIPTION_PLAN_PREFILL_NOTICE).toBe(
-      '已按教师审核通过的处方草案预填目标与时长；最终课表仍由已审核动作模板与规则算法生成，请补充本周有空时段与器材后点击预览。',
+      '已按教师审核通过的训练指南自动带入关注项目、每周次数、单次时长上限与默认可用时段，并直接生成计划预览；如需调整时段、场地或器材可修改后重新预览，确认后才会生成本周计划。',
     )
     expect(PRESCRIPTION_PLAN_ACTIVE_NOTICE).toContain('本周已有生效中的训练计划（ACTIVE）')
     expect(PRESCRIPTION_PLAN_ACTIVE_NOTICE).toContain('下周')

@@ -1,0 +1,141 @@
+{
+  "at": "2027-01-01T16:45:04.187Z",
+  "base": "http://127.0.0.1:18080/api/v1",
+  "login": "student_a",
+  "testId": 9903,
+  "ruleSet": "GB_2014 v1",
+  "groupCode": "UG1_M",
+  "profileTotal": 74.2,
+  "dimScores": {
+    "SPEED": 70,
+    "EXPLOSIVE": 50,
+    "ENDURANCE": 74,
+    "FLEXIBILITY": 76,
+    "STRENGTH": 68
+  },
+  "ok": true,
+  "passed": 24,
+  "total": 24,
+  "checks": [
+    {
+      "name": "A0 GET /growth/me/profile 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "A1 规则集为 GB_2014 v1",
+      "ok": true,
+      "detail": "GB_2014 v1"
+    },
+    {
+      "name": "A2 非演示规则（demo=false）",
+      "ok": true,
+      "detail": "demo=false"
+    },
+    {
+      "name": "A3 国标分组为 UG1_M（大一男）",
+      "ok": true,
+      "detail": "group=UG1_M"
+    },
+    {
+      "name": "A4 批次为 2026 年秋季学期体质健康测试（国家学生体质健康标准）",
+      "ok": true,
+      "detail": "2026 年秋季学期体质健康测试（国家学生体质健康标准）"
+    },
+    {
+      "name": "B1 五维代码与顺序固定",
+      "ok": true,
+      "detail": "SPEED,EXPLOSIVE,ENDURANCE,FLEXIBILITY,STRENGTH"
+    },
+    {
+      "name": "B2 五维全部 MEASURED（无「未测」）",
+      "ok": true,
+      "detail": "速度:MEASURED 爆发力:MEASURED 耐力:MEASURED 柔韧性:MEASURED 力量:MEASURED"
+    },
+    {
+      "name": "B3 SPEED run50 原始值 8 → 70 分",
+      "ok": true,
+      "detail": "value=8s points=70 range=[8, 8.2) ruleId=41"
+    },
+    {
+      "name": "B3 EXPLOSIVE jump 原始值 205 → 50 分",
+      "ok": true,
+      "detail": "value=205cm points=50 range=[203, 208) ruleId=78"
+    },
+    {
+      "name": "B3 ENDURANCE run1000 原始值 240 → 72 分",
+      "ok": true,
+      "detail": "value=240s points=72 range=[238, 243) ruleId=118"
+    },
+    {
+      "name": "B3 ENDURANCE vital_capacity 原始值 4100 → 76 分",
+      "ok": true,
+      "detail": "value=4100mL points=76 range=[4060, 4180) ruleId=25"
+    },
+    {
+      "name": "B3 FLEXIBILITY sit_reach 原始值 15.2 → 76 分",
+      "ok": true,
+      "detail": "value=15.2cm points=76 range=[14.9, 16.3) ruleId=66"
+    },
+    {
+      "name": "B3 STRENGTH pullup 原始值 12 → 68 分",
+      "ok": true,
+      "detail": "value=12次 points=68 range=[12, 13) ruleId=102"
+    },
+    {
+      "name": "B4 BODY 身体形态 BMI 22.2 kg/m² → 100 分（由身高 175 / 体重 68 派生）",
+      "ok": true,
+      "detail": "value=22.2kg/m² points=100 range=[17.9, 24]"
+    },
+    {
+      "name": "B5 五维画像得分 速度70 / 爆发力50 / 耐力74 / 柔韧性76 / 力量68",
+      "ok": true,
+      "detail": "{\"SPEED\":70,\"EXPLOSIVE\":50,\"ENDURANCE\":74,\"FLEXIBILITY\":76,\"STRENGTH\":68}"
+    },
+    {
+      "name": "C1 权重合计 = 1.00（GB 大学组男生权重）",
+      "ok": true,
+      "detail": "weightSum=1"
+    },
+    {
+      "name": "C2 加权贡献合计 = 总分 74.2（GB 等级：及格 60–79.9）",
+      "ok": true,
+      "detail": "Σcontribution=74.2 total=74.2"
+    },
+    {
+      "name": "D1 相对优势 = 肺活量(76) + 坐位体前屈(76)，无重复项",
+      "ok": true,
+      "detail": "vital_capacity,sit_reach"
+    },
+    {
+      "name": "D2 可关注薄弱 = 立定跳远(50)",
+      "ok": true,
+      "detail": "jump"
+    },
+    {
+      "name": "E1 与历史已发布成绩不可比（不同规则/分组/项目定义）",
+      "ok": true,
+      "detail": "暂无可比的历史已发布成绩（需分组、项目定义与评分规则版本一致），不显示变化。"
+    },
+    {
+      "name": "F1 模拟 50 米跑 8.0 → 7.9 秒：项目得分 70 → 72",
+      "ok": true,
+      "detail": "status=200 before=70 after=72 rule=[7.8, 8) s → 72.0 分"
+    },
+    {
+      "name": "F2 模拟后总分 74.2 → 74.6（+0.4）",
+      "ok": true,
+      "detail": "before=74.2 after=74.6 delta=0.4 weight=0.2"
+    },
+    {
+      "name": "F3 情景模拟不写回（persisted=false）",
+      "ok": true,
+      "detail": "persisted=false"
+    },
+    {
+      "name": "F4 模拟后重新拉取画像总分仍为 74.2（未污染真实成绩）",
+      "ok": true,
+      "detail": "total=74.2 testId=9903"
+    }
+  ]
+}

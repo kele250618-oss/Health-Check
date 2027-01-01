@@ -34,7 +34,7 @@ vi.mock('echarts/core', () => ({
   init: mocks.init,
   use: vi.fn(),
 }))
-vi.mock('echarts/charts', () => ({ BarChart: vi.fn(), LineChart: vi.fn() }))
+vi.mock('echarts/charts', () => ({ BarChart: vi.fn(), LineChart: vi.fn(), RadarChart: vi.fn() }))
 vi.mock('echarts/components', () => ({
   AriaComponent: vi.fn(),
   GridComponent: vi.fn(),

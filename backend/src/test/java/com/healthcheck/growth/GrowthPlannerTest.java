@@ -104,4 +104,41 @@ class GrowthPlannerTest {
         assertThat(result.conflictMessage()).contains("可用时段不足");
         assertThat(result.notes()).anyMatch(n -> n.contains("仅能安排 1 次"));
     }
+
+    @Test
+    @DisplayName("精确日期时间区间：按所选年月日时分秒排课，保留秒级开始时间并派生半天时段")
+    void exactDateTimeWindowsPreserveSeconds() {
+        PlanPlanner.PlannerRequest request = new PlanPlanner.PlannerRequest("run50", "50 米跑", WEEK_START,
+                List.of(), 20, Set.of(), "TRACK", 2,
+                List.of(
+                        new PlanPlanner.TimeWindow(
+                                java.time.LocalDateTime.of(2026, 12, 22, 19, 0, 15),
+                                java.time.LocalDateTime.of(2026, 12, 22, 19, 40, 15)),
+                        new PlanPlanner.TimeWindow(
+                                java.time.LocalDateTime.of(2026, 12, 24, 7, 30, 45),
+                                java.time.LocalDateTime.of(2026, 12, 24, 8, 10, 45))));
+        PlanPlanner.PlanResult result = PlanPlanner.plan(request, run50Templates());
+
+        assertThat(result.feasible()).isTrue();
+        assertThat(result.sessions()).hasSize(2);
+        assertThat(result.sessions().get(0).start()).isEqualTo(java.time.LocalDateTime.of(2026, 12, 22, 19, 0, 15));
+        assertThat(result.sessions().get(0).slot().slot()).isEqualTo("EVENING");
+        assertThat(result.sessions().get(1).start()).isEqualTo(java.time.LocalDateTime.of(2026, 12, 24, 7, 30, 45));
+        assertThat(result.sessions().get(1).slot().slot()).isEqualTo("MORNING");
+    }
+
+    @Test
+    @DisplayName("精确日期时间区间：短于所有可用模板的区间不排课并返回 WINDOW_TOO_SHORT")
+    void exactWindowTooShortIsUnfilled() {
+        PlanPlanner.PlannerRequest request = new PlanPlanner.PlannerRequest("run50", "50 米跑", WEEK_START,
+                List.of(), 20, Set.of(), "TRACK", 1,
+                List.of(new PlanPlanner.TimeWindow(
+                        java.time.LocalDateTime.of(2026, 12, 22, 19, 0, 0),
+                        java.time.LocalDateTime.of(2026, 12, 22, 19, 8, 0))));
+        PlanPlanner.PlanResult result = PlanPlanner.plan(request, run50Templates());
+
+        assertThat(result.feasible()).isFalse();
+        assertThat(result.sessions()).isEmpty();
+        assertThat(result.unfilled()).anyMatch(u -> "WINDOW_TOO_SHORT".equals(u.reasonCode()));
+    }
 }

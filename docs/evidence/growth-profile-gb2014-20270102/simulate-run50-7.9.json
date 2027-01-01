@@ -1,0 +1,30 @@
+{
+  "testId": 9903,
+  "itemCode": "run50",
+  "itemName": "50 米跑",
+  "unit": "s",
+  "direction": "LOWER",
+  "fromValue": 8,
+  "toValue": 7.9,
+  "reachable": true,
+  "inputRule": "最多两位小数且大于零",
+  "beforePoints": 70,
+  "afterPoints": 72,
+  "beforeTotal": 74.2,
+  "afterTotal": 74.6,
+  "totalDelta": 0.4,
+  "beforeRuleText": "[8, 8.2) s → 70.0 分",
+  "afterRuleText": "[7.8, 8) s → 72.0 分",
+  "beforeRangeText": "[8, 8.2) s",
+  "afterRangeText": "[7.8, 8) s",
+  "weight": 0.2,
+  "beforeContribution": 14,
+  "afterContribution": 14.4,
+  "persisted": false,
+  "scenarioNote": "情景计算不写回任何数据，也不代表真实训练后的结果。",
+  "notes": [
+    "情景计算：仅替换该项目的原始值，并使用与正式评分相同的引擎重算全部结果；不写回成绩、报告或历史记录。",
+    "情景结果只表示“评分规则下会得多少分”，不预测训练效果。",
+    "计时类项目数值越小越好：按录入精度可达的最近百分位秒示例，欲跨过 8.00 秒档需填 7.99 秒。"
+  ]
+}

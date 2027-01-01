@@ -112,6 +112,8 @@ public class AppProperties {
         private String baseUrl = "https://restapi.amap.com/v5/place/around";
         /** 高德 v3 天气实况地址（桌面端小康天气代理，与周边搜索分开配置）。 */
         private String weatherBaseUrl = "https://restapi.amap.com/v3/weather/weatherInfo";
+        /** 高德 v3 逆地理编码地址：小析天气按浏览器定位坐标解析当地城市。 */
+        private String regeoBaseUrl = "https://restapi.amap.com/v3/geocode/regeo";
         /** 未传 adcode 时的默认校园城市行政区划代码（福州市）。 */
         private String defaultAdcode = "350100";
         private int timeoutSeconds = 8;

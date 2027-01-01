@@ -31,8 +31,19 @@ public class ExtAssistantController {
     }
 
     @GetMapping("/weather")
-    public AmapWeatherService.WeatherView weather(@RequestParam(required = false) String adcode) {
+    public AmapWeatherService.WeatherView weather(
+            @RequestParam(required = false) String adcode,
+            @RequestParam(required = false) Double longitude,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) String coordinateSystem) {
         SecurityUtils.requireUser();
+        if (longitude != null || latitude != null) {
+            if (longitude == null || latitude == null) {
+                throw com.healthcheck.common.ApiException.unprocessable(
+                        "INVALID_COORDINATES", "请同时提供经纬度（longitude/latitude）");
+            }
+            return weatherService.weatherByLocation(longitude, latitude, coordinateSystem);
+        }
         return weatherService.weather(adcode);
     }
 

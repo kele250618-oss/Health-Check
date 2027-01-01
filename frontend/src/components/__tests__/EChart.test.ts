@@ -94,6 +94,38 @@ describe('EChart 无障碍短/长描述与数据表回退', () => {
     wrapper.unmount()
   })
 
+  it('可折叠模式把长描述收为“查看详情”按钮，点击后浮层展示，不在容器内展开', async () => {
+    const description = '单项得分（共 9 项）：50 米跑得分 70.0 分；缺测项不绘制、不补 0。'
+    const wrapper = mountChart({
+      ariaLabel: '各评分项目得分条形图',
+      ariaDescription: description,
+      descriptionCollapsible: true,
+    })
+    const canvas = wrapper.find('[role="img"]')
+    const descId = canvas.attributes('aria-describedby')
+    expect(descId).toBeTruthy()
+    const srDesc = wrapper.find(`[id="${descId}"]`)
+    expect(srDesc.exists()).toBe(true)
+    expect(srDesc.classes()).toContain('echart__sr-only')
+    expect(wrapper.find('.echart__description').exists()).toBe(false)
+    const toggle = wrapper.findAll('button').find((button) => button.text().includes('查看详情'))
+    expect(toggle).toBeTruthy()
+    expect(wrapper.find('figure').classes()).toContain('echart--collapsible')
+    expect(toggle!.find('.echart__desc-arrow').exists()).toBe(true)
+    const popoverWrap = document.body.querySelector('.echart-desc-popover') as HTMLElement | null
+    const hiddenBeforeClick = !popoverWrap || getComputedStyle(popoverWrap).display === 'none' || popoverWrap.style.display === 'none'
+    expect(hiddenBeforeClick).toBe(true)
+
+    await toggle!.trigger('click')
+    await flushPromises()
+    await nextTick()
+    const popover = document.body.querySelector('.echart__description-popover')
+    expect(popover).not.toBeNull()
+    expect(popover?.textContent).toContain(description)
+    wrapper.unmount()
+    document.body.innerHTML = ''
+  })
+
   it('数据表按钮打开右侧抽屉，抽屉内展示 caption、表头、数据与空值占位，关闭后收起', async () => {
     const dataTable: ChartDataTable = {
       caption: '单项得分数据表（n=2）',

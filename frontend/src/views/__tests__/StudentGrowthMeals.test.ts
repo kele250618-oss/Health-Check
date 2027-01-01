@@ -236,6 +236,34 @@ describe('StudentGrowthMeals 外出就餐一等场景', () => {
     expect(text).toContain('默认 500 克（一碗）')
   })
 
+  it('外出就餐搜索与忌口过敏原合并为左右工具栏：左搜索、右过敏原', async () => {
+    const toolbar = wrapper.find('.outside-toolbar')
+    expect(toolbar.exists()).toBe(true)
+    expect(toolbar.classes()).toContain('hc-card')
+    const children = Array.from(toolbar.element.children)
+    expect(children[0].classList.contains('outside-search')).toBe(true)
+    expect(children[1].classList.contains('outside-avoid')).toBe(true)
+    expect(toolbar.find('.outside-search input').exists()).toBe(true)
+    expect(findButton(wrapper, '搜索').exists()).toBe(true)
+    expect(toolbar.find('.outside-avoid__label').text()).toBe('过敏原')
+    expect(toolbar.findAll('.outside-avoid .el-checkbox').length).toBeGreaterThan(0)
+    const clear = findButton(wrapper, '清除已选')
+    expect(clear.attributes('disabled')).toBeDefined()
+
+    const peanut = toolbar.findAll('.outside-avoid .el-checkbox').find((c) => c.text().includes('花生'))
+    const soy = toolbar.findAll('.outside-avoid .el-checkbox').find((c) => c.text().includes('大豆'))
+    await peanut!.find('input').setValue(true)
+    await soy!.find('input').setValue(true)
+    await nextTick()
+    expect(toolbar.findAll('.outside-avoid .el-checkbox.is-checked').length).toBe(2)
+    expect(clear.attributes('disabled')).toBeUndefined()
+
+    await clear.trigger('click')
+    await nextTick()
+    expect(toolbar.findAll('.outside-avoid .el-checkbox.is-checked').length).toBe(0)
+    expect(clear.attributes('disabled')).toBeDefined()
+  })
+
   it('加入食物后按份量折算并合计，标记忌口时高亮命中过敏原，并提示信息不完整', async () => {
     const addButtons = wrapper.findAll('button').filter((b) => b.text().replace(/\s+/g, '') === '加入这一餐')
     expect(addButtons.length).toBe(2)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Calendar, Clock, EditPen, InfoFilled, RefreshRight, Warning } from '@element-plus/icons-vue'
@@ -35,7 +35,21 @@ import type {
 } from '@/api/growth'
 import { formatDateTime, formatScore, trimNumber } from '@/utils/format'
 import { emitXiaoXiPetEvent } from '@/utils/xiaoXiPetBus'
-import { GROWTH_STATUS_TONE, WEEKDAY_LABELS, genIdempotencyKey, outcomeLabel, planStatusLabel, todayIso } from '@/utils/growth'
+import {
+  GROWTH_STATUS_TONE,
+  WEEKDAY_LABELS,
+  addDays,
+  addMinutesToDateTime,
+  formatLocalDateTime,
+  genIdempotencyKey,
+  mondayOf,
+  outcomeLabel,
+  parseLocalDateTime,
+  planStatusLabel,
+  toApiDateTime,
+  todayIso,
+  toIsoDate,
+} from '@/utils/growth'
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 import {
   PRESCRIPTION_PLAN_ACTIVE_NOTICE,
@@ -57,6 +71,9 @@ const enabled = ref(true)
 const statusNote = ref('')
 const labels = ref<GrowthLabels | null>(null)
 const plan = ref<PlanView | null>(null)
+/** 用户在历史计划表中主动查看的计划 ID；为空时默认展示本周/最近计划。 */
+const viewingPlanId = ref<number | null>(null)
+const selectPlanLoading = ref<number | null>(null)
 const history = ref<PlanHistoryItem[]>([])
 const calendar = ref<SessionView[]>([])
 const profile = ref<ProfileResponse | null>(null)
@@ -65,27 +82,56 @@ const profile = ref<ProfileResponse | null>(null)
 const previewForm = reactive({
   focus: '',
   venue: 'TRACK',
-  days: [2, 4] as number[],
-  slot: 'EVENING',
+  weekStart: '' as string,
+  windows: [{ range: [] as string[] }],
   maxMinutes: 20,
   equipment: [] as string[],
   targetSessions: 2,
 })
+/** 每条时间区间的快捷时段预设：选择后自动填入推荐时间，仍可用时间区间选择器微调到秒。 */
+const PERIOD_PRESETS = [
+  { value: 'MORNING', label: '早上', start: '08:00:00', end: '09:00:00' },
+  { value: 'NOON', label: '中午', start: '12:00:00', end: '13:00:00' },
+  { value: 'EVENING', label: '晚上', start: '19:00:00', end: '20:00:00' },
+] as const
+const DEFAULT_TIME_RANGE: [string, string] = ['19:00:00', '20:00:00']
 const previewLoading = ref(false)
 const previewError = ref('')
 const preview = ref<PlanPreviewResponse | null>(null)
 const confirmLoading = ref(false)
 const idempotencyKey = ref('')
 const showPreviewForm = ref(false)
+/** 预览条件区块：点击「查看预览条件」展开后滚动定位到此处。 */
+const previewSectionRef = ref<HTMLElement | null>(null)
 /** 处方草案安全预填状态：仅由服务端重新拉取并校验后的 APPROVED + 非 HIGH 记录写入。 */
 const prescriptionPrefillApplied = ref(false)
 const prescriptionPrefillError = ref('')
 const prescriptionPrefillDetail = ref('')
 const prescriptionPrefillFocusMissing = ref(false)
+/** 已通过前端复验并用于本次预览/确认来源追溯的处方 ID；无效或未通过复核时保持 null。 */
+const activePrescriptionId = ref<number | null>(null)
 const prescriptionQueryPresent = computed(() => route.query.prescriptionId !== undefined)
 const activePlanNotice = computed(() =>
   plan.value?.status === 'ACTIVE' ? PRESCRIPTION_PLAN_ACTIVE_NOTICE : '',
 )
+const currentWeekStart = computed(() => mondayOf(isoDateOf(new Date())))
+const planWeekLabel = computed(() => {
+  if (!plan.value) return ''
+  if (plan.value.weekStart === currentWeekStart.value) return '本周计划'
+  return plan.value.weekStart > currentWeekStart.value ? '未来周计划' : '历史计划'
+})
+/** 所选计划周（预览返回的周起始优先，否则取表单选择）已有生效中的计划时，后端禁止重复创建，前端同步禁用确认并说明原因。 */
+const selectedPlanWeekStart = computed(() => preview.value?.weekStart || previewForm.weekStart)
+const planBlocksNewConfirm = computed(() => {
+  const current = plan.value
+  if (!current || (current.status !== 'ACTIVE' && current.status !== 'PAUSED')) return false
+  return !!selectedPlanWeekStart.value && current.weekStart === selectedPlanWeekStart.value
+})
+const existingPlanConfirmNotice = computed(() => {
+  if (!planBlocksNewConfirm.value || !plan.value) return ''
+  const label = plan.value.statusLabel || (plan.value.status === 'PAUSED' ? '已暂停' : '执行中')
+  return `所选计划周（${selectedPlanWeekStart.value || plan.value.weekStart}）已有生效中的训练计划（${label}），系统不会重复创建或静默覆盖；确认会被拒绝（409）。可切换至其他计划周生成预览，或直接在现有计划中改期、暂停或申请调整。`
+})
 const PRESCRIPTION_STATE_LABELS: Record<string, string> = {
   DRAFT: '待提交教师复核',
   PENDING_REVIEW: '待教师复核',
@@ -94,7 +140,6 @@ const PRESCRIPTION_STATE_LABELS: Record<string, string> = {
   REFERRAL_ONLY: '仅转诊建议',
 }
 
-const dayOptions = [1, 2, 3, 4, 5, 6, 7].map((d) => ({ value: d, label: WEEKDAY_LABELS[d] }))
 const venueOptions = computed(() => Object.entries(labels.value?.venues || { TRACK: '田径场', GYM: '健身房', FIELD: '操场/空地', DORM: '宿舍/室内' }).map(([value, label]) => ({ value, label })))
 const equipmentOptions = computed(() =>
   Object.entries(labels.value?.equipment || {})
@@ -118,26 +163,29 @@ const focusOptions = computed(() => {
 /** 清空处方派生预填，恢复页面默认的目标/时长，避免无效处方或越权链接留下任何参数。 */
 function resetPrescriptionPrefillValues() {
   previewForm.focus = ''
-  previewForm.targetSessions = PRESCRIPTION_PLAN_DEFAULT_SESSIONS
+  previewForm.venue = 'TRACK'
   previewForm.maxMinutes = PRESCRIPTION_PLAN_DEFAULT_MINUTES
+  previewForm.targetSessions = PRESCRIPTION_PLAN_DEFAULT_SESSIONS
   prescriptionPrefillApplied.value = false
   prescriptionPrefillDetail.value = ''
   prescriptionPrefillFocusMissing.value = false
+  activePrescriptionId.value = null
 }
 
 /**
- * 周计划页安全预填：
+ * 周计划页安全预填 + 一键生成计划草案：
  * 1) 仅从 query 读取 prescriptionId，重新调用现有学生端处方接口；
  * 2) 接口按当前会话校验处方关联体测记录归属，失败（403/404）时不预填；
- * 3) 只有 state=APPROVED 且 screeningLevel!==HIGH 且有草案时才预填关注项目/次数/时长；
- * 4) 数值钳制后写入表单，只预填、不自动预览或提交，最终仍走 PlanPlanner 预览与人工确认。
+ * 3) 只有 state=APPROVED 且 screeningLevel!==HIGH 且有草案时才预填关注项目/次数/时长，并按次数自动带入默认可用星期与晚上时段；
+ * 4) 预填完成后由 loadAll 直接触发一次预览（携带 prescriptionId），仍不自动提交确认，最终需学生确认或调整。
+ * 返回 true 表示已成功预填且具备自动触发预览的条件。
  */
-async function loadPrescriptionPrefillFromRoute() {
+async function loadPrescriptionPrefillFromRoute(): Promise<boolean> {
   const id = parsePrescriptionPlanId(route.query.prescriptionId)
   if (id === null) {
     resetPrescriptionPrefillValues()
     prescriptionPrefillError.value = '处方链接中的 prescriptionId 无效，未预填任何计划参数；请从处方页重新进入或手动填写。'
-    return
+    return false
   }
 
   let prescription: PrescriptionView
@@ -150,7 +198,7 @@ async function loadPrescriptionPrefillFromRoute() {
     } else {
       prescriptionPrefillError.value = '处方复核状态校验失败，未预填任何计划参数；请稍后重试或手动填写。'
     }
-    return
+    return false
   }
 
   const block = prescriptionPlanBlockReason(prescription)
@@ -164,7 +212,7 @@ async function loadPrescriptionPrefillFromRoute() {
       const stateLabel = PRESCRIPTION_STATE_LABELS[prescription.state] || prescription.state
       prescriptionPrefillError.value = `该处方当前为「${stateLabel}」，尚未通过教师复核，不能用于预填本周计划。`
     }
-    return
+    return false
   }
 
   const prefill = buildPrescriptionPlanPrefill(
@@ -174,17 +222,25 @@ async function loadPrescriptionPrefillFromRoute() {
   previewForm.focus = prefill.focus
   previewForm.targetSessions = prefill.targetSessions
   previewForm.maxMinutes = prefill.maxMinutes
+  // 默认场地设为「任意场地」，与自动带入的日期时间区间一起提高一键预览可行性；学生可在表单中调整。
+  previewForm.venue = 'ANY'
+  activePrescriptionId.value = id
   prescriptionPrefillApplied.value = true
   prescriptionPrefillFocusMissing.value = !prefill.focus
 
+  const daysLabel = prefill.days.map((day) => WEEKDAY_LABELS[day]).join('、')
+  const slotLabel = slotOptions.value.find((option) => option.value === prefill.slot)?.label || '晚上'
   if (prefill.focus) {
     const focusLabel = focusOptions.value.find((option) => option.value === prefill.focus)?.label || prefill.focus
-    prescriptionPrefillDetail.value = `关注项目「${focusLabel}」、每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟已预填；请补充本周可用时段、场地与器材。`
-  } else if (prefill.focusRequested) {
-    prescriptionPrefillDetail.value = `处方关注项目「${prefill.focusRequested}」不在当前可选项目列表中，已留空，请手动选择；已预填每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟。`
-  } else {
-    prescriptionPrefillDetail.value = `处方未提供关注项目，已留空，请手动选择；已预填每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟。`
+    prescriptionPrefillDetail.value = `关注项目「${focusLabel}」、每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟，参考可用时段「${daysLabel} ${slotLabel}」已自动带入日期时间区间；正在生成预览，可确认或调整条件后重新预览。`
+    return true
   }
+  if (prefill.focusRequested) {
+    prescriptionPrefillDetail.value = `处方关注项目「${prefill.focusRequested}」不在当前可选项目列表中，已留空，请手动选择；已预填每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟与参考可用时段「${daysLabel} ${slotLabel}」。`
+  } else {
+    prescriptionPrefillDetail.value = `处方未提供关注项目，已留空，请手动选择；已预填每周 ${prefill.targetSessions} 次、单次上限 ${prefill.maxMinutes} 分钟与参考可用时段「${daysLabel} ${slotLabel}」。`
+  }
+  return false
 }
 
 const focusReason = computed(() => {
@@ -221,12 +277,21 @@ const logForm = reactive({
   discomfort: false,
 })
 
+// ---------- 课次详情弹窗 ----------
+const sessionDetailDialog = ref(false)
+const sessionDetailSession = ref<SessionView | null>(null)
+
+function openSessionDetail(s: SessionView) {
+  sessionDetailSession.value = s
+  sessionDetailDialog.value = true
+}
+
 // ---------- 改期弹窗 ----------
 const rescheduleDialog = ref(false)
 const rescheduleSessionTarget = ref<SessionView | null>(null)
 const rescheduleSubmitting = ref(false)
 const rescheduleError = ref('')
-const rescheduleForm = reactive({ newDate: '', slot: 'EVENING' })
+const rescheduleForm = reactive({ range: [] as string[] })
 
 // ---------- 调整弹窗 ----------
 const adjustDialog = ref(false)
@@ -258,7 +323,299 @@ const pauseForm = reactive({ reasonCode: 'MANUAL', note: '' })
 const resumeSubmitting = ref(false)
 
 async function loadPlan() {
-  plan.value = await getCurrentPlan()
+  plan.value = await getCurrentPlan(viewingPlanId.value ?? undefined)
+}
+
+function sortSessionsByDateTime(list: SessionView[]): SessionView[] {
+  return list
+    .slice()
+    .sort((a, b) => (a.date === b.date ? a.startTime.localeCompare(b.startTime) : a.date.localeCompare(b.date)))
+}
+
+/**
+ * 读取全部已生成计划的课次：按历史计划周范围分段请求日历接口（每段不超过后端 60 天上限），
+ * 合并去重后按日期时间排序，供「完整训练计划」滚动区展示。
+ */
+async function loadCompleteCalendar(items: PlanHistoryItem[]): Promise<SessionView[]> {
+  const weekStarts = Array.from(new Set(items.map((item) => item.weekStart).filter(Boolean))).sort()
+  if (!weekStarts.length) return sortSessionsByDateTime(await listPlanCalendar())
+  const chunks: string[][] = []
+  let chunk: string[] = []
+  for (const weekStart of weekStarts) {
+    // 每个计划周最多可改期顺延到下周结束（weekStart + 13）；一个请求的总跨度不超过 60 天。
+    if (chunk.length && addDays(weekStart, 13) > addDays(chunk[0], 60)) {
+      chunks.push(chunk)
+      chunk = []
+    }
+    chunk.push(weekStart)
+  }
+  if (chunk.length) chunks.push(chunk)
+  try {
+    const lists = await Promise.all(
+      chunks.map((weeks) => listPlanCalendar(weeks[0], addDays(weeks[weeks.length - 1], 13))),
+    )
+    const deduped = new Map<number, SessionView>()
+    lists.flat().forEach((session) => deduped.set(session.id, session))
+    return sortSessionsByDateTime([...deduped.values()])
+  } catch {
+    // 扩展范围请求异常时退回默认日历范围，避免整个计划页加载失败。
+    return sortSessionsByDateTime(await listPlanCalendar())
+  }
+}
+
+/** 从历史计划列表查看指定计划详情，不覆盖或删除其他周计划。 */
+async function selectPlan(item: PlanHistoryItem) {
+  if (selectPlanLoading.value !== null) return
+  selectPlanLoading.value = item.id
+  try {
+    const view = await getCurrentPlan(item.id)
+    if (view) {
+      plan.value = view
+      viewingPlanId.value = view.id
+    }
+  } catch (e) {
+    ElMessage.error(e instanceof ApiError ? e.message : '读取该训练计划失败，请稍后重试')
+  } finally {
+    selectPlanLoading.value = null
+  }
+}
+
+// ---------- 日期时间区间辅助 ----------
+function isoDateOf(date: Date): string {
+  return toIsoDate(date)
+}
+
+function validateWeekStart(weekStart: string, now: Date): string {
+  const date = parseLocalDateTime(`${weekStart} 00:00:00`)
+  if (!date) return '请选择计划周起始日期'
+  if (date.getDay() !== 1) return '计划周起始日期必须为周一'
+  const currentMonday = mondayOf(isoDateOf(now))
+  if (weekStart < currentMonday) return `计划周起始不能早于本周（${currentMonday}）`
+  const maxWeek = addDays(currentMonday, 84)
+  if (weekStart > maxWeek) return `计划周起始最多可选择未来 12 周内（至 ${maxWeek}）`
+  const currentPlan = plan.value
+  if (
+    currentPlan &&
+    (currentPlan.status === 'ACTIVE' || currentPlan.status === 'PAUSED') &&
+    currentPlan.weekStart > weekStart
+  ) {
+    return `所选周早于已生效计划的周起始（${currentPlan.weekStart}），请选择更晚的周`
+  }
+  return ''
+}
+
+function disabledWeekStart(date: Date): boolean {
+  if (date.getDay() !== 1) return true
+  const iso = isoDateOf(date)
+  const currentMonday = mondayOf(isoDateOf(new Date()))
+  return iso < currentMonday || iso > addDays(currentMonday, 84)
+}
+
+function futurePreviewWindows(weekStart: string, now: Date, count: number): string[][] {
+  const today = isoDateOf(now)
+  const preferredOffsets = [1, 3, 5, 6, 0, 2, 4]
+  const allOffsets = [0, 1, 2, 3, 4, 5, 6]
+  const seen = new Set<number>()
+  const ordered: number[] = []
+  for (const offset of [...preferredOffsets, ...allOffsets]) {
+    if (!seen.has(offset)) {
+      seen.add(offset)
+      ordered.push(offset)
+    }
+  }
+  const result: string[][] = []
+  for (const offset of ordered) {
+    if (result.length >= count) break
+    const date = addDays(weekStart, offset)
+    if (date < today) continue
+    const start = parseLocalDateTime(`${date} 19:00:00`)
+    if (!start || start.getTime() <= now.getTime()) continue
+    const end = new Date(start.getTime() + 60 * 60 * 1000)
+    result.push([formatLocalDateTime(start), formatLocalDateTime(end)])
+  }
+  result.sort((a, b) => a[0].localeCompare(b[0]))
+  return result
+}
+
+/** 重置预览排期默认值：若所选周已有生效计划，则自动跳到下一周，避免再次确认时被 409 拦截。 */
+function resetPreviewScheduleDefaults() {
+  const now = new Date()
+  const currentMonday = mondayOf(isoDateOf(now))
+  const count = Math.max(1, Math.min(7, previewForm.targetSessions || 2))
+  const currentPlan = plan.value
+  let weekStart = currentMonday
+  if (currentPlan && (currentPlan.status === 'ACTIVE' || currentPlan.status === 'PAUSED')) {
+    const activeWeek = currentPlan.weekStart && currentPlan.weekStart >= currentMonday ? currentPlan.weekStart : currentMonday
+    weekStart = addDays(activeWeek, 7)
+  }
+  let windows = futurePreviewWindows(weekStart, now, count)
+  if (windows.length < count) {
+    const nextWeek = addDays(weekStart, 7)
+    const nextWindows = futurePreviewWindows(nextWeek, now, count)
+    if (nextWindows.length >= count) {
+      weekStart = nextWeek
+      windows = nextWindows
+    }
+  }
+  previewForm.weekStart = weekStart
+  previewForm.windows = (windows.length ? windows : [[]])
+    .map((range) => ({ range: range.length === 2 ? [...range] : [] }))
+}
+
+function normalizeTimeValue(value: unknown): string {
+  const text = typeof value === 'string' ? value.trim() : ''
+  const match = text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
+  if (!match) return ''
+  const hh = match[1].padStart(2, '0')
+  const mm = match[2]
+  const ss = match[3] || '00'
+  return `${hh}:${mm}:${ss}`
+}
+
+/** 读取某一行区间的时间部分（HH:mm:ss）；行未填写时返回空数组。 */
+function windowTimes(index: number): string[] {
+  const range = previewForm.windows[index]?.range
+  if (!range || range.length !== 2 || !range[0] || !range[1]) return []
+  const start = normalizeTimeValue(range[0].slice(11))
+  const end = normalizeTimeValue(range[1].slice(11))
+  return start && end ? [start, end] : []
+}
+
+function windowDateValue(index: number): string {
+  const range = previewForm.windows[index]?.range
+  if (!range || !range[0]) return ''
+  return range[0].slice(0, 10)
+}
+
+/** 选择周几后，日期自动跳动到该周起始对应的那一天，并保留当前时间。 */
+function windowWeekday(index: number): number | null {
+  const date = windowDateValue(index)
+  if (!date || !previewForm.weekStart) return null
+  const offset = [0, 1, 2, 3, 4, 5, 6].find((idx) => addDays(previewForm.weekStart, idx) === date)
+  return offset === undefined ? null : offset
+}
+
+function windowPeriod(index: number): string {
+  const times = windowTimes(index)
+  const preset = PERIOD_PRESETS.find((p) => p.start === times[0] && p.end === times[1])
+  return preset?.value || ''
+}
+
+function invalidatePreviewOnScheduleEdit() {
+  preview.value = null
+  previewError.value = ''
+}
+
+function setWindowDate(index: number, date: string | null) {
+  if (!date || !previewForm.windows[index]) return
+  const times = windowTimes(index)
+  const [start, end] = times.length === 2 ? times : DEFAULT_TIME_RANGE
+  previewForm.windows[index].range = [`${date} ${start}`, `${date} ${end}`]
+  invalidatePreviewOnScheduleEdit()
+}
+
+function setWindowWeekday(index: number, offset: number | null) {
+  if (offset === null || offset === undefined || !previewForm.weekStart) return
+  setWindowDate(index, addDays(previewForm.weekStart, offset))
+}
+
+function setWindowTimes(index: number, value: string[] | null) {
+  if (!Array.isArray(value) || value.length !== 2 || !previewForm.windows[index]) return
+  const start = normalizeTimeValue(value[0])
+  const end = normalizeTimeValue(value[1])
+  if (!start || !end) return
+  const date = windowDateValue(index) || previewForm.weekStart
+  if (!date) return
+  previewForm.windows[index].range = [`${date} ${start}`, `${date} ${end}`]
+  invalidatePreviewOnScheduleEdit()
+}
+
+function applyWindowPeriod(index: number, period: string) {
+  const preset = PERIOD_PRESETS.find((p) => p.value === period)
+  if (preset) setWindowTimes(index, [preset.start, preset.end])
+}
+
+function disabledWindowDate(date: Date): boolean {
+  if (!previewForm.weekStart) return false
+  const iso = isoDateOf(date)
+  return iso < previewForm.weekStart || iso > addDays(previewForm.weekStart, 6)
+}
+
+function onWeekStartChange(value: string) {
+  preview.value = null
+  previewError.value = ''
+  const now = new Date()
+  if (!value || validateWeekStart(value, now)) {
+    previewForm.windows = [{ range: [] }]
+    return
+  }
+  const count = Math.max(1, Math.min(7, previewForm.targetSessions || 2))
+  const windows = futurePreviewWindows(value, now, count)
+  previewForm.windows = (windows.length ? windows : [[]]).map((range) => ({
+    range: range.length === 2 ? [...range] : [],
+  }))
+}
+
+function addPreviewWindow() {
+  if (previewForm.windows.length >= 7) return
+  const weekStart = previewForm.weekStart || mondayOf(isoDateOf(new Date()))
+  const used = new Set<number>()
+  for (let i = 0; i < previewForm.windows.length; i += 1) {
+    const weekday = windowWeekday(i)
+    if (weekday !== null) used.add(weekday)
+  }
+  const offset = [1, 3, 5, 6, 0, 2, 4].find((candidate) => !used.has(candidate)) ?? 0
+  const date = addDays(weekStart, offset)
+  previewForm.windows.push({
+    range: [`${date} ${DEFAULT_TIME_RANGE[0]}`, `${date} ${DEFAULT_TIME_RANGE[1]}`],
+  })
+  invalidatePreviewOnScheduleEdit()
+}
+
+function removePreviewWindow(index: number) {
+  if (previewForm.windows.length <= 1) return
+  previewForm.windows.splice(index, 1)
+  invalidatePreviewOnScheduleEdit()
+}
+
+function validatePreviewSchedule(now: Date): string {
+  if (!previewForm.weekStart) return '请选择计划周起始日期'
+  const weekError = validateWeekStart(previewForm.weekStart, now)
+  if (weekError) return weekError
+  if (!previewForm.windows.length) return '请至少添加一个可用时间区间'
+  if (previewForm.windows.length > 7) return '最多可选择 7 个可用时间区间'
+  const weekEnd = addDays(previewForm.weekStart, 6)
+  const occupiedSlots = new Set<string>()
+  const accepted: Array<[number, number]> = []
+  for (let i = 0; i < previewForm.windows.length; i += 1) {
+    const range = previewForm.windows[i].range
+    if (!range || range.length !== 2 || !range[0] || !range[1]) {
+      return `第 ${i + 1} 个时间区间：请选择完整的开始与结束日期时间`
+    }
+    const start = parseLocalDateTime(range[0])
+    const end = parseLocalDateTime(range[1])
+    if (!start || !end) return `第 ${i + 1} 个时间区间：日期时间格式应为 YYYY-MM-DD HH:mm:ss`
+    if (start.getTime() >= end.getTime()) return `第 ${i + 1} 个时间区间：结束时间必须晚于开始时间`
+    const minutes = (end.getTime() - start.getTime()) / 60000
+    if (minutes < 15) return `第 ${i + 1} 个时间区间：每个区间至少 15 分钟`
+    if (minutes > 12 * 60) return `第 ${i + 1} 个时间区间：每个区间最长 12 小时`
+    if (range[0].slice(0, 10) < previewForm.weekStart || range[1].slice(0, 10) > weekEnd) {
+      return `第 ${i + 1} 个时间区间：必须完全位于所选计划周内（${previewForm.weekStart} 至 ${weekEnd}）`
+    }
+    if (start.getTime() < now.getTime()) return `第 ${i + 1} 个时间区间：开始时间不能早于当前时间`
+    const hour = Number(range[0].slice(11, 13))
+    const slot = hour < 12 ? 'MORNING' : hour < 18 ? 'AFTERNOON' : 'EVENING'
+    const slotKey = `${range[0].slice(0, 10)}|${slot}`
+    if (occupiedSlots.has(slotKey)) {
+      return `第 ${i + 1} 个时间区间：同一天同一时段（上午/下午/晚上）只能选择一个时间区间`
+    }
+    if (accepted.some(([startMs, endMs]) => start.getTime() < endMs && end.getTime() > startMs)) {
+      return `第 ${i + 1} 个时间区间：不能与其他时间区间重叠`
+    }
+    occupiedSlots.add(slotKey)
+    accepted.push([start.getTime(), end.getTime()])
+  }
+  return ''
 }
 
 async function loadAll() {
@@ -271,6 +628,8 @@ async function loadAll() {
   prescriptionPrefillError.value = ''
   prescriptionPrefillDetail.value = ''
   prescriptionPrefillFocusMissing.value = false
+  activePrescriptionId.value = null
+  viewingPlanId.value = null
   try {
     const status = await getGrowthStatus()
     enabled.value = status.enabled
@@ -287,7 +646,7 @@ async function loadAll() {
     }
     plan.value = await getCurrentPlan()
     history.value = await listPlanHistory()
-    calendar.value = await listPlanCalendar()
+    calendar.value = await loadCompleteCalendar(history.value)
     if (profileConsent && profileConsent.status === 'ACTIVE') {
       try {
         profile.value = await getProfile(null)
@@ -295,19 +654,22 @@ async function loadAll() {
         profile.value = null
       }
     }
+    let shouldAutoPreviewFromPrescription = false
     if (prescriptionQueryPresent.value) {
-      await loadPrescriptionPrefillFromRoute()
+      shouldAutoPreviewFromPrescription = await loadPrescriptionPrefillFromRoute()
     }
+    resetPreviewScheduleDefaults()
     if (!plan.value) {
       showPreviewForm.value = true
       // 带处方链接时只使用服务端校验后的预填值；若关注项目不可用则保持空白，绝不回退到画像默认项。
       if (!prescriptionQueryPresent.value && profile.value?.focusCandidates.length) {
         previewForm.focus = previewForm.focus || profile.value.focusCandidates[0].itemCode
       }
-      // 默认勾选最近两个可用日期（今天起今天与后天等）
-      if (previewForm.days.length === 0) previewForm.days = [2, 4]
     } else {
       showPreviewForm.value = false
+    }
+    if (shouldAutoPreviewFromPrescription && !plan.value && previewForm.focus && !planBlocksNewConfirm.value) {
+      await runPreview()
     }
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : '计划数据加载失败，请稍后重试'
@@ -316,34 +678,36 @@ async function loadAll() {
   }
 }
 
-function toggleDay(day: number) {
-  const idx = previewForm.days.indexOf(day)
-  if (idx >= 0) previewForm.days.splice(idx, 1)
-  else previewForm.days.push(day)
-  previewForm.days.sort((a, b) => a - b)
-}
-
 async function runPreview() {
   if (!previewForm.focus) {
     previewError.value = '请选择关注项目'
     return
   }
-  if (previewForm.days.length === 0) {
-    previewError.value = '请至少选择一个可用星期'
+  const scheduleError = validatePreviewSchedule(new Date())
+  if (scheduleError) {
+    previewError.value = scheduleError
     return
   }
   previewLoading.value = true
   previewError.value = ''
   preview.value = null
   try {
-    const availability = previewForm.days.map((day) => ({ day, slot: previewForm.slot }))
+    const availabilityWindows = previewForm.windows.map((item) => ({
+      startAt: toApiDateTime(item.range[0]),
+      endAt: toApiDateTime(item.range[1]),
+    }))
     preview.value = await previewPlan({
       focus: previewForm.focus,
       venue: previewForm.venue,
-      availability,
+      weekStart: previewForm.weekStart,
+      availabilityWindows,
       maxMinutes: previewForm.maxMinutes,
       equipment: previewForm.equipment,
       targetSessions: previewForm.targetSessions,
+      prescriptionId:
+        prescriptionPrefillApplied.value && activePrescriptionId.value !== null
+          ? activePrescriptionId.value
+          : undefined,
     })
     idempotencyKey.value = genIdempotencyKey()
   } catch (e) {
@@ -355,23 +719,38 @@ async function runPreview() {
 
 async function onConfirm() {
   if (!preview.value || confirmLoading.value) return
+  if (planBlocksNewConfirm.value) {
+    previewError.value = existingPlanConfirmNotice.value
+    return
+  }
   confirmLoading.value = true
   previewError.value = ''
   try {
     if (!idempotencyKey.value) idempotencyKey.value = genIdempotencyKey()
     const created = await confirmPlan({ previewId: preview.value.previewId, idempotencyKey: idempotencyKey.value })
-    ElMessage.success('计划已确认，已生成本周训练安排')
+    ElMessage.success(`计划已确认，已生成训练安排（周起始 ${created.weekStart}）`)
     plan.value = created
+    viewingPlanId.value = created.id
     preview.value = null
     showPreviewForm.value = false
     history.value = await listPlanHistory()
-    calendar.value = await listPlanCalendar()
+    calendar.value = await loadCompleteCalendar(history.value)
     const notices = created.notices || []
     if (notices.length) ElMessage.info(notices[0])
   } catch (e) {
-    previewError.value = e instanceof ApiError ? e.message : '确认计划失败，请稍后重试'
+    const message = e instanceof ApiError ? e.message : '确认计划失败，请稍后重试'
+    previewError.value = message
     if (e instanceof ApiError && e.status === 409) {
-      await loadAll()
+      // 409 不能调用 loadAll()：它会清空 previewError 并收起表单，导致用户以为“确认成功但没显示计划”。
+      ElMessage.error(message)
+      if (e.code === 'PLAN_ALREADY_EXISTS') {
+        await refreshPlanData()
+        previewError.value = message
+      } else {
+        await refreshPlanData()
+        preview.value = null
+        previewError.value = message
+      }
     }
   } finally {
     confirmLoading.value = false
@@ -381,7 +760,7 @@ async function onConfirm() {
 async function refreshPlanData() {
   await loadPlan()
   history.value = await listPlanHistory()
-  calendar.value = await listPlanCalendar()
+  calendar.value = await loadCompleteCalendar(history.value)
 }
 
 // ---------- 打卡反馈 ----------
@@ -480,26 +859,66 @@ async function applyAdjustFromLog(type: 'REST' | 'MANUAL') {
 }
 
 // ---------- 改期 ----------
+function endTimeOf(date: string | null | undefined, startTime: string | null | undefined, durationMinutes: number | null | undefined): string {
+  if (!date || !startTime || !durationMinutes) return ''
+  const full = addMinutesToDateTime(`${date} ${startTime}`, durationMinutes)
+  return full ? full.slice(11, 19) : ''
+}
+
 function openReschedule(session: SessionView) {
   rescheduleSessionTarget.value = session
-  rescheduleForm.newDate = session.date
-  rescheduleForm.slot = session.slot
+  const start = parseLocalDateTime(`${session.date} ${session.startTime}`)
+  if (start) {
+    const end = new Date(start.getTime() + session.durationMinutes * 60 * 1000)
+    rescheduleForm.range = [formatLocalDateTime(start), formatLocalDateTime(end)]
+  } else {
+    rescheduleForm.range = []
+  }
   rescheduleError.value = ''
   rescheduleDialog.value = true
 }
 
 async function submitReschedule() {
-  if (!rescheduleSessionTarget.value || rescheduleSubmitting.value) return
-  if (!rescheduleForm.newDate) {
-    rescheduleError.value = '请选择新日期'
+  const target = rescheduleSessionTarget.value
+  if (!target || rescheduleSubmitting.value) return
+  if (!rescheduleForm.range || rescheduleForm.range.length !== 2) {
+    rescheduleError.value = '请选择新的开始与结束日期时间'
+    return
+  }
+  const start = parseLocalDateTime(rescheduleForm.range[0])
+  const end = parseLocalDateTime(rescheduleForm.range[1])
+  if (!start || !end) {
+    rescheduleError.value = '日期时间格式应为 YYYY-MM-DD HH:mm:ss'
+    return
+  }
+  if (start.getTime() >= end.getTime()) {
+    rescheduleError.value = '结束时间必须晚于开始时间'
+    return
+  }
+  const minutes = (end.getTime() - start.getTime()) / 60000
+  if (minutes < target.durationMinutes) {
+    rescheduleError.value = `时间区间至少需覆盖本次训练时长（${target.durationMinutes} 分钟）`
+    return
+  }
+  if (minutes > 12 * 60) {
+    rescheduleError.value = '单个时间区间最长 12 小时'
+    return
+  }
+  const now = new Date()
+  if (start.getTime() <= now.getTime()) {
+    rescheduleError.value = '改期时间必须晚于当前时间'
+    return
+  }
+  if (plan.value && rescheduleForm.range[0].slice(0, 10) > addDays(plan.value.weekStart, 13)) {
+    rescheduleError.value = `改期日期最多顺延到下周结束（${addDays(plan.value.weekStart, 13)}）`
     return
   }
   rescheduleSubmitting.value = true
   rescheduleError.value = ''
   try {
-    await rescheduleSession(rescheduleSessionTarget.value.id, {
-      newDate: rescheduleForm.newDate,
-      slot: rescheduleForm.slot,
+    await rescheduleSession(target.id, {
+      startAt: toApiDateTime(rescheduleForm.range[0]),
+      endAt: toApiDateTime(rescheduleForm.range[1]),
     })
     ElMessage.success('已改期')
     rescheduleDialog.value = false
@@ -609,6 +1028,17 @@ function openReplan() {
   if (!previewForm.focus && focusOptions.value.length) previewForm.focus = focusOptions.value[0].value
 }
 
+/** 展开时切换为灰色激活态并滚动到表单；再次点击激活按钮则收起预览条件。 */
+async function togglePreviewConditions() {
+  if (showPreviewForm.value) {
+    showPreviewForm.value = false
+    return
+  }
+  showPreviewForm.value = true
+  await nextTick()
+  previewSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 function sessionStatusLabel(s: SessionView): string {
   if (s.status === 'CANCELLED') return '已取消'
   if (s.log) return outcomeLabel(s.log.outcome)
@@ -678,7 +1108,7 @@ onMounted(loadAll)
       <section v-if="plan" class="hc-card hc-card--padded plan-head">
         <div class="plan-head__top">
           <div>
-            <div class="eyebrow"><span class="eyebrow__line"></span>本周计划 · 周起始 {{ plan.weekStart }}</div>
+            <div class="eyebrow"><span class="eyebrow__line"></span>{{ planWeekLabel }} · 周起始 {{ plan.weekStart }}</div>
             <h2>关注项目：{{ plan.goalItemName }}</h2>
             <p class="muted">
               依据成绩 #{{ plan.testId }}（修订 {{ plan.testRevision }}）· 策略 {{ plan.strategyVersion }} · 确认于 {{ formatDateTime(plan.confirmedAt) }}
@@ -687,6 +1117,21 @@ onMounted(loadAll)
           <div class="plan-head__tags">
             <el-tag :type="planStatusType" effect="light">{{ plan.statusLabel }}</el-tag>
             <el-tag size="small" type="info" effect="plain">{{ plan.sessions.length }} 个课次</el-tag>
+            <el-tag v-if="plan.prescriptionId" size="small" type="success" effect="plain">训练指南 #{{ plan.prescriptionId }}</el-tag>
+          </div>
+        </div>
+
+        <div v-if="plan.prescriptionId || plan.prescriptionSource" class="plan-alert plan-alert--info plan-prescription-source">
+          <el-icon><InfoFilled /></el-icon>
+          <div>
+            <strong>训练指南来源：已审核训练指南 #{{ plan.prescriptionSource?.prescriptionId || plan.prescriptionId }}</strong>
+            <p v-if="plan.prescriptionSource?.reviewerName">
+              复核教师：{{ plan.prescriptionSource.reviewerName }}
+              <span v-if="plan.prescriptionSource.reviewedAt"> · {{ formatDateTime(plan.prescriptionSource.reviewedAt) }}</span>
+            </p>
+            <p v-if="plan.prescriptionSource?.guideSummary">{{ plan.prescriptionSource.guideSummary }}</p>
+            <p v-if="plan.prescriptionSource?.safetySummary">安全提示：{{ plan.prescriptionSource.safetySummary }}</p>
+            <p class="muted">来源已固化到计划与每次课次，打卡、周报与教师复查均可追溯。</p>
           </div>
         </div>
 
@@ -709,7 +1154,14 @@ onMounted(loadAll)
           <el-button v-if="plan.status === 'ACTIVE'" plain @click="openPause">暂停计划</el-button>
           <el-button v-if="plan.status === 'PAUSED'" type="primary" :loading="resumeSubmitting" @click="onResumeRequest">申请恢复（需教师确认）</el-button>
           <el-button v-if="plan.status === 'FROZEN' || plan.status === 'COMPLETED'" type="primary" @click="openReplan">重新生成计划</el-button>
-          <el-button v-if="plan.editable && !showPreviewForm" plain @click="showPreviewForm = true">查看预览条件</el-button>
+          <el-button
+            v-if="plan.editable"
+            plain
+            class="preview-conditions-btn"
+            :class="{ 'preview-conditions-btn--active': showPreviewForm }"
+            :aria-pressed="showPreviewForm"
+            @click="togglePreviewConditions"
+          >查看预览条件</el-button>
         </div>
         <p v-if="plan.editableNote && plan.status !== 'FROZEN'" class="muted plan-head__edit-note">{{ plan.editableNote }}</p>
         <ul v-if="plan.notices.length" class="notice-list">
@@ -721,7 +1173,9 @@ onMounted(loadAll)
             <div class="session-card__head">
               <div class="session-card__when">
                 <el-icon><Calendar /></el-icon>
-                <strong>{{ s.date }}（{{ WEEKDAY_LABELS[s.day] || '—' }}）{{ s.startTime }}</strong>
+                <strong>
+                  {{ s.date }}（{{ WEEKDAY_LABELS[s.day] || '—' }}）{{ s.startTime }}<template v-if="endTimeOf(s.date, s.startTime, s.durationMinutes)">–{{ endTimeOf(s.date, s.startTime, s.durationMinutes) }}</template>
+                </strong>
                 <span class="muted">{{ slotOptions.find((o) => o.value === s.slot)?.label || s.slot }}</span>
               </div>
               <el-tag size="small" :type="sessionStatusType(s)" effect="light">{{ sessionStatusLabel(s) }}</el-tag>
@@ -737,24 +1191,6 @@ onMounted(loadAll)
                   {{ s.durationMinutes }} 分钟 · 强度 {{ s.intensityLow }}–{{ s.intensityHigh }} / 10 · 场地 {{ s.venue }} ·
                   器材 {{ s.equipment.length ? s.equipment.join('、') : '无' }}
                 </p>
-                <p class="session-card__why">为什么安排它：{{ s.reason }}</p>
-                <p class="session-card__desc">{{ s.description }}</p>
-                <details class="session-card__detail">
-                  <summary>动作说明、热身、放松与停止提示</summary>
-                  <dl>
-                    <div><dt>做法</dt><dd>{{ s.instructions || '—' }}</dd></div>
-                    <div><dt>热身</dt><dd>{{ s.warmup || '—' }}</dd></div>
-                    <div><dt>放松</dt><dd>{{ s.cooldown || '—' }}</dd></div>
-                    <div><dt>停止提示</dt><dd>{{ s.stopTips || '如有不适应立即停止并告知教师。' }}</dd></div>
-                  </dl>
-                </details>
-                <div v-if="s.log" class="session-card__log">
-                  <span>已反馈：{{ outcomeLabel(s.log.outcome) }}</span>
-                  <span v-if="s.log.actualMinutes !== null">实际 {{ s.log.actualMinutes }} 分钟</span>
-                  <span v-if="s.log.rpe !== null">RPE {{ s.log.rpe }}</span>
-                  <el-tag v-if="s.log.discomfort" size="small" type="danger" effect="light">报告不适</el-tag>
-                  <span class="muted">更新于 {{ formatDateTime(s.log.updatedAt) }}</span>
-                </div>
               </div>
               <div class="session-card__actions">
                 <template v-if="plan.editable && s.status === 'SCHEDULED'">
@@ -773,6 +1209,7 @@ onMounted(loadAll)
                 </template>
                 <span v-else-if="s.status === 'CANCELLED'" class="muted session-card__dead">课次已取消</span>
                 <span v-else-if="!plan.editable" class="muted session-card__dead">当前状态不可操作</span>
+                <el-button size="small" plain @click="openSessionDetail(s)">查看详情</el-button>
               </div>
             </div>
           </article>
@@ -780,18 +1217,22 @@ onMounted(loadAll)
       </section>
 
       <!-- 预览 / 生成表单 -->
-      <section v-if="!plan || showPreviewForm" class="block">
+      <section v-if="!plan || showPreviewForm" ref="previewSectionRef" class="block preview-block">
         <div class="section-head">
           <div>
-            <div class="eyebrow"><span class="eyebrow__line"></span>{{ plan ? '重新生成' : '生成新计划' }}</div>
+            <div class="eyebrow"><span class="eyebrow__line"></span>{{ plan ? (planBlocksNewConfirm ? '仅预览 · 不会覆盖当前计划' : '重新生成') : '生成新计划' }}</div>
             <h2>预览训练安排（先看再确认）</h2>
           </div>
           <div class="section-head__side">
             <PageHelpTip
               label="预览说明"
-              content="选择关注项目、可用时段、场地与器材；系统只会在已启用且通过审核的模板里排课，预览不会写入计划。"
+              content="选择关注项目、计划周起始、精确到秒的可用日期时间区间、场地与器材；系统只会在已启用且通过审核的模板里排课，预览不会写入计划。"
             />
           </div>
+        </div>
+        <div v-if="planBlocksNewConfirm" class="plan-alert plan-alert--warn plan-blocks-confirm-alert" role="status">
+          <el-icon><Warning /></el-icon>
+          <p>{{ existingPlanConfirmNotice }}</p>
         </div>
         <div class="hc-card hc-card--padded preview-form">
           <div class="form-row">
@@ -817,27 +1258,90 @@ onMounted(loadAll)
             </label>
           </div>
           <div class="form-row">
-            <div class="form-field">
-              <span>可用星期（可多选）</span>
-              <div class="chip-group">
-                <button
-                  v-for="d in dayOptions"
-                  :key="d.value"
-                  type="button"
-                  class="chip"
-                  :class="{ 'chip--active': previewForm.days.includes(d.value) }"
-                  @click="toggleDay(d.value)"
-                >
-                  {{ d.label }}
-                </button>
-              </div>
-            </div>
             <label class="form-field">
-              <span>时段</span>
-              <el-select v-model="previewForm.slot" style="width: 140px">
-                <el-option v-for="o in slotOptions" :key="o.value" :label="o.label" :value="o.value" />
-              </el-select>
+              <span>计划周起始（周一，可选未来 12 周内）</span>
+              <el-date-picker
+                v-model="previewForm.weekStart"
+                type="date"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
+                placeholder="选择周起始日期"
+                :disabled-date="disabledWeekStart"
+                style="width: 200px"
+                @change="onWeekStartChange"
+              />
             </label>
+          </div>
+          <div class="form-field availability-windows">
+            <div class="availability-windows__head">
+              <span>可用日期与时间区间（周几 + 日期 + 时段 + 时间区间，1–7 段）</span>
+              <el-button size="small" plain :disabled="previewForm.windows.length >= 7" @click="addPreviewWindow">
+                添加时间区间
+              </el-button>
+            </div>
+            <div v-for="(w, i) in previewForm.windows" :key="i" class="availability-window-row">
+              <label class="schedule-control">
+                <span>周几</span>
+                <el-select
+                  :model-value="windowWeekday(i)"
+                  placeholder="周几"
+                  style="width: 96px"
+                  @update:model-value="(value: number | null) => setWindowWeekday(i, value)"
+                >
+                  <el-option v-for="offset in 7" :key="offset" :label="WEEKDAY_LABELS[offset]" :value="offset - 1" />
+                </el-select>
+              </label>
+              <label class="schedule-control">
+                <span>日期</span>
+                <el-date-picker
+                  :model-value="windowDateValue(i)"
+                  type="date"
+                  value-format="YYYY-MM-DD"
+                  format="YYYY-MM-DD"
+                  placeholder="日期"
+                  :clearable="false"
+                  :disabled-date="disabledWindowDate"
+                  style="width: 140px"
+                  @update:model-value="(value: string | null) => setWindowDate(i, value)"
+                />
+              </label>
+              <div class="schedule-control">
+                <span>时段</span>
+                <div class="chip-group" role="group" aria-label="快捷时段">
+                  <button
+                    v-for="p in PERIOD_PRESETS"
+                    :key="p.value"
+                    type="button"
+                    class="chip"
+                    :class="{ 'chip--active': windowPeriod(i) === p.value }"
+                    :aria-pressed="windowPeriod(i) === p.value"
+                    @click="applyWindowPeriod(i, p.value)"
+                  >
+                    {{ p.label }}
+                  </button>
+                </div>
+              </div>
+              <label class="schedule-control schedule-control--time">
+                <span>时间区间</span>
+                <el-time-picker
+                  :model-value="windowTimes(i)"
+                  is-range
+                  value-format="HH:mm:ss"
+                  format="HH:mm:ss"
+                  range-separator="至"
+                  start-placeholder="开始时间"
+                  end-placeholder="结束时间"
+                  style="width: 270px; max-width: 100%"
+                  @update:model-value="(value: string[] | null) => setWindowTimes(i, value)"
+                />
+              </label>
+              <el-button v-if="previewForm.windows.length > 1" size="small" plain @click="removePreviewWindow(i)">
+                删除
+              </el-button>
+            </div>
+            <p class="muted availability-hint">
+              选择周几后日期会自动跳到计划周内对应日期，也可直接改日期；早上/中午/晚上可快速带入 08:00/12:00/19:00 的 1 小时区间，右侧时间区间可继续精确到秒。每个区间 15 分钟–12 小时，需完全位于所选计划周内且开始时间晚于当前时间；同一天同一时段各只能选择一个区间，区间之间不能重叠。
+            </p>
           </div>
           <div v-if="equipmentOptions.length" class="form-field">
             <span>可用器材（不选表示无器材）</span>
@@ -863,6 +1367,15 @@ onMounted(loadAll)
             </div>
             <el-tag :type="preview.feasible ? 'success' : 'warning'" effect="light">{{ preview.feasible ? '可以确认' : '不可确认' }}</el-tag>
           </div>
+          <div v-if="preview.prescriptionId || preview.prescriptionSource" class="plan-alert plan-alert--info preview-prescription-source">
+            <el-icon><InfoFilled /></el-icon>
+            <div>
+              <strong>已按训练指南 #{{ preview.prescriptionSource?.prescriptionId || preview.prescriptionId }} 生成预览</strong>
+              <p v-if="preview.prescriptionSource?.guideSummary">{{ preview.prescriptionSource.guideSummary }}</p>
+              <p v-if="preview.prescriptionSource?.safetySummary">安全提示：{{ preview.prescriptionSource.safetySummary }}</p>
+              <p class="muted">运动类型、强度区间与安全提示已写入下列每次训练内容与注意事项；确认后会保存指南来源快照。</p>
+            </div>
+          </div>
           <div v-if="preview.conflictMessage" class="plan-alert plan-alert--warn">
             <el-icon><Warning /></el-icon>
             <p>{{ preview.conflictMessage }}</p>
@@ -870,13 +1383,19 @@ onMounted(loadAll)
           <div class="preview-sessions">
             <div v-for="(s, i) in preview.sessions" :key="i" class="preview-session">
               <div class="preview-session__when">
-                <strong>{{ s.date }}（{{ WEEKDAY_LABELS[s.day] || '—' }}）{{ s.startTime }}</strong>
+                <strong>
+                  {{ s.date }}（{{ WEEKDAY_LABELS[s.day] || '—' }}）{{ s.startTime }}<template v-if="endTimeOf(s.date, s.startTime, s.durationMinutes)">–{{ endTimeOf(s.date, s.startTime, s.durationMinutes) }}</template>
+                </strong>
                 <span class="mono">{{ s.templateCode }}</span>
               </div>
               <div class="preview-session__body">
                 <h4>{{ s.name }}</h4>
                 <p class="muted">{{ s.durationMinutes }} 分钟 · 强度 {{ s.intensityLow }}–{{ s.intensityHigh }} / 10 · {{ s.venue }} · 器材 {{ s.equipment.length ? s.equipment.join('、') : '无' }}</p>
                 <p>{{ s.reason }}</p>
+                <p v-if="s.description" class="preview-session__guide">{{ s.description }}</p>
+                <p v-if="s.prescriptionSafety && s.prescriptionSafety.length" class="preview-session__safety">
+                  安全提示：{{ s.prescriptionSafety.join('；') }}
+                </p>
               </div>
             </div>
           </div>
@@ -887,33 +1406,47 @@ onMounted(loadAll)
             <li v-for="(n, i) in preview.notes" :key="i">{{ n }}</li>
           </ul>
           <div class="preview-result__actions">
-            <el-button type="primary" :disabled="!preview.feasible" :loading="confirmLoading" @click="onConfirm">
+            <el-button
+              type="primary"
+              :disabled="!preview.feasible || planBlocksNewConfirm"
+              :loading="confirmLoading"
+              @click="onConfirm"
+            >
               确认这份计划
             </el-button>
-            <span class="muted">确认时会记录幂等键，重复点击不会生成多份计划。</span>
+            <span class="muted">
+              {{
+                planBlocksNewConfirm
+                  ? '所选计划周已有生效中的训练计划，不能重复确认或覆盖。'
+                  : '确认时会记录幂等键，重复点击不会生成多份计划。'
+              }}
+            </span>
           </div>
         </div>
       </section>
 
-      <!-- 本周日历 -->
+      <!-- 完整训练计划 -->
       <section v-if="calendar.length" class="block">
         <div class="section-head">
           <div>
             <div class="eyebrow"><span class="eyebrow__line"></span>训练日历</div>
-            <h2>本周及下一周课次</h2>
+            <h2>完整训练计划</h2>
+            <p class="muted calendar-summary">共 {{ calendar.length }} 个课次 · 覆盖全部计划周，上下滚动查看完整安排</p>
           </div>
           <div class="section-head__side">
             <PageHelpTip
               label="课次说明"
-              content="按日期展示所有课次（含已取消），便于安排作息。"
+              content="按日期展示全部已生成计划的课次（含已取消），列表内可上下滚动查看完整安排，便于提前规划作息。"
             />
           </div>
         </div>
-        <div class="calendar-grid">
-          <div v-for="c in calendar" :key="`${c.id}-${c.date}`" class="calendar-cell" :class="{ 'calendar-cell--cancelled': c.status === 'CANCELLED' }">
-            <span class="calendar-cell__date">{{ c.date.slice(5) }} {{ WEEKDAY_LABELS[c.day] || '' }} {{ c.startTime }}</span>
-            <strong>{{ c.status === 'CANCELLED' ? '已取消' : c.name }}</strong>
-            <small>{{ c.durationMinutes }} 分钟 · 强度 {{ c.intensityLow }}–{{ c.intensityHigh }}</small>
+        <div class="calendar-scroll" tabindex="0" aria-label="完整训练计划课次列表，可上下滚动查看全部课次">
+          <div class="calendar-grid">
+            <div v-for="c in calendar" :key="`${c.id}-${c.date}`" class="calendar-cell" :class="{ 'calendar-cell--cancelled': c.status === 'CANCELLED' }">
+              <span class="calendar-cell__date">{{ c.date.slice(5) }} {{ WEEKDAY_LABELS[c.day] || '' }} {{ c.startTime }}<template v-if="endTimeOf(c.date, c.startTime, c.durationMinutes)">–{{ endTimeOf(c.date, c.startTime, c.durationMinutes) }}</template></span>
+              <strong>{{ c.status === 'CANCELLED' ? '已取消' : c.name }}</strong>
+              <small>{{ c.durationMinutes }} 分钟 · 强度 {{ c.intensityLow }}–{{ c.intensityHigh }}</small>
+            </div>
           </div>
         </div>
       </section>
@@ -939,6 +1472,20 @@ onMounted(loadAll)
             <el-table-column label="确认时间" min-width="150">
               <template #default="{ row }">{{ formatDateTime(row.confirmedAt) }}</template>
             </el-table-column>
+            <el-table-column label="操作" width="96" fixed="right">
+              <template #default="{ row }">
+                <el-button
+                  link
+                  type="primary"
+                  size="small"
+                  :loading="selectPlanLoading === row.id"
+                  :disabled="plan?.id === row.id && selectPlanLoading !== null"
+                  @click="selectPlan(row)"
+                >
+                  {{ plan?.id === row.id ? '当前查看' : '查看' }}
+                </el-button>
+              </template>
+            </el-table-column>
           </el-table>
         </div>
       </section>
@@ -951,6 +1498,11 @@ onMounted(loadAll)
           {{ logSession.date }} {{ logSession.startTime }} · 参考强度 {{ logSession.intensityLow }}–{{ logSession.intensityHigh }} / 10。
           请按真实完成情况填写；若出现身体不适，请直接勾选“训练中出现不适”。
         </p>
+        <div v-if="logSession && (logSession.prescriptionGuide || logSession.prescriptionSafety?.length)" class="log-session-guide">
+          <p v-if="logSession.prescriptionGuide"><strong>训练指南要点：</strong>{{ logSession.prescriptionGuide }}</p>
+          <p v-if="logSession.prescriptionSafety?.length"><strong>安全提示：</strong>{{ logSession.prescriptionSafety.join('；') }}</p>
+          <small v-if="logSession.prescriptionId" class="muted">来源：已审核训练指南 #{{ logSession.prescriptionId }}</small>
+        </div>
         <el-form class="session-form" label-width="156px" label-position="left">
           <el-form-item label="完成情况">
             <el-radio-group v-model="logForm.outcome">
@@ -1026,22 +1578,108 @@ onMounted(loadAll)
       </template>
     </el-dialog>
 
+    <!-- 课次详情 -->
+    <el-dialog
+      v-model="sessionDetailDialog"
+      :title="`课次详情 · ${sessionDetailSession?.name || ''}`"
+      width="min(700px, 94vw)"
+      append-to-body
+    >
+      <div v-if="sessionDetailSession" class="session-detail">
+        <div class="session-detail__head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow__line"></span>课次安排</div>
+            <h3>
+              {{ sessionDetailSession.name }}
+              <small class="mono">{{ sessionDetailSession.templateCode }} v{{ sessionDetailSession.templateVersion }}</small>
+            </h3>
+            <p class="muted">
+              {{ sessionDetailSession.date }}（{{ WEEKDAY_LABELS[sessionDetailSession.day] || '—' }}）
+              {{ sessionDetailSession.startTime }}<template v-if="endTimeOf(sessionDetailSession.date, sessionDetailSession.startTime, sessionDetailSession.durationMinutes)">–{{ endTimeOf(sessionDetailSession.date, sessionDetailSession.startTime, sessionDetailSession.durationMinutes) }}</template>
+              · {{ slotOptions.find((o) => o.value === sessionDetailSession?.slot)?.label || sessionDetailSession.slot }}
+            </p>
+            <p class="muted">
+              {{ sessionDetailSession.durationMinutes }} 分钟 · 强度 {{ sessionDetailSession.intensityLow }}–{{ sessionDetailSession.intensityHigh }} / 10 ·
+              场地 {{ sessionDetailSession.venue }} · 器材 {{ sessionDetailSession.equipment.length ? sessionDetailSession.equipment.join('、') : '无' }}
+            </p>
+          </div>
+          <el-tag size="small" :type="sessionStatusType(sessionDetailSession)" effect="light">
+            {{ sessionStatusLabel(sessionDetailSession) }}
+          </el-tag>
+        </div>
+
+        <section class="session-detail__block">
+          <h4>为什么安排它</h4>
+          <p class="session-card__why">{{ sessionDetailSession.reason || '—' }}</p>
+        </section>
+
+        <section class="session-detail__block">
+          <h4>训练内容</h4>
+          <p class="session-detail__text">{{ sessionDetailSession.description || '—' }}</p>
+        </section>
+
+        <section class="session-detail__block">
+          <h4>动作说明、热身、放松与停止提示</h4>
+          <dl class="session-detail__dl">
+            <div><dt>动作说明</dt><dd>{{ sessionDetailSession.instructions || '—' }}</dd></div>
+            <div><dt>热身</dt><dd>{{ sessionDetailSession.warmup || '—' }}</dd></div>
+            <div><dt>放松</dt><dd>{{ sessionDetailSession.cooldown || '—' }}</dd></div>
+            <div><dt>停止提示</dt><dd>{{ sessionDetailSession.stopTips || '如有不适应立即停止并告知教师。' }}</dd></div>
+          </dl>
+        </section>
+
+        <section
+          v-if="sessionDetailSession.prescriptionGuide || (sessionDetailSession.prescriptionSafety && sessionDetailSession.prescriptionSafety.length)"
+          class="session-detail__block"
+        >
+          <h4>训练指南与安全提示</h4>
+          <div class="session-card__guide">
+            <p v-if="sessionDetailSession.prescriptionGuide">{{ sessionDetailSession.prescriptionGuide }}</p>
+            <p v-if="sessionDetailSession.prescriptionSafety?.length">
+              <strong>安全提示：</strong>{{ sessionDetailSession.prescriptionSafety.join('；') }}
+            </p>
+            <small v-if="sessionDetailSession.prescriptionId" class="muted">来源：已审核训练指南 #{{ sessionDetailSession.prescriptionId }}</small>
+          </div>
+        </section>
+
+        <section v-if="sessionDetailSession.log" class="session-detail__block">
+          <h4>打卡反馈</h4>
+          <div class="session-card__log">
+            <span>已反馈：{{ outcomeLabel(sessionDetailSession.log.outcome) }}</span>
+            <span v-if="sessionDetailSession.log.actualMinutes !== null">实际 {{ sessionDetailSession.log.actualMinutes }} 分钟</span>
+            <span v-if="sessionDetailSession.log.rpe !== null">RPE {{ sessionDetailSession.log.rpe }}</span>
+            <el-tag v-if="sessionDetailSession.log.discomfort" size="small" type="danger" effect="light">报告不适</el-tag>
+            <span class="muted">更新于 {{ formatDateTime(sessionDetailSession.log.updatedAt) }}</span>
+          </div>
+        </section>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="sessionDetailDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
     <!-- 改期 -->
-    <el-dialog v-model="rescheduleDialog" title="改期" width="min(440px, 94vw)" :close-on-click-modal="false">
+    <el-dialog v-model="rescheduleDialog" title="改期" width="min(580px, 94vw)" :close-on-click-modal="false">
       <el-form label-width="100px" label-position="left">
         <el-form-item label="当前安排">
-          <span>{{ rescheduleSessionTarget?.date }} {{ rescheduleSessionTarget?.startTime }} · {{ rescheduleSessionTarget?.name }}</span>
+          <span>{{ rescheduleSessionTarget?.date }} {{ rescheduleSessionTarget?.startTime }}<template v-if="endTimeOf(rescheduleSessionTarget?.date, rescheduleSessionTarget?.startTime, rescheduleSessionTarget?.durationMinutes)">–{{ endTimeOf(rescheduleSessionTarget?.date, rescheduleSessionTarget?.startTime, rescheduleSessionTarget?.durationMinutes) }}</template> · {{ rescheduleSessionTarget?.name }}</span>
         </el-form-item>
-        <el-form-item label="新日期">
-          <el-date-picker v-model="rescheduleForm.newDate" type="date" value-format="YYYY-MM-DD" placeholder="选择新日期" />
-        </el-form-item>
-        <el-form-item label="时段">
-          <el-select v-model="rescheduleForm.slot" style="width: 140px">
-            <el-option v-for="o in slotOptions" :key="o.value" :label="o.label" :value="o.value" />
-          </el-select>
+        <el-form-item label="新时间区间">
+          <el-date-picker
+            v-model="rescheduleForm.range"
+            type="datetimerange"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            format="YYYY-MM-DD HH:mm:ss"
+            range-separator="至"
+            start-placeholder="开始日期时间"
+            end-placeholder="结束日期时间"
+            style="width: 100%"
+          />
         </el-form-item>
       </el-form>
-      <p class="muted dialog-tip">仅可调整到本计划周期内尚未过去的日期，且不能与同计划其他课次冲突。</p>
+      <p class="muted dialog-tip">
+        可按年月日与时分秒选择具体区间，至少覆盖本次训练时长（{{ rescheduleSessionTarget?.durationMinutes || 0 }} 分钟），最多顺延到本计划下周结束（{{ plan ? addDays(plan.weekStart, 13) : '—' }}），且不能与同计划其他课次冲突。
+      </p>
       <p v-if="rescheduleError" class="form-error">{{ rescheduleError }}</p>
       <template #footer>
         <el-button @click="rescheduleDialog = false">取消</el-button>
@@ -1191,6 +1829,17 @@ onMounted(loadAll)
   gap: var(--space-2);
   flex-wrap: wrap;
 }
+.plan-head__actions .el-button.preview-conditions-btn--active,
+.plan-head__actions .el-button.preview-conditions-btn--active:hover,
+.plan-head__actions .el-button.preview-conditions-btn--active:focus {
+  background: var(--color-bg-muted);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+}
+.preview-block {
+  scroll-margin-top: 88px;
+}
 .plan-head__edit-note {
   font-size: var(--text-xs);
 }
@@ -1285,6 +1934,23 @@ onMounted(loadAll)
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   line-height: 1.65;
+  white-space: pre-line;
+}
+.session-card__guide,
+.log-session-guide {
+  border-left: 3px solid var(--color-info-border, var(--color-border));
+  background: var(--color-bg-muted);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+.log-session-guide {
+  margin-bottom: var(--space-3);
 }
 .session-card__detail summary {
   cursor: pointer;
@@ -1312,6 +1978,72 @@ onMounted(loadAll)
   margin: 0;
   color: var(--color-text-secondary);
   line-height: 1.6;
+}
+.session-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.session-detail__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.session-detail__head h3 {
+  margin: 4px 0 6px;
+  font-size: var(--text-lg);
+}
+.session-detail__head h3 small {
+  margin-left: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  font-weight: 400;
+}
+.session-detail__head p {
+  margin: 2px 0;
+  line-height: 1.6;
+}
+.session-detail__block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.session-detail__block h4 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.session-detail__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.session-detail__dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.session-detail__dl > div {
+  display: flex;
+  gap: 10px;
+}
+.session-detail__dl dt {
+  flex: none;
+  width: 64px;
+  color: var(--color-text-tertiary);
+}
+.session-detail__dl dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  white-space: pre-line;
 }
 .session-card__log {
   display: flex;
@@ -1375,6 +2107,45 @@ onMounted(loadAll)
 .preview-form__why {
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
+  line-height: 1.6;
+}
+.availability-windows {
+  gap: 8px;
+}
+.availability-windows__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.availability-window-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+.schedule-control {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+.schedule-control .chip {
+  padding: 4px 9px;
+  font-size: var(--text-xs);
+}
+.schedule-control--time {
+  margin-left: auto;
+}
+.availability-hint {
+  margin: 0;
+  font-size: var(--text-xs);
   line-height: 1.6;
 }
 .preview-form__actions {
@@ -1454,6 +2225,19 @@ onMounted(loadAll)
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
 }
+.preview-session__body p.preview-session__guide {
+  white-space: pre-line;
+  font-size: var(--text-xs);
+}
+.preview-session__body p.preview-session__safety {
+  font-size: var(--text-xs);
+  color: var(--color-warning, var(--color-text-secondary));
+}
+.preview-prescription-source,
+.plan-prescription-source {
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+}
 .preview-result__actions {
   display: flex;
   align-items: center;
@@ -1463,9 +2247,39 @@ onMounted(loadAll)
 .preview-result__actions .muted {
   font-size: var(--text-xs);
 }
+.calendar-summary {
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
+}
+.calendar-scroll {
+  max-height: 228px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-gutter: stable;
+}
+.calendar-scroll:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+.calendar-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.calendar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.calendar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--color-bg-surface);
+}
+.calendar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 .calendar-cell {
@@ -1530,6 +2344,14 @@ onMounted(loadAll)
   .session-form .form-inline-hint {
     margin-left: var(--space-2);
     line-height: 1.5;
+  }
+}
+@media (max-width: 640px) {
+  .calendar-grid {
+    grid-template-columns: 1fr;
+  }
+  .calendar-scroll {
+    max-height: 252px;
   }
 }
 .log-result {

@@ -45,9 +45,11 @@ public interface GrowthPlanMapper {
     List<GrowthPlan> findByWeek(@Param("weekStart") LocalDate weekStart);
 
     @Insert("INSERT INTO growth_plans(student_id, test_id, test_revision, batch_id, week_start, goal_item_code, goal_item_name, " +
-            "status, strategy_version, source_revision, version, lock_version, pause_reason, pause_note, freeze_reason, confirmed_at) " +
+            "status, strategy_version, source_revision, prescription_id, prescription_snapshot, version, lock_version, pause_reason, " +
+            "pause_note, freeze_reason, confirmed_at) " +
             "VALUES(#{studentId}, #{testId}, #{testRevision}, #{batchId}, #{weekStart}, #{goalItemCode}, #{goalItemName}, #{status}, " +
-            "#{strategyVersion}, #{sourceRevision}, #{version}, 0, #{pauseReason}, #{pauseNote}, #{freezeReason}, #{confirmedAt})")
+            "#{strategyVersion}, #{sourceRevision}, #{prescriptionId}, #{prescriptionSnapshot}, #{version}, 0, #{pauseReason}, " +
+            "#{pauseNote}, #{freezeReason}, #{confirmedAt})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(GrowthPlan plan);
 

@@ -2,16 +2,28 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import type { EChartsOption } from 'echarts'
 import { ArrowLeft, RefreshRight } from '@element-plus/icons-vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PageHelpTip from '@/components/PageHelpTip.vue'
 import DemoBadge from '@/components/DemoBadge.vue'
 import StatePanel from '@/components/StatePanel.vue'
+import EChart from '@/components/EChart.vue'
 import { ApiError } from '@/api/http'
 import { getProfile, simulateProfile } from '@/api/growth'
 import type { DimensionView, EvidenceView, ProfileResponse, SimulationResponse } from '@/api/growth'
-import { listMyTests } from '@/api/student'
+import { getMyTest, listMyTests } from '@/api/student'
 import type { MyTestSummary } from '@/api/types'
+import { chartPalette } from '@/utils/chart'
+import {
+  buildDimensionScores,
+  buildProfileChartDescription,
+  buildProfileChartTable,
+  buildProfileRadarOption,
+  profileChartAriaLabel,
+  profileChartMode,
+  profileChartTitle,
+} from '@/utils/growthProfileChart'
 import { formatDateTime, formatScore, formatSigned, trimNumber } from '@/utils/format'
 
 const router = useRouter()
@@ -21,6 +33,9 @@ const errorCode = ref('')
 const tests = ref<MyTestSummary[]>([])
 const testId = ref<number | null>(null)
 const profile = ref<ProfileResponse | null>(null)
+type BodyMetric = { itemCode: string; itemName: string; value: number; unit: string }
+const bodyMetrics = ref<BodyMetric[]>([])
+const BODY_METRIC_CODES = ['height', 'weight'] as const
 
 const simItemCode = ref('')
 const simValue = ref<string>('')
@@ -41,10 +56,52 @@ const selectedEvidence = computed<EvidenceView | null>(
 
 const abilityDimensions = computed<DimensionView[]>(() => profile.value?.dimensions || [])
 
+// 素质分布画像：维度得分 = 该维度已测项目得分均值（只读派生，不落库、不参与总分与排名）。
+const dimensionScores = computed(() => buildDimensionScores(abilityDimensions.value))
+const profileChartModeValue = computed(() => profileChartMode(dimensionScores.value))
+const profileChartTitleText = computed(() => profileChartTitle(profileChartModeValue.value))
+const profileChartAria = computed(() => profileChartAriaLabel(profileChartModeValue.value))
+const profileChartOption = computed<EChartsOption>(() => {
+  if (profileChartModeValue.value !== 'radar') return {}
+  return buildProfileRadarOption(dimensionScores.value, chartPalette())
+})
+const profileChartHeight = '340px'
+const profileChartDescription = computed(() => buildProfileChartDescription(dimensionScores.value))
+const profileChartTable = computed(() => buildProfileChartTable(dimensionScores.value))
+const profileChartExportName = computed(() => {
+  if (!profile.value || profileChartModeValue.value === 'none') return ''
+  return `体质素质分布画像_${profile.value.batchName}_修订${profile.value.revision}`
+})
+
 function statusTagType(status: string): 'success' | 'info' | 'warning' {
   if (status === 'MEASURED') return 'success'
   if (status === 'UNTESTED') return 'warning'
   return 'info'
+}
+
+/** 维度「评分依据」说明：合并原卡片正文里的定义与方向，收进与页面说明同款的帮助提示。 */
+function dimensionBasis(d: DimensionView): string {
+  return [d.definitionNote, d.directionNote ? `方向：${d.directionNote}` : ''].filter(Boolean).join(' ')
+}
+
+async function loadBodyMetrics(profileTestId: number) {
+  bodyMetrics.value = []
+  try {
+    const detail = await getMyTest(profileTestId)
+    if (profile.value?.testId !== profileTestId) return
+    const results = detail.results || []
+    const next: BodyMetric[] = []
+    for (const code of BODY_METRIC_CODES) {
+      const found = results.find((r) => r.itemCode === code)
+      if (found && found.value !== null && found.value !== undefined) {
+        next.push({ itemCode: found.itemCode, itemName: found.itemName, value: found.value, unit: found.unit })
+      }
+    }
+    bodyMetrics.value = next
+  } catch {
+    // 身体形态辅助原始值读取失败时不阻塞画像主体展示，仅不显示身高/体重行
+    bodyMetrics.value = []
+  }
 }
 
 async function loadProfile() {
@@ -53,10 +110,12 @@ async function loadProfile() {
   errorCode.value = ''
   simulation.value = null
   simError.value = ''
+  bodyMetrics.value = []
   try {
     profile.value = await getProfile(testId.value)
     simItemCode.value = ''
     simValue.value = ''
+    void loadBodyMetrics(profile.value.testId)
   } catch (e) {
     if (e instanceof ApiError) {
       error.value = e.message
@@ -193,26 +252,64 @@ onMounted(async () => {
             />
           </div>
         </div>
-        <div class="dim-grid">
-          <article v-for="d in abilityDimensions" :key="d.code" class="dim-card hc-card">
-            <div class="dim-card__head">
+        <div class="profile-overview">
+          <div class="dim-grid">
+            <article v-for="d in abilityDimensions" :key="d.code" class="dim-card hc-card">
+              <div class="dim-card__head">
+                <div class="dim-card__title">
+                  <span class="dim-card__code">{{ d.code }}</span>
+                  <h3>{{ d.label }}</h3>
+                </div>
+                <div class="dim-card__aside">
+                  <div v-if="dimensionBasis(d)" class="dim-card__basis">
+                    <PageHelpTip label="评分依据" :content="dimensionBasis(d)" />
+                  </div>
+                  <el-tag :type="statusTagType(d.status)" size="small" effect="light">{{ d.statusLabel }}</el-tag>
+                </div>
+              </div>
+              <div v-if="d.evidences.length" class="dim-card__items">
+                <div v-for="e in d.evidences" :key="e.itemCode" class="dim-item">
+                  <span>{{ e.itemName }}</span>
+                  <strong class="num">{{ trimNumber(e.value, 2) }} {{ e.unit }}</strong>
+                  <em class="num">{{ e.points === null ? '—' : `${formatScore(e.points)} 分` }}</em>
+                </div>
+              </div>
+              <p v-else class="dim-card__empty">{{ d.note || '暂无该项目数据' }}</p>
+              <p v-if="d.evidences.length && d.note" class="dim-card__note">{{ d.note }}</p>
+            </article>
+          </div>
+          <article class="hc-card hc-card--padded profile-chart">
+            <div class="section-head">
               <div>
-                <span class="dim-card__code">{{ d.code }}</span>
-                <h3>{{ d.label }}</h3>
+                <div class="eyebrow"><span class="eyebrow__line"></span>素质分布画像</div>
+                <h2>{{ profileChartTitleText }}</h2>
               </div>
-              <el-tag :type="statusTagType(d.status)" size="small" effect="light">{{ d.statusLabel }}</el-tag>
-            </div>
-            <p class="dim-card__def">{{ d.definitionNote }}</p>
-            <p class="dim-card__dir">方向：{{ d.directionNote }}</p>
-            <div v-if="d.evidences.length" class="dim-card__items">
-              <div v-for="e in d.evidences" :key="e.itemCode" class="dim-item">
-                <span>{{ e.itemName }}</span>
-                <strong class="num">{{ trimNumber(e.value, 2) }} {{ e.unit }}</strong>
-                <em class="num">{{ e.points === null ? '—' : `${formatScore(e.points)} 分` }}</em>
+              <div class="section-head__side">
+                <PageHelpTip
+                  label="画像口径"
+                  content="五维雷达图按该维度已测项目得分均值绘制（满分 100 分），仅用于展示，不参与总分、优势项与关注项排名；未测维度标注「未测」，不按 0 分计。"
+                />
               </div>
             </div>
-            <p v-else class="dim-card__empty">{{ d.note || '暂无该项目数据' }}</p>
-            <p v-if="d.evidences.length && d.note" class="dim-card__note">{{ d.note }}</p>
+            <template v-if="profileChartModeValue !== 'none'">
+              <div class="profile-chart__figure">
+                <EChart
+                  :option="profileChartOption"
+                  :height="profileChartHeight"
+                  :aria-label="profileChartAria"
+                  :aria-description="profileChartDescription"
+                  :data-table="profileChartTable"
+                  :export-name="profileChartExportName"
+                />
+              </div>
+            </template>
+            <StatePanel
+              v-else
+              type="empty"
+              compact
+              title="暂无可绘制评分的维度"
+              description="本次成绩没有已评分的维度项目，无法绘制五维素质雷达画像；未测维度不按 0 分计。"
+            />
           </article>
         </div>
       </section>
@@ -261,21 +358,24 @@ onMounted(async () => {
           <p v-if="profile.focusNote" class="focus-note" :class="{ 'focus-note--tie': profile.focusTie }">{{ profile.focusNote }}</p>
         </section>
         <section v-if="profile.bodyDimensions.length" class="hc-card hc-card--padded body-col">
-          <div class="section-head">
-            <div>
-              <h3>身体形态</h3>
-            </div>
-            <div class="section-head__side">
-              <PageHelpTip label="形态说明" content="单独展示，不参与优势/关注排名。" />
-            </div>
-          </div>
           <div v-for="d in profile.bodyDimensions" :key="d.code" class="body-col__dim">
             <div class="dim-card__head">
-              <div>
+              <div class="dim-card__title">
                 <span class="dim-card__code">{{ d.code }}</span>
                 <h3>{{ d.label }}</h3>
               </div>
-              <el-tag :type="statusTagType(d.status)" size="small" effect="light">{{ d.statusLabel }}</el-tag>
+              <div class="dim-card__aside">
+                <div v-if="dimensionBasis(d)" class="dim-card__basis">
+                  <PageHelpTip label="评分依据" :content="dimensionBasis(d)" />
+                </div>
+                <el-tag :type="statusTagType(d.status)" size="small" effect="light">{{ d.statusLabel }}</el-tag>
+              </div>
+            </div>
+            <div v-if="bodyMetrics.length" class="dim-card__items">
+              <div v-for="m in bodyMetrics" :key="`body-base-${m.itemCode}`" class="dim-item">
+                <span>{{ m.itemName }}</span>
+                <strong class="num">{{ trimNumber(m.value, 2) }} {{ m.unit }}</strong>
+              </div>
             </div>
             <div v-if="d.evidences.length" class="dim-card__items">
               <div v-for="e in d.evidences" :key="e.itemCode" class="dim-item">
@@ -456,22 +556,92 @@ onMounted(async () => {
   color: var(--color-text-tertiary);
   line-height: 1.6;
 }
+/* 五维明细与素质分布雷达左右整合：宽屏左卡右图，减少雷达卡片单独占行造成的大片留白 */
+.profile-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
+  gap: var(--space-4);
+  /* 高度以左侧五维卡片列为准，右侧雷达卡片拉伸对齐 */
+  align-items: stretch;
+}
 .dim-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-content: start;
+  align-items: stretch;
+}
+/* 五张维度卡两列平行排布；最后一张（力量）撑满容器，不留下半行空白 */
+.dim-grid > .dim-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.profile-chart {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 雷达主体为方形布局，在右栏卡片内居中限宽；纵向撑满卡片，供操作按钮沉到底部 */
+.profile-chart__figure {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.profile-chart :deep(.echart) {
+  flex: 1;
+}
+/* 画像长描述仅保留给读屏器（aria-describedby），界面不再显示这一行文字 */
+.profile-chart :deep(.echart__description) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* 导出 PNG / 查看数据表同行靠右下角布置；按钮外观统一由 EChart 组件提供 */
+.profile-chart :deep(.echart__table-panel) {
+  margin-top: auto;
+  align-self: flex-end;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 .dim-card {
   padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  min-width: 0;
 }
 .dim-card__head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-2);
+}
+.dim-card__title {
+  min-width: 0;
+}
+.dim-card__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dim-card__basis {
+  line-height: 1;
+}
+.dim-card__basis :deep(.page-help) {
+  white-space: nowrap;
 }
 .dim-card__code {
   font-family: var(--font-mono);
@@ -483,36 +653,50 @@ onMounted(async () => {
   font-weight: 600;
   color: var(--color-text-primary);
 }
-.dim-card__def,
-.dim-card__dir,
 .dim-card__note,
 .dim-card__empty {
   font-size: var(--text-xs);
   color: var(--color-text-tertiary);
   line-height: 1.6;
 }
+/* 卡片因同行拉伸而高于内容时，末尾说明文字沉到卡片底部，与相邻卡片说明对齐 */
+.dim-card__note {
+  margin-top: auto;
+}
 .dim-card__items {
-  margin-top: 4px;
+  margin-top: 2px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  min-width: 0;
 }
 .dim-item {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
   padding: 6px 8px;
   background: var(--color-bg-muted);
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
+  flex-shrink: 0;
+  min-width: 0;
 }
 .dim-item span {
   color: var(--color-text-secondary);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .dim-item strong {
   margin-left: auto;
   color: var(--color-text-primary);
   font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 .dim-item em {
   font-style: normal;
@@ -520,19 +704,32 @@ onMounted(async () => {
   font-weight: 600;
   min-width: 52px;
   text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 .two-col {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
 }
+.body-col {
+  display: flex;
+  flex-direction: column;
+}
 .body-col__dim {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.body-col__dim:last-child {
+  flex: 1;
+}
 .body-col__dim + .body-col__dim {
   margin-top: var(--space-2);
+}
+.body-col .dim-card__note {
+  margin-top: auto;
 }
 .body-col .dim-card__head h3 {
   font-size: var(--text-md);
@@ -713,6 +910,19 @@ onMounted(async () => {
 }
 .sim-result__time {
   font-size: var(--text-2xs);
+}
+@media (max-width: 1280px) {
+  .profile-overview {
+    grid-template-columns: 1fr;
+  }
+  .dim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .dim-grid {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 1240px) {
   .two-col {

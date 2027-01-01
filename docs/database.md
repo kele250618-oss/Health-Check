@@ -268,12 +268,12 @@ erDiagram
 | P4 | `food_library` | 通用食物营养库（校内外食物，每 100 克营养、过敏原与常见份量，V13） | 唯一 `name`；`aliases`；`category STAPLE/PROTEIN/VEGETABLE/FRUIT/DAIRY/DRINK/SNACK/MIXED/OTHER`；`energy_kcal_100g`（0~900）、`protein_g_100g/fat_g_100g/carb_g_100g`（0~100）、`sodium_mg_100g`（可空 0~20000）；`default_serving_g`（1~2000）；`serving_label`；`servings_json`；`allergens`；`allergen_info_complete`；`source SEED/ADMIN/LLM`；`model_name`（LLM 来源记录）；`enabled`；`lock_version`；不绑定食堂/班级/学生，供学生端外出就餐页浏览启用记录、营养查询与未来普通市民用户复用 |
 | P5 | `growth_reviews` | 周报与阶段性复盘（独立于原 `reports`） | 唯一 `(student_id, week_start, source_version)`；`status PENDING_REVIEW/APPROVED/REJECTED/REVOKED`；`content JSON`；`model_source TEMPLATE/MODEL/FALLBACK`（V5 调整）；`fallback_reason`、`prompt_version`、`duration_ms`、`reviewed_by/reviewed_at` |
 
-### 4.3 演示种子（V4）统计
+### 4.3 演示种子（V4 及后续增量）统计
 
 | 数据 | 数量 | 说明 |
 | --- | --- | --- |
-| `dimension_mappings` | 6 | `run50→SPEED/LOWER`、`jump→EXPLOSIVE/HIGHER`、`run1000→ENDURANCE/LOWER`、`sit_reach→FLEXIBILITY/HIGHER`、`pullup→STRENGTH/HIGHER`、`bmi→BODY/RANGE` |
-| `exercise_templates` | 12 | 9 `ENABLED`、1 `PENDING`、1 `DRAFT`、1 `DISABLED`；覆盖无器材/场地/恢复间隔/较轻替代 |
+| `dimension_mappings` | 30 | 6 条 V4 `applicable_group='*'` 演示兜底 + 24 条 V31 国标大学组专属映射：`UG1_M`～`UG4_M` 为 `run1000`/`vital_capacity`→`ENDURANCE`、`pullup`→`STRENGTH`；`UG1_F`～`UG4_F` 为 `run800`/`vital_capacity`→`ENDURANCE`、`situp`→`STRENGTH`。画像计算时某维度存在当前分组专属映射则不再叠加 `*` 兜底 |
+| `exercise_templates` | 17 | V4：12 条（9 `ENABLED`、1 `PENDING`、1 `DRAFT`、1 `DISABLED`，覆盖 `run50`/`jump` 与无器材/场地/恢复间隔/较轻替代）；V32 增补 5 条 `bmi`/`BODY` 已审核 `ENABLED` 演示模板（`BMI_BRISK_WALK`、`BMI_WALK_JOG`、`BMI_LOW_IMPACT_CIRCUIT`、`BMI_INDOOR_STEP`、`BMI_TREADMILL_WALK`），均为中低强度有氧/低冲击自重练习且无需器材 |
 | `dishes` | 16 | STAPLE 3、PROTEIN 5、VEGETABLE 4、MIXED 4 |
 | `meal_offers` | 42 | 今日 + 明日：早餐 10 在售、午餐 18 在售、晚餐 13 在售 + 1 售罄 |
 | `food_library`（V13） | 50 | 15 条由已维护营养的菜品按每份换算为每 100 克（`SEED`，含别名）+ 35 条校外日常食物（主食/蛋白/水果/奶类/饮品/零食等）；管理员与 AI 检索入库追加 |

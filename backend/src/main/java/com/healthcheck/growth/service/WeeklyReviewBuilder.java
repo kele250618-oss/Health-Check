@@ -2,6 +2,7 @@ package com.healthcheck.growth.service;
 
 import com.healthcheck.growth.domain.PlanSession;
 import com.healthcheck.growth.domain.SessionLog;
+import com.healthcheck.growth.dto.PlanDtos;
 import com.healthcheck.growth.dto.ReviewDtos;
 
 import java.math.BigDecimal;
@@ -28,7 +29,14 @@ public final class WeeklyReviewBuilder {
     public record BuilderInput(LocalDate weekStart, LocalDate today, String planStatus, String goalItemName,
                                List<PlanSession> sessions, Map<Long, SessionLog> logsBySessionId,
                                List<ReviewDtos.RetestRow> retestRows, boolean retestProvided, boolean retestComparable,
-                               String retestNote) {
+                               String retestNote, PlanDtos.PrescriptionSourceView prescriptionSource) {
+        public BuilderInput(LocalDate weekStart, LocalDate today, String planStatus, String goalItemName,
+                            List<PlanSession> sessions, Map<Long, SessionLog> logsBySessionId,
+                            List<ReviewDtos.RetestRow> retestRows, boolean retestProvided, boolean retestComparable,
+                            String retestNote) {
+            this(weekStart, today, planStatus, goalItemName, sessions, logsBySessionId, retestRows, retestProvided,
+                    retestComparable, retestNote, null);
+        }
     }
 
     public record BuiltReview(ReviewDtos.WeekStatsView stats, List<ReviewDtos.CardView> cards,
@@ -181,6 +189,25 @@ public final class WeeklyReviewBuilder {
                 text = "所选两次成绩不可比，不展示变化。" + (in.retestNote() == null || in.retestNote().isBlank() ? "" : "原因：" + in.retestNote());
                 cards.add(new ReviewDtos.CardView("CARD_RETEST", "复测对比", text, "muted"));
             }
+        }
+        // 训练指南来源追溯（仅引用已确认计划固化的快照）
+        if (in.prescriptionSource() != null) {
+            PlanDtos.PrescriptionSourceView rx = in.prescriptionSource();
+            StringBuilder sourceText = new StringBuilder();
+            sourceText.append("本周计划由已审核训练指南 #").append(rx.prescriptionId()).append(" 生成");
+            if (rx.reviewerName() != null && !rx.reviewerName().isBlank()) {
+                sourceText.append("（复核教师：").append(rx.reviewerName()).append("）");
+            }
+            if (rx.guideSummary() != null && !rx.guideSummary().isBlank()) {
+                sourceText.append("；").append(rx.guideSummary());
+            }
+            if (rx.safetySummary() != null && !rx.safetySummary().isBlank()) {
+                sourceText.append("；安全提示：").append(rx.safetySummary());
+            }
+            sourceText.append("。");
+            facts.put("F_PRESCRIPTION_SOURCE", sourceText.toString());
+            cards.add(new ReviewDtos.CardView("CARD_PRESCRIPTION_SOURCE", "训练指南来源",
+                    sourceText.toString(), "neutral"));
         }
         // 下一步
         cards.add(new ReviewDtos.CardView("CARD_NEXT", "下周提示",

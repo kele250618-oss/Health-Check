@@ -33,7 +33,20 @@ public final class PlanPlanner {
     }
 
     public record PlannerRequest(String focusItemCode, String focusItemName, LocalDate weekStart, List<Slot> availability,
-                                 int maxMinutes, Set<String> equipment, String venue, int targetSessions) {
+                                 int maxMinutes, Set<String> equipment, String venue, int targetSessions,
+                                 List<TimeWindow> windows) {
+        /** 兼容旧版按星期 + 半天时段提交的调用方。 */
+        public PlannerRequest(String focusItemCode, String focusItemName, LocalDate weekStart, List<Slot> availability,
+                              int maxMinutes, Set<String> equipment, String venue, int targetSessions) {
+            this(focusItemCode, focusItemName, weekStart, availability, maxMinutes, equipment, venue, targetSessions, List.of());
+        }
+    }
+
+    /** 精确到秒的日期时间可用区间。 */
+    public record TimeWindow(LocalDateTime start, LocalDateTime end) {
+    }
+
+    private record ScheduleSlot(Slot slot, LocalDateTime start, LocalDateTime end, boolean exactWindow) {
     }
 
     public record PlannedSession(Slot slot, LocalDate date, LocalDateTime start, PlannerTemplate template, String reason) {
@@ -48,10 +61,28 @@ public final class PlanPlanner {
 
     public static PlanResult plan(PlannerRequest request, List<PlannerTemplate> templates) {
         int target = clampTarget(request.targetSessions());
-        List<Slot> slots = normalizeAvailability(request.availability());
-        if (slots.isEmpty()) {
-            return new PlanResult(false, List.of(), List.of(), List.of(),
-                    "没有可用的训练时段：请至少选择一个星期与时段。");
+        boolean hasWindowInput = request.windows() != null && !request.windows().isEmpty();
+        List<TimeWindow> windows = normalizeWindows(request.windows(), request.weekStart());
+        List<ScheduleSlot> slots = new ArrayList<>();
+        if (hasWindowInput) {
+            if (windows.isEmpty()) {
+                return new PlanResult(false, List.of(), List.of(), List.of(),
+                        "没有可用的训练时段：所选日期时间区间无效或不在计划周内，请重新选择。");
+            }
+            for (TimeWindow w : windows) {
+                slots.add(new ScheduleSlot(slotForStart(w.start()), w.start(), w.end(), true));
+            }
+        } else {
+            List<Slot> legacySlots = normalizeAvailability(request.availability());
+            if (legacySlots.isEmpty()) {
+                return new PlanResult(false, List.of(), List.of(), List.of(),
+                        "没有可用的训练时段：请至少选择一个星期与时段。");
+            }
+            for (Slot slot : legacySlots) {
+                LocalDate date = request.weekStart().plusDays(slot.day() - 1L);
+                LocalDateTime start = LocalDateTime.of(date, slot.startTime());
+                slots.add(new ScheduleSlot(slot, start, start.plusMinutes(Math.max(1, request.maxMinutes())), false));
+            }
         }
         List<PlannerTemplate> candidates = new ArrayList<>();
         for (PlannerTemplate t : templates == null ? List.<PlannerTemplate>of() : templates) {
@@ -72,8 +103,8 @@ public final class PlanPlanner {
         candidates.sort(Comparator.comparing(PlannerTemplate::id));
         List<Unfilled> unfilled = new ArrayList<>();
         if (candidates.isEmpty()) {
-            for (Slot slot : slots) {
-                unfilled.add(new Unfilled(slot.day(), slot.slot(), "NO_MATCHING_TEMPLATE",
+            for (ScheduleSlot slot : slots) {
+                unfilled.add(new Unfilled(slot.slot().day(), slot.slot().slot(), "NO_MATCHING_TEMPLATE",
                         "在当前时长上限（" + request.maxMinutes() + " 分钟）、场地与器材条件下，没有已审核启用的可用模板。"));
             }
             return new PlanResult(false, List.of(), unfilled, List.of(),
@@ -81,16 +112,27 @@ public final class PlanPlanner {
         }
         List<PlannedSession> chosen = new ArrayList<>();
         Set<String> usedCodes = new HashSet<>();
-        for (Slot slot : slots) {
+        for (ScheduleSlot slot : slots) {
             if (chosen.size() >= target) {
                 break;
             }
-            LocalDate date = request.weekStart().plusDays(slot.day() - 1L);
-            LocalDateTime start = LocalDateTime.of(date, slot.startTime());
+            LocalDate date = slot.start().toLocalDate();
+            LocalDateTime start = slot.start();
+            long windowMinutes = Duration.between(slot.start(), slot.end()).toMinutes();
+            if (slot.exactWindow() && candidates.stream().noneMatch(t -> t.durationMinutes() <= windowMinutes)) {
+                int shortest = candidates.stream().mapToInt(PlannerTemplate::durationMinutes).min().orElse(0);
+                unfilled.add(new Unfilled(slot.slot().day(), slot.slot().slot(), "WINDOW_TOO_SHORT",
+                        "所选时间区间 " + slot.start() + " 至 " + slot.end() + " 长度不足，无法容纳最短 "
+                                + shortest + " 分钟的训练模板，该区间未排课。"));
+                continue;
+            }
             PlannerTemplate pick = null;
             boolean reuse = false;
             for (int pass = 0; pass < 2 && pick == null; pass++) {
                 for (PlannerTemplate t : candidates) {
+                    if (slot.exactWindow() && t.durationMinutes() > windowMinutes) {
+                        continue;
+                    }
                     if (pass == 0 && usedCodes.contains(t.code())) {
                         continue;
                     }
@@ -103,12 +145,12 @@ public final class PlanPlanner {
             }
             if (pick == null) {
                 int required = candidates.stream().mapToInt(PlannerTemplate::recoveryHours).max().orElse(24);
-                unfilled.add(new Unfilled(slot.day(), slot.slot(), "RECOVERY_INTERVAL",
+                unfilled.add(new Unfilled(slot.slot().day(), slot.slot().slot(), "RECOVERY_INTERVAL",
                         "与已安排的同目标训练间隔不足（模板要求至少 " + required + " 小时恢复），该时段未排课。"));
                 continue;
             }
             String reason = buildReason(request, pick, chosen, start, reuse);
-            chosen.add(new PlannedSession(slot, date, start, pick, reason));
+            chosen.add(new PlannedSession(slot.slot(), date, start, pick, reason));
             usedCodes.add(pick.code());
         }
         if (chosen.isEmpty()) {
@@ -148,6 +190,35 @@ public final class PlanPlanner {
         List<Slot> list = new ArrayList<>(dedupe.values());
         list.sort(Comparator.comparingInt(Slot::day).thenComparingInt(s -> SLOT_ORDER.indexOf(s.slot())));
         return list;
+    }
+
+    /** 规范化精确日期时间区间：剔除空值、反向区间及超出计划周（周一至周日）的区间，按开始时间排序去重。 */
+    public static List<TimeWindow> normalizeWindows(List<TimeWindow> raw, LocalDate weekStart) {
+        if (raw == null || raw.isEmpty() || weekStart == null) {
+            return List.of();
+        }
+        LocalDate weekEnd = weekStart.plusDays(6);
+        Map<String, TimeWindow> dedupe = new LinkedHashMap<>();
+        for (TimeWindow w : raw) {
+            if (w == null || w.start() == null || w.end() == null || !w.start().isBefore(w.end())) {
+                continue;
+            }
+            if (w.start().toLocalDate().isBefore(weekStart) || w.end().toLocalDate().isAfter(weekEnd)) {
+                continue;
+            }
+            dedupe.putIfAbsent(w.start().toString(), w);
+        }
+        List<TimeWindow> list = new ArrayList<>(dedupe.values());
+        list.sort(Comparator.comparing(TimeWindow::start));
+        return list;
+    }
+
+    /** 按开始时间派生所属半天时段，仅用于兼容旧表 slot 字段与展示。 */
+    public static Slot slotForStart(LocalDateTime start) {
+        LocalTime time = start.toLocalTime();
+        String slot = time.isBefore(LocalTime.NOON) ? "MORNING"
+                : (time.isBefore(LocalTime.of(18, 0)) ? "AFTERNOON" : "EVENING");
+        return new Slot(start.getDayOfWeek().getValue(), slot);
     }
 
     public static boolean venueCompatible(String templateVenue, String studentVenue) {

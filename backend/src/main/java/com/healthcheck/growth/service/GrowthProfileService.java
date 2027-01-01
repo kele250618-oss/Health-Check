@@ -101,15 +101,19 @@ public class GrowthProfileService {
             List<ProfileDtos.DimensionView> dimensions = new ArrayList<>();
             List<ProfileDtos.DimensionView> bodyDimensions = new ArrayList<>();
             List<ProfileDtos.EvidenceView> allEvidence = new ArrayList<>();
+            Set<String> builtDimensionCodes = new HashSet<>();
             for (DimensionMapping mapping : mappings) {
-                if ("BODY".equals(mapping.getDimensionCode())) {
+                String dimensionCode = mapping.getDimensionCode();
+                // 同一维度可能配置多个映射项目（如国标男子耐力 = 1000 米跑 + 肺活量），
+                // 维度只构建一次，避免优势/关注项里出现重复证据。
+                if ("BODY".equals(dimensionCode) || !builtDimensionCodes.add(dimensionCode)) {
                     continue;
                 }
-                ProfileDtos.DimensionView dim = buildDimension(mapping.getDimensionCode(), mappings, viewByItem, false);
+                ProfileDtos.DimensionView dim = buildDimension(dimensionCode, mappings, viewByItem);
                 dimensions.add(dim);
                 allEvidence.addAll(dim.evidences());
             }
-            ProfileDtos.DimensionView body = buildDimension("BODY", mappings, viewByItem, true);
+            ProfileDtos.DimensionView body = buildDimension("BODY", mappings, viewByItem);
             if (body.configuredItems() != null && body.configuredItems() > 0) {
                 bodyDimensions.add(body);
             }
@@ -187,11 +191,23 @@ public class GrowthProfileService {
 
         private List<DimensionMapping> effectiveMappings(String groupCode) {
             List<DimensionMapping> all = dimensionMappingMapper.findEnabledForGroup(groupCode);
+            // 国标分组（如 UG1_M / UG1_F）在某个维度配置了专属映射时，以专属映射为准，
+            // 不再叠加该维度的 '*' 演示兜底映射，避免把异性项目计入 configuredItems。
+            Set<String> groupSpecificDimensions = new HashSet<>();
+            for (DimensionMapping mapping : all) {
+                if (groupCode != null && groupCode.equals(mapping.getApplicableGroup())) {
+                    groupSpecificDimensions.add(mapping.getDimensionCode());
+                }
+            }
             Map<String, DimensionMapping> dedupe = new LinkedHashMap<>();
             for (DimensionMapping mapping : all) {
+                boolean wildcard = "*".equals(mapping.getApplicableGroup());
+                if (wildcard && groupSpecificDimensions.contains(mapping.getDimensionCode())) {
+                    continue;
+                }
                 String key = mapping.getDimensionCode() + "|" + mapping.getItemCode();
                 DimensionMapping existing = dedupe.get(key);
-                if (existing == null || ("*".equals(existing.getApplicableGroup()) && !"*".equals(mapping.getApplicableGroup()))) {
+                if (existing == null || (wildcard && !"*".equals(existing.getApplicableGroup()))) {
                     dedupe.put(key, mapping);
                 }
             }
@@ -199,7 +215,7 @@ public class GrowthProfileService {
         }
 
         private ProfileDtos.DimensionView buildDimension(String dimensionCode, List<DimensionMapping> mappings,
-                                                         Map<String, ResultView> viewByItem, boolean body) {
+                                                         Map<String, ResultView> viewByItem) {
             List<DimensionMapping> dimMappings = mappings.stream()
                     .filter(m -> m.getDimensionCode().equals(dimensionCode))
                     .sorted(Comparator.comparing(DimensionMapping::getItemCode)).toList();
@@ -235,11 +251,12 @@ public class GrowthProfileService {
                 statusLabel = "已测";
                 note = "配置的 " + configured + " 个项目均有测量依据。";
             }
-            if (body) {
+            if ("BODY".equals(dimensionCode) && !"MEASURED".equals(status)) {
                 note = note + " 身体形态单列展示，不参与优势/短板排名。";
             }
+            List<String> directions = dimMappings.stream().map(DimensionMapping::getDirection).distinct().toList();
             String directionNote = dimMappings.isEmpty() ? null
-                    : GrowthLabels.label(GrowthLabels.DIRECTION_LABELS, dimMappings.get(0).getDirection());
+                    : GrowthLabels.label(GrowthLabels.DIRECTION_LABELS, directions.size() == 1 ? directions.get(0) : "MIXED");
             return new ProfileDtos.DimensionView(dimensionCode, GrowthLabels.label(GrowthLabels.DIMENSION_LABELS, dimensionCode),
                     GrowthLabels.label(GrowthLabels.DIMENSION_NOTES, dimensionCode), directionNote, configured, measured,
                     status, statusLabel, note, evidences);

@@ -183,9 +183,14 @@ export interface Availability {
   slot: PlanSlot | string
 }
 
+export interface AvailabilityWindow {
+  startAt: string
+  endAt: string
+}
+
 export interface PlanPreviewRequest {
   testId?: number | null
-  focus: string
+  focus?: string
   days?: number[]
   slot?: string
   availability?: Availability[]
@@ -193,6 +198,40 @@ export interface PlanPreviewRequest {
   equipment?: string[]
   venue?: string
   targetSessions?: number
+  /** 已通过教师复核的训练指南（处方）ID；一键生成草案与来源追溯使用。 */
+  prescriptionId?: number | null
+  /** 计划周起始日期（YYYY-MM-DD，必须为周一） */
+  weekStart?: string
+  /** 精确到秒的可用日期时间区间；提供时后端优先按时间区间排课 */
+  availabilityWindows?: AvailabilityWindow[]
+}
+
+export interface PrescriptionTypeView {
+  aerobic: string[]
+  strength: string[]
+  flexibility: string[]
+}
+
+/** 已确认计划固化的训练指南来源快照（只读追溯：不包含姓名、学号）。 */
+export interface PrescriptionSourceView {
+  prescriptionId: number
+  testId: number
+  sourceLockVersion: number | null
+  screeningLevel: string | null
+  reviewerName: string | null
+  reviewedAt: string | null
+  sessionsPerWeek: number | null
+  rpeLow: number | null
+  rpeHigh: number | null
+  minutesLow: number | null
+  minutesHigh: number | null
+  focusItems: string[]
+  type: PrescriptionTypeView | null
+  safety: string[]
+  contentSummary: string | null
+  intensitySummary: string | null
+  safetySummary: string | null
+  guideSummary: string | null
 }
 
 export interface AlternativeView {
@@ -227,6 +266,9 @@ export interface PlannedSessionView {
   warmup: string
   cooldown: string
   stopTips: string
+  prescriptionId?: number | null
+  prescriptionGuide?: string | null
+  prescriptionSafety?: string[]
 }
 
 export interface UnfilledView {
@@ -253,6 +295,8 @@ export interface PlanPreviewResponse {
   sessions: PlannedSessionView[]
   unfilledReasons: UnfilledView[]
   notes: string[]
+  prescriptionId?: number | null
+  prescriptionSource?: PrescriptionSourceView | null
 }
 
 export interface SessionLogView {
@@ -292,6 +336,9 @@ export interface SessionView {
   stopTips: string
   source: string
   log: SessionLogView | null
+  prescriptionId?: number | null
+  prescriptionGuide?: string | null
+  prescriptionSafety?: string[]
 }
 
 export interface PlanView {
@@ -317,6 +364,8 @@ export interface PlanView {
   editable: boolean
   editableNote: string | null
   notices: string[]
+  prescriptionId?: number | null
+  prescriptionSource?: PrescriptionSourceView | null
 }
 
 export interface PlanHistoryItem {
@@ -327,6 +376,7 @@ export interface PlanHistoryItem {
   status: string
   version: number
   confirmedAt: string
+  prescriptionId?: number | null
 }
 
 export interface PlanConfirmRequest {
@@ -395,9 +445,11 @@ export interface AdjustmentReviewRequest {
 }
 
 export interface RescheduleRequest {
-  newDate: string
-  slot: string
+  newDate?: string
+  slot?: string
   expectedVersion?: number
+  startAt?: string
+  endAt?: string
 }
 
 // ============ 食堂选餐 ============
@@ -685,6 +737,8 @@ export interface WeeklyResponse {
   explanation: ExplanationView | null
   retestOptions: TestOption[]
   notices: string[]
+  prescriptionId?: number | null
+  prescriptionSource?: PrescriptionSourceView | null
 }
 
 export interface ReviewView {
@@ -707,6 +761,8 @@ export interface ReviewView {
   createdAt: string
   reviewedAt: string | null
   reviewComment: string | null
+  prescriptionId?: number | null
+  prescriptionSource?: PrescriptionSourceView | null
 }
 
 export interface FocusItemCount {
@@ -938,8 +994,10 @@ export async function confirmPlan(payload: PlanConfirmRequest): Promise<PlanView
   return data
 }
 
-export async function getCurrentPlan(): Promise<PlanView | null> {
-  const res = await http.get<PlanView | ''>(`${BASE}/me/plans/current`)
+export async function getCurrentPlan(planId?: number): Promise<PlanView | null> {
+  const res = await http.get<PlanView | ''>(`${BASE}/me/plans/current`, {
+    params: planId != null ? { planId } : {},
+  })
   if (res.status === 204 || !res.data) return null
   return res.data as PlanView
 }

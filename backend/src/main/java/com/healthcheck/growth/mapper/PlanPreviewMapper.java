@@ -16,8 +16,9 @@ public interface PlanPreviewMapper {
     PlanPreview findByIdempotencyKey(@Param("studentId") Long studentId, @Param("key") String key);
 
     @Insert("INSERT INTO plan_previews(preview_no, student_id, test_id, test_revision, week_start, request_digest, request_json, " +
-            "result_json, feasible, status, expires_at) VALUES(#{previewNo}, #{studentId}, #{testId}, #{testRevision}, #{weekStart}, " +
-            "#{requestDigest}, #{requestJson}, #{resultJson}, #{feasible}, #{status}, #{expiresAt})")
+            "result_json, prescription_id, prescription_snapshot, feasible, status, expires_at) VALUES(#{previewNo}, #{studentId}, " +
+            "#{testId}, #{testRevision}, #{weekStart}, #{requestDigest}, #{requestJson}, #{resultJson}, #{prescriptionId}, " +
+            "#{prescriptionSnapshot}, #{feasible}, #{status}, #{expiresAt})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(PlanPreview preview);
 

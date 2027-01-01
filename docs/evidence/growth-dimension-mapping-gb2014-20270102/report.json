@@ -1,0 +1,902 @@
+{
+  "checks": [
+    {
+      "name": "男 使用 GB_2014 规则且已选到最新国标成绩",
+      "ok": true,
+      "detail": {
+        "testId": 9903,
+        "groupCode": "UG1_M",
+        "ruleSetCode": "GB_2014",
+        "total": 74.2,
+        "demo": false
+      }
+    },
+    {
+      "name": "男 分组为 UG1_M",
+      "ok": true,
+      "detail": "UG1_M"
+    },
+    {
+      "name": "男 五维全部已测",
+      "ok": true,
+      "detail": {
+        "SPEED": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越低越好（计时类）",
+          "evidences": [
+            {
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "value": 8,
+              "unit": "s",
+              "points": 70
+            }
+          ]
+        },
+        "EXPLOSIVE": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越高越好（距离/次数类）",
+          "evidences": [
+            {
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "value": 205,
+              "unit": "cm",
+              "points": 50
+            }
+          ]
+        },
+        "ENDURANCE": {
+          "status": "MEASURED",
+          "configured": 2,
+          "measured": 2,
+          "directionNote": "按各项目分别判定",
+          "evidences": [
+            {
+              "itemCode": "run1000",
+              "itemName": "1000 米跑",
+              "value": 240,
+              "unit": "s",
+              "points": 72
+            },
+            {
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "value": 4100,
+              "unit": "mL",
+              "points": 76
+            }
+          ]
+        },
+        "FLEXIBILITY": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越高越好（距离/次数类）",
+          "evidences": [
+            {
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "value": 15.2,
+              "unit": "cm",
+              "points": 76
+            }
+          ]
+        },
+        "STRENGTH": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越高越好（距离/次数类）",
+          "evidences": [
+            {
+              "itemCode": "pullup",
+              "itemName": "引体向上",
+              "value": 12,
+              "unit": "次",
+              "points": 68
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "男 耐力配置 2 项并全部已测",
+      "ok": true,
+      "detail": {
+        "configured": 2,
+        "measured": 2,
+        "evidences": [
+          "1000 米跑",
+          "肺活量"
+        ]
+      }
+    },
+    {
+      "name": "男 耐力项目为 run1000 + vital_capacity（无异性项目）",
+      "ok": true,
+      "detail": [
+        "run1000",
+        "vital_capacity"
+      ]
+    },
+    {
+      "name": "男 耐力方向提示为「按各项目分别判定」",
+      "ok": true,
+      "detail": "按各项目分别判定"
+    },
+    {
+      "name": "男 力量只映射 pullup",
+      "ok": true,
+      "detail": {
+        "configured": 1,
+        "evidences": [
+          "pullup"
+        ]
+      }
+    },
+    {
+      "name": "男 维度得分为已测项目得分均值",
+      "ok": true,
+      "detail": {
+        "radarScores": {
+          "SPEED": 70,
+          "EXPLOSIVE": 50,
+          "ENDURANCE": 74,
+          "FLEXIBILITY": 76,
+          "STRENGTH": 68
+        },
+        "enduranceItems": [
+          "1000 米跑 72",
+          "肺活量 76"
+        ]
+      }
+    },
+    {
+      "name": "男 左侧五维卡片显示全部项目",
+      "ok": true,
+      "detail": "SPEED 速度 已测 以短距离计时项目为依据，用时越短表示表现越好。 方向：越低越好（计时类） 50 米跑 8 s 70.0 分 配置的 1 个项目均有测量依据。 EXPLOSIVE 爆发力 已测 以下肢跳跃距离项目为依据，距离越远表示表现越好。 方向：越高越好（距离/次数类） 立定跳远 205 cm 50.0 分 配置的 1 个项目均有测量依据。 ENDURANCE 耐力 已测 以中长距离计时项目（1000 米/800 米跑）与肺活量等心肺耐力项目为依据，按各项目分别判定方向。 方向：按各项目分别判定 1000 米跑 240 s 72.0 分 肺活量 4100 mL 76.0 分 配置的 2 个项目均有测量依据。 FLEXIBILITY 柔韧性 已测 以柔韧性测量项目为依据。 方向：越高越好（距离/次数类） 坐位体前屈 15.2 cm 76.0 分 配置的 1 个项目均有测量依据。 STRENGTH 力量 已测 以上肢或核心"
+    },
+    {
+      "name": "男 雷达图卡片渲染五维且无「未测」",
+      "ok": true,
+      "detail": "素质分布画像 五维素质分布雷达画像 画像口径 五维素质雷达画像：速度 70.0 分、爆发力 50.0 分、耐力 74.0 分、柔韧性 76.0 分、力量 68.0 分。维度得分为该维度已测项目得分均值，满分 100 分，仅用于展示，不参与总分与排名。 导出 PNG ：五维素质分布雷达画像 查看数据表 ：五维素质分布雷达画像"
+    },
+    {
+      "name": "男 数据表包含耐力两项证据得分",
+      "ok": true,
+      "detail": "数据表 ：五维素质分布雷达画像 数据表 五维素质分布雷达画像 维度得分分布数据表：维度得分 = 该维度已测项目得分均值（满分 100 分），仅用于展示，不参与总分与排名；未测维度标注「未测」，不按 0 分计。 维度 状态 维度得分（已测项目均值） 已测项目得分 速度 已测 70.0 分 50 米跑 70.0 分 爆发力 已测 50.0 分 立定跳远 50.0 分 耐力 已测 74.0 分 1000 米跑 72.0 分；肺活量 76.0 分 柔韧性 已测 76.0 分 坐位体前屈 76.0 分 力量 已测 68.0 分 引体向上 68.0 分 相对优势项目 优势项说明 1 肺活量 4100 mL 76.0 分 2 坐位体前屈 15.2 cm 76.0 分 可关注的薄弱项目 关注项说明 1 立定跳远 205 cm 50.0 分 身体形态 形态说明 BODY 身体形态 已测 BMI 22.2 kg/m² 100.0 分 配置的 1 个项目均有测量依据。 身体形态单列展示，不参与优势/短板排名。 与上一份可比成绩相比 原始值变化与得分变化分开表述 可比性说明 暂无可比的历史已发布成绩 暂无可比"
+    },
+    {
+      "name": "男 右栏雷达卡片与左侧五维卡片区等高",
+      "ok": true,
+      "detail": {
+        "chart": {
+          "x": 1079,
+          "y": 457,
+          "w": 529,
+          "h": 632
+        },
+        "dimGrid": {
+          "x": 328,
+          "y": 457,
+          "w": 735,
+          "h": 632
+        },
+        "panel": {
+          "x": 1338,
+          "y": 1036,
+          "w": 245,
+          "h": 32
+        }
+      }
+    },
+    {
+      "name": "女 使用 GB_2014 规则且已选到最新国标成绩",
+      "ok": true,
+      "detail": {
+        "testId": 9902,
+        "groupCode": "UG1_F",
+        "ruleSetCode": "GB_2014",
+        "total": 88.1,
+        "demo": false
+      }
+    },
+    {
+      "name": "女 分组为 UG1_F",
+      "ok": true,
+      "detail": "UG1_F"
+    },
+    {
+      "name": "女 五维全部已测",
+      "ok": true,
+      "detail": {
+        "SPEED": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越低越好（计时类）",
+          "evidences": [
+            {
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "value": 8.2,
+              "unit": "s",
+              "points": 80
+            }
+          ]
+        },
+        "EXPLOSIVE": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越高越好（距离/次数类）",
+          "evidences": [
+            {
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "value": 190,
+              "unit": "cm",
+              "points": 85
+            }
+          ]
+        },
+        "ENDURANCE": {
+          "status": "MEASURED",
+          "configured": 2,
+          "measured": 2,
+          "directionNote": "按各项目分别判定",
+          "evidences": [
+            {
+              "itemCode": "run800",
+              "itemName": "800 米跑",
+              "value": 210,
+              "unit": "s",
+              "points": 90
+            },
+            {
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "value": 3600,
+              "unit": "mL",
+              "points": 100
+            }
+          ]
+        },
+        "FLEXIBILITY": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越高越好（距离/次数类）",
+          "evidences": [
+            {
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "value": 18.5,
+              "unit": "cm",
+              "points": 78
+            }
+          ]
+        },
+        "STRENGTH": {
+          "status": "MEASURED",
+          "configured": 1,
+          "measured": 1,
+          "directionNote": "越高越好（距离/次数类）",
+          "evidences": [
+            {
+              "itemCode": "situp",
+              "itemName": "1 分钟仰卧起坐",
+              "value": 45,
+              "unit": "次",
+              "points": 78
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "女 耐力配置 2 项并全部已测",
+      "ok": true,
+      "detail": {
+        "configured": 2,
+        "measured": 2,
+        "evidences": [
+          "800 米跑",
+          "肺活量"
+        ]
+      }
+    },
+    {
+      "name": "女 耐力项目为 run800 + vital_capacity（无异性项目）",
+      "ok": true,
+      "detail": [
+        "run800",
+        "vital_capacity"
+      ]
+    },
+    {
+      "name": "女 耐力方向提示为「按各项目分别判定」",
+      "ok": true,
+      "detail": "按各项目分别判定"
+    },
+    {
+      "name": "女 力量只映射 situp",
+      "ok": true,
+      "detail": {
+        "configured": 1,
+        "evidences": [
+          "situp"
+        ]
+      }
+    },
+    {
+      "name": "女 维度得分为已测项目得分均值",
+      "ok": true,
+      "detail": {
+        "radarScores": {
+          "SPEED": 80,
+          "EXPLOSIVE": 85,
+          "ENDURANCE": 95,
+          "FLEXIBILITY": 78,
+          "STRENGTH": 78
+        },
+        "enduranceItems": [
+          "800 米跑 90",
+          "肺活量 100"
+        ]
+      }
+    },
+    {
+      "name": "女 左侧五维卡片显示全部项目",
+      "ok": true,
+      "detail": "SPEED 速度 已测 以短距离计时项目为依据，用时越短表示表现越好。 方向：越低越好（计时类） 50 米跑 8.2 s 80.0 分 配置的 1 个项目均有测量依据。 EXPLOSIVE 爆发力 已测 以下肢跳跃距离项目为依据，距离越远表示表现越好。 方向：越高越好（距离/次数类） 立定跳远 190 cm 85.0 分 配置的 1 个项目均有测量依据。 ENDURANCE 耐力 已测 以中长距离计时项目（1000 米/800 米跑）与肺活量等心肺耐力项目为依据，按各项目分别判定方向。 方向：按各项目分别判定 800 米跑 210 s 90.0 分 肺活量 3600 mL 100.0 分 配置的 2 个项目均有测量依据。 FLEXIBILITY 柔韧性 已测 以柔韧性测量项目为依据。 方向：越高越好（距离/次数类） 坐位体前屈 18.5 cm 78.0 分 配置的 1 个项目均有测量依据。 STRENGTH 力量 已测 以上肢或"
+    },
+    {
+      "name": "女 雷达图卡片渲染五维且无「未测」",
+      "ok": true,
+      "detail": "素质分布画像 五维素质分布雷达画像 画像口径 五维素质雷达画像：速度 80.0 分、爆发力 85.0 分、耐力 95.0 分、柔韧性 78.0 分、力量 78.0 分。维度得分为该维度已测项目得分均值，满分 100 分，仅用于展示，不参与总分与排名。 导出 PNG ：五维素质分布雷达画像 查看数据表 ：五维素质分布雷达画像"
+    },
+    {
+      "name": "女 数据表包含耐力两项证据得分",
+      "ok": true,
+      "detail": "数据表 ：五维素质分布雷达画像 数据表 五维素质分布雷达画像 维度得分分布数据表：维度得分 = 该维度已测项目得分均值（满分 100 分），仅用于展示，不参与总分与排名；未测维度标注「未测」，不按 0 分计。 维度 状态 维度得分（已测项目均值） 已测项目得分 速度 已测 80.0 分 50 米跑 80.0 分 爆发力 已测 85.0 分 立定跳远 85.0 分 耐力 已测 95.0 分 800 米跑 90.0 分；肺活量 100.0 分 柔韧性 已测 78.0 分 坐位体前屈 78.0 分 力量 已测 78.0 分 1 分钟仰卧起坐 78.0 分 相对优势项目 优势项说明 1 肺活量 3600 mL 100.0 分 可关注的薄弱项目 关注项说明 1 坐位体前屈 18.5 cm 78.0 分 2 1 分钟仰卧起坐 45 次 78.0 分 存在并列最低分项目，请自行选择其中一个关注项目；模拟与训练计划将以你的选择为准。 身体形态 形态说明 BODY 身体形态 已测 BMI 20.5 kg/m² 100.0 分 配置的 1 个项目均有测量依据。 身体形态单列展示，不参与优势/短板排名。 与"
+    },
+    {
+      "name": "女 右栏雷达卡片与左侧五维卡片区等高",
+      "ok": true,
+      "detail": {
+        "chart": {
+          "x": 1079,
+          "y": 457,
+          "w": 529,
+          "h": 632
+        },
+        "dimGrid": {
+          "x": 328,
+          "y": 457,
+          "w": 735,
+          "h": 632
+        },
+        "panel": {
+          "x": 1338,
+          "y": 1036,
+          "w": 245,
+          "h": 32
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "profile_gb_男_1680.png",
+    "profile_gb_女_1680.png"
+  ],
+  "男": {
+    "profile": {
+      "testId": 9903,
+      "batchName": "2026 年秋季学期体质健康测试（国家学生体质健康标准）",
+      "term": "2026-2027 学年第一学期",
+      "revision": 1,
+      "groupCode": "UG1_M",
+      "ruleSetCode": "GB_2014",
+      "ruleSetVersion": 1,
+      "demo": false,
+      "total": 74.2,
+      "definitionVersion": "v1",
+      "dimensionVersionNote": "维度映射定义版本 v1；方向 LOWER 表示数值越小越好，HIGHER 表示越大越好。",
+      "dimensions": [
+        {
+          "code": "SPEED",
+          "label": "速度",
+          "definitionNote": "以短距离计时项目为依据，用时越短表示表现越好。",
+          "directionNote": "越低越好（计时类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "unit": "s",
+              "direction": "LOWER",
+              "value": 8,
+              "points": 70,
+              "weight": 0.2,
+              "contribution": 14,
+              "ruleId": 41,
+              "rangeLower": 8,
+              "rangeUpper": 8.2,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "EXPLOSIVE",
+          "label": "爆发力",
+          "definitionNote": "以下肢跳跃距离项目为依据，距离越远表示表现越好。",
+          "directionNote": "越高越好（距离/次数类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "unit": "cm",
+              "direction": "HIGHER",
+              "value": 205,
+              "points": 50,
+              "weight": 0.1,
+              "contribution": 5,
+              "ruleId": 78,
+              "rangeLower": 203,
+              "rangeUpper": 208,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "ENDURANCE",
+          "label": "耐力",
+          "definitionNote": "以中长距离计时项目（1000 米/800 米跑）与肺活量等心肺耐力项目为依据，按各项目分别判定方向。",
+          "directionNote": "按各项目分别判定",
+          "configuredItems": 2,
+          "measuredItems": 2,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 2 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "run1000",
+              "itemName": "1000 米跑",
+              "unit": "s",
+              "direction": "LOWER",
+              "value": 240,
+              "points": 72,
+              "weight": 0.2,
+              "contribution": 14.4,
+              "ruleId": 118,
+              "rangeLower": 238,
+              "rangeUpper": 243,
+              "simulated": false
+            },
+            {
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "unit": "mL",
+              "direction": "HIGHER",
+              "value": 4100,
+              "points": 76,
+              "weight": 0.15,
+              "contribution": 11.4,
+              "ruleId": 25,
+              "rangeLower": 4060,
+              "rangeUpper": 4180,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "FLEXIBILITY",
+          "label": "柔韧性",
+          "definitionNote": "以柔韧性测量项目为依据。",
+          "directionNote": "越高越好（距离/次数类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "unit": "cm",
+              "direction": "HIGHER",
+              "value": 15.2,
+              "points": 76,
+              "weight": 0.1,
+              "contribution": 7.6,
+              "ruleId": 66,
+              "rangeLower": 14.9,
+              "rangeUpper": 16.3,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "STRENGTH",
+          "label": "力量",
+          "definitionNote": "以上肢或核心力量项目为依据。",
+          "directionNote": "越高越好（距离/次数类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "pullup",
+              "itemName": "引体向上",
+              "unit": "次",
+              "direction": "HIGHER",
+              "value": 12,
+              "points": 68,
+              "weight": 0.1,
+              "contribution": 6.8,
+              "ruleId": 102,
+              "rangeLower": 12,
+              "rangeUpper": 13,
+              "simulated": false
+            }
+          ]
+        }
+      ],
+      "bodyDimensions": [
+        {
+          "code": "BODY",
+          "label": "身体形态",
+          "definitionNote": "形态类指标单列，不参与优势/短板排名。",
+          "directionNote": "区间型（不推断优劣方向）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。 身体形态单列展示，不参与优势/短板排名。",
+          "evidences": [
+            {
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "unit": "kg/m²",
+              "direction": "RANGE",
+              "value": 22.2,
+              "points": 100,
+              "weight": 0.15,
+              "contribution": 15,
+              "ruleId": 8,
+              "rangeLower": 17.9,
+              "rangeUpper": 24,
+              "simulated": false
+            }
+          ]
+        }
+      ],
+      "strengthItems": [
+        {
+          "itemCode": "vital_capacity",
+          "itemName": "肺活量",
+          "unit": "mL",
+          "direction": "HIGHER",
+          "value": 4100,
+          "points": 76,
+          "weight": 0.15,
+          "contribution": 11.4,
+          "ruleId": 25,
+          "rangeLower": 4060,
+          "rangeUpper": 4180,
+          "simulated": false
+        },
+        {
+          "itemCode": "sit_reach",
+          "itemName": "坐位体前屈",
+          "unit": "cm",
+          "direction": "HIGHER",
+          "value": 15.2,
+          "points": 76,
+          "weight": 0.1,
+          "contribution": 7.6,
+          "ruleId": 66,
+          "rangeLower": 14.9,
+          "rangeUpper": 16.3,
+          "simulated": false
+        }
+      ],
+      "focusCandidates": [
+        {
+          "itemCode": "jump",
+          "itemName": "立定跳远",
+          "unit": "cm",
+          "direction": "HIGHER",
+          "value": 205,
+          "points": 50,
+          "weight": 0.1,
+          "contribution": 5,
+          "ruleId": 78,
+          "rangeLower": 203,
+          "rangeUpper": 208,
+          "simulated": false
+        }
+      ],
+      "focusTie": false,
+      "focusNote": "",
+      "baselineComparable": false,
+      "baselineNote": "暂无可比的历史已发布成绩（需分组、项目定义与评分规则版本一致），不显示变化。",
+      "changes": [],
+      "notices": [
+        "画像仅依据本人当前已发布成绩中的原始值、命中区间、得分与权重即时计算，不写入成绩或报告。",
+        "缺少测量依据的维度显示「未测」，未配置映射的维度显示「未配置」，不会编造数据。"
+      ]
+    },
+    "status": 200
+  },
+  "女": {
+    "profile": {
+      "testId": 9902,
+      "batchName": "2026-2027 学年国标体质测试（大学组）",
+      "term": "2026-2027 学年第一学期",
+      "revision": 1,
+      "groupCode": "UG1_F",
+      "ruleSetCode": "GB_2014",
+      "ruleSetVersion": 1,
+      "demo": false,
+      "total": 88.1,
+      "definitionVersion": "v1",
+      "dimensionVersionNote": "维度映射定义版本 v1；方向 LOWER 表示数值越小越好，HIGHER 表示越大越好。",
+      "dimensions": [
+        {
+          "code": "SPEED",
+          "label": "速度",
+          "definitionNote": "以短距离计时项目为依据，用时越短表示表现越好。",
+          "directionNote": "越低越好（计时类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "run50",
+              "itemName": "50 米跑",
+              "unit": "s",
+              "direction": "LOWER",
+              "value": 8.2,
+              "points": 80,
+              "weight": 0.2,
+              "contribution": 16,
+              "ruleId": 528,
+              "rangeLower": 8.1,
+              "rangeUpper": 8.4,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "EXPLOSIVE",
+          "label": "爆发力",
+          "definitionNote": "以下肢跳跃距离项目为依据，距离越远表示表现越好。",
+          "directionNote": "越高越好（距离/次数类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "jump",
+              "itemName": "立定跳远",
+              "unit": "cm",
+              "direction": "HIGHER",
+              "value": 190,
+              "points": 85,
+              "weight": 0.1,
+              "contribution": 8.5,
+              "ruleId": 582,
+              "rangeLower": 188,
+              "rangeUpper": 195,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "ENDURANCE",
+          "label": "耐力",
+          "definitionNote": "以中长距离计时项目（1000 米/800 米跑）与肺活量等心肺耐力项目为依据，按各项目分别判定方向。",
+          "directionNote": "按各项目分别判定",
+          "configuredItems": 2,
+          "measuredItems": 2,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 2 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "run800",
+              "itemName": "800 米跑",
+              "unit": "s",
+              "direction": "LOWER",
+              "value": 210,
+              "points": 90,
+              "weight": 0.2,
+              "contribution": 18,
+              "ruleId": 609,
+              "rangeLower": 205,
+              "rangeUpper": 211,
+              "simulated": false
+            },
+            {
+              "itemCode": "vital_capacity",
+              "itemName": "肺活量",
+              "unit": "mL",
+              "direction": "HIGHER",
+              "value": 3600,
+              "points": 100,
+              "weight": 0.15,
+              "contribution": 15,
+              "ruleId": 523,
+              "rangeLower": 3400,
+              "rangeUpper": null,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "FLEXIBILITY",
+          "label": "柔韧性",
+          "definitionNote": "以柔韧性测量项目为依据。",
+          "directionNote": "越高越好（距离/次数类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "sit_reach",
+              "itemName": "坐位体前屈",
+              "unit": "cm",
+              "direction": "HIGHER",
+              "value": 18.5,
+              "points": 78,
+              "weight": 0.1,
+              "contribution": 7.8,
+              "ruleId": 559,
+              "rangeLower": 17.7,
+              "rangeUpper": 19,
+              "simulated": false
+            }
+          ]
+        },
+        {
+          "code": "STRENGTH",
+          "label": "力量",
+          "definitionNote": "以上肢或核心力量项目为依据。",
+          "directionNote": "越高越好（距离/次数类）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。",
+          "evidences": [
+            {
+              "itemCode": "situp",
+              "itemName": "1 分钟仰卧起坐",
+              "unit": "次",
+              "direction": "HIGHER",
+              "value": 45,
+              "points": 78,
+              "weight": 0.1,
+              "contribution": 7.8,
+              "ruleId": 601,
+              "rangeLower": 44,
+              "rangeUpper": 46,
+              "simulated": false
+            }
+          ]
+        }
+      ],
+      "bodyDimensions": [
+        {
+          "code": "BODY",
+          "label": "身体形态",
+          "definitionNote": "形态类指标单列，不参与优势/短板排名。",
+          "directionNote": "区间型（不推断优劣方向）",
+          "configuredItems": 1,
+          "measuredItems": 1,
+          "status": "MEASURED",
+          "statusLabel": "已测",
+          "note": "配置的 1 个项目均有测量依据。 身体形态单列展示，不参与优势/短板排名。",
+          "evidences": [
+            {
+              "itemCode": "bmi",
+              "itemName": "BMI",
+              "unit": "kg/m²",
+              "direction": "RANGE",
+              "value": 20.5,
+              "points": 100,
+              "weight": 0.15,
+              "contribution": 15,
+              "ruleId": 500,
+              "rangeLower": 17.2,
+              "rangeUpper": 24,
+              "simulated": false
+            }
+          ]
+        }
+      ],
+      "strengthItems": [
+        {
+          "itemCode": "vital_capacity",
+          "itemName": "肺活量",
+          "unit": "mL",
+          "direction": "HIGHER",
+          "value": 3600,
+          "points": 100,
+          "weight": 0.15,
+          "contribution": 15,
+          "ruleId": 523,
+          "rangeLower": 3400,
+          "rangeUpper": null,
+          "simulated": false
+        }
+      ],
+      "focusCandidates": [
+        {
+          "itemCode": "sit_reach",
+          "itemName": "坐位体前屈",
+          "unit": "cm",
+          "direction": "HIGHER",
+          "value": 18.5,
+          "points": 78,
+          "weight": 0.1,
+          "contribution": 7.8,
+          "ruleId": 559,
+          "rangeLower": 17.7,
+          "rangeUpper": 19,
+          "simulated": false
+        },
+        {
+          "itemCode": "situp",
+          "itemName": "1 分钟仰卧起坐",
+          "unit": "次",
+          "direction": "HIGHER",
+          "value": 45,
+          "points": 78,
+          "weight": 0.1,
+          "contribution": 7.8,
+          "ruleId": 601,
+          "rangeLower": 44,
+          "rangeUpper": 46,
+          "simulated": false
+        }
+      ],
+      "focusTie": true,
+      "focusNote": "存在并列最低分项目，请自行选择其中一个关注项目；模拟与训练计划将以你的选择为准。",
+      "baselineComparable": false,
+      "baselineNote": "暂无可比的历史已发布成绩（需分组、项目定义与评分规则版本一致），不显示变化。",
+      "changes": [],
+      "notices": [
+        "画像仅依据本人当前已发布成绩中的原始值、命中区间、得分与权重即时计算，不写入成绩或报告。",
+        "缺少测量依据的维度显示「未测」，未配置映射的维度显示「未配置」，不会编造数据。"
+      ]
+    },
+    "status": 200
+  },
+  "ok": true
+}

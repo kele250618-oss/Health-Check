@@ -1543,4 +1543,89 @@ class GrowthIntegrationTest {
         expectError(doPost(admin, GROWTH + "/admin/foods/llm-lookup", map("names", List.of("兰州拉面", "兰州拉面"))), 422, "VALIDATION_ERROR");
         expectError(doPost(admin, GROWTH + "/admin/foods/llm-lookup", map("names", List.of("一", "二", "三", "四", "五", "六"))), 422, "VALIDATION_ERROR");
     }
+
+    @Test
+    @Order(99)
+    @DisplayName("日期时间区间：周起始 + 精确到秒的可用区间校验、预览、确认与秒级改期")
+    void exactDateTimeWindowsPreviewConfirmAndReschedule() throws Exception {
+        Map<String, Object> base = map("focus", "run50", "weekStart", "2026-12-28", "venue", "TRACK",
+                "maxMinutes", 20, "equipment", List.of(), "targetSessions", 2,
+                "availabilityWindows", List.of(
+                        map("startAt", "2026-12-29T19:00:15", "endAt", "2026-12-29T19:40:15"),
+                        map("startAt", "2026-12-31T19:05:30", "endAt", "2026-12-31T19:45:30")));
+
+        // 校验：非周一、结束不晚于开始、区间过短、超出计划周、重叠/同时段重复、早于当前时间、空列表
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-29",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-29T19:00:00", "endAt", "2026-12-29T19:40:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-28",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-29T19:40:00", "endAt", "2026-12-29T19:00:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-28",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-29T19:00:00", "endAt", "2026-12-29T19:10:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-28",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-27T19:00:00", "endAt", "2026-12-27T19:40:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-28",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-29T19:00:00", "endAt", "2026-12-29T20:00:00"),
+                        map("startAt", "2026-12-29T19:30:00", "endAt", "2026-12-29T20:30:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-28",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-29T09:00:00", "endAt", "2026-12-29T09:40:00"),
+                        map("startAt", "2026-12-29T10:00:00", "endAt", "2026-12-29T10:40:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-21",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of(
+                        map("startAt", "2026-12-25T10:00:00", "endAt", "2026-12-25T10:40:00")))), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/plans/preview", map("focus", "run50", "weekStart", "2026-12-28",
+                "venue", "TRACK", "maxMinutes", 20, "availabilityWindows", List.of())), 422, "VALIDATION_ERROR");
+
+        // 合法预览：选定下周（2026-12-28 起）精确到秒的 2 个区间，不受本周旧计划影响
+        JsonNode preview = expectOk(doPost(studentA, GROWTH + "/me/plans/preview", base));
+        assertThat(preview.path("weekStart").asText()).isEqualTo("2026-12-28");
+        assertThat(preview.path("feasible").asBoolean()).isTrue();
+        JsonNode sessions = preview.path("sessions");
+        assertThat(sessions).hasSize(2);
+        assertThat(sessions.get(0).path("date").asText()).isEqualTo("2026-12-29");
+        assertThat(sessions.get(0).path("startTime").asText()).isEqualTo("19:00:15");
+        assertThat(sessions.get(1).path("date").asText()).isEqualTo("2026-12-31");
+        assertThat(sessions.get(1).path("startTime").asText()).isEqualTo("19:05:30");
+
+        JsonNode plan = expectOk(doPost(studentA, GROWTH + "/me/plans/confirm",
+                map("previewId", preview.path("previewId").asText(), "idempotencyKey", "EXT-WINDOW-1")));
+        assertThat(plan.path("weekStart").asText()).isEqualTo("2026-12-28");
+        assertThat(plan.path("sessions").get(0).path("startTime").asText()).isEqualTo("19:00:15");
+        assertThat(plan.path("sessions").get(1).path("startTime").asText()).isEqualTo("19:05:30");
+        long sessionId = plan.path("sessions").get(0).path("id").asLong();
+
+        // 秒级改期：改到 2026-12-30 08:15:45，校验过短/过去/缺结束时间
+        expectError(doPost(studentA, GROWTH + "/me/sessions/" + sessionId + "/reschedule",
+                map("startAt", "2026-12-30T08:15:45", "endAt", "2026-12-30T08:25:45")), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/sessions/" + sessionId + "/reschedule",
+                map("startAt", "2026-12-24T08:15:45", "endAt", "2026-12-24T08:45:45")), 422, "VALIDATION_ERROR");
+        expectError(doPost(studentA, GROWTH + "/me/sessions/" + sessionId + "/reschedule",
+                map("startAt", "2026-12-30T08:15:45")), 422, "VALIDATION_ERROR");
+        JsonNode rescheduled = expectOk(doPost(studentA, GROWTH + "/me/sessions/" + sessionId + "/reschedule",
+                map("startAt", "2026-12-30T08:15:45", "endAt", "2026-12-30T08:45:45")));
+        assertThat(rescheduled.path("date").asText()).isEqualTo("2026-12-30");
+        assertThat(rescheduled.path("slot").asText()).isEqualTo("MORNING");
+        assertThat(rescheduled.path("startTime").asText()).isEqualTo("08:15:45");
+
+        // 多周计划互不覆盖：默认仍优先展示本周计划，可通过 planId 查看新生成的未来周计划
+        long futurePlanId = plan.path("id").asLong();
+        JsonNode defaultCurrent = expectOk(doGet(studentA, GROWTH + "/me/plans/current"));
+        Long currentWeekActiveId = jdbc.query(
+                "SELECT id FROM growth_plans WHERE student_id=4 AND week_start=? AND status IN ('ACTIVE','PAUSED') ORDER BY version DESC LIMIT 1",
+                rs -> rs.next() ? rs.getLong(1) : null, WEEK);
+        if (currentWeekActiveId != null) {
+            assertThat(defaultCurrent.path("id").asLong()).isEqualTo(currentWeekActiveId);
+            assertThat(defaultCurrent.path("weekStart").asText()).isEqualTo(WEEK);
+        }
+        JsonNode selectedFuture = expectOk(doGet(studentA, GROWTH + "/me/plans/current?planId=" + futurePlanId));
+        assertThat(selectedFuture.path("id").asLong()).isEqualTo(futurePlanId);
+        assertThat(selectedFuture.path("weekStart").asText()).isEqualTo("2026-12-28");
+        expectError(doGet(studentB, GROWTH + "/me/plans/current?planId=" + futurePlanId), 403, "PLAN_FORBIDDEN");
+        expectError(doGet(studentA, GROWTH + "/me/plans/current?planId=99999999"), 404, "PLAN_NOT_FOUND");
+    }
 }

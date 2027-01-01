@@ -343,6 +343,10 @@ function clearOutsidePicks() {
   outsidePicks.value = []
 }
 
+function clearOutsideAvoidAllergens() {
+  outsideAvoidAllergens.value = []
+}
+
 function onServingChange(pick: OutsidePick, value: number) {
   pick.servingIndex = value
   if (value === -1 && (!pick.customGrams || pick.customGrams <= 0)) {
@@ -523,23 +527,33 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="hc-card hc-card--padded outside-avoid">
-          <span class="outside-avoid__label">我忌口的过敏原（仅本次高亮提醒，不保存、不强制过滤）：</span>
-          <el-checkbox-group v-model="outsideAvoidAllergens">
-            <el-checkbox v-for="a in allergenOptions" :key="a.value" :value="a.value">{{ a.label }}</el-checkbox>
-          </el-checkbox-group>
-        </div>
-
-        <div class="hc-card hc-card--padded outside-search">
-          <el-input
-            v-model="outsideKeyword"
-            clearable
-            maxlength="30"
-            placeholder="搜索食物名称或别名，如：螺蛳粉、珍珠奶茶、汉堡、苹果"
-            @keyup.enter="loadOutsideFoods"
-            @clear="loadOutsideFoods"
-          />
-          <el-button type="primary" :icon="Search" :loading="outsideFoodsLoading" @click="loadOutsideFoods">搜索</el-button>
+        <div class="hc-card hc-card--padded outside-toolbar">
+          <div class="outside-search">
+            <el-input
+              v-model="outsideKeyword"
+              clearable
+              maxlength="30"
+              placeholder="搜索食物名称或别名，如：螺蛳粉、珍珠奶茶、汉堡、苹果"
+              @keyup.enter="loadOutsideFoods"
+              @clear="loadOutsideFoods"
+            />
+            <el-button type="primary" :icon="Search" :loading="outsideFoodsLoading" @click="loadOutsideFoods">搜索</el-button>
+          </div>
+          <div class="outside-avoid">
+            <span class="outside-avoid__label" title="仅本次高亮提醒，不保存、不强制过滤">过敏原</span>
+            <el-checkbox-group v-model="outsideAvoidAllergens" class="outside-avoid__group">
+              <el-checkbox v-for="a in allergenOptions" :key="a.value" :value="a.value">{{ a.label }}</el-checkbox>
+            </el-checkbox-group>
+            <el-button
+              class="outside-avoid__clear"
+              size="small"
+              text
+              :disabled="!outsideAvoidAllergens.length"
+              @click="clearOutsideAvoidAllergens"
+            >
+              清除已选
+            </el-button>
+          </div>
         </div>
         <div class="outside-cats">
           <button type="button" class="cat-chip" :class="{ 'cat-chip--active': outsideCategory === '' }" @click="selectOutsideCategory('')">
@@ -1427,26 +1441,105 @@ onMounted(async () => {
   font-size: var(--text-xs);
   line-height: 1.6;
 }
-.outside-avoid {
-  display: flex;
-  flex-wrap: wrap;
+.outside-toolbar {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.43fr);
   align-items: center;
-  gap: 8px 14px;
+  gap: var(--space-4) var(--space-5);
   margin-bottom: var(--space-3);
-}
-.outside-avoid__label {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  font-weight: 500;
 }
 .outside-search {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
-  margin-bottom: var(--space-3);
+  min-width: 0;
 }
 .outside-search :deep(.el-input) {
-  flex: 1 1 320px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.outside-search :deep(.el-button) {
+  flex: 0 0 auto;
+}
+.outside-avoid {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 32px;
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--color-border);
+}
+.outside-avoid__label {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.outside-avoid__group {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.outside-avoid .outside-avoid__clear {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 6px !important;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  --el-button-text-color: var(--color-primary);
+  color: var(--color-primary);
+  opacity: 1;
+}
+.outside-avoid .outside-avoid__clear:hover:not(.is-disabled) {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+}
+.outside-avoid .outside-avoid__clear.is-disabled {
+  --el-button-text-color: var(--color-text-secondary);
+  color: var(--color-text-secondary);
+  opacity: 0.65;
+}
+.outside-avoid__group :deep(.el-checkbox) {
+  margin-right: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.outside-avoid__group :deep(.el-checkbox:hover) {
+  border-color: var(--color-primary);
+}
+.outside-avoid__group :deep(.el-checkbox:has(.el-checkbox__original:focus-visible)) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.outside-avoid__group :deep(.el-checkbox__input) {
+  display: none;
+}
+.outside-avoid__group :deep(.el-checkbox__label) {
+  font-size: var(--text-xs);
+  line-height: 1;
+  padding-left: 0;
+  color: var(--color-text-secondary);
+}
+.outside-avoid__group :deep(.el-checkbox.is-checked) {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+.outside-avoid__group :deep(.el-checkbox.is-checked .el-checkbox__label) {
+  color: var(--color-primary);
+  font-weight: 600;
 }
 .outside-cats {
   display: flex;
@@ -1620,6 +1713,17 @@ onMounted(async () => {
   line-height: 1.6;
 }
 @media (max-width: 960px) {
+  .outside-toolbar {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+  .outside-avoid {
+    flex-wrap: wrap;
+    padding-top: var(--space-3);
+    padding-left: 0;
+    border-top: 1px solid var(--color-border);
+    border-left: none;
+  }
   .outside-grid {
     grid-template-columns: 1fr;
   }

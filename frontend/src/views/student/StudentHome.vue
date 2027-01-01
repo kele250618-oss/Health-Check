@@ -23,6 +23,7 @@ import { useAuthStore } from '@/stores/auth'
 import { fixed, formatDate, formatDateTime, formatRaw, formatScore, formatWeightPercent, intervalLabel, toNumber, trimNumber } from '@/utils/format'
 import { buildGradeScale, findCurrentGrade, gradeToneIndex, nextGradeInfo } from '@/utils/analytics'
 import { chartPalette, type ChartDataTable } from '@/utils/chart'
+import { auxiliaryTargetsFor, buildAuxiliaryTargetMap, isAuxiliaryScoreItem, type AuxiliaryTarget } from '@/utils/scoreAuxiliary'
 import { emitXiaoXiPetEvent } from '@/utils/xiaoXiPetBus'
 
 const auth = useAuthStore()
@@ -82,10 +83,53 @@ function hasScore(item: ScoreItemView): boolean {
   return item.points !== null && item.points !== undefined
 }
 
-const chartItems = computed(() => [...(detail.value?.results || [])].reverse())
-const scoredItemCount = computed(() => (detail.value?.results || []).filter((item) => hasScore(item)).length)
-const unscoredItemCount = computed(() => (detail.value?.results.length || 0) - scoredItemCount.value)
+const auxiliaryMap = computed(() => buildAuxiliaryTargetMap(detail.value?.results))
+
+function isAuxiliary(item: ScoreItemView): boolean {
+  return isAuxiliaryScoreItem(item, auxiliaryMap.value)
+}
+
+function auxTargets(item: ScoreItemView): AuxiliaryTarget[] {
+  return auxiliaryTargetsFor(item, auxiliaryMap.value)
+}
+
+function auxTargetNames(item: ScoreItemView): string {
+  return auxTargets(item).map((target) => target.itemName).join('、')
+}
+
+const auxiliaryItems = computed(() => (detail.value?.results || []).filter((item) => isAuxiliary(item)))
+const auxiliaryItemCount = computed(() => auxiliaryItems.value.length)
+const scorableItems = computed(() => (detail.value?.results || []).filter((item) => !isAuxiliary(item)))
+const scorableItemCount = computed(() => scorableItems.value.length)
+const chartItems = computed(() => [...scorableItems.value].reverse())
+const scoredItemCount = computed(() => scorableItems.value.filter((item) => hasScore(item)).length)
+const unscoredItemCount = computed(() => scorableItemCount.value - scoredItemCount.value)
 const itemChartHeight = computed(() => `${Math.max(200, chartItems.value.length * 30 + 44)}px`)
+
+const auxiliarySummary = computed(() =>
+  auxiliaryItems.value
+    .map((item) => {
+      const raw =
+        item.value === null || item.value === undefined ? '未录入' : `${formatRaw(item.value)} ${item.unit}`
+      return `${item.itemName} ${raw}（用于计算 ${auxTargetNames(item)}，不单独计分）`
+    })
+    .join('、'),
+)
+
+/** 派生指标（如 BMI）的辅助录入来源，悬浮窗内补充展示身高、体重等原始录入值。 */
+function derivedComponentLines(item: ScoreItemView): string[] {
+  if (!item.derived || !item.components?.length) return []
+  const results = detail.value?.results || []
+  const rank = (code: string) => (code === 'height' ? 0 : code === 'weight' ? 1 : 2)
+  const ordered = [...item.components].sort((a, b) => rank(a.itemCode) - rank(b.itemCode))
+  const lines: string[] = []
+  for (const component of ordered) {
+    const source = results.find((result) => result.itemCode === component.itemCode)
+    if (!source || source.value === null || source.value === undefined) continue
+    lines.push(`${source.itemName}：${formatRaw(source.value)} ${source.unit}`)
+  }
+  return lines
+}
 
 const chartOption = computed<EChartsOption>(() => {
   const items = chartItems.value
@@ -102,6 +146,7 @@ const chartOption = computed<EChartsOption>(() => {
         if (!item) return ''
         const lines = [
           `原始值：${formatRaw(item.value)} ${item.unit}`,
+          ...derivedComponentLines(item),
           `得分：${hasScore(item) ? `${formatScore(item.points)} 分` : '未测（不计入总分，不补 0）'}`,
         ]
         if (item.weight !== null && item.weight !== undefined) lines.push(`权重占比：${formatWeightPercent(item.weight)}`)
@@ -166,9 +211,9 @@ const itemTable = computed<ChartDataTable | null>(() => {
   const results = detail.value?.results || []
   if (!results.length) return null
   return {
-    caption: `单项得分数据表（共 ${results.length} 项，已评分 ${scoredItemCount.value} 项${
+    caption: `单项得分数据表（共 ${scorableItemCount.value} 个计分项，已评分 ${scoredItemCount.value} 项${
       unscoredItemCount.value ? `，未测 ${unscoredItemCount.value} 项` : ''
-    }；缺测不补 0）`,
+    }${auxiliaryItemCount.value ? `；另有 ${auxiliaryItemCount.value} 项辅助录入项不单独计分` : ''}；缺测不补 0）`,
     columns: [
       { key: 'itemName', label: '项目' },
       { key: 'raw', label: '原始值', align: 'right' },
@@ -177,7 +222,7 @@ const itemTable = computed<ChartDataTable | null>(() => {
       { key: 'weight', label: '权重', align: 'right' },
       { key: 'contribution', label: '贡献分', align: 'right' },
     ],
-    rows: results.map((item) => ({
+    rows: chartItems.value.map((item) => ({
       itemName: `${item.itemName}${item.derived ? '（派生）' : ''}`,
       raw: item.value === null || item.value === undefined ? '未测' : `${formatRaw(item.value)} ${item.unit}`,
       interval:
@@ -193,7 +238,7 @@ const itemTable = computed<ChartDataTable | null>(() => {
 const itemChartDescription = computed(() => {
   const results = detail.value?.results || []
   if (!results.length) return ''
-  const parts = results.map((item) => {
+  const parts = chartItems.value.map((item) => {
     if (!hasScore(item)) {
       return `${item.itemName}未测，不计入总分，不按 0 分绘制`
     }
@@ -204,9 +249,10 @@ const itemChartDescription = computed(() => {
       item.contribution === null || item.contribution === undefined ? '' : `，贡献分 ${fixed(item.contribution, 4)}`
     return `${item.itemName}原始值 ${formatRaw(item.value)} ${item.unit}，得分 ${formatScore(item.points)} 分${interval}${weight}${contribution}`
   })
-  return `单项得分（共 ${results.length} 项，已评分 ${scoredItemCount.value} 项${
+  const auxText = auxiliaryItems.value.length ? `；辅助录入项：${auxiliarySummary.value}` : ''
+  return `单项得分（共 ${scorableItemCount.value} 个计分项，已评分 ${scoredItemCount.value} 项${
     unscoredItemCount.value ? `，未测 ${unscoredItemCount.value} 项` : ''
-  }）：${parts.join('；')}。得分满分 100 分；缺测项不绘制、不补 0。`
+  }${auxText}）：${parts.join('；')}。得分满分 100 分；缺测项不绘制、不补 0。`
 })
 
 const itemNameMap = computed(() => {
@@ -502,7 +548,7 @@ async function loadGrowthEntry() {
                 <div class="hero-card__meta">
                   <div><span>发布日期</span><strong>{{ formatDateTime(latestTest.publishedAt) }}</strong></div>
                   <div><span>评分规则</span><strong>{{ latestTest.ruleSetName }} v{{ latestTest.ruleSetVersion }}</strong></div>
-                  <div><span>评分项目</span><strong>{{ detail?.results.length || 0 }} 项</strong></div>
+                  <div><span>评分项目</span><strong>{{ scorableItemCount }} 项</strong></div>
                   <div><span>解释报告</span><strong>{{ detail?.report ? (detail.report.status === 'COMPLETED' ? '模型报告' : '模板报告') : '暂未生成' }}</strong></div>
                 </div>
               </div>
@@ -555,11 +601,12 @@ async function loadGrowthEntry() {
                 </div>
               </div>
               <EChart
-                v-if="detail?.results.length"
+                v-if="chartItems.length"
                 :option="chartOption"
                 :height="itemChartHeight"
                 :data-table="itemTable"
                 :aria-description="itemChartDescription"
+                description-collapsible
                 aria-label="各评分项目得分条形图"
               />
               <StatePanel v-else type="empty" compact title="暂无评分明细" />
@@ -567,7 +614,9 @@ async function loadGrowthEntry() {
                 <span><el-icon aria-hidden="true"><Document /></el-icon> 得分 × 权重 = 贡献分；缺测不补 0</span>
                 <span>
                   <el-icon aria-hidden="true"><Calendar /></el-icon>
-                  已评分 {{ scoredItemCount }}/{{ detail?.results.length || 0 }} 项 · {{ latestTest.ruleSetCode }} v{{ latestTest.ruleSetVersion }} · 发布 {{ formatDate(latestTest.publishedAt) }}
+                  已评分 {{ scoredItemCount }}/{{ scorableItemCount }} 项
+                  <template v-if="auxiliaryItemCount"> · 辅助项 {{ auxiliaryItemCount }} 项</template>
+                  · {{ latestTest.ruleSetCode }} v{{ latestTest.ruleSetVersion }} · 发布 {{ formatDate(latestTest.publishedAt) }}
                 </span>
               </div>
             </article>
@@ -794,14 +843,14 @@ async function loadGrowthEntry() {
 }
 
 /*
- * 两列各自按内容取自然高度（align-items: start）：右侧图表随评分项数量变高时，
- * 左侧深绿总分卡不再被拉伸，避免底部出现大片空白；右列略加宽以容纳数据表 6 列。
+ * 两列卡片高度保持一致（align-items: stretch）：左右卡片同顶同底，
+ * 卡片底部信息由各自 margin-top: auto 的 foot 区域贴底；右列略加宽以容纳数据表 6 列。
  */
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.42fr) minmax(340px, 0.95fr);
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .hero-card {
@@ -1142,6 +1191,17 @@ async function loadGrowthEntry() {
 .chart-card .section-head h3 {
   font-size: var(--text-base);
   letter-spacing: -0.01em;
+}
+
+/* 图表区撑满卡片剩余高度，把「查看详情 / 查看数据表」操作行沉到页脚上方，避免按钮下方大片留白 */
+.chart-card :deep(.echart) {
+  flex: 1 1 auto;
+  padding-bottom: 8px;
+}
+
+.chart-card :deep(.echart--collapsible) {
+  grid-template-rows: auto 1fr;
+  align-items: end;
 }
 
 .chart-card__foot {

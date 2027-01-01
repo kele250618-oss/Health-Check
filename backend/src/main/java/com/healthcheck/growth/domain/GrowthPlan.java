@@ -18,6 +18,8 @@ public class GrowthPlan {
     private String status;
     private String strategyVersion;
     private String sourceRevision;
+    private Long prescriptionId;
+    private String prescriptionSnapshot;
     private Integer version;
     private Integer lockVersion;
     private String pauseReason;

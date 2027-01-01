@@ -307,9 +307,11 @@ class ExtV2IntegrationTest {
         String json = """
                 {"status":"1","info":"OK","pois":[
                   {"id":"B0TEST001","name":"测试篮球馆","type":"体育休闲服务;运动场馆;篮球场","typecode":"080104",
+                   "pname":"福建省","cityname":"福州市","adname":"仓山区",
                    "address":"测试路1号","location":"119.401000,26.081000","distance":"150",
                    "photos":[{"url":"https://img.example.com/basketball.jpg"}]},
                   {"id":"B0TEST002","name":"测试体育中心","type":"体育休闲服务;运动场馆;体育场馆","typecode":"080100",
+                   "pname":"福建省","cityname":"福州市","adname":"仓山区",
                    "address":"测试路2号","location":"119.402000,26.082000","distance":"300","photos":[]}
                 ]}
                 """;
@@ -791,6 +793,8 @@ class ExtV2IntegrationTest {
         int d1 = venues.get(1).path("distanceM").asInt();
         assertThat(d0).isLessThan(d1);
         assertThat(venues.get(0).path("poiId").asText()).isEqualTo("B0TEST001");
+        assertThat(venues.get(0).path("address").asText()).isEqualTo("福建省福州市仓山区测试路1号");
+        assertThat(venues.get(1).path("address").asText()).isEqualTo("福建省福州市仓山区测试路2号");
         assertThat(venues.get(0).path("photoStatus").asText()).isEqualTo("VALID");
         assertThat(venues.get(0).path("photoUrl").asText()).startsWith("https://img.example.com/");
         assertThat(venues.get(0).path("placeholderPath").asText()).isEqualTo("/static/placeholders/basketball.png");

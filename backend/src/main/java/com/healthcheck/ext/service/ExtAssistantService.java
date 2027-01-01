@@ -198,7 +198,7 @@ public class ExtAssistantService {
     public record ChatTurn(String role, String content) {
     }
 
-    public record ChatRequest(String message, List<ChatTurn> history) {
+    public record ChatRequest(String message, List<ChatTurn> history, String adcode) {
     }
 
     public record ChatView(String reply, String source, boolean aiGenerated, String modelName,
@@ -275,7 +275,7 @@ public class ExtAssistantService {
         DailySummaryView summary = buildDailySummary(user);
         ChatScoreDigest score = latestScoreDigest(user.getId());
         ChatProfileDigest profile = chatProfileDigest(user, summary);
-        ChatWeatherDigest weather = chatWeatherDigest();
+        ChatWeatherDigest weather = chatWeatherDigest(request == null ? null : request.adcode());
         List<String> usedFacts = new ArrayList<>();
         if (score != null) {
             usedFacts.add("SCORE");
@@ -1130,9 +1130,10 @@ public class ExtAssistantService {
     private record ChatSimulationValue(BigDecimal value, String error, boolean numberPresent) {
     }
 
-    private ChatWeatherDigest chatWeatherDigest() {
+    private ChatWeatherDigest chatWeatherDigest(String adcode) {
         try {
-            AmapWeatherService.WeatherView view = weatherService.weather(null);
+            String requested = adcode != null && adcode.trim().matches("\\d{6}") ? adcode.trim() : null;
+            AmapWeatherService.WeatherView view = weatherService.weather(requested);
             return new ChatWeatherDigest(view.city(), view.weather(), view.temperature(), view.advice(),
                     view.degraded());
         } catch (Exception ex) {

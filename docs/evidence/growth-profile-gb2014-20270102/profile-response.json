@@ -1,0 +1,248 @@
+{
+  "testId": 9903,
+  "batchName": "2026 年秋季学期体质健康测试（国家学生体质健康标准）",
+  "term": "2026-2027 学年第一学期",
+  "revision": 1,
+  "groupCode": "UG1_M",
+  "ruleSetCode": "GB_2014",
+  "ruleSetVersion": 1,
+  "demo": false,
+  "total": 74.2,
+  "definitionVersion": "v1",
+  "dimensionVersionNote": "维度映射定义版本 v1；方向 LOWER 表示数值越小越好，HIGHER 表示越大越好。",
+  "dimensions": [
+    {
+      "code": "SPEED",
+      "label": "速度",
+      "definitionNote": "以短距离计时项目为依据，用时越短表示表现越好。",
+      "directionNote": "越低越好（计时类）",
+      "configuredItems": 1,
+      "measuredItems": 1,
+      "status": "MEASURED",
+      "statusLabel": "已测",
+      "note": "配置的 1 个项目均有测量依据。",
+      "evidences": [
+        {
+          "itemCode": "run50",
+          "itemName": "50 米跑",
+          "unit": "s",
+          "direction": "LOWER",
+          "value": 8,
+          "points": 70,
+          "weight": 0.2,
+          "contribution": 14,
+          "ruleId": 41,
+          "rangeLower": 8,
+          "rangeUpper": 8.2,
+          "simulated": false
+        }
+      ]
+    },
+    {
+      "code": "EXPLOSIVE",
+      "label": "爆发力",
+      "definitionNote": "以下肢跳跃距离项目为依据，距离越远表示表现越好。",
+      "directionNote": "越高越好（距离/次数类）",
+      "configuredItems": 1,
+      "measuredItems": 1,
+      "status": "MEASURED",
+      "statusLabel": "已测",
+      "note": "配置的 1 个项目均有测量依据。",
+      "evidences": [
+        {
+          "itemCode": "jump",
+          "itemName": "立定跳远",
+          "unit": "cm",
+          "direction": "HIGHER",
+          "value": 205,
+          "points": 50,
+          "weight": 0.1,
+          "contribution": 5,
+          "ruleId": 78,
+          "rangeLower": 203,
+          "rangeUpper": 208,
+          "simulated": false
+        }
+      ]
+    },
+    {
+      "code": "ENDURANCE",
+      "label": "耐力",
+      "definitionNote": "以中长距离计时项目（1000 米/800 米跑）与肺活量等心肺耐力项目为依据，按各项目分别判定方向。",
+      "directionNote": "按各项目分别判定",
+      "configuredItems": 2,
+      "measuredItems": 2,
+      "status": "MEASURED",
+      "statusLabel": "已测",
+      "note": "配置的 2 个项目均有测量依据。",
+      "evidences": [
+        {
+          "itemCode": "run1000",
+          "itemName": "1000 米跑",
+          "unit": "s",
+          "direction": "LOWER",
+          "value": 240,
+          "points": 72,
+          "weight": 0.2,
+          "contribution": 14.4,
+          "ruleId": 118,
+          "rangeLower": 238,
+          "rangeUpper": 243,
+          "simulated": false
+        },
+        {
+          "itemCode": "vital_capacity",
+          "itemName": "肺活量",
+          "unit": "mL",
+          "direction": "HIGHER",
+          "value": 4100,
+          "points": 76,
+          "weight": 0.15,
+          "contribution": 11.4,
+          "ruleId": 25,
+          "rangeLower": 4060,
+          "rangeUpper": 4180,
+          "simulated": false
+        }
+      ]
+    },
+    {
+      "code": "FLEXIBILITY",
+      "label": "柔韧性",
+      "definitionNote": "以柔韧性测量项目为依据。",
+      "directionNote": "越高越好（距离/次数类）",
+      "configuredItems": 1,
+      "measuredItems": 1,
+      "status": "MEASURED",
+      "statusLabel": "已测",
+      "note": "配置的 1 个项目均有测量依据。",
+      "evidences": [
+        {
+          "itemCode": "sit_reach",
+          "itemName": "坐位体前屈",
+          "unit": "cm",
+          "direction": "HIGHER",
+          "value": 15.2,
+          "points": 76,
+          "weight": 0.1,
+          "contribution": 7.6,
+          "ruleId": 66,
+          "rangeLower": 14.9,
+          "rangeUpper": 16.3,
+          "simulated": false
+        }
+      ]
+    },
+    {
+      "code": "STRENGTH",
+      "label": "力量",
+      "definitionNote": "以上肢或核心力量项目为依据。",
+      "directionNote": "越高越好（距离/次数类）",
+      "configuredItems": 1,
+      "measuredItems": 1,
+      "status": "MEASURED",
+      "statusLabel": "已测",
+      "note": "配置的 1 个项目均有测量依据。",
+      "evidences": [
+        {
+          "itemCode": "pullup",
+          "itemName": "引体向上",
+          "unit": "次",
+          "direction": "HIGHER",
+          "value": 12,
+          "points": 68,
+          "weight": 0.1,
+          "contribution": 6.8,
+          "ruleId": 102,
+          "rangeLower": 12,
+          "rangeUpper": 13,
+          "simulated": false
+        }
+      ]
+    }
+  ],
+  "bodyDimensions": [
+    {
+      "code": "BODY",
+      "label": "身体形态",
+      "definitionNote": "形态类指标单列，不参与优势/短板排名。",
+      "directionNote": "区间型（不推断优劣方向）",
+      "configuredItems": 1,
+      "measuredItems": 1,
+      "status": "MEASURED",
+      "statusLabel": "已测",
+      "note": "配置的 1 个项目均有测量依据。 身体形态单列展示，不参与优势/短板排名。",
+      "evidences": [
+        {
+          "itemCode": "bmi",
+          "itemName": "BMI",
+          "unit": "kg/m²",
+          "direction": "RANGE",
+          "value": 22.2,
+          "points": 100,
+          "weight": 0.15,
+          "contribution": 15,
+          "ruleId": 8,
+          "rangeLower": 17.9,
+          "rangeUpper": 24,
+          "simulated": false
+        }
+      ]
+    }
+  ],
+  "strengthItems": [
+    {
+      "itemCode": "vital_capacity",
+      "itemName": "肺活量",
+      "unit": "mL",
+      "direction": "HIGHER",
+      "value": 4100,
+      "points": 76,
+      "weight": 0.15,
+      "contribution": 11.4,
+      "ruleId": 25,
+      "rangeLower": 4060,
+      "rangeUpper": 4180,
+      "simulated": false
+    },
+    {
+      "itemCode": "sit_reach",
+      "itemName": "坐位体前屈",
+      "unit": "cm",
+      "direction": "HIGHER",
+      "value": 15.2,
+      "points": 76,
+      "weight": 0.1,
+      "contribution": 7.6,
+      "ruleId": 66,
+      "rangeLower": 14.9,
+      "rangeUpper": 16.3,
+      "simulated": false
+    }
+  ],
+  "focusCandidates": [
+    {
+      "itemCode": "jump",
+      "itemName": "立定跳远",
+      "unit": "cm",
+      "direction": "HIGHER",
+      "value": 205,
+      "points": 50,
+      "weight": 0.1,
+      "contribution": 5,
+      "ruleId": 78,
+      "rangeLower": 203,
+      "rangeUpper": 208,
+      "simulated": false
+    }
+  ],
+  "focusTie": false,
+  "focusNote": "",
+  "baselineComparable": false,
+  "baselineNote": "暂无可比的历史已发布成绩（需分组、项目定义与评分规则版本一致），不显示变化。",
+  "changes": [],
+  "notices": [
+    "画像仅依据本人当前已发布成绩中的原始值、命中区间、得分与权重即时计算，不写入成绩或报告。",
+    "缺少测量依据的维度显示「未测」，未配置映射的维度显示「未配置」，不会编造数据。"
+  ]
+}

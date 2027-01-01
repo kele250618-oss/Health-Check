@@ -30,6 +30,11 @@ import java.util.regex.Pattern;
 public class AmapWeatherService {
 
     private static final Pattern ADCODE_PATTERN = Pattern.compile("^\\d{6}$");
+    private static final Map<String, String> MUNICIPALITY_ADCODES = Map.of(
+            "北京市", "110000",
+            "天津市", "120000",
+            "上海市", "310000",
+            "重庆市", "500000");
 
     private final AppProperties appProperties;
     private final ObjectMapper objectMapper;
@@ -60,8 +65,12 @@ public class AmapWeatherService {
             String source,
             LocalDateTime fetchedAt,
             LocalDateTime expiresAt,
-            boolean cacheHit
+            boolean cacheHit,
+            boolean located
     ) {
+    }
+
+    private record RegeoResult(String districtAdcode, String province) {
     }
 
     private record CachedWeather(WeatherView view, LocalDateTime expiresAt) {
@@ -93,7 +102,7 @@ public class AmapWeatherService {
             WeatherView fresh = new WeatherView(fetched.adcode(), fetched.city(), fetched.province(),
                     fetched.weather(), fetched.temperature(), fetched.windDirection(), fetched.windPower(),
                     fetched.humidity(), fetched.reportTime(), fetched.advice(), false, false, null, null,
-                    "AMAP", now, expiresAt, false);
+                    "AMAP", now, expiresAt, false, false);
             cache.put(adcode, new CachedWeather(fresh, expiresAt));
             if (cache.size() > 128) {
                 cache.entrySet().removeIf(e -> !now.isBefore(e.getValue().expiresAt()));
@@ -161,20 +170,122 @@ public class AmapWeatherService {
                 humidity,
                 reportTime,
                 outdoorAdvice(weather, temperature, windPower),
-                false, false, null, null, "AMAP", now, now, false);
+                false, false, null, null, "AMAP", now, now, false, false);
+    }
+
+    /**
+     * 按浏览器定位坐标解析当地城市后返回实况天气：
+     * 坐标只用于本次反查与查询，不落库、不写日志；WGS-84 会先转换为高德 GCJ-02。
+     */
+    public WeatherView weatherByLocation(Double longitude, Double latitude, String rawCoordinateSystem) {
+        if (longitude == null || latitude == null || longitude.isNaN() || latitude.isNaN()
+                || longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90) {
+            throw ApiException.unprocessable("INVALID_COORDINATES", "经纬度不合法，需为经度 -180~180、纬度 -90~90");
+        }
+        String coordinateSystem = normalizeCoordinateSystem(rawCoordinateSystem);
+        double lng = longitude;
+        double lat = latitude;
+        if ("WGS84".equals(coordinateSystem)) {
+            double[] gcj02 = AmapCoordinateConverter.wgs84ToGcj02(longitude, latitude);
+            lng = gcj02[0];
+            lat = gcj02[1];
+        }
+        AppProperties.Amap amap = appProperties.getExtV2().getAmap();
+        String defaultAdcode = normalizeAdcode(null, amap.getDefaultAdcode());
+        LocalDateTime now = LocalDateTime.now(clock);
+        String apiKey = amap.getApiKey() == null ? "" : amap.getApiKey().trim();
+        if (apiKey.isEmpty()) {
+            return degraded(defaultAdcode, "AMAP_KEY_MISSING", true, "DEMO", now,
+                    "天气服务未配置高德 Key，当前为演示降级态；请以现场天气为准。");
+        }
+        RegeoResult regeo;
+        try {
+            regeo = reverseGeocode(lng, lat, apiKey, amap);
+        } catch (Exception ex) {
+            return degraded(defaultAdcode, "AMAP_UPSTREAM_ERROR", false, "DEGRADED", now,
+                    "天气暂不可用，请以现场天气为准。");
+        }
+        String adcode = resolveCityAdcode(regeo.districtAdcode(), regeo.province(), defaultAdcode);
+        WeatherView view = weather(adcode);
+        return view.degraded() ? view : withLocated(view, true);
+    }
+
+    private RegeoResult reverseGeocode(double lng, double lat, String apiKey, AppProperties.Amap amap)
+            throws Exception {
+        String baseUrl = amap.getRegeoBaseUrl() == null || amap.getRegeoBaseUrl().isBlank()
+                ? "https://restapi.amap.com/v3/geocode/regeo" : amap.getRegeoBaseUrl().trim();
+        StringBuilder url = new StringBuilder(baseUrl);
+        url.append(baseUrl.contains("?") ? "&" : "?")
+                .append("key=").append(URLEncoder.encode(apiKey, StandardCharsets.UTF_8))
+                .append("&location=").append(URLEncoder.encode(formatCoord(lng) + "," + formatCoord(lat), StandardCharsets.UTF_8))
+                .append("&extensions=base")
+                .append("&output=JSON");
+        int timeoutMs = Math.max(1, amap.getTimeoutSeconds()) * 1000;
+        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(timeoutMs)).build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url.toString()))
+                .timeout(Duration.ofMillis(timeoutMs))
+                .header("Accept", "application/json")
+                .GET().build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IllegalStateException("AMAP_HTTP_" + response.statusCode());
+        }
+        JsonNode root = objectMapper.readTree(response.body());
+        if (!"1".equals(root.path("status").asText(""))) {
+            throw new IllegalStateException("AMAP_API_ERROR");
+        }
+        JsonNode address = root.path("regeocode").path("addressComponent");
+        String districtAdcode = address.path("adcode").isTextual() ? address.path("adcode").asText("").trim() : "";
+        String province = address.path("province").isTextual() ? address.path("province").asText("").trim() : "";
+        if (!ADCODE_PATTERN.matcher(districtAdcode).matches()) {
+            throw new IllegalStateException("AMAP_NO_ADCODE");
+        }
+        return new RegeoResult(districtAdcode, province);
+    }
+
+    static String resolveCityAdcode(String districtAdcode, String province, String defaultAdcode) {
+        if (province != null && MUNICIPALITY_ADCODES.containsKey(province.trim())) {
+            return MUNICIPALITY_ADCODES.get(province.trim());
+        }
+        if (districtAdcode != null && ADCODE_PATTERN.matcher(districtAdcode.trim()).matches()) {
+            return districtAdcode.trim().substring(0, 4) + "00";
+        }
+        return defaultAdcode;
+    }
+
+    private static String normalizeCoordinateSystem(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "GCJ02";
+        }
+        String normalized = raw.trim().toUpperCase(java.util.Locale.ROOT).replace("-", "");
+        if ("GCJ02".equals(normalized) || "WGS84".equals(normalized)) {
+            return normalized;
+        }
+        throw ApiException.unprocessable("INVALID_COORDINATE_SYSTEM", "coordinateSystem 仅支持 GCJ02 或 WGS84");
+    }
+
+    private static String formatCoord(double value) {
+        return String.format(java.util.Locale.ROOT, "%.6f", value);
     }
 
     private WeatherView degraded(String adcode, String reason, boolean demo, String source,
                                  LocalDateTime now, String message) {
         return new WeatherView(adcode, "未知城市", "", "未知", null, null, null, null, null,
-                "天气暂不可用，请以现场天气为准。", true, demo, reason, message, source, now, now, false);
+                "天气暂不可用，请以现场天气为准。", true, demo, reason, message, source, now, now, false, false);
     }
 
     private static WeatherView withCacheHit(WeatherView v, boolean cacheHit) {
         return new WeatherView(v.adcode(), v.city(), v.province(), v.weather(), v.temperature(),
                 v.windDirection(), v.windPower(), v.humidity(), v.reportTime(), v.advice(),
                 v.degraded(), v.demo(), v.degradedReason(), v.degradedMessage(), v.source(),
-                v.fetchedAt(), v.expiresAt(), cacheHit);
+                v.fetchedAt(), v.expiresAt(), cacheHit, v.located());
+    }
+
+    private static WeatherView withLocated(WeatherView v, boolean located) {
+        return new WeatherView(v.adcode(), v.city(), v.province(), v.weather(), v.temperature(),
+                v.windDirection(), v.windPower(), v.humidity(), v.reportTime(), v.advice(),
+                v.degraded(), v.demo(), v.degradedReason(), v.degradedMessage(), v.source(),
+                v.fetchedAt(), v.expiresAt(), v.cacheHit(), located);
     }
 
     private static String normalizeAdcode(String raw, String defaultAdcode) {

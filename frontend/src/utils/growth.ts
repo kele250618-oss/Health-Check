@@ -29,6 +29,48 @@ export function addDays(dateStr: string, days: number): string {
   return toIsoDate(date)
 }
 
+/** 本地日期时间：格式化为 YYYY-MM-DD HH:mm:ss（秒级，供 Element Plus 日期时间区间选择器展示） */
+export function formatLocalDateTime(date: Date): string {
+  return `${toIsoDate(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`
+}
+
+/** 解析 YYYY-MM-DD HH:mm[:ss] 或 YYYY-MM-DDTHH:mm[:ss] 为本地 Date；非法返回 null */
+export function parseLocalDateTime(value: string | null | undefined): Date | null {
+  if (!value) return null
+  const match = String(value)
+    .trim()
+    .match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T])(\d{2}):(\d{2})(?::(\d{2}))?$/)
+  if (!match) return null
+  const [, y, m, d, hh, mm, ss] = match
+  const date = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss || '0'))
+  if (Number.isNaN(date.getTime())) return null
+  // 防止 2027-02-31 这类自动进位的非法日期
+  if (
+    date.getFullYear() !== Number(y) ||
+    date.getMonth() !== Number(m) - 1 ||
+    date.getDate() !== Number(d) ||
+    date.getHours() !== Number(hh) ||
+    date.getMinutes() !== Number(mm)
+  ) {
+    return null
+  }
+  return date
+}
+
+/** 表单展示值（YYYY-MM-DD HH:mm:ss）→ 后端 LocalDateTime 可解析的 ISO 字符串（YYYY-MM-DDTHH:mm:ss） */
+export function toApiDateTime(value: string | null | undefined): string {
+  if (!value) return ''
+  return String(value).trim().replace(' ', 'T')
+}
+
+/** 给 YYYY-MM-DD HH:mm[:ss] 增加分钟数，返回同样带秒的展示字符串 */
+export function addMinutesToDateTime(value: string, minutes: number): string {
+  const date = parseLocalDateTime(value)
+  if (!date) return ''
+  date.setMinutes(date.getMinutes() + minutes)
+  return formatLocalDateTime(date)
+}
+
 /** 分 → 元（两位小数） */
 export function yuan(cents: number | null | undefined): string {
   if (cents === null || cents === undefined || Number.isNaN(Number(cents))) return '—'

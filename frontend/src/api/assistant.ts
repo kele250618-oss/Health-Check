@@ -19,6 +19,14 @@ export interface AssistantWeatherView {
   fetchedAt: string
   expiresAt: string
   cacheHit: boolean
+  /** 是否按浏览器定位坐标解析到的当地城市；历史接口/默认地区返回 false 或缺省 */
+  located?: boolean
+}
+
+export interface AssistantWeatherLocation {
+  longitude: number
+  latitude: number
+  coordinateSystem?: 'GCJ02' | 'WGS84'
 }
 
 export interface AssistantConsentFlags {
@@ -156,10 +164,22 @@ export async function fetchAssistantStatus(): Promise<AssistantStatusView> {
   return data
 }
 
-/** 代理高德天气：后端 30 分钟缓存，无 Key / 上游失败返回降级态而非报错。 */
-export async function fetchAssistantWeather(adcode = ASSISTANT_DEFAULT_ADCODE): Promise<AssistantWeatherView> {
+/**
+ * 代理高德天气：后端 30 分钟缓存，无 Key / 上游失败返回降级态而非报错。
+ * 传入 location 时由后端先按坐标解析当地城市再查天气；未传时按 adcode（默认校园所在城市）。
+ */
+export async function fetchAssistantWeather(
+  adcode = ASSISTANT_DEFAULT_ADCODE,
+  location?: AssistantWeatherLocation,
+): Promise<AssistantWeatherView> {
   const { data } = await http.get<AssistantWeatherView>('/ext/assistant/weather', {
-    params: { adcode },
+    params: location
+      ? {
+          longitude: location.longitude,
+          latitude: location.latitude,
+          coordinateSystem: location.coordinateSystem ?? 'WGS84',
+        }
+      : { adcode },
   })
   return data
 }
@@ -180,6 +200,8 @@ export async function generateAssistantMoodHint(moodTag: AssistantMoodTag | null
 export async function sendAssistantChat(payload: {
   message: string
   history: AssistantChatTurn[]
+  /** 当前天气所在地 adcode（按定位解析）；后端用于对话中的天气摘要，缺省回退默认地区 */
+  adcode?: string
 }): Promise<AssistantChatView> {
   const { data } = await http.post<AssistantChatView>('/ext/assistant/chat', payload)
   return data

@@ -1,0 +1,97 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "首次进入按当前位置（上海）查询",
+      "ok": true,
+      "detail": {
+        "searchId": "306d40cf-d1ea-4ac3-b377-c4a821c2a2c1",
+        "longitude": "121.4737",
+        "latitude": "31.2304",
+        "radius": "3000",
+        "limit": "5",
+        "page": "1",
+        "coordinateSystem": "WGS84"
+      }
+    },
+    {
+      "name": "首次进入中心显示「我的位置」",
+      "ok": true,
+      "detail": "当前中心：我的位置"
+    },
+    {
+      "name": "切回页签后重新读取当前定位（广州）",
+      "ok": true,
+      "detail": {
+        "searchId": "bafbc734-1d32-4b4c-b573-bada9bbe5808",
+        "longitude": "113.2644",
+        "latitude": "23.1291",
+        "radius": "3000",
+        "limit": "5",
+        "page": "1",
+        "coordinateSystem": "WGS84"
+      }
+    },
+    {
+      "name": "切回后坐标系仍为 WGS84 且中心为「我的位置」",
+      "ok": true,
+      "detail": {
+        "coordinateSystem": "WGS84",
+        "center": "当前中心：我的位置"
+      }
+    },
+    {
+      "name": "切换场所类型后仍沿用当前定位坐标",
+      "ok": true,
+      "detail": {
+        "searchId": "20f5c83f-6d69-4825-9cfb-247cd3d66b60",
+        "longitude": "113.2644",
+        "latitude": "23.1291",
+        "radius": "3000",
+        "types": "080104",
+        "limit": "5",
+        "page": "1",
+        "coordinateSystem": "WGS84"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "searchId": "306d40cf-d1ea-4ac3-b377-c4a821c2a2c1",
+      "longitude": "121.4737",
+      "latitude": "31.2304",
+      "radius": "3000",
+      "limit": "5",
+      "page": "1",
+      "coordinateSystem": "WGS84"
+    },
+    {
+      "searchId": "04190ec7-3cbe-4788-80c4-0c775b964e7f",
+      "longitude": "121.4737",
+      "latitude": "31.2304",
+      "radius": "3000",
+      "limit": "5",
+      "page": "1",
+      "coordinateSystem": "WGS84"
+    },
+    {
+      "searchId": "bafbc734-1d32-4b4c-b573-bada9bbe5808",
+      "longitude": "113.2644",
+      "latitude": "23.1291",
+      "radius": "3000",
+      "limit": "5",
+      "page": "1",
+      "coordinateSystem": "WGS84"
+    },
+    {
+      "searchId": "20f5c83f-6d69-4825-9cfb-247cd3d66b60",
+      "longitude": "113.2644",
+      "latitude": "23.1291",
+      "radius": "3000",
+      "types": "080104",
+      "limit": "5",
+      "page": "1",
+      "coordinateSystem": "WGS84"
+    }
+  ]
+}

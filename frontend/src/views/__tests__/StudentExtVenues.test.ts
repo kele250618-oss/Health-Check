@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import StudentExtVenues from '@/views/student/StudentExtVenues.vue'
 import type { VenueItem } from '@/api/ext'
 import { ApiError } from '@/api/http'
+import { clearUserLocationFix, setUserLocationFix } from '@/utils/userLocation'
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   currentRoute: null as null | { value: { query: Record<string, unknown> } },
   searchVenues: vi.fn(),
   getCurrentPosition: vi.fn(),
+  permissionState: 'prompt' as PermissionState,
 }))
 
 vi.mock('vue-router', () => ({
@@ -152,7 +154,13 @@ function usePagedMock(pages: VenueItem[][], total: number) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  clearUserLocationFix()
   mocks.currentRoute = ref({ query: {} })
+  mocks.permissionState = 'prompt'
+  Object.defineProperty(navigator, 'permissions', {
+    configurable: true,
+    value: { query: vi.fn(async () => ({ state: mocks.permissionState })) },
+  })
   mocks.replace.mockReset().mockResolvedValue(undefined)
   mocks.searchVenues.mockImplementation(async (params: Record<string, unknown>) => searchResult(params))
   mocks.getCurrentPosition.mockImplementation(
@@ -168,7 +176,9 @@ beforeEach(() => {
 
 afterEach(() => {
   while (wrappers.length) wrappers.pop()?.unmount()
+  clearUserLocationFix()
   document.body.innerHTML = ''
+  delete (navigator as unknown as { permissions?: unknown }).permissions
   vi.restoreAllMocks()
 })
 
@@ -270,6 +280,7 @@ describe('StudentExtVenues 附近运动场所', () => {
     await flushUi()
 
     expect(mocks.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(mocks.getCurrentPosition.mock.calls[0][2]).toEqual(expect.objectContaining({ maximumAge: 0 }))
     expect(mocks.searchVenues).toHaveBeenCalledTimes(2)
     const params = mocks.searchVenues.mock.calls[1][0]
     expect(params.coordinateSystem).toBe('WGS84')
@@ -284,6 +295,164 @@ describe('StudentExtVenues 附近运动场所', () => {
     expect(bodyText).toContain('已定位到当前位置')
     expect(bodyText).not.toContain('WGS-84')
     expect(bodyText).not.toContain('GCJ-02')
+  })
+
+  it('筛选条件写入 URL 后 query 变化不重置已定位的中心点，筛选沿用当前坐标重新搜索', async () => {
+    const wrapper = await mountPage()
+
+    await buttonByText(wrapper, '使用我的位置').trigger('click')
+    await flushUi()
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(2)
+
+    // 页面自身写入 URL 后不会重挂载；外部 query 变化（类型/范围）只改筛选，不动当前中心
+    mocks.currentRoute!.value = { query: { types: '080104', radius: '5000' } }
+    await flushUi()
+
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(3)
+    const params = mocks.searchVenues.mock.calls[2][0]
+    expect(params.coordinateSystem).toBe('WGS84')
+    expect(params.longitude).toBeCloseTo(120.123457, 6)
+    expect(params.latitude).toBeCloseTo(30.654321, 6)
+    expect(params.types).toBe('080104')
+    expect(params.radius).toBe(5000)
+    expect(params.page).toBe(1)
+    expect(norm(wrapper.find('.center-status').text())).toContain('我的位置')
+    expect(norm(wrapper.find('.result-meta').text())).toContain('搜索中心：我的位置 · 搜索范围 5 km')
+  })
+
+  it('已授权定位权限时进入页面自动使用当前定位，不退回默认区域', async () => {
+    mocks.permissionState = 'granted'
+    const wrapper = await mountPage()
+
+    expect(mocks.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    const params = mocks.searchVenues.mock.calls[0][0]
+    expect(params).toEqual(
+      expect.objectContaining({
+        longitude: 120.123457,
+        latitude: 30.654321,
+        coordinateSystem: 'WGS84',
+        radius: 3000,
+        page: 1,
+        limit: 5,
+      }),
+    )
+    expect(norm(wrapper.find('.center-status').text())).toContain('我的位置')
+    expect(norm(wrapper.find('.result-meta').text())).toContain('搜索中心：我的位置')
+    expect(norm(document.body.textContent)).not.toContain('已定位到当前位置')
+  })
+
+  it('定位后离开页面再回来（重新挂载）重新读取当前定位，不再沿用上次缓存坐标', async () => {
+    // 即使 Permissions API 暂时报告 prompt（例如浏览器「仅本次允许」），只要本会话已定位过，也重新取新鲜定位
+    mocks.permissionState = 'prompt'
+    const first = await mountPage()
+    await buttonByText(first, '使用我的位置').trigger('click')
+    await flushUi()
+    expect(norm(first.find('.center-status').text())).toContain('我的位置')
+
+    first.unmount()
+    wrappers.pop()
+    mocks.getCurrentPosition.mockClear()
+    mocks.searchVenues.mockClear()
+    mocks.getCurrentPosition.mockImplementation(
+      (success: (position: { coords: { longitude: number; latitude: number; accuracy?: number } }) => void) => {
+        success({ coords: { longitude: 116.397499, latitude: 39.908723, accuracy: 20 } })
+      },
+    )
+
+    const second = await mountPage()
+    expect(mocks.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(mocks.getCurrentPosition.mock.calls[0][2]).toEqual(
+      expect.objectContaining({ enableHighAccuracy: true, maximumAge: 0 }),
+    )
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    const params = mocks.searchVenues.mock.calls[0][0]
+    expect(params).toEqual(
+      expect.objectContaining({
+        longitude: 116.397499,
+        latitude: 39.908723,
+        coordinateSystem: 'WGS84',
+        page: 1,
+        limit: 5,
+      }),
+    )
+    expect(norm(second.find('.center-status').text())).toContain('我的位置')
+    expect(norm(second.find('.result-meta').text())).toContain('搜索中心：我的位置')
+  })
+
+  it('切回页面时新鲜定位读取失败，才回退本会话最近一次定位', async () => {
+    setUserLocationFix({ longitude: 120.123457, latitude: 30.654321, coordinateSystem: 'WGS84' }, { notify: false })
+    mocks.permissionState = 'granted'
+    mocks.getCurrentPosition.mockImplementation(
+      (_success: unknown, error: (err: { code: number; message: string }) => void) => {
+        error({ code: 2, message: 'unavailable' })
+      },
+    )
+
+    const wrapper = await mountPage()
+    expect(mocks.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    const params = mocks.searchVenues.mock.calls[0][0]
+    expect(params).toEqual(
+      expect.objectContaining({ longitude: 120.123457, latitude: 30.654321, coordinateSystem: 'WGS84' }),
+    )
+    expect(norm(wrapper.find('.center-status').text())).toContain('我的位置')
+  })
+
+  it('浏览器页签切回前台时，中心为「我的位置」则重新读取当前位置并重查', async () => {
+    mocks.permissionState = 'granted'
+    const wrapper = await mountPage()
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    expect(mocks.searchVenues.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ longitude: 120.123457, latitude: 30.654321 }),
+    )
+
+    mocks.getCurrentPosition.mockClear()
+    mocks.searchVenues.mockClear()
+    mocks.getCurrentPosition.mockImplementation(
+      (success: (position: { coords: { longitude: number; latitude: number; accuracy?: number } }) => void) => {
+        success({ coords: { longitude: 113.264385, latitude: 23.129112, accuracy: 15 } })
+      },
+    )
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushUi()
+
+    expect(mocks.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(mocks.searchVenues).toHaveBeenCalledTimes(1)
+    expect(mocks.searchVenues.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        longitude: 113.264385,
+        latitude: 23.129112,
+        coordinateSystem: 'WGS84',
+        page: 1,
+        limit: 5,
+      }),
+    )
+    expect(norm(wrapper.find('.center-status').text())).toContain('我的位置')
+    expect(norm(wrapper.find('.result-meta').text())).toContain('搜索中心：我的位置')
+  })
+
+  it('默认区域或手动位置在页签切回前台时不自动请求定位', async () => {
+    mocks.permissionState = 'prompt'
+    const wrapper = await mountPage()
+    mocks.getCurrentPosition.mockClear()
+
+    // 默认区域：切回前台不主动请求定位
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushUi()
+    expect(mocks.getCurrentPosition).not.toHaveBeenCalled()
+
+    // 手动位置：切回前台同样不覆盖用户选择
+    await wrapper.find('button.advanced-toggle').trigger('click')
+    await flushUi()
+    const longitudeInput = wrapper.findAll('.advanced-grid .el-input-number input')[0]
+    await longitudeInput.setValue('120.5')
+    await longitudeInput.trigger('change')
+    await flushUi()
+    expect(norm(wrapper.find('.center-status').text())).toContain('手动位置')
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushUi()
+    expect(mocks.getCurrentPosition).not.toHaveBeenCalled()
   })
 
   it('定位失败时保留当前中心与已有结果，只提示授权/定位问题', async () => {
@@ -695,6 +864,19 @@ describe('StudentExtVenues 附近运动场所', () => {
     expect(openSpy).toHaveBeenCalledTimes(1)
     expect(String(openSpy.mock.calls[0][0])).toContain('https://uri.amap.com/marker?position=')
     expect(String(openSpy.mock.calls[0][0])).toContain(encodeURIComponent('测试场所 1'))
+  })
+
+  it('附近场所地址完整展示省市区与街道门牌，不截断', async () => {
+    const fullAddress = '福建省南平市延平区滨江中路461号黄金大厦F2层'
+    const fullVenue = makeVenue(1, { address: fullAddress })
+    mocks.searchVenues.mockImplementation(async (params: Record<string, unknown>) =>
+      pagedResult(params, [fullVenue], 1),
+    )
+    const wrapper = await mountPage()
+    const address = wrapper.find('.venue-card .address span')
+
+    expect(address.text()).toBe(fullAddress)
+    expect(address.attributes('title')).toBe(fullAddress)
   })
 
   it('S-03 URL 仅同步关键词/类型/范围/页码，移除坐标与 limit 等内部参数，筛选变更重置页码', async () => {

@@ -444,21 +444,21 @@ GET  /analytics/admin/overview           -> AdminAnalyticsResponse（仅 ADMIN�
 | POST | `/consents/{purpose}/withdraw` | — | 撤回授权（同时冻结计划 / 撤销待复核分析） |
 | GET | `/profile?testId=` | — | 体质画像；缺省取本人最新已发布修订；返回 `testId, batchName, total, dimensions[], bodyDimensions[], strengthItems[], focusCandidates[], focusTie, baselineComparable, baselineNote, changes[], notices[]` |
 | POST | `/profile/simulate` | `{testId, itemCode, value}` | 目标模拟；返回 `fromValue, toValue, beforePoints, afterPoints, beforeTotal, afterTotal, totalDelta, beforeRangeText, afterRangeText, persisted:false, scenarioNote`；不写库 |
-| POST | `/plans/preview` | `{testId?, focus, days[], slot?, availability[{day,slot}], maxMinutes, equipment[], venue?, targetSessions?}` | 生成周计划预览；返回 `previewId, expiresAt, sourceRevision, strategyVersion, focusItemCode, feasible, conflictMessage, sessions[], unfilledReasons[], notes[]` |
-| POST | `/plans/confirm` | `{previewId, idempotencyKey}` | 确认计划；返回 `PlanView`（快照、版本、状态） |
+| POST | `/plans/preview` | `{testId?, focus?, days[], slot?, availability[{day,slot}], maxMinutes?, equipment[], venue?, targetSessions?, prescriptionId?}` | 生成周计划预览；普通模式仍需 `focus` 等参数。传 `prescriptionId` 时必须为本人、已发布成绩关联、`APPROVED` 且非 `HIGH` 的指南（否则 `409 PRESCRIPTION_NOT_APPROVED / PRESCRIPTION_HIGH_RISK / PRESCRIPTION_TEST_MISMATCH`）；未显式传 `focus/maxMinutes/targetSessions/时段` 时自动取指南首项、单次时长上限、每周次数及默认可用星期/晚上时段。返回 `previewId, expiresAt, sourceRevision, strategyVersion, focusItemCode, targetSessions, feasible, conflictMessage, sessions[], unfilledReasons[], notes[], prescriptionId, prescriptionSource{...}`；每条 `sessions[]` 与 `session` 带 `prescriptionId, prescriptionGuide, prescriptionSafety[]`，且 `description`/`stopTips` 已写入指南运动类型、强度区间与安全提示 |
+| POST | `/plans/confirm` | `{previewId, idempotencyKey}` | 确认计划；预览引用了指南时复验指南状态与 `lock_version`（变更返回 `409 PRESCRIPTION_CHANGED`），落库 `growth_plans.prescription_id` 与 `prescription_snapshot`，并写入每条 `plan_sessions.template_snapshot`；返回 `PlanView`（含 `prescriptionId, prescriptionSource`、快照、版本、状态） |
 | GET | `/plans/current` | — | 当前生效计划（`ACTIVE/PAUSED/FROZEN`），无则 `204` |
 | GET | `/plans/history` | — | 历史版本列表 |
 | GET | `/plans/calendar?from=&to=` | — | 期间课次（含状态、日志摘要） |
 | POST | `/plans/{planId}/pause` | `{reasonCode?, note?, expectedLockVersion?}` | 学生主动暂停 |
 | POST | `/plans/{planId}/resume-request` | `{note?}` | 申请恢复（创建 `RESUME` 调整单，需教师确认） |
 | POST | `/plans/{planId}/adjustments` | `{type, sessionId?, templateCode?, note?}` | 提交调整申请：`LIGHTER`（较轻替代）/`REST`（休息）/`MANUAL`（人工调整） |
-| POST | `/sessions/{sessionId}/log` | `{outcome, actualMinutes?, rpe?, discomfort?, reasonCode?, expectedVersion?}` | 打卡；返回 `decisionCode, decisionMessage, planPaused, pausedNow, loadUnits, planLoadUnits, planLoadComplete, lighterCandidates[], recommendedAction, adjustmentHint` |
+| POST | `/sessions/{sessionId}/log` | `{outcome, actualMinutes?, rpe?, discomfort?, reasonCode?, expectedVersion?}` | 打卡；返回 `session`（含 `prescriptionId, prescriptionGuide, prescriptionSafety[]` 与写入指南要点的 `description/stopTips`）、`decisionCode, decisionMessage, planPaused, pausedNow, loadUnits, planLoadUnits, planLoadComplete, lighterCandidates[], recommendedAction, adjustmentHint` |
 | POST | `/sessions/{sessionId}/reschedule` | `{newDate, slot, expectedVersion}` | 改期（写入 `session_reschedules`） |
 | POST | `/meals/recommend` | `{date?, mealType, budgetCents, allergens[], avoidDishCodes[], maxResults?}` | 食堂搭配；返回 `feasible, message, missingGroups[], combos[{items[], totalPriceCents, coveredGroups[], explanation, cautions[]}], availableItems[], excludedReasons[], notices[]`；`items[]` 含过敏原、交叉接触与菜品档案的每份营养成分表 `nutrition{servingSizeG, energyKcal, proteinG, fatG, carbG, sodiumMg}`（未维护为 `null`） |
 | POST | `/meals/swap` | `{date?, mealType, budgetCents, allergens[], avoidDishCodes[], lockedOfferIds[], replaceOfferId}` | 锁定两道换一道并重校验整餐 |
 | POST | `/meals/selections` | `{date, mealType, offerIds[]}` | 记录本次选择（不保存预算与忌口） |
 | POST | `/meals/nutrition/estimate` | `{offerIds[]}` 或 `{foodText}`（二选一） | 营养估算（蛋白质/脂肪，2026-12-24 增量）。`offerIds` 为 1~4 道在售供应；`foodText` 为自由输入（≤120 字，按 `、，,;；` 或换行分项，≤8 项）。返回 `mode(OFFER/TEXT), items[{name, proteinG, fatG, known}], totalProteinG, totalFatG, source(MODEL/LOCAL), modelName, fallbackReason, fallbackDetail, durationMs, promptVersion, notices[]`。模型调用带路由：自动模式（`mode=AUTO`）下主模型失败（如 DeepSeek 余额不足 HTTP 402）时自动切换备用模型（默认智谱 `glm-5.3-flash`），成功则 `source=MODEL` 且 `modelName` 为实际应答模型、`notices` 含自动切换说明；手动模式（`mode=MANUAL`，见 12.1 `POST /growth/ai/model`）下仅调用所选模型、不自动切换备用，成功时 `notices` 写入“已手动切换至模型 ……”；全部模型失败或输出不合规时回退本地食物成分表（`LOCAL`，未收录食物 `known=false`、数值 `null` 且不计入合计）；不落库、不写审计、不改变推荐结果；需 `NUTRITION` 授权（否则 403 `CONSENT_REQUIRED`） |
-| GET | `/reviews?weekStart=` | — | 周报：`stats, cards[], sessions[], reviewId, reviewStatus, explanationVisible, explanation, retestOptions[], notices[]` |
+| GET | `/reviews?weekStart=` | — | 周报：`stats, cards[], sessions[], reviewId, reviewStatus, explanationVisible, explanation, retestOptions[], notices[], prescriptionId, prescriptionSource`；关联指南时 `cards[]` 含 `CARD_PRESCRIPTION_SOURCE`，说明指南编号、复核教师、运动类型/强度区间与安全提示 |
 | POST | `/reviews/generate` | `{weekStart?, baseTestId?, otherTestId?}` | 生成/更新确定性卡片与解释（`PENDING_REVIEW`；候选唯一直接规则渲染，多候选且模型开启才调用模型） |
 | GET | `/reviews/history` | — | 本人周报记录列表 |
 | POST | `/reviews/{reviewId}/revoke` | — | 撤回本人周报 |
@@ -469,7 +469,7 @@ GET  /analytics/admin/overview           -> AdminAnalyticsResponse（仅 ADMIN�
 | --- | --- | --- | --- |
 | GET | `/adjustments?classId=&status=` | — | 授权班级调整/恢复申请队列（返回 `{items[]}`） |
 | POST | `/adjustments/{id}/review` | `{decision, comment?, expectedVersion?}` | 审核：同意/拒绝（含恢复确认） |
-| GET | `/reviews?classId=&status=` | — | 周报解释复核队列 |
+| GET | `/reviews?classId=&status=` | — | 周报解释复核队列（`ReviewView` 含 `prescriptionId, prescriptionSource` 及 `cards[]` 中的 `CARD_PRESCRIPTION_SOURCE`，教师复查可追溯来源指南） |
 | POST | `/reviews/{id}/review` | `{decision, comment?}` | 复核：通过后学生才可见解释正文；驳回记录意见 |
 | GET | `/classes/{classId}/growth-summary?weekStart=` | — | 班级周汇总：`suppressed, suppressMessage, participantCount, planCount, dueSessions, doneSessions, partialSessions, completionRateText, commonFocusItems[], pendingAdjustments, pendingReviews, notices[]`；教师端参与人数 `<5` 时 `suppressed=true`；管理员治理视角可查看聚合计数且小样本查看写审计日志（2026-12-25 角色细化） |
 | GET | `/templates?status=` | — | 模板列表（只读） |
@@ -508,8 +508,13 @@ POST /growth/me/profile/simulate {testId:102, itemCode:"run50", value:7.99}
 POST /growth/me/plans/preview {focus:"run50", days:[2,4], slot:"EVENING", maxMinutes:20,
                                equipment:[], venue:"TRACK", targetSessions:2}
                                                       -> previewId, sessions[], unfilledReasons[], expiresAt
+# 按已审核训练指南一键生成（只传 prescriptionId，可另传条件覆盖默认时段/场地/器材）：
+POST /growth/me/plans/preview {prescriptionId:301}
+                                                      -> previewId, targetSessions, sessions[]（每课次带
+                                                         prescriptionId/prescriptionGuide/prescriptionSafety 与指南版 description/stopTips）,
+                                                         prescriptionSource（复核教师、运动类型、强度区间、安全提示）
 POST /growth/me/plans/confirm {previewId, idempotencyKey:"a-2026w52-1"}
-                                                      -> PlanView(id, status ACTIVE, sessions 含快照)
+                                                      -> PlanView(id, status ACTIVE, prescriptionId, prescriptionSource, sessions 含快照)
 
 POST /growth/me/sessions/{sessionId}/log {outcome:"DONE", actualMinutes:15, rpe:7, discomfort:false}
                                                       -> decisionCode EASE_WITH_ALTERNATIVE, loadUnits 105,

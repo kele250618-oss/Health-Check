@@ -92,7 +92,7 @@ async function mountWith(items: PrescriptionView[]) {
 }
 
 function planButton(wrapper: VueWrapper) {
-  return wrapper.findAll('button').find((button) => button.text().includes('按此草案生成本周计划'))
+  return wrapper.findAll('button').find((button) => button.text().includes('按指南一键生成计划草案'))
 }
 
 function timelineEvent(overrides: Record<string, unknown> = {}) {
@@ -159,7 +159,7 @@ afterEach(async () => {
 })
 
 describe('StudentExtTraining 已审核处方草案联动周计划', () => {
-  it('仅 APPROVED 且非 HIGH 的处方展示「按此草案生成本周计划」按钮', async () => {
+  it('仅 APPROVED 且非 HIGH 的处方展示「按指南一键生成计划草案」按钮', async () => {
     for (const item of [
       prescription({ id: 311, state: 'DRAFT', executable: false }),
       prescription({ id: 312, state: 'PENDING_REVIEW', executable: false }),

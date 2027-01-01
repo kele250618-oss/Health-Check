@@ -1,9 +1,11 @@
 ﻿<script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { ElPopover } from 'element-plus'
 import { WarningFilled } from '@element-plus/icons-vue'
 import type { BreakdownView, ScoreItemView } from '@/api/types'
 import { fixed, formatWeightPercent, intervalLabel, toNumber, trimNumber } from '@/utils/format'
 import { itemDirectionLabel, itemPrecisionLabel, itemSexLabel, itemStageLabel } from '@/utils/itemMeta'
+import { auxiliaryTargetsFor, buildAuxiliaryTargetMap } from '@/utils/scoreAuxiliary'
 import StatePanel from './StatePanel.vue'
 
 const props = withDefaults(
@@ -59,6 +61,199 @@ function componentText(item: ScoreItemView): string {
     .map((c) => `${props.itemNames[c.itemCode] || c.itemCode} × ${trimNumber(c.factor, 4)}`)
     .join(' + ')
 }
+
+const auxiliaryMap = computed(() => buildAuxiliaryTargetMap(props.results))
+const auxiliaryNotices = computed(() => {
+  const byCode = new Map(props.results.map((item) => [item.itemCode, item]))
+  const notices: string[] = []
+  for (const derived of props.results) {
+    if (!derived.derived || !derived.components?.length) continue
+    const componentItems = derived.components
+      .map((c) => byCode.get(c.itemCode))
+      .filter((item): item is ScoreItemView => Boolean(item))
+    const hasAuxiliary = componentItems.some((item) => auxiliaryTargetsFor(item, auxiliaryMap.value).length > 0)
+    if (!hasAuxiliary) continue
+    const orderedComponents = props.results.filter((item) =>
+      derived.components?.some((c) => c.itemCode === item.itemCode),
+    )
+    const names = (
+      orderedComponents.length
+        ? orderedComponents.map((item) => item.itemName)
+        : derived.components.map(
+            (c) => props.itemNames[c.itemCode] || byCode.get(c.itemCode)?.itemName || c.itemCode,
+          )
+    ).join('、')
+    const parts = [`${names}仅作为计算 ${derived.itemName} 的辅助录入项，不单独计分`]
+    if (derived.points !== null && derived.points !== undefined) {
+      let detail = `${derived.itemName} 得 ${fixed(derived.points, 1)} 分`
+      if (derived.weight !== null && derived.weight !== undefined) {
+        detail += `，按 ${formatWeightPercent(derived.weight)} 权重计入总分`
+      }
+      if (derived.contribution !== null && derived.contribution !== undefined) {
+        detail += `（加权贡献 ${fixed(derived.contribution, 4)} 分）`
+      }
+      parts.push(detail)
+    } else {
+      parts.push(`${derived.itemName}尚未评分`)
+    }
+    notices.push(`${parts.join('；')}。`)
+  }
+  return notices
+})
+
+function auxTargets(item: ScoreItemView) {
+  return auxiliaryTargetsFor(item, auxiliaryMap.value)
+}
+
+function auxTargetNames(item: ScoreItemView): string {
+  return auxTargets(item).map((target) => target.itemName).join('、')
+}
+
+interface ScoreDisplayRow {
+  item: ScoreItemView
+  index: number | null
+  isChild: boolean
+  parentCode: string | null
+  children: ScoreItemView[]
+  expandable: boolean
+  expanded: boolean
+}
+
+const uid = useId()
+const expandedTargets = ref<Record<string, boolean>>({})
+
+/** 把辅助录入项归到对应派生指标（如 BMI）名下，主列表只保留计分项/派生指标。 */
+const childrenByTarget = computed(() => {
+  const map = new Map<string, ScoreItemView[]>()
+  for (const item of props.results) {
+    for (const target of auxTargets(item)) {
+      if (target.itemCode === item.itemCode) continue
+      const list = map.get(target.itemCode) || []
+      if (!list.some((child) => child.itemCode === item.itemCode)) list.push(item)
+      map.set(target.itemCode, list)
+    }
+  }
+  return map
+})
+
+const nestedChildCodes = computed(() => {
+  const resultCodes = new Set(props.results.map((item) => item.itemCode))
+  const codes = new Set<string>()
+  for (const [targetCode, children] of childrenByTarget.value) {
+    if (!resultCodes.has(targetCode)) continue
+    for (const child of children) codes.add(child.itemCode)
+  }
+  return codes
+})
+
+const topLevelResults = computed(() =>
+  props.results.filter((item) => !nestedChildCodes.value.has(item.itemCode)),
+)
+
+const visibleRows = computed<ScoreDisplayRow[]>(() => {
+  const rows: ScoreDisplayRow[] = []
+  topLevelResults.value.forEach((item, index) => {
+    const children = childrenByTarget.value.get(item.itemCode) || []
+    const expanded = children.length > 0 && Boolean(expandedTargets.value[item.itemCode])
+    rows.push({
+      item,
+      index: index + 1,
+      isChild: false,
+      parentCode: null,
+      children,
+      expandable: children.length > 0,
+      expanded,
+    })
+    if (!expanded) return
+    for (const child of children) {
+      rows.push({
+        item: child,
+        index: null,
+        isChild: true,
+        parentCode: item.itemCode,
+        children: [],
+        expandable: false,
+        expanded: false,
+      })
+    }
+  })
+  return rows
+})
+
+function toggleChildren(itemCode: string) {
+  expandedTargets.value = { ...expandedTargets.value, [itemCode]: !expandedTargets.value[itemCode] }
+  void nextTick(scheduleMeasureScoreRows)
+}
+
+function childNames(row: ScoreDisplayRow): string {
+  return row.children.map((child) => child.itemName).join('、')
+}
+
+function rowAnchorId(parentCode: string, childCode: string): string {
+  return `${uid}-score-child-${parentCode}-${childCode}`
+}
+
+/** 明细区默认完整展示前 5 条，其余项目通过内部滚动查看。 */
+const SCORE_VISIBLE_ROWS = 5
+const scoreRowsRef = ref<HTMLElement | null>(null)
+const scoreBodyMaxHeight = ref<string | null>(null)
+const hasScrollableRows = computed(() => topLevelResults.value.length > SCORE_VISIBLE_ROWS)
+const scoreBodyStyle = computed(() => (scoreBodyMaxHeight.value ? { maxHeight: scoreBodyMaxHeight.value } : undefined))
+
+/** 按当前实际行高量出前 5 条主项目的累计高度，保证响应式换行或字号变化后仍恰好显示 5 条。 */
+function measureScoreRows() {
+  const container = scoreRowsRef.value
+  if (!container) return
+  const rows = Array.from(container.querySelectorAll<HTMLElement>('.score-row:not(.score-row--child)'))
+  if (rows.length <= SCORE_VISIBLE_ROWS) {
+    scoreBodyMaxHeight.value = null
+    return
+  }
+  const height = rows
+    .slice(0, SCORE_VISIBLE_ROWS)
+    .reduce((sum, row) => sum + row.getBoundingClientRect().height, 0)
+  scoreBodyMaxHeight.value = height > 0.5 ? `${height}px` : null
+}
+
+let measureRaf = 0
+function scheduleMeasureScoreRows() {
+  if (typeof requestAnimationFrame !== 'function') {
+    measureScoreRows()
+    return
+  }
+  if (measureRaf) cancelAnimationFrame(measureRaf)
+  measureRaf = requestAnimationFrame(() => {
+    measureRaf = 0
+    measureScoreRows()
+  })
+}
+
+let scoreRowsResizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  measureScoreRows()
+  void nextTick(scheduleMeasureScoreRows)
+  if (typeof ResizeObserver !== 'undefined' && scoreRowsRef.value) {
+    scoreRowsResizeObserver = new ResizeObserver(scheduleMeasureScoreRows)
+    scoreRowsResizeObserver.observe(scoreRowsRef.value)
+  }
+  window.addEventListener('resize', scheduleMeasureScoreRows)
+})
+
+onBeforeUnmount(() => {
+  if (measureRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(measureRaf)
+  scoreRowsResizeObserver?.disconnect()
+  scoreRowsResizeObserver = null
+  window.removeEventListener('resize', scheduleMeasureScoreRows)
+})
+
+watch(
+  () => props.results,
+  () => {
+    void nextTick(scheduleMeasureScoreRows)
+  },
+  { deep: true },
+)
 </script>
 
 <template>
@@ -72,6 +267,12 @@ function componentText(item: ScoreItemView): string {
     />
 
     <template v-else>
+      <div v-if="auxiliaryNotices.length" class="breakdown__aux-note" role="note">
+        <span class="breakdown__aux-badge">辅助项说明</span>
+        <div class="breakdown__aux-text">
+          <p v-for="notice in auxiliaryNotices" :key="notice">{{ notice }}</p>
+        </div>
+      </div>
       <div class="score-table">
         <div class="score-table__head" aria-hidden="true">
           <span>项目与原始值</span>
@@ -81,71 +282,130 @@ function componentText(item: ScoreItemView): string {
           <span class="right">加权贡献分</span>
         </div>
 
-        <article
-          v-for="(item, index) in scoredResults"
-          :key="item.itemCode"
-          class="score-row"
-          :class="{ 'score-row--derived': item.derived }"
+        <div
+          ref="scoreRowsRef"
+          class="score-table__body"
+          :class="{ 'score-table__body--scroll': hasScrollableRows }"
+          :style="scoreBodyStyle"
+          :tabindex="hasScrollableRows ? 0 : undefined"
+          :aria-label="hasScrollableRows ? '评分明细列表，可滚动查看更多项目' : undefined"
         >
+          <article
+            v-for="row in visibleRows"
+            :key="row.item.itemCode"
+            :id="row.isChild && row.parentCode ? rowAnchorId(row.parentCode, row.item.itemCode) : undefined"
+            class="score-row"
+            :class="{
+              'score-row--derived': row.item.derived,
+              'score-row--auxiliary': auxTargets(row.item).length > 0,
+              'score-row--child': row.isChild,
+            }"
+          >
           <div class="score-row__identity">
-            <span class="score-row__index mono">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span class="score-row__index mono" :aria-hidden="row.isChild ? 'true' : undefined">{{ row.isChild ? '↳' : String(row.index ?? 0).padStart(2, '0') }}</span>
             <div class="score-row__name-wrap">
               <div class="score-row__name">
-                <strong>{{ item.itemName }}</strong>
-                <details><summary>项目编码</summary><code class="mono">{{ item.itemCode }}</code></details>
-                <span v-if="item.derived" class="score-row__derived-tag">派生指标</span>
+                <strong>{{ row.item.itemName }}</strong>
+                <ElPopover
+                  placement="bottom-start"
+                  trigger="click"
+                  :width="168"
+                  :show-after="0"
+                  :hide-after="0"
+                  popper-class="score-code-popover"
+                >
+                  <template #reference>
+                    <button
+                      type="button"
+                      class="score-row__code-trigger"
+                      aria-haspopup="dialog"
+                      :aria-label="`查看 ${row.item.itemName} 项目编码 ${row.item.itemCode}`"
+                    >
+                      <span>项目编码</span>
+                      <span class="score-row__code-caret" aria-hidden="true"></span>
+                    </button>
+                  </template>
+                  <div class="score-row__code-pop">
+                    <span class="score-row__code-pop-label">{{ row.item.itemName }} · 项目编码</span>
+                    <code class="score-row__code-pop-value mono">{{ row.item.itemCode }}</code>
+                  </div>
+                </ElPopover>
+                <span v-if="row.item.derived" class="score-row__derived-tag">派生指标</span>
+                <span v-if="auxTargets(row.item).length" class="score-row__aux-tag">辅助录入项</span>
+                <button
+                  v-if="row.expandable"
+                  type="button"
+                  class="score-row__expand-trigger"
+                  :aria-expanded="row.expanded"
+                  :aria-controls="row.children.map((child) => rowAnchorId(row.item.itemCode, child.itemCode)).join(' ')"
+                  :aria-label="`${row.expanded ? '收起' : '展开'} ${row.item.itemName} 的辅助录入项：${childNames(row)}`"
+                  @click="toggleChildren(row.item.itemCode)"
+                >
+                  <span class="score-row__expand-caret" aria-hidden="true"></span>
+                  <span>{{ row.expanded ? '收起' : '展开' }}{{ childNames(row) }}</span>
+                </button>
               </div>
               <div class="score-row__value">
-                <b class="num">{{ fixed(item.value, 2).replace(/0$/, '') }}</b>
-                <small>{{ item.unit }}</small>
-                <span v-if="item.derived && componentText(item)" class="score-row__formula-source">
-                  由 {{ componentText(item) }} 计算
+                <b class="num">{{ fixed(row.item.value, 2).replace(/0$/, '') }}</b>
+                <small>{{ row.item.unit }}</small>
+                <span v-if="row.item.derived && componentText(row.item)" class="score-row__formula-source">
+                  由 {{ componentText(row.item) }} 计算
+                </span>
+                <span v-if="auxTargets(row.item).length" class="score-row__formula-source">
+                  用于计算 {{ auxTargetNames(row.item) }}
                 </span>
               </div>
               <div class="score-row__dict">
-                <span v-if="item.category" class="score-row__dict-chip">{{ item.category }}</span>
-                <span class="score-row__dict-chip">{{ itemPrecisionLabel(item) }}</span>
-                <span class="score-row__dict-chip">{{ itemDirectionLabel(item.direction) }}</span>
-                <span class="score-row__dict-chip">{{ itemSexLabel(item.sexScope) }} · {{ itemStageLabel(item.stageScope) }}</span>
+                <span v-if="row.item.category" class="score-row__dict-chip">{{ row.item.category }}</span>
+                <span class="score-row__dict-chip">{{ itemPrecisionLabel(row.item) }}</span>
+                <span class="score-row__dict-chip">{{ itemDirectionLabel(row.item.direction) }}</span>
+                <span class="score-row__dict-chip">{{ itemSexLabel(row.item.sexScope) }} · {{ itemStageLabel(row.item.stageScope) }}</span>
               </div>
-              <p v-if="item.standardSource || item.description" class="score-row__dict-source">
-                <template v-if="item.standardSource">标准来源：{{ item.standardSource }}</template>
-                <template v-if="item.standardSource && item.description">　</template>
-                <template v-if="item.description">说明：{{ item.description }}</template>
+              <p v-if="row.item.standardSource || row.item.description" class="score-row__dict-source">
+                <template v-if="row.item.standardSource">标准来源：{{ row.item.standardSource }}</template>
+                <template v-if="row.item.standardSource && row.item.description">　</template>
+                <template v-if="row.item.description">说明：{{ row.item.description }}</template>
               </p>
             </div>
           </div>
 
           <div class="score-row__cell" data-label="命中区间">
-            <span v-if="item.points !== null" class="interval-chip mono">
-              {{ intervalLabel(item.lower, item.upper, item.unit) }}
+            <span v-if="auxTargets(row.item).length" class="muted">计入 {{ auxTargetNames(row.item) }}</span>
+            <span v-else-if="row.item.points !== null" class="interval-chip mono">
+              {{ intervalLabel(row.item.lower, row.item.upper, row.item.unit) }}
             </span>
             <span v-else class="muted">待评分</span>
           </div>
 
           <div class="score-row__cell right" data-label="得分">
-            <span class="points" :class="`points--${pointsTone(item.points)}`">
-              {{ item.points !== null ? fixed(item.points, 1) : '—' }}
+            <span class="points" :class="`points--${pointsTone(row.item.points)}`">
+              {{ row.item.points !== null ? fixed(row.item.points, 1) : '—' }}
             </span>
-            <small v-if="item.points !== null">分</small>
+            <small v-if="row.item.points !== null">分</small>
+            <small v-else-if="auxTargets(row.item).length">不单独计分</small>
           </div>
 
           <div class="score-row__cell right mono" data-label="权重占比">
-            <span v-if="item.weight !== null" class="weight-cell">
-              <b>{{ formatWeightPercent(item.weight) }}</b>
-              <small>× {{ weightText(item.weight) }}</small>
+            <span v-if="row.item.weight !== null" class="weight-cell">
+              <b>{{ formatWeightPercent(row.item.weight) }}</b>
+              <small>× {{ weightText(row.item.weight) }}</small>
+            </span>
+            <span v-else-if="auxTargets(row.item).length" class="weight-cell">
+              <b>—</b>
+              <small>计入 {{ auxTargetNames(row.item) }}</small>
             </span>
             <span v-else class="muted">—</span>
           </div>
 
           <div class="score-row__cell right mono score-row__contribution" data-label="加权贡献分">
-            {{ item.contribution !== null ? fixed(item.contribution, 4) : '—' }}
+            {{ row.item.contribution !== null ? fixed(row.item.contribution, 4) : '—' }}
           </div>
 
           <div class="score-row__bar" aria-hidden="true">
-            <span :class="`score-row__bar-fill score-row__bar-fill--${pointsTone(item.points)}`" :style="{ width: barWidth(item.points) }"></span>
+            <span :class="`score-row__bar-fill score-row__bar-fill--${pointsTone(row.item.points)}`" :style="{ width: barWidth(row.item.points) }"></span>
           </div>
-        </article>
+          </article>
+        </div>
       </div>
 
       <div v-if="missingLabels.length" class="breakdown__missing" role="alert">
@@ -212,11 +472,73 @@ function componentText(item: ScoreItemView): string {
   gap: var(--space-4);
 }
 
+.breakdown__aux-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-warning-soft);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.breakdown__aux-badge {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.breakdown__aux-text p {
+  margin: 0;
+}
+
+.breakdown__aux-text p + p {
+  margin-top: 4px;
+}
+
 .score-table {
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   overflow: hidden;
+}
+
+/* 明细列表：默认展示前 5 条，超出部分在卡片内部滚动，表头保持固定 */
+.score-table__body--scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.score-table__body--scroll:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.score-table__body--scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.score-table__body--scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.score-table__body--scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--color-bg-surface);
+}
+
+.score-table__body--scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
 }
 
 .score-table__head,
@@ -263,6 +585,11 @@ function componentText(item: ScoreItemView): string {
   background: var(--color-bg-hover);
 }
 
+/* 辅助录入项：作为派生指标的计算原料展示，不单独计分 */
+.score-row--auxiliary {
+  box-shadow: inset 2px 0 0 var(--color-warning);
+}
+
 .score-row__identity {
   display: flex;
   align-items: flex-start;
@@ -307,12 +634,68 @@ function componentText(item: ScoreItemView): string {
   color: var(--color-text-primary);
 }
 
-.score-row__name code {
-  font-size: var(--text-2xs);
-  color: var(--color-text-tertiary);
-  background: var(--color-bg-muted);
-  padding: 0 5px;
+.score-row__code-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -1px -4px;
+  padding: 1px 4px;
+  border: none;
   border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.score-row__code-trigger:hover {
+  background: var(--color-primary-soft);
+}
+
+.score-row__code-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.score-row__code-caret {
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid currentColor;
+  opacity: 0.85;
+}
+
+.score-row__code-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.score-row__code-pop-label {
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--color-text-tertiary);
+}
+
+.score-row__code-pop-value {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+:global(.score-code-popover.el-popover) {
+  padding: 8px 10px;
+  border-radius: var(--radius-lg);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-popover);
 }
 
 .score-row__derived-tag {
@@ -322,6 +705,74 @@ function componentText(item: ScoreItemView): string {
   background: var(--color-info-soft);
   padding: 0 6px;
   border-radius: var(--radius-sm);
+}
+
+.score-row__aux-tag {
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+}
+
+/* 派生指标展开按钮：点击后在当前行下方展开其辅助录入项（如 BMI 的身高、体重） */
+.score-row__expand-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 999px;
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+}
+
+.score-row__expand-trigger:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.score-row__expand-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.score-row__expand-caret {
+  width: 0;
+  height: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-left: 4px solid currentColor;
+  transition: transform var(--motion-fast);
+}
+
+.score-row__expand-trigger[aria-expanded='true'] .score-row__expand-caret {
+  transform: rotate(90deg);
+}
+
+/* 收纳到派生指标下的辅助录入子行：缩进 + 浅底，和主项目区分层级 */
+.score-row--child {
+  padding-left: 46px;
+  background: var(--color-bg-surface);
+  box-shadow: inset 2px 0 0 var(--color-warning);
+}
+
+.score-row--child:hover {
+  background: var(--color-bg-hover);
+}
+
+.score-row--child .score-row__index {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
 }
 
 .score-row__value {
