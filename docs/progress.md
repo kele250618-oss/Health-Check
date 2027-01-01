@@ -1468,12 +1468,10 @@ RES-01 仍待双人独立核算。当前签核 0 例，尚无人工一致率。�
 
 ### 70. 项目字典内容区：右侧详情抽屉与长文本滚动（2026-12-27，Asia/Shanghai）
 
-- rontend/src/views/admin/AdminItems.vue：操作列新增“详情”入口（保留“编辑”），新增右侧 el-drawer 项目详情（方向 rtl，大小 min(560px, 96vw)）；分组展示项目编码/名称/分类/单位与精度/值类型/方向/性别/学段/顺序、标准来源与说明；长文本完整换行显示，不再依赖表格单元格省略。
+- frontend/src/views/admin/AdminItems.vue：操作列新增“详情”入口（保留“编辑”），新增右侧 el-drawer 项目详情（方向 rtl，大小 min(560px, 96vw)）；分组展示项目编码/名称/分类/单位与精度/值类型/方向/性别/学段/顺序、标准来源与说明；长文本完整换行显示，不再依赖表格单元格省略。
 - 滚动：详情内容区 .item-drawer__body 使用 max-height: calc(100vh - 144px) + overflow-y: auto + scrollbar-width: thin/--color-scrollbar 自定义滚动条；长正文可滚动查看；不写死颜色，沿用设计令牌。
-- 表格：	able-shell 保留既有横向滚动，操作列由 66px 调整为 96px 以容纳“详情/编辑”。
-- 测试：rontend/src/views/__tests__/AdminItems.test.ts 新增“详情抽屉完整展示长文本”用例（共 3 项）；
-pm run typecheck 0 错误；全量 Vitest **33 文件 142 项通过**（当前工作区并发新增测试后）；
-pm run build 成功。
+- 表格：table-shell 保留既有横向滚动，操作列由 66px 调整为 96px 以容纳“详情/编辑”。
+- 测试：frontend/src/views/__tests__/AdminItems.test.ts 新增“详情抽屉完整展示长文本”用例（共 3 项）；npm run typecheck 0 错误；全量 Vitest **33 文件 142 项通过**（当前工作区并发新增测试后）；npm run build 成功。
 - 浏览器实测（无头 Edge，/admin/items，mock 长文本响应）：1440 抽屉宽 560px、390 宽 374px，无页面横向溢出；超长说明 scrollHeight=1517 > clientHeight=756，滚动后 scrollTop=761；正文 1440 字完整进入 DOM；无业务控制台错误。
 - 未改后端/API/路由/数据库；当前改动与 FitInsight/其他并发改动均未提交。
 
@@ -1625,14 +1623,13 @@ pm run build 成功。
 
 用户 00:21 决定“先收口已完成项，核心 E2E 与阶段 D 留待下一轮”。详细证据与下一轮 runbook 见 [docs/evidence/full-chain-20261227/README.md](evidence/full-chain-20261227/README.md)。
 
-- **阶段 A 实跑**：后端 **18 类 166 项**全部通过（0 失败/错误/跳过，BUILD SUCCESS，01:03 min，退出码 0）；前端 typecheck 0 错误、**37 文件 180 项**全部通过、
-pm run build 成功（113 个资源）。日志：docs/evidence/full-chain-20261227/backend-full.log、rontend-{typecheck,vitest,build}.log。**时序边界**：测试运行于 23:54–23:56，之后并行会话仍在改账户状态/Announcement/AppLayout/测试（00:20 仍有修改），故上述数字不是最终冻结基线，最终冻结后需重跑。
+- **阶段 A 实跑**：后端 **18 类 166 项**全部通过（0 失败/错误/跳过，BUILD SUCCESS，01:03 min，退出码 0）；前端 typecheck 0 错误、**37 文件 180 项**全部通过、npm run build 成功（113 个资源）。日志：docs/evidence/full-chain-20261227/backend-full.log、frontend-{typecheck,vitest,build}.log。**时序边界**：测试运行于 23:54–23:56，之后并行会话仍在改账户状态/Announcement/AppLayout/测试（00:20 仍有修改），故上述数字不是最终冻结基线，最终冻结后需重跑。
 - **阶段 B 准备**：备份到 .runtime/backup/full-chain-20261227-000032/（两库 dump、worktree diff、evidence-before.zip、external 证据快照 71 文件）；开发/测试库均为 Flyway V14 / 39 业务表（只读核验）；本轮未由我方重置任何 DB、未停 18080/5173、未提交。
-- **阶段 C（部分，含并行会话证据）**：并行全链路会话在 health_check_chain_20261227 上 rowser_flow **25/25**、growth_flow **19/19** 通过（日志 rowser-flow.log、growth-flow.log）；其 ud_flow 两次失败（先因 jar 被 18080 锁住导致 aud-server.log 断言失败，后因 dedicated model fixture required），ud03_local/nalytics_flow 未跑。**不得写成五链通过**。
-- **最小适配**：	ests/e2e/aud_flow.mjs +17 行：进入模型控制台先点「模型路由」页签、每次 
+- **阶段 C（部分，含并行会话证据）**：并行全链路会话在 health_check_chain_20261227 上 browser_flow **25/25**、growth_flow **19/19** 通过（日志 browser-flow.log、growth-flow.log）；其 aud_flow 两次失败（先因 jar 被 18080 锁住导致 aud-server.log 断言失败，后因 dedicated model fixture required），aud03_local/analytics_flow 未跑。**不得写成五链通过**。
+- **最小适配**：tests/e2e/aud_flow.mjs +17 行：进入模型控制台先点「模型路由」页签、每次 
 eload 后重新激活；进入前若路由非 AUTO 先 POST /growth/ai/model {key:'auto'} 复位，避免失败后重跑不触发请求。未改端口/库名/账号断言；
 ode --check 通过，尚未在本轮完整验证通过。
-- **阶段 D 准备**：	ests/e2e/full_chain_audit.mjs（1524 行，17 步 + 全局 console/404/5xx；覆盖登录回跳、账户中心、通知分页/公告弹层、账号 CSV 导入、总览/国标 CSV、GB_2014、模板/调整审核、390、审计动作等）与 udit-script-plan.md 已完成；静态检查通过，**未运行**（未启动浏览器/未写 DB）。
+- **阶段 D 准备**：tests/e2e/full_chain_audit.mjs（1524 行，17 步 + 全局 console/404/5xx；覆盖登录回跳、账户中心、通知分页/公告弹层、账号 CSV 导入、总览/国标 CSV、GB_2014、模板/调整审核、390、审计动作等）与 audit-script-plan.md 已完成；静态检查通过，**未运行**（未启动浏览器/未写 DB）。
 - **并发阻塞**：5173 被并行会话 preview 长期占用（aud 失败后 18089 释放但 5173 未释放）；源码在 00:13–00:20 持续变更（dirty 189→201）；不满足“独占 DB/端口 + 源码静默≥3 分钟”；18089/18090/18765 空闲。next 轮先协调释放 5173、冻结源码，再按 
 unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + NUTRITION 授权）→ aud_flow/aud03_local → analytics_flow；browser/growth 按最终源码复跑或核验。
 - **未验证/未执行**：aud_flow/aud03_local/analytics_flow、阶段 D 全系统浏览器核查、物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项（EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09）；均不写成通过。
@@ -1823,8 +1820,8 @@ unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + N
 用户要求“等待消息，查看构建结束后自动执行”；团队按 task-20/21/23/25 核验与补跑，最终在 V17 源码窗口（最后业务改动 00:47:49）闭环。完整证据见 [docs/evidence/full-chain-20261227/README.md](evidence/full-chain-20261227/README.md) §6、[task20-verification.md](evidence/full-chain-20261227/task20-verification.md)、[task21-verification.md](evidence/full-chain-20261227/task21-verification.md)、[task25-audit-single.md](evidence/full-chain-20261227/task25-audit-single.md)。
 
 - **阶段 A（V17）**：后端 **19 类 172 项**全通过（stageA-backend-final-v17.log）；前端 typecheck 通过、Vitest **40 文件 197 项**、build 成功（stageA-*-final-v17.log）。
-- **阶段 C（V17 五链全部通过）**：browser_flow 25/25、growth_flow 19/19、aud_flow PASS 25.172s、aud03_local 4/4 8.199s、analytics_flow 10/10；证据 *-v17.log。此前外部 00:05–00:28 也有一轮通过证据（rowser/growth/aud/aud03/analytics 非 v17 日志）；不得再把阶段 C 写成“未完成”。
-- **阶段 D（V17）**：外部 ullchain_auth_flow 61/61、ullchain_pages_flow 61/61；团队/外部 ull_chain_d_suite.mjs 四角色套件全部通过（stageD-role-suite-final-20261228-0103.log）；ull_chain_audit.mjs 单次 v2 在 health_check_chain_v17 + 18081/5176/5177 + 01:04:12 新版脚本上 **19/19 PASS、0 FAIL/0 SKIP、退出码 0**（01:06:14–01:07:47，wall 92.4s；26 张截图+1 CSV；	ask25v2-audit-single.log、	eam/audit-single-19-v2/）。v1（chain_final）16/1/2 为夹具缺 SCHEDULED 无日志课次 + 旧脚本未豁免预期 409，保留记录。
+- **阶段 C（V17 五链全部通过）**：browser_flow 25/25、growth_flow 19/19、aud_flow PASS 25.172s、aud03_local 4/4 8.199s、analytics_flow 10/10；证据 *-v17.log。此前外部 00:05–00:28 也有一轮通过证据（browser/growth/aud/aud03/analytics 非 v17 日志）；不得再把阶段 C 写成“未完成”。
+- **阶段 D（V17）**：外部 fullchain_auth_flow 61/61、fullchain_pages_flow 61/61；团队/外部 full_chain_d_suite.mjs 四角色套件全部通过（stageD-role-suite-final-20261228-0103.log）；full_chain_audit.mjs 单次 v2 在 health_check_chain_v17 + 18081/5176/5177 + 01:04:12 新版脚本上 **19/19 PASS、0 FAIL/0 SKIP、退出码 0**（01:06:14–01:07:47，wall 92.4s；26 张截图+1 CSV；task25v2-audit-single.log、team/audit-single-19-v2/）。v1（chain_final）16/1/2 为夹具缺 SCHEDULED 无日志课次 + 旧脚本未豁免预期 409，保留记录。
 - **产品修复**：GrowthTemplateService 允许 status=REJECTED 筛选（教师端“已驳回”422）；V17 audit P1-03b 通过。其余 audit 早期失败均为脚本/夹具问题（P0-05 时序、P1-06 page.innerText、P1-04/04b 夹具）。
 - **团队边界**：team-20 复用/核验 external 五链；task-25 v2 核验时外部 18080/5173/5175 残留 preview 未停、未动 external 原始日志；18081/5176/5177 已释放；无我方残留进程。
 - **仍未完成**：未提交/未最终冻结（HEAD af4d99a + dirty 200+）；H-04c 按组提交和日志 force-add、H-03 最终数字统一待做；物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项未验证；外部个别 README 仍有旧数字（team/lead-stageD-auth、D-results-final.md），已在本团队核验文档标注。
@@ -1926,30 +1923,27 @@ unbook.md 执行 aud fixture（health_check_test 6 账号 + student_a 发布 + N
 按用户要求与学生端 §8.1 第 10 条，将 /student/ext/venues 从“每页 10 条 + 加载更多/无限滚动”改为“固定每页 5 条 + 分页换页”；只改前端页面与测试，保留工作区并行未提交改动，未执行 reset/checkout/stash/clean/commit。
 
 **改动文件**
-- rontend/src/views/student/StudentExtVenues.vue：PAGE_LIMIT=5；移除 loadingMore/loadMoreError/
-etryLoadMore/loadMoreSentinelRef/IntersectionObserver/loadMore 及“加载更多/正在加载更多/已显示全部”文案与哨兵；新增 page、pendingPage、pageLoading、pageError、	otalPages、showPagination；load() 新搜索固定 page=1；新增 
+- frontend/src/views/student/StudentExtVenues.vue：PAGE_LIMIT=5；移除 loadingMore/loadMoreError/
+etryLoadMore/loadMoreSentinelRef/IntersectionObserver/loadMore 及“加载更多/正在加载更多/已显示全部”文案与哨兵；新增 page、pendingPage、pageLoading、pageError、totalPages、showPagination；load() 新搜索固定 page=1；新增 
 equestPage()/
 etryPage()。
-- rontend/src/views/__tests__/StudentExtVenues.test.ts：重写分页相关测试，共 15 项；保留/补充授权、定位、高级设置、地图入口、卡片结构测试。
+- frontend/src/views/__tests__/StudentExtVenues.test.ts：重写分页相关测试，共 15 项；保留/补充授权、定位、高级设置、地图入口、卡片结构测试。
 - docs/需求实现文档.md：更新 F4/F5 行并新增 §2.3.1（每页 5 条、服务端分页、无加载更多、改动与测试证据）；不改写历史冻结基线。
 - docs/progress.md、docs/test-record.md：本记录与 §69。
 
 **分页实现**
-- 首次搜索传 page=1, limit=5；翻页使用最近一次 lastSearch 的坐标/关键词/类型/范围/坐标系，传目标页与 limit=5；成功后用响应 enues 整体替换当前页，不追加旧页。
+- 首次搜索传 page=1, limit=5；翻页使用最近一次 lastSearch 的坐标/关键词/类型/范围/坐标系，传目标页与 limit=5；成功后用响应 venues 整体替换当前页，不追加旧页。
 - 保留 
 equestSeq：快速连续翻页仅采用最新目标页响应；新搜索/定位/恢复默认/筛选变化/重新搜索均使旧响应失效并回到第 1 页。
 - 保留当前页结果和页码的局部翻页：pageLoading 时显示“正在加载第 X 页…”，不清空页面、不显示全屏 loading；失败时显示“加载失败：…”与“重试”，保留当前页列表/页码，
 etryPage() 只重发目标页；取消/完成不覆盖旧页。
-- 分页控件：el-pagination，:current-page="page"、:page-size="PAGE_LIMIT=5"、:total="total"、:pager-count="5"、ackground、layout="total, prev, pager, next"，不显示 sizes/jumper；showPagination = total > 5 && totalPages > 1；总数 ≤5 或 1 页时不渲染。390px 下 pagination-bar 居中/换行、无页面横向溢出。
+- 分页控件：el-pagination，:current-page="page"、:page-size="PAGE_LIMIT=5"、:total="total"、:pager-count="5"、background、layout="total, prev, pager, next"，不显示 sizes/jumper；showPagination = total > 5 && totalPages > 1；总数 ≤5 或 1 页时不渲染。390px 下 pagination-bar 居中/换行、无页面横向溢出。
 - 保留定位、搜索、CONSENT_REQUIRED 授权拦截并跳转 /student/growth/consents、数据来源/缓存降级提示、地图应用入口、图片三态等既有功能。
 
 **验证（实跑）**
-- 
-pm run typecheck：退出码 0。
-- 
-pm test -- --run：**43 文件 240 项全部通过**；StudentExtVenues.test.ts **15 项**通过（默认 page=1/limit=5、8 条分页点击第 2 页仅剩 3 条、总数 ≤5 隐藏分页、关键词/类型/范围/定位/恢复默认/重新搜索回到第 1 页、翻页失败保留当前页并重试、快速翻页过期响应保护、CONSENT_REQUIRED 授权跳转、定位/高级设置/地图入口/卡片结构）。退出码 0。
-- 
-pm run build：成功（Vite 构建通过），退出码 0。
+- npm run typecheck：退出码 0。
+- npm test -- --run：**43 文件 240 项全部通过**；StudentExtVenues.test.ts **15 项**通过（默认 page=1/limit=5、8 条分页点击第 2 页仅剩 3 条、总数 ≤5 隐藏分页、关键词/类型/范围/定位/恢复默认/重新搜索回到第 1 页、翻页失败保留当前页并重试、快速翻页过期响应保护、CONSENT_REQUIRED 授权跳转、定位/高级设置/地图入口/卡片结构）。退出码 0。
+- npm run build：成功（Vite 构建通过），退出码 0。
 - 无头 Edge（最新构建，mock 8 条数据）：第 1 页 5 条、el-pagination 存在且无 sizes/jumper；点击第 2 页后仅显示第 6～8 条、当前页=2；390px 页面横向溢出 0、分页控件宽 358px。真实高德当前结果集仅 5 条（分页隐藏符合口径）；无 console/page 业务错误。
 
 **未执行/边界**
@@ -3360,16 +3354,16 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 
 ### 2026-12-30 12:15～12:25 小析助手管理员启停与模型接入（P0）实机验收与全量回归（lead，未提交）
 
-补齐 01:30～02:00 已实现的「小析助手管理员启停与模型接入」P0 的实机验收与全量记录：此前该能力仅写入 需求实现文档 与 pi.md §19.4，progress/	est-record 无对应章节，且 progress 01:33 节曾标注「旧 JAR 下 /ext/admin/assistant/config 404、待重建重启后端后复验」。本轮未改业务代码/迁移/默认路由，未提交/推送。
+补齐 01:30～02:00 已实现的「小析助手管理员启停与模型接入」P0 的实机验收与全量记录：此前该能力仅写入 需求实现文档 与 api.md §19.4，progress/test-record 无对应章节，且 progress 01:33 节曾标注「旧 JAR 下 /ext/admin/assistant/config 404、待重建重启后端后复验」。本轮未改业务代码/迁移/默认路由，未提交/推送。
 
-**环境**：18080 为 12:02 重建重启的 JAR（Flyway V27）；5173 前端；health_check 开发库；虚构演示账号 dmin / student_a；Edge headless。
+**环境**：18080 为 12:02 重建重启的 JAR（Flyway V27）；5173 前端；health_check 开发库；虚构演示账号 admin / student_a；Edge headless。
 
-**接口层（真实 18080，实跑）**：admin GET /ext/admin/assistant/config 200 → enabled=true、iEnabled=true、modelMode=GLOBAL、providerId=null、effectiveModelLabel="智谱 GLM · glm-5.3-flash"、effectiveSource=GLOBAL_DEFAULT、providers=2，响应与渠道均无 key/secret/baseurl/token 字段；student GET /ext/assistant/status 200（同模型、无敏感字段）；student 读 admin config → **403 FORBIDDEN**；admin PUT enabled=false 200 → student status enabled=false、
+**接口层（真实 18080，实跑）**：admin GET /ext/admin/assistant/config 200 → enabled=true、aiEnabled=true、modelMode=GLOBAL、providerId=null、effectiveModelLabel="智谱 GLM · glm-5.3-flash"、effectiveSource=GLOBAL_DEFAULT、providers=2，响应与渠道均无 key/secret/baseurl/token 字段；student GET /ext/assistant/status 200（同模型、无敏感字段）；student 读 admin config → **403 FORBIDDEN**；admin PUT enabled=false 200 → student status enabled=false、
 eason=小析助手已被管理员停用，POST /ext/assistant/chat → **403 ASSISTANT_DISABLED**（未触达模型）；PUT 恢复 enabled=true 200 → status enabled=true。注：登录后会话 CSRF 令牌轮换，沿用登录前令牌的首次 PUT 返回 403 CSRF_INVALID，重新 GET /auth/csrf 后成功（与前端 http.ts 重试逻辑一致）。
 
 **真实浏览器（实跑 19/19 checks PASS）**：admin 登录 → /admin/ext/model-console →「小析助手」页签（URL ?tab=assistant）真实渲染「启用小析 AI 助手」「当前生效模型」「跟随全局默认模型」「指定模型渠道」「保存设置」「已启用」及模型名；1440 与 390 横向溢出均 0；student_a 启用态 .xiaoxi-fab 可见、status 200 enabled=true；管理端真实会话停用后学生刷新：status enabled=false、.xiaoxi-fab 数量 **0**；恢复后重新可见；无 pageerror/console error，仅登录页未登录 /me 探测 401（预期）。
 
-**全量回归（lead 实跑）**：后端全量 mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test → **255 项全部通过**（0 失败/0 错误/0 跳过，BUILD SUCCESS，01:53 min；含 ExtAssistantAdminIntegrationTest 5/5、ExtAssistantIntegrationTest 9/9）；前端 	ypecheck 退出 0、全量 **66 文件 / 530 项通过**、uild 退出 0（18.61s）；桌面端 	ypecheck/uild 退出 0；
+**全量回归（lead 实跑）**：后端全量 mvnw.cmd -B "-DargLine=-Djdk.attach.allowAttachSelf=true" test → **255 项全部通过**（0 失败/0 错误/0 跳过，BUILD SUCCESS，01:53 min；含 ExtAssistantAdminIntegrationTest 5/5、ExtAssistantIntegrationTest 9/9）；前端 typecheck 退出 0、全量 **66 文件 / 530 项通过**、build 退出 0（18.61s）；桌面端 typecheck/build 退出 0；
 ode tests/e2e/xiaoxi_companion_verify.mjs → 7 场景全部 PASS。
 
 **证据**：`docs/evidence/xiaoxi-assistant-admin-20261230/`（README、results.json、5 张截图、lead-admin-assistant-live.mjs 与 lead-admin-browser-check.cjs 可复现脚本）；日志 `.runtime/lead-backend-full-20261230.log`、`.runtime/lead-fe-*`、`.runtime/lead-desktop-*`、`.runtime/lead-companion-e2e-20261230.log`、`.runtime/lead-admin-*.log`。
@@ -3385,7 +3379,7 @@ ode tests/e2e/xiaoxi_companion_verify.mjs → 7 场景全部 PASS。
 
 ### 2026-12-30 01:28～01:40 全站功能页完善批次（G/S/T/A/R/P）复核与 P-01 补全（lead，未提交）
 
-01:28～01:40 期间一批页面级完善已落地（rontend/src/views/** 与对应测试，配合 docs/evidence/ui-check-20261230/ 巡检证据），但未在 progress/	est-record 留下章节；lead 对当前源码/测试逐项复核，并补齐唯一明确缺口 **P-01（认证页可访问性）**。未改后端/接口/Flyway，未改其它页面结构，未提交/推送。
+01:28～01:40 期间一批页面级完善已落地（frontend/src/views/** 与对应测试，配合 docs/evidence/ui-check-20261230/ 巡检证据），但未在 progress/test-record 留下章节；lead 对当前源码/测试逐项复核，并补齐唯一明确缺口 **P-01（认证页可访问性）**。未改后端/接口/Flyway，未改其它页面结构，未提交/推送。
 
 **复核结论（以当前源码与测试痕迹为准）**
 - **G-01 URL 状态**：utils/queryState.ts + useRouteQuery/readStringQuery/readPositiveIntQuery 已接入 NotificationCenter、StudentHistory、TeacherBatch、AdminExtModelConsole、AdminAudit、AdminUsers、AdminClasses、AdminItems、AdminAnalytics、AdminOpsOverview、StudentGrowthMeals、StudentExtVenues、StudentGrowthPlan、TeacherExtPrescriptions 等；queryState.test.ts 存在。
@@ -3398,17 +3392,17 @@ outer/__tests__/scrollBehavior.test.ts；详情页返回沿用内部路径，配
 - **G-05 错误页**：ForbiddenView/NotFoundView 提供角色恢复出口，ErrorPages.test.ts 4 项。
 - **S-01～S-04**：StudentHome 本期待办直达与静默降级（StudentHome.test.ts）；StudentGrowthMeals ?mode=；StudentExtVenues 脱敏 query；StudentGrowthPlan 未保存保护（均有对应测试）。
 - **T-01～T-04**：TeacherBatch 页签 query/流程阶段导航/CSV 行错误分组/未保存；TeacherTest 未保存保护（无独立单测，由 composable 与其它页面测试覆盖）；小样本时打印/导出禁用已实现，页面仅有批次切换（路由参数）无额外筛选/页签 → T-03 的 URL 同步项不适用；TeacherExtPrescriptions 处方筛选 query（测试 7 项）。
-- **A-01～A-04**：AdminHome 已改五类角色口径且快捷入口覆盖 overview/model-console/announcements/users/rules（浏览器巡检覆盖）；AdminUsers/Classes/Items/Audit/GrowthFoodLibrary 接入 query，AdminRuleEdit 未保存+错误聚焦；AdminAudit 无起止日期字段 → 日期顺序项不适用；AdminGrowthCanteen 按 erifiedAt 区分 24 小时内已确认/超期未确认并支持筛选（不猜创建时间）；AdminAnalytics/AdminOpsOverview 打印/导出摘要含筛选范围与生成时间（相关测试更新）。
+- **A-01～A-04**：AdminHome 已改五类角色口径且快捷入口覆盖 overview/model-console/announcements/users/rules（浏览器巡检覆盖）；AdminUsers/Classes/Items/Audit/GrowthFoodLibrary 接入 query，AdminRuleEdit 未保存+错误聚焦；AdminAudit 无起止日期字段 → 日期顺序项不适用；AdminGrowthCanteen 按 verifiedAt 区分 24 小时内已确认/超期未确认并支持筛选（不猜创建时间）；AdminAnalytics/AdminOpsOverview 打印/导出摘要含筛选范围与生成时间（相关测试更新）。
 - **R-01**：GeneralHome/AcademicAffairsHome 已补齐“可用能力/边界说明/求助路径”（无独立单测；ui-check-20261230 角色巡检与 
 ole-pages-pc-20261230 截图覆盖）。
-- **P-01（本轮补齐，见下）**：注册页密码规则清单+ria-live+字段级错误/ria-describedby/聚焦首个错误字段；登录与忘记密码错误关联+焦点复位；三页互链、验证码倒计时/重新发送、密码显示切换、无密钥输出已核对达标。
+- **P-01（本轮补齐，见下）**：注册页密码规则清单+aria-live+字段级错误/aria-describedby/聚焦首个错误字段；登录与忘记密码错误关联+焦点复位；三页互链、验证码倒计时/重新发送、密码显示切换、无密钥输出已核对达标。
 
-**P-01 本轮改动**：AccountOpenView.vue（规则清单 #register-password-rules 口径与后端 RegisterRequest @Size(min=8,max=72) 一致；ieldErrors 字段级展示、ria-invalid/ria-describedby、后端 422 ieldErrors 映射并聚焦；输入清除字段错误）、ForgotPasswordView.vue（#reset-error 关联、identifier/code/newPassword/confirmPassword 校验与后端 422 聚焦、发送成功切步后聚焦验证码）、LoginView.vue（#login-error 关联、本地/后端错误聚焦首个错误字段）；新增 3 项组件测试并扩展登录断言。
+**P-01 本轮改动**：AccountOpenView.vue（规则清单 #register-password-rules 口径与后端 RegisterRequest @Size(min=8,max=72) 一致；fieldErrors 字段级展示、aria-invalid/aria-describedby、后端 422 fieldErrors 映射并聚焦；输入清除字段错误）、ForgotPasswordView.vue（#reset-error 关联、identifier/code/newPassword/confirmPassword 校验与后端 422 聚焦、发送成功切步后聚焦验证码）、LoginView.vue（#login-error 关联、本地/后端错误聚焦首个错误字段）；新增 3 项组件测试并扩展登录断言。
 
 **验证（lead 实跑，2026-12-30 12:28～12:29）**
 - 定向：PublicAuthPages.test.ts **9/9**、LoginView.test.ts **13/13**（2 文件 22/22）。
-- 前端全量：**66 文件 / 534 项全部通过**；	ypecheck 退出 0；uild 退出 0（11.01s）。
-- 真实浏览器（5173 + 18080，Edge headless 1440/390，仅本地校验、未提交注册/未发验证码）：**15/15 checks PASS**（规则可见/ria-live/描述关联、空提交字段错误+聚焦、规则实时状态、登录/忘记密码错误关联+聚焦、390 无溢出、无 pageerror/console error）。
+- 前端全量：**66 文件 / 534 项全部通过**；typecheck 退出 0；build 退出 0（11.01s）。
+- 真实浏览器（5173 + 18080，Edge headless 1440/390，仅本地校验、未提交注册/未发验证码）：**15/15 checks PASS**（规则可见/aria-live/描述关联、空提交字段错误+聚焦、规则实时状态、登录/忘记密码错误关联+聚焦、390 无溢出、无 pageerror/console error）。
 - 证据：docs/evidence/auth-a11y-20261230/（README、results.json、5 张截图、lead-p01-browser-check.cjs）；日志 .runtime/lead-p01-*。
 - 批次测试基线：ui-check-20261230（01:05～01:40，56 条角色路由状态 × 1440 浅/深、390 浅及全部页签/弹窗/抽屉交互）与 
 ole-pages-pc-20261230（24 页真实截图）。
@@ -3463,9 +3457,9 @@ ole-pages-pc-20261230（24 页真实截图）。
 - 依据：检索教育部《国家学生体质健康标准（2014年修订）》公开原文（天津科技大学体育教学部 PDF、北京工业大学体育部、重庆大学体育学院、学生体质健康网、惠州学院教务部、东北石油大学体育部），确认：学年总分=标准分 100+附加分 20，满分 120；优秀≥90.0、良好 80.0～89.9、及格 60.0～79.9、不及格≤59.9；良好及以上方可评优评奖、优秀可获体育奖学分；不及格本学年补测一次；毕业成绩=毕业当年 50%+其他学年平均 50%，毕业测试达不到 50 分按结业或肄业；大一大二一组、大三大四一组；因病/残疾可申请缓测/免测。
 - 需求文档：新增 docs/等级定位业务逻辑与实现需求.md（LV-01～LV-06，含官方来源、口径、验收）；同步 docs/FR-06_未完成功能需求与验收.md 顶部注记与 A14 行、docs/api.md 第 8/13 节、docs/需求实现文档.md 国标与 A14 行。
 - 后端：RuleLevelInfo 增加 policyNotes: string[]；RuleLevelService.describe 解析 DEMO 演示等级带（不再对 isDemo 一刀切），新增 describeForAnalytics 供 AnalyticsService 使用，保持 DEMO 统计无等级/不输出优秀率；RuleSetService 复制/编辑 DEMO 时保留 formal_config（不再清空）；新增 Flyway V28__student_grade_positioning.sql：DEMO_2024 配置 100 分制 90/80/60/0 演示等级带与演示说明，GB_2014 追加评优/补测/毕业 50 分三条 policyNotes。未改 V1～V27 历史迁移与评分算法。
-- 前端：GradeScaleBand.vue 展示 policyNotes 等级评定说明，DEMO 当前等级追加“（演示）”并给兜底演示说明；StudentHome.vue 主卡等级定位显示“良好（演示）”+ DemoBadge + 差距；pi/types.ts 增加 policyNotes? 与注释更新。
-- 测试：新增 RuleLevelServiceTest 4 项通过；AnalyticsIntegrationTest 13 项通过（学生 DEMO 有演示等级、统计 DEMO 仍无等级）；GradeScaleBand.test.ts 9 项、StudentHome.test.ts 6 项通过；ue-tsc --noEmit exit 0。已停止旧后端进程并重建 JAR、重启 18080（实际日志 /logs/backend-grade-position.log），开发库 health_check 成功迁移 V28。
-- 真实浏览器：	ests/e2e/grade_position_verify.mjs（Edge headless，student_a，1440 浅色 + 390 浅色）通过：主卡“等级定位 模拟数据 86.0 / 100 分 良好（演示） 距「优秀」还差 4.0 分”，等级带显示 0/60/80/90/100、当前良好（演示）与演示说明，无“未配置等级”占位、无横向溢出、控制台无业务错误；截图与 
+- 前端：GradeScaleBand.vue 展示 policyNotes 等级评定说明，DEMO 当前等级追加“（演示）”并给兜底演示说明；StudentHome.vue 主卡等级定位显示“良好（演示）”+ DemoBadge + 差距；api/types.ts 增加 policyNotes? 与注释更新。
+- 测试：新增 RuleLevelServiceTest 4 项通过；AnalyticsIntegrationTest 13 项通过（学生 DEMO 有演示等级、统计 DEMO 仍无等级）；GradeScaleBand.test.ts 9 项、StudentHome.test.ts 6 项通过；vue-tsc --noEmit exit 0。已停止旧后端进程并重建 JAR、重启 18080（实际日志 /logs/backend-grade-position.log），开发库 health_check 成功迁移 V28。
+- 真实浏览器：tests/e2e/grade_position_verify.mjs（Edge headless，student_a，1440 浅色 + 390 浅色）通过：主卡“等级定位 模拟数据 86.0 / 100 分 良好（演示） 距「优秀」还差 4.0 分”，等级带显示 0/60/80/90/100、当前良好（演示）与演示说明，无“未配置等级”占位、无横向溢出、控制台无业务错误；截图与 
 esult.json 在 docs/evidence/grade-position-20261230/。
 - 回归补记：全量后端 `mvnw -B test` **259 项 / 0 失败**（含 NationalStandardIntegrationTest；已为 FormalConfig 增加 policyNotes 可接受字段，修复严格反序列化报 Unrecognized field）；全量前端 `vitest run --maxWorkers=1` **69 文件 / 566 项全部通过**；最终 JAR 重建并重启 18080，浏览器脚本复跑仍通过。
 
@@ -3496,14 +3490,11 @@ esult.json 在 docs/evidence/grade-position-20261230/。
 - 换装与持久化：右键弹层选「训练装」→ FAB/立绘 data-outfit=training、xiaoxi.pet.outfit.v1=training；刷新后仍为训练装且桌宠可见。
 - 两视口横向溢出 0、pageerror/console error 0。
 
-**全量复核（lead 实跑）**：
-pm run typecheck 退出 0；
-pm test -- --run **69 文件 / 566 项通过**；
-pm run build 退出 0（11.77s，✓ built in 11.77s）；原桌宠 E2E 6 场景 **50/50** 通过（13:38 结果）。日志 .runtime/lead-pet-{typecheck,fulltest,build}.log、.runtime/lead-pet-1280/。
+**全量复核（lead 实跑）**：npm run typecheck 退出 0；npm test -- --run **69 文件 / 566 项通过**；npm run build 退出 0（11.77s，✓ built in 11.77s）；原桌宠 E2E 6 场景 **50/50** 通过（13:38 结果）。日志 .runtime/lead-pet-{typecheck,fulltest,build}.log、.runtime/lead-pet-1280/。
 
-**代码卫生与旧素材清理**：源码无 [DEBUG]/console.log 残留；	ests/e2e/_probe_pet*.mjs 调试脚本已清理；rontend/src、rontend/public 中 halo / 贴纸 / 白边 / mascot-umbrella / sticker 等旧静态白边贴纸引用为 0（13:12 已去除四态 PNG 白边，当前 4 张 512×512 RGBA PNG 为清理后版本）；	ests/e2e/xiaoxi_pet_wardrobe_verify.mjs 保留为回归脚本。
+**代码卫生与旧素材清理**：源码无 [DEBUG]/console.log 残留；tests/e2e/_probe_pet*.mjs 调试脚本已清理；frontend/src、frontend/public 中 halo / 贴纸 / 白边 / mascot-umbrella / sticker 等旧静态白边贴纸引用为 0（13:12 已去除四态 PNG 白边，当前 4 张 512×512 RGBA PNG 为清理后版本）；tests/e2e/xiaoxi_pet_wardrobe_verify.mjs 保留为回归脚本。
 
-**实现口径说明**：未引入 webmeji 第三方依赖，而是按任务允许的“提取核心状态机与精灵循环”方案，以 useMascotPet.ts（状态机 + rAF 巡逻 + 清理）与 XiaoXiWardrobe.vue/XiaoXiMascot.vue 实现等价能力；素材沿用既有 rontend/public/static/assistant/（import.meta.env.BASE_URL 拼路径、onerror 三级回退），未另建 src/assets/mascot/xiaoxi/；未改后端/接口/评分/权限/数据库，未改 desktop/。
+**实现口径说明**：未引入 webmeji 第三方依赖，而是按任务允许的“提取核心状态机与精灵循环”方案，以 useMascotPet.ts（状态机 + rAF 巡逻 + 清理）与 XiaoXiWardrobe.vue/XiaoXiMascot.vue 实现等价能力；素材沿用既有 frontend/public/static/assistant/（import.meta.env.BASE_URL 拼路径、onerror 三级回退），未另建 src/assets/mascot/xiaoxi/；未改后端/接口/评分/权限/数据库，未改 desktop/。
 
 **边界**：仅 Edge headless（1280/1440/1920/390/500 + reduced-motion）；未做 Firefox/Safari、真机触屏、深色主题 E2E、真实读屏/200% 缩放；未提交/推送（工作区仍有本功能未提交改动）。
 
@@ -3724,11 +3715,11 @@ pm run build 退出 0（11.77s，✓ built in 11.77s）；原桌宠 E2E 6 场景
 - 边界：未改后端 API、评分规则、权限与 fixed 抽屉布局；仅 Edge/Chromium；未提交/推送。若白框 `4e32-af2` 仍出现，来源于浏览器扩展或系统浮层，不在应用 DOM 内。
 ### 2026-12-30 19:03 小析问候气泡收起直出的功能区（未提交）
 - 问题：点击/悬停小析弹出的问候卡直接铺开「摸摸头 / 日程 / 天气 / 达标」4 个互动按钮与整块「小析装扮」（4 套穿搭、配饰、桌面散步、停靠、隐藏），卡片过高、功能直出干扰问候。
-- rontend/src/components/XiaoXiAssistant.vue：新增 companionExpanded（默认 alse）；问候卡只保留标题/免打扰/关闭、头像、问候语与底部一行「互动与换装」折叠入口（data-testid="xiaoxi-greeting-more"、ria-expanded、ria-controls）。功能区用 -if 按需挂载，默认 DOM 中不存在；点击入口展开/收起，不触发整卡打开主抽屉。右键菜单「互动与换装」与键盘 Shift+F10/↑ 仍直接展开并聚焦首个互动按钮；定时提醒、首次问候、重新打开默认折叠；已展开时点击动作/刷新结果不会把功能区收起（showCompanion(expand, forceExpanded) 仅在首次打开或强制展开时改折叠态）。
+- frontend/src/components/XiaoXiAssistant.vue：新增 companionExpanded（默认 false）；问候卡只保留标题/免打扰/关闭、头像、问候语与底部一行「互动与换装」折叠入口（data-testid="xiaoxi-greeting-more"、aria-expanded、aria-controls）。功能区用 v-if 按需挂载，默认 DOM 中不存在；点击入口展开/收起，不触发整卡打开主抽屉。右键菜单「互动与换装」与键盘 Shift+F10/↑ 仍直接展开并聚焦首个互动按钮；定时提醒、首次问候、重新打开默认折叠；已展开时点击动作/刷新结果不会把功能区收起（showCompanion(expand, forceExpanded) 仅在首次打开或强制展开时改折叠态）。
 - 样式：新增 xiaoxi-greeting__features-toggle 单行入口与旋转箭头，展开后互动区/装扮区紧贴入口但不重复上边框；保留原 XiaoXiWardrobe 组件与持久化逻辑，不改后端/API/权限/评分/桌宠抽屉。
 - 测试同步：XiaoXiAssistant.test.ts 更新互动/慢响应用例先点展开，并断言默认折叠与展开/收起/右键直接展开；新增 E2E 断言默认无 .xiaoxi-companion/.pet-wardrobe；xiaoxi_companion_verify.mjs 同步入口展开与右键菜单「互动与换装」路径；xiaoxi_pet_wardrobe_verify.mjs 的 openWardrobe 先经右键菜单「互动与换装」展开。
-- 验证：ue-tsc --noEmit 0；XiaoXiAssistant.test.ts **65/65**；
-ode tests/e2e/xiaoxi_companion_verify.mjs 通过（Web 1440/390/320 + desktop 4 modes）；ite build 0（26.64s）。截图 docs/evidence/xiaoxi-greeting-collapsed-20261230/。
+- 验证：vue-tsc --noEmit 0；XiaoXiAssistant.test.ts **65/65**；
+ode tests/e2e/xiaoxi_companion_verify.mjs 通过（Web 1440/390/320 + desktop 4 modes）；vite build 0（26.64s）。截图 docs/evidence/xiaoxi-greeting-collapsed-20261230/。
 - 边界：未跑全量单测；未验证 Firefox/Safari/真机触屏长按；未提交/推送。
 
 
@@ -4302,3 +4293,442 @@ Edge 虚构会话实测手动模式与预设都在约 10 秒自动归边。XiaoX
   4. `docs/前端桌宠useXiaoXiPet模块拆分说明.md`：同步 pointer/placement 说明。
 - **验证**：`npm run typecheck` exit 0；`XiaoXiAssistant.test.ts` 83 项、`useXiaoXiPet / useMascotPet / PetCanvasRenderer` 60 项、睡眠/穿搭/行动流 38 项全部通过；`npm run build -- --emptyOutDir false` exit 0；Edge headless 实测：自由模式 (700,420) 拖到 (360,180) 松手停留并刷新保持；巡逻模式拖到 y=300 松手后停留在 y=300 水平散步（CSS 横坐标 1276→956），底部停靠栏/`assistant-patrol-on` 释放，刷新后仍保持 y=300；0 page error。
 - **边界**：仅改小析桌宠指针/位置与单测/说明，未改后端、数据库、生成脚本，未提交/推送；开发服务器 5173 已热更新本改动。
+
+## 2027-01-01 14:20～14:52 小析动画过渡流畅度修复（R1–R5，未提交）
+
+- **范围**：按 `docs/小析动画过渡流畅度修复_需求与提示词.md` 复核 `frontend/src/components/XiaoXiRigCanvas.vue` 的 R1–R5 落地；另含 `xiaoxiOutfits.ts` 的拎起回正 helper、对应单测与新增 `tests/e2e/xiaoxi_transition_smoothness_verify.mjs`。
+- **R1**：`actionFrame` 与 `selectedActionKind` 共用 `drawWaveEntryBuffer` / `drawCalibratedActionSprite`；行动流 wave/cheer 结束时延续 `previousAction`/`elapsed`，入场缓冲不再调用 `resetActionSpriteSmoothing()`，交接不重播首帧/不二次重置重心。
+- **R2**：`drawSportRelaxFrame` 的 `placement` 分支补脚底中心对齐与 `motion` 旋转/缩放；水杯 overlay 第 4 帧 180ms 淡入、第 7 帧 180ms 淡出对称。
+- **R3**：摸摸头素材未就绪时不再消耗 2s 播放进度（最多等待 800ms），播完增加 120ms 末帧淡出；拎起→松手以 150ms 缓动回正 `swayOffsetX/swayRotation`；睡眠唤醒帧 `settle:false` 不再逐帧脉冲。
+- **R4**：`ACTION_ANCHOR_SMOOTH_TAU_MS` 由 38 调至 80，脚底 Y 仍即时锁定。
+- **R5**：记录上一帧/当前帧保守脏矩形，常规帧只清理局部；首帧、尺寸/DPR 变化、挂起/隐藏恢复仍全屏清屏。
+- **验证**：`vue-tsc --noEmit` exit 0；全量 Vitest **103 文件 / 920 项通过**；`npm run build` exit 0（11.18s）；`tests/e2e/xiaoxi_transition_smoothness_verify.mjs` **20 项 checks 全 true**（headpat 晚到等待/从 f0 起播/16 帧/淡出、lifted 回正、局部清屏无残影、wave 交接不重播/不重置平滑、放瓶脚底对齐与水瓶淡入淡出、睡眠唤醒无 settle 脉冲/回穿搭），`errors=[]`、`badResponses=[]`。回归：`xiaoxi_headpat_verify` allOk、`xiaoxi_sleep_verify` ALL_OK、`xiaoxi_outfit_all_verify --relax` 20/20、`xiaoxi_outfit_no_bleed_verify` ALL_OK、`xiaoxi_wave_jitter_verify` allOk（四套脚底摆幅 0.50–0.51px）、`xiaoxi_action_layers_verify` allOk、`xiaoxi_action_flow_verify` allOk、`xiaoxi_walk_sync_verify` ALL_OK、`xiaoxi_outfit_all_verify` ALL_OK。
+- **说明**：headpat 专项首跑因 sleep 分支误 clear 摸摸头导致摸头 0 帧，修正清除作用域后复跑通过；本轮未改后端/数据库/权限/评分，未提交/推送；仅 Edge headless 1280×720。
+
+## 2027-01-01 14:55～15:01 设置区「招呼」改用当前穿搭 wave 8 帧行动流（修复压缩/大小不一致，未提交）
+
+- **问题**：互动与换装设置区的「招呼」按钮仍绑定 `neutral_wave`（4 帧 336×756 固定运动装素材，1.096 比例），与当前穿搭/8 帧 outfit wave 的服装与校准不一致，表现为模型被压缩、大小不统一。
+- **修复**：`XiaoXiAssistant.vue` 的 `emotionActions` 首项由 `neutral_wave` 改为 `wave`（标签仍「招呼」，hint「招手」），点击走 `wave` 行动流；四套穿搭分别由 `wave.outfitSprites` 绑定 `wave_{sport,training,review,rest}_8f.png`，沿用 192×448 / 8 帧 / 8fps、逐帧脚底/重心校准与 `visualHeightRatio:1.2437`，与当前穿搭站立身高一致（0.88 × visualSize）。
+- **测试**：`XiaoXiAssistant.test.ts` 的 4 个按钮 id 断言改为 `wave`；`tests/e2e/xiaoxi_action_stop_verify.mjs` 的设置区「招呼」段改为点击 `xiaoxi-emotion-wave`，核对 `wave_sport_8f.png` 8 帧 `sx=0/192/…/1344`、约 1.09s 回 `idle`、无二次绘制/无其他 action 素材；打开设置区增加右键「互动与换装」兜底，避免依赖问候气泡出现时机。
+- **验证**：`vue-tsc --noEmit` exit 0；定向 Vitest 4 文件 / 111 项通过；`vite build` exit 0（14.64s）；`xiaoxi_action_stop_verify.mjs` 5 项 checks 全 true、`allOk=true`、0 page error / 0 失败请求。
+- **边界**：`neutral_wave` 仍保留在行动流库，供 chat neutral/surprised、自动动作、调试按钮内部使用；本次只改设置区用户可见「招呼」入口。未改后端/数据库/权限/评分；未提交/推送。
+
+## 2027-01-01 15:18～15:42 动画逻辑专项测试：悬停中摸头收尾 / 拖拽打断悬停招手修复（未提交）
+
+- **测试范围**：在 R1–R5 验收之外补测交互路径：悬停中双击摸头（鼠标不离开）、连续二次摸头、摸头/悬停招手途中拎起拖拽、表情按钮逐个点击与连点、DPR=2 拖拽/窗口尺寸变化/页面隐藏恢复的脏矩形清屏、拖拽松手是否补播招手。
+- **发现 1**：双击摸头时鼠标通常仍悬停，`requestedAction` 为 `wave`；摸头末帧结束后旧逻辑 `selectedNow === 'wave'` 走不到淡出收尾，并从 0 补播整轮 8 帧招手（约 1.1s）才回 idle。R3 的“结束后自然回到待机/巡逻”只覆盖了鼠标移开路径。
+  - **修复**：`XiaoXiRigCanvas.vue` 摸头末帧结束后，若 `selectedNow === 'wave'` 且 `framePreset === 'auto'`，调用 `finishOneShot('wave')` 标记本次单次招手完成，再进入 120ms 淡出并回待机；显式「招手」预设保持原语义（兜底定时器仍会收回 auto）。
+- **发现 2**：悬停招手途中拎起拖拽，拖拽中 `hovering` 是否因 `mouseleave` 清除取决于 FAB 跟随指针的时序；未清除时落点后会从头补播整轮招手，遮挡 R3 的松手回正收尾，且“落点是否招手”不稳定。
+  - **修复**：`XiaoXiRigCanvas.vue` 在 `isDragging || lifted || liftFalling` 时若当前为 auto 悬停/问候单次招手，同样 `finishOneShot('wave')`；松手后直接回待机并完整显示回正衰减，鼠标离开再悬停仍正常触发一轮招手。
+- **验证**：`vue-tsc --noEmit` exit 0；全量 Vitest **103 文件 / 920 项通过**；`npm run build` exit 0（12.17s）；`xiaoxi_transition_smoothness_verify.mjs` 20/20 `allOk`（B 段松手 outfit 绘制 22→46、非零旋转 15→21）；新增 `tests/e2e/xiaoxi_hover_pat_drag_verify.mjs` **16/16 allOk**（A 悬停摸头 16 帧+7 帧淡出+0 次补播 wave、二次摸头、离开再悬停 8 帧招手；B1 拖拽 0 wave/回正 0.0352→0/无残影/重悬停招手；B2 摸头打断/无补播/回正/无残影）；E2E 回归 11 条全部 exit 0（action_stop/action_flow/headpat/headpat_button/sleep/no_bleed/wave_jitter/action_layers/walk_sync/outfit_all/outfit_all --relax）；DPR=2 诊断：移动期间 0 次全屏清屏（最大局部清屏 586,496/3,686,400 物理像素）、resize/隐藏恢复全屏清屏且无残影；表情按钮各自只播对应素材一轮、连点被动作锁拒绝。
+- **证据**：`docs/evidence/xiaoxi-hover-pat-drag-20270101/`（README、report.json、2 张截图）；`docs/evidence/xiaoxi-transition-smoothness-20270101/` 报告与 README 已按修复后重跑更新。
+- **边界**：仅改 `frontend/src/components/XiaoXiRigCanvas.vue` 与新增 E2E/证据/文档；未改后端、数据库、权限、评分与素材；仅 Edge headless 1280×720；未提交/推送。
+
+## 2027-01-01 15:45～16:05 小析桌宠自主行为内核重构（七态 FSM / 解耦移动-朝向-帧动画，未提交）
+
+- **问题排查（旧实现）**：`WalkController` 用 `setInterval`/固定节拍切帧、每帧写 `background-position`/`left/top`、位移与帧相位耦合、`dt` 未钳制、碰边四段转身硬编码 540ms 且按阶段镜像 DOM 反而与素材烘焙朝向叠加、自由悬浮高度破坏底部停靠栏地面线、阴影与立绘分层的降级层叠放。
+- **新增内核**：`frontend/src/composables/pet/xiaoxiAutonomy.ts`（纯 TS，唯一事实源）——`XiaoxiBehaviorStateMachine`（IDLE/WALK_LEFT/WALK_RIGHT/TURN/DRAG/INTERACT/REST，IDLE 2–5s、WALK 3–7s、起步 180ms ease-out、距边 36px 减速至 35%、到边刹停 TURN 540ms 后反向散步）；`XiaoxiMotionController`（x/vx/加速度/边缘距离/180ms 地面吸附，方向性剩余距离防越界）；`XiaoxiDirectionGate`（150ms 方向持续防抖，边缘放行）；`XiaoxiFrameAnimator` + `XIAOXI_AUTONOMY_ANIMATION_CONFIG`（按动作×穿搭配置帧序/起始帧/总帧数/帧时长/循环/烘焙朝向，缺帧回退同穿搭 idle 正面帧，支持 4/5 帧与任意 N 帧闭环）；`XiaoxiAutonomyController`（统一 `update(dt)` 输出快照，内部 dt 钳制 ≤50ms）。
+- **接入**：`useMascotPet.ts` 改用控制器驱动（`performance.now()` 帧时钟、`dt≤50ms`、rAF 循环与取消/重显重置 `lastFrame`；`beginDrag/endDrag` 拖拽优先；`endDrag` 落点 x 钳入轨道并平滑吸附地面线；非拖拽 `setPatrolAnchor` 立即锁定底部地面线；隐藏/卸载取消 rAF）；`useXiaoXiPet.ts` 接入 `resting/random`、旧 13 帧巡逻键映射、无转身帧穿搭 DOM 回退 idle 正面帧、`autoActionEligible` 放宽为自动巡逻待机/散步阶段累计 8–20s 安静期（否则新节奏下永远无法触发）；`pet/pointer.ts` 拖拽开始/松手统一走 `beginDrag/endDrag`；`pet/placement.ts` 初始/开启巡逻直接锁定地面线；`XiaoXiRigCanvas.vue` 换 `performance.now()` 帧时钟、仅按时间相位取走路帧、5 帧转身帧（`turn_r2l_*`/`turn_l2r_*`）直通当前穿搭图集。
+- **修复的真实缺陷**：`endDrag` 用未钳位 `moveDrag` 覆盖刚设置的坐标（初始 x 越出安全轨道 12px）；`remaining = |edge - x|` 在越界时把距离算成正值导致朝轨道外一直走不触边；旧自动行动流安静期被 IDLE 切换清空永不触发。
+- **测试**：`xiaoxiAutonomy.test.ts` 13 项（含越界钳位/贴边立即转身回归）；`useMascotPet.test.ts` 14 项；`useXiaoXiPet.test.ts` 23 项；`XiaoXiAssistant.test.ts` 83 项（假时钟补 `performance`，按新规则改写“拖拽保留高度/立即走动”等旧断言）。验证：`npm run typecheck` exit 0；全量 Vitest **104 文件 / 933 项通过**；`npm run build` exit 0。
+- **待确认/待接入**：`remind` 动作四套穿搭帧集 `assetStatus='pending'`（回退同穿搭 idle）；6/8 帧闭环步态为配置能力，当前素材为 4 帧走路/5 帧转身；`XiaoXiMascot.vue`（Canvas 不可用时 DOM 降级立绘）仍用既有 2 帧朝右立绘 CSS 摆动 + 单次镜像，不参与新帧时钟；`tests/e2e/xiaoxi_*.mjs` 中依赖旧“立即走动/自由高度/四拍 data-patrol-frame”的脚本未改未重跑。
+
+## 2027-01-01 16:15～16:30 小析桌宠交互自检完善与无头浏览器验收（未提交）
+
+- **交互问题修复**：
+  - 休息/睡眠模式（REST）此前被 `externalPaused` 同时触发 `INTERACT` 覆盖并冻结 rest 帧；现 `applyExternalState` 在 `resting` 成立时不再置交互态，REST 动画继续按独立时钟推进（`useMascotPet.ts`）。
+  - 页面隐藏/停止巡逻取消 rAF 时立即 `syncFromController()`，避免七态视图停留在旧 `WALK_*`。
+  - 拖拽移动中新增 `moveDrag(x,y)` 同步控制器位置（DRAG 冻结速度/步频），`pet/pointer.ts` 指针移动时调用。
+  - 拖拽开始即清理悬停并屏蔽「松手瞬间指针仍在桌宠上」的 hover 暂停，保证松手先回 IDLE 并完成 180ms 地面吸附；指针离开后恢复悬停交互。
+  - 5 帧转身逐帧烘焙朝向优先于动作级 `bakedFacing` 预设；`frameMirror` 改用 `resolveXiaoxiRenderMirror`，转身中不再误报镜像。
+- **可观测/调试**：浮层根与 FAB 新增 `data-autonomy-state/action/frame/facing/mirror/idle-remaining/walk-remaining/turn-remaining/vx/speed-factor/docked`；`MascotPetApi` 新增 `autonomyFrameFacing/autonomyMirror/autonomyWalkRemainingMs/moveDrag`；DEV 钩子 `window.__XIAOXI_PET_AUTONOMY__.snapshot()`；调试台新增自主七态/剩余时间一行并暴露 `__xiaoxiPetLiving.autonomy`。
+- **验证**：
+  - 新增无头脚本 `tests/e2e/xiaoxi_autonomy_interaction_verify.mjs`（Edge headless + playwright-core，/api 全 fixture，`Math.random` 可注入确定性）：覆盖待机 2–5s、拖拽 DRAG 冻结/松手保留 x+180ms 吸附、起步 180ms ease-out、36px 减速至约 35%、触边刹停/5 帧转身/反向散步、悬停暂停+150ms 防抖、对话面板/输入框/快捷问题暂停与恢复、REST 模式、训练装素材跟随与 rest 缺帧回退同穿搭 idle、页面隐藏/恢复；**37/37 通过**，复跑稳定；截图与 `report.json` 见 `docs/evidence/xiaoxi-autonomy-interaction-20270101/`。
+  - 单测：`xiaoxiAutonomy.test.ts` 14 项（新增转身逐帧朝向与镜像恒 false）、`useMascotPet.test.ts` 15 项（新增 REST 不冻结、moveDrag）；全量 **104 文件 / 935 项通过**；`npm run typecheck`、`npm run build` 通过。
+- **未纳入/待确认**：`XiaoXiMascot.vue` DOM 降级层仍保留旧 2 帧 CSS steps 行走与单次镜像（仅 Canvas 不可用时）；旧 `tests/e2e/xiaoxi_*.mjs` 未逐一重跑（部分依赖旧“立即走动/自由高度/四拍帧”语义）。
+
+## 2027-01-01 16:16～16:52 旧小析 e2e 全量复跑（未提交，未改脚本）
+
+- 范围：`tests/e2e/xiaoxi_*.mjs` 33 个，排除本轮新增 `xiaoxi_autonomy_interaction_verify.mjs`，实跑 32 个（另 `xiaoxi_action_layers_pixel_audit.py` 为像素复核辅助，不单独跑）。
+- 结果：首轮 16 通过 / 16 失败；对 10 个疑似失败用 `git stash` 临时还原 `frontend/src` 至 HEAD 做基线对照（UTF-8 源码补丁备份于 `docs/evidence/xiaoxi-legacy-e2e-20270101/backup/`，随后 pop 恢复并比对 diff 一致），当前代码复跑 11 个，最终 **18 通过 / 14 失败**（`xiaoxi_hover_pat_drag_verify`、`xiaoxi_wave_jitter_verify` 复跑通过）。
+- 失败归因：
+  - 新自主规则导致旧断言过期（预期，脚本待更新）：`xiaoxi_once_patrol`（立即 walk→先 IDLE 2–5s）、`xiaoxi_patrol_fallback_verify`（旧无巡逻帧镜像走姿/分阶段转身回退）、`xiaoxi_patrol_loop`（旧 3 帧步态/四段转身/每帧全屏清屏→4 帧、5 帧转身、脏矩形清屏）、`xiaoxi_walk_sync_verify`（旧 125ms/帧位移耦合 + 旧 WalkController 引擎调试快照）、`xiaoxi_preset_walk_verify` 的 walking 子项（IDLE 间隔使 23s 采样窗 dxRange=472<600）。
+  - HEAD 已存在失败（基线或 HEAD 旧报告确认）：`xiaoxi_assistant_edge_verify`（真实后端 1/10 通过，读旧隐藏画布 testid 且 `autoCollapseSuppressed=patrolMode`）、`xiaoxi_chat_input_expand_verify` 与 `xiaoxi_wardrobe_all_verify`（点击巡逻中 FAB 只退出散步不开面板）、`xiaoxi_calm_sleep_relax_size_verify`（仅剩 HEAD 已有的 rectInteger 2 项；另修复了 HEAD 另 2 项）、`xiaoxi_pointer_lost_fallback_verify`、`xiaoxi_relax_foot_fix_verify` / `xiaoxi_sport_relax_verify`（脚本假设 study 用休息装统一图，HEAD 已按穿搭 2x 图路由）、`xiaoxi_wave_calm_size_verify` 与 `xiaoxi_preset_walk_verify` 的 wave 循环项（ad74736 起招手预设为单轮）、`xiaoxi_wave_outfit_size_verify`（scaleStable / training 统一素材阈值两项 HEAD 同失败）。
+- 结论：本轮自主行为改造未破坏旧功能；通过 18 项覆盖行动流/图层/停止、应援、头像、跨浏览器拖拽、摸头双通道、悬停拖拽、穿搭防串装、自动行动流、睡眠、画风、三态、过渡流畅度、wave 晃动等。汇总见 `docs/evidence/xiaoxi-legacy-e2e-20270101/SUMMARY.md`（含 logs/baseline-logs/rerun-logs/summary.txt）。未修改任何旧脚本。
+
+## 2027-01-01 16:20～16:50 小析行动流与转身帧节奏放慢（修复动作过快/不自然，未提交）
+
+- **问题**：行动流 `wave` 8fps（设置区「招呼」）、4 帧表情 `happy` 6fps / `neutral_wave` 与 `angry_pout` 5fps 过快；`cheer` 行动流 8fps 与预设的 180ms/帧不一致；自主转身 5 帧 `140/120/100/100/80ms` 末帧 80ms 过于急促，整体观感不自然。
+- **行动流节奏**：`neutral_wave` / `happy` / `angry_pout` / `sad` 统一为 **4fps（250ms/帧，1000ms）**；`wave` 8fps→**6fps**（166.7ms/帧，约 1333ms + 110ms idle 入场缓冲）；`cheer` 8fps→**180ms/帧**（1000/180 fps，约 1440ms），与 `actions.ts` 的 `XIAO_XI_WAVE_FRAME_MS`（1000/6）、`XIAO_XI_CHEER_FRAME_MS`（180）及 `xiaoxiWardrobe` 的 wave 帧时长同步。`actionFrame` / `resolveXiaoXiActionFrameIndex` / `PetCanvasRenderer` 增加 1e-9 帧边界容差，避免 1000/6、1000/180 在整帧边界少计一帧。
+- **自主转身**：`XIAOXI_AUTONOMY_RULES.turnDurationMs` 540→**720ms**；turnLeft/turnRight 5 帧由 `[140,120,100,100,80]` 改为慢起慢收 `[160,140,120,140,160]`，`XiaoXiAutonomy` 与 `useMascotPet` / `XiaoXiAssistant` 相关测试同步；E2E 实测转身 `duration≈718ms`。走路帧仍为 125ms/帧，与 100px/s、12.5px/步幅 1:1 联动（未单独降走路帧，避免滑步；如需更慢走路，应同步降步速）。
+- **测试**：`xiaoxiActionFlow`、`xiaoxiActionFlowMachine`、`actions`、`XiaoXiAssistant`、`useXiaoXiPet`、`useMascotPet`、`xiaoxiAutonomy`、`xiaoxiOutfitActionFx`、`XiaoXiPetLiving` 定向 9 文件 / 176 项通过；全量 **104 文件 / 937 项通过**。`vue-tsc --noEmit` exit 0；`vite build` exit 0（15.56s）。E2E：`xiaoxi_action_flow_verify.mjs` 六条行动流 allOk；`xiaoxi_action_stop_verify.mjs` allOk（设置区「招呼」wave 8 帧约 1.44s）；`xiaoxi_autonomy_interaction_verify.mjs` **37/37 通过**（转身五帧、位置冻结、烘焙朝向与镜像、休息/悬停/拖拽恢复）。证据：`docs/evidence/xiaoxi-action-flow-20261231/`、`docs/evidence/xiaoxi-action-stop-20261231/`、`docs/evidence/xiaoxi-autonomy-interaction-20270101/`（README/报告已按新节奏更新）。
+- **边界**：本轮仅改行动流帧率、帧边界容差、转身帧时长/缓动与对应测试/文档；未改素材规格、移动步速、后端/数据库/权限；仅 Edge headless 1280×720；未提交/推送。
+
+## 2027-01-01 16:18～16:55 小析画风统一：按穿搭头像/回复表情 + 训练装动作素材归一（未提交）
+
+- **核对结论**：四套穿搭待机/走路/转身/拎起均来自同一 `spritesheet_all.png`（身高 174–176、基线 189，屏上 112–113px 一致），不存在跨素材混用；真正的不一致来自：①问候/品牌/对话头像/回复表情固定使用运动装 4 帧行动流裁图，换到训练/复习/休息装后串运动装；②训练装后补的挥手/摸头素材比训练装待机与其余三套偏窄约 10%、偏暗偏暖；③非运动装的开心/生气/难过/应援缺少专属动作帧（训练/复习走程序化姿态，休息沿用旧版整段图），该部分需补素材，本轮不动。
+- **按穿搭头像（16 张）**：新增 `frontend/scripts/preprocess_xiaoxi_outfit_avatars.py`，按当前穿搭生成 512×512 圆形徽章头肩头像（idle←图集 `idle_1`、happy←`wave_<pack>_8f` f4、remind←图集 `lifted_1`、rest←图集 `idle_3`），输出 `public/static/assistant/outfits/{sport,training,review,rest}/xiaoxi-{state}.png`；`utils/assistant.ts` 新增 `ASSISTANT_OUTFIT_AVATAR_VERSION='q8-20270101'` 与 `assistantOutfitAvatarUrl`；`assistantWardrobe.ts` 为训练/复习/休息装配置 `assets`（运动装沿用既有 `xiaoxi-*.png` q7，保留更完整的 4f 表情且与运动装 4 帧行动流同源）。
+- **回复表情头像**：`XiaoXiReplyFace.vue` 不再裁 4 帧行动流条图，改为按当前穿搭 + 情绪映射四态头像（开心→happy、生气→remind、难过→rest、平静/惊讶→idle），保留 `data-emotion/data-intensity`、情绪标记与强度动效；`XiaoXiAssistant.vue` 传入 `:outfit="pet.outfit.value"`。
+- **训练装动作素材归一**：新增 `frontend/scripts/normalize_xiaoxi_training_actions.py`（原图备份到 `docs/evidence/xiaoxi-style-unify-20270101/before/`）：①`wave_training_8f.png` kx=1.1086/ky=1.016 → 头肩宽 148.9→165.0、站立高 312–314→317–319、均色 175/178/167→182/186/175；②`headpat_training.png` kx=1.0976/ky=1.0064 → 头肩宽 127.2→140.1、站立高 314→316、均色→182/186/175；脚底中心最大漂移 0.77/0.90px、底边不变（既有逐帧校准不失效）。
+- **测试**：定向 Vitest 4 文件 108 项通过（`assistantAvatarAssets` 新增按穿搭头像 16 张规格/URL 断言、`assistantWardrobe`、`XiaoXiMascot`、`XiaoXiAssistant` 同步头像断言与聊天自动换装后的头像归属）；全量 **104 文件 / 937 项通过**；`npm run typecheck` exit 0；`npm run build` exit 0（9.57s）；新增 `tests/e2e/xiaoxi_style_unify_verify.mjs` **22/22 checks 全 true**（四套穿搭问候/品牌/回复头像均=当前穿搭、无串装、512×512、请求 200；训练装招手/摸头只用训练装素材）；回归 `xiaoxi_avatar_unify_verify` 11/11、`xiaoxi_wave_jitter_verify`、`xiaoxi_headpat_verify`、`xiaoxi_action_layers_verify`、`xiaoxi_style_consistency_verify`、`xiaoxi_outfit_no_bleed_verify`、`xiaoxi_outfit_all_verify --relax` 全部通过。
+- **证据**：`docs/evidence/xiaoxi-style-unify-20270101/`（README、`report.json`、`outfit-avatars-build-report.json`、`training-actions-normalize-report.json`、`outfit-avatars-preview.png`、`before/` 原图、各穿搭头像/对话截图）。
+- **边界**：本轮补齐“当前穿搭头像/回复表情 + 训练装动作素材归一”；非运动装开心/生气/难过/应援专属动作帧与 `XiaoXiMascot` DOM 降级层旧立绘仍需素材/后续处理；未改后端/数据库/权限/评分；仅 Edge headless 1280×720；未提交/推送。
+
+## 2027-01-01 17:05～17:12 排查「自主动作没有了」：散步循环预设静默停摆（修复，未提交）
+
+- **现象与排查**：用户反馈小析自动散步时不再自主做动作。真机无头复核（Edge headless + 真实后端登录 student_a / fixture 两套，无操作静置 36–45s）：默认「自动」帧预设下自主动作**仍在触发**（fixture：`happy`@13.2s、`neutral_wave`@27.6s；真实登录：`sad`@18.8s），`__XIAOXI_PET_AUTO__.snapshot()` 显示 `eligible/scheduled=true`，旧脚本 `xiaoxi_pet_auto_behavior_verify` 亦通过 —— 调度与播放链路未断。
+- **根因**：`autoActionEligible` 与行为大脑 `behaviorEligible` 均要求 `framePreset === 'auto'`，而右键菜单的「散步循环」预设（`walking`，持久化在 `xiaoxi.pet.framePreset.v1`）在新 FSM 下仍会正常巡逻（`interactionPaused`/`patrolFrameActive` 白名单含 walking），但自主动作资格恒为 false（实测 `preset=walking` → `eligible:false, scheduled:false`），表现为「还在散步但永远不主动做动作」，且刷新后仍被记忆。其他静默条件：`activityMode` 为 leisure/rest、帧预设为 calm/wave/focus/cheer/sport_relax/rest、AI 抽屉/面板打开、悬停或菜单打开、页面后台、减少动态效果、巡逻关闭。
+- **修复**：`useXiaoXiPet.ts` 的 `autoActionEligible` 与 `pet/behaviorBridge.ts` 的 `behaviorEligible` 帧预设条件由 `=== 'auto'` 放宽为 `=== 'auto' || === 'walking'`（散步循环与自动模式共用同一套巡逻；显式固定演示预设仍暂停）。
+- **验证**：`useXiaoXiPet.test.ts` 新增用例（walking 预设 8s 安静期到点自动播 `neutral_wave`；focus 预设 30s 不播）24/24 通过；`useMascotPet`/`XiaoXiAssistant`/`petBehavior` 124 项通过（`XiaoXiAssistant` 单文件 83/83）；`npm run typecheck` exit 0；无头复测 `preset=walking` → `eligible/scheduled=true` 且约 8s 后播放 `neutral_wave`；旧 `xiaoxi_pet_auto_behavior_verify` 复跑通过。未改后端/数据库/权限/评分，未改旧 e2e 脚本，未提交。
+
+## 2027-01-01 17:25～17:36 排查「附近运动场所定位后被重置/像缓存旧数据」（修复，未提交）
+
+- **现象**：学生端 `/student/ext/venues` 点「使用我的位置」成功后，再切换场所类型、搜索范围或翻页，结果又回到默认中心（119.4005, 26.0805）的场所，看似浏览器缓存旧数据。接口实测返回 `AMAP_V5` 实时数据，响应头 `Cache-Control: no-cache, no-store`，非浏览器 HTTP 缓存问题。
+- **根因**：`AppLayout.vue` 的 `RouterView` 使用 `<component :is="Component" :key="route.fullPath" />`；场所页每次搜索后 `syncVenueQuery` 用 `router.replace` 把关键词/类型/范围/页码写回 URL，`fullPath` 变化触发整页销毁重挂载，组件内坐标与中心来源重置为 `DEFAULT_CENTER`，再自动按默认中心重查；同时 `reloadQueued` 布尔值会在排队重载时丢失目标页码。
+- **修复**：`AppLayout.vue` 路由 key 改为 `route.path`（同路径仅 query 变化不再重挂载；各筛选页已有 `routeQuery.query` 监听）；`StudentExtVenues.vue` 增加 `routeQuery.query` 监听，外部 query 变化时只同步筛选并沿用当前中心点/坐标系重查，自身写入的同值 query 忽略；`reloadQueued` 改为保存目标页码。
+- **验证**：无头 Edge 实测定位到上海后切类型、范围、翻页，请求坐标保持 `121.4737/31.2304 WGS84`，结果元信息保持「搜索中心：我的位置」、来源「实时数据」，不再出现默认中心请求；账户中心页签切换冒烟正常。`StudentExtVenues.test.ts` 新增 1 项回归用例（共 21 项通过），layouts 相关 4 文件通过；`npm run typecheck` exit 0；前端全量 **104 文件 / 943 项通过**。未改后端/数据库，未提交。
+
+## 2027-01-01 17:48～18:00 修复「附近运动场所切走/刷新后回退默认区域，再次点定位可能取到浏览器缓存坐标」（未提交）
+
+- **现象**：上一轮修复后切换类型/范围/翻页已保持当前定位；但切到其他页面（页签）再返回、整页刷新或浏览器页签重新激活后页面重挂载，搜索中心回退为默认区域（119.4005, 26.0805）并自动按默认中心重查，看起来像又回到旧的/缓存位置；且再次点「使用我的位置」时未禁用浏览器定位缓存。真实无头 Edge 复现：定位上海后切到「我的体质档案」再切回，请求坐标变回默认中心。
+- **根因**：坐标与中心来源只存在于场所页组件实例内，且 URL 出于隐私不携带坐标，页面重挂载即丢失「我的位置」；`useMyLocation` 调用 `getCurrentPosition` 只传 `{ timeout: 8000 }`，未传 `maximumAge: 0`。
+- **修复**：`StudentExtVenues.vue` 挂载时 `resolveInitialCenter()`——浏览器已授予定位权限则用 `readBrowserLocationFix()`（`maximumAge: 0`）取新鲜定位设为「我的位置」（坐标变化时通知内存共享定位，供小析天气刷新）；未授权或读取失败则复用本会话内存最近一次定位（`getUserLocationFix()`，不写本地存储、不主动弹授权框）；都没有才用默认区域。解析期间显示加载态，解析完成前用户已点搜索/定位/改坐标/恢复默认则不被覆盖。「使用我的位置」补 `maximumAge: 0`。
+- **验证**：无头 Edge：已授权进入即「我的位置」（上海）；定位后切页面再回来（设备位置改北京）自动用北京并标「我的位置」；切类型保持北京；设备改广州后点定位取到广州；整页刷新与浏览器页签切回仍为广州。`StudentExtVenues.test.ts` 新增 2 项回归（已授权自动定位、重新挂载沿用最近定位）并断言 `maximumAge: 0`，共 23 项通过；`typecheck` 仅剩并行会话 `XiaoXiAssistant.vue` 在改中的 2 处未定义变量报错，本页无报错。未改后端/数据库，未提交。
+
+## 2027-01-01 17:40～17:58 小析助手示例问题折叠箭头与对话容器置顶补位（未提交）
+
+- **交互调整**：`frontend/src/components/XiaoXiAssistant.vue` 在「历史对话」标题旁新增折叠箭头（`data-testid="xiaoxi-chat-samples-toggle"`，`aria-expanded`/`aria-label` 随状态切换）；示例问题首次空会话默认展开，提问思考中立即隐藏、成功后保持隐藏，重新打开面板（本地已有对话历史）也默认隐藏；无历史记录/清空对话后恢复展开。展开态点击箭头可按需查看/收起示例问题，再次点击示例问题会提问并自动收起。
+- **高度整理**：隐藏示例条后，对话容器通过 `chatSamplesCompensation` 向上接管示例条实测高度（桌面 1280×720 / 1440×900 实测 89px，空闲容器 112→201px，顶边由 742 上移到 653，与示例条原上沿 652 对齐），紧凑态标题贴顶不再悬在中部；展开对话中展开示例条时按真实 `offsetHeight` 重新测量最大高度（472px 上限，示例条收起后回弹至 560px），并同步更新 `aria-valuenow`、拖拽逻辑与失焦/旋转重测；展开态 `CHAT_DOCK_EXPANDED_HEIGHT` 上限仍为 560px。
+- **验证**：`XiaoXiAssistant.test.ts` 更新 1 项断言并新增 2 项用例，单文件 **90/90 通过**；`npm run typecheck` exit 0；`npm run build -- --emptyOutDir false` exit 0；Edge headless 1440×900 实测截图确认 新会话示例条展开（dock 112px）/箭头收起（样本消失，dock 201px，顶边 653≈原示例上沿 652）/展开对话（dock 560px）/展开态箭头重开示例条无重叠/刷新后历史记录存在时示例条保持隐藏且容器置顶。未改后端/数据库/权限/评分，未提交。
+
+## 2027-01-01 17:41～17:56 小析助手天气/位置不随已定位当前位置更新（修复，未提交）
+
+- **现象**：附近运动场所「使用我的位置」定位成功后，小析助手天气卡片仍显示默认城市「福州市 · 350100」。
+- **根因**：小析天气接口固定调用 `fetchAssistantWeather(ASSISTANT_DEFAULT_ADCODE)`（350100），从不读取浏览器定位；后端 `/ext/assistant/weather` 仅支持 `adcode`，没有坐标→城市解析；场所页定位也只保存在组件内，未共享。小析对话天气摘要同样固定 `weatherService.weather(null)`。
+- **修复**：
+  - 新增 `frontend/src/utils/userLocation.ts`：进程内共享定位（不写 localStorage/sessionStorage）、`health-check:user-location` 事件、仅在已授权时读取浏览器定位。
+  - `StudentExtVenues.vue` 定位成功后写入共享定位；`XiaoXiAssistant.vue` 挂载/重试/手动刷新时优先用已授权浏览器定位或共享定位请求天气，接收场所页重新定位事件自动刷新，卡片新增「当前定位」标识，对话请求携带已解析 adcode。
+  - `api/assistant.ts` 的 `fetchAssistantWeather` 支持传坐标（保持无定位时按 adcode 原调用方式）；`sendAssistantChat` 支持可选 adcode。
+  - 后端 `AppProperties.Amap` 新增 `regeoBaseUrl`（`AMAP_REGEO_BASE_URL`，默认高德 v3 regeo）；`AmapWeatherService.weatherByLocation` 校验坐标、WGS84→GCJ02、逆地理取区县 adcode 并归一到城市级（直辖市映射 110000/120000/310000/500000），复用 30 分钟天气缓存与降级策略；`WeatherView` 增加 `located`；`ExtAssistantController /weather` 支持 `longitude/latitude/coordinateSystem`；`ExtAssistantService.ChatRequest` 增加可选 adcode 用于天气摘要，非法回退默认地区。
+- **验证**：后端 `ExtAssistantIntegrationTest` 新增定位/缓存/校验/无 Key/逆地理失败用例并通过；`./mvnw verify` exit 0。前端新增 `userLocation.test.ts` 与 XiaoXi 定位天气/重新定位刷新用例；`XiaoXiAssistant.test.ts` 88 项、`StudentExtVenues.test.ts` 21 项、`userLocation.test.ts` 4 项通过；前端全量 105 文件/950 项通过；`npm run typecheck`、`npm run build` exit 0。真实高德接口实测：WGS84 上海坐标 → 上海市/310000/located=true；无头 Edge 实测登录后自动按授权定位显示上海天气与「当前定位」，SPA 进入场所页重新定位北京后小析自动刷新为北京市（请求坐标 116.3975/39.9087，面板显示北京市 + 当前定位）。
+- **边界**：定位仅内存保存，刷新页面后若无已授权定位则回退默认校园城市；未改数据库结构；未提交/推送。
+
+## 2027-01-01 18:00～18:10 小析助手对话完成后容器占满问候区以下空间（修正，未提交）
+
+- **反馈与修正**：上一轮仅把空闲态容器由 112px 提到 201px；用户补充期望对话完成后（展开态）对话容器应像红框那样从顶部问候气泡下方一直占到输入区上方，而不是停在 560px 上限露出天气等下方卡片。`XiaoXiAssistant.vue` 将 `CHAT_BODY_MIN_HEIGHT` 120→76（仅保留顶部动态问候气泡约 76px），真实布局测量不再用 560px 截断，展开对话目标高度改为实测最大可用高度（1440×900 实测 panel 820、head 94、foot 34：dock 560→615px，top 294→239，与问候气泡下沿约 8px 间距对齐）；展开态展开示例条后自动扣除示例条高度（526px），收起恢复 615px；输入草稿抬升仍为 220px。jsdom 无布局兜底仍为 560px。
+- **验证**：`XiaoXiAssistant.test.ts` 新增「对话完成后容器按抽屉真实可用高度占满（616px）」回归用例，**91/91 通过**；`npm run typecheck` exit 0；`npm run build -- --emptyOutDir false` exit 0；Edge headless 1440×900 复测 fresh 112 / collapsed 201 / active 615（body 77，仅露问候）/ active+示例 526 / 再收起 615 正常。
+
+## 2027-01-01 18:10～18:12 小析助手打开抽屉未提问时示例问题被旧历史挤掉（修复，未提交）
+
+- **现象**：本机已有旧对话历史时，打开抽屉还没提问，示例问题区域就消失，只剩「历史对话」记录条与空白区域。
+- **根因**：示例问题折叠状态初始值及重置逻辑依赖 `chatHistoryRecords.length === 0`，只要有本地历史记录就默认收起；打开抽屉时也没有在「无当前会话、未在看历史」时恢复。另无头校验发现点击旧历史记录回看实际打不开：记录条在 `pointerdown` 阶段立即 `setPointerCapture`，导致 `mouseup/click` 目标被重定向到记录条容器，记录按钮 `@click` 收不到事件（jsdom 单测直接 trigger click 掩盖了该问题）。
+- **修复**：`XiaoXiAssistant.vue` 将 `chatSamplesOpen` 默认改为 `true`；`watch(visible)` 打开抽屉时若 `!hasConversation && !activeHistoryRecordId` 恢复展开；`resetChatConversation` 在无当前对话且未查看历史时恢复展开；真正发起提问、回答成功、点击历史记录回看时继续隐藏，手动箭头可随时切换。历史记录条改为横向拖动超过阈值后才 `setPointerCapture`，保证记录按钮普通点击可正常回看。
+- **验证**：`XiaoXiAssistant.test.ts` **91/91 通过**；`npm run typecheck` exit 0；`npm run build -- --emptyOutDir false` exit 0；无头 Edge 1440×900 与 1280×720 均 **24/24 通过（合计 48/48，consoleErrors=0）**，覆盖旧历史存在时刷新默认显示 4 个示例问题、容器 112px 衔接示例条，以及真实鼠标点击旧记录回看后示例隐藏、箭头收起、消息出现、容器按 76px 问候高度占满（1440×900 为 615px，1280×720 为 435px）。
+
+## 2027-01-01 18:20～18:32 小析助手新增自动收起时间选项（10s / 30s / 1min / 常驻桌面，未提交）
+
+- **界面入口**：`XiaoXiAssistant.vue` 面板头部操作区新增 Timer 图标按钮（位于界面风格切换按钮左侧，`data-testid="xiaoxi-collapse-delay-toggle"`，`aria-haspopup="menu"`、`aria-expanded`、`aria-controls="xiaoxi-collapse-delay-menu"`），点击展开「收起时间」浮层菜单，固定提供 `10s`、`30s`、`1min`、`常驻桌面` 四个选项，当前项打勾高亮，底部显示对应说明（如「无操作 30 秒后自动收起」「不自动收起，始终常驻桌面」）；选择「常驻桌面」时按钮保持主题色高亮。支持 Esc 仅关闭菜单不关闭抽屉、点击菜单外关闭菜单并恢复计时、菜单展开期间暂停自动收起倒计时。
+- **偏好与状态机**：`utils/assistant.ts` 新增 `ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY = 'xiaoxi.collapseDelay.v1'`、`ASSISTANT_COLLAPSE_DELAY_OPTIONS`、`AssistantCollapseDelay` 类型及 `normalize/load/save/resolveAssistantCollapseDelayMs` 工具，默认 `10s`，非法或存储不可用值回退 `10s`；`always` 解析为 0 毫秒，`scheduleAutoCollapse` 不创建定时器，面板与桌宠均不自动归边。其余选项分别按 10s/30s/60s 重置现有空闲计时；手动关闭抽屉、Esc、路由跳转仍正常生效。
+- **样式**：浮层菜单右对齐挂在按钮下方，面板头部提升层级避免被正文遮挡；≤1360px 窄桌面抽屉（1280 下宽 360px）略收紧头部间距与按钮宽度，使新增按钮后品牌副标题仍完整显示且不重叠。
+- **测试与验证**：`utils/__tests__/assistant.test.ts` 新增 3 项（选项映射与毫秒解析、归一化与持久化、存储异常回退）；`XiaoXiAssistant.test.ts` 新增 4 项（菜单选项/菜单期间暂停/Esc、30s 与 1min 边界归边与持久化、常驻桌面面板与桌宠均不自动收起），同步更新头部按钮数量/顺序及关闭按钮选择器；目标 2 个测试文件 **117/117 通过**。`npm run typecheck` exit 0；`npm run build -- --emptyOutDir false` exit 0；无明显关联的 `router.test.ts` 全量并行运行时偶发失败，单独复跑 **9/9 通过**。无头 Edge 1440×900 与 1280×720 实测 **31/31 通过（consoleErrors=0）**：默认 10s 真实 10.6 秒自动归边；四选项文案/选中态/提示；切换 30s、1min、常驻桌面并持久化；刷新后仍为常驻桌面且 11.2 秒无操作不收起；菜单打开时点关闭按钮正常收抽屉，之后桌宠再等 10.6 秒仍不归边；两种视口下头部 4 个按钮不重叠、品牌副标题完整显示。未改后端、数据库、权限、评分逻辑，未提交/推送。
+
+## 2027-01-01 18:50～19:05 附近运动场所切页签/切回浏览器页签后重新读取当前定位（修复，未提交）
+
+- **现象**：学生在附近运动场所点「使用我的位置」后切到其他页面（页签）再回来，或切回浏览器页签后，搜索中心仍沿用上一次的旧坐标（表现为浏览器缓存位置），没有重新读取当前位置。
+- **根因**：`StudentExtVenues.vue` 的 `resolveInitialCenter()` 仅在 `permissions.query` 返回 `granted` 时才重新定位；浏览器「仅本次允许」等场景权限状态会回到 `prompt`，此时直接复用内存里上一次的坐标并仍标注「我的位置」。同时读取定位与「使用我的位置」只设了 `maximumAge: 0`、未要求 `enableHighAccuracy` 且超时仅 8 秒，桌面端容易快速拿到低精度网络缓存坐标。页面也没有监听 `visibilitychange/pageshow`，浏览器页签切回前台时不会刷新。
+- **修复**：`utils/userLocation.ts` 新增 `readGeolocationPosition()` 保留 `accuracy`，`readBrowserLocationFix()` 改为 `enableHighAccuracy: true + maximumAge: 0 + 15s`；`StudentExtVenues.vue` 进入页面时只要本会话已定位过就重新请求新鲜定位（读取失败才回退内存最近定位，未定位过且未授权时仍不主动弹授权框），并在 `visibilitychange`（回前台）/`pageshow`（bfcache 恢复）时若中心仍为「我的位置」则重新定位，坐标变化才更新中心、同步小析天气并重查；手动/默认中心不被自动覆盖。
+- **验证**：`userLocation.test.ts` 与 `StudentExtVenues.test.ts` 共 30 项通过（新增重挂载重新定位、失败回退、页签切回刷新、默认/手动不自动定位用例）；`XiaoXiAssistant.test.ts` 95 项通过（合计 125 项）；`npm run typecheck`、`npm run build` 通过。真实前后端 Edge headless（`docs/evidence/venues-location-refresh-20270101/verify.mjs`）：上海进入→切走→设备位置改广州→切回，搜索请求坐标变为广州 `113.2644/23.1291 WGS84`、中心仍为「我的位置」；页内切场所类型继续保持广州坐标，5 项全通过；截图与 `report.json` 已写入该证据目录。未改后端/数据库/权限/评分，未提交。
+
+## 2027-01-01 19:20～19:32 检查工作区并修复已知问题（未提交）
+
+- **工作区审计**：前端全量 Vitest 暴露唯一失败 `src/__tests__/router.test.ts` 已登录重定向用例在全量并行下 30s 超时（单文件复跑通过）；另发现并行改动新增的 `frontend/src/config/xiaoxiOutfits.ts` 注释中 `turn_r2l_*/turn_l2r_*` 含 `*/`，提前闭合了块注释，导致 `vue-tsc --noEmit` / `npm run build` 报 TS1127/TS1434/TS1161 无法编译。
+- **修复 1（路由单测偶发超时）**：`frontend/src/__tests__/router.test.ts` 在原有 `LoginView` 预热基础上，测试侧预加载首条已登录重定向所需的 `AppLayout`、`StudentHome`、`TeacherHome`、`ForbiddenView`、`NotFoundView`，并给「已登录用户访问登录页会回到对应角色首页；未知路径显示 404」用例显式 60s 预算；不改业务路由懒加载实现。
+- **修复 2（注释提前闭合导致编译失败）**：`frontend/src/config/xiaoxiOutfits.ts` 将 `resolveXiaoXiOutfitTurnFrameKey` 文档注释改为 `turn_r2l_1..5 / turn_l2r_1..5`，消除注释里的 `*/`；仅改注释，不改运行逻辑。
+- **验证**：`npm run typecheck` exit 0；`npm run build` exit 0（24.25s，2534 modules）；前端全量 Vitest **105 文件 / 964 项全部通过**；后端 `.\mvnw.cmd -q '-Dtest=AmapPagingTest,ExtV2IntegrationTest,ExtAssistantIntegrationTest' test` exit 0。
+- **说明**：`docs/evidence/xiaoxi-legacy-e2e-20270101/SUMMARY.md` 记录的旧 E2E 失败均为过期旧规则/DOM 断言，非产品功能回归，本轮未改这些脚本；未改后端/数据库/权限/评分，未提交/推送。
+
+### 补充修复（同一轮工作区检查）
+
+- `frontend/src/config/__tests__/xiaoxiOutfits.test.ts`：`resolveXiaoXiOutfitTurnFrameKey` 已支持自主行为五帧转身键 `turn_r2l_1..5` / `turn_l2r_1..5`，旧单测仍把 `turn_r2l_1` 当非法键；已同步断言为合法键，并验证越界序号（`turn_r2l_6`/`turn_l2r_0`）仍返回 null。
+- `frontend/src/composables/pet/__tests__/xiaoxiAutonomy.test.ts`、`useMascotPet.test.ts`、`useXiaoXiPet.test.ts`：贴边起步已改为直接朝轨道内侧走（不再朝墙迈一步后原地切 TURN）；更新过期断言，并让五帧转身用例从轨道中段起步走到边界触发 `turn_r2l_1..5`，Vue 层用例走到左缘触发 `turn_l2r_1..5` 验证回退 idle 正面帧。
+- 小析相关测试集 `xiaoxi useMascotPet useXiaoXiPet XiaoXiAssistant`：**22 文件 / 298 项全部通过**；`vue-tsc --noEmit`、`vite build` 均 exit 0。
+
+## 2027-01-01 小析自主运动、动作冷却与睡眠图集复核
+
+- Web 端自主调度新增快走 → 现有喝水拉伸 → 恢复巡逻。自动模式首次两次自主表情后寻找运动时机，后续间隔 2–3 次。快走 1.2 秒，速度倍率 1.25。手选装扮优先，只有未手动锁定、处于待机且当前非运动/训练装才可能自动选运动或训练装。手动休息、交互、切后台等中断时释放自主行为。
+- 普通招呼与招手共享最近两次冷却，手动行动流也写入历史。睡眠复用四套画布配置，仅循环熟睡段。训练装招手在加载时清理低透明度游离点，保留原始图片。待机呼吸和喝水拉伸使用等比缩放。DOM 转身末两拍改用反向收脚与侧身帧。
+- 缺图和可选升级分列于《小析四套装扮补图清单与生图提示词.md》。remind 仍待接入 4×8 帧。快走沿用散步素材，未增加独立跑姿。
+- 验证通过：小析相关 Vitest 22 文件 305 项，vue-tsc --noEmit，Vite 生产构建。无头 Edge 使用模拟接口，自主交互 40/40、过渡 20/20。自然调度由模拟时钟单测覆盖，Edge 通过开发钩子指定运动起点。证据在 outputs/xx-fixed/，四套招手共 32 帧加载过滤后在 alpha >10、64、128 三种阈值下均无游离像素。
+
+## 2027-01-01 20:30～20:40 小析 P0 动作 remind 8 帧与 wave 起手/收手过渡接入与实机验收（未提交）
+
+- **资源**：`frontend/public/characters/xiaoxi/actions/` 8 张 RGBA PNG 全部存在且尺寸符合约定：`remind_{sport,training,review,rest}_8f.png`（1344×756，4×2，单格 336×378）、`wave_transition_{sport,training,review,rest}_2f.png`（384×448，2×1，单格 192×448）。
+- **配置**：`frontend/src/config/xiaoxiActionFlow.ts` 已注册 `remind`（4×2 网格、`baselineY: 369`、`standingContentHeight: 340`、`visualHeightRatio = 0.88×378/340`、逐帧时长 `[110,110,110,220,115,115,110,110]` 让 F3 感叹号停留约 220ms、逐穿搭脚底中心与抬脚帧）与 `XIAO_XI_WAVE_TRANSITION`（四套穿搭 `wave_transition_<outfit>_2f.png`、2×1、192×448、baseline 447、`visualHeightRatio: 1.2437`、`waveTransitionFrame(elapsed)` 选 F0/F1）；`listXiaoXiActionSpritePaths` 同时覆盖过渡图，旧 `neutral_wave_4f`/`happy_4f`/`wave_*_8f` 配置未改。
+- **渲染**：`frontend/src/components/XiaoXiRigCanvas.vue` 的 `prepareExtraSheets()` 按当前穿搭预取 `remind` 与 `waveTransition` 并通过 `loadOutfitActionSheet` 缓存校验；未加载/失败时 `drawExtraSheet` 返回 false，回退 `idle_1` 或原 `wave`/`idle` 绘制。`remind` 严格按 4×2 单格 336×378 与连续 progress 映射帧号；进入 `wave` 先 F0(110ms) 再衔接 `wave_<outfit>_8f.png` 主循环，退出前 F1(110ms) 再回 idle；outfit watch 保留 `sleepAnimator/restSleepAnimator/reviewSleepAnimator.reset()` 并清零 `previousAction/elapsed` 与重心平滑，过渡图按穿搭 URL 取用，杜绝串图。
+- **补充修复**：`drawExtraSheet()` 原先只画角色本体，缺少 idle/walk/headpat 的贴地柔和阴影，导致 `remind` 全程与 `wave` 起手/收手窗口阴影闪断；已补绘同规格 `rgba(20,60,56,0.16)` 椭圆阴影（锚点 `y-2`，半径 `visualSize×0.21 / ×0.03`），并统一 `globalAlpha=1`、`globalCompositeOperation='source-over'`。
+- **测试与实机**：`xiaoxiActionFlow.test.ts`、`xiaoxiActionFlowMachine.test.ts`、`xiaoxiOutfitActionFx.test.ts`、`useXiaoXiPet.test.ts` 共 4 文件 62 项通过；`npm run typecheck` exit 0；`npm run build` exit 0（2534 模块）。无头 Edge 1280×720 实机 `docs/evidence/xiaoxi-p0-actions-20270101/verify.mjs` **79/79 项通过**：四套穿搭 remind 帧序 0..7、切片 336×378、F3 停留 217ms（其余 100–117ms）、脚底基线/中心全程恒定；wave 阶段严格 `in(F0 99–100ms) > main(0..7 全 8 帧) > out(F1 116ms)`、脚底基线跨度 0.64px、可见身高跨度 0.68px、每帧单次 clear+单次动作绘制+单层阴影、console error/404/异常响应均为 0。证据：`report.json`、`README.md`、16 张实机截图。未改后端/数据库/权限/评分，未提交/推送。
+
+## 2027-01-01 21:13 迁移桌面 1 文件夹小析阶段雪碧图到项目动作目录
+
+- 来源：`C:\Users\ASUS\Desktop\1\xiaoxi_stage1_p0`、`xiaoxi_stage2_emotions`、`xiaoxi_stage3_actions`、`xiaoxi_stage4_gait_turn`、`xiaoxi_stage4_start_stop`、`xiaoxi_stage5_run`（共 71 张 PNG）。
+- 目标：`Health Check/frontend/public/characters/xiaoxi/actions/`。其中 47 张已有且 SHA256 与来源一致，未重复覆盖；本次补齐剩余 24 张 `*_v2_*` 雪碧图（remind 4 套、情绪 4 张、cheer/focus 4 张、turn/walk 6 张、start_stop 2 张、run 4 张）。
+- 校验：目标目录 71/71 张来源 PNG 均存在且逐个 SHA256 与桌面源文件一致；未修改现有正式动作图与前端配置/代码，未删除桌面源目录。
+
+## 2027-01-01 20:40～21:55 小析阶段 1–5 雪碧图（47 张 / 264 帧）接入前端动画系统（未提交）
+
+- **素材核查与复制**：核对 `C:\Users\ASUS\Desktop\1\` 下 `xiaoxi_stage1_p0`（8 张/40 帧）、`xiaoxi_stage2_emotions`（10 张/40 帧）、`xiaoxi_stage3_actions`（5 张/40 帧）、`xiaoxi_stage4_gait_turn`（12 张/48 帧）、`xiaoxi_stage4_start_stop`（4 张/32 帧）、`xiaoxi_stage5_run`（8 张/64 帧），共 47 张透明 RGBA PNG。阶段 1 的 8 张（`remind_*_8f.png`、`wave_transition_*_2f.png`）目标 `frontend/public/characters/xiaoxi/actions/` 已有且 SHA256 与源一致，未重复覆盖；其余 39 张按来源目录不覆盖复制到同一目录。既有标准 `wave_{sport,training,review,rest}_8f.png`、旧 `neutral_wave_4f/happy_4f/angry_pout_4f/sad_4f/cheer_8f`、`public/assets/sleep/training.png` 与 `XIAO_XI_TRAINING_SLEEP_SHEET`（`1536×1024`、单格 `384×512`、`baselineY: 479`）均未改动。
+- **`frontend/src/config/xiaoxiActionFlow.ts`**：新增并导出 `XIAO_XI_STAGE_ATLASES`（47 项）/LIST/COUNT/TOTAL_FRAMES=264 及 `getXiaoXiStageAtlas`、`resolveXiaoXiStageAtlasClip/Frames/FrameSourceIndex/FrameRect/FrameBaselineY/ClipPlayback`、步态/转身/起停解析、`stageAtlasActionVariant`、`resolveXiaoXiActionVariant` 等；每项统一含 `url/columns/rows/cellWidth/cellHeight/baselineY/fps/loop/frameIndices`。`remind` 4×2 / 336×378 / baseline 369；`wave_transition` 2×1 / 192×448 / baseline 447，拆 `F0` 起手与 `F1` 收尾；阶段 2 4×1 / 336×756 / baseline 714；阶段 3 `focus`/`cheer` 4×2 / 336×378 / baseline 369；阶段 4a 12 张 4×1 / 336×756 / baseline 714（`turn_r2l` 正序 [0,1,2,3]，`turn_l2r` 反序 [3,2,1,0]）；阶段 4b `start_stop` 4×2 / 336×378，四子片段 `start_l=[0,1]`、`stop_l=[2,3]`、`start_r=[4,5]`、`stop_r=[6,7]`；阶段 5 `run_l/run_r` 4×2 / 336×378，统一 `baselineY: 369`（腾空帧源像素已预抬高约 3px，不逐帧拉回），固定 8 帧序 `left_contact,left_cushion,left_push,left_flight,right_contact,right_cushion,right_push,right_flight`，FPS=12。统一参考站姿缩放：`336×756` 为 `0.88×756/600=1.1088`，`336×378` 为 `0.88×378/340≈0.9784`。`XIAO_XI_ACTION_LIBRARY` 扩展为 8 个 id（新增 `focus`，base `focus_sport_8f.png` fps8 loop false），通过 `outfitVariants` 按装扮映射新图集；sport 四情绪与 rest `neutral_wave/happy` 保留既有专图映射；缺失/加载失败回退同装扮待机或程序姿态，不跨装扮串图。
+- **渲染与绘制**：`frontend/src/pet/xiaoxiActionRenderer.ts` 支持 `outfitVariants` 与显式 `baselineY`（`sourceFootY=baselineY`，`top=calibratedAnchorY-baselineY×scale`），预加载时校验全部变体尺寸；`resolveLoadedXiaoXiActionImageForAction` 严格只取当前装扮变体，缺失返回 null 回退程序化；`frontend/src/pet/xiaoxiOutfitActionFx.ts` 更新固定源映射（sport focus 8 帧、rest angry_pout/sad 4 帧、training/review 四情绪 4 帧、cheer/focus 8 帧，rest relax/sleep 仍为 null）；`frontend/src/pet/xiaoxiAutoActions.ts` 补 `focus: 0` 权重。
+- **`frontend/src/components/XiaoXiRigCanvas.vue`**：按当前装扮懒加载阶段图集（`prepareStageAtlases`：walk_l/walk_r_inbetween_4f、turn_inbetween_4f、start_stop_8f、run_l/run_r_8f）；`drawStageAtlasFrame` 统一按 `visualSize×displayScale/cellHeight` 等比缩放、以 `baselineY` 对齐脚底锚点并先绘单层椭圆阴影；`drawStageGait` 顺序为 turn → sprint run → start clip → walk_l/r inbetween → stop clip，未加载返回 false 回退既有穿搭帧；`updateGaitState` 管理 idle↔walk 起停过渡及 turn 期间清过渡，`gaitRunElapsedMs` 在 `moving && sprinting` 时同方向累加 `safeDt`、换向/退出清零，确保奔腾帧序推进。保留既有 `sleep`、`wave`、`drinking/stretch`、`headpat`、`pickup` 等已验收行为。
+- **测试**：更新 `frontend/src/config/__tests__/xiaoxiActionFlow.test.ts`、`frontend/src/pet/__tests__/xiaoxiOutfitActionFx.test.ts`；新增 `frontend/src/config/__tests__/xiaoxiStageAtlases.test.ts`（8 个用例，覆盖 47 张/264 帧、PNG IHDR RGBA、格型与缩放、wave_transition、start_stop 四子片段、run_l/run_r 帧序与 baseline 369、walk/turn 方向、行动流变体防串装与绘制矩形）。
+- **最终验证（2027-01-01 21:52～21:55）**：`npm run typecheck` exit 0；全量 `npx vitest run` **106 文件 / 980 项全部通过**（exit 0）；`npm run build` exit 0（23.03s）；无头 Edge 四套装扮验收 `docs/evidence/xiaoxi-stage1-5-20270101/verify.mjs` **308/308 项通过、0 失败、216 张截图**（四套各 77 项/54 张/0 失败，白/黑/灰各 72 张），报告 `report.json`、说明 `README.md`，并产出 `contact-{pack}-action.png`、`contact-{pack}-gait.png` 各 4 张。人工复查四套动作与步态拼图及原尺寸抽查截图：四套在白/黑/灰背景下角色完整、透明底无底色杂边/白块、单层脚底阴影、无裁切遮挡，remind/wave 起收/情绪/focus/cheer/步态/转身/起停/奔跑正常。验收脚本用 `framePreset='walking'` 与包装 `setTimeout` 屏蔽自主调度做测试隔离，不改生产逻辑。
+- **边界**：只改前端小析相关配置/渲染/画布/测试与新增验收证据；未改后端、数据库、迁移、权限、评分逻辑，未增依赖；未提交、未推送。
+
+## 2027-01-01 22:00～22:12 修复「散步模式点开不走」：固定帧预设压住巡逻（未提交）
+
+- **现象与根因**：右键「散步模式」与换装面板「桌面散步」开关本身仍在，散步控制也正常；问题出在固定帧预设（安静陪伴 `calm`、专注分析 `focus`、运动休闲、休息睡眠等）会把 `useXiaoXiPet` 的 `interactionPaused` 置为 true 暂停位移。此时 `patrolMode` 仍为 true，菜单显示「散步模式 开 ✓」，但再次点击只会把 `patrolMode` 切成 false，无法恢复走动，看起来像散步模式消失。另核实 `prefers-reduced-motion` 下显式开启仍按既有规则保持 idle（现有单测明确约定，本次未改）。
+- **修复**：在 `frontend/src/composables/useXiaoXiPet.ts` 将 `placement.togglePatrolMode` 包一层并导出为 `togglePatrolMode`：当当前被固定帧预设拦截时，点击「散步模式」先清掉固定预设并保存为 `auto`（同时清 completed/一次性定时器、取消悬停保活），若巡逻开关原本为开则刷新轨道并直接恢复散步，若巡逻关闭则走原开启流程；当前确实处于可走动的巡逻态时，仍按原行为退出并停在当前位置。运动休闲/休息模式与散步的互斥解除沿用原 `placement` 逻辑。
+- **测试**：`frontend/src/composables/__tests__/useXiaoXiPet.test.ts` 新增用例「固定帧预设暂停散步时，点击『散步模式』会恢复跟随状态并继续巡逻，而不是把开关关掉」（calm 预设暂停 → 点击散步 → `patrolMode=true`、`framePreset=auto`、出现 walk/turn 且 x 实际变化）。
+- **验证**：Edge headless 实测 `calm + patrol on` 初始站立不动 → 右键点击「散步模式」→ 预设回 auto，约 1.5s 后进入 walk，5s 内 x 从 1172 移至 874；`npm run typecheck` exit 0；全量 Vitest **106 文件 / 981 项通过**；`npm run build` exit 0（18.97s）。仅改前端组合式逻辑与单测，未改后端/数据库/依赖，未提交、未推送。
+
+## 2027-01-01 22:15～22:30 审计并修复动作机/提醒抢占右键模式（未提交）
+
+- **审计结论**：右键「散步模式」「运动休闲」「休息模式」及「穿搭与帧预设」在正常自动调度下不会被自主行动流抢占（`autoContextFree` 会取消自主动作并暂停行为机）；但发现四处真实抢占/残留路径：
+  1. `XiaoXiRigCanvas.vue` 的 `actionFrame` 绘制优先级高于休息/运动休闲/固定帧预设，且 `setFramePreset` / `setActivityMode` / `togglePatrolMode` 切换时未取消进行中的 `actionMachine`，导致手动表情或提醒行动流在切换后仍压住右键模式。
+  2. `behaviorBridge.interruptReminder` 在天气/待办提醒时会 `wakeFromRestMode()` 清掉休息模式并启动 `remind` 行动流，也会覆盖运动休闲/固定预设。
+  3. 右键「散步模式」只处理了固定帧预设，未退出运动休闲/休息模式：休息中点散步会反而把巡逻开关切掉或原地不动。
+  4. 从空闲直接进入休息模式时 `behaviorMachine.interrupt({ kind:'sleep' })` 会在行为机暂停前留下 `sleep_pillow` 指令；退出休息时因行为机处于 paused，`resolveInterrupt('sleep')` 返回 false，苏醒过渡后旧指令把画面重新拉回睡眠。
+- **修复**：
+  - `frontend/src/composables/useXiaoXiPet.ts`：新增 `cancelActiveActionFlowForUserMode()`（清自主行动流兜底定时器、`actionMachine.cancel()`、`autoActionHold=false`、`finishAutoExercise()`）；在 `setFramePreset`、`setActivityMode` 进入活动模式、`togglePatrolMode` 恢复巡逻时调用。`togglePatrolMode` 增加 `activityMode` 拦截判断：先退出休息/运动休闲并清除固定预设，再确保巡逻开启并刷新轨道；真正可走动时仍按原逻辑退出巡逻。
+  - `frontend/src/composables/pet/behaviorBridge.ts`：`interruptReminder` 遇到显式右键模式（`activityMode !== null` 或固定帧预设，不含 `auto`/`walking`）时只 `ctx.say` 气泡提示，不唤醒休息、不切帧、不启动 `remind`；自动模式/散步模式下的提醒仍按原优先级打断随机动作与安静期。
+  - `frontend/src/utils/petBehavior.ts`：`resolveInterrupt` 支持行为机 `paused` 状态解除匹配的打断并清除旧 `directive/interruptMeta`（转为 paused 的 quiet 剩余时长，恢复后进入安静期），修复退出休息后残留睡眠帧。
+- **测试**：`useXiaoXiPet.test.ts` 更新提醒用例（休息/固定预设中只提示气泡且保留模式；恢复后无睡眠残留），新增「切换右键活动模式或固定帧预设会立即取消进行中的行动流，动作机不抢占显式模式」「运动休闲/休息模式中点击『散步模式』会退出活动模式并恢复可走动巡逻」，保留固定预设→散步回归用例，并验证显式点表情仍可单次预览后回到预设；`petBehavior.test.ts` 新增 paused 状态 resolveInterrupt 用例。手工点表情属用户显式操作，仍允许短暂预览但不改变右键模式。
+- **验证**：`npm run typecheck` exit 0；全量 Vitest **106 文件 / 984 项通过**；`npm run build` exit 0（22.32s）；Edge headless 1440×800 实机探针：`playAction('focus') → rest` 后 `actionState=idle`、`action=sleep`；休息中提醒返回 null、气泡更新为待办文案但 `activity=rest`、`action=sleep`；休息中点散步 `activity=null`、苏醒后 `action=idle` 并进入 `walk`；`playAction('happy') → focus` 后 `actionState=idle`、`action=analyze`；专注预设中天气提醒只更新气泡不改预设；控制台/页面异常 0。仅改前端小析状态机/行为桥/组合式逻辑与单测，未改后端/数据库/依赖，未提交、未推送。
+
+## 2027-01-01 22:44 修复小析散步手脚频率不一致（清理阶段4补间错误接管）
+
+- `XiaoXiRigCanvas.vue`：普通散步继续使用各穿搭 `spritesheet_all.png` 的完整 `walk_l/r_1..4` 帧（8fps、`walkElapsedMs` 驱动）；删除已废弃的 `start_stop`/补间步态状态机与未使用 import，`prepareStageAtlases` 仅预加载 `run_l/r_*_8f.png`，不再请求 `walk_*_inbetween_4f.png`、`turn_*_inbetween_4f.png`、`start_stop_*_8f.png`。
+- `xiaoxiOutfits.ts`：同步行走注释为时间相位口径（125ms/帧、4 帧两步循环）。
+- 验收：`npm run typecheck` 通过；相关 7 个测试文件 87/87 通过；`npm run build` 通过；Edge headless 1280×720 四套穿搭左右双向共 48/48 通过（帧均值约 125ms、每周期约 50px、脚底基线 0px 抖动、无旧补间图集请求、无控制台报错）。
+
+## 2027-01-01 22:57 散步模式取消置底停靠：任意位置/高度自由摆放与行走（未提交）
+
+- 需求：散步模式不再置底，AI 助手可放在网页任意位置，并在该高度继续左右散步；去除底部停靠栏和主内容底部让位。
+- 根因：`useMascotPet.ts` 仍以 `bottomTrackY` 为默认与上限、`PATROL_DOCK_SNAP_PX=24` 将底部 24px 内落点吸回底部；`XiaoxiAutonomyController.Motion.update()` 在非 DRAG 状态强制 `y=groundY`，使自由落点被拉回旧地面线；`XiaoXiAssistant.vue` / `XiaoXiPetOverlay.vue` 仍渲染底部停靠栏并通过 `body.assistant-patrol-on` 给 `.main` 加 112px 底部留白。
+- 修复：`useMascotPet.ts` 改为自由高度轨道（默认 `(viewportHeight - petHeight) * 0.58`，纵向仅按视口 12px 边距钳制，不再吸附底部）；`xiaoxiAutonomy.ts` 移除非拖拽态强制回 `groundY`，保留显式 `settleToGround`；`pet/pointer.ts` 非巡逻自由落点保留视口边缘原值；`pet/persistence.ts` 初始站位改为右侧中段自由高度；移除 `XiaoXiAssistant.vue`/`XiaoXiPetOverlay.vue` 的底部停靠栏 DOM/CSS、`assistant-patrol-on` 112px 让位与 `AppLayout.vue` 对应 CSS；同步 `XiaoXiWardrobe.vue` 文案与相关单测。
+- 验证：`npm run typecheck` 通过；13 个相关测试文件 266/266 通过；`npm run build` 通过；Edge headless 1280×720 实机拖拽验收 `docs/evidence/xiaoxi-free-walk-20270101/verify.mjs` **18/18 通过**（初始高度 362 不贴底、无 `.xiaoxi-pet-dock`/无 `assistant-patrol-on`、main padding-bottom 0、拖到 36/240/600 三档高度均保持并在该高度左右行走、刷新后仍恢复 y=600、控制台错误 0），报告 `report.json`，截图 `shots/`。
+
+## 2027-01-01 23:55 修复训练计划已有本周生效计划时确认 409 被静默吞掉（未提交）
+
+- 现象：学生端「训练计划」已有本周 ACTIVE 计划时，点击「查看预览条件」仍可生成预览并点击「确认这份计划」，点击后无报错提示，表单收起，页面仍显示原计划，看起来像确认成功但没有显示新计划。
+- 根因：`GET /growth/me/plans/current` 返回本周已有 ACTIVE 计划（student_a：week_start=2026-12-28、version=1）；`plan_previews` 中 1 月 1 日多次预览均为 `PREVIEW` 未 `CONFIRMED`。确认接口按安全规则返回 `409 PLAN_ALREADY_EXISTS`（本周已存在生效中的训练计划，不能重复创建；不会静默覆盖）。前端 `StudentGrowthPlan.vue` 的 `onConfirm` catch 中先写 `previewError`，随后 409 调用 `loadAll()`；`loadAll()` 会清空 `previewError` 并把 `showPreviewForm=false`，导致错误提示与预览表单一起消失。
+- 修复：`frontend/src/views/student/StudentGrowthPlan.vue`：新增 `planBlocksNewConfirm` / `existingPlanConfirmNotice`，对 ACTIVE/PAUSED 计划在预览表单顶部展示“不可重复创建/覆盖（409）”警示，预览区标题改为“仅预览 · 不会覆盖当前计划”，禁用确认按钮并替换按钮说明；`onConfirm` 入口再次拦截；catch 409 改为 `ElMessage.error(message)` + `refreshPlanData()`，保留 `previewError`、预览结果与表单（`PLAN_ALREADY_EXISTS` 保留预览，其余 409 清掉已失效预览），不再调用清空错误的 `loadAll()`。
+- 测试：`frontend/src/views/__tests__/StudentGrowthPlan.test.ts` 新增 2 条用例（已有 ACTIVE 计划时展示警示且确认禁用、409 `PLAN_ALREADY_EXISTS` 后保留错误/预览并禁用确认）。`npm run typecheck` 通过；该测试文件 15/15 通过；`npm run build` 通过；Edge headless 1440×1000 实机复核 student_a：打开预览表单即显示冲突警示、生成预览后确认按钮 `disabled=true`、提示“本周已有生效中的训练计划，不能重复确认或覆盖”，控制台异常 0；截图 `docs/evidence/plan-confirm-conflict-20270101.png`。未改后端接口/数据库/权限，未提交、未推送。
+
+## 2027-01-02 00:25 学生端体质画像新增五维素质分布雷达画像（五角图，替代条形图）（未提交）
+
+- 需求：用户要求把「身体素质分布画像」做成五角雷达图落到学生端「体质画像与情景模拟」页（`/student/growth/profile`），并明确「按这种五角图来做，不要条状图」；最终为 radar-only 形态。
+- 新增 `frontend/src/utils/growthProfileChart.ts`（纯函数）：`buildDimensionScores`（维度得分 = 该维度已评分证据 `points` 均值，四舍五入 1 位；无已评分证据为 `null`）、`profileChartMode`（`'radar' | 'none'`）、`buildProfileRadarOption`（五维固定顺序 速度/爆发力/耐力/柔韧性/力量，轴名第二行写项目摘要或「未测」，`value` 保留 `null`，`max` 默认 100、超 100 取整到 10 的倍数，tooltip 未测显示「未测（不按 0 分计）」）、`buildProfileChartDescription`、`buildProfileChartTable`、`profileChartTitle`、`profileChartAriaLabel`。
+- `frontend/src/components/EChart.vue`：按需引入并 `echarts.use` 注册 `RadarChart`（不整包引入，符合 FR-06 R10）。
+- `frontend/src/views/student/StudentGrowthProfile.vue`：在「五个维度」区新增 `article.profile-chart`「素质分布画像」卡片（`EChart` 传 option/height/aria-label/aria-description/data-table/export-name；全维未测时 `StatePanel` 空态「暂无可绘制评分的维度」），新增 `dimensionScores`、`profileChartModeValue`、`profileChartOption`、`profileChartDescription`、`profileChartTable`、`profileChartExportName` computed。口径：仅展示，不参与总分/优势项/关注项排名；未测维度不按 0 分计（连线收至中心仅图形闭合），数据表标「未测」「—」。
+- 并行会话同期把「五个维度」区整合为 `.profile-overview` 左右两栏（左 2 列维度卡、右画像卡，画布高 340px，画像长描述改仅读屏器可见）；本次改动保留对方布局未回退。
+- 测试：新增 `frontend/src/utils/__tests__/growthProfileChart.test.ts`（14 项）、`frontend/src/views/__tests__/StudentGrowthProfile.test.ts`（3 项：部分已测→radar、五维齐全、全未测空态）；`frontend/src/views/__tests__/AdminAnalyticsExport.test.ts` 的 `vi.mock('echarts/charts')` 补 `RadarChart: vi.fn()`。定向 Vitest 3 文件 22/22 通过；全量 `npm test` 期间出现的 2 个失败文件（`StudentExtTraining.test.ts` 并发抖动、`XiaoXiAssistant.test.ts` 散步位置断言 flaky）均属并行会话范围且与本改动无关。
+- 验证：`npm run typecheck` exit 0；`npm run build` exit 0；Edge headless 实机验收 `docs/evidence/growth-profile-radar-20270101/verify.mjs` **ALL_OK 15/15**（student_a 真实数据 2/5 维已测雷达、路由 mock 五维齐全雷达、全未测空态、数据表未测不补 0、无页面异常/控制台报错），产物 `report.json` + 4 张截图，说明见同目录 `README.md`。仅改前端展示层，未改后端接口/数据库/评分逻辑/依赖，未提交、未推送。
+
+## 2027-01-02 00:22 训练指南接通周训练计划三步闭环（未提交）
+
+- **需求**：已审核 FITT-VP 训练指南不再只预填关注项目/次数/时长，而是补齐「按指南一键生成计划草案 → 运动类型/强度区间/安全提示写入每次训练 → prescriptionId 来源全链路追溯」。
+- **数据库**：新增 `backend/src/main/resources/db/migration/V30__growth_plan_prescription_link.sql`，只新增可空列与索引（不改 V1–V29）：`growth_plans.prescription_id / prescription_snapshot`、`plan_previews.prescription_id / prescription_snapshot`；文件头注明回滚 SQL（DROP INDEX/COLUMN）。迁移已通过 MySQL 测试库与开发库 Flyway 校验。
+- **后端**：
+  - `GrowthPlanService`：`PlanPreviewRequest` 支持可选 `prescriptionId`；经 `ExtTrainingService.getMine` 校验本人/已发布成绩归属、`state=APPROVED`、非 `HIGH`、草案非空、与当前测试成绩一致（失败 409 `PRESCRIPTION_NOT_APPROVED/PRESCRIPTION_HIGH_RISK/PRESCRIPTION_TEST_MISMATCH`）。仅传 `prescriptionId` 时可自动取指南首项 focus、`time.minutesHigh`、`frequency.sessionsPerWeek` 及默认可用星期（1 次周三、2 次周二四、3 次周一三五、4 次一二四六、5 次一二三五六、6 次周一至周六、7 次每天，默认 EVENING 19:00）。
+  - 每次课次 DTO/快照新增 `prescriptionId, prescriptionGuide, prescriptionSafety[]`，并把「训练指南要点（运动类型+强度区间）」追加进 `description`、「训练指南安全提示」追加进 `stopTips`、`reason` 标注指南编号；`PlanPreviewResponse/PlanView/PlanHistoryItem/WeeklyResponse/ReviewView` 新增 `prescriptionId` 与只读 `prescriptionSource` 快照（不复述姓名学号）。
+  - 确认时复验指南状态与 `lock_version`（预览后重新复核返回 409 `PRESCRIPTION_CHANGED`），落库 `growth_plans.prescription_id/prescription_snapshot` 与每条 `plan_sessions.template_snapshot`。
+  - `WeeklyReviewBuilder`：关联指南时输出事实 `F_PRESCRIPTION_SOURCE` 与卡片 `CARD_PRESCRIPTION_SOURCE`（编号、复核教师、类型/强度/安全提示）；打卡 `LogResponse.session` 与周报 sessions 均带指南字段，学生周报与教师复查共用同一条来源卡。
+- **前端**：
+  - `frontend/src/utils/prescriptionPlanLink.ts`：新增 `defaultPrescriptionPlanDays(sessionsPerWeek)` 与 `PRESCRIPTION_PLAN_DEFAULT_SLOT='EVENING'`，`PrescriptionPlanPrefill` 增加 `days/slot`，更新顶部提示文案。
+  - `StudentExtTraining.vue`：按钮文案改为「按指南一键生成计划草案」。
+  - `StudentGrowthPlan.vue`：复验通过的处方在预填项目/次数/时长同时带入默认可用星期与晚上时段、默认场地 ANY，并直接自动调用一次 `previewPlan({..., prescriptionId})`；学生可修改条件重新预览（仍携带来源 ID）后再人工确认，不自动 confirm；计划头、预览结果、每次训练卡与打卡弹窗均展示指南要点/安全提示/来源编号；复核不通过或高风险仍拦截。
+  - `frontend/src/api/growth.ts`：新增 `PrescriptionSourceView/PrescriptionTypeView` 及可选 `prescriptionId/prescriptionGuide/prescriptionSafety/prescriptionSource` 字段。
+- **测试与验收**：
+  - 新增 `PrescriptionPlanLinkIntegrationTest`（真实 MySQL 测试库）：验证 PENDING/HIGH 拦截、仅传 prescriptionId 一键预览（3 次/周一三五/19:00、指南写入 description/stopTips）、预览后指南更新 409 拒绝确认、确认落库列与快照、打卡/周报/教师复查均可追溯来源卡；通过。
+  - 后端 `GrowthIntegrationTest,GrowthPlannerTest,WeeklyReviewTest,PrescriptionPlanLinkIntegrationTest` 全部通过；`WeeklyReviewTest` 新增来源卡单测。
+  - 前端 `prescriptionPlanLink.test.ts`、`StudentGrowthPlan.test.ts`、`StudentExtTraining.test.ts` 3 个文件共 32 项全部通过（含自动预览+调整后仍带 prescriptionId 用例）；`npm run typecheck` exit 0；`npm run build` exit 0（2535 模块）。全量 Vitest 首次 1014/1015 通过，唯一失败为 `XiaoXiAssistant.test.ts` 自由高度散步时序断言：该用例在 WALK 状态开始后仅推进 300ms 即断言位移，而现行起步半程转身过渡会原地播放约 420ms；已将该用例两处起步等待改为 600ms 并补注释，复跑 `XiaoXiAssistant.test.ts` 95/95、全量 Vitest 108 文件 1017 项通过，typecheck exit 0。
+  - 开发后端重新打包并重启（18080，Flyway v30）；真实登录 `student_a` 调用 `POST /api/v1/growth/me/plans/preview {"prescriptionId":2}` 返回 focus=run50、targetSessions=3、feasible=true、sessions=3，首课次带 prescriptionId=2、RPE 指南要点、安全提示，并写入 description/stopTips。
+- **边界**：未改动旧迁移与既有模板/评分/权限逻辑，未提交、未推送；并行会话对 pet/场所等文件的改动保持原样。
+
+## 2027-01-02 00:54 训练计划日期时间区间可编辑（精确到秒，前后端同校验）（未提交）
+
+- **需求**：计划周起始/计划日期、预览可用时段、课次改期三处支持按年月日时分秒选择具体日期时间区间；范围校验全部前后端同步落地。
+- **后端**：`PlanDtos.java` 新增 `AvailabilityWindow(startAt,endAt)`；`PlanPreviewRequest` 追加 `weekStart/availabilityWindows`、`RescheduleRequest` 追加 `startAt/endAt` 并保留旧构造兼容。`PlanPlanner.java` 新增 `TimeWindow`，精确区间排课保留秒、窗口过短产出 `WINDOW_TOO_SHORT`。`GrowthPlanService.java` 校验计划周必须为周一、当前周起 12 周内且不早于已生效计划周；可用区间 1–7 段、起止完整、15 分钟–12 小时、完全落在计划周内、开始不早于当前时间、按开始时间派生半天 slot（<12:00 MORNING / <18:00 AFTERNOON / 其余 EVENING）且同日同时段唯一、区间不重叠；改期精确区间须覆盖课次时长、≤12 小时、晚于当前时间、日期不晚于计划周+13，保存截到秒的 `startTime`。
+- **兼容约束**：不新增迁移（沿用现有 `plan_sessions.slot` 与 `start_time TIME`），旧 `days/slot` 与 `newDate/slot` 请求路径和文案保持兼容。
+- **前端**：`api/growth.ts`、`utils/growth.ts` 增加区间字段与 `formatLocalDateTime/parseLocalDateTime/toApiDateTime/addMinutesToDateTime`；`StudentGrowthPlan.vue` 预览表单改为「计划周起始 + 1–7 段 `datetimerange`（YYYY-MM-DD HH:mm:ss）」，默认周若本周已有生效计划自动跳到下周；改期弹窗改为带秒时间区间并显示当前起止与最早/最晚约束；冲突拦截按所选计划周判断并保留 409 错误与预览；课次卡/预览卡/日历展示开始–结束。
+- **测试与实机验收**：后端 `GrowthPlannerTest,GrowthIntegrationTest` 通过（新增秒级区间预览/确认/改期与窗口过短用例）；前端定向 Vitest `StudentGrowthPlan.test.ts`+`growth.test.ts` 23/23 通过；`npm run typecheck`、`npm run build` 通过。后端已重打包并重启（18080，PID 54824）。Edge headless 1440×1000 实机验证 student_a：预览表单默认周起始 `2027-01-04`、两段 `2027-01-05/07 19:00:00–20:00:00`，真实 `POST /growth/me/plans/preview` 返回 200 且结果展示两节课次，改期弹窗预填 `2026-12-31 19:00:00–19:10:00`；控制台仅登录前鉴权 401（无功能报错）。截图：`docs/evidence/plan-datetime-preview-20270102.png`、`docs/evidence/plan-reschedule-datetime-20270102.png`。未修改数据库迁移，未提交、未推送。
+
+## 2027-01-02 学生端「外出就餐」搜索框与忌口过敏原合并为左右工具栏（未提交）
+
+- **需求**：将 `/student/growth/meals`「外出就餐」页顶部原先上下两张卡片（上方「我忌口的过敏原」勾选、下方搜索框 + 搜索按钮）改为同一张卡片左右布局：左侧搜索框与搜索按钮，右侧忌口过敏原勾选项，保持原有筛选、高亮提醒与页面风格。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 合并为单个 `.hc-card.hc-card--padded.outside-toolbar` 容器，内部顺序为 `.outside-search`（输入框 + 「搜索」按钮）与 `.outside-avoid`（标题「过敏原」+ `el-checkbox-group.outside-avoid__group` 8 个过敏原 + 最右侧「清除已选」文字按钮）；采用 CSS Grid `grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.43fr)`，右侧以 `1px solid var(--color-border)` 竖线分隔，标题与胶囊过敏原芯片同排并垂直居中，胶囊采用 999px 圆角、1px 细描边，选中态与分类标签一致为浅松绿底 + 主色描边与文字，隐藏默认方形勾选框；「仅本次高亮提醒，不保存、不强制过滤」放入标题 title 提示；「清除已选」在无选中项时禁用、有选中项时主色可点，一键清空 `outsideAvoidAllergens` 并同步高亮；`@media (max-width: 960px)` 下自动堆叠为单列并改为顶部分隔线。未改接口、数据库、权限与原有高亮过滤逻辑。
+- **测试**：`frontend/src/views/__tests__/StudentGrowthMeals.test.ts` 新增「外出就餐搜索与忌口过敏原合并为左右工具栏：左搜索、右过敏原」用例（容器存在且子节点顺序正确、标题文本为「过敏原」、输入框/按钮/复选框齐全、初始「清除已选」禁用，勾选两项后启用并点击可清空选中态），该文件 6/6 通过；`npm run typecheck`、`npm run build` 通过。
+- **实机验收**：Edge headless 真实登录 `student_a` 访问 `/student/growth/meals`：1440×900 与 1280×720 下 `.outside-toolbar` 高 74px，搜索区与过敏原区同排左右排列（`search.right <= avoid.left`）且两者高度均为 32px、顶边对齐，8 个过敏原胶囊与「清除已选」均保持单行无溢出；勾选「花生」「含麸质谷物」后按钮变为主色可用，点击后选中数 2→0 且按钮恢复禁用；900×900 下自动上下堆叠，控制台/页面异常 0。截图归档：`docs/evidence/student-meals-toolbar-20270102/toolbar-1440x900.png`、`selected-1440x900.png`、`toolbar-1280x720.png`、`toolbar-900x900.png` 及对应 `full-*.png`。未改依赖，未提交、未推送。
+
+## 2027-01-02 00:32 训练计划可用时间区间改为「周几 + 日期 + 时段 + 时间区间」组合选择器（未提交）
+
+- **需求**：预览表单的可用日期时间区间不再是单纯的双日期时间范围，而是每段可选择周几（日期自动跳到计划周内对应日期，也可直接改日期）、选择早上/中午/晚上快捷时段，再通过时间区间选择器精确调整到秒。
+- **前端实现**：`frontend/src/views/student/StudentGrowthPlan.vue` 每条 `.availability-window-row` 改为「周几 `el-select`」「日期 `el-date-picker`（限制在计划周内）」「早上/中午/晚上快捷按钮」「`el-time-picker is-range`（`HH:mm:ss`）」「删除」；选择周几调用 `setWindowWeekday`→`setWindowDate` 自动跳到 `weekStart + offset`；快捷时段预设 早上 08:00–09:00 / 中午 12:00–13:00 / 晚上 19:00–20:00，可继续用时间区间选择器改到秒；日期/周几双向同步；编辑区间会清空旧预览与错误；新增区间默认填入未占用星期与 19:00–20:00；提交后端仍拼接为完整 `YYYY-MM-DD HH:mm:ss` 起止，不变更接口/数据库/后端校验。
+- **测试与验收**：`StudentGrowthPlan.test.ts` 新增用例覆盖周几切换自动跳日期、早上/中午快捷时段、秒级时间区间保留日期、日期反向同步周几；该文件 20/20 通过；`npm run typecheck` exit 0；`npm run build` exit 0（2535 模块）。Edge headless 1440×1000 真实登录 `student_a` 操作验证：默认周二 `2027-02-02 19:00:00–20:00:00`，切换周三后日期自动变 `2027-02-03` 且时间保持 19:00–20:00，点击「中午」后变为 `12:00:00–13:00:00`；截图 `docs/evidence/plan-schedule-builder-20270102.png`。仅登录前预检 401，无功能报错。未改依赖，未提交、未推送。
+
+## 2027-01-02 体质画像五维映射对齐国标 2014 大学组（未提交）
+
+- **需求**：体质画像页的耐力、力量等维度按《国家学生体质健康标准（2014年修订）》大学组完整评定；规则集 `GB_2014` 原本已齐备，但 V4 演示映射缺女子 `run800`/`situp` 且未纳入肺活量，导致女生完整国标成绩仍显示耐力/力量未测、肺活量不进入画像。
+- **数据库**：新增 `backend/src/main/resources/db/migration/V31__growth_dimension_mapping_gb2014.sql`，仅新增 24 条 `dimension_mappings`（不改 V1–V30 与评分规则）：`UG1_M`～`UG4_M` 配置 `run1000`/`vital_capacity`→`ENDURANCE`（`LOWER`/`HIGHER`）与 `pullup`→`STRENGTH`；`UG1_F`～`UG4_F` 配置 `run800`/`vital_capacity`→`ENDURANCE` 与 `situp`→`STRENGTH`；保留 6 条 `*` 演示兜底映射。文件头含回滚 SQL。
+- **后端**：`GrowthProfileService` 的 `effectiveMappings` 在维度存在当前分组专属映射时忽略该维度 `*` 兜底，避免异性项目计入 `configuredItems`（如女子耐力配置数固定为 2，不再混入 `run1000`）；同一维度（耐力=中长跑+肺活量）只构建一次维度，避免优势/关注项重复；多方向维度 `directionNote` 返回「按各项目分别判定」。`GrowthLabels` 增加 `MIXED` 方向标签并更新耐力维度说明（中长跑 1000/800 米 + 肺活量，肺活量仍按国标 15% 权重独立计入总分，画像均值仅展示）。
+- **测试**：新增 `GrowthDimensionMappingIntegrationTest`（真实 MySQL 测试库）：男子 `UG1_M` 五维全部已测、耐力=1000 米+肺活量、力量=引体向上、优势/关注项无重复；女子 `UG3_F` 耐力=800 米+肺活量、力量=仰卧起坐且不串入 `run1000`/`pullup`；女子 `UG1_F` 缺肺活量时耐力为 `PARTIAL` 且 `configuredItems=2/measuredItems=1`。后端 `GrowthDimensionMappingIntegrationTest` 3/3、`GrowthIntegrationTest` 20/20、`NationalStandardIntegrationTest` 9/9 通过；前端 `StudentGrowthProfile.test.ts` + `growthProfileChart.test.ts` 17/17、`npm run build` 通过。
+- **实机验收**：后端重打包并重启 18080（Flyway v31）；Edge headless 真实登录验证男女五维全部已测、卡片/雷达/数据表/等高布局正常，24/24 项通过、无控制台异常。截图与脚本：`docs/evidence/growth-dimension-mapping-gb2014-20270102/profile_gb_男_1680.png`、`profile_gb_女_1680.png`（完整页 `*_full.png`）、`verify.mjs`、`report.json`。验收用临时批次 `9901`、临时成绩 `9901/9902` 与临时 `student_b PROFILE` 同意已在验收后清理；并行会话创建的 `9902/9903` 批次/成绩未触碰。
+## 2027-01-02 00:50 体质画像整页按国标 GB_2014 v1 评分（student_a 补全国标测试项，未提交）
+
+- **需求**：`/student/growth/profile`「体质画像与情景模拟」整页按《国家学生体质健康标准（2014年修订）》大学组 `GB_2014 v1` 做数值评分并「补全测试项成绩」；用户澄清确认给 `student_a` 补 性别=男(MALE)/年级=大一(UG1)、画像页整页按国标。规则集复用 V11 既有 `GB_2014 v1`（8 组 1004 条；UG1_M 权重：BMI .15 / 肺活量 .15 / 50 米 .2 / 坐位体前屈 .1 / 立定跳远 .1 / 引体向上 .1 / 1000 米 .2）。
+- **数据补全（真实后端 API，无 SQL 直插、无迁移）**：admin 维护 user 4 为 MALE/UG1；teacher1 建国标正式批次 **9902**「2026 年秋季学期体质健康测试（国家学生体质健康标准）」（class 1，2026-2027 学年第一学期，ruleSetId=2）；建 test **9903**（rev 1，自动分组 UG1_M），录入 身高 175 cm / 体重 68 kg（派生 BMI 22.2→100）、肺活量 4100 mL→76、50 米跑 8.0 s→70（沿用旧模拟体测原始值）、坐位体前屈 15.2 cm→76、立定跳远 205 cm→50（同上沿用）、引体向上 12 次→68、1000 米跑 240 s→72 → 评分 → 报告（report 5 COMPLETED）→ teacher1 复核 → 发布：**总分 74.2 及格**（PUBLISHED，revision 1）。
+- **代码修复**：`backend/src/main/java/com/healthcheck/growth/service/GrowthProfileService.java` 的 `buildProfile` 增加 `Set<String> builtDimensionCodes` 去重 —— V31 起同一维度可对应多条映射（男 ENDURANCE = 1000 米跑 + 肺活量），原循环对同维度重复 `buildDimension` 并把证据重复加入 `allEvidence`，导致「相对优势项目」肺活量出现两次；修复后同一维度只构建一次（维度内多证据全部保留）。修复随并行会话 00:40:31 重打包重启的 jar 生效（PID 46832）。
+- **画像页结果（实机）**：摘要行「2026-2027 学年第一学期 · 分组 UG1_M · 修订 1 · 规则 GB_2014 v1」、体测总分 74.2 分、`demo=false` 无 DEMO 徽标；五维全部「已测」：速度 70（50 米跑）、爆发力 50（立定跳远）、耐力 74（1000 米跑 72 + 肺活量 76 均值）、柔韧性 76（坐位体前屈）、力量 68（引体向上）；身体形态 BMI 100 单列；雷达为完整五角（无「未测」轴）；相对优势 = 肺活量 + 坐位体前屈，可关注薄弱 = 立定跳远；对比区 `baselineComparable=false` 显示空态（旧 DEMO_2024 成绩规则/分组/项目定义不同不可比，下拉仍可切回回看）；情景模拟 50 米 8.0→7.9 秒：项目得分 70→72，总分 74.2→74.6（+0.4，`persisted=false` 不写回）。
+- **验证**：`node docs/evidence/growth-profile-gb2014-20270102/verify.mjs`（真实登录 + 真实接口）**ALL_OK 24/24**（权重合计 1.00、Σ加权贡献 = 总分 74.2、五维 MEASURED、各项目得分与命中区间、优势/薄弱去重、模拟不写回等）；并行会话以当前源码运行 `-Dtest=GrowthDimensionMappingIntegrationTest,GrowthIntegrationTest test` → 3/3 + 20/20 通过（前者断言 `strengthItems` 去重、`focusCandidates`）；Edge headless 1440×1000 实机整页 / 雷达卡 / 数据表截图，`consoleErrors=[]`（排除登录前 401）。
+- **证据**：`docs/evidence/growth-profile-gb2014-20270102/`（`verify.mjs`、`report.json`、`shot.mjs`、`seed-gb-test.mjs`、`profile-response.json`、`simulate-run50-7.9.json`、`profile-gb-full.png`、`profile-gb-radar-card.png`、`profile-gb-data-table.png`、`README.md`）；上一轮 `growth-profile-radar-20270101/README.md` 顶部补数据变更说明（该目录为 2027-01-01 DEMO 数据状态存档）。
+- **边界**：未改前端、评分引擎、规则表、Flyway 迁移（V1–V31）、权限；DEMO 规则集与旧批次（batch 1/2）、旧测试（test 1/2/5）保留；`student_b`～`student_e` 未维护性别/年级仍显示各自 DEMO 口径画像；未提交、未推送。
+
+## 2027-01-02 00:52 训练计划多周保留：新生成未来周计划不再顶替本周/旧计划（未提交）
+
+- **问题定位**：`growth_plans` 实际按周新增保留（库中同时存在 `2026-12-28` / `2027-01-04` / `2027-01-25` 三份 ACTIVE），但 `GET /growth/me/plans/current` 原来直接取 `findEffectiveByStudent` 按 `week_start DESC` 的第一条（即最远未来周），导致新生成 `2027-01-25` 计划后主卡片显示新计划、看似把旧的覆盖；前端历史表只有展示没有查看入口，旧计划无法切回查看。
+- **后端**：`GrowthPlanService.current(student, planId)` 新增可选 `planId` 精确查看（校验归属，他人 403 `PLAN_FORBIDDEN`、不存在 404 `PLAN_NOT_FOUND`）；默认选择顺序改为「本周生效计划 → 最近未来周生效计划 → 最近历史周生效计划 → 最新历史记录」，不再被更远未来周计划抢走默认展示。`GrowthStudentController#current` 接收 `?planId=`（旧无参调用兼容）。
+- **前端**：`api/growth.ts#getCurrentPlan(planId?)` 支持传 `planId`；`StudentGrowthPlan.vue` 增加 `viewingPlanId` 状态，历史记录表新增「操作/查看」列可载入任一计划详情；顶部标题按所选计划显示「本周计划 / 未来周计划 / 历史计划」；确认新计划后仍立即展示新计划并可在历史表切回旧计划，刷新页面默认回到本周计划。
+- **测试**：后端 `GrowthIntegrationTest` 通过（新增断言：默认返回本周 ACTIVE 计划、`?planId=` 返回未来周新计划、跨学生 403、不存在 404）；前端 `StudentGrowthPlan.test.ts` **21/21 通过**（新增多周保留与历史查看用例）；`npm run typecheck`、`npm run build` 通过；后端已重新打包并重启（PID 14140，18080）。
+- **实机验收**：Edge headless 1440×1000 登录 `student_a`：默认主卡片显示「本周计划 · 周起始 2026-12-28」；历史表显示 2027-01-25/2027-01-04/2026-12-28 三份执行中计划（均带查看按钮）；点击 2027-01-25 查看后主卡片切换为「未来周计划 · 周起始 2027-01-25」并展示 2027-01-26/28 课次，再点 2026-12-28 查看可切回本周计划，旧计划未丢失；截图 `docs/evidence/plan-multi-week-current-20270102.png`、`docs/evidence/plan-multi-week-selected-20270102.png`。未改数据库迁移，未提交、未推送。
+
+## 2027-01-02 体质画像左侧最后一张维度卡跨列撑满（未提交）
+
+- **需求**：左侧五维卡片两列排布时，最后一张「力量」卡只占左半列、底部右侧留空，需要撑满整个左侧容器。
+- **实现**：`frontend/src/views/student/StudentGrowthProfile.vue` 恢复 `.dim-grid > .dim-card:last-child:nth-child(odd) { grid-column: 1 / -1; }`，使第 5 张维度卡跨两列；右侧雷达卡片继续通过 `.profile-overview { align-items: stretch }` 与左侧等高。
+- **验收**：Edge headless 真实登录 `student_a`（1680×1180）实测 `.dim-grid` 宽 735px，最后一张「力量」卡 x=328、宽 735px、`grid-column: 1 / -1`，与左侧容器左右完全对齐；右栏雷达卡片高 488px 与左侧等高；无控制台异常。截图 `docs/evidence/growth-dimension-mapping-gb2014-20270102/profile_last_card_span.png`。
+- **测试**：`StudentGrowthProfile.test.ts` + `growthProfileChart.test.ts` 18/18 通过，`npm run build` 通过；未提交、未推送。
+
+## 2027-01-02 00:52 体质画像五维卡片评分依据与数值区统一（未提交）
+
+- **需求**：五维卡片红框中的定义/方向正文改为「评分依据」，与页面说明同风格并放在「已测」标签下方；力量卡片撑满容器；数值区对齐方式保持不变，多项数据行不压缩、不变形。
+- **修改**：`frontend/src/views/student/StudentGrowthProfile.vue`
+  - 新增 `dimensionBasis(d)` 合并 `definitionNote` 与 `directionNote`；卡片头部改为 `dim-card__title + dim-card__aside`，`el-tag` 下方放 `PageHelpTip label="评分依据"`（与「维度说明/画像口径」同组件同款问号图标+下划线文字），移出卡片正文的 `dim-card__def/dim-card__dir` 段落。
+  - 保留 `.dim-grid > .dim-card:last-child:nth-child(odd) { grid-column: 1 / -1 }`，力量卡撑满容器；前四张按两列平行，`<=1280px` 仍用固定两列（避免原 `auto-fit minmax(220px,1fr)` 压成 5 列窄卡导致项目名截断），`<=640px` 单列。
+  - `.dim-item` 保持原 flex 对齐方式不变（名称居左、`strong { margin-left:auto }` 数值靠右、`em` 固定 `min-width:52px` 右对齐得分）；补充 `min-height:36px`、`flex-shrink:0`、`white-space:nowrap`、`tabular-nums` 与名称单行省略，多项目/单项目行高一致且不挤压换行。
+  - 多项目数值行保持统一背景块与 6px 间距，力量卡撑满后其数值区随容器展宽，所有列仍按原对齐规则排布。
+- **测试**：`frontend/src/views/__tests__/StudentGrowthProfile.test.ts` 新增用例（评分依据位于已测下方且与 PageHelpTip 同款、正文不再出现 def/dir、耐力两项数值行三列文本完整），4/4 通过；`npm run typecheck` exit 0；`npm run build` exit 0（2535 modules）。
+- **实机验证**：Edge headless 真实登录 `student_a`（1680×1180）确认力量卡撑满容器（652px）、前四卡两列平行、评分依据在标签下方、悬停提示显示「定义 + 方向」、无控制台错误；响应式 1440/1280/1024/768/390 宽度下所有 `.dim-item` 均无横向/纵向溢出、无页面横向滚动。截图：`docs/evidence/growth-profile-basis-20270102/profile-card-layout-1680.png`、`profile-card-layout-full.png`。
+## 2027-01-02 体质画像维度卡底部说明文字沉底对齐（未提交）
+
+- **需求**：维度卡片底部的「配置的 N 个项目均有测量依据。」说明容器需贴在卡片底部，避免同行卡片被拉伸后说明悬在内容下方、底部留白。
+- **实现**：`frontend/src/views/student/StudentGrowthProfile.vue` 为 `.dim-card__note` 增加 `margin-top: auto`（`.dim-card` 已为纵向 flex），说明文字自动沉底。
+- **验收与测试**：Edge headless 真实登录 `student_a` 实测同行「耐力」「柔韧性」两张卡片底部说明底边对齐，全部 5 张卡说明距卡片底边均在 16px 内；`StudentGrowthProfile.test.ts` + `growthProfileChart.test.ts` 18/18 通过，`npm run build` 通过。截图 `docs/evidence/growth-dimension-mapping-gb2014-20270102/profile_note_bottom.png`；未提交、未推送。
+
+## 2027-01-02 00:58 训练课次卡片改为「查看详情」弹窗展示长文本（未提交）
+
+- **需求**：训练课次卡片不再内联铺开长说明与可折叠动作细节，新增「查看详情」按钮，用窗口展示不方便在卡片中展开的内容。
+- **实现**：`frontend/src/views/student/StudentGrowthPlan.vue` 新增 `sessionDetailDialog` / `sessionDetailSession` / `openSessionDetail(s)`；课次卡片移除内联「为什么安排它 / 训练内容 / 训练指南 / 动作说明 details / 打卡反馈」，仅保留时间、状态、标题模板与时长强度场地器材摘要 + 操作按钮 + 始终可见的「查看详情」按钮（已取消/不可操作课次也可查看）；新增 `el-dialog` 课次详情弹窗，展示课次安排、为什么安排它、训练内容、动作说明/热身/放松/停止提示、训练指南与安全提示、打卡反馈；新增 `.session-detail*` 样式。
+- **测试与验收**：`StudentGrowthPlan.test.ts` **22/22 通过**（新增课次详情弹窗用例，断言卡片无内联 `.session-card__detail/.session-card__why`、点击后弹窗包含完整动作说明/热身/放松/停止提示）；`npm run typecheck`、`npm run build` 通过。Edge headless 1440×1000 实机验证：卡片内联详情数为 0，点击已取消课次「查看详情」弹出「课次详情 · 起跑反应练习」，包含全部动作说明与停止提示；截图 `docs/evidence/plan-session-detail-dialog-20270102.png`。仅登录前 401，无功能报错。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 身体形态卡片补入身高、体重数值（未提交）
+
+- **需求**：学生端「体质画像与情景模拟」页 `/student/growth/profile` 的「身体形态」卡片原先只展示评分项 BMI，需要将本次体测的身高、体重原始值一并填入展示。
+- **实现**：`frontend/src/views/student/StudentGrowthProfile.vue` 在 `loadProfile()` 成功后调用 `getMyTest(profile.testId)` 读取本次已发布体测的原始结果，提取 `height`（身高）与 `weight`（体重）两项，按「身高 → 体重 → BMI」顺序在身体形态卡片中以与维度项目一致的 `.dim-item` 行样式展示；读取失败或历史记录无体征项时静默跳过，不阻塞画像主体。未改后端接口/数据库。
+- **测试与验收**：`StudentGrowthProfile.test.ts` 新增用例断言 `getMyTest(2)` 调用与三行文本 `['身高','175 cm']`、`['体重','68 kg']`、`['BMI','22.2 kg/m²','100.0 分']`，该文件 **5/5 通过**；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 实测身体形态卡片显示「身高 175 cm / 体重 68 kg / BMI 22.2 kg/m² 100.0 分」，页面异常 0；截图 `docs/evidence/profile-body-shape-20270102.png`、`docs/evidence/profile-body-shape-viewport-20270102.png`。未修改其他页面，未提交、未推送。
+
+## 2027-01-02 学生主页单项得分长描述收为「查看详情」上层浮层（未提交）
+
+- **需求**：学生主页 `/student` 的「单项得分一览」图表下方长段可访问描述文本改为「查看详情」入口，点击后用上层浮窗展示完整内容，展开不改变原图表容器高度和页面布局。
+- **实现**：`frontend/src/components/EChart.vue` 新增 `descriptionCollapsible?: boolean`（默认 `false`，不影响其他页面默认可见描述），折叠模式保留 `.echart__sr-only` 供 `aria-describedby` 读屏，可见区域仅显示「查看详情」按钮，使用 `el-popover`（`placement="bottom-start"`、`:width="560"`、`trigger="click"`、popper 挂到 body）展示 `.echart__description-popover`（最大高度 320px、纵向滚动）；`frontend/src/views/student/StudentHome.vue`「单项得分一览」的 `EChart` 传入 `description-collapsible`；补充 `.echart__description-toggle` / `.echart__description-popover` / `.echart-desc-popover` 样式。
+- **测试与验收**：`EChart.test.ts` 新增折叠模式用例（浮层初始隐藏、点击后展示完整描述），`StudentHome.test.ts` 桩组件声明 `descriptionCollapsible: Boolean` 并断言传入为 `true`，两文件 **16/16 通过**；`npm run typecheck`、`npm run build` 通过（2536 modules）。Edge headless 真实登录 `student_a`（1440×1000）：卡片内默认可见长描述数量为 0，存在 1 个「查看详情」按钮；点击后浮层展示 556 字完整描述，点击前后 `.chart-card` 高度均为 `512.09px`；截图 `docs/evidence/student-home-chart-detail-popover-20270102.png`。仅登录前 401，无功能报错。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 身体形态卡片去除重复标题与黄色辅助说明（未提交）
+
+- **需求**：体质画像与情景模拟页身体形态区域重复出现两个「身体形态」标题，且身高体重辅助说明黄色底框冗余；删除黄框，按其余维度评分卡格式统一，仅保留一个标题并让末尾说明字段沉底。
+- **实现**：`frontend/src/views/student/StudentGrowthProfile.vue` 移除 `bodyBasisHint()` 与 `.body-col__basis` 黄色说明框及未使用的 `fixed` / `formatWeightPercent` 导入；身体形态卡片去掉外层重复 `section-head` 标题，改为与五维卡片一致的 `dim-card__head`（`BODY` + 单次「身体形态」标题 + 状态标签 + 「评分依据」`PageHelpTip`）；`.body-col` 改为纵向 flex，最后一个 `.body-col__dim` 撑满剩余高度，`.dim-card__note` 保持 `margin-top: auto` 贴卡片底部。
+- **测试与验收**：`StudentGrowthProfile.test.ts` 更新用例断言身体形态只有一个 `h3`、`BODY` 编码、「已测」标签与「评分依据」提示、无黄色 `.body-col__basis` 且保留末尾说明，该文件 **6/6 通过**；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a`（1440×1100）实测：身体形态标题仅 1 个、黄色辅助说明 0 个、末尾说明距卡片底边 21px（卡片内边距），无功能报错；截图 `docs/evidence/profile-body-note-bottom-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 单项得分 BMI 悬浮窗补显身高、体重来源（未提交）
+
+- **需求**：学生主页「单项得分一览」的 BMI 柱条悬浮窗仅显示 22.2 kg/m² 原始值与得分，希望在悬浮窗内直接看到该 BMI 所依据的身高、体重。
+- **实现**：`frontend/src/views/student/StudentHome.vue` 新增 `derivedComponentLines(item)`，从派生指标的 `components` 反查 `detail.results` 中的辅助录入项原始值，按「身高 → 体重」优先顺序在 tooltip 的原始值下方输出「身高：175.0 cm」「体重：68.0 kg」；仅派生指标显示，不改变其他项目悬浮窗。
+- **测试与验收**：`StudentHome.test.ts` 补充断言 BMI tooltip 含身高/体重且身高在前、普通项目不含这两行，7/7 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 悬停 BMI 柱条，悬浮窗显示「原始值：22.2 kg/m² / 身高：175.0 cm / 体重：68.0 kg / 得分：100.0 分…」；截图 `docs/evidence/student-home-bmi-tooltip-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 学生主页删除辅助录入项横条并统一主卡两列高度（未提交）
+
+- **需求**：删除「单项得分一览」卡片底部的黄色「辅助录入项」提示横条，并确保右侧图表卡片与左侧体测总分卡容器高度一致。
+- **实现**：`frontend/src/views/student/StudentHome.vue` 删除 `.chart-card__aux` 模板块、未再使用的 `auxiliaryCalcNote` 计算属性与对应 CSS；保留 BMI 悬浮窗内的身高/体重来源、图表页脚「辅助项 2 项」以及下方单项拆解中的辅助项说明；`.hero-grid` 由 `align-items: start` 改为 `align-items: stretch`，两列卡片同顶同底，底部 footer 依赖 `margin-top: auto` 贴底对齐。
+- **测试与验收**：`StudentHome.test.ts` 更新断言图表卡内无辅助录入横条且不渲染旧文案，仍保留辅助项计数与拆分说明，7/7 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a`（1440×1000）实测 `.hero-card` 与 `.chart-card` 高度均为 `480.02px`、顶边/底边完全对齐；截图 `docs/evidence/student-home-hero-equal-height-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 身高体重改为 BMI 辅助录入项展示并说明权重来源（未提交）
+
+- **原因**：GB_2014 v1 下身高、体重只是计算 BMI 的辅助录入原料，`points/weight/contribution` 均为空，实际计分由 BMI 承担（100 分、15% 权重、贡献 15.0000）。旧展示把所有空分项目一律当成「待评分 / 未测」，导致教师端拆解显示「待评分 / — / —」，学生主页把身高、体重画成「（未测）」并计入未测项。
+- **实现**：新增 `frontend/src/utils/scoreAuxiliary.ts`，从 `ScoreItemView.derived` 与 `components` 推导辅助录入项；`frontend/src/components/ScoreBreakdown.vue` 对身高、体重标「辅助录入项」和「用于计算 BMI」，命中区间列改「计入 BMI」、得分列显示「不单独计分」，顶部说明条给出 BMI 100.0 分、15% 权重与 15.0000 加权贡献；`frontend/src/views/student/StudentHome.vue` 将辅助项从得分柱状图、未测计数和「评分项目」分母中剔除，页脚显示「已评分 7/7 项 · 辅助项 2 项」，数据表图注、长描述同步说明辅助项，真实缺测仍保留「未测」且不补 0。
+- **测试与验收**：新增 `scoreAuxiliary.test.ts`，补充 `ScoreBreakdown.test.ts`、`StudentHome.test.ts` 用例；相关 4 文件 20/20 通过，`npx vue-tsc --noEmit` 与 `npm run build` 通过；Edge headless 真实登录 `student_a` 实测 1440 宽无横向溢出，拆解区说明条为「身高、体重仅作为计算 BMI 的辅助录入项，不单独计分；BMI 得 100.0 分，按 15% 权重计入总分（加权贡献 15.0000 分）」，身高、体重两行标辅助录入项且不再显示待评分；截图 `docs/evidence/height-weight-aux-20270102/`。未改后端、数据库与 GB_2014 计分规则，未提交、未推送。
+
+## 2027-01-02 单项得分明细默认展示 5 条并内部滚动（未提交）
+
+- **需求**：学生主页「成绩下钻 · 单项得分与薄弱项」明细列表只完整展示前 5 条，其余项目隐藏并通过滚动条滚动查看。
+- **实现**：`frontend/src/components/ScoreBreakdown.vue` 将 `.score-row` 列表包入 `.score-table__body`（表头保持固定），通过 `SCORE_VISIBLE_ROWS = 5` 与 `measureScoreRows()` 按前 5 行真实高度设置 `maxHeight`；超过 5 条时启用 `.score-table__body--scroll`（`overflow-y: auto`、细滚动条样式、`tabindex=0` 与滚动区域说明），监听 props 变化、窗口尺寸变化、ResizeObserver 与 `details` 展开事件重新测量；5 条及以内不启用滚动。
+- **测试与验收**：`ScoreBreakdown.test.ts` 新增用例断言 7 条时渲染滚动容器与全部行、5 条时不启用，4/4 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a`（1440×1000）实测共 9 行，容器高度 `868.61px`（clientHeight 869 / scrollHeight 1561），第 5 行底边与第 6 行顶边同界、第 6 行起隐藏，滚动后第 9 行「1000 米跑」完整可见，截图 `docs/evidence/student-home-score-scroll-20270102.png`、`docs/evidence/student-home-score-scroll-end-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 训练计划「查看预览条件」按钮保持显示并定位到预览表单（未提交）
+
+- **需求**：计划存在且可编辑时，点击「查看预览条件」按钮后按钮消失，操作不明确；改为点击后按钮保留并显示灰色激活态，同时滚动跳转到预览条件表单。
+- **实现**：`frontend/src/views/student/StudentGrowthPlan.vue` 移除按钮的 `!showPreviewForm` 条件，新增 `.preview-conditions-btn--active` 灰色激活样式（`aria-pressed` 同步），新增 `showPreviewConditions()` 在展开后 `nextTick` 调用 `scrollIntoView({ behavior: 'smooth', block: 'start' })` 定位到带 `previewSectionRef` 的 `.preview-block`（`scroll-margin-top: 88px` 避开固定顶栏）；点击「收起」后按钮保留并恢复普通样式。未改后端与其他页面。
+- **测试与验收**：`StudentGrowthPlan.test.ts` 新增用例验证点击后按钮仍存在、激活类与 `aria-pressed=true`、滚动目标为 `.preview-block`、再次点击仍保留并重新定位、收起后恢复，文件 **23/23 通过**；`npx vue-tsc --noEmit` 与 `npm run build` 通过。Edge headless 真实登录 `student_a` 实测点击前透明底，点击后按钮仍存在且背景变为 `rgb(242, 245, 244)`、文字 `rgb(92, 99, 96)`、`aria-pressed=true`，预览表单顶边定位到视口 88px 处可见，无控制台错误；截图 `docs/evidence/preview-conditions-20270102/preview-conditions-after-click.png`。未提交、未推送。
+
+## 2027-01-02 「项目编码」由内联展开改为下拉浮窗（未提交）
+
+- **需求**：单项得分明细里点击「项目编码」原本以内联 `<details>` 展开编码，会把当前行撑高、打乱 5 条固定高度与滚动区域；改为点击后弹出下拉浮窗展示编码，不改行高。
+- **实现**：`frontend/src/components/ScoreBreakdown.vue` 引入 `ElPopover` 替换 `<details>`，每行「项目编码」改为带下拉小三角的按钮触发器（`aria-haspopup="dialog"` 与含项目名/编码的 `aria-label`），浮窗 `placement="bottom-start"`、`trigger="click"` 展示「项目名 · 项目编码」与等宽编码值，点击外部自动关闭；新增 `.score-row__code-trigger`、`.score-row__code-caret`、`.score-row__code-pop*` 与浮窗样式；移除已无用的 `@toggle.capture` 监听。
+- **测试与验收**：`ScoreBreakdown.test.ts` 更新 BMI 行定位并断言不存在 `details`、存在项目编码触发器及可访问标签，4/4 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 点击第一条「项目编码」，浮窗显示「50 米跑 · 项目编码 / run50」，弹出前后首行高度均 `175.64px`、列表容器高 `869px`、scrollHeight `1561` 不变，点击空白处关闭；截图 `docs/evidence/student-home-score-code-popover-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 身体形态末尾说明对齐其余评分格式（未提交）
+
+- **需求**：身体形态已测卡片的末尾说明参考其余维度卡片，仅保留统一短句，不再附带重复的「身体形态单列展示，不参与优势/短板排名。」。
+- **实现**：`backend/src/main/java/com/healthcheck/growth/service/GrowthProfileService.java` 仅在身体形态非已测状态保留单列说明后缀，已测状态返回标准「配置的 N 个项目均有测量依据。」；同步清理 `buildDimension` 不再需要的 `body` 参数；前端模板与样式不变。
+- **测试与验收**：`GrowthDimensionMappingIntegrationTest` + `GrowthIntegrationTest` 通过；后端已重新打包并重启；`StudentGrowthProfile.test.ts` 6/6 通过、`npm run typecheck` 通过；Edge headless 真实登录 `student_a` 实测身体形态标题仅 1 个、末尾说明为「配置的 1 个项目均有测量依据。」、无黄色说明框、说明距卡片底边 21px；截图 `docs/evidence/profile-body-note-bottom-20270102.png`。未提交、未推送。
+
+## 2027-01-02 单项得分图表底部「查看详情」与数据表入口同行左右排布（未提交）
+
+- **需求**：学生主页「单项得分一览」卡片底部，「查看详情」左侧增加下拉箭头，并把「查看数据表」入口移到同一行右侧。
+- **实现**：frontend/src/components/EChart.vue 引入 ArrowDown 图标并在折叠模式「查看详情」按钮文字左侧渲染 .echart__desc-arrow；根节点在 descriptionCollapsible && hasDescription 时增加 .echart--collapsible 类，用两列网格将 .echart__description-toggle 固定左列、.echart__table-panel 固定右列并横向右对齐（仅作用于折叠描述模式，其他页面与体质画像非折叠模式不受影响）。
+- **测试与验收**：EChart.test.ts 增加折叠模式根类与下拉箭头断言，10/10 通过；npm run build 通过。Edge headless 真实登录 student_a（1680×1180）实测：「查看详情」位于卡片左边缘、带下拉箭头；「查看数据表」位于卡片右边缘，两按钮同行中心线 y 均为 611、高 28px、无重叠；点击「查看详情」浮层可见、点击「查看数据表」右侧抽屉可见；截图 docs/evidence/student-home-chart-footer-20270102.png。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 「查看预览条件」按钮支持再次点击收起（未提交）
+
+- **需求**：在灰色激活态下再次点击同一「查看预览条件」按钮时，应收起预览条件区域，按钮保留并恢复普通样式。
+- **实现**：`frontend/src/views/student/StudentGrowthPlan.vue` 将 `showPreviewConditions()` 改为 `togglePreviewConditions()`：已展开时置 `showPreviewForm=false` 直接收起；未展开时展开并在 `nextTick` 后滚动定位 `.preview-block`。模板按钮改为绑定该切换函数，`aria-pressed` 与 `.preview-conditions-btn--active` 随展开状态同步；预览表单内「收起」按钮行为保持不变。
+- **测试与验收**：`StudentGrowthPlan.test.ts` 更新用例覆盖「展开并定位 → 再次点击顶部按钮收起且按钮保留/恢复普通样式 → 再次点击重新展开定位 → 表单内收起按钮生效」，文件 **23/23 通过**；`npx vue-tsc --noEmit` 与 `npm run build` 通过。Edge headless 真实登录 `student_a` 实测第二次点击后按钮仍存在、`aria-pressed=false`、无激活类且 `.preview-block` 已移除，无控制台错误；截图 `docs/evidence/preview-conditions-20270102/preview-conditions-after-click.png`、`preview-conditions-after-second-click.png`。未提交、未推送。
+
+## 2027-01-02 图表操作按钮风格全局统一（未提交）
+
+- **需求**：学生主页图表底部「查看详情」「查看数据表」按钮与体质画像页等图表按钮尺寸、字号、颜色风格不一致，统一为全站同一套按钮规范。
+- **实现**：`frontend/src/components/EChart.vue` 将操作按钮统一定义为站内 Element Plus 风格：高 32px、字号 14px、左右内边距 15px、圆角 8px；「查看详情」「导出 PNG」为描边次按钮（透明底 + 主文字色），「查看数据表」为主操作主题绿实心按钮且箭头置右，补充键盘焦点描边；同时把 `.echart__actions` 设为行内 flex。移除 `frontend/src/views/student/StudentGrowthProfile.vue` 中重复的按钮样式覆盖，仅保留画像图表面板布局。
+- **测试与验收**：`EChart.test.ts`、`StudentHome.test.ts`、`StudentGrowthProfile.test.ts`、`AdminAnalyticsExport.test.ts` 共 **28/28 通过**；`npm run typecheck`、`npm run build` 通过。Edge headless 实测学生主页与体质画像页对应按钮计算样式完全一致（32px 高、14px 字号、15px 左右内边距、8px 圆角；数据表按钮主题绿底白字、图标置右）；截图 `docs/evidence/echart-buttons-unified-20270102.png`。未提交、未推送。
+
+## 2027-01-02 修复选择 BMI 训练目标时报「暂无已审核启用的训练模板」（未提交）
+
+- **成因**：`V4__growth_seed.sql` 只初始化了 `run50` 与 `jump` 两个目标的运动模板；`bmi` 虽然属于国标计分项并出现在训练计划的关注项目选项中，但 `exercise_templates` 里没有 `target_item_code='bmi'` 的 `ENABLED` 记录，`GrowthPlanService.preview` 的模板探测直接抛出 `FOCUS_UNSUPPORTED`。
+- **实现**：新增 Flyway 迁移 `backend/src/main/resources/db/migration/V32__bmi_weight_management_templates.sql`（不改 V1–V31、不改评分规则与历史计划），新增 5 条 `bmi` / `BODY` 的已审核启用演示模板（`created_by=admin`、`reviewed_by=teacher1`，均无需器材）：`BMI_BRISK_WALK`（快走有氧基础，TRACK，15 分钟，RPE 3–5，恢复 12h）、`BMI_WALK_JOG`（走跑交替有氧，TRACK，18 分钟，RPE 4–6，恢复 24h）、`BMI_LOW_IMPACT_CIRCUIT`（全身低冲击循环，ANY，18 分钟，RPE 4–6，恢复 24h）、`BMI_INDOOR_STEP`（室内踏步有氧，DORM，12 分钟，RPE 3–5，恢复 12h）、`BMI_TREADMILL_WALK`（跑步机坡度快走，GYM，20 分钟，RPE 5–7，恢复 24h）；文案以中低强度有氧/低冲击自重练习为主，强调配合均衡饮食与充足睡眠、不节食、不承诺快速减重，含安全停止提示，文件头含回滚 SQL。同步更新 `docs/database.md` 模板统计为 17 条。
+- **验证**：重新打包并重启开发后端（PID 16372，日志 `.runtime/dev-backend-18080-20270102-bmi.log`），Flyway 校验 32 个迁移并成功迁移到 v32；管理员接口确认 `bmi / ENABLED` 共 5 条。Edge headless 真实登录 `student_a` 在「训练计划与打卡」选择关注项目 BMI、计划周 2027-02-01、田径场、20 分钟上限、每周 2 次，成功生成预览并返回「可以确认」：排入 2027-02-02 快走有氧基础（`BMI_BRISK_WALK`）与 2027-02-04 走跑交替有氧（`BMI_WALK_JOG`），不再出现 `FOCUS_UNSUPPORTED`；截图 `docs/evidence/student-plan-bmi-20270102.png`。未提交、未推送。
+
+## 2027-01-02 学生主页图表操作按钮下沉减少下方留白（未提交）
+
+- **需求**：学生主页「单项得分一览」底部「查看详情 / 查看数据表」按钮下方留白过多，将两按钮下沉至页脚上方。
+- **实现**：`frontend/src/views/student/StudentHome.vue` 为 `.chart-card :deep(.echart)` 增加 `flex: 1 1 auto; padding-bottom: 8px;`，并为 `.echart--collapsible` 设置 `grid-template-rows: auto 1fr; align-items: end;`，让图表画布占上部、操作行贴齐图表区底部，保留与页脚的 8px 间距；卡片高度与按钮样式不变。
+- **测试与验收**：`EChart.test.ts`、`StudentHome.test.ts` 共 **17/17 通过**；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 实测卡片高度仍为 `480.02px`，两按钮底边均位于页脚上方 `8px`，无新增功能报错；截图 `docs/evidence/student-home-chart-actions-bottom-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 身高体重收纳进 BMI 行并按展开按钮查看（未提交）
+
+- **需求**：单项得分明细中，身高、体重不再单独占两条主列表行，收纳到对应的 BMI 派生指标中，点击 BMI 行的展开按钮后才显示；再次点击收起。
+- **实现**：frontend/src/components/ScoreBreakdown.vue 通过 childrenByTarget 把辅助录入项归到对应派生指标（如 BMI）名下，主列表按 topLevelResults 只保留计分项/派生指标并重新连续编号；BMI 名称行新增 .score-row__expand-trigger 展开/收起按钮（带旋转小三角、aria-expanded、aria-controls、aria-label，默认收起，文案「展开身高、体重」/「收起身高、体重」）；展开后在 BMI 下方渲染 .score-row--child 子行（缩进、橙色左侧标记、↳ 序号、保留辅助录入项全部字段与「用于计算 BMI / 不单独计分 / 计入 BMI」说明）；前 5 条可视高度改为按主项目行高累计，展开/收起不改变滚动容器高度。
+- **测试与验收**：ScoreBreakdown.test.ts 更新辅助项用例断言默认仅 BMI 一行、点击展开出现身高/体重子行、再次点击收起，4/4 通过；StudentHome.test.ts 7/7、StudentHistory.test.ts 11/11 通过；npm run build 通过。Edge headless 真实登录 student_a（1680×1180）实测：默认主列表 7 条（01–07、BMI 为 03）、无身高/体重行；点击 BMI「展开身高、体重」后出现 2 条子行（身高、体重）并保持容器高度 793px 不变，再次点击恢复默认；截图 docs/evidence/student-home-bmi-nested-collapsed-20270102.png、docs/evidence/student-home-bmi-nested-expanded-20270102.png。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 体质画像维度卡片右上角「评分依据」与「已测」上下调换（未提交）
+
+- **需求**：体质画像页五个能力维度卡片及身体形态卡片右上角状态区原为「已测」在上、「评分依据」在下，按截图红框要求上下调换为「评分依据」在上、「已测」在下。
+- **实现**：`frontend/src/views/student/StudentGrowthProfile.vue` 将能力维度卡片与身体形态卡片的 `.dim-card__aside` 内部节点顺序调整为先渲染 `.dim-card__basis`（PageHelpTip「评分依据」），后渲染状态 `el-tag`；沿用原 flex column 右对齐布局，不改其他结构、数值行与移动端规则。
+- **测试与验收**：`StudentGrowthProfile.test.ts` 更新用例断言标题/布局顺序（能力维度与身体形态 aside 首个子节点为评分依据、末个子节点为状态标签），6/6 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 实测六个 `.dim-card__aside` 子节点顺序均为 `dim-card__basis → el-tag`；截图 `docs/evidence/profile-dim-basis-top-20270102.png`。未改后端/数据库，未提交、未推送。

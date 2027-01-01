@@ -103,22 +103,22 @@
 
 | 链路 | 结果 | 证据 |
 | --- | --- | --- |
-| browser_flow | **25/25** | rowser-flow-v17.log |
+| browser_flow | **25/25** | browser-flow-v17.log |
 | growth_flow | **19/19** | growth-flow-v17.log |
-| aud_flow | **PASS**（25.172 s） | ud-flow-v17.log |
-| aud03_local | **4/4**（8.199 s） | ud03-local-v17.log |
-| analytics_flow | **10/10** | nalytics-flow-v17.log |
+| aud_flow | **PASS**（25.172 s） | aud-flow-v17.log |
+| aud03_local | **4/4**（8.199 s） | aud03-local-v17.log |
+| analytics_flow | **10/10** | analytics-flow-v17.log |
 
-> 五链 V17 在隔离环境完成（18081/18089/18090/5176/5177 等，业务源码 00:47:49）；与外部早期 00:05–00:28 通过证据一起，见 [task20-verification.md](task20-verification.md)。aud_flow 的页签/reload/复位最小适配（	ests/e2e/aud_flow.mjs）已实际用于通过运行。
+> 五链 V17 在隔离环境完成（18081/18089/18090/5176/5177 等，业务源码 00:47:49）；与外部早期 00:05–00:28 通过证据一起，见 [task20-verification.md](task20-verification.md)。aud_flow 的页签/reload/复位最小适配（tests/e2e/aud_flow.mjs）已实际用于通过运行。
 
 ### 6.3 阶段 D（V17 源码）
 
 | 套件 | 结果 | 证据 |
 | --- | --- | --- |
-| 外部 ullchain_auth_flow | **61/61**（V17 package3；V16 最终轮 61/61） | 	ests/e2e/.runtime/package3-auth-20261228/、	eam/lead-stageD-auth/ |
-| 外部 ullchain_pages_flow | **61/61**，退出码 0（rerun3） | stageD-pages-rerun3.log、	eam/lead-stageD-pages/ |
-| ull_chain_d_suite.mjs | **全部通过**：auth 51.4s / admin 48.9s / teacher 27.9s / student 34.4s，退出码 0 | stageD-role-suite-final-20261228-0103.log、	eam/D-role-suite-results.md |
-| ull_chain_audit.mjs v2 | **19/19 PASS，0 FAIL/0 SKIP，退出码 0**，01:06:14–01:07:47，wall 92.4s；26 张截图、1 个 CSV | 	ask25v2-audit-single.log、	eam/audit-single-19-v2/、	ask25-audit-single.md §7 |
+| 外部 fullchain_auth_flow | **61/61**（V17 package3；V16 最终轮 61/61） | tests/e2e/.runtime/package3-auth-20261228/、team/lead-stageD-auth/ |
+| 外部 fullchain_pages_flow | **61/61**，退出码 0（rerun3） | stageD-pages-rerun3.log、team/lead-stageD-pages/ |
+| full_chain_d_suite.mjs | **全部通过**：auth 51.4s / admin 48.9s / teacher 27.9s / student 34.4s，退出码 0 | stageD-role-suite-final-20261228-0103.log、team/D-role-suite-results.md |
+| full_chain_audit.mjs v2 | **19/19 PASS，0 FAIL/0 SKIP，退出码 0**，01:06:14–01:07:47，wall 92.4s；26 张截图、1 个 CSV | task25v2-audit-single.log、team/audit-single-19-v2/、task25-audit-single.md §7 |
 
 - **audit 单次 19/19 的最终环境**：health_check_chain_v17 + 18081（V17 jar/fixture 模型）+ 5176 preview + 5177 代理；脚本为 01:04:12 新版（预期 409 console 豁免）；运行窗口内业务源码 00:47:49、脚本 01:04:12 均未变。
 - **v1（chain_final）16 PASS/1 FAIL/2 SKIP 的根因**：唯一 SCHEDULED 课次已有 DONE 日志、另一课次 CANCELLED → NO_TARGET_SESSION；旧脚本未豁免预期 409 console。换 chain_v17 新夹具 + 新脚本后闭环。
@@ -130,4 +130,4 @@
 - 仍为**未提交工作区**（HEAD af4d99a + 大量并行改动/证据；dirty 200+）；最终冻结、按组提交、日志 force-add、文档数字统一（H-03/H-04c）尚未完成。
 - 未验证：物理打印/PDF、真实读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项（EXAM-06/AI-01/AI-07/EXAM-01/AI-09/AUD-06 剩余/FR-06 R08/R09）。
 - 18080/5173/5175 残留 preview 未由我方停止；5173 是否清理待后续统一处理。
-- 外部部分 README（	eam/lead-stageD-auth/README.md、D-results-final.md）仍有旧数字/环境描述滞后；本 README 与 	ask21-verification.md、	ask25-audit-single.md 已标注最新口径。
+- 外部部分 README（team/lead-stageD-auth/README.md、D-results-final.md）仍有旧数字/环境描述滞后；本 README 与 task21-verification.md、task25-audit-single.md 已标注最新口径。

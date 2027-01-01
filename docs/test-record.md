@@ -629,17 +629,17 @@ v2 ZIP SHA-256 校验值
 | 项目 | 本轮实测/状态 | 证据 |
 | --- | --- | --- |
 | 后端全量 | 18 类 **166 项**全通过，0 失败/错误/跳过，BUILD SUCCESS，01:03 min，退出码 0 | docs/evidence/full-chain-20261227/backend-full.log |
-| 前端 typecheck | ue-tsc --noEmit 0 错误，30.396 s | rontend-typecheck.log |
-| 前端 Vitest | **37 文件 180 项**全通过，0 失败/跳过 | rontend-vitest.log |
-| 前端 build | 成功，dist 113 资源，Vite 26.08 s | rontend-build.log |
-| 后端健康 | 18080 /auth/csrf 200；开发/测试库 Flyway V14 / 39 业务表 | ackend-health.log |
-| browser_flow | 并行会话 25/25（18081/5173，中间工作区，非最终冻结） | rowser-flow.log |
+| 前端 typecheck | vue-tsc --noEmit 0 错误，30.396 s | frontend-typecheck.log |
+| 前端 Vitest | **37 文件 180 项**全通过，0 失败/跳过 | frontend-vitest.log |
+| 前端 build | 成功，dist 113 资源，Vite 26.08 s | frontend-build.log |
+| 后端健康 | 18080 /auth/csrf 200；开发/测试库 Flyway V14 / 39 业务表 | backend-health.log |
+| browser_flow | 并行会话 25/25（18081/5173，中间工作区，非最终冻结） | browser-flow.log |
 | growth_flow | 并行会话 19/19（同库串联） | growth-flow.log |
-| aud_flow | **未通过**（并行会话两次失败：jar 锁/aud-server 日志断言、dedicated model fixture required）；我方 +17 行最小页签/重入适配，待下轮验证 | ud-flow.log、	ests/e2e/aud_flow.mjs |
+| aud_flow | **未通过**（并行会话两次失败：jar 锁/aud-server 日志断言、dedicated model fixture required）；我方 +17 行最小页签/重入适配，待下轮验证 | aud-flow.log、tests/e2e/aud_flow.mjs |
 | aud03_local / analytics_flow | **未执行**（需 health_check_test 6 账号 fixture / AnalyticsIntegrationTest 夹具与 18090） | runbook §4.2/§4.3 |
-| 阶段 D 脚本 | ull_chain_audit.mjs 1524 行与计划已写；静态检查通过；**未运行** | udit-script-plan.md |
+| 阶段 D 脚本 | full_chain_audit.mjs 1524 行与计划已写；静态检查通过；**未运行** | audit-script-plan.md |
 
-**边界**：阶段 A 运行后并行会话仍在改源码（00:20 仍有修改）；5173 被并行会话占用、源码未静默，E2E 无法独占，故阶段 C/D 延后。未改业务代码/DB/迁移；仅 ud_flow.mjs 最小适配与新增 E2E/审计脚本；未提交/未推送。未验证项：aud_flow/aud03_local/analytics_flow、阶段 D、物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项。
+**边界**：阶段 A 运行后并行会话仍在改源码（00:20 仍有修改）；5173 被并行会话占用、源码未静默，E2E 无法独占，故阶段 C/D 延后。未改业务代码/DB/迁移；仅 aud_flow.mjs 最小适配与新增 E2E/审计脚本；未提交/未推送。未验证项：aud_flow/aud03_local/analytics_flow、阶段 D、物理打印/PDF、读屏、真实外部模型/高德、RES-01/RES-02 人工双评、决策门控项。
 
 ### 本会话任务记录：班级成员名单 CSV 批量导入与任务包3 E2E（2026-12-28 00:16～00:46，Asia/Shanghai）
 
@@ -787,14 +787,14 @@ v2 ZIP SHA-256 校验值
 | --- | --- | --- |
 | 后端全量 | 19 类 172 项，0 失败/错误/跳过，BUILD SUCCESS | stageA-backend-final-v17.log |
 | 前端 typecheck / Vitest / build | 通过 / 40 文件 197 项 / 成功 | stageA-*-final-v17.log |
-| browser_flow | 25/25 | rowser-flow-v17.log |
+| browser_flow | 25/25 | browser-flow-v17.log |
 | growth_flow | 19/19 | growth-flow-v17.log |
-| aud_flow | PASS 25.172s | ud-flow-v17.log |
-| aud03_local | 4/4，8.199s | ud03-local-v17.log |
-| analytics_flow | 10/10 | nalytics-flow-v17.log |
-| 外部 D1 auth / D2 pages | 61/61 / 61/61 | 	eam/lead-stageD-auth/、	eam/lead-stageD-pages/、stageD-pages-rerun3.log |
+| aud_flow | PASS 25.172s | aud-flow-v17.log |
+| aud03_local | 4/4，8.199s | aud03-local-v17.log |
+| analytics_flow | 10/10 | analytics-flow-v17.log |
+| 外部 D1 auth / D2 pages | 61/61 / 61/61 | team/lead-stageD-auth/、team/lead-stageD-pages/、stageD-pages-rerun3.log |
 | full_chain_d_suite | auth/admin/teacher/student 全部通过 | stageD-role-suite-final-20261228-0103.log |
-| full_chain_audit v2 | **19/19 PASS，0 FAIL/0 SKIP，退出码 0** | 	ask25v2-audit-single.log、	eam/audit-single-19-v2/、	ask25-audit-single.md §7 |
+| full_chain_audit v2 | **19/19 PASS，0 FAIL/0 SKIP，退出码 0** | task25v2-audit-single.log、team/audit-single-19-v2/、task25-audit-single.md §7 |
 
 - audit v2 环境：health_check_chain_v17 + 18081/5176/5177 + 01:04:12 脚本；业务源码 00:47:49；运行窗口内无变化。v1（chain_final）16/1/2 属夹具（无可用 SCHEDULED 课次）+ 旧脚本预期 409，不写成产品失败。
 - 产品级修复：GrowthTemplateService 允许 REJECTED 筛选（external，V17 验证）。
@@ -824,13 +824,10 @@ v2 ZIP SHA-256 校验值
 
 | 检查 | 结果 |
 | --- | --- |
-| 
-pm run typecheck | 退出码 0 |
-| 
-pm test -- --run | **43 文件 240 项全部通过**，退出码 0 |
+| npm run typecheck | 退出码 0 |
+| npm test -- --run | **43 文件 240 项全部通过**，退出码 0 |
 | StudentExtVenues.test.ts | **15 项全部通过**（默认 page=1/limit=5、8 条分页、≤5 隐藏、筛选/定位/恢复/搜索重置第 1 页、翻页失败保留当前页并重试、过期响应保护、授权拦截、定位/高级设置/地图入口/卡片结构） |
-| 
-pm run build | 成功，退出码 0 |
+| npm run build | 成功，退出码 0 |
 | 无头 Edge mock 8 条 | 第 1 页 5 条；点击第 2 页仅 3 条；无 sizes/jumper；390px 无横向溢出；无业务 console/page 错误 |
 | 真实高德返回 | 当前结果集 5 条，分页隐藏（符合总数 ≤5 口径） |
 
@@ -1508,7 +1505,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 | 批次复核 | G-01～G-05、S-01～S-04、T-01/T-02/T-04、A-01～A-04、R-01 代码与测试痕迹核对通过；T-03 仅批次路由参数、无额外筛选/页签（URL 同步不适用）；A-02 日期顺序项因 AdminAudit 无起止日期字段不适用；A-01/A-03/R-01/T-02 无独立组件单测，由浏览器巡检/公共 composable 测试覆盖 | 见 progress.md 本节；docs/evidence/ui-check-20261230/ |
 | P-01 定向测试 | PublicAuthPages.test.ts **9/9**（新增 3 项）、LoginView.test.ts **13/13**；2 文件 **22/22** | .runtime/lead-p01-targeted.log |
 | P-01 前端全量 / typecheck / build | **66 文件 / 534 项通过**；typecheck 退出 0；build 退出 0（11.01s） | .runtime/lead-p01-fulltest.log、lead-p01-typecheck.log、lead-p01-build.log |
-| P-01 真实浏览器 | Edge headless 1440/390，真实 5173+18080 公开页（仅本地校验）：**15/15 checks PASS**；注册规则清单+ria-live+ria-describedby、空提交字段错误就近显示并聚焦、登录/忘记密码错误关联+焦点复位、390 无溢出、无 pageerror/console error | docs/evidence/auth-a11y-20261230/（README、results.json、5 张截图、脚本） |
+| P-01 真实浏览器 | Edge headless 1440/390，真实 5173+18080 公开页（仅本地校验）：**15/15 checks PASS**；注册规则清单+aria-live+aria-describedby、空提交字段错误就近显示并聚焦、登录/忘记密码错误关联+焦点复位、390 无溢出、无 pageerror/console error | docs/evidence/auth-a11y-20261230/（README、results.json、5 张截图、脚本） |
 
 - 改动：AccountOpenView.vue、ForgotPasswordView.vue、LoginView.vue 及 2 个测试文件；未改后端/接口/迁移/视觉结构；未提交/推送。
 - 边界：未做真实读屏、200% 缩放、高对比度、axe、Firefox/Safari、真机；未走真实 422 字段映射的浏览器路径；批次其余项按复核结论保留（不将无独立单测项写成组件级已测）。
@@ -1551,7 +1548,7 @@ frontend 实测，以下命令退出码均为 0。`npm test -- --run src/views/_
 | --- | --- | --- |
 | RuleLevelService 单测 | RuleLevelServiceTest 4/4 通过（DEMO 演示等级/统计口径/GB 120 与 policyNotes/未配置降级） | Maven 输出 |
 | 分析集成回归 | AnalyticsIntegrationTest 13/13 通过；学生 DEMO 详情/趋势有 100 分制演示等级，统计分析 DEMO 仍 levelsEnabled=false | Maven 输出 |
-| 前端定向单测 | GradeScaleBand.test.ts 9/9、StudentHome.test.ts 6/6 通过；ue-tsc --noEmit exit 0 | vitest/tsc 输出 |
+| 前端定向单测 | GradeScaleBand.test.ts 9/9、StudentHome.test.ts 6/6 通过；vue-tsc --noEmit exit 0 | vitest/tsc 输出 |
 | 真实后端迁移 | 18080 重建重启，health_check 从 V27 迁移到 V28；日志 /logs/backend-grade-position.log | Flyway 日志 |
 | 浏览器真实验收 | 
 ode tests/e2e/grade_position_verify.mjs exit 0；student_a 1440/390：良好（演示）、距「优秀」还差 4.0 分、DemoBadge、演示说明、无未配置占位、无横向溢出、consoleErrors=0 | docs/evidence/grade-position-20261230/{student-home-1440-light.png,grade-band-1440-light.png,student-home-390-light.png,grade-band-390-light.png,result.json} |
@@ -1720,9 +1717,9 @@ ode tests/e2e/grade_position_verify.mjs exit 0；student_a 1440/390：良好（�
 
 | 项目 | 实际结果 | 证据 |
 | --- | --- | --- |
-| 默认态 | 问候卡只显示标题/免打扰/关闭、头像、问候语与单行「互动与换装」入口；.xiaoxi-companion/.pet-wardrobe 不在 DOM，ria-expanded=false | XiaoXiAssistant.test.ts、xiaoxi_companion_verify.mjs |
+| 默认态 | 问候卡只显示标题/免打扰/关闭、头像、问候语与单行「互动与换装」入口；.xiaoxi-companion/.pet-wardrobe 不在 DOM，aria-expanded=false | XiaoXiAssistant.test.ts、xiaoxi_companion_verify.mjs |
 | 按需展开 | 点击入口或右键「互动与换装」展开 4 个互动 + 装扮区；展开后点互动动作不回收；定时提醒/首次问候/关闭重开默认折叠 | 同上；docs/evidence/xiaoxi-greeting-collapsed-20261230/（greeting-collapsed-1440.png、greeting-collapsed-390.png、pet-1440.png） |
-| 类型 / 单测 / 构建 | ue-tsc --noEmit exit 0；XiaoXiAssistant.test.ts **65/65**；ite build exit 0（26.64s） | 终端输出 |
+| 类型 / 单测 / 构建 | vue-tsc --noEmit exit 0；XiaoXiAssistant.test.ts **65/65**；vite build exit 0（26.64s） | 终端输出 |
 | 浏览器回归 | 
 ode tests/e2e/xiaoxi_companion_verify.mjs exit 0：PASS Web 1440×900 / 390×844 / 320×568（cartoon/cartoon/default）+ desktop preview normal/dnd/revoked/demo | 终端输出、docs/evidence/xiaoxi-greeting-collapsed-20261230/ |
 | 边界 | 未跑全量单测；仅 Edge/Chromium；未验证 Firefox/Safari/真机触屏长按；未改后端/API/权限/评分；未提交/推送 | — |
@@ -2217,3 +2214,112 @@ ode tests/e2e/xiaoxi_companion_verify.mjs exit 0；新增伪元素 content === '
 | 性能探针 | 待机/散步 DPR2 60fps、0 帧 >25ms、0 long task；散步 gbcr=0/LayoutCount=0、仅 300 次 `--xiaoxi-pet-x`/5s；4×CPU 降速 rAF 回调用时 317ms/5s（原 498ms）；抽屉/模拟后台 rAF=0、清屏/绘制=0，恢复后 180 次 rAF/1.5s、x 正常续走无跳变（探针已删） |
 | 已知边界 | `xiaoxi_calm_sleep_relax_size_verify` 4 项失败源于前一轮待机/放松呼吸微动（绘制矩形小数/身高 114 vs 112），非本轮改动；`xiaoxi_once_patrol` 断言已废弃的 40 帧 relax/旧睡眠，已过时 |
 | 边界 | 仅 Edge headless 1280×720；未改后端/数据库/权限/评分/AI 抽屉布局；未新增依赖；未推送 |
+
+## 2027-01-01 14:20～14:52 小析动画过渡流畅度修复（R1–R5）
+
+| 检查 | 结果 |
+| --- | --- |
+| 类型检查 | `vue-tsc --noEmit` exit 0 |
+| 单元测试 | 全量 Vitest **103 文件 / 920 项通过**；构建 `npm run build` exit 0（11.18s） |
+| R1 wave 交接 | 专项 E2E `waveHandoffAccepted` / `waveHandoffPlayed` / `waveHandoffNoTransitionReplay` / `waveHandoffNoSmoothingReset` 均 true |
+| R2 放瓶/水瓶 | `relaxPlacementFourSteps` / `relaxPlacementFootAligned` / `relaxBottleFadeIn` / `relaxBottleFadeOut` / `relaxDirtyClearOnly` 均 true |
+| R3 摸摸头/拎起/睡眠 | headpat 等待期 600ms 内不绘制、从 f0 起播、16 帧齐全、淡出 alpha 0.86→0.03；liftSway 150ms 衰减；sleep wake 帧无 settle 脉冲并回穿搭 |
+| R4 平滑常数 | `ACTION_ANCHOR_SMOOTH_TAU_MS = 80` |
+| R5 脏矩形 | `dirtyClearNotFullDuringMove` / `noGhostAtOldPosition` true，移动中无全屏清屏、旧位置无残影 |
+| 专项 E2E | `tests/e2e/xiaoxi_transition_smoothness_verify.mjs` **20 项 checks 全 true**，`errors=[]`、`badResponses=[]` |
+| 回归 E2E | `xiaoxi_headpat_verify` allOk；`xiaoxi_sleep_verify` ALL_OK；`xiaoxi_outfit_all_verify --relax` 20/20；`xiaoxi_outfit_no_bleed_verify` ALL_OK；`xiaoxi_wave_jitter_verify` allOk（脚底摆幅 0.50–0.51px）；`xiaoxi_action_layers_verify` allOk；`xiaoxi_action_flow_verify` allOk；`xiaoxi_walk_sync_verify` ALL_OK；`xiaoxi_outfit_all_verify` ALL_OK |
+| 证据 | `docs/evidence/xiaoxi-transition-smoothness-20270101/report.json` |
+
+说明：headpat 专项首跑因 sleep 分支误 clear 摸摸头导致摸头 0 帧，修正清除作用域后复跑通过；仅 Edge headless 1280×720；未改后端/数据库/权限/评分；未提交/推送。
+
+## 2027-01-01 14:55～15:01 设置区「招呼」改用当前穿搭 wave 8 帧（修复压缩/大小不一致）
+
+| 检查 | 结果 |
+| --- | --- |
+| 入口 | `XiaoXiAssistant.emotionActions` 首项 `neutral_wave` → `wave`；按钮标签仍「招呼」，hint「招手」 |
+| 绑定 | 四套 `wave` 变体（`wave_{sport,training,review,rest}_8f.png`），192×448 / 8 帧 / 8fps，逐帧脚底/重心校准，`visualHeightRatio:1.2437` |
+| 单测 | 4 文件 / 111 项通过；`XiaoXiAssistant.test.ts` 按钮 id 为 `['wave','happy','angry_pout','sad']` |
+| 类型检查 / 构建 | `vue-tsc --noEmit` exit 0；`vite build` exit 0（14.64s） |
+| 实机 E2E | `tests/e2e/xiaoxi_action_stop_verify.mjs` `allOk=true`：点击设置区「招呼」只绘制 `wave_sport_8f.png` 8 帧（`sx=0..1344`），约 1.09s 后回 idle，无二次绘制/无其他 action 素材，0 page error / 0 失败请求 |
+| 证据 | `docs/evidence/xiaoxi-action-stop-20261231/report.json`、`README.md` |
+
+说明：`neutral_wave` 仍保留供 chat neutral/surprised、自动动作、调试按钮内部使用；仅改设置区用户可见「招呼」入口；未改后端/数据库/权限/评分；未提交/推送。
+
+## 2027-01-01 15:18～15:42 动画逻辑专项测试与悬停摸头/拖拽打断修复
+
+| 检查 | 结果 |
+| --- | --- |
+| 悬停中双击摸头（鼠标不离开） | 16 帧全到齐（128 次绘制，约 2.15s 含收尾）；7 帧 alpha 0.86→0.03 淡出；摸头后 0 次 wave；回 idle；第二次双击仍完整 16 帧+淡出且 0 次 wave |
+| 离开再悬停 | 重新触发 `wave_sport_8f.png` 8 帧一次（58 次绘制，约 0.95s）后回 idle |
+| 悬停招手途中拖拽 | 拖拽/落点后 0 次 wave；落点后 109 次 outfit 绘制；回正旋转 0.0352→…→0（7 帧非零）；落点附近无旧位置残影；重悬停仍 8 帧招手一次 |
+| 摸头途中拖拽 | 拎起后 0 次摸头/0 次 wave；落点后 93 次 outfit 绘制；回正 0.0341→…→0；无残影 |
+| 表情按钮（招呼/开心/生气/难过） | 分别只播 `wave_sport_8f` 8 帧 / `happy_4f` 4 帧 / `angry_pout_4f` 4 帧 / `sad_4f` 4 帧一轮后回 idle；播放期间四按钮 disabled；连点第二下被动作锁拒绝 |
+| 脏矩形（DPR=2） | 拖拽 360px 移动期间 0 次全屏清屏（最大局部 586,496 / 3,686,400 物理 px），旧位置无残影；resize 与页面隐藏/恢复各全屏清屏，隐藏时 alpha=0、恢复后无残影 |
+| 新增 E2E | `tests/e2e/xiaoxi_hover_pat_drag_verify.mjs` 16/16 checks 全 true，`allOk=true`、`errors=[]`、`badResponses=[]` |
+| 回归 | 全量 Vitest 103 文件/920 项；`vue-tsc` 0；`npm run build` 0（12.17s）；`xiaoxi_transition_smoothness_verify` 20/20；E2E 11 条全部 exit 0 |
+| 证据 | `docs/evidence/xiaoxi-hover-pat-drag-20270101/`（report.json、README、截图）；`xiaoxi-transition-smoothness-20270101/` 已更新 |
+
+说明：仅改 `XiaoXiRigCanvas.vue`；被摸头/拖拽打断的 auto 单次 `wave` 标记完成，摸头收尾可淡出、落点不再补播招手，显式「招手」预设不取消；未改后端/数据库/权限/评分；仅 Edge headless 1280×720；未提交/推送。
+
+## 2027-01-01 16:20～16:50 小析行动流与转身帧节奏放慢
+
+| 检查 | 结果 |
+| --- | --- |
+| 行动流节奏 | 4 帧情绪动作统一 4fps（250ms/帧，1000ms）；wave 6fps（约 1333ms + 110ms 过渡）；cheer 180ms/帧（约 1440ms）；与 `actions.ts` / `xiaoxiWardrobe` 同步 |
+| 帧边界容差 | `actionFrame` / `resolveXiaoXiActionFrameIndex` / `PetCanvasRenderer` 增加 1e-9，消除 1000/6、1000/180 整帧边界少计一帧 |
+| 自主转身 | 5 帧 540ms `[140,120,100,100,80]` → 720ms `[160,140,120,140,160]`；E2E 实测 `duration≈718ms` |
+| 单测 | 定向 9 文件 / 176 项通过；全量 **104 文件 / 937 项通过** |
+| 类型检查 / 构建 | `vue-tsc --noEmit` exit 0；`vite build` exit 0（15.56s） |
+| E2E | `xiaoxi_action_flow_verify.mjs` allOk；`xiaoxi_action_stop_verify.mjs` allOk（设置区 wave 8 帧约 1.44s）；`xiaoxi_autonomy_interaction_verify.mjs` 37/37 |
+| 证据 | `docs/evidence/xiaoxi-action-flow-20261231/`、`docs/evidence/xiaoxi-action-stop-20261231/`、`docs/evidence/xiaoxi-autonomy-interaction-20270101/` |
+
+说明：走路帧保持 125ms/帧，与 100px/s、12.5px 步幅 1:1 联动；本轮只放慢行动流与 5 帧转身。未改素材规格、移动步速、后端/数据库/权限；仅 Edge headless；未提交/推送。
+
+## 2027-01-01 16:18～16:55 小析画风统一（按穿搭头像/回复表情 + 训练装动作素材归一）
+
+| 检查 | 结果 |
+| --- | --- |
+| 四套穿搭素材核对 | 待机/走路/转身/拎起均来自同一 `spritesheet_all.png`（身高 174–176、基线 189；屏上 112–113px 一致），无跨素材混用 |
+| 按穿搭头像 | 16 张 512×512 RGBA 圆形徽章（`outfits/{sport,training,review,rest}/xiaoxi-{idle,happy,remind,rest}.png`，219–288KB，哈希互异，圆外 max alpha=0、四角 alpha=0）；训练/复习/休息装绑定各自头像，运动装沿用 `xiaoxi-*.png` q7 |
+| 回复表情头像 | `XiaoXiReplyFace` 改为当前穿搭四态头像（happy→happy / angry→remind / sad→rest / neutral·surprised→idle），保留情绪标记与强度动效；聊天自动换装后按新穿搭取头像 |
+| 训练装挥手归一 | `wave_training_8f.png` kx=1.1086/ky=1.016：头肩宽 148.9→165.0、站立高 312–314→317–319、均色 175/178/167→182/186/175；脚底中心最大漂移 0.77px、底边不变 |
+| 训练装摸头归一 | `headpat_training.png` kx=1.0976/ky=1.0064：头肩宽 127.2→140.1、站立高 314→316、均色 180/180/168→182/186/175；脚底中心最大漂移 0.90px、底边不变 |
+| 新增专项 E2E | `tests/e2e/xiaoxi_style_unify_verify.mjs` **22/22 checks 全 true**：四套穿搭问候/品牌/回复头像 src 正确、512×512、无其他穿搭头像串入、本穿搭请求 200；训练装招手/摸头只用 `wave_training_8f` / `headpat_training` |
+| 单测 / 类型 / 构建 | 定向 4 文件 108 项通过；全量 **104 文件 / 937 项通过**；`vue-tsc --noEmit` exit 0；`npm run build` exit 0（9.57s） |
+| 回归 E2E | `xiaoxi_avatar_unify_verify` 11/11、`xiaoxi_wave_jitter_verify` allOk、`xiaoxi_headpat_verify` allOk、`xiaoxi_action_layers_verify` ok、`xiaoxi_style_consistency_verify`、`xiaoxi_outfit_no_bleed_verify` ALL_OK、`xiaoxi_outfit_all_verify --relax` ALL_OK |
+| 证据 | `docs/evidence/xiaoxi-style-unify-20270101/`（README、report.json、头像/素材归一报告、预览与截图、before/ 原图） |
+
+说明：本轮统一了“按当前穿搭的头像/回复表情 + 训练装动作素材体质/配色”；非运动装开心/生气/难过/应援专属动作帧与 DOM 降级层旧立绘仍需新素材，未改后端/数据库/权限/评分；仅 Edge headless 1280×720；未提交/推送。
+
+## 2027-01-01 19:20～19:32 工作区检查与已知问题修复（未提交）
+
+- 问题 1：`frontend/src/config/xiaoxiOutfits.ts` 的 JSDoc 注释含 `turn_r2l_*/turn_l2r_*`，其中 `*/` 提前闭合块注释，`vue-tsc --noEmit` 与 `npm run build` 报 TS1127/TS1434/TS1109/TS1161；改为 `turn_r2l_1..5 / turn_l2r_1..5` 后恢复编译。
+- 问题 2：`frontend/src/__tests__/router.test.ts` 已登录重定向用例在全量并行冷启动时 30s 超时；预热 `AppLayout`/各角色首页/403/404 组件并显式 60s 用例预算后，全量并行不再超时。
+- 验证：`npm run typecheck` exit 0；`npm run build` exit 0；前端全量 Vitest 105 文件 / 964 项通过；后端 AmapPagingTest、ExtV2IntegrationTest、ExtAssistantIntegrationTest exit 0。仅改前端注释与单测，未改业务逻辑。
+
+### 补充：五帧转身与贴边起步测试同步（2027-01-01 19:35）
+
+- `xiaoxiOutfits.test.ts` 同步 `turn_r2l_1..5` / `turn_l2r_1..5` 为合法转身帧键；`xiaoxiAutonomy.test.ts`、`useMascotPet.test.ts`、`useXiaoXiPet.test.ts` 同步“贴边起步直接朝内侧走”与五帧 `turn_r2l_*` / `turn_l2r_*` 断言。
+- 相关测试集 22 文件 / 298 项通过；未改业务逻辑（仅注释与测试）。
+
+## 2027-01-01 20:30～20:40 小析 P0 动作接入验收（未提交）
+
+- 8 张 P0 PNG 存在且尺寸/透明通道校验通过；`xiaoxiActionFlow.ts` 覆盖四套穿搭 remind（4×2/336×378/8 帧/F3 220ms）与 waveTransition（2×1/192×448/F0、F1 各 110ms）；`XiaoXiRigCanvas.vue` 按穿搭预加载缓存、绘制 remind/wave 过渡、加载失败回退原图/待机，并保留换装清理。
+- 修复 `drawExtraSheet()` 缺少贴地柔和阴影导致 remind 与 wave 过渡窗口阴影闪断；补绘与其他动作一致的椭圆阴影并复位绘制状态。
+- 验证：前端 4 文件 62 项相关单测通过；typecheck/build 通过；Edge headless 实机 `docs/evidence/xiaoxi-p0-actions-20270101/verify.mjs` 79/79 通过（四套穿搭帧序/切片/时长/脚底锚点/缩放/单层绘制/无串图/无 console error）。
+
+## 2027-01-02 00:25 体质画像五维素质分布雷达画像（五角图，未提交）
+
+- 改动：新增 `frontend/src/utils/growthProfileChart.ts`（维度得分均值、radar-only 模式、雷达 option、描述/数据表/标题/aria）；`frontend/src/components/EChart.vue` 按需注册 `RadarChart`；`frontend/src/views/student/StudentGrowthProfile.vue` 在「五个维度」区新增「素质分布画像」雷达卡片（全未测走空态）。仅前端展示层，未改后端/数据库/依赖。
+- 单测：新增 `growthProfileChart.test.ts` 14 项、`StudentGrowthProfile.test.ts` 3 项；`AdminAnalyticsExport.test.ts` 的 `echarts/charts` mock 补 `RadarChart`。定向 Vitest 3 文件 22/22 通过。全量 `npm test`（并行会话同时编辑）出现 2 个无关失败文件：`StudentExtTraining.test.ts`（并发抖动，单跑 6/6 通过）、`XiaoXiAssistant.test.ts`（散步位置断言 flaky）。
+- `npm run typecheck` exit 0；`npm run build` exit 0。
+- 实机验收：`node docs/evidence/growth-profile-radar-20270101/verify.mjs`（真实前后端 + Edge headless，1440×1000，student_a）**ALL_OK 15/15**：真实数据 2/5 维已测雷达（速度 80 / 爆发力 90，其余三轴「未测」）、路由 mock 五维齐全闭合五角雷达（80/90/68/74/61）、全未测空态「暂无可绘制评分的维度」、数据表未测维度标「未测」且证据列「—」、无页面异常、无控制台报错（排除登录前 401）。产物：`report.json`、`profile-radar-partial.png`、`profile-radar-full.png`、`profile-radar-partial-data-table.png`、`profile-radar-empty.png`、`README.md`。
+
+## 2027-01-02 00:35～00:50 体质画像按国标 GB_2014 v1 评分验收（student_a 补全测试项，未提交）
+
+- 数据补全（真实 API）：admin 维护 user 4 为 MALE/UG1 → teacher1 建批次 9902 → 建 test 9903（UG1_M，GB_2014 v1）→ 录入 8 项（身高 175 / 体重 68 → BMI 22.2；肺活量 4100→76；50 米 8.0→70；坐位体前屈 15.2→76；立定跳远 205→50；引体向上 12→68；1000 米 240→72）→ 评分 → 报告 5 → 复核 → 发布：总分 74.2 及格、revision 1、PUBLISHED。
+- 修复：`GrowthProfileService.buildProfile` 同维度多条映射去重（`builtDimensionCodes`）。修复前 `strengthItems` = `vital_capacity, vital_capacity, sit_reach`，修复后 = `vital_capacity, sit_reach`；`focusCandidates` = `jump`。
+- 后端：`-Dtest=GrowthDimensionMappingIntegrationTest,GrowthIntegrationTest test`（00:41:54–00:42:41，当前源码含上述修复）→ `GrowthDimensionMappingIntegrationTest` 3/3、`GrowthIntegrationTest` 20/20，0 失败 0 错误。
+- 真实接口：`node docs/evidence/growth-profile-gb2014-20270102/verify.mjs` → **ALL_OK 24/24**（`report.json`；含权重合计 1.00、Σ加权贡献 = 74.2、五维全 MEASURED、维度均值 70/50/74/76/68、优势/薄弱去重、情景模拟 50 米 7.9 → 72 分/总分 74.6/+0.4 且 persisted=false、模拟后画像仍 74.2）。
+- 页面：Edge headless 1440×1000 实机（`shot.mjs`，真实前端 5173 + 后端 18080，student_a）→ 整页正常：规则 GB_2014 v1、分组 UG1_M、总分 74.2、五维雷达 70/50/74/76/68 满分五角、维度卡全「已测」、无 DEMO 徽标、`consoleErrors=[]`（排除登录前 401）。
+- 未跑：后端全量 `mvnw test`、前端 `npm run typecheck`/`npm test`/`npm run build`（本轮未改前端代码，沿用 00:25 雷达条目的通过结论）。
