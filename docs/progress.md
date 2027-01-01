@@ -4732,3 +4732,9 @@ Edge 虚构会话实测手动模式与预设都在约 10 秒自动归边。XiaoX
 - **需求**：体质画像页五个能力维度卡片及身体形态卡片右上角状态区原为「已测」在上、「评分依据」在下，按截图红框要求上下调换为「评分依据」在上、「已测」在下。
 - **实现**：`frontend/src/views/student/StudentGrowthProfile.vue` 将能力维度卡片与身体形态卡片的 `.dim-card__aside` 内部节点顺序调整为先渲染 `.dim-card__basis`（PageHelpTip「评分依据」），后渲染状态 `el-tag`；沿用原 flex column 右对齐布局，不改其他结构、数值行与移动端规则。
 - **测试与验收**：`StudentGrowthProfile.test.ts` 更新用例断言标题/布局顺序（能力维度与身体形态 aside 首个子节点为评分依据、末个子节点为状态标签），6/6 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 实测六个 `.dim-card__aside` 子节点顺序均为 `dim-card__basis → el-tag`；截图 `docs/evidence/profile-dim-basis-top-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 训练计划页新增「完整训练计划」滚动区查看全部计划周课次（未提交）
+
+- **需求**：训练计划页原「本周及下一周课次」只能看到最近计划周的少量课次，需要提供滚动条查看完整计划，不只看最近两条。
+- **实现**：`frontend/src/views/student/StudentGrowthPlan.vue` 新增 `loadCompleteCalendar()`：按历史计划周起始日期收集全部计划周，按后端日历接口 60 天上限分段请求（每段覆盖至计划周起始 +13 天以兼容改期），合并按课次 id 去重并按日期时间升序排序；页面「训练日历」区域改为「完整训练计划」，展示课次总数与全部计划周课次，使用 `.calendar-scroll` 固定最大高度 228px 的纵向滚动容器（两列卡片网格、自定义 8px 滚动条、键盘焦点样式；≤640px 自动单列），顶部课次卡片与历史计划表保持原有操作不变。
+- **测试与验收**：`StudentGrowthPlan.test.ts` 新增完整计划范围与 60 天分段请求 2 个用例，文件 **25/25 通过**；`npx vue-tsc --noEmit`、`npm run build` 通过。Edge headless 真实登录 `student_a` 实测加载全部 8 个计划周课次（含 01-26、01-28、02-02、02-04），滚动容器 `clientHeight=228`、`scrollHeight=382`，滚动条可滚至底部（`scrollTop=154`）；截图 `docs/evidence/full-plan-scroll-20270102/full-plan-scroll-top.png`、`full-plan-scroll-bottom.png`、`full-plan-page.png`。未改后端/数据库，未提交、未推送。
