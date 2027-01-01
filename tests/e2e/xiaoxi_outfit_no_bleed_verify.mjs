@@ -4,7 +4,7 @@
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-const OUT = 'C:/Users/ASUS/Desktop/Health Check/docs/evidence/xiaoxi-outfits-20261231/no-bleed'
+const OUT = 'C:/Users/ASUS/Desktop/Health Check/logs/xiaoxi-current/no-bleed'
 mkdirSync(OUT, { recursive: true })
 const BASE = 'http://127.0.0.1:5173'
 const EDGE = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
@@ -124,7 +124,7 @@ await rightClickMenu('outfit')
 await page.locator('.xiaoxi-pet-menu__outfit[data-outfit="rest"]').click()
 // 4 套精灵图在初始化阶段已一起预加载，切换时直接命中缓存，不重复发请求
 await page.waitForTimeout(700)
-await snapshot('06-rest-idle')
+await snapshot('06-rest-leisure')
 await dragBy(-100, -60)
 await snapshot('07-rest-dragging')
 await page.mouse.up()
@@ -132,12 +132,12 @@ await page.mouse.up()
 await browser.close()
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 // 休息/睡觉模式：学习服专属 20 帧睡眠雪碧图（Bitmap:1120x896）或通用 16 帧睡觉雪碧图（Bitmap:1344x1512）；
-// 运动休闲模式使用喝水/拉伸雪碧图（Bitmap:1344x756）；其余状态仍只允许当前穿搭精灵图（Bitmap:1600x800）
+// 学习装运动休闲模式使用高清喝水/拉伸雪碧图（Bitmap:2688x1512）；其余状态仍只允许当前穿搭精灵图（Bitmap:1600x800）
 const failedNames = Object.entries(report.checks)
   .filter(([, info]) => {
     const okSources = Object.keys(info.sources).every((s) => s === 'Bitmap:1600x800'
       || (info.activity === 'rest' && (s === 'Bitmap:1120x896' || s === 'Bitmap:1344x1512'))
-      || (info.activity === 'leisure' && s === 'Bitmap:1344x756'))
+      || (info.activity === 'leisure' && s === (info.outfit === 'rest' ? 'Bitmap:1344x756' : 'Bitmap:2688x1512')))
     return !okSources || info.visible < 100
   })
   .map(([name]) => name)

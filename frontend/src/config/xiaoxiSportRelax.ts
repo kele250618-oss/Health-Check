@@ -1,8 +1,9 @@
+import type { XiaoXiOutfitPackId } from './xiaoxiOutfits'
 /**
  * 小析桌宠「运动休闲」干净关键帧动画（喝水 → 擦嘴 → 举臂侧向拉伸 → 放松）配置与一次性状态机。
  *
  * 素材来源：
- * - 使用 `frontend/public/assets/relax/xiaoxi_relax_sheet.png`（4 列 × 2 行，1344×756 RGBA）
+ * - 运动、训练、学习用各自 2x 高清图，休息装使用 `frontend/public/assets/relax/xiaoxi_relax_sheet.png`（4 列 × 2 行，1344×756 RGBA）
  *   及其 8 张干净关键帧 `relax_0..7.png`（单格 336×378，脚底基线 y=370，锚点 0.5/1.0）；
  * - 不再使用 RIFE 补间帧：旧 40 帧补间存在水瓶/手部黑块穿模与白边残影，已整体弃用；
  * - 动画由 8 张全不透明干净关键帧按一次性时间轴播放（合计 5600ms），并在 Canvas 渲染层用
@@ -135,7 +136,7 @@ export function resolveXiaoXiSportRelaxMotion(
   const elapsed = Number.isFinite(frameElapsedMs) ? Math.max(0, frameElapsedMs) : 0
   const index = Math.max(0, Math.min(XIAO_XI_SPORT_RELAX_FRAME_COUNT - 1, Math.trunc(Number.isFinite(frameIndex) ? frameIndex : 0)))
   const t = Math.max(0, Math.min(1, elapsed / duration))
-  const settle = easeOutCubic(elapsed / 180)
+  const settle = index === 0 ? easeOutCubic(elapsed / 180) : 1
   const breathe = Math.sin(t * Math.PI)
   let offsetX = 0
   let offsetY = 0
@@ -297,19 +298,22 @@ export interface LoadedXiaoXiSportRelaxSheet {
   image: CanvasImageSource & { width: number; height: number }
 }
 
-export function xiaoXiSportRelaxSheetUrl(): string {
+export function xiaoXiSportRelaxSheetUrl(id: XiaoXiOutfitPackId = 'rest'): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+  if (id !== 'rest') return base + '/assets/relax/' + id + '.png?v=1'
   const clean = XIAO_XI_SPORT_RELAX_SHEET.url.replace(/^\/+/, '')
   return `${base}/${clean}`
 }
 
-let relaxSheetPromise: Promise<LoadedXiaoXiSportRelaxSheet | null> | null = null
+const sheets = new Map<XiaoXiOutfitPackId, Promise<LoadedXiaoXiSportRelaxSheet | null>>()
 
-export function loadXiaoXiSportRelaxSheet(): Promise<LoadedXiaoXiSportRelaxSheet | null> {
+export function loadXiaoXiSportRelaxSheet(id: XiaoXiOutfitPackId = 'rest'): Promise<LoadedXiaoXiSportRelaxSheet | null> {
   if (import.meta.env.MODE === 'test') return Promise.resolve(null)
-  if (relaxSheetPromise) return relaxSheetPromise
-  const url = xiaoXiSportRelaxSheetUrl()
-  relaxSheetPromise = (async (): Promise<LoadedXiaoXiSportRelaxSheet | null> => {
+  const cached = sheets.get(id)
+  if (cached) return cached
+  const url = xiaoXiSportRelaxSheetUrl(id)
+  const scale = id === 'rest' ? 1 : 2
+  const pending = (async (): Promise<LoadedXiaoXiSportRelaxSheet | null> => {
     try {
       if (typeof createImageBitmap === 'function') {
         const res = await fetch(url, { cache: 'force-cache' })
@@ -331,13 +335,27 @@ export function loadXiaoXiSportRelaxSheet(): Promise<LoadedXiaoXiSportRelaxSheet
       return null
     }
   })().then((result) => {
-    if (!result) relaxSheetPromise = null
+    if (!result || result.image.width !== 1344 * scale || result.image.height !== 756 * scale) {
+      sheets.delete(id)
+      return null
+    }
     return result
   })
-  return relaxSheetPromise
+  sheets.set(id, pending)
+  return pending
 }
 
 /** 仅测试使用：清空加载缓存。 */
 export function resetXiaoXiSportRelaxSheetLoaderForTest(): void {
-  relaxSheetPromise = null
+  sheets.clear()
+}
+
+// 借用擦嘴末段和伸展开头，保留完整 5600ms 时间线。
+export function resolveBottlePlacementStep(frame: number, elapsed: number): number | null {
+  if (frame === 3 && elapsed >= 280) {
+    if (elapsed < 420) return 0
+    if (elapsed < 560) return 1
+    return 2
+  }
+  return frame === 4 && elapsed < 180 ? 3 : null
 }

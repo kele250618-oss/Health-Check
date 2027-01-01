@@ -4282,3 +4282,23 @@ Edge 虚构会话实测手动模式与预设都在约 10 秒自动归边。XiaoX
 - **改动**（仅 3 个前端文件）：`XiaoXiRigCanvas.vue` 增加 `canAnimate/suspendRenderLoop/syncRenderLoop/onVisibilityChange`：抽屉/隐藏/收边/后台取消 rAF、只清屏一次，恢复可见时重启并重置 `lastFrameTs`、回前台重新 `resize()` 缓存；`actionDtMs=dtMs` 统一 ≤50ms；缓存视口/DPR。`useXiaoXiPet.ts`：64 帧循环改 rAF + 独立 `loopElapsedMs` 累加器（dt 钳制 50ms）；`canvasMotion.align()` 仅在 x/y/scale 变化时写变量，transform 仅在首次/缩放变化/非 var 模板时重写。`PetCanvasRenderer.vue`：旧同步引擎在抽屉/隐藏/收边/后台取消 rAF，恢复可见时重启（可见时 FSM 同步与调试能力保持）。保留 `walkController`、`useMascotPet`、`placement` 的 dt 位移/translate3d 定位与原生左右帧；无新增依赖，未改后端/数据库/权限/评分/AI 抽屉布局。
 - **验证**：`vue-tsc --noEmit` exit 0；全量 Vitest **103 文件 / 916 项通过**；`vite build` exit 0（10.21s）。E2E：`xiaoxi_walk_sync_verify` ALL_OK（首跑偶发第 2 次转身被截断，重跑通过）、`xiaoxi_outfit_no_bleed_verify` ALL_OK、`xiaoxi_action_layers_verify` allOk、`xiaoxi_outfits_verify` 通过。临时性能探针（已删除）：待机/散步 DPR2 均 60fps、0 帧 >25ms、0 long task；散步 `getBoundingClientRect=0`、`LayoutCount=0`，5s 仅 300 次 `--xiaoxi-pet-x` 写入；4× CPU 降速下 rAF 回调总耗时 317ms/5s（原同探针 498ms）；抽屉打开与模拟后台期间 rAF=0、清屏/绘制=0，恢复后 180 次 rAF/1.5s、x 以约 100px/s 续走无跳变。
 - **已知边界**：`xiaoxi_calm_sleep_relax_size_verify.mjs` 当前有 4 项失败（relax/sleep 绘制矩形带小数、relax 站立高 114 vs calm 112），来自前一轮待机/放松呼吸缓动微动（绘制 transform 带小数），非本轮 rAF 生命周期/去重改动；`xiaoxi_once_patrol.mjs` 仍按已废弃 40 帧 relax/旧睡眠序列断言，已过时。仅 Edge headless 1280×720；未改后端/数据库/权限/评分/AI 抽屉布局；未推送。
+
+## 2027-01-01 小析四套休闲喝水动作
+- 核对下载目录六张透明 PNG，运动、训练、学习选 2688×1512 版本，休息沿用 1344×756。按穿搭预取及缓存，脚底对齐，拉伸时水瓶独立定位，取消逐格缩小和摸头跨装回退，坠落时动作让位。
+- vue-tsc 通过，相关 Vitest 21 文件 268 项通过。本机 Vite + Edge 无头、模拟 API，四套穿搭 72 项、喝水序列 12 项（--relax）、跨装 7 项及摸头按钮通过。截图与报告见 docs/evidence/xiaoxi-relax-outfits-20270101。
+- 限制：八格源图缺少手放瓶的完整中间姿势，落瓶使用缓动。训练装挥手和摸头原画上衣色块仍有差异，训练装睡眠沿用程序化姿态。未更改后端或数据库。
+
+## 2027-01-01 小析训练装与放瓶补帧
+- 补齐上一条记录的三处限制。参考用户提供的训练装生成挥手、摸头、训练装独立睡眠图集与四套放瓶图。挥手 8 帧，摸头 16 帧时间线复用接触姿势，训练装睡眠 8 帧按逐帧底边校准。放瓶在擦嘴后插入四步，保持总长 5.6 秒，地面瓶在画面左侧。
+- vue-tsc 通过，相关 Vitest 269 项通过。Edge 无头 + 模拟 API，穿搭与睡醒 74 项、休闲 20 项、训练装摸头按钮实测通过。证据在 docs/evidence/xiaoxi-relax-outfits-20270101。未提交。
+
+## 2027-01-01 14:15 小析助手支持网页任意位置自由悬浮（不再强制置底）
+
+- **问题**：拎起拖拽松手/取消时走 `settleLiftedFall`，无论拖到哪都按重力坠回底部地面基线；巡逻模式也把落点高度重置回底部停靠栏。
+- **改动**：
+  1. `frontend/src/composables/pet/pointer.ts`：移除底部坠落 settle 逻辑与 `ASSISTANT_LIFT_FALL_GRAVITY`；新增 `settleLiftedInPlace()`，松手 / pointercancel / 失焦 / 页面隐藏统一在当前落点（钳制视口内）原地定格并写入站位记忆（`xiaoxi.fab.position.v1`，含 x/y）；巡逻模式调用 `base.setPatrolAnchor(dropped.x, dropped.y)` 把落点高度设为新的水平巡逻轨道，底部停靠栏仅在贴底时显示；`liftFalling` 保留字段兼容恒为 false；保留轻微 landing 微回弹与 reduced-motion 兼容。
+  2. `frontend/src/composables/pet/placement.ts`：巡逻悬浮时边缘标签/隐藏恢复位置与角色当前脚底高度对齐（贴底时仍为右下安全线）；初始化与进入巡逻沿用已保存的任意高度。
+  3. `frontend/src/components/__tests__/XiaoXiAssistant.test.ts`：更新松手/取消/失焦/侧边拖出等断言为原地停留并持久化；新增「散步模式拖到任意高度继续水平散步」集成用例。
+  4. `docs/前端桌宠useXiaoXiPet模块拆分说明.md`：同步 pointer/placement 说明。
+- **验证**：`npm run typecheck` exit 0；`XiaoXiAssistant.test.ts` 83 项、`useXiaoXiPet / useMascotPet / PetCanvasRenderer` 60 项、睡眠/穿搭/行动流 38 项全部通过；`npm run build -- --emptyOutDir false` exit 0；Edge headless 实测：自由模式 (700,420) 拖到 (360,180) 松手停留并刷新保持；巡逻模式拖到 y=300 松手后停留在 y=300 水平散步（CSS 横坐标 1276→956），底部停靠栏/`assistant-patrol-on` 释放，刷新后仍保持 y=300；0 page error。
+- **边界**：仅改小析桌宠指针/位置与单测/说明，未改后端、数据库、生成脚本，未提交/推送；开发服务器 5173 已热更新本改动。

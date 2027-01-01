@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "01-study-idle": {
+      "outfit": "study",
+      "activity": "none",
+      "sources": {
+        "Bitmap:1600x800": 16
+      },
+      "visible": 4490
+    },
+    "02-study-dragging": {
+      "outfit": "study",
+      "activity": "none",
+      "sources": {
+        "Bitmap:1600x800": 15
+      },
+      "visible": 4026
+    },
+    "03-study-after-drag": {
+      "outfit": "study",
+      "activity": "none",
+      "sources": {
+        "Bitmap:1600x800": 15
+      },
+      "visible": 4564
+    },
+    "04-study-rest": {
+      "outfit": "study",
+      "activity": "rest",
+      "sources": {
+        "Bitmap:1120x896": 16
+      },
+      "visible": 4977
+    },
+    "05-study-leisure": {
+      "outfit": "study",
+      "activity": "leisure",
+      "sources": {
+        "Bitmap:2688x1512": 15
+      },
+      "visible": 4229
+    },
+    "06-rest-leisure": {
+      "outfit": "rest",
+      "activity": "leisure",
+      "sources": {
+        "Bitmap:1344x756": 16
+      },
+      "visible": 4393
+    },
+    "07-rest-dragging": {
+      "outfit": "rest",
+      "activity": "leisure",
+      "sources": {
+        "Bitmap:1600x800": 15
+      },
+      "visible": 4042
+    }
+  },
+  "legacySources": [],
+  "badResponses": [],
+  "consoleErrors": []
+}

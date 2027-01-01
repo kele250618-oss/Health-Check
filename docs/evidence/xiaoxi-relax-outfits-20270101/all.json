@@ -1,0 +1,1099 @@
+{
+  "sizeToPack": {
+    "519469": "training",
+    "519617": "rest",
+    "540167": "review",
+    "745137": "sport"
+  },
+  "checks": [
+    {
+      "name": "sport-idle",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "wave-sport"
+      ],
+      "visible": 4331,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-drag-grab",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4325,
+      "sources": {
+        "pack:745137": 13
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-drag-left",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4326,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-drag-right",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4330,
+      "sources": {
+        "pack:745137": 13
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-drag-hover",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4324,
+      "sources": {
+        "pack:745137": 13
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-after-drop",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4370,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sleep-sport"
+      ],
+      "visible": 6325,
+      "sources": {
+        "pack:1932392": 14
+      },
+      "outfit": "sport",
+      "activity": "rest"
+    },
+    {
+      "name": "sport-rest-drag-grab",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sleep-sport",
+        "sport"
+      ],
+      "visible": 4334,
+      "sources": {
+        "pack:1932392": 3,
+        "pack:745137": 11
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest-drag-left",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4325,
+      "sources": {
+        "pack:745137": 13
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest-drag-right",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4333,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest-drag-hover",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4324,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest-after-drop",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4375,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest-switch-away",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "wave-training",
+        "training"
+      ],
+      "visible": 4250,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 11,
+        "pack:519469": 3
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "sport-rest-switch-back",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4315,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-leisure",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "relax-sport"
+      ],
+      "visible": 4238,
+      "sources": {
+        "pack:5515252": 13
+      },
+      "outfit": "sport",
+      "activity": "leisure"
+    },
+    {
+      "name": "sport-patrol",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 3260,
+      "sources": {
+        "pack:745137": 13
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-patrol-turn",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 3293,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "sport-nav-home",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "sport"
+      ],
+      "visible": 4358,
+      "sources": {
+        "pack:745137": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "training-idle",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "wave-training"
+      ],
+      "visible": 3902,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-drag-grab",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "wave-training",
+        "training"
+      ],
+      "visible": 3900,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_training_8f.png": 2,
+        "pack:519469": 12
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-drag-left",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3901,
+      "sources": {
+        "pack:519469": 13
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-drag-right",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3899,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-drag-hover",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3902,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-after-drop",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 4293,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-asleep",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "sleep-training"
+      ],
+      "visible": 5301,
+      "sources": {
+        "pack:2217125": 14
+      },
+      "outfit": "casual",
+      "activity": "rest"
+    },
+    {
+      "name": "training-sleep-wake",
+      "resolved": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "training-rest",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "sleep-training"
+      ],
+      "visible": 4118,
+      "sources": {
+        "pack:2217125": 14
+      },
+      "outfit": "casual",
+      "activity": "rest"
+    },
+    {
+      "name": "training-rest-drag-grab",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "sleep-training",
+        "training"
+      ],
+      "visible": 3912,
+      "sources": {
+        "pack:2217125": 3,
+        "pack:519469": 10
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-rest-drag-left",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3899,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-rest-drag-right",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3899,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-rest-drag-hover",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3902,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-rest-after-drop",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 4250,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-rest-switch-away",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "wave-sport"
+      ],
+      "visible": 4364,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "training-rest-switch-back",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 4336,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-leisure",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "relax-training"
+      ],
+      "visible": 4202,
+      "sources": {
+        "pack:5473505": 14
+      },
+      "outfit": "casual",
+      "activity": "leisure"
+    },
+    {
+      "name": "training-patrol",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3152,
+      "sources": {
+        "pack:519469": 14
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-patrol-turn",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 3344,
+      "sources": {
+        "pack:519469": 13
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "training-nav-home",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "training"
+      ],
+      "visible": 4326,
+      "sources": {
+        "pack:519469": 13
+      },
+      "outfit": "casual",
+      "activity": "none"
+    },
+    {
+      "name": "review-idle",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "wave-review"
+      ],
+      "visible": 4441,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_review_8f.png": 15
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-drag-grab",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "wave-review",
+        "review"
+      ],
+      "visible": 4037,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_review_8f.png": 3,
+        "pack:540167": 10
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-drag-left",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4045,
+      "sources": {
+        "pack:540167": 13
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-drag-right",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4043,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-drag-hover",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4044,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-after-drop",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4590,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "sleep-review"
+      ],
+      "visible": 4908,
+      "sources": {
+        "pack:1013022": 14
+      },
+      "outfit": "study",
+      "activity": "rest"
+    },
+    {
+      "name": "review-rest-drag-grab",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "sleep-review",
+        "review"
+      ],
+      "visible": 4042,
+      "sources": {
+        "pack:1013022": 3,
+        "pack:540167": 11
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest-drag-left",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4046,
+      "sources": {
+        "pack:540167": 13
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest-drag-right",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4045,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest-drag-hover",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4048,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest-after-drop",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4569,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest-switch-away",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "wave-sport"
+      ],
+      "visible": 4364,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "review-rest-switch-back",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4488,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-leisure",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "relax-review"
+      ],
+      "visible": 4231,
+      "sources": {
+        "pack:5557755": 14
+      },
+      "outfit": "study",
+      "activity": "leisure"
+    },
+    {
+      "name": "review-patrol",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 3198,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-patrol-turn",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 3400,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "review-nav-home",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "review"
+      ],
+      "visible": 4586,
+      "sources": {
+        "pack:540167": 14
+      },
+      "outfit": "study",
+      "activity": "none"
+    },
+    {
+      "name": "rest-idle",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "wave-rest",
+        "rest"
+      ],
+      "visible": 4363,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_rest_8f.png": 12,
+        "pack:519617": 2
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-drag-grab",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4028,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-drag-left",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4038,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-drag-right",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4037,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-drag-hover",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4025,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-after-drop",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4459,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "sleep-rest"
+      ],
+      "visible": 4061,
+      "sources": {
+        "pack:1031298": 14
+      },
+      "outfit": "rest",
+      "activity": "rest"
+    },
+    {
+      "name": "rest-rest-drag-grab",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "sleep-rest",
+        "rest"
+      ],
+      "visible": 4039,
+      "sources": {
+        "pack:1031298": 4,
+        "pack:519617": 10
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest-drag-left",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4037,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest-drag-right",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4037,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest-drag-hover",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4025,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest-after-drop",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4473,
+      "sources": {
+        "pack:519617": 13
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest-switch-away",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "wave-sport"
+      ],
+      "visible": 4364,
+      "sources": {
+        "http://127.0.0.1:5173/characters/xiaoxi/actions/wave_sport_8f.png": 14
+      },
+      "outfit": "sport",
+      "activity": "none"
+    },
+    {
+      "name": "rest-rest-switch-back",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4383,
+      "sources": {
+        "pack:519617": 15
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-leisure",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "relax-rest"
+      ],
+      "visible": 4208,
+      "sources": {
+        "pack:894018": 14
+      },
+      "outfit": "rest",
+      "activity": "leisure"
+    },
+    {
+      "name": "rest-patrol",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 3178,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-patrol-turn",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 3392,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    },
+    {
+      "name": "rest-nav-home",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "rest"
+      ],
+      "visible": 4461,
+      "sources": {
+        "pack:519617": 14
+      },
+      "outfit": "rest",
+      "activity": "none"
+    }
+  ],
+  "panelImages": [
+    {
+      "pack": "sport",
+      "outfit": "sport",
+      "srcs": [
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+      ]
+    },
+    {
+      "pack": "training",
+      "outfit": "casual",
+      "srcs": [
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+      ]
+    },
+    {
+      "pack": "review",
+      "outfit": "study",
+      "srcs": [
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+      ]
+    },
+    {
+      "pack": "rest",
+      "outfit": "rest",
+      "srcs": [
+        "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+      ]
+    }
+  ],
+  "badResponses": [],
+  "consoleErrors": []
+}

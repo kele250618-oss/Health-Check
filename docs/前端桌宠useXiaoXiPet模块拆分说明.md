@@ -43,13 +43,13 @@
 ### 3.2 `pet/placement.ts`（位置与巡逻停靠钳制）
 - 巡逻节奏：`clearPatrolCycleTimers`、`schedulePatrolWalk`、`patrolCycleEligible`、`watch([patrolCycleEligible, interactionPaused])`；`patrolIdle` ref 由主文件持有并注入（`paused` 需要）。
 - 派生位置/样式：`patrolStyleActive`、`visualPosition`、`visualSize`、`fabDocked`、`fabStyle`、`fabClassNames`、`setLastEdgeY`、`petTrackLeft`、`activeBounds`。
-- 初始化：巡逻锚点进入停靠栏；隐藏态恢复为右侧边缘标签（`isAssistantPatrolEnabled` 分支与落点）。
+- 初始化：巡逻锚点按已保存站位（横坐标 + 任意高度）进入水平巡逻轨道；隐藏态恢复为右侧边缘标签（`isAssistantPatrolEnabled` 分支与落点，巡逻悬浮时与角色脚底对齐）。
 - 钳制/操作：`restoreHomeStaging`、`clampPositionToViewport`、`setScale`、`togglePatrolMode`、`collapseToEdge`、`returnFromEdge`、`dockToCorner`、`hidePet`、`restorePet`。
 - 视口/观察：`handleWindowResize`、`observeMainBounds`、`watch(base.patrolMode)`、`watch(base.hidden)`、last-x 防抖 watch、`window resize` 监听、`dispose`（清巡逻/last-x 定时器、保存 last-x、断开 ResizeObserver、移除 resize）。
 - 与 pointer 的协作：通过 `getPointer()` 前向调用 `cancelSettle` / `disarmDoubleClick` / `clearHoldTimer` / `cancelActiveDrag` / `leaveHoverState`（运行期调用，初始化阶段不依赖 pointer）。
 
 ### 3.3 `pet/pointer.ts`（拖拽与指针交互）
-- 落栏回弹：`SettleState`、`landing`、`clearLandingTimer`、`triggerLandingBounce`、`clearSettleHandles`、`cancelSettle`、`applyDockResult`、`settleToBottomDock`（含原重力加速 + 72% 处回弹曲线）。
+- 自由落点与微回弹：`landing`、`clearLandingTimer`、`triggerLandingBounce`、`cancelSettle`、`settleLiftedInPlace`（松手/取消后停留在当前落点，任意高度自由悬浮；巡逻模式以落点为新高度继续水平散步，并同步本站位记忆；不再强制坠回底部停靠栏）。
 - 拖拽：`dragState`、`clearDragClickGuard`、`cleanupDragListeners`、`clearHoldTimer`、`cancelActiveDrag`、`onPointerDown`、`onPointerMove`、`onPointerUp`、`onTouchEnd`（侧边箭头拖出/上下拖/轻触打开）。
 - 双击摸摸头：`ClickWindow`、`currentHitRect`、`insideClickWindow`、`disarmDoubleClick`、`triggerPatFromDoubleClick`、`onSecondPointer`、`onSecondClick`、`armDoubleClick`。
 - 点击/悬停/聚焦：`onClick`、`onHoverStart`、`onHoverEnd`、`onFocus`、`onBlur`、`leaveHoverState`、悬停暂停计时（150ms debounce）、`clickHappy`（ref 仍由主文件持有，保持原「未触发」行为）。

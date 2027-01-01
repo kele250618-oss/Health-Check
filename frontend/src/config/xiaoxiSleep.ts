@@ -16,12 +16,11 @@
  *   enter 0 → 1 → … → 11（每帧 250ms，一次性）→ loop 12 → 13 → 14 → 15 → 12 …（每帧 700ms）
  *   deactivate：进入 wake 从当前 enter 帧（或第 11 帧）逆序回落到 0（每帧 140ms）后自动回到 idle。
  *
- * 休息装（rest）保留旧版 8 帧 4×2 雪碧图（public/assets/sleep/rest/），training 继续走
- * 当前穿搭程序化睡姿——两者共用旧时序（enter 0..4 @520ms、loop 5..7 @800ms、wake 250ms），互不影响。
+ * 休息装（rest）保留旧版 8 帧 4×2 雪碧图（public/assets/sleep/rest/），training 使用独立 8 帧睡眠图——两者共用旧时序（enter 0..4 @520ms、loop 5..7 @800ms、wake 250ms），互不影响。
  *
  * 学习服（study → review）新增 20 帧 5×4 睡眠雪碧图（public/assets/sleep/review/），
  * 独立帧序与时长：enter 0..16 @240ms → loop 17..19 @720ms → wake 从当前帧回落至 0 @100ms。
- * 其他穿搭继续沿用 sport 默认回退 / rest 旧图 / training 程序化睡姿，互不串色。
+ * 其他穿搭继续沿用 sport 默认回退 / rest 旧图 / training 专属睡姿，互不串色。
  */
 
 import { resolveXiaoXiOutfitPackId, type XiaoXiOutfitPackId } from '@/config/xiaoxiOutfits'
@@ -38,6 +37,7 @@ export interface XiaoXiSleepSheetConfig {
   readonly cellWidth: number
   readonly cellHeight: number
   readonly frameCount: number
+  readonly frameBaselines?: readonly number[]
   readonly baselineY: number
   readonly anchor: { readonly x: number; readonly y: number }
   /** 是否叠加渲染层缓入/呼吸微缩放；缺省 true（运动装/休息装兼容），学习服 20 帧设 false。 */
@@ -171,9 +171,9 @@ export const XIAO_XI_REVIEW_SLEEP_TIMING: XiaoXiSleepTimingProfile = {
 }
 
 export type XiaoXiSleepPhase = 'idle' | 'enter' | 'loop' | 'wake'
-export type XiaoXiSleepSheetRoute = 'sport' | 'review' | 'rest' | 'procedural'
+export type XiaoXiSleepSheetRoute = 'sport' | 'review' | 'rest' | 'training' | 'procedural'
 
-/** 按服装绑定的固定睡眠图配置（与 resolveXiaoXiOutfitPackId 对齐；training 为 null 表示走程序化睡姿）。 */
+/** 按服装绑定的固定睡眠图配置（与 resolveXiaoXiOutfitPackId 对齐）。 */
 export interface XiaoXiOutfitSleepProfile {
   readonly packId: XiaoXiOutfitPackId
   readonly route: Exclude<XiaoXiSleepSheetRoute, 'procedural'>
@@ -183,7 +183,17 @@ export interface XiaoXiOutfitSleepProfile {
   readonly standingContentHeight: number
 }
 
+export const XIAO_XI_TRAINING_SLEEP_SHEET: XiaoXiSleepSheetConfig = {
+  ...XIAO_XI_REST_SLEEP_SHEET,
+  url: '/assets/sleep/training.png?v=1',
+  width: 1536, height: 1024, cellWidth: 384, cellHeight: 512, baselineY: 479,
+  frameBaselines: [479, 479, 480, 480, 459, 447, 447, 447],
+  syntheticMotion: false,
+}
+export const XIAO_XI_TRAINING_SLEEP_DRAW_HEIGHT_RATIO = 0.88 * 512 / 443
+
 export const XIAO_XI_OUTFIT_SLEEP_SHEETS = {
+  training: XIAO_XI_TRAINING_SLEEP_SHEET,
   sport: XIAO_XI_SLEEP_SHEET,
   review: XIAO_XI_REVIEW_SLEEP_SHEET,
   rest: XIAO_XI_REST_SLEEP_SHEET,
@@ -214,8 +224,14 @@ export const XIAO_XI_OUTFIT_SLEEP_PROFILES: Readonly<Record<XiaoXiOutfitPackId, 
     drawHeightRatio: XIAO_XI_REST_SLEEP_DRAW_HEIGHT_RATIO,
     standingContentHeight: XIAO_XI_REST_SLEEP_STANDING_CONTENT_HEIGHT,
   },
-  // training 未配置专属雪碧图：回退当前穿搭程序化睡姿，不套用其他服装素材。
-  training: null,
+  training: {
+    packId: 'training',
+    route: 'training',
+    sheet: XIAO_XI_TRAINING_SLEEP_SHEET,
+    timing: XIAO_XI_REST_SLEEP_TIMING,
+    drawHeightRatio: XIAO_XI_TRAINING_SLEEP_DRAW_HEIGHT_RATIO,
+    standingContentHeight: 443,
+  },
 }
 
 /** 解析当前穿搭（支持 study / review / sport / rest / training 等别名）的固定睡眠图配置；无则返回 null。 */
@@ -230,7 +246,7 @@ export function resolveXiaoXiOutfitSleepProfile(
  * - review（含 study）→ 学习服 20 帧 5×4 专属雪碧图；
  * - rest → 休息装旧版 8 帧雪碧图（不破坏休息装逻辑）；
  * - sport 及未知/未命中专属睡姿图的回退 → 运动装 16 帧睡眠雪碧图（默认回退）；
- * - training → 不绑定雪碧图，继续走当前穿搭程序化睡姿（避免跨穿搭套用）。
+ * - training → 训练装 8 帧专属睡姿。
  */
 export function resolveXiaoXiSleepSheetRoute(outfitOrPackId: string | null | undefined): XiaoXiSleepSheetRoute {
   return resolveXiaoXiOutfitSleepProfile(outfitOrPackId)?.route ?? 'procedural'
@@ -259,7 +275,9 @@ export function resolveXiaoXiSleepDrawRect(
   options: XiaoXiSleepDrawRectOptions = {},
 ): XiaoXiSleepDrawRect {
   const sheet = options.sheet ?? XIAO_XI_SLEEP_SHEET
-  const fallbackRatio = sheet === XIAO_XI_REVIEW_SLEEP_SHEET
+  const fallbackRatio = sheet === XIAO_XI_TRAINING_SLEEP_SHEET
+    ? XIAO_XI_TRAINING_SLEEP_DRAW_HEIGHT_RATIO
+    : sheet === XIAO_XI_REVIEW_SLEEP_SHEET
     ? XIAO_XI_REVIEW_SLEEP_DRAW_HEIGHT_RATIO
     : sheet === XIAO_XI_REST_SLEEP_SHEET
       ? XIAO_XI_REST_SLEEP_DRAW_HEIGHT_RATIO

@@ -715,7 +715,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('收起态小气泡可拖动进入拎起，松手重力落回地面基线并记忆位置，不误弹面板，点击仍可展开', async () => {
+  it('收起态小气泡可拖动进入拎起，松手停留在任意落点并记忆位置，不误弹面板，点击仍可展开', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 200 }))
     const wrapper = mountAssistant()
@@ -738,14 +738,18 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await flushPromises()
     expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
 
-    // 松手后重力平滑落回地面基线（x 保持 240，y = 视口高 - 96 - 12），落地后切回底部锚点并写入站位记忆。
-    await vi.advanceTimersByTimeAsync(1200)
-    await nextTick()
+    // 松手后原地停留在拖拽落点 (240, 220)，不再坠回底部基线，并写入站位记忆。
     expect(fab.attributes('data-lifted')).toBe('false')
+    expect(fab.attributes('data-lift-falling')).toBe('false')
+    expect(petX(fab)).toBe(240)
+    expect(petY(fab)).toBe(220)
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY) ?? '{}')).toEqual({
       x: 240,
-      y: window.innerHeight - 96 - 12,
+      y: 220,
     })
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(petY(fab)).toBe(220)
     expect(fab.attributes('style') ?? '').toContain('240px')
 
     await fab.trigger('click')
@@ -769,7 +773,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('按住满 120ms 不移动也进入拎起，松手重力落回地面基线', async () => {
+  it('按住满 120ms 不移动也进入拎起，松手原地定格不坠底', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 300 }))
     const wrapper = mountAssistant()
@@ -791,19 +795,21 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
 
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
-    expect(fab.attributes('data-lift-falling')).toBe('true')
-    await vi.advanceTimersByTimeAsync(1200)
-    await nextTick()
     expect(fab.attributes('data-lifted')).toBe('false')
     expect(fab.attributes('data-lift-falling')).toBe('false')
+    expect(petX(fab)).toBe(200)
+    expect(petY(fab)).toBe(300)
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({
       x: 200,
-      y: window.innerHeight - 96 - 12,
+      y: 300,
     })
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(petY(fab)).toBe(300)
     wrapper.unmount()
   })
 
-  it('拎起拖拽按水平速度切左晃/右晃帧，停住回落闭眼悬停，拖拽不越界且 pointercancel 也重力落地', async () => {
+  it('拎起拖拽按水平速度切左晃/右晃帧，停住回落闭眼悬停，拖拽不越界且 pointercancel 也保持当前落点', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 300 }))
     const wrapper = mountAssistant()
@@ -844,23 +850,28 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(petX(fab)).toBeLessThanOrEqual(window.innerWidth - 96)
     expect(petY(fab)).toBeGreaterThanOrEqual(0)
 
-    // pointercancel 同样进入重力落地，不残留悬空状态。
+    // pointercancel 同样原地定格在当前（已钳制到视口内的）落点，不残留悬空状态。
     window.dispatchEvent(new MouseEvent('pointercancel'))
-    await nextTick()
-    expect(fab.attributes('data-lift-falling')).toBe('true')
-    await vi.advanceTimersByTimeAsync(1300)
     await nextTick()
     expect(fab.attributes('data-lifted')).toBe('false')
     expect(fab.attributes('data-lift-falling')).toBe('false')
-    expect(petY(fab)).toBe(window.innerHeight - 96 - 12)
+    expect(petX(fab)).toBe(window.innerWidth - 96)
+    expect(petY(fab)).toBe(0)
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({
+      x: window.innerWidth - 96,
+      y: 0,
+    })
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(petY(fab)).toBe(0)
     wrapper.unmount()
   })
 
-  it('pointerup 丢失兜底：拖拽拎起中窗口失焦或页面隐藏视同取消重力落地，回前台不误伤', async () => {
+  it('pointerup 丢失兜底：拖拽拎起中窗口失焦或页面隐藏视同取消原地定格落点，回前台不误伤', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 300 }))
 
-    // 场景 1：拎起悬空时窗口失焦（alt-tab / 指针在窗口外松手导致 pointerup 丢失）→ 视同取消，重力落地。
+    // 场景 1：拎起悬空时窗口失焦（alt-tab / 指针在窗口外松手导致 pointerup 丢失）→ 视同取消，原地定格。
     const wrapper = mountAssistant()
     await flushPromises()
     const fab = wrapper.find('.xiaoxi-fab')
@@ -870,21 +881,21 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.attributes('data-lifted')).toBe('true')
     window.dispatchEvent(new Event('blur'))
     await nextTick()
-    expect(fab.attributes('data-lift-falling')).toBe('true')
-    await vi.advanceTimersByTimeAsync(1300)
-    await nextTick()
     expect(fab.attributes('data-lifted')).toBe('false')
     expect(fab.attributes('data-lift-falling')).toBe('false')
-    expect(petY(fab)).toBe(window.innerHeight - 96 - 12)
-    // 失焦兜底后补发的 pointerup 不应产生二次落地或报错。
+    expect(petX(fab)).toBe(260)
+    expect(petY(fab)).toBe(300)
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({ x: 260, y: 300 })
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(petY(fab)).toBe(300)
+    // 失焦兜底后补发的 pointerup 不应产生二次落位或报错。
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
     expect(fab.attributes('data-lifted')).toBe('false')
     wrapper.unmount()
 
-    // 场景 2：页面隐藏（document.hidden=true）时同样兜底；可见时 visibilitychange 不触发取消。
-    // 注意：前一个场景兜底落地后 savePosition 会覆盖 localStorage，这里必须重置起始位置，
-    // 否则宠物已在地面（dropHeight≈0）走贴地直落分支，liftFalling 同步复位，无法断言落地过程。
+    // 场景 2：页面隐藏（document.hidden=true）时同样兜底原地定格；可见时 visibilitychange 不触发取消。
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 300 }))
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
     expect(document.hidden).toBe(true)
@@ -897,10 +908,11 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab2.attributes('data-lifted')).toBe('true')
     document.dispatchEvent(new Event('visibilitychange'))
     await nextTick()
-    expect(fab2.attributes('data-lift-falling')).toBe('true')
-    await vi.advanceTimersByTimeAsync(1300)
-    await nextTick()
     expect(fab2.attributes('data-lifted')).toBe('false')
+    expect(fab2.attributes('data-lift-falling')).toBe('false')
+    expect(petX(fab2)).toBe(260)
+    expect(petY(fab2)).toBe(300)
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({ x: 260, y: 300 })
     wrapper2.unmount()
 
     // 场景 3：document.hidden=false（回前台）时 visibilitychange 不得打断拖拽。
@@ -919,12 +931,12 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab3.attributes('data-lift-falling')).toBe('false')
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
-    // 正常松手进入重力落地：lifted 保持 true 直到落地动画完成，先断言落地中，再推进时间验证最终落位。
-    expect(fab3.attributes('data-lift-falling')).toBe('true')
-    await vi.advanceTimersByTimeAsync(1300)
-    await nextTick()
+    // 正常松手原地定格在当前落点 (260, 300)，不再触发重力落地。
     expect(fab3.attributes('data-lifted')).toBe('false')
     expect(fab3.attributes('data-lift-falling')).toBe('false')
+    expect(petX(fab3)).toBe(260)
+    expect(petY(fab3)).toBe(300)
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toEqual({ x: 260, y: 300 })
     wrapper3.unmount()
 
     // 还原 document.hidden：jsdom 的 hidden getter 在原型上，删除自身覆盖即恢复默认行为；
@@ -971,7 +983,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     await vi.advanceTimersByTimeAsync(1200)
     await nextTick()
     expect(fab.attributes('data-lifted')).toBe('false')
-    expect(petY(fab)).toBe(window.innerHeight - 96 - 12)
+    expect(petY(fab)).toBe(beforeY)
     wrapper.unmount()
   })
 
@@ -1206,7 +1218,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，继续拖动进入拎起，松手重力落回地面基线并重新参与空闲归边', async () => {
+  it('侧边箭头向左拖出恢复可拖拽的动画角色精灵，继续拖动进入拎起，松手原位停留在当前高度并重新参与空闲归边', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 150, y: 180 }))
     const wrapper = mountAssistant()
@@ -1236,13 +1248,15 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(fab.classes()).not.toContain('xiaoxi-fab--dragging')
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
 
-    // 从侧边箭头拖出成为桌宠后进入拎起，松手按重力落回地面基线（x 保持 768，y = 视口高 - 96 - 12）。
+    // 从侧边箭头拖出成为桌宠后进入拎起，松手停留在当前落点（x 保持 768，y 保持 280），不再坠回底部基线。
+    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
+      .toEqual({ x: window.innerWidth - 96 - 160, y: 280 })
     await vi.advanceTimersByTimeAsync(1200)
     await nextTick()
-    expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: window.innerWidth - 96 - 160, y: window.innerHeight - 96 - 12 })
+    expect(petX(fab)).toBe(window.innerWidth - 96 - 160)
+    expect(petY(fab)).toBe(280)
 
-    // 归边空闲计时从松手时重新起算：总计 10 秒时刻才收成侧边箭头（前 1200ms 已等待落地）。
+    // 归边空闲计时从松手时重新起算：总计 10 秒时刻才收成侧边箭头（前 1200ms 仅等待）。
     await vi.advanceTimersByTimeAsync(8_799)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     await vi.advanceTimersByTimeAsync(1)
@@ -1280,7 +1294,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('拖动时不会自动归边，松手重力落回地面基线并重新计时归边，归边不覆盖已记忆的站位', async () => {
+  it('拖动时不会自动归边，松手保持落点并重新计时归边，归边不覆盖已记忆的站位', async () => {
     useCompanionClock()
     window.localStorage.setItem(ASSISTANT_POSITION_STORAGE_KEY, JSON.stringify({ x: 200, y: 200 }))
     const wrapper = mountAssistant()
@@ -1293,20 +1307,86 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     window.dispatchEvent(new MouseEvent('pointerup'))
     await nextTick()
 
-    // 松手后按重力落回地面基线（x=300，y = 视口高 - 96 - 12）并写入站位记忆，落地时切回底部锚点。
-    await vi.advanceTimersByTimeAsync(1200)
+    // 松手后保持在拖拽落点（x=300，y=250）并写入站位记忆，不再坠回底部基线。
     await nextTick()
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: 300, y: window.innerHeight - 96 - 12 })
+      .toEqual({ x: 300, y: 250 })
+    expect(petY(fab)).toBe(250)
+    await vi.advanceTimersByTimeAsync(1200)
+    await nextTick()
+    expect(petY(fab)).toBe(250)
 
-    // 归边倒计时从松手时重新计算：再过 8.8 秒仍未归边，满 10 秒后贴上右侧箭头，且不改写已记忆的站位（前 1200ms 已等待落地）。
+    // 归边倒计时从松手时重新计算：再过 8.8 秒仍未归边，满 10 秒后贴上右侧箭头，且不改写已记忆的站位（前 1200ms 已等待）。
     await vi.advanceTimersByTimeAsync(8_799)
     expect(fab.classes()).not.toContain('xiaoxi-fab--edge')
     await vi.advanceTimersByTimeAsync(1)
     expect(fab.classes()).toContain('xiaoxi-fab--edge')
     expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!))
-      .toEqual({ x: 300, y: window.innerHeight - 96 - 12 })
+      .toEqual({ x: 300, y: 250 })
     wrapper.unmount()
+  })
+
+  it('散步模式下拖到任意高度松手：保留落点高度继续水平散步，不再强制落回底部停靠栏', async () => {
+    const originalWidth = window.innerWidth
+    const originalHeight = window.innerHeight
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 })
+      useCompanionClock()
+      const wrapper = mountAssistant()
+      await flushPromises()
+      await nextTick()
+      const greetingClose = wrapper.find('.xiaoxi-greeting__close')
+      if (greetingClose.exists()) {
+        await greetingClose.trigger('click')
+        await nextTick()
+        await vi.advanceTimersByTimeAsync(0)
+      }
+      const fab = wrapper.get('.xiaoxi-fab')
+      expect(fab.classes()).toContain('xiaoxi-fab--patrol')
+      expect(petY(fab)).toBe(900 - 96 - 8)
+      const beforeX = petX(fab)
+      const beforeY = petY(fab)
+      const dropY = 320
+
+      fab.element.dispatchEvent(new MouseEvent('pointerdown', { button: 0, clientX: 400, clientY: 400, bubbles: true }))
+      window.dispatchEvent(new MouseEvent('pointermove', {
+        clientX: 440,
+        clientY: 400 + (dropY - beforeY),
+        bubbles: true,
+      }))
+      await nextTick()
+      expect(fab.attributes('data-lifted')).toBe('true')
+      window.dispatchEvent(new MouseEvent('pointerup', {
+        clientX: 440,
+        clientY: 400 + (dropY - beforeY),
+        bubbles: true,
+      }))
+      await nextTick()
+
+      // 松手保留悬浮高度 320，不坠回底部；并切换为悬浮巡逻（释放底部停靠栏与 112px 占位）。
+      expect(fab.attributes('data-lifted')).toBe('false')
+      expect(fab.attributes('data-lift-falling')).toBe('false')
+      expect(petY(fab)).toBe(dropY)
+      expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toMatchObject({
+        y: dropY,
+      })
+      expect(fab.classes()).toContain('xiaoxi-fab--patrol')
+      expect(wrapper.find('.xiaoxi-pet-dock').exists()).toBe(false)
+      expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
+
+      // 之后继续在 y=320 高度水平散步，不再回到底部。
+      const settledX = petX(fab)
+      await vi.advanceTimersByTimeAsync(1800)
+      await nextTick()
+      expect(petY(fab)).toBe(dropY)
+      expect(petX(fab)).not.toBe(settledX)
+      expect(petX(fab)).not.toBe(beforeX)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight })
+    }
   })
 
   it('面板展开后无交互满 10 秒自动收回侧边箭头，再次打开保留对话记录', async () => {

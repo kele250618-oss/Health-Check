@@ -198,7 +198,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     'xiaoxi-fab--hovering': hovering.value,
   }))
 
-  // 初始若处于巡逻模式：以当前位置为锚点进入安全停靠栏
+  // 初始若处于巡逻模式：以已保存的站位（横坐标 + 高度）为锚点进入水平巡逻轨道
   if (base.patrolMode.value) {
     base.refreshBounds(ctx.petTrackLeft())
     base.setPatrolAnchor(position.value.x, position.value.y)
@@ -212,7 +212,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       base.reducedMotion.value,
     )
     const hiddenEdgeY = hiddenPatrolLike
-      ? Math.max(0, viewport.value.height - EDGE_TAB.height - 8)
+      ? base.y.value + size.value.height - EDGE_TAB.height
       : homePosition.value.y + size.value.height - EDGE_TAB.height
     edgeTab.value = true
     position.value = clampAssistantPosition(
@@ -320,7 +320,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       options.onInteract?.()
     } else if (nowPatrolling) {
       pendingPatrolExitX = null
-      // 进入巡逻：先取消自由模式可能仍在进行的落体残余，再立刻吸附回停靠栏地面线并刷新巡逻锚点。
+      // 进入巡逻：取消可能残留的拎起/拖拽状态，以当前位置（含任意高度）刷新巡逻锚点。
       ctx.getPointer()?.cancelSettle()
       edgeTab.value = false
       ctx.suggestWardrobeOutfit('patrol', { silent: true })
@@ -363,7 +363,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   }
   /**
    * 空闲归边：收为右侧边缘标签（侧边栏）。
-   * - 巡逻中：贴右下底部安全线（底边距 = 巡逻地面偏移 8px），不再悬浮在旧停靠栏顶部；
+   * - 巡逻中：与当前巡逻落点脚底对齐（贴底时即右下底部安全线，悬浮巡逻时保持对应高度）；
    * - 自由站位：与桌宠脚底（地面线）对齐，保留其垂直位置/箭头拖动记忆，不改写本体站位；
    * - 同时清理悬停态与气泡，避免收起后残留 hover 气泡/悬停动画。
    */
@@ -374,7 +374,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     const edgeSize = { width: baseSize.value, height: EDGE_TAB.height }
     let edgeY: number
     if (base.patrolMode.value) {
-      edgeY = Math.max(0, viewport.value.height - EDGE_TAB.height - 8)
+      edgeY = base.y.value + size.value.height - EDGE_TAB.height
     } else if (edgeTab.value) {
       edgeY = position.value.y
     } else if (lastEdgeY !== null) {

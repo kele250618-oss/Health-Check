@@ -1,0 +1,277 @@
+{
+  "sizeToPack": {
+    "519469": "training",
+    "519617": "rest",
+    "540167": "review",
+    "745137": "sport"
+  },
+  "checks": [
+    {
+      "name": "sport-leisure",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "relax-sport"
+      ],
+      "visible": 4228,
+      "sources": {
+        "pack:5515252": 14
+      },
+      "outfit": "sport",
+      "activity": "leisure"
+    },
+    {
+      "name": "sport-place",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "placement"
+      ],
+      "visible": 4596,
+      "sources": {
+        "http://127.0.0.1:5173/assets/relax/place.png": 14
+      },
+      "outfit": "sport",
+      "activity": "leisure"
+    },
+    {
+      "name": "sport-stretch",
+      "expectedPack": "sport",
+      "passed": true,
+      "resolved": [
+        "relax-sport"
+      ],
+      "visible": 4605,
+      "sources": {
+        "pack:5515252": 28
+      },
+      "outfit": "sport",
+      "activity": "leisure"
+    },
+    {
+      "name": "sport-placement",
+      "resolved": [
+        "39/10",
+        "361/10",
+        "670/10",
+        "976/10"
+      ],
+      "passed": true
+    },
+    {
+      "name": "sport-sequence",
+      "resolved": [
+        "pack:5515252/0",
+        "pack:5515252/1",
+        "pack:5515252/2",
+        "pack:5515252/3",
+        "pack:5515252/4",
+        "pack:5515252/5",
+        "pack:5515252/6",
+        "pack:5515252/7"
+      ],
+      "passed": true
+    },
+    {
+      "name": "training-leisure",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "relax-training"
+      ],
+      "visible": 4202,
+      "sources": {
+        "pack:5473505": 14
+      },
+      "outfit": "casual",
+      "activity": "leisure"
+    },
+    {
+      "name": "training-place",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "placement"
+      ],
+      "visible": 4566,
+      "sources": {
+        "http://127.0.0.1:5173/assets/relax/place.png": 14
+      },
+      "outfit": "casual",
+      "activity": "leisure"
+    },
+    {
+      "name": "training-stretch",
+      "expectedPack": "training",
+      "passed": true,
+      "resolved": [
+        "relax-training"
+      ],
+      "visible": 4527,
+      "sources": {
+        "pack:5473505": 28
+      },
+      "outfit": "casual",
+      "activity": "leisure"
+    },
+    {
+      "name": "training-placement",
+      "resolved": [
+        "39/317",
+        "361/317",
+        "670/317",
+        "976/317"
+      ],
+      "passed": true
+    },
+    {
+      "name": "training-sequence",
+      "resolved": [
+        "pack:5473505/0",
+        "pack:5473505/1",
+        "pack:5473505/2",
+        "pack:5473505/3",
+        "pack:5473505/4",
+        "pack:5473505/5",
+        "pack:5473505/6",
+        "pack:5473505/7"
+      ],
+      "passed": true
+    },
+    {
+      "name": "review-leisure",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "relax-review"
+      ],
+      "visible": 4231,
+      "sources": {
+        "pack:5557755": 14
+      },
+      "outfit": "study",
+      "activity": "leisure"
+    },
+    {
+      "name": "review-place",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "placement"
+      ],
+      "visible": 4665,
+      "sources": {
+        "http://127.0.0.1:5173/assets/relax/place.png": 13
+      },
+      "outfit": "study",
+      "activity": "leisure"
+    },
+    {
+      "name": "review-stretch",
+      "expectedPack": "review",
+      "passed": true,
+      "resolved": [
+        "relax-review"
+      ],
+      "visible": 4586,
+      "sources": {
+        "pack:5557755": 28
+      },
+      "outfit": "study",
+      "activity": "leisure"
+    },
+    {
+      "name": "review-placement",
+      "resolved": [
+        "39/625",
+        "361/625",
+        "670/625",
+        "976/625"
+      ],
+      "passed": true
+    },
+    {
+      "name": "review-sequence",
+      "resolved": [
+        "pack:5557755/0",
+        "pack:5557755/1",
+        "pack:5557755/2",
+        "pack:5557755/3",
+        "pack:5557755/4",
+        "pack:5557755/5",
+        "pack:5557755/6",
+        "pack:5557755/7"
+      ],
+      "passed": true
+    },
+    {
+      "name": "rest-leisure",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "relax-rest"
+      ],
+      "visible": 4208,
+      "sources": {
+        "pack:894018": 13
+      },
+      "outfit": "rest",
+      "activity": "leisure"
+    },
+    {
+      "name": "rest-place",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "placement"
+      ],
+      "visible": 4666,
+      "sources": {
+        "http://127.0.0.1:5173/assets/relax/place.png": 14
+      },
+      "outfit": "rest",
+      "activity": "leisure"
+    },
+    {
+      "name": "rest-stretch",
+      "expectedPack": "rest",
+      "passed": true,
+      "resolved": [
+        "relax-rest"
+      ],
+      "visible": 4555,
+      "sources": {
+        "pack:894018": 28
+      },
+      "outfit": "rest",
+      "activity": "leisure"
+    },
+    {
+      "name": "rest-placement",
+      "resolved": [
+        "39/933",
+        "361/933",
+        "670/933",
+        "976/933"
+      ],
+      "passed": true
+    },
+    {
+      "name": "rest-sequence",
+      "resolved": [
+        "pack:894018/0",
+        "pack:894018/1",
+        "pack:894018/2",
+        "pack:894018/3",
+        "pack:894018/4",
+        "pack:894018/5",
+        "pack:894018/6",
+        "pack:894018/7"
+      ],
+      "passed": true
+    }
+  ],
+  "panelImages": [],
+  "badResponses": [],
+  "consoleErrors": []
+}

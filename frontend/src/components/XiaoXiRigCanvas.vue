@@ -16,14 +16,12 @@ import {
 } from '@/config/xiaoxiOutfits'
 import { clampPetDeltaMs } from '@/pet/PetAnimationFSM'
 import {
+  XIAO_XI_OUTFIT_SLEEP_SHEETS,
+  resolveXiaoXiOutfitSleepProfile,
   XIAO_XI_REST_SLEEP_DRAW_HEIGHT_RATIO,
   XIAO_XI_REST_SLEEP_SHEET,
   XIAO_XI_REST_SLEEP_TIMING,
-  XIAO_XI_REVIEW_SLEEP_DRAW_HEIGHT_RATIO,
-  XIAO_XI_REVIEW_SLEEP_SHEET,
   XIAO_XI_REVIEW_SLEEP_TIMING,
-  XIAO_XI_SLEEP_DRAW_HEIGHT_RATIO,
-  XIAO_XI_SLEEP_SHEET,
   XiaoXiSleepAnimator,
   loadXiaoXiSleepSheet,
   resolveXiaoXiSleepDrawRect,
@@ -39,6 +37,7 @@ import {
   XIAO_XI_SPORT_RELAX_SHEET,
   XiaoXiSportRelaxAnimator,
   loadXiaoXiSportRelaxSheet,
+  resolveBottlePlacementStep,
   resolveXiaoXiSportRelaxFrameCell,
   resolveXiaoXiSportRelaxMotion,
   resolveXiaoXiSportRelaxRequested,
@@ -81,15 +80,13 @@ let actionImages: LoadedXiaoXiActionImages | null = null
 // - rest：旧版 8 帧 4×2 休息装雪碧图；
 // - review（含 study）：学习服 20 帧 5×4 雪碧图，enter 0..16 @240ms → loop 17..19 @720ms → wake 从当前帧 @100ms 回落；
 // - training：不绑定雪碧图，继续走当前穿搭程序化睡姿（沿用旧 8 帧时序）。
-let sleepSheet: LoadedXiaoXiSleepSheet | null = null
-let restSleepSheet: LoadedXiaoXiSleepSheet | null = null
-let reviewSleepSheet: LoadedXiaoXiSleepSheet | null = null
+const sleepSheets = new Map<XiaoXiSleepSheetRoute, LoadedXiaoXiSleepSheet>()
 const sleepAnimator = new XiaoXiSleepAnimator()
 const restSleepAnimator = new XiaoXiSleepAnimator(XIAO_XI_REST_SLEEP_TIMING)
 const reviewSleepAnimator = new XiaoXiSleepAnimator(XIAO_XI_REVIEW_SLEEP_TIMING)
 const sleepSheetLoads = new Set<Exclude<XiaoXiSleepSheetRoute, 'procedural'>>()
 let lastSleepPackId: string | null = null
-let sportRelaxSheet: LoadedXiaoXiSportRelaxSheet | null = null
+const relaxSheets = new Map<string, LoadedXiaoXiSportRelaxSheet>()
 const sportRelaxAnimator = new XiaoXiSportRelaxAnimator()
 /** 本轮运动休闲是否已发起自动结束（防止 activityMode/framePreset 尚未回流时重复清模式）。 */
 let sportRelaxFinishHandled = false
@@ -122,11 +119,14 @@ watch(() => props.pet.framePreset.value, () => {
   elapsed = 0
 }, { flush: 'sync' })
 
-// 换装后睡眠素材路由随之切换（sport 16 帧 / rest 8 帧 / training·review 程序化）：清空两套睡眠动画器与呼吸时钟，
+// 换装后睡眠素材路由随之切换（sport 16 帧 / review 20 帧 / rest 8 帧 / training 程序化）：清空三套睡眠动画器与呼吸时钟，
 // 避免沿用上一套穿搭的帧序或中途相位。
 watch(() => props.pet.outfit?.value, () => {
+  headpatActive = false
+  headpatElapsedMs = 0
   sleepAnimator.reset()
   restSleepAnimator.reset()
+  reviewSleepAnimator.reset()
   sleepMotionClockMs = 0
 })
 
@@ -258,19 +258,12 @@ let sleepMotionClockMs = 0
 function ensureSleepSheetLoaded(route: Exclude<XiaoXiSleepSheetRoute, 'procedural'>): void {
   if (sleepSheetLoads.has(route)) return
   sleepSheetLoads.add(route)
-  const config = route === 'review'
-    ? XIAO_XI_REVIEW_SLEEP_SHEET
-    : route === 'rest'
-      ? XIAO_XI_REST_SLEEP_SHEET
-      : XIAO_XI_SLEEP_SHEET
-  void loadXiaoXiSleepSheet(config).then((loaded) => {
+  void loadXiaoXiSleepSheet(XIAO_XI_OUTFIT_SLEEP_SHEETS[route]).then((loaded) => {
     if (disposed || !loaded) {
       if (!disposed) sleepSheetLoads.delete(route)
       return
     }
-    if (route === 'review') reviewSleepSheet = loaded
-    else if (route === 'rest') restSleepSheet = loaded
-    else sleepSheet = loaded
+    sleepSheets.set(route, loaded)
     ensureRenderLoop()
   })
 }
@@ -302,7 +295,7 @@ function drawSleepFrame(
 ): void {
   const cell = resolveXiaoXiSleepFrameCell(frameIndex, config)
   const rect = resolveXiaoXiSleepDrawRect(x, y, visualSize, { sheet: config, heightRatio })
-  const baselineRatio = config.baselineY / config.cellHeight
+  const baselineRatio = (config.frameBaselines?.[cell.index] ?? config.baselineY) / config.cellHeight
 
   ctx.save()
   ctx.globalAlpha = 1
@@ -509,6 +502,11 @@ function drawSportRelaxShadow(ctx: CanvasRenderingContext2D, x: number, y: numbe
  * - 帧内叠加 60fps 呼吸/落脚缓动/侧倾余摆（围绕脚底锚点），由 rAF 每帧连续绘制；
  * - 仍保持全不透明单层绘制，不做 alpha 交叉淡化，避免叠影与半透明白影。
  */
+// 放瓶原画各行的鞋底并非等距，按实际基线取样，避免相邻行漏入。
+let placement: HTMLImageElement | null = null
+const placementBaseline = { sport: 313, training: 620, review: 928, rest: 1236 }
+const placementCenter = [164, 486, 795, 1101]
+
 function drawSportRelaxFrame(
   ctx: CanvasRenderingContext2D,
   sheet: LoadedXiaoXiSportRelaxSheet,
@@ -533,21 +531,53 @@ function drawSportRelaxFrame(
 
   drawSportRelaxShadow(ctx, x, y, visualSize)
   ctx.save()
-  ctx.translate(x + motion.offsetX, y + motion.offsetY)
-  if (motion.rotation) ctx.rotate(motion.rotation)
-  ctx.scale(motion.scaleX, motion.scaleY)
+  const ratio = sheet.image.width / XIAO_XI_SPORT_RELAX_SHEET.width
+  const still = props.pet.reducedMotion?.value
+  const unit = width / 336
+  const step = resolveBottlePlacementStep(frameIndex, animator.frameElapsedMs)
+  if (placement && step !== null) {
+    const id = resolveXiaoXiOutfitPackId(props.pet.outfit?.value)
+    const bottom = placementBaseline[id]
+    const scale = visualSize * 0.88 / 300
+    ctx.drawImage(placement, placementCenter[step] - 125, bottom - 303, 250, 305,
+      x - 125 * scale, y - 303 * scale, 250 * scale, 305 * scale)
+    ctx.restore()
+    return
+  }
+  // 按双脚中心校正侧倾帧，脚底保持贴地。水杯从第 5 格起独立绘制。
+  const footX = [165, 165, 165, 165, 166, 181, 151, 164][frameIndex]
+  ctx.translate(x + (168 - footX) * unit, y)
+  if (!still) {
+    ctx.rotate(motion.rotation)
+    ctx.scale(motion.scaleX, motion.scaleY)
+  }
+  if (frameIndex >= 4) {
+    // 沿鞋和瓶身之间的透明间隙裁出道具，保留上方手臂。
+    const cut = [217, 237, 207, 216][frameIndex - 4]
+    ctx.beginPath()
+    ctx.rect(-width / 2, -baselineOffset, width, height)
+    ctx.rect((cut - 168) * unit, -baselineOffset + 292 * height / 378, (336 - cut) * unit, 86 * height / 378)
+    ctx.clip('evenodd')
+  }
   ctx.drawImage(
     sheet.image,
-    cell.sx,
-    cell.sy,
-    XIAO_XI_SPORT_RELAX_SHEET.cellWidth,
-    XIAO_XI_SPORT_RELAX_SHEET.cellHeight,
+    cell.sx * ratio,
+    cell.sy * ratio,
+    336 * ratio,
+    378 * ratio,
     -width / 2,
     -baselineOffset,
     width,
     height,
   )
   ctx.restore()
+  if (frameIndex >= 4) {
+    ctx.save()
+    if (!still && frameIndex === 7) ctx.globalAlpha = Math.min(1, Math.max(0, (animator.frameDurationMs - animator.frameElapsedMs) / 180))
+    ctx.drawImage(sheet.image, 218 * ratio, 670 * ratio, 48 * ratio, 86 * ratio,
+      x - 103 * unit, y - 78 * height / 378, 48 * unit, 86 * height / 378)
+    ctx.restore()
+  }
 }
 
 /** 悬停轻晃相位时钟（按钳制后的 dt 累加，掉帧/后台切回不跳相位）。 */
@@ -588,6 +618,8 @@ function drawFrame(nowMs: number) {
   ctx.shadowBlur = 0
   ctx.shadowColor = 'rgba(0, 0, 0, 0)'
   ctx.filter = 'none'
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
   // 所有状态统一使用 ≤50ms 的钳制 dt：后台切回/掉帧后单步最多推进 50ms，不跨多帧、不跳位移、不跳帧。
@@ -631,10 +663,13 @@ function drawFrame(nowMs: number) {
   // 服装一致优先：仅当固定动作素材与当前穿搭完全匹配时才直接用固定图——
   //   wave → 四套穿搭各自 8 帧变体（characters/xiaoxi/actions/wave_{sport,training,review,rest}_8f.png）；
   //   sport/rest 的其它固定动作按各自素材；training / review 的其它动作回退当前穿搭程序化姿态。
-  const actionFrame = !lifted && !isDragging && props.pet.tickActionFlow ? props.pet.tickActionFlow(dtMs) : null
-  if (actionFrame && actionFrame.actionId) {
+  const actionFrame = !lifted && !liftFalling && !isDragging && props.pet.tickActionFlow ? props.pet.tickActionFlow(dtMs) : null
+  if (isDragging || lifted || liftFalling || actionFrame?.actionId ||
+      props.pet.activityMode?.value === 'leisure' || props.pet.activityMode?.value === 'rest') {
     headpatActive = false
     headpatElapsedMs = 0
+  }
+  if (actionFrame && actionFrame.actionId) {
     const actionKind = actionFrame.actionId as XiaoXiOutfitActionKind
     const flow: XiaoXiActionFlowConfig = XIAO_XI_ACTION_LIBRARY[actionFrame.actionId] as XiaoXiActionFlowConfig
     const transitionMs = resolveXiaoXiActionTransitionMs(flow)
@@ -713,7 +748,7 @@ function drawFrame(nowMs: number) {
   // - sport（及未命中专属睡姿图的默认回退）：16 帧 4×4，enter 0→…→11 @250ms → loop 12→13→14→15 @700ms；
   // - rest：旧版 8 帧 4×2 休息装雪碧图；
   // - review（含 study）：学习服 20 帧 5×4，enter 0→…→16 @240ms → loop 17→18→19 @720ms；
-  // - training：不绑定雪碧图，继续当前穿搭程序化睡姿（沿用旧 8 帧时序）。
+  // - training：专属 8 帧图集（沿用旧 8 帧时序）。
   // 退出时 sport/rest 从当前 enter 帧（或最后 enter 帧）逆序回落到首帧；学习服从当前实际帧平稳回落至 0（每帧 100ms）。
   // 换装时重置全部睡眠状态机并动态加载新图集，防止旧穿搭相位/帧号越界套到新图集；
   // 拎起/拖拽/行走/转身期间同时硬重置三套状态机，保留拖拽/坠落/运动放松/reducedMotion 优先级。
@@ -731,24 +766,11 @@ function drawFrame(nowMs: number) {
     : sleepRoute === 'sport'
       ? sleepAnimator
       : restSleepAnimator
-  const activeSleepSheet = sleepRoute === 'review'
-    ? reviewSleepSheet
-    : sleepRoute === 'sport'
-      ? sleepSheet
-      : sleepRoute === 'rest'
-        ? restSleepSheet
-        : null
-  const activeSleepConfig = sleepRoute === 'review'
-    ? XIAO_XI_REVIEW_SLEEP_SHEET
-    : sleepRoute === 'sport'
-      ? XIAO_XI_SLEEP_SHEET
-      : XIAO_XI_REST_SLEEP_SHEET
-  const activeSleepHeightRatio = sleepRoute === 'review'
-    ? XIAO_XI_REVIEW_SLEEP_DRAW_HEIGHT_RATIO
-    : sleepRoute === 'sport'
-      ? XIAO_XI_SLEEP_DRAW_HEIGHT_RATIO
-      : XIAO_XI_REST_SLEEP_DRAW_HEIGHT_RATIO
-  if (isDragging || lifted || walking || turning) {
+  const profile = resolveXiaoXiOutfitSleepProfile(packId)
+  const activeSleepSheet = sleepSheets.get(sleepRoute)
+  const activeSleepConfig = profile?.sheet ?? XIAO_XI_REST_SLEEP_SHEET
+  const activeSleepHeightRatio = profile?.drawHeightRatio ?? XIAO_XI_REST_SLEEP_DRAW_HEIGHT_RATIO
+  if (isDragging || lifted || liftFalling || walking || turning) {
     sleepAnimator.reset()
     restSleepAnimator.reset()
     reviewSleepAnimator.reset()
@@ -797,7 +819,7 @@ function drawFrame(nowMs: number) {
     framePreset: props.pet.framePreset?.value,
     sleeping: sleepRequested,
   })
-  if (isDragging || lifted || walking || turning || !sportRelaxRequested) {
+  if (isDragging || lifted || liftFalling || walking || turning || !sportRelaxRequested) {
     sportRelaxAnimator.reset()
     sportRelaxFinishHandled = false
   } else {
@@ -805,7 +827,7 @@ function drawFrame(nowMs: number) {
     const frame = sportRelaxAnimator.advance(actionDtMs)
     if (frame !== null) {
       // 喝水→拉伸使用 8 帧干净关键帧雪碧图（4×2）＋渲染层 60fps 连续微动，彻底弃用 RIFE 补间穿模帧；
-      // 所有穿搭统一用这套完整动作，避免退回“轻呼吸+水滴”的伪动作；素材加载失败时才回退当前穿搭程序化 relax 姿态。
+      const sportRelaxSheet = relaxSheets.get(packId)
       if (sportRelaxSheet) {
         drawSportRelaxFrame(ctx, sportRelaxSheet, sportRelaxAnimator, x, y, visualSize)
         return
@@ -842,17 +864,20 @@ function drawFrame(nowMs: number) {
       headpatActive = false
       headpatElapsedMs = 0
     } else {
-      headpatElapsedMs += dtMs
-      // 实际使用的雪碧图（当前穿搭优先，缺失回退 sport）；身高比例必须跟随实际用到的素材穿搭。
-      const hpOutfit = headpatSheets.has(packId) ? packId : 'sport'
-      const hpSheet = headpatSheets.get(hpOutfit)
+      const hpSheet = headpatSheets.get(packId)
+      if (!hpSheet && headpatElapsedMs < 500 && outfit) {
+        headpatElapsedMs += dtMs
+        drawOutfitSprite(ctx, outfit, 'idle_1', x, y, visualSize)
+        return
+      }
       if (hpSheet && headpatElapsedMs < HEADPAT_DURATION_MS) {
         previousAction = undefined
         elapsed = 0
         const hpFrame = reducedMotion
           ? 0
           : Math.min(HEADPAT_FRAME_COUNT - 1, Math.floor((headpatElapsedMs / 1000) * HEADPAT_FPS))
-        drawHeadpatFrame(ctx, hpSheet, hpFrame, x, y, visualSize, resolveXiaoXiHeadpatVisualHeightRatio(hpOutfit))
+        headpatElapsedMs += dtMs
+        drawHeadpatFrame(ctx, hpSheet, hpFrame, x, y, visualSize, resolveXiaoXiHeadpatVisualHeightRatio(packId))
         return
       }
       headpatActive = false
@@ -1164,16 +1189,23 @@ watch(
   },
 )
 
+// 仅预取当前穿搭，避免三张高清图与首屏待机图同时争用解码线程。
+function prepareRelaxSheet() {
+  const id = resolveXiaoXiOutfitPackId(props.pet.outfit?.value)
+  if (relaxSheets.has(id)) return
+  void loadXiaoXiSportRelaxSheet(id).then(loaded => {
+    if (disposed || !loaded) return
+    relaxSheets.set(id, loaded)
+    ensureRenderLoop()
+  })
+}
+
+watch(() => props.pet.outfit?.value, prepareRelaxSheet)
 onMounted(() => {
   mounted = true
   pageHidden.value = typeof document !== 'undefined' ? Boolean(document.hidden) : false
   document.addEventListener('visibilitychange', onVisibilityChange)
   sportRelaxAnimator.reset()
-  void loadXiaoXiSportRelaxSheet().then(loaded => {
-    if (disposed || !loaded) return
-    sportRelaxSheet = loaded
-    ensureRenderLoop()
-  })
   if (import.meta.env.MODE !== 'test') {
     // 仅预取休息装专属的 4×2 固定动作图（wave/cheer/analyze），且仅在当前穿搭为 rest 时允许绘制。
     // 旧 /pet/wave/<pack>/wave-strip 条图已废弃（training/review/rest 为旧款服装，不能代表当前穿搭）。
@@ -1185,6 +1217,11 @@ onMounted(() => {
       }).catch(() => console.warn('小析动作图加载失败', action))
     }
     const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+    const bottle = new Image()
+    bottle.onload = () => {
+      if (!disposed && bottle.naturalWidth === 1263 && bottle.naturalHeight === 1245) placement = bottle
+    }
+    bottle.src = baseUrl + '/assets/relax/place.png'
     const expectedHpWidth = HEADPAT_FRAME_W * HEADPAT_FRAME_COUNT
     for (const outfit of ['sport', 'training', 'review', 'rest']) {
       const hpImg = new Image()
@@ -1194,6 +1231,7 @@ onMounted(() => {
         if (disposed) return
         if (hpImg.naturalWidth !== expectedHpWidth || hpImg.naturalHeight !== HEADPAT_FRAME_H) return
         headpatSheets.set(outfit, hpImg)
+        if (headpatActive && resolveXiaoXiOutfitPackId(props.pet.outfit?.value) === outfit) headpatElapsedMs = 0
         ensureRenderLoop()
       }
       hpImg.src = `${baseUrl}/characters/xiaoxi/headpats/headpat_${outfit}.png`
@@ -1206,6 +1244,7 @@ onMounted(() => {
   void loadXiaoXiOutfits().then((pack) => {
     if (disposed || !pack) return
     outfitPack = pack
+    prepareRelaxSheet()
     ensureRenderLoop()
   })
   // 行动流库精灵图独立预取：未就绪时行动流请求继续计时，视觉回退既有穿搭帧，不阻塞、不破图。
@@ -1249,11 +1288,10 @@ onBeforeUnmount(() => {
   actionImages = null
   sportRelaxAnimator.reset()
   sportRelaxFinishHandled = false
-  sportRelaxSheet = null
+  placement = null
+  relaxSheets.clear()
   sheets.clear()
-  sleepSheet = null
-  restSleepSheet = null
-  reviewSleepSheet = null
+  sleepSheets.clear()
   sleepSheetLoads.clear()
   rigCtx = null
 })

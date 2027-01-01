@@ -151,12 +151,12 @@ describe('小析运动装睡觉模式配置（xiaoxiSleep 16 帧 4×4）', () =>
     }
   })
 
-  it('睡眠雪碧图穿搭路由：sport 用 16 帧运动装图，rest 用旧 8 帧，study/review 用学习服 20 帧，training 走程序化睡姿', () => {
+  it('睡眠雪碧图穿搭路由：sport 用 16 帧运动装图，rest 用旧 8 帧，study/review 用学习服 20 帧，training 用独立 8 帧图', () => {
     expect(resolveXiaoXiSleepSheetRoute('sport')).toBe('sport')
     expect(resolveXiaoXiSleepSheetRoute('rest')).toBe('rest')
     expect(resolveXiaoXiSleepSheetRoute('review')).toBe('review')
     expect(resolveXiaoXiSleepSheetRoute('study')).toBe('review')
-    expect(resolveXiaoXiSleepSheetRoute('training')).toBe('procedural')
+    expect(resolveXiaoXiSleepSheetRoute('training')).toBe('training')
     expect(resolveXiaoXiSleepSheetRoute(null)).toBe('sport')
     expect(resolveXiaoXiSleepSheetRoute(undefined)).toBe('sport')
     expect(resolveXiaoXiSleepSheetRoute('unknown-outfit')).toBe('sport')
@@ -357,7 +357,7 @@ describe('XiaoXiSleepAnimator 两段式有限状态机（16 帧 4×4）', () => 
     expect(dwell.every((d) => d >= 684 && d <= 716)).toBe(true)
   })
 
-  it('旧 8 帧时序档案（rest / training 程序化睡姿共用）行为保持不变：enter 0..4 @520ms → loop 5..7 @800ms → wake 4..0 @250ms', () => {
+  it('旧 8 帧时序档案（rest / training 独立图集共用）行为保持不变：enter 0..4 @520ms → loop 5..7 @800ms → wake 4..0 @250ms', () => {
     const animator = new XiaoXiSleepAnimator(XIAO_XI_REST_SLEEP_TIMING)
     animator.activate()
     const enter = sampleAt(animator, [0, 519, 520, 1039, 1040, 1560, 2080, 2599])
@@ -448,7 +448,7 @@ describe('小析学习服（study → review）专属睡眠模式（20 帧 5×4�
     expect(manifest.validation.adjacentDiffPixels.every((n: number) => n >= 90)).toBe(true)
   })
 
-  it('按服装解析：study → review 自动选中学习服图集；sport/rest/未知回退不变，training 走程序化睡姿', () => {
+  it('按服装解析：study → review 自动选中学习服图集；sport/rest/未知回退不变，training 用独立 8 帧图', () => {
     expect(XIAO_XI_OUTFIT_SLEEP_SHEETS.review).toBe(XIAO_XI_REVIEW_SLEEP_SHEET)
     expect(XIAO_XI_OUTFIT_SLEEP_SHEETS.sport).toBe(XIAO_XI_SLEEP_SHEET)
     expect(XIAO_XI_OUTFIT_SLEEP_SHEETS.rest).toBe(XIAO_XI_REST_SLEEP_SHEET)
@@ -462,14 +462,14 @@ describe('小析学习服（study → review）专属睡眠模式（20 帧 5×4�
     expect(resolveXiaoXiOutfitSleepProfile('review')?.sheet).toBe(XIAO_XI_REVIEW_SLEEP_SHEET)
     expect(resolveXiaoXiOutfitSleepProfile('sport')?.sheet).toBe(XIAO_XI_SLEEP_SHEET)
     expect(resolveXiaoXiOutfitSleepProfile('rest')?.sheet).toBe(XIAO_XI_REST_SLEEP_SHEET)
-    expect(resolveXiaoXiOutfitSleepProfile('training')).toBeNull()
-    expect(resolveXiaoXiOutfitSleepProfile('casual')).toBeNull()
+    expect(resolveXiaoXiOutfitSleepProfile('training')?.sheet).toBe(XIAO_XI_OUTFIT_SLEEP_SHEETS.training)
+    expect(resolveXiaoXiOutfitSleepProfile('casual')?.sheet).toBe(XIAO_XI_OUTFIT_SLEEP_SHEETS.training)
     expect(resolveXiaoXiOutfitSleepProfile('unknown')?.sheet).toBe(XIAO_XI_SLEEP_SHEET)
     expect(resolveXiaoXiOutfitSleepProfile(null)?.sheet).toBe(XIAO_XI_SLEEP_SHEET)
     expect(resolveXiaoXiSleepSheetRoute('study')).toBe('review')
     expect(resolveXiaoXiSleepSheetRoute('sport')).toBe('sport')
     expect(resolveXiaoXiSleepSheetRoute('rest')).toBe('rest')
-    expect(resolveXiaoXiSleepSheetRoute('training')).toBe('procedural')
+    expect(resolveXiaoXiSleepSheetRoute('training')).toBe('training')
   })
 
   it('20 帧单元格坐标按 5×4 从左到右、从上到下编号并钳制 0..19', () => {
@@ -582,7 +582,7 @@ describe('XiaoXiRigCanvas 睡眠渲染保护约束（源码约束回归）', () 
   })
 
   it('拖拽/拎起/坠落/行走/转身仍优先重置睡眠并让位，锚点仍为 0.5/1.0', () => {
-    expect(source).toContain('if (isDragging || lifted || walking || turning)')
+    expect(source).toContain('if (isDragging || lifted || liftFalling || walking || turning)')
     expect(source).toContain("drawOutfitAction(ctx, outfit, 'sleep'")
     expect(source).toContain('liftFalling')
     expect(source).toContain('sportRelaxRequested')

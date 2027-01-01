@@ -1,0 +1,60 @@
+{
+  "allOk": true,
+  "dpr": 1,
+  "idle": {
+    "w": 1280,
+    "h": 720,
+    "minX": 1201,
+    "minY": 595,
+    "maxX": 1260,
+    "maxY": 709,
+    "width": 60,
+    "height": 115,
+    "area": 6900,
+    "dpr": 1
+  },
+  "pat": {
+    "samples": 24,
+    "max": 138,
+    "min": 114,
+    "after": 115
+  },
+  "actionStateDuring": [
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle"
+  ],
+  "assets": {
+    "headpat_review.png": 200,
+    "headpat_sport.png": 200,
+    "headpat_training.png": 200,
+    "headpat_rest.png": 200
+  },
+  "consoleErrors": [],
+  "checks": {
+    "actionStaysIdle": true,
+    "patPlayed": true,
+    "patReturnsToIdle": true
+  }
+}

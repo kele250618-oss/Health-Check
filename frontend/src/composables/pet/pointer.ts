@@ -5,8 +5,8 @@
  * - 指针按下/移动/抬起、侧边标签拖出与上下拖动、点击/双击摸摸头、悬停/聚焦与巡逻停顿；
  * - 拎起悬空（lifted）：Pointer Events 命中后 setPointerCapture；位移超过 6px 或鼠标/笔按住满 120ms
  *   才进入 lifted（短按轻点仍走原点击互动）；进入后暂停散步/掉头（dragging + action lock）、
- *   按水平拖拽速度切换 lifted_1..4 帧；松手/取消后按重力加速平滑落回地面基线并恢复 idle/散步；
- * - 侧边箭头（edgeTab）只上下拖动或拖出，不走拎起帧；拖出成为桌宠后继续拖动同样进入 lifted 并落地；
+ *   按水平拖拽速度切换 lifted_1..4 帧；松手/取消后停留在当前落点（任意高度自由悬浮）并恢复 idle/散步；
+ * - 侧边箭头（edgeTab）只上下拖动或拖出，不走拎起帧；拖出成为桌宠后继续拖动同样进入 lifted 并留在落点；
  * - 戳一戳（2s ≥5 次 → dizzy_spin）与单击问候/摸摸头文案触发；
  * - 不直接读写 localStorage/菜单/闹钟/位置钳制：全部通过 useXiaoXiPet 注入的回调与 placement/bubbles/behavior 完成。
  * 模块间无相互 import；依赖方向 useXiaoXiPet → pet/* → config/utils。
@@ -40,8 +40,6 @@ const HOVER_LEAVE_DEBOUNCE_MS = 150
 export const ASSISTANT_LIFT_DISTANCE_PX = 6
 /** 拎起判定按住时长（ms，仅鼠标/笔；触屏长按仍打开右键菜单）。 */
 export const ASSISTANT_LIFT_HOLD_MS = 120
-/** 松手后重力落回地面基线的加速度（px/s²）。 */
-export const ASSISTANT_LIFT_FALL_GRAVITY = 2600
 
 export interface PetPointerBehavior {
   interrupt: (payload: { kind: 'drag' | 'click' }) => unknown
@@ -107,9 +105,9 @@ export interface PetPointerContext {
 
 export interface PetPointerApi {
   landing: Ref<boolean>
-  /** 处于拎起悬空（抓取帧 / 拖拽 / 自由落体落地前）中；落地后切回地面锚点并置 false。 */
+  /** 处于拎起（抓取帧 / 拖拽）中；松手后原地定格并置 false。 */
   lifted: Ref<boolean>
-  /** 已松手、正在重力落回地面基线过程中。 */
+  /** 兼容保留：自由落点不再坠回地面基线，恒为 false。 */
   liftFalling: Ref<boolean>
   /** 当前拎起帧键：lifted_1 惊讶抓起 / lifted_2 左晃 / lifted_3 右晃 / lifted_4 闭眼悬停。 */
   liftFrameKey: Ref<XiaoXiLiftedFrameKey>
@@ -143,27 +141,14 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     hoverPatrolHold, menuOpen, bubbleKind, canvasMotion, behavior, bubbles,
   } = ctx
 
-  // ---------------------------------------------------------------- 重落回地面 / 底部停靠栏（settle / landing）
-  interface SettleState {
-    mode: 'dock' | 'lift'
-    startX: number
-    startY: number
-    targetX: number
-    targetY: number
-    startedAt: number | null
-    duration: number
-    bounceHeight: number
-    dropHeight: number
-  }
-  let settleState: SettleState | null = null
-  let settleRaf: number | undefined
-  let settleTimeout: number | undefined
-  /** 松手落地瞬间触发组件 1 次微回弹（与 CSS/状态机 fall_air→dizzy/idle 桥接同步）。 */
+  // ---------------------------------------------------------------- 自由落点与微回弹（不再强制坠回底部）
+  /** 松手落点定格瞬间触发组件 1 次微回弹。 */
   const landing = ref(false)
   let landingTimer: number | undefined
   let hoverLeaveTimer: number | undefined
   /** 拎起悬空帧状态（可见渲染层 XiaoXiRigCanvas 直接消费；PetCanvasRenderer 同步到旧 FSM）。 */
   const lifted = ref(false)
+  /** 兼容保留：自由落点不再下坠，恒为 false。 */
   const liftFalling = ref(false)
   const liftFrameKey = ref<XiaoXiLiftedFrameKey>('lifted_1')
   const liftVx = ref(0)
@@ -186,222 +171,33 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
       }, 460)
     })
   }
-  function clearSettleHandles(): void {
-    if (settleRaf !== undefined) {
-      const caf = (globalThis as { cancelAnimationFrame?: (id: number) => void }).cancelAnimationFrame
-      if (typeof caf === 'function') caf(settleRaf)
-      settleRaf = undefined
-    }
-    if (settleTimeout !== undefined) {
-      if (typeof window !== 'undefined') window.clearTimeout(settleTimeout)
-      settleTimeout = undefined
-    }
-  }
-  function cancelSettle(options: { keepLift?: boolean } = {}): void {
-    clearSettleHandles()
-    settleState = null
+  function cancelSettle(): void {
     settling.value = false
-    if (!options.keepLift) resetLiftState()
+    resetLiftState()
   }
-  function applyDockResult(target: AssistantPosition, dropHeight: number, dockOptions: { dragCue?: boolean } = {}): void {
-    const withCue = dockOptions.dragCue !== false
-    position.value = target
+  /**
+   * 拎起松手后定格在当前落点（支持网页任意高度自由悬浮）：
+   * - 钳制在当前视口内（含顶部与左右边界）；
+   * - 巡逻模式把落点设为新的水平巡逻轨道高度，继续在落点高度水平散步；
+   * - 自由模式 / 巡逻模式都同步本体站位记忆，刷新或退出散步后保留本次拖放位置；
+   * - prefers-reduced-motion 仅跳过微回弹，不改变最终落点。
+   */
+  function settleLiftedInPlace(): void {
+    const dropped = clampAssistantPosition(position.value, ctx.activeBounds(), viewport.value, 0)
+    position.value = dropped
     if (base.patrolMode.value) {
-      base.setPatrolAnchor(target.x, target.y)
+      base.setPatrolAnchor(dropped.x, dropped.y)
       position.value = { x: base.x.value, y: base.y.value }
-    } else {
-      ctx.savePosition(target)
     }
+    ctx.savePosition(position.value)
     ctx.setLastEdgeY(null)
+    lifted.value = false
+    liftFalling.value = false
+    liftFrameKey.value = 'lifted_1'
+    liftVx.value = 0
     base.touch()
-    // 落到底部停靠栏：触发一次柔和回弹；从较高处坠落再桥接 dizzy→idle 缓冲，避免动作硬切。
     triggerLandingBounce()
-    if (withCue && !base.reducedMotion.value && dropHeight >= 60) {
-      // 从高处拖拽落回后触发喘气恢复（配合落地缓冲动作）。
-      ctx.triggerPantingRecovery(3000)
-      ctx.transitionTo('dizzy_spin', { durationMs: 1100, minHoldMs: 850, bridge: ['pant_bend'], interrupt: true })
-      bubbles.sayWithCooldown('drag-landing', 'care', '落地啦，小析先缓一缓～', 1800, 4000)
-    }
   }
-  /**
-   * 松手后重力回到底部停靠栏：先加速下坠，再落地一次柔和回弹；
-   * prefers-reduced-motion 开启时取消动画并直接停靠，不做移动过渡。
-   */
-  function settleToBottomDock(): void {
-    cancelSettle()
-    base.refreshBounds(ctx.petTrackLeft())
-    const rail = base.track.value
-    const target: AssistantPosition = {
-      x: Math.min(Math.max(position.value.x, rail.left), rail.right),
-      y: rail.y,
-    }
-    const startX = position.value.x
-    const startY = position.value.y
-    const dropHeight = Math.max(0, target.y - startY)
-    const distance = Math.hypot(target.x - startX, target.y - startY)
-    if (canvasMotion.enabled || base.reducedMotion.value || distance <= 0.5) {
-      applyDockResult(target, dropHeight)
-      return
-    }
-    settling.value = true
-    const duration = Math.min(760, Math.max(360, 280 + Math.sqrt(dropHeight) * 18 + Math.min(220, distance * 0.12)))
-    const state: SettleState = {
-      mode: 'dock',
-      startX,
-      startY,
-      targetX: target.x,
-      targetY: target.y,
-      startedAt: null,
-      duration,
-      bounceHeight: Math.min(34, 10 + dropHeight * 0.1),
-      dropHeight,
-    }
-    settleState = state
-
-    const finish = () => {
-      if (settleState !== state) return
-      clearSettleHandles()
-      settleState = null
-      settling.value = false
-      applyDockResult(target, dropHeight)
-    }
-    const step = (timestamp: number) => {
-      if (settleState !== state) return
-      if (state.startedAt === null) state.startedAt = timestamp
-      const elapsed = Math.max(0, timestamp - state.startedAt)
-      const t = Math.min(1, elapsed / state.duration)
-      const fallT = Math.min(1, t / 0.72)
-      const fallEase = fallT * fallT
-      const x = state.startX + (state.targetX - state.startX) * (1 - Math.pow(1 - t, 3))
-      let y = state.startY + (state.targetY - state.startY) * fallEase
-      if (t > 0.72) {
-        const u = (t - 0.72) / 0.28
-        y = state.targetY - Math.sin(Math.PI * u) * state.bounceHeight * (1 - 0.35 * u)
-      }
-      position.value = { x, y }
-      if (t >= 1) {
-        finish()
-        return
-      }
-      scheduleNextSettleTick()
-    }
-    const scheduleNextSettleTick = () => {
-      if (settleState !== state) return
-      const raf = (globalThis as { requestAnimationFrame?: (cb: FrameRequestCallback) => number }).requestAnimationFrame
-      if (typeof raf === 'function') {
-        settleRaf = raf(step)
-      } else if (typeof window !== 'undefined') {
-        settleTimeout = window.setTimeout(() => {
-          settleTimeout = undefined
-          step(Date.now())
-        }, 16)
-      } else {
-        finish()
-      }
-    }
-    scheduleNextSettleTick()
-  }
-
-  /** 拎起松手后的地面基线（公共视口底部安全线）：巡逻模式贴 8px 停靠，自由模式贴 12px 地面线。 */
-  function resolveLiftGroundTarget(): { target: AssistantPosition; dropHeight: number } {
-    base.refreshBounds(ctx.petTrackLeft())
-    const rail = base.track.value
-    const box = ctx.activeBounds()
-    const viewportValue = viewport.value
-    const patrol = base.patrolMode.value
-    const groundY = Math.max(12, viewportValue.height - box.height - (patrol ? 8 : 12))
-    const startX = position.value.x
-    const startY = position.value.y
-    const targetX = patrol
-      ? Math.min(Math.max(startX, rail.left), rail.right)
-      : Math.min(Math.max(startX, 0), Math.max(0, viewportValue.width - box.width))
-    const target: AssistantPosition = { x: targetX, y: groundY }
-    return { target, dropHeight: Math.max(0, groundY - startY) }
-  }
-
-  /**
-   * 拎起释放后重力落回地面基线（不瞬移）：
-   * - 下坠阶段按 y ∝ t² 匀加速（等效重力加速度 ASSISTANT_LIFT_FALL_GRAVITY）；
-   * - 触地后一次轻微回弹并结算到地面基线（巡逻模式重新锚定底部停靠栏 / 自由模式写入站位记忆）；
-   * - 落地瞬间切回地面底部锚点 + idle/散步（lifted=false），prefers-reduced-motion 时直接落位。
-   */
-  function settleLiftedFall(): void {
-    cancelSettle({ keepLift: true })
-    const { target, dropHeight } = resolveLiftGroundTarget()
-    const startX = position.value.x
-    const startY = position.value.y
-    const finishLanding = () => {
-      lifted.value = false
-      liftFalling.value = false
-      liftVx.value = 0
-      applyDockResult(target, dropHeight, { dragCue: false })
-    }
-    if (base.reducedMotion.value || dropHeight <= 0.5) {
-      position.value = { x: target.x, y: target.y }
-      finishLanding()
-      return
-    }
-    settling.value = true
-    // 匀加速下落时间 t = sqrt(2h/g)，总时长包含触地后约 22% 的微回弹缓冲。
-    const fallSeconds = Math.sqrt((2 * dropHeight) / ASSISTANT_LIFT_FALL_GRAVITY)
-    const duration = Math.min(1100, Math.max(240, fallSeconds * 1000 * 1.28))
-    const state: SettleState = {
-      mode: 'lift',
-      startX,
-      startY,
-      targetX: target.x,
-      targetY: target.y,
-      startedAt: null,
-      duration,
-      bounceHeight: Math.min(26, 8 + dropHeight * 0.12),
-      dropHeight,
-    }
-    settleState = state
-
-    const finish = () => {
-      if (settleState !== state) return
-      clearSettleHandles()
-      settleState = null
-      settling.value = false
-      finishLanding()
-    }
-    const step = (timestamp: number) => {
-      if (settleState !== state) return
-      if (state.startedAt === null) state.startedAt = timestamp
-      const elapsed = Math.max(0, timestamp - state.startedAt)
-      const t = Math.min(1, elapsed / state.duration)
-      const fallT = Math.min(1, t / 0.78)
-      const fallEase = fallT * fallT
-      const x = state.startX + (state.targetX - state.startX) * (1 - Math.pow(1 - fallT, 2))
-      let y = state.startY + (state.targetY - state.startY) * fallEase
-      if (t > 0.78) {
-        const u = Math.min(1, (t - 0.78) / 0.22)
-        y = state.targetY - Math.sin(Math.PI * u) * state.bounceHeight * (1 - 0.4 * u)
-      }
-      position.value = { x, y }
-      if (t >= 1) {
-        finish()
-        return
-      }
-      scheduleNextSettleTick()
-    }
-    const scheduleNextSettleTick = () => {
-      if (settleState !== state) return
-      const raf = (globalThis as { requestAnimationFrame?: (cb: FrameRequestCallback) => number }).requestAnimationFrame
-      if (typeof raf === 'function') {
-        settleRaf = raf(step)
-      } else if (typeof window !== 'undefined') {
-        settleTimeout = window.setTimeout(() => {
-          settleTimeout = undefined
-          step(Date.now())
-        }, 16)
-      } else {
-        finish()
-      }
-    }
-    scheduleNextSettleTick()
-  }
-
   // ---------------------------------------------------------------- 拖拽状态 & 指针事件
   interface DragState {
     pointerId: number
@@ -566,7 +362,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointercancel', onPointerUp)
     // 兜底：pointerup 可能因指针在视口/窗口外松手（个别引擎不派发视口外坐标事件）、
-    // 窗口失焦（alt-tab）或页面隐藏而丢失；监听失焦/隐藏，视同 pointercancel 重力落地，
+    // 窗口失焦（alt-tab）或页面隐藏而丢失；监听失焦/隐藏，视同 pointercancel 原地定格在当前落点，
     // 避免宠物永久卡在 lifted 悬空状态。
     window.addEventListener('blur', onDragPointerLost)
     document.addEventListener('visibilitychange', onDragVisibilityLost)
@@ -602,7 +398,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
       hovering.value = false
     }
     if (wasEdgeTab && !edgeTab.value) {
-      // 从侧边箭头拖出成为桌宠后继续拖动：同样进入 lifted 拎起，松手重力落回地面基线。
+      // 从侧边箭头拖出成为桌宠后继续拖动：同样进入 lifted 拎起，松手留在当前落点。
       state.lastX = event.clientX
       state.lastMoveAt = ctx.now()
       enterLift()
@@ -643,7 +439,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
 
   /**
    * 兜底结束拖拽：pointerup 因指针在窗口/视口外松手（个别引擎不派发视口外坐标事件）、
-   * 窗口失焦或页面隐藏而丢失时，视同 pointercancel 走统一的释放路径（重力落地、状态复位）。
+   * 窗口失焦或页面隐藏而丢失时，视同 pointercancel 走统一的释放路径（原地定格落点、状态复位）。
    * 不构造合成 PointerEvent，直接传公共形态对象，避免依赖 PointerEvent 构造器。
    */
   function abortDragAsCancel(): void {
@@ -674,12 +470,9 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     behavior.resolveInterrupt('drag')
     base.touch()
     if (wasLifted && !edgeTab.value) {
-      // 松手 / pointercancel：保持顶部抓取锚点，重力平滑落回地面基线（不瞬移），
-      // 落地瞬间切回底部锚点 {0.5, 1.0} 并恢复 idle / 散步。
-      liftFalling.value = true
-      liftVx.value = 0
-      liftFrameKey.value = 'lifted_1'
-      settleLiftedFall()
+      // 松手 / pointercancel：停留在当前落点（网页任意高度自由悬浮），不坠回底部停靠栏；
+      // 巡逻模式下把落点设为新的水平散步高度，自由模式直接写入站位记忆并恢复 idle。
+      settleLiftedInPlace()
       options.onDragEnd?.()
       if (event.type === 'pointerup') {
         suppressClickTimer = window.setTimeout(clearDragClickGuard, 400)
@@ -699,7 +492,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
         )
         ctx.setLastEdgeY(position.value.y)
       } else {
-        // 兼容旧路径（未进入 lifted 的落点停留；正常桌宠拖拽都会先进入 lifted 并落地）。
+        // 兼容旧路径（未进入 lifted 的落点停留；正常桌宠拖拽都会先进入 lifted 并原地落位）。
         const dropped = clampAssistantPosition(
           position.value,
           ctx.activeBounds(),

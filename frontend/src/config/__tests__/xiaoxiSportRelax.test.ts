@@ -9,6 +9,7 @@ import {
   XIAO_XI_SPORT_RELAX_SHEET,
   XIAO_XI_SPORT_RELAX_TOTAL_MS,
   XiaoXiSportRelaxAnimator,
+  resolveBottlePlacementStep,
   resolveXiaoXiSportRelaxDrawRect,
   resolveXiaoXiSportRelaxFrameCell,
   resolveXiaoXiSportRelaxFrameDuration,
@@ -263,4 +264,30 @@ describe('XiaoXiSportRelaxAnimator 8 帧一次性状态机', () => {
     expect(animator.isFinished).toBe(true)
     expect(animator.frameIndex).toBeNull()
   })
+})
+
+it('四套喝水动作使用独立的透明图集，高清图与原版共用 4×2 布局', () => {
+  const ids = ['sport', 'training', 'review', 'rest'] as const
+  expect(new Set(ids.map(id => xiaoXiSportRelaxSheetUrl(id))).size).toBe(4)
+  for (const id of ids) {
+    const file = id === 'rest' ? 'xiaoxi_relax_sheet.png' : id + '.png'
+    expect(xiaoXiSportRelaxSheetUrl(id).split('?')[0]).toMatch('/assets/relax/' + file)
+    const path = resolve(RELAX_ROOT, file)
+    const scale = id === 'rest' ? 1 : 2
+    expect(readPngSize(path)).toEqual({ width: 1344 * scale, height: 756 * scale })
+    expect(readFileSync(path)[25]).toBe(6)
+  }
+})
+
+it('放松动作仅在入场时缓动缩放，连续关键帧不重复缩小', () => {
+  for (let i = 1; i < 8; i++) {
+    const motion = resolveXiaoXiSportRelaxMotion(i, 0, 600, 128)
+    expect(motion.scaleX).toBe(1)
+    expect(motion.scaleY).toBe(1)
+  }
+})
+
+it('擦嘴后连续完成四步放瓶再伸展', () => {
+  expect([279, 280, 420, 560].map(t => resolveBottlePlacementStep(3, t))).toEqual([null, 0, 1, 2])
+  expect([0, 179, 180].map(t => resolveBottlePlacementStep(4, t))).toEqual([3, 3, null])
 })

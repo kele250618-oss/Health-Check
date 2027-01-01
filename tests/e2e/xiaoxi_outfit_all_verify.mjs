@@ -5,8 +5,8 @@
 import { chromium } from 'playwright-core'
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 
-const ROOT = 'C:/Users/ASUS/Desktop/Health Check'
-const OUT = `${ROOT}/docs/evidence/xiaoxi-outfits-20261231/all-outfits`
+const ROOT = process.cwd()
+const OUT = `${ROOT}/logs/xiaoxi-outfit-${process.argv.includes('--relax') ? 'relax' : 'all'}`
 mkdirSync(OUT, { recursive: true })
 const BASE = 'http://127.0.0.1:5173'
 const EDGE = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
@@ -24,6 +24,7 @@ for (const id of ['sport', 'training', 'review', 'rest']) {
 const SLEEP_SHEET_OUTFITS = new Map()
 for (const [outfit, rel] of [
   ['sport', 'sleep/xiaoxi_sleep_sheet.png'],
+  ['training', 'sleep/training.png'],
   ['rest', 'sleep/rest/xiaoxi_sleep_sheet.png'],
   ['review', 'sleep/review/xiaoxi_sleep_review_sheet.png'],
 ]) {
@@ -31,8 +32,10 @@ for (const [outfit, rel] of [
   if (existsSync(file)) SLEEP_SHEET_OUTFITS.set(statSync(file).size, outfit)
 }
 const SLEEP_LABEL = `pack:${statSync(`${ROOT}/frontend/public/assets/sleep/xiaoxi_sleep_sheet.png`).size}`
-const RELAX_SHEET_SIZE = statSync(`${ROOT}/frontend/public/assets/relax/xiaoxi_relax_sheet.png`).size
-const RELAX_LABEL = `pack:${RELAX_SHEET_SIZE}`
+const relaxSizes = new Map(['sport', 'training', 'review', 'rest'].map(id => {
+  const file = id === 'rest' ? 'xiaoxi_relax_sheet' : id
+  return [statSync(ROOT + '/frontend/public/assets/relax/' + file + '.png').size, id]
+}))
 
 const CANONICAL_TO_PACK = { sport: 'sport', casual: 'training', study: 'review', rest: 'rest' }
 const OUTFITS = [
@@ -76,7 +79,7 @@ await page.addInitScript(() => {
   if (!sessionStorage.getItem('__outfit_verify_init')) {
     sessionStorage.setItem('__outfit_verify_init', '1')
     localStorage.setItem('xiaoxi.pet.patrol.v1', 'off')
-    localStorage.setItem('xiaoxi.pet.debug.v1', '1')
+    localStorage.removeItem('xiaoxi.pet.debug.v1')
     localStorage.setItem('xiaoxi.pet.wardrobeOutfit.v1', 'sport')
     localStorage.setItem('xiaoxi.pet.wardrobeManual.v1', '1')
     localStorage.setItem('xiaoxi.pet.outfit.v1', 'default-sport')
@@ -100,6 +103,31 @@ await page.addInitScript(() => {
       const src = args[0]
       const size = src ? window.__bmpSizes.get(src) : 0
       const label = size ? `pack:${size}` : src?.currentSrc || src?.src || (src?.width ? `Bitmap:${src.width}x${src.height}` : 'unknown')
+      if (window.__relax && (args[3] === 672 || args[3] === 336) && args[4] === args[3] * 1.125) {
+        const frame = args[1] / args[3] + 4 * args[2] / args[4]
+        window.__relax[label + '/' + frame] = true
+      }
+      if (window.__places && label.endsWith('/assets/relax/place.png')) {
+        window.__places[args[1] + '/' + args[2]] = true
+      }
+      if (window.__sleepFrames && args[3] === 384 && args[4] === 512) {
+        const frame = args[1] / 384 + 4 * args[2] / 512
+        if (window.__sleepFrames.at(-1) !== frame) window.__sleepFrames.push(frame)
+      }
+      if (window.__strip && args[3] > 100) {
+        const key = [label, args[1], args[2]].join(':')
+        const strip = window.__strip
+        if (key !== strip.last && strip.keys.length < 24) {
+          strip.last = key
+          const index = strip.keys.push(key) - 1
+          queueMicrotask(() => {
+            const box = document.querySelector('.xiaoxi-fab').getBoundingClientRect()
+            const dpr = this.canvas.width / innerWidth
+            strip.ctx.drawImage(this.canvas, (box.x + box.width/2 - 66)*dpr,
+              (box.bottom - 145)*dpr, 132*dpr, 154*dpr, index%6*132, Math.floor(index/6)*154, 132, 154)
+          })
+        }
+      }
       window.__drawLog.push(label)
       if (window.__drawLog.length > 400) window.__drawLog.shift()
     }
@@ -162,9 +190,10 @@ async function snapshot(name, expectedPack, screenshot = false) {
     if (s.startsWith('pack:')) {
       const size = Number(s.slice(5))
       if (SLEEP_SHEET_OUTFITS.has(size)) return `sleep-${SLEEP_SHEET_OUTFITS.get(size)}`
-      if (s === RELAX_LABEL) return 'relax-sheet'
+      if (relaxSizes.has(size)) return 'relax-' + relaxSizes.get(size)
       return SIZE_TO_PACK[size] ?? s
     }
+    if (s.endsWith('/assets/relax/place.png')) return 'placement'
     const wave = s.match(WAVE_8F_RE)
     if (wave) return `wave-${wave[1]}`
     if (s === 'Bitmap:1344x756') return 'sleep-rest'
@@ -173,8 +202,8 @@ async function snapshot(name, expectedPack, screenshot = false) {
   const passed = resolved.length > 0
     && resolved.every((p) => p === expectedPack
       || p === `wave-${expectedPack}`
-      || (allowSleep && (p === `sleep-${expectedPack}` || p === 'sleep-rest' || p === 'sleep-sheet'))
-      || (allowRelax && p === 'relax-sheet'))
+      || (allowSleep && (p === `sleep-${expectedPack}`))
+      || (allowRelax && (p === 'placement' || p === 'relax-' + expectedPack)))
     && info.visible >= 100
   if (screenshot) {
     const fabBox = await page.locator('.xiaoxi-fab').boundingBox()
@@ -234,9 +263,56 @@ async function dragStages(name, expectedPack) {
 
 for (const entry of OUTFITS) {
   await switchOutfit(entry.menu)
+  if (process.argv.includes('--relax')) {
+    await page.evaluate(() => {
+      window.__relax = {}
+      window.__places = {}
+      const sheet = document.createElement('canvas')
+      sheet.width = 792
+      sheet.height = 616
+      const ctx = sheet.getContext('2d')
+      ctx.fillStyle = '#eef4f2'
+      ctx.fillRect(0,0,792,616)
+      window.__strip = {ctx, keys: []}
+    })
+    await rightClickMenu('leisure')
+    await snapshot(entry.pack + '-leisure', entry.pack, true)
+    await page.waitForFunction(() => Object.keys(window.__places).length >= 3, null, {timeout: 8000})
+    await snapshot(entry.pack + '-place', entry.pack, true)
+    await page.waitForTimeout(800)
+    await snapshot(entry.pack + '-stretch', entry.pack, true)
+    await page.waitForFunction(() => document.querySelector('.xiaoxi-fab')?.dataset.activityMode !== 'leisure')
+    await page.waitForTimeout(260)
+    const strip = await page.evaluate(() => {
+      const data = window.__strip.ctx.canvas.toDataURL()
+      window.__strip = null
+      return data.split(',')[1]
+    })
+    writeFileSync(OUT + '/' + entry.pack + '-strip.png', Buffer.from(strip, 'base64'))
+    const places = await page.evaluate(() => Object.keys(window.__places))
+    const rowY = {sport: 10, training: 317, review: 625, rest: 933}[entry.pack]
+    report.checks.push({ name: entry.pack + '-placement', resolved: places,
+      passed: places.length === 4 && [39,361,670,976].every((x,i) => places[i] === x + '/' + rowY) })
+    const frames = await page.evaluate(() => Object.keys(window.__relax))
+    const size = [...relaxSizes].find(([, id]) => id === entry.pack)[0]
+    report.checks.push({name: entry.pack + '-sequence', resolved: frames,
+      passed: frames.length === 8 && frames.every((key, i) => key === 'pack:' + size + '/' + i)})
+    continue
+  }
   await snapshot(`${entry.pack}-idle`, entry.pack, true)
   await dragStages(entry.pack, entry.pack)
 
+  if (entry.pack === 'training') {
+    await page.evaluate(() => { window.__sleepFrames = [] })
+    await rightClickMenu('rest')
+    await page.waitForFunction(() => window.__sleepFrames.includes(7), null, {timeout: 10000})
+    await snapshot('training-asleep', entry.pack, true)
+    await rightClickMenu('rest')
+    await page.waitForTimeout(1650)
+    const frames = await page.evaluate(() => window.__sleepFrames)
+    report.checks.push({ name: 'training-sleep-wake', resolved: frames,
+      passed: frames.slice(0,8).join() === '0,1,2,3,4,5,6,7' && frames.slice(-5).join() === '4,3,2,1,0' })
+  }
   // 休息模式
   await rightClickMenu('rest')
   await snapshot(`${entry.pack}-rest`, entry.pack, true)
@@ -277,6 +353,7 @@ for (const entry of OUTFITS) {
   // 页面跳转后保持当前穿搭
   await page.goto(`${BASE}/student`, { waitUntil: 'domcontentloaded' })
   await page.locator('.xiaoxi-fab').waitFor({ state: 'visible', timeout: 10000 })
+  await page.waitForFunction(() => window.__drawLog.some(label => label.startsWith('pack:')), null, { timeout: 5000 })
   await snapshot(`${entry.pack}-nav-home`, entry.pack)
   await page.goto(`${BASE}/student/history`, { waitUntil: 'domcontentloaded' })
   await page.locator('.xiaoxi-fab').waitFor({ state: 'visible', timeout: 10000 })
