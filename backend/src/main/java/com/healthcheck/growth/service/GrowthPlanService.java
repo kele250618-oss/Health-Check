@@ -177,6 +177,7 @@ public class GrowthPlanService {
             throw ApiException.unprocessable("VALIDATION_ERROR", "计划周起始最多可选择未来 12 周内（至 " + current.plusWeeks(12) + "）",
                     List.of(new FieldErrorItem("weekStart", "超出允许的未来周范围")));
         }
+        expirePastPlans(student.getId());
         for (GrowthPlan existing : planMapper.findEffectiveByStudentAll(student.getId())) {
             if (existing.getWeekStart() != null && existing.getWeekStart().isAfter(requested)) {
                 throw ApiException.unprocessable("VALIDATION_ERROR",
@@ -533,6 +534,11 @@ public class GrowthPlanService {
         return today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
+    /** 计划周已结束或计划内课次已全部处理完毕且日期已过时，自动把生效中的计划标记为已过期。 */
+    private void expirePastPlans(Long studentId) {
+        planMapper.expirePastByStudent(studentId, LocalDate.now(clock));
+    }
+
     // ------------------------------------------------------------------ 确认
 
     @Transactional
@@ -737,6 +743,7 @@ public class GrowthPlanService {
      * 避免新生成较远未来周计划时把本周/近期计划从主卡片“覆盖”掉。
      */
     private GrowthPlan selectDefaultPlan(Long studentId) {
+        expirePastPlans(studentId);
         List<GrowthPlan> effective = planMapper.findEffectiveByStudentAll(studentId);
         if (!effective.isEmpty()) {
             LocalDate monday = currentWeekStart();
@@ -764,6 +771,7 @@ public class GrowthPlanService {
     public List<PlanDtos.PlanHistoryItem> history(SecurityUser student) {
         accessService.requireEnabled();
         accessService.requireConsent(student.getId(), GrowthLabels.P_TRAINING);
+        expirePastPlans(student.getId());
         return planMapper.findByStudent(student.getId()).stream()
                 .map(p -> new PlanDtos.PlanHistoryItem(p.getId(), p.getWeekStart(), p.getGoalItemCode(), p.getGoalItemName(),
                         p.getStatus(), p.getVersion(), p.getConfirmedAt(), p.getPrescriptionId()))
@@ -781,7 +789,8 @@ public class GrowthPlanService {
             throw ApiException.unprocessable("VALIDATION_ERROR", "日期范围不合法（最多查询 60 天）",
                     List.of(new FieldErrorItem("to", "日期范围不合法")));
         }
-        // 先刷新本周及范围内生效计划的状态（可能触发冻结）
+        // 先自动过期已结束的计划周，再刷新范围内生效计划的状态（可能触发冻结）
+        expirePastPlans(student.getId());
         Set<Long> refreshed = new HashSet<>();
         for (PlanSession s : sessionMapper.findByStudentBetween(student.getId(), start, end)) {
             if (refreshed.add(s.getPlanId())) {
@@ -818,6 +827,9 @@ public class GrowthPlanService {
         } else if ("FROZEN".equals(plan.getStatus())) {
             editableNote = "计划已冻结，旧日志仍可追溯，但不能继续打卡或执行。";
             notices.add(GrowthLabels.label(GrowthLabels.FREEZE_REASON_TEXT, plan.getFreezeReason()));
+        } else if ("EXPIRED".equals(plan.getStatus())) {
+            editableNote = "计划已过期：计划周已结束或计划内课次已全部处理完毕，不能继续打卡、改期、调整、暂停或恢复；可查看历史记录或重新生成计划。";
+            notices.add("计划已自动过期，仅保留历史记录与课次快照供查看。");
         } else {
             editableNote = "计划已结束。";
         }
@@ -871,6 +883,17 @@ public class GrowthPlanService {
             return plan;
         }
         LocalDateTime now = LocalDateTime.now(clock);
+        List<PlanSession> sessions = sessionMapper.findByPlanId(plan.getId());
+        LocalDate today = LocalDate.now(clock);
+        boolean weekEnded = plan.getWeekStart() != null && plan.getWeekStart().plusDays(6).isBefore(today);
+        boolean hasPendingSession = sessions.stream().anyMatch(s -> "SCHEDULED".equals(s.getStatus())
+                && s.getSessionDate() != null && !s.getSessionDate().isBefore(today));
+        boolean hasFutureSession = sessions.stream().anyMatch(s -> s.getSessionDate() != null && !s.getSessionDate().isBefore(today));
+        boolean allHandled = !sessions.isEmpty() && sessions.stream().allMatch(s -> "CANCELLED".equals(s.getStatus())
+                || logMapper.findBySessionId(s.getId()) != null);
+        if ((weekEnded && !hasPendingSession) || (!hasFutureSession && allHandled)) {
+            return expire(plan);
+        }
         if (!accessService.hasConsent(plan.getStudentId(), GrowthLabels.P_TRAINING)) {
             return freeze(plan, "CONSENT_WITHDRAWN", now);
         }
@@ -883,7 +906,7 @@ public class GrowthPlanService {
                 || !Objects.equals(current.getRevision(), plan.getTestRevision())) {
             return freeze(plan, "SCORE_REVISED", now);
         }
-        for (PlanSession s : sessionMapper.findByPlanId(plan.getId())) {
+        for (PlanSession s : sessions) {
             if (!"SCHEDULED".equals(s.getStatus())) {
                 continue;
             }
@@ -893,6 +916,15 @@ public class GrowthPlanService {
             }
         }
         return plan;
+    }
+
+    private GrowthPlan expire(GrowthPlan plan) {
+        int updated = planMapper.expire(plan.getId());
+        if (updated > 0) {
+            auditService.log(plan.getStudentId(), "GROWTH_PLAN_EXPIRE", "growth_plan", plan.getId(), "PLAN_WEEK_ENDED");
+        }
+        GrowthPlan fresh = planMapper.findById(plan.getId());
+        return fresh == null ? plan : fresh;
     }
 
     private GrowthPlan freeze(GrowthPlan plan, String reason, LocalDateTime now) {
@@ -917,6 +949,9 @@ public class GrowthPlanService {
         GrowthPlan plan = planMapper.findByIdForUpdate(session.getPlanId());
         requireOwnPlan(student, plan);
         plan = refreshPlanState(plan);
+        if ("EXPIRED".equals(plan.getStatus())) {
+            throw ApiException.conflict("PLAN_EXPIRED", "该训练计划已过期，不能继续改期；请查看历史记录或重新生成新计划");
+        }
         if (!"ACTIVE".equals(plan.getStatus())) {
             throw ApiException.conflict("PLAN_NOT_ACTIVE", "仅执行中的计划可以改期（当前状态：" + plan.getStatus() + "）");
         }
@@ -1020,6 +1055,10 @@ public class GrowthPlanService {
             throw ApiException.notFound("PLAN_NOT_FOUND", "训练计划不存在");
         }
         requireOwnPlan(student, plan);
+        plan = refreshPlanState(plan);
+        if ("EXPIRED".equals(plan.getStatus())) {
+            throw ApiException.conflict("PLAN_EXPIRED", "该训练计划已过期，不能继续暂停或执行；请查看历史记录或重新生成新计划");
+        }
         if ("PAUSED".equals(plan.getStatus())) {
             return toPlanView(plan, List.of("计划已处于暂停状态，本次请求未重复变更。"));
         }
@@ -1050,6 +1089,10 @@ public class GrowthPlanService {
             throw ApiException.notFound("PLAN_NOT_FOUND", "训练计划不存在");
         }
         requireOwnPlan(student, plan);
+        plan = refreshPlanState(plan);
+        if ("EXPIRED".equals(plan.getStatus())) {
+            throw ApiException.conflict("PLAN_EXPIRED", "该训练计划已过期，不能申请恢复；请查看历史记录或重新生成新计划");
+        }
         if (!"PAUSED".equals(plan.getStatus())) {
             throw ApiException.conflict("PLAN_NOT_PAUSED", "仅已暂停的计划可以申请恢复（当前状态：" + plan.getStatus() + "）");
         }

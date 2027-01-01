@@ -52,6 +52,9 @@ public class GrowthLogService {
         }
         plan = planService.refreshPlanState(plan);
         if (!"ACTIVE".equals(plan.getStatus())) {
+            if ("EXPIRED".equals(plan.getStatus())) {
+                throw ApiException.conflict("PLAN_EXPIRED", "该训练计划已过期，不能继续打卡或执行训练；请查看历史记录或重新生成新计划");
+            }
             if ("PAUSED".equals(plan.getStatus())) {
                 throw ApiException.conflict("PLAN_PAUSED", "计划已暂停，不能继续打卡或执行训练；如需恢复请由学生本人提交恢复申请");
             }

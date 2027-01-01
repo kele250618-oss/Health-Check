@@ -132,6 +132,7 @@ export const GROWTH_STATUS_TONE: Record<string, string> = {
   FROZEN: 'info',
   COMPLETED: 'success',
   CANCELLED: 'neutral',
+  EXPIRED: 'neutral',
   SCHEDULED: 'info',
   PENDING: 'warning',
   APPROVED: 'success',
@@ -154,6 +155,7 @@ export const GROWTH_PLAN_STATUS_LABELS: Record<string, string> = {
   FROZEN: '已冻结',
   COMPLETED: '已完成',
   CANCELLED: '已取消',
+  EXPIRED: '已过期',
 }
 
 /** 打卡完成情况中文标签 */

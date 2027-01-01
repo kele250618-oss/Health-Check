@@ -462,6 +462,7 @@ const growthEntryText = computed(() => {
   const next = [...plan.sessions].filter((s) => ['SCHEDULED', 'RESCHEDULED'].includes(s.status)).sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))[0]
   if (plan.status === 'PAUSED') return `计划已暂停${plan.pauseReason === 'DISCOMFORT' ? '（身体不适）' : '（个人原因）'}，可在训练计划页申请恢复。`
   if (plan.status === 'FROZEN') return '计划已因授权撤回、成绩更新或模板下架被冻结，请到训练计划页查看原因并重新生成。'
+  if (plan.status === 'EXPIRED') return '上一次训练计划所在周已结束并自动过期，不能继续打卡或执行；可到训练计划页查看历史记录或重新生成计划。'
   if (next) return `下一节：${next.date.slice(5)}（${WEEKDAYS[next.day] || ''}）${next.startTime ? next.startTime + ' ' : ''}${next.name} · 当前计划 ${plan.sessions.filter((s) => s.status === 'DONE').length}/${plan.sessions.length} 节已完成`
   return `本周计划 ${plan.sessions.length} 节已全部处理，去打卡或写周报看看本周反馈。`
 })

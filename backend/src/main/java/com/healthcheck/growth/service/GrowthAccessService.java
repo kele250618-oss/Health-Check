@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -151,7 +152,8 @@ public class GrowthAccessService {
                 reviewMapper.revokePending(student.getId());
             }
             if (GrowthLabels.P_TRAINING.equals(purpose)) {
-                // 撤回训练授权：立即冻结生效中的计划
+                // 撤回训练授权：过期计划先归档，仅冻结仍在执行/暂停中的计划
+                planMapper.expirePastByStudent(student.getId(), LocalDate.now(clock));
                 for (GrowthPlan plan : planMapper.findEffectiveByStudentAll(student.getId())) {
                     planMapper.freeze(plan.getId(), "CONSENT_WITHDRAWN", now);
                 }

@@ -37,7 +37,7 @@ const grantedCount = computed(() => (status.value?.consents || []).filter((c) =>
 
 const planBlocked = computed(() => {
   if (!plan.value) return false
-  return plan.value.status === 'FROZEN' || plan.value.status === 'PAUSED'
+  return plan.value.status === 'FROZEN' || plan.value.status === 'PAUSED' || plan.value.status === 'EXPIRED'
 })
 
 function consentLabel(purpose: string): string {
@@ -175,6 +175,9 @@ onMounted(load)
               <el-icon><Lock /></el-icon>
               <span v-if="plan?.status === 'PAUSED'">
                 计划当前处于暂停状态（{{ plan.pauseReason === 'DISCOMFORT' ? '报告不适' : '主动暂停' }}），完成反馈前请先在计划页申请恢复。
+              </span>
+              <span v-else-if="plan?.status === 'EXPIRED'">
+                该计划所在周已结束并自动过期，不能继续打卡或执行；可到训练计划页查看历史记录或重新生成计划。
               </span>
               <span v-else>
                 计划已冻结：{{ plan?.freezeReasonText || '依据已变化' }}，需重新生成新计划后才能继续打卡。

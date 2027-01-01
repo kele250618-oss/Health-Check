@@ -407,9 +407,9 @@ describe('StudentGrowthPlan 处方草案安全预填', () => {
       venue: 'ANY',
       weekStart: '2027-01-04',
       availabilityWindows: [
-        { startAt: '2027-01-05T19:00:00', endAt: '2027-01-05T20:00:00' },
-        { startAt: '2027-01-07T19:00:00', endAt: '2027-01-07T20:00:00' },
-        { startAt: '2027-01-09T19:00:00', endAt: '2027-01-09T20:00:00' },
+        { startAt: '2027-01-04T19:00:00', endAt: '2027-01-04T20:00:00' },
+        { startAt: '2027-01-06T19:00:00', endAt: '2027-01-06T20:00:00' },
+        { startAt: '2027-01-08T19:00:00', endAt: '2027-01-08T20:00:00' },
       ],
       maxMinutes: 45,
       equipment: [],
@@ -420,17 +420,21 @@ describe('StudentGrowthPlan 处方草案安全预填', () => {
 
     const hint = wrapper.find('.prescription-prefill-alert')
     expect(hint.exists()).toBe(true)
-    expect(hint.text()).toContain(
+    expect(hint.text()).toContain('指南预填说明')
+    const hintText = hint.attributes('aria-label') || ''
+    expect(hintText).toContain(
       '已按教师审核通过的训练指南自动带入关注项目、每周次数、单次时长上限与默认可用时段，并直接生成计划预览',
     )
-    expect(hint.text()).toContain('关注项目「50 米跑」')
-    expect(hint.text()).toContain('周一、周三、周五 晚上')
+    expect(hintText).toContain('关注项目「50 米跑」')
+    expect(hintText).toContain('周一、周三、周五 晚上')
 
     const previewResult = wrapper.find('.preview-result')
     expect(previewResult.exists()).toBe(true)
-    expect(previewResult.find('.preview-prescription-source').text()).toContain('已按训练指南 #301 生成预览')
-    expect(previewResult.text()).toContain('RPE 4–6')
-    expect(previewResult.text()).toContain('安全提示：出现胸痛立即停止')
+    const sourceHelp = previewResult.find('.preview-prescription-source')
+    expect(sourceHelp.text()).toContain('已按训练指南 #301 生成预览')
+    const sourceHelpText = sourceHelp.attributes('aria-label') || ''
+    expect(sourceHelpText).toContain('RPE 4–6')
+    expect(sourceHelpText).toContain('安全提示：出现胸痛立即停止')
   })
 
   it('自动预览后学生可调整日期时间区间与条件重新预览，仍携带来源 prescriptionId 且不自动确认', async () => {
@@ -569,18 +573,74 @@ describe('StudentGrowthPlan 处方草案安全预填', () => {
     expect(formNumbers(low).maxMinutes.props('modelValue')).toBe(10)
   })
 
-  it('本周已有 ACTIVE 计划时显示明显提示条并建议下周生成预览，不自动覆盖或调用确认', async () => {
+  it('已有 ACTIVE 计划时仍按处方自动顺延到可用周生成预览，不覆盖现有计划也不自动确认', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
     const wrapper = await mountPlan(
       { prescriptionId: '301' },
-      { currentPlan: plan({ status: 'ACTIVE', statusLabel: '执行中' }), prescription: prescription() },
+      {
+        currentPlan: plan({ status: 'ACTIVE', statusLabel: '执行中' }),
+        prescription: prescription(),
+        previewData: prescriptionPreview({ weekStart: '2027-01-04' }),
+      },
     )
 
     const active = wrapper.find('.active-plan-alert')
     expect(active.exists()).toBe(true)
-    expect(active.text()).toContain('本周已有生效中的训练计划（ACTIVE）')
-    expect(active.text()).toContain('建议切换至下周生成预览')
-    expect(active.text()).toContain('409')
-    expect(wrapper.find('.preview-form').exists()).toBe(false)
+    expect(active.text()).toContain('当前计划说明')
+    const activeHelp = active.attributes('aria-label') || ''
+    expect(activeHelp).toContain('当前已有生效中的训练计划（ACTIVE）')
+    expect(activeHelp).toContain('已自动选择最近可用的计划周（2027-01-04）生成训练草案')
+    expect(wrapper.find('.preview-form').exists()).toBe(true)
+    expect(wrapper.find('.preview-result').exists()).toBe(true)
+    expect(mocks.previewPlan).toHaveBeenCalledTimes(1)
+    expect(mocks.previewPlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        focus: 'run50',
+        venue: 'ANY',
+        weekStart: '2027-01-04',
+        maxMinutes: 45,
+        targetSessions: 3,
+        prescriptionId: 301,
+      }),
+    )
+    expect(mocks.confirmPlan).not.toHaveBeenCalled()
+  })
+
+  it('存在更晚的未来生效计划时，自动跳过已占用周并在最晚生效周的下一周生成草案', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-02T10:00:00'))
+    const historyRows: PlanHistoryItem[] = [
+      { id: 24, weekStart: '2027-02-01', goalItemCode: 'bmi', goalItemName: 'BMI', status: 'ACTIVE', version: 1, confirmedAt: '2027-01-02T01:44:00' },
+      { id: 23, weekStart: '2027-01-25', goalItemCode: 'run50', goalItemName: '50 米跑', status: 'ACTIVE', version: 1, confirmedAt: '2027-01-02T00:36:00' },
+      { id: 22, weekStart: '2027-01-04', goalItemCode: 'run50', goalItemName: '50 米跑', status: 'ACTIVE', version: 1, confirmedAt: '2027-01-02T00:36:00' },
+      { id: 21, weekStart: '2026-12-21', goalItemCode: 'run50', goalItemName: '50 米跑', status: 'COMPLETED', version: 1, confirmedAt: '2026-12-20T10:00:00' },
+    ]
+    const wrapper = await mountPlan(
+      { prescriptionId: '301' },
+      {
+        currentPlan: plan({ status: 'ACTIVE', statusLabel: '执行中', weekStart: '2026-12-28' }),
+        history: historyRows,
+        prescription: prescription(),
+        previewData: prescriptionPreview({ weekStart: '2027-02-08' }),
+      },
+    )
+
+    expect(wrapper.find('.preview-form').exists()).toBe(true)
+    expect(wrapper.find('.preview-result').exists()).toBe(true)
+    expect(mocks.previewPlan).toHaveBeenCalledTimes(1)
+    expect(mocks.previewPlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        weekStart: '2027-02-08',
+        availabilityWindows: [
+          { startAt: '2027-02-08T19:00:00', endAt: '2027-02-08T20:00:00' },
+          { startAt: '2027-02-10T19:00:00', endAt: '2027-02-10T20:00:00' },
+          { startAt: '2027-02-12T19:00:00', endAt: '2027-02-12T20:00:00' },
+        ],
+        prescriptionId: 301,
+      }),
+    )
+    expect(wrapper.find('.form-error').exists()).toBe(false)
     expect(mocks.confirmPlan).not.toHaveBeenCalled()
   })
 
@@ -1264,5 +1324,77 @@ describe('StudentGrowthPlan 预览条件按钮', () => {
       if (original) Object.defineProperty(Element.prototype, 'scrollIntoView', original)
       else Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
     }
+  })
+})
+
+describe('StudentGrowthPlan 计划过期', () => {
+  it('过期计划只读展示：隐藏打卡/改期/调整/暂停/恢复，显示已过期提示并提供重新生成计划入口', async () => {
+    const session: SessionView = {
+      id: 91,
+      templateCode: 'SPRINT_STARTS',
+      templateVersion: 1,
+      name: '起跑反应练习',
+      category: '速度',
+      date: '2026-12-22',
+      day: 2,
+      slot: 'EVENING',
+      startTime: '19:00',
+      durationMinutes: 15,
+      intensityLow: 4,
+      intensityHigh: 6,
+      venue: '田径场',
+      equipment: [],
+      reason: '过期计划历史课次',
+      status: 'SCHEDULED',
+      version: 1,
+      alternatives: [],
+      description: '',
+      instructions: '',
+      warmup: '',
+      cooldown: '',
+      stopTips: '',
+      source: 'ALGORITHM',
+      log: null,
+    }
+    const expiredHistory: PlanHistoryItem = {
+      id: 9,
+      weekStart: '2026-12-21',
+      goalItemCode: 'run50',
+      goalItemName: '50 米跑',
+      status: 'EXPIRED',
+      version: 1,
+      confirmedAt: '2026-12-21T10:00:00',
+    }
+    const wrapper = await mountPlan(
+      {},
+      {
+        currentPlan: plan({
+          id: 9,
+          weekStart: '2026-12-21',
+          status: 'EXPIRED',
+          statusLabel: '已过期',
+          editable: false,
+          editableNote: '计划已过期：计划周已结束或计划内课次已全部处理完毕，不能继续打卡、改期、调整、暂停或恢复；可查看历史记录或重新生成计划。',
+          notices: ['计划已自动过期，仅保留历史记录与课次快照供查看。'],
+          sessions: [session],
+        }),
+        history: [expiredHistory],
+      },
+    )
+
+    const text = wrapper.text()
+    expect(text).toContain('计划已过期')
+    expect(text).toContain('不能继续打卡、改期、调整、暂停或恢复')
+    expect(text).toContain('已过期')
+    expect(wrapper.find('.plan-alert--info').exists()).toBe(true)
+    expect(wrapper.find('.plan-alert--warn').exists()).toBe(false)
+
+    const buttonTexts = wrapper.findAll('button').map((b) => b.text().replace(/\s+/g, ''))
+    expect(buttonTexts.some((t) => t.includes('打卡反馈') || t.includes('更正反馈'))).toBe(false)
+    expect(buttonTexts.some((t) => t === '改期' || t === '调整')).toBe(false)
+    expect(buttonTexts).not.toContain('暂停计划')
+    expect(buttonTexts).not.toContain('申请恢复（需教师确认）')
+    expect(buttonTexts).toContain('重新生成计划')
+    expect(wrapper.find('.preview-conditions-btn').exists()).toBe(false)
   })
 })

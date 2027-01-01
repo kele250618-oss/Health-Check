@@ -13,6 +13,7 @@ describe('成长模块状态标签', () => {
     expect(planStatusLabel('ACTIVE')).toBe('执行中')
     expect(planStatusLabel('PAUSED')).toBe('已暂停')
     expect(planStatusLabel('COMPLETED')).toBe('已完成')
+    expect(planStatusLabel('EXPIRED')).toBe('已过期')
     expect(planStatusLabel(null)).toBe('—')
     expect(planStatusLabel('UNKNOWN')).toBe('UNKNOWN')
   })

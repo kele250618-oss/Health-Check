@@ -55,6 +55,7 @@ import {
   PRESCRIPTION_PLAN_ACTIVE_NOTICE,
   PRESCRIPTION_PLAN_DEFAULT_MINUTES,
   PRESCRIPTION_PLAN_DEFAULT_SESSIONS,
+  PRESCRIPTION_PLAN_DEFAULT_SLOT,
   PRESCRIPTION_PLAN_PREFILL_NOTICE,
   buildPrescriptionPlanPrefill,
   parsePrescriptionPlanId,
@@ -103,17 +104,67 @@ const idempotencyKey = ref('')
 const showPreviewForm = ref(false)
 /** 预览条件区块：点击「查看预览条件」展开后滚动定位到此处。 */
 const previewSectionRef = ref<HTMLElement | null>(null)
+/** 一键生成后的预告结果区块：自动生成后滚动到此处，避免用户停在顶部误以为没有反应。 */
+const previewResultRef = ref<HTMLElement | null>(null)
 /** 处方草案安全预填状态：仅由服务端重新拉取并校验后的 APPROVED + 非 HIGH 记录写入。 */
 const prescriptionPrefillApplied = ref(false)
 const prescriptionPrefillError = ref('')
 const prescriptionPrefillDetail = ref('')
 const prescriptionPrefillFocusMissing = ref(false)
+/** 处方自动带入的默认星期与时段，用于实际生成与之匹配的可用时间区间。 */
+const prescriptionPrefillDays = ref<number[]>([])
+const prescriptionPrefillSlot = ref(PRESCRIPTION_PLAN_DEFAULT_SLOT)
 /** 已通过前端复验并用于本次预览/确认来源追溯的处方 ID；无效或未通过复核时保持 null。 */
 const activePrescriptionId = ref<number | null>(null)
 const prescriptionQueryPresent = computed(() => route.query.prescriptionId !== undefined)
-const activePlanNotice = computed(() =>
-  plan.value?.status === 'ACTIVE' ? PRESCRIPTION_PLAN_ACTIVE_NOTICE : '',
+/** 当前学生全部生效计划（ACTIVE/PAUSED）中最晚的周起始；新预览周必须不早于它，确认时不能与同周计划冲突。 */
+const latestEffectiveWeekStart = computed(() => {
+  const weeks: string[] = []
+  const current = plan.value
+  if (current?.weekStart && (current.status === 'ACTIVE' || current.status === 'PAUSED')) weeks.push(current.weekStart)
+  for (const item of history.value) {
+    if (item.weekStart && (item.status === 'ACTIVE' || item.status === 'PAUSED')) weeks.push(item.weekStart)
+  }
+  return weeks.sort().pop() || ''
+})
+const activePlanNotice = computed(() => {
+  if (plan.value?.status !== 'ACTIVE') return ''
+  if (prescriptionPrefillApplied.value) {
+    return `当前已有生效中的训练计划（ACTIVE），系统不会覆盖已有计划；已自动选择最近可用的计划周（${previewForm.weekStart}）生成训练草案，请查看下方预览后确认。`
+  }
+  return PRESCRIPTION_PLAN_ACTIVE_NOTICE
+})
+/** 页面内「说明」统一使用 PageHelpTip（与右上角页面说明同款），以下为各说明的悬浮全文。 */
+const prescriptionPrefillHelpContent = computed(() =>
+  [PRESCRIPTION_PLAN_PREFILL_NOTICE, prescriptionPrefillDetail.value].filter(Boolean).join('\n'),
 )
+const planPrescriptionSourceId = computed(() => plan.value?.prescriptionSource?.prescriptionId || plan.value?.prescriptionId || null)
+const planPrescriptionSourceHelp = computed(() => {
+  const id = planPrescriptionSourceId.value
+  if (!id) return ''
+  const source = plan.value?.prescriptionSource
+  const lines = [`训练指南来源：已审核训练指南 #${id}`]
+  if (source?.reviewerName) {
+    lines.push(`复核教师：${source.reviewerName}${source.reviewedAt ? ` · ${formatDateTime(source.reviewedAt)}` : ''}`)
+  }
+  if (source?.guideSummary) lines.push(source.guideSummary)
+  if (source?.safetySummary) lines.push(`安全提示：${source.safetySummary}`)
+  lines.push('来源已固化到计划与每次课次，打卡、周报与教师复查均可追溯。')
+  return lines.join('\n')
+})
+const previewPrescriptionSourceId = computed(
+  () => preview.value?.prescriptionSource?.prescriptionId || preview.value?.prescriptionId || null,
+)
+const previewPrescriptionSourceHelp = computed(() => {
+  const id = previewPrescriptionSourceId.value
+  if (!id) return ''
+  const source = preview.value?.prescriptionSource
+  const lines = [`已按训练指南 #${id} 生成预览`]
+  if (source?.guideSummary) lines.push(source.guideSummary)
+  if (source?.safetySummary) lines.push(`安全提示：${source.safetySummary}`)
+  lines.push('运动类型、强度区间与安全提示已写入下列每次训练内容与注意事项；确认后会保存指南来源快照。')
+  return lines.join('\n')
+})
 const currentWeekStart = computed(() => mondayOf(isoDateOf(new Date())))
 const planWeekLabel = computed(() => {
   if (!plan.value) return ''
@@ -169,6 +220,8 @@ function resetPrescriptionPrefillValues() {
   prescriptionPrefillApplied.value = false
   prescriptionPrefillDetail.value = ''
   prescriptionPrefillFocusMissing.value = false
+  prescriptionPrefillDays.value = []
+  prescriptionPrefillSlot.value = PRESCRIPTION_PLAN_DEFAULT_SLOT
   activePrescriptionId.value = null
 }
 
@@ -224,6 +277,9 @@ async function loadPrescriptionPrefillFromRoute(): Promise<boolean> {
   previewForm.maxMinutes = prefill.maxMinutes
   // 默认场地设为「任意场地」，与自动带入的日期时间区间一起提高一键预览可行性；学生可在表单中调整。
   previewForm.venue = 'ANY'
+  // 实际生成可用时间区间时使用与提示一致的默认星期与晚上时段，避免提示写周一/三/五、表单却是其他日期。
+  prescriptionPrefillDays.value = [...prefill.days]
+  prescriptionPrefillSlot.value = prefill.slot
   activePrescriptionId.value = id
   prescriptionPrefillApplied.value = true
   prescriptionPrefillFocusMissing.value = !prefill.focus
@@ -393,13 +449,9 @@ function validateWeekStart(weekStart: string, now: Date): string {
   if (weekStart < currentMonday) return `计划周起始不能早于本周（${currentMonday}）`
   const maxWeek = addDays(currentMonday, 84)
   if (weekStart > maxWeek) return `计划周起始最多可选择未来 12 周内（至 ${maxWeek}）`
-  const currentPlan = plan.value
-  if (
-    currentPlan &&
-    (currentPlan.status === 'ACTIVE' || currentPlan.status === 'PAUSED') &&
-    currentPlan.weekStart > weekStart
-  ) {
-    return `所选周早于已生效计划的周起始（${currentPlan.weekStart}），请选择更晚的周`
+  const latestEffectiveWeek = latestEffectiveWeekStart.value
+  if (latestEffectiveWeek && latestEffectiveWeek > weekStart) {
+    return `所选周早于已生效计划的周起始（${latestEffectiveWeek}），请选择更晚的周`
   }
   return ''
 }
@@ -437,21 +489,47 @@ function futurePreviewWindows(weekStart: string, now: Date, count: number): stri
   return result
 }
 
-/** 重置预览排期默认值：若所选周已有生效计划，则自动跳到下一周，避免再次确认时被 409 拦截。 */
+/** 按处方默认星期与时段生成可用时间区间（周一=1 … 周日=7），跳过已过去的时段。 */
+function prescribedPreviewWindows(weekStart: string, now: Date, count: number, days: number[], slot: string): string[][] {
+  const preset = PERIOD_PRESETS.find((item) => item.value === slot) || PERIOD_PRESETS.find((item) => item.value === 'EVENING')!
+  const today = isoDateOf(now)
+  const orderedDays = Array.from(new Set(days.filter((day) => Number.isInteger(day) && day >= 1 && day <= 7))).sort((a, b) => a - b)
+  const result: string[][] = []
+  for (const day of orderedDays) {
+    if (result.length >= count) break
+    const date = addDays(weekStart, day - 1)
+    if (date < today) continue
+    const start = parseLocalDateTime(`${date} ${preset.start}`)
+    if (!start || start.getTime() <= now.getTime()) continue
+    const end = new Date(start.getTime() + 60 * 60 * 1000)
+    result.push([formatLocalDateTime(start), formatLocalDateTime(end)])
+  }
+  result.sort((a, b) => a[0].localeCompare(b[0]))
+  return result
+}
+
+/**
+ * 重置预览排期默认值：
+ * 1) 从全部生效计划（本周及未来周）的最晚周起算，自动选择其后第一个可用周，避免早于生效计划被后端拒绝或同周确认 409；
+ * 2) 处方一键生成时按指南带入的默认星期与晚上时段生成区间，普通手动预览沿用默认错峰间隔。
+ */
 function resetPreviewScheduleDefaults() {
   const now = new Date()
   const currentMonday = mondayOf(isoDateOf(now))
   const count = Math.max(1, Math.min(7, previewForm.targetSessions || 2))
-  const currentPlan = plan.value
+  const latestEffectiveWeek = latestEffectiveWeekStart.value
   let weekStart = currentMonday
-  if (currentPlan && (currentPlan.status === 'ACTIVE' || currentPlan.status === 'PAUSED')) {
-    const activeWeek = currentPlan.weekStart && currentPlan.weekStart >= currentMonday ? currentPlan.weekStart : currentMonday
-    weekStart = addDays(activeWeek, 7)
+  if (latestEffectiveWeek && latestEffectiveWeek >= currentMonday) {
+    weekStart = addDays(latestEffectiveWeek, 7)
   }
-  let windows = futurePreviewWindows(weekStart, now, count)
+  const preferDays = prescriptionPrefillApplied.value && prescriptionPrefillDays.value.length ? prescriptionPrefillDays.value : null
+  const slot = prescriptionPrefillSlot.value || PRESCRIPTION_PLAN_DEFAULT_SLOT
+  const buildWindows = (ws: string) =>
+    preferDays ? prescribedPreviewWindows(ws, now, count, preferDays, slot) : futurePreviewWindows(ws, now, count)
+  let windows = buildWindows(weekStart)
   if (windows.length < count) {
     const nextWeek = addDays(weekStart, 7)
-    const nextWindows = futurePreviewWindows(nextWeek, now, count)
+    const nextWindows = buildWindows(nextWeek)
     if (nextWindows.length >= count) {
       weekStart = nextWeek
       windows = nextWindows
@@ -628,8 +706,11 @@ async function loadAll() {
   prescriptionPrefillError.value = ''
   prescriptionPrefillDetail.value = ''
   prescriptionPrefillFocusMissing.value = false
+  prescriptionPrefillDays.value = []
+  prescriptionPrefillSlot.value = PRESCRIPTION_PLAN_DEFAULT_SLOT
   activePrescriptionId.value = null
   viewingPlanId.value = null
+  let scrollAfterLoad: 'result' | 'form' | null = null
   try {
     const status = await getGrowthStatus()
     enabled.value = status.enabled
@@ -659,7 +740,8 @@ async function loadAll() {
       shouldAutoPreviewFromPrescription = await loadPrescriptionPrefillFromRoute()
     }
     resetPreviewScheduleDefaults()
-    if (!plan.value) {
+    const autoDraftFromPrescription = prescriptionQueryPresent.value && prescriptionPrefillApplied.value
+    if (!plan.value || autoDraftFromPrescription) {
       showPreviewForm.value = true
       // 带处方链接时只使用服务端校验后的预填值；若关注项目不可用则保持空白，绝不回退到画像默认项。
       if (!prescriptionQueryPresent.value && profile.value?.focusCandidates.length) {
@@ -668,13 +750,22 @@ async function loadAll() {
     } else {
       showPreviewForm.value = false
     }
-    if (shouldAutoPreviewFromPrescription && !plan.value && previewForm.focus && !planBlocksNewConfirm.value) {
+    if (shouldAutoPreviewFromPrescription && previewForm.focus) {
       await runPreview()
+      // 等 loading 结束、预览卡片渲染后再滚动；页面顶部仍是已有计划，需直接定位到本次草案或错误提示。
+      scrollAfterLoad = preview.value ? 'result' : 'form'
     }
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : '计划数据加载失败，请稍后重试'
   } finally {
     loading.value = false
+    if (scrollAfterLoad) {
+      await nextTick()
+      const target = scrollAfterLoad === 'result' ? previewResultRef.value : previewSectionRef.value
+      if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
   }
 }
 
@@ -1083,21 +1174,29 @@ onMounted(loadAll)
     <StatePanel v-else-if="!enabled" type="empty" title="综合提升平台当前未启用" :description="statusNote" />
 
     <template v-else>
-      <div v-if="activePlanNotice" class="plan-alert plan-alert--warn prefill-hint active-plan-alert" role="status">
-        <el-icon><Warning /></el-icon>
-        <p>{{ activePlanNotice }}</p>
+      <div
+        v-if="activePlanNotice || (prescriptionPrefillApplied && !prescriptionPrefillFocusMissing)"
+        class="plan-help-bar"
+        role="status"
+      >
+        <PageHelpTip v-if="activePlanNotice" class="active-plan-alert" label="当前计划说明" :content="activePlanNotice" />
+        <PageHelpTip
+          v-if="prescriptionPrefillApplied && !prescriptionPrefillFocusMissing"
+          class="prescription-prefill-alert"
+          label="指南预填说明"
+          :content="prescriptionPrefillHelpContent"
+        />
       </div>
       <div v-if="prescriptionPrefillError" class="plan-alert plan-alert--warn prefill-hint prescription-prefill-error" role="alert">
         <el-icon><Warning /></el-icon>
         <p>{{ prescriptionPrefillError }}</p>
       </div>
       <div
-        v-if="prescriptionPrefillApplied"
-        class="plan-alert prefill-hint prescription-prefill-alert"
-        :class="prescriptionPrefillFocusMissing ? 'plan-alert--warn' : 'plan-alert--info'"
+        v-if="prescriptionPrefillApplied && prescriptionPrefillFocusMissing"
+        class="plan-alert plan-alert--warn prefill-hint prescription-prefill-alert"
         role="status"
       >
-        <el-icon><InfoFilled /></el-icon>
+        <el-icon><Warning /></el-icon>
         <div>
           <p>{{ PRESCRIPTION_PLAN_PREFILL_NOTICE }}</p>
           <p v-if="prescriptionPrefillDetail" class="prefill-detail">{{ prescriptionPrefillDetail }}</p>
@@ -1113,25 +1212,18 @@ onMounted(loadAll)
             <p class="muted">
               依据成绩 #{{ plan.testId }}（修订 {{ plan.testRevision }}）· 策略 {{ plan.strategyVersion }} · 确认于 {{ formatDateTime(plan.confirmedAt) }}
             </p>
+            <p v-if="planPrescriptionSourceHelp" class="plan-source-help">
+              <PageHelpTip
+                class="plan-prescription-source"
+                :label="`训练指南来源 #${planPrescriptionSourceId}`"
+                :content="planPrescriptionSourceHelp"
+              />
+            </p>
           </div>
           <div class="plan-head__tags">
             <el-tag :type="planStatusType" effect="light">{{ plan.statusLabel }}</el-tag>
             <el-tag size="small" type="info" effect="plain">{{ plan.sessions.length }} 个课次</el-tag>
             <el-tag v-if="plan.prescriptionId" size="small" type="success" effect="plain">训练指南 #{{ plan.prescriptionId }}</el-tag>
-          </div>
-        </div>
-
-        <div v-if="plan.prescriptionId || plan.prescriptionSource" class="plan-alert plan-alert--info plan-prescription-source">
-          <el-icon><InfoFilled /></el-icon>
-          <div>
-            <strong>训练指南来源：已审核训练指南 #{{ plan.prescriptionSource?.prescriptionId || plan.prescriptionId }}</strong>
-            <p v-if="plan.prescriptionSource?.reviewerName">
-              复核教师：{{ plan.prescriptionSource.reviewerName }}
-              <span v-if="plan.prescriptionSource.reviewedAt"> · {{ formatDateTime(plan.prescriptionSource.reviewedAt) }}</span>
-            </p>
-            <p v-if="plan.prescriptionSource?.guideSummary">{{ plan.prescriptionSource.guideSummary }}</p>
-            <p v-if="plan.prescriptionSource?.safetySummary">安全提示：{{ plan.prescriptionSource.safetySummary }}</p>
-            <p class="muted">来源已固化到计划与每次课次，打卡、周报与教师复查均可追溯。</p>
           </div>
         </div>
 
@@ -1149,11 +1241,18 @@ onMounted(loadAll)
             <p>{{ plan.freezeReasonText || plan.editableNote || '当前依据或模板发生了变化，此计划仅供查看，需重新生成新计划。' }}</p>
           </div>
         </div>
+        <div v-if="plan.status === 'EXPIRED'" class="plan-alert plan-alert--info">
+          <el-icon><Warning /></el-icon>
+          <div>
+            <strong>计划已过期</strong>
+            <p>{{ (plan.editableNote || '计划周已结束，不能继续打卡、改期、调整、暂停或恢复；可查看历史记录或重新生成计划。').replace(/^计划已过期：/, '') }}</p>
+          </div>
+        </div>
 
         <div class="plan-head__actions">
           <el-button v-if="plan.status === 'ACTIVE'" plain @click="openPause">暂停计划</el-button>
           <el-button v-if="plan.status === 'PAUSED'" type="primary" :loading="resumeSubmitting" @click="onResumeRequest">申请恢复（需教师确认）</el-button>
-          <el-button v-if="plan.status === 'FROZEN' || plan.status === 'COMPLETED'" type="primary" @click="openReplan">重新生成计划</el-button>
+          <el-button v-if="plan.status === 'FROZEN' || plan.status === 'COMPLETED' || plan.status === 'EXPIRED'" type="primary" @click="openReplan">重新生成计划</el-button>
           <el-button
             v-if="plan.editable"
             plain
@@ -1163,7 +1262,7 @@ onMounted(loadAll)
             @click="togglePreviewConditions"
           >查看预览条件</el-button>
         </div>
-        <p v-if="plan.editableNote && plan.status !== 'FROZEN'" class="muted plan-head__edit-note">{{ plan.editableNote }}</p>
+        <p v-if="plan.editableNote && plan.status !== 'FROZEN' && plan.status !== 'EXPIRED'" class="muted plan-head__edit-note">{{ plan.editableNote }}</p>
         <ul v-if="plan.notices.length" class="notice-list">
           <li v-for="(n, i) in plan.notices" :key="i">{{ n }}</li>
         </ul>
@@ -1359,7 +1458,7 @@ onMounted(loadAll)
         </div>
 
         <!-- 预览结果 -->
-        <div v-if="preview" class="hc-card hc-card--padded preview-result">
+        <div v-if="preview" ref="previewResultRef" class="hc-card hc-card--padded preview-result">
           <div class="preview-result__head">
             <div>
               <h3>预览结果：{{ preview.focusItemName }} · 目标每周 {{ preview.targetSessions }} 次 · 周起始 {{ preview.weekStart }}</h3>
@@ -1367,14 +1466,12 @@ onMounted(loadAll)
             </div>
             <el-tag :type="preview.feasible ? 'success' : 'warning'" effect="light">{{ preview.feasible ? '可以确认' : '不可确认' }}</el-tag>
           </div>
-          <div v-if="preview.prescriptionId || preview.prescriptionSource" class="plan-alert plan-alert--info preview-prescription-source">
-            <el-icon><InfoFilled /></el-icon>
-            <div>
-              <strong>已按训练指南 #{{ preview.prescriptionSource?.prescriptionId || preview.prescriptionId }} 生成预览</strong>
-              <p v-if="preview.prescriptionSource?.guideSummary">{{ preview.prescriptionSource.guideSummary }}</p>
-              <p v-if="preview.prescriptionSource?.safetySummary">安全提示：{{ preview.prescriptionSource.safetySummary }}</p>
-              <p class="muted">运动类型、强度区间与安全提示已写入下列每次训练内容与注意事项；确认后会保存指南来源快照。</p>
-            </div>
+          <div v-if="previewPrescriptionSourceHelp" class="preview-source-help">
+            <PageHelpTip
+              class="preview-prescription-source"
+              :label="`已按训练指南 #${previewPrescriptionSourceId} 生成预览`"
+              :content="previewPrescriptionSourceHelp"
+            />
           </div>
           <div v-if="preview.conflictMessage" class="plan-alert plan-alert--warn">
             <el-icon><Warning /></el-icon>
@@ -2159,6 +2256,7 @@ onMounted(loadAll)
 }
 .preview-result {
   margin-top: var(--space-4);
+  scroll-margin-top: 88px;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -2235,8 +2333,25 @@ onMounted(loadAll)
 }
 .preview-prescription-source,
 .plan-prescription-source {
-  align-items: flex-start;
-  margin-bottom: var(--space-3);
+  margin: 0;
+}
+.plan-help-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.plan-source-help {
+  margin: 6px 0 0;
+}
+.preview-source-help {
+  margin-top: calc(var(--space-1, 4px) * -1);
+}
+@media (max-width: 640px) {
+  .plan-help-bar {
+    justify-content: flex-start;
+  }
 }
 .preview-result__actions {
   display: flex;

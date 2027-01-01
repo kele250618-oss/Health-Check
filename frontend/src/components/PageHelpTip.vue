@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { QuestionFilled } from '@element-plus/icons-vue'
 
+defineOptions({ inheritAttrs: false })
+
 withDefaults(
   defineProps<{
     content: string
@@ -18,7 +20,7 @@ withDefaults(
     :show-after="120"
     :hide-after="0"
   >
-    <button type="button" class="page-help" :aria-label="`查看${label}：${content}`">
+    <button type="button" class="page-help" v-bind="$attrs" :aria-label="`查看${label}：${content}`">
       <el-icon><QuestionFilled /></el-icon>
       <span>{{ label }}</span>
     </button>
@@ -59,5 +61,6 @@ withDefaults(
   max-width: min(420px, calc(100vw - 32px));
   font-size: var(--text-sm);
   line-height: 1.7;
+  white-space: pre-line;
 }
 </style>

@@ -170,6 +170,10 @@ public class GrowthTemplateService {
         List<Long> affectedPlans = sessionMapper.findAffectedPlanIdsByTemplateCode(t.getCode());
         for (Long planId : affectedPlans) {
             var plan = planMapper.findById(planId);
+            if (plan != null) {
+                planMapper.expirePastByStudent(plan.getStudentId(), now.toLocalDate());
+                plan = planMapper.findById(planId);
+            }
             if (plan != null && ("ACTIVE".equals(plan.getStatus()) || "PAUSED".equals(plan.getStatus()))) {
                 int frozen = planMapper.freeze(planId, "TEMPLATE_DISABLED", now);
                 if (frozen > 0) {

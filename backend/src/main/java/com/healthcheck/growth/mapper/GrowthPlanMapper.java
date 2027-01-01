@@ -69,4 +69,27 @@ public interface GrowthPlanMapper {
     @Update("UPDATE growth_plans SET status = 'COMPLETED', lock_version = lock_version + 1 " +
             "WHERE id = #{id} AND lock_version = #{expectedLock} AND status = 'ACTIVE'")
     int complete(@Param("id") Long id, @Param("expectedLock") int expectedLock);
+
+    /**
+     * 自动过期，满足任一条件即转为 EXPIRED：
+     * 1. 计划周已结束（week_start + 6 < today）且之后不再有已排期待完成课次（跨周改期仍可执行）；
+     * 2. 计划内所有课次日期都已过去，且每个课次均已打卡或已取消（没有可继续执行的课次）。
+     */
+    @Update("UPDATE growth_plans SET status = 'EXPIRED', lock_version = lock_version + 1 " +
+            "WHERE student_id = #{studentId} AND status IN ('ACTIVE', 'PAUSED') " +
+            "AND ((" +
+            "  DATE_ADD(week_start, INTERVAL 6 DAY) < #{today} " +
+            "  AND NOT EXISTS (SELECT 1 FROM plan_sessions s WHERE s.plan_id = growth_plans.id " +
+            "      AND s.status = 'SCHEDULED' AND s.session_date >= #{today})" +
+            ") OR (" +
+            "  NOT EXISTS (SELECT 1 FROM plan_sessions s WHERE s.plan_id = growth_plans.id " +
+            "      AND s.session_date >= #{today}) " +
+            "  AND NOT EXISTS (SELECT 1 FROM plan_sessions s LEFT JOIN session_logs l ON l.session_id = s.id " +
+            "      WHERE s.plan_id = growth_plans.id AND s.status = 'SCHEDULED' AND l.id IS NULL)" +
+            "))")
+    int expirePastByStudent(@Param("studentId") Long studentId, @Param("today") LocalDate today);
+
+    @Update("UPDATE growth_plans SET status = 'EXPIRED', lock_version = lock_version + 1 " +
+            "WHERE id = #{id} AND status IN ('ACTIVE', 'PAUSED')")
+    int expire(@Param("id") Long id);
 }

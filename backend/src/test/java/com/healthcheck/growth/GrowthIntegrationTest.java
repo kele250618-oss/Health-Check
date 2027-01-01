@@ -1628,4 +1628,106 @@ class GrowthIntegrationTest {
         expectError(doGet(studentB, GROWTH + "/me/plans/current?planId=" + futurePlanId), 403, "PLAN_FORBIDDEN");
         expectError(doGet(studentA, GROWTH + "/me/plans/current?planId=99999999"), 404, "PLAN_NOT_FOUND");
     }
+
+    @Test
+    @Order(100)
+    @DisplayName("计划过期：计划周已结束且无后续课次时自动转为 EXPIRED，禁止打卡/改期/调整/暂停/恢复；跨周改期课次仍可执行")
+    void planAutoExpiresAfterWeekEnd() throws Exception {
+        // 学生丙：上一周（2026-12-14 起）的 ACTIVE 计划，两个课次都已在固定测试日 2026-12-25 之前
+        jdbc.update("INSERT INTO growth_plans(id, student_id, test_id, test_revision, batch_id, week_start, goal_item_code, " +
+                        "goal_item_name, status, strategy_version, source_revision, version, lock_version, confirmed_at) " +
+                        "VALUES(9001, 6, 106, 1, 2, '2026-12-14', 'run50', '50 米跑', 'ACTIVE', 'PLAN-STRATEGY-v1', " +
+                        "'test:106:r1', 1, 0, '2026-12-14 09:00:00')");
+        insertExpiredTestSession(9001, 9001, "2026-12-15", 2);
+        insertExpiredTestSession(9002, 9001, "2026-12-17", 4);
+
+        // 历史查询触发自动过期
+        JsonNode history = expectOk(doGet(studentC, GROWTH + "/me/plans/history"));
+        JsonNode expiredItem = null;
+        for (JsonNode item : history) {
+            if (item.path("id").asLong() == 9001) expiredItem = item;
+        }
+        assertThat(expiredItem).isNotNull();
+        assertThat(expiredItem.path("status").asText()).isEqualTo("EXPIRED");
+        assertThat(jdbc.queryForObject("SELECT status FROM growth_plans WHERE id=9001", String.class)).isEqualTo("EXPIRED");
+
+        // 查看详情：只读，展示已过期原因
+        JsonNode expiredView = expectOk(doGet(studentC, GROWTH + "/me/plans/current?planId=9001"));
+        assertThat(expiredView.path("status").asText()).isEqualTo("EXPIRED");
+        assertThat(expiredView.path("statusLabel").asText()).isEqualTo("已过期");
+        assertThat(expiredView.path("editable").asBoolean()).isFalse();
+        assertThat(expiredView.path("editableNote").asText()).contains("计划已过期").contains("不能继续打卡");
+        assertThat(expiredView.path("notices").toString()).contains("自动过期");
+
+        // 后端执行入口全部拦截
+        expectError(doPost(studentC, GROWTH + "/me/sessions/9001/log",
+                map("outcome", "DONE", "actualMinutes", 10, "rpe", 4)), 409, "PLAN_EXPIRED");
+        expectError(doPost(studentC, GROWTH + "/me/sessions/9001/reschedule",
+                map("newDate", "2026-12-26", "slot", "MORNING")), 409, "PLAN_EXPIRED");
+        expectError(doPost(studentC, GROWTH + "/me/plans/9001/adjustments",
+                map("type", "REST", "sessionId", 9001)), 409, "PLAN_EXPIRED");
+        expectError(doPost(studentC, GROWTH + "/me/plans/9001/pause",
+                map("reasonCode", "MANUAL")), 409, "PLAN_EXPIRED");
+
+        // PAUSED 的过期计划同样不能申请恢复（即使已有旧暂停状态），也不会生成待审核恢复申请
+        jdbc.update("UPDATE growth_plans SET status='PAUSED', pause_reason='MANUAL', pause_note='测试', lock_version=lock_version+1 WHERE id=9001");
+        expectError(doPost(studentC, GROWTH + "/me/plans/9001/resume-request",
+                map("note", "尝试恢复过期计划")), 409, "PLAN_EXPIRED");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM plan_adjustments WHERE plan_id=9001 AND type='RESUME'",
+                Integer.class)).isZero();
+        // 再次读取计划历史时，暂停中的过期计划会落库为 EXPIRED
+        JsonNode historyAgain = expectOk(doGet(studentC, GROWTH + "/me/plans/history"));
+        JsonNode expiredAgain = null;
+        for (JsonNode item : historyAgain) {
+            if (item.path("id").asLong() == 9001) expiredAgain = item;
+        }
+        assertThat(expiredAgain).isNotNull();
+        assertThat(expiredAgain.path("status").asText()).isEqualTo("EXPIRED");
+        assertThat(jdbc.queryForObject("SELECT status FROM growth_plans WHERE id=9001", String.class)).isEqualTo("EXPIRED");
+
+        // 学生乙：上周计划有一节已改期至本周六（2026-12-26，仍未到期），暂不过期，仍可继续执行
+        jdbc.update("INSERT INTO growth_plans(id, student_id, test_id, test_revision, batch_id, week_start, goal_item_code, " +
+                        "goal_item_name, status, strategy_version, source_revision, version, lock_version, confirmed_at) " +
+                        "VALUES(9002, 5, 105, 1, 2, '2026-12-14', 'run50', '50 米跑', 'ACTIVE', 'PLAN-STRATEGY-v1', " +
+                        "'test:105:r1', 1, 0, '2026-12-14 09:00:00')");
+        insertExpiredTestSession(9003, 9002, "2026-12-26", 6);
+        JsonNode historyB = expectOk(doGet(studentB, GROWTH + "/me/plans/history"));
+        JsonNode carryOver = null;
+        for (JsonNode item : historyB) {
+            if (item.path("id").asLong() == 9002) carryOver = item;
+        }
+        assertThat(carryOver).isNotNull();
+        assertThat(carryOver.path("status").asText()).isEqualTo("ACTIVE");
+        JsonNode carryView = expectOk(doGet(studentB, GROWTH + "/me/plans/current?planId=9002"));
+        assertThat(carryView.path("editable").asBoolean()).isTrue();
+
+        // 本周计划：所有课次日期已过且均已处理（取消或打卡），没有可执行课次时也自动过期
+        jdbc.update("INSERT INTO growth_plans(id, student_id, test_id, test_revision, batch_id, week_start, goal_item_code, " +
+                        "goal_item_name, status, strategy_version, source_revision, version, lock_version, confirmed_at) " +
+                        "VALUES(9003, 4, 103, 1, 3, '2026-12-21', 'run50', '50 米跑', 'ACTIVE', 'PLAN-STRATEGY-v1', " +
+                        "'test:103:r1', 99, 0, '2026-12-21 09:00:00')");
+        jdbc.update("INSERT INTO plan_sessions(id, plan_id, session_date, week_day, slot, start_time, template_id, " +
+                "template_code, template_version, template_snapshot, duration_minutes, intensity_low, intensity_high, " +
+                "reason, status) VALUES(9004, 9003, '2026-12-23', 3, 'EVENING', '19:00:00', 1, 'SPRINT_STARTS', 1, " +
+                "'{}', 15, 4, 6, '已处理课次测试', 'CANCELLED')");
+        JsonNode historyHandled = expectOk(doGet(studentA, GROWTH + "/me/plans/history"));
+        JsonNode handledItem = null;
+        for (JsonNode item : historyHandled) {
+            if (item.path("id").asLong() == 9003) handledItem = item;
+        }
+        assertThat(handledItem).isNotNull();
+        assertThat(handledItem.path("status").asText()).isEqualTo("EXPIRED");
+
+        // 清理测试夹具，避免影响其他测试类
+        jdbc.update("DELETE FROM plan_sessions WHERE id IN (9001, 9002, 9003, 9004)");
+        jdbc.update("DELETE FROM growth_plans WHERE id IN (9001, 9002, 9003)");
+    }
+
+    private void insertExpiredTestSession(long sessionId, long planId, String date, int weekDay) {
+        jdbc.update("INSERT INTO plan_sessions(id, plan_id, session_date, week_day, slot, start_time, template_id, " +
+                        "template_code, template_version, template_snapshot, duration_minutes, intensity_low, intensity_high, " +
+                        "reason, status) VALUES(?, ?, ?, ?, 'EVENING', '19:00:00', 1, 'SPRINT_STARTS', 1, '{}', 15, 4, 6, " +
+                        "'过期计划测试课次', 'SCHEDULED')",
+                sessionId, planId, date, weekDay);
+    }
 }

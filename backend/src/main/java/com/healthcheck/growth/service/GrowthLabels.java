@@ -82,7 +82,8 @@ public final class GrowthLabels {
             "PAUSED", "已暂停",
             "FROZEN", "已冻结",
             "COMPLETED", "已完成",
-            "CANCELLED", "已取消");
+            "CANCELLED", "已取消",
+            "EXPIRED", "已过期");
 
     public static final Map<String, String> FREEZE_REASON_TEXT = ordered(
             "SCORE_REVISED", "已发布的体测成绩发生更正，原计划关联的评分版本已失效。请查看新成绩后重新生成计划。",

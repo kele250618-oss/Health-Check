@@ -69,6 +69,9 @@ public class GrowthAdjustmentService {
             throw ApiException.forbidden("FORBIDDEN", "无权调整他人的训练计划");
         }
         plan = planService.refreshPlanState(plan);
+        if ("EXPIRED".equals(plan.getStatus())) {
+            throw ApiException.conflict("PLAN_EXPIRED", "该训练计划已过期，不能继续调整；请查看历史记录或重新生成新计划");
+        }
         if ("PAUSED".equals(plan.getStatus())) {
             throw ApiException.conflict("PLAN_PAUSED", "计划已暂停，请先提交恢复申请；暂停期间不能调整训练内容");
         }
@@ -272,6 +275,10 @@ public class GrowthAdjustmentService {
         String comment = request.comment() == null ? null : truncate(request.comment().trim(), 300);
         String newStatus = "APPROVE".equals(decision) ? "APPROVED" : "REJECTED";
         LocalDateTime now = LocalDateTime.now(clock);
+        plan = planService.refreshPlanState(plan);
+        if ("APPROVE".equals(decision) && "EXPIRED".equals(plan.getStatus())) {
+            throw ApiException.conflict("PLAN_EXPIRED", "训练计划已过期，不能继续执行、调整或恢复");
+        }
         if ("APPROVE".equals(decision)) {
             if ("RESUME".equals(adj.getType())) {
                 if (!"PAUSED".equals(plan.getStatus())) {
