@@ -60,7 +60,7 @@ describe('XiaoXiWardrobe 小析换装与散步控件', () => {
     const wrapper = mountWardrobe({ patrol: true, patrolPreference: null })
     const patrolBtn = wrapper.find('[aria-label="桌面散步模式"]')
     expect(patrolBtn.attributes('aria-checked')).toBe('true')
-    expect(wrapper.find('[aria-label="桌面散步模式"] small').text()).toContain('沿底部持续往返')
+    expect(wrapper.find('[aria-label="桌面散步模式"] small').text()).toContain('页面任意位置均可')
     await patrolBtn.trigger('click')
     expect(wrapper.emitted('toggle-patrol')).toHaveLength(1)
 
@@ -70,15 +70,15 @@ describe('XiaoXiWardrobe 小析换装与散步控件', () => {
     expect(wrapper.emitted('hide')).toHaveLength(1)
   })
 
-  it('小屏安全停靠与系统减少动态效果文案', () => {
+  it('小屏自由站位与系统减少动态效果文案', () => {
     const narrow = mountWardrobe({ patrol: false, patrolPreference: null, reducedMotion: false })
-    expect(narrow.find('[aria-label="桌面散步模式"] small').text()).toContain('小屏默认停在右下角安全区')
+    expect(narrow.find('[aria-label="桌面散步模式"] small').text()).toContain('小屏默认停在页面右侧')
 
     const reduced = mountWardrobe({ patrol: false, patrolPreference: true, reducedMotion: true })
     expect(reduced.find('[aria-label="桌面散步模式"] small').text()).toContain('减少动态效果')
     expect(reduced.find('[aria-label="桌面散步模式"]').attributes('aria-checked')).toBe('false')
 
     const explicitOn = mountWardrobe({ patrol: true, patrolPreference: true })
-    expect(explicitOn.find('[aria-label="桌面散步模式"] small').text()).toContain('底部安全停靠栏内散步')
+    expect(explicitOn.find('[aria-label="桌面散步模式"] small').text()).toContain('页面任意位置自由散步')
   })
 })

@@ -5,15 +5,22 @@ import type {
   AssistantWeatherView,
 } from '@/api/assistant'
 import {
+  ASSISTANT_COLLAPSE_DELAY_OPTIONS,
+  ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY,
   ASSISTANT_SKIN_STORAGE_KEY,
+  DEFAULT_ASSISTANT_COLLAPSE_DELAY,
   DEFAULT_ASSISTANT_SKIN,
   assistantTimeGreeting,
   buildAssistantGreeting,
   buildAssistantQuickReply,
+  loadAssistantCollapseDelay,
   loadAssistantSkin,
+  normalizeAssistantCollapseDelay,
   normalizeAssistantMascotState,
   normalizeAssistantSkin,
+  resolveAssistantCollapseDelayMs,
   resolveAssistantMascotState,
+  saveAssistantCollapseDelay,
   saveAssistantSkin,
 } from '@/utils/assistant'
 
@@ -385,5 +392,47 @@ describe('小析界面风格偏好', () => {
     })
     expect(loadAssistantSkin()).toBe('default')
     expect(() => saveAssistantSkin('cartoon')).not.toThrow()
+  })
+})
+
+describe('小析自动收起时间偏好', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('提供 10s / 30s / 1min / 常驻桌面 四个选项并映射等待毫秒', () => {
+    expect(ASSISTANT_COLLAPSE_DELAY_OPTIONS.map((option) => option.label)).toEqual(['10s', '30s', '1min', '常驻桌面'])
+    expect(ASSISTANT_COLLAPSE_DELAY_OPTIONS.map((option) => option.value)).toEqual(['10s', '30s', '1min', 'always'])
+    expect(resolveAssistantCollapseDelayMs('10s')).toBe(10_000)
+    expect(resolveAssistantCollapseDelayMs('30s')).toBe(30_000)
+    expect(resolveAssistantCollapseDelayMs('1min')).toBe(60_000)
+    expect(resolveAssistantCollapseDelayMs('always')).toBe(0)
+  })
+
+  it('归一化非法值并读写持久化偏好', () => {
+    expect(DEFAULT_ASSISTANT_COLLAPSE_DELAY).toBe('10s')
+    expect(normalizeAssistantCollapseDelay('30s')).toBe('30s')
+    expect(normalizeAssistantCollapseDelay('1min')).toBe('1min')
+    expect(normalizeAssistantCollapseDelay('always')).toBe('always')
+    expect(normalizeAssistantCollapseDelay('5s')).toBe('10s')
+    expect(normalizeAssistantCollapseDelay(null)).toBe('10s')
+    expect(loadAssistantCollapseDelay()).toBe('10s')
+    saveAssistantCollapseDelay('1min')
+    expect(window.localStorage.getItem(ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY)).toBe('1min')
+    expect(loadAssistantCollapseDelay()).toBe('1min')
+    window.localStorage.setItem(ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY, 'broken')
+    expect(loadAssistantCollapseDelay()).toBe('10s')
+  })
+
+  it('localStorage 不可用时静默回退默认 10s 且不阻塞切换', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage blocked')
+    })
+    expect(loadAssistantCollapseDelay()).toBe('10s')
+    expect(() => saveAssistantCollapseDelay('always')).not.toThrow()
   })
 })

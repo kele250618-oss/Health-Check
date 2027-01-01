@@ -357,8 +357,8 @@ export function resolveXiaoXiOutfitActionSmoothPose(
 export type XiaoXiFixedActionSource =
   | {
       type: 'actionSprite'
-      /** characters/xiaoxi/actions 下的行动流精灵图 ID；wave 由行动流库的 outfitSprites 选择对应服装变体。 */
-      spriteId: 'neutral_wave' | 'happy' | 'angry_pout' | 'sad' | 'wave' | 'cheer'
+      /** characters/xiaoxi/actions 下的行动流精灵图 ID；穿搭专属图集由行动流库 outfitVariants / outfitSprites 选择。 */
+      spriteId: 'neutral_wave' | 'happy' | 'angry_pout' | 'sad' | 'wave' | 'cheer' | 'focus'
       /** 源图自身帧数；调用方按需对 frameIndex 取模。 */
       frameCount: number
     }
@@ -372,11 +372,11 @@ export type XiaoXiFixedActionSource =
   | { type: 'fixedSheet'; sheet: 'sleep' | 'relax' }
 
 /**
- * 返回该穿搭可用的固定动作素材；返回 null 表示必须走当前穿搭程序化姿态。
+ * 返回该穿搭可用的固定动作素材；返回 null 表示必须走当前穿搭程序化姿态（缺图安全兜底）。
  * - 四套穿搭的 wave：均在 characters/xiaoxi/actions 下，通过 wave.outfitSprites 绑定各自 8 帧变体；
- * - sport：轻招呼/开心/提醒/难过/元气应援等行动流精灵图（专注走程序化）；
- * - rest：轻招呼仍用休息装 4×2 整段图，另有应援/专注/睡眠/补水放松图；
- * - training / review：除 wave 外无固定动作图，走当前穿搭程序化姿态。
+ * - sport：轻招呼/开心/提醒/难过/应援沿用既有运动装专图，专注使用阶段 3 focus_sport_8f；
+ * - rest：轻招呼/开心/应援/专注沿用休息装旧整段图，提醒/难过使用阶段 2 新图集；
+ * - training / review：情绪四组使用阶段 2 新图集，专注/应援使用阶段 3 新图集，其余程序化。
  */
 export function resolveXiaoXiFixedActionSource(
   packId: string,
@@ -392,13 +392,15 @@ export function resolveXiaoXiFixedActionSource(
       case 'happy':
         return { type: 'actionSprite', spriteId: 'happy', frameCount: 4 }
       case 'cheer':
-        // 元气应援：花球、点赞、挥手 8 帧循环精灵图（运动装专属，替换旧无花球版）。
+        // 元气应援：花球、点赞、挥手 8 帧循环精灵图（运动装既有专属，替换旧无花球版）。
         return { type: 'actionSprite', spriteId: 'cheer', frameCount: 8 }
+      case 'focus':
+        // 阶段 3：运动装专注长动作 8 帧图集。
+        return { type: 'actionSprite', spriteId: 'focus', frameCount: 8 }
       case 'angry_pout':
         return { type: 'actionSprite', spriteId: 'angry_pout', frameCount: 4 }
       case 'sad':
         return { type: 'actionSprite', spriteId: 'sad', frameCount: 4 }
-      case 'focus':
       case 'relax':
       case 'sleep':
         return null
@@ -419,6 +421,25 @@ export function resolveXiaoXiFixedActionSource(
         return { type: 'fixedSheet', sheet: 'sleep' }
       case 'angry_pout':
       case 'sad':
+        // 阶段 2：休息装认真提醒 / 低落难过 4 帧新图集（outfitVariants.rest）。
+        return { type: 'actionSprite', spriteId: kind, frameCount: 4 }
+    }
+  }
+  if (packId === 'training' || packId === 'review') {
+    switch (kind) {
+      case 'neutral_wave':
+      case 'happy':
+      case 'angry_pout':
+      case 'sad':
+        // 阶段 2：训练装 / 复习装四组 4 帧情绪新图集（outfitVariants）。
+        return { type: 'actionSprite', spriteId: kind, frameCount: 4 }
+      case 'cheer':
+        // 阶段 3：8 帧长动作新图集（336×378，baselineY=369）。
+        return { type: 'actionSprite', spriteId: 'cheer', frameCount: 8 }
+      case 'focus':
+        return { type: 'actionSprite', spriteId: 'focus', frameCount: 8 }
+      case 'relax':
+      case 'sleep':
         return null
     }
   }

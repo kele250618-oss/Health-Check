@@ -8,7 +8,7 @@
   "badResponses": [],
   "consoleErrors": [],
   "before": {
-    "t": 2061,
+    "t": 2056,
     "overlayAction": "idle",
     "frame": "idle",
     "actionState": "idle"
@@ -32,82 +32,82 @@
     ],
     "drawCount": 87,
     "spanMs": 1436,
-    "firstT": 2075,
-    "lastT": 3511,
+    "firstT": 2064,
+    "lastT": 3500,
     "bitmapBefore": 0,
-    "bitmapAfter": 165,
+    "bitmapAfter": 167,
     "idleReached": true,
     "noRedrawAfterFinish": true,
     "otherSources": [],
     "samples": [
       {
-        "t": 2065,
+        "t": 2061,
         "overlayAction": "cheer",
         "frame": "pom_cheer",
         "actionState": "idle"
       },
       {
-        "t": 2428,
+        "t": 2429,
         "overlayAction": "cheer",
         "frame": "pom_cheer",
         "actionState": "idle"
       },
       {
-        "t": 2776,
+        "t": 2802,
         "overlayAction": "cheer",
         "frame": "pom_cheer",
         "actionState": "idle"
       },
       {
-        "t": 3127,
+        "t": 3176,
         "overlayAction": "cheer",
         "frame": "pom_cheer",
         "actionState": "idle"
       },
       {
-        "t": 3479,
-        "overlayAction": "cheer",
-        "frame": "cheer_open",
-        "actionState": "idle"
-      },
-      {
-        "t": 3830,
+        "t": 3549,
         "overlayAction": "idle",
         "frame": "cheer_open",
         "actionState": "idle"
       },
       {
-        "t": 4181,
+        "t": 3924,
         "overlayAction": "idle",
         "frame": "cheer_open",
         "actionState": "idle"
       },
       {
-        "t": 4530,
+        "t": 4300,
+        "overlayAction": "idle",
+        "frame": "cheer_open",
+        "actionState": "idle"
+      },
+      {
+        "t": 4673,
         "overlayAction": "idle",
         "frame": "idle",
         "actionState": "idle"
       },
       {
-        "t": 4881,
+        "t": 5046,
         "overlayAction": "idle",
         "frame": "idle",
         "actionState": "idle"
       },
       {
-        "t": 5233,
+        "t": 5422,
         "overlayAction": "idle",
         "frame": "idle",
         "actionState": "idle"
       },
       {
-        "t": 5581,
+        "t": 5796,
         "overlayAction": "idle",
         "frame": "idle",
         "actionState": "idle"
       },
       {
-        "t": 5930,
+        "t": 6169,
         "overlayAction": "idle",
         "frame": "idle",
         "actionState": "idle"

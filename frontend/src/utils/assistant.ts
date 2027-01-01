@@ -41,10 +41,31 @@ export function saveAssistantSkin(skin: AssistantSkin): void {
 /** 小析四态透明 PNG 版本号：用于覆盖 public 下同名素材后的浏览器缓存刷新。 */
 export const ASSISTANT_MASCOT_ASSET_VERSION = 'q7-20261231'
 
+/** 按当前穿搭生成的 Q 版头像版本号（由 frontend/scripts/preprocess_xiaoxi_outfit_avatars.py 生成）。 */
+export const ASSISTANT_OUTFIT_AVATAR_VERSION = 'q8-20270101'
+
+/** 小析桌宠 / 头像使用的穿搭包 id（与 assets/outfits 目录一致）。 */
+export type AssistantOutfitAvatarPack = 'sport' | 'training' | 'review' | 'rest'
+
 function mascotAssetUrl(filename: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
   const prefix = base === '.' ? '' : base
   return `${prefix}/static/assistant/${filename}?v=${ASSISTANT_MASCOT_ASSET_VERSION}`
+}
+
+/** 按穿搭解析 Q 版头像素材 URL；未知穿搭回退到运动装。 */
+export function assistantOutfitAvatarUrl(pack: string | null | undefined, state: AssistantMascotState): string {
+  const normalizedPack: AssistantOutfitAvatarPack =
+    pack === 'training' || pack === 'casual'
+      ? 'training'
+      : pack === 'review' || pack === 'study'
+        ? 'review'
+        : pack === 'rest'
+          ? 'rest'
+          : 'sport'
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+  const prefix = base === '.' ? '' : base
+  return `${prefix}/static/assistant/outfits/${normalizedPack}/xiaoxi-${state}.png?v=${ASSISTANT_OUTFIT_AVATAR_VERSION}`
 }
 
 /** 小析四态 Q 版头肩圆形头像 PNG 资源路径（Web 端 public 目录）。 */
@@ -179,8 +200,54 @@ export const ASSISTANT_FAB_MARGIN = 12
 export const ASSISTANT_EDGE_SNAP = 28
 export const ASSISTANT_DRAG_THRESHOLD = 5
 export const ASSISTANT_GREETING_DURATION = 5000
-/** 面板或悬浮球无交互后收回右侧边栏箭头的等待时长（毫秒）。 */
+/** 面板或悬浮球无交互后收回右侧边栏箭头的默认等待时长（毫秒）。 */
 export const ASSISTANT_AUTO_COLLAPSE_MS = 10_000
+/** 小析自动收起时间偏好存储键；默认 10s，可选 30s / 1min / 常驻桌面（always）。 */
+export const ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY = 'xiaoxi.collapseDelay.v1'
+export const ASSISTANT_COLLAPSE_DELAY_OPTIONS = [
+  { value: '10s', label: '10s', ms: 10_000, description: '无操作 10 秒后自动收起' },
+  { value: '30s', label: '30s', ms: 30_000, description: '无操作 30 秒后自动收起' },
+  { value: '1min', label: '1min', ms: 60_000, description: '无操作 1 分钟后自动收起' },
+  { value: 'always', label: '常驻桌面', ms: 0, description: '不自动收起，始终常驻桌面' },
+] as const
+export type AssistantCollapseDelay = (typeof ASSISTANT_COLLAPSE_DELAY_OPTIONS)[number]['value']
+export const DEFAULT_ASSISTANT_COLLAPSE_DELAY: AssistantCollapseDelay = '10s'
+
+/** 非法、空值或损坏的存储值统一回退默认 10s。 */
+export function normalizeAssistantCollapseDelay(value?: string | null): AssistantCollapseDelay {
+  const matched = ASSISTANT_COLLAPSE_DELAY_OPTIONS.find((option) => option.value === value)
+  return matched ? matched.value : DEFAULT_ASSISTANT_COLLAPSE_DELAY
+}
+
+/** 读取小析自动收起时间偏好；无 window、无存储或存储不可用时回退默认 10s。 */
+export function loadAssistantCollapseDelay(): AssistantCollapseDelay {
+  try {
+    if (typeof window === 'undefined') return DEFAULT_ASSISTANT_COLLAPSE_DELAY
+    return normalizeAssistantCollapseDelay(window.localStorage.getItem(ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY))
+  } catch {
+    return DEFAULT_ASSISTANT_COLLAPSE_DELAY
+  }
+}
+
+/** 保存小析自动收起时间偏好；写入失败静默处理，不影响本次会话。 */
+export function saveAssistantCollapseDelay(value: AssistantCollapseDelay): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(
+        ASSISTANT_COLLAPSE_DELAY_STORAGE_KEY,
+        normalizeAssistantCollapseDelay(value),
+      )
+    }
+  } catch {
+    // localStorage 不可用或写入受限时只影响下次访问的偏好
+  }
+}
+
+/** 解析自动收起等待毫秒数；'always' 返回 0 表示不自动收起。 */
+export function resolveAssistantCollapseDelayMs(value: AssistantCollapseDelay): number {
+  const normalized = normalizeAssistantCollapseDelay(value)
+  return ASSISTANT_COLLAPSE_DELAY_OPTIONS.find((option) => option.value === normalized)?.ms ?? ASSISTANT_AUTO_COLLAPSE_MS
+}
 /** 视口宽度达到该值时，面板右侧停靠并由主内容区平滑让出空间；以下则贴右缘浮层。 */
 export const ASSISTANT_DOCK_BREAKPOINT = 1280
 

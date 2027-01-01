@@ -1,5 +1,7 @@
 # 小析「互动与换装 → 表情」用户可见入口（2026-12-31）
 
+> 2027-01-01 更新：设置区「招呼」按钮已改用按当前穿搭绑定的 `wave` 8 帧行动流（`wave_{sport,training,review,rest}_8f.png`），不再使用 4 帧 `neutral_wave`；`neutral_wave` 仍保留给对话/自动动作/调试内部使用。详见 `docs/progress.md` 2027-01-01 14:55 节点与 `docs/evidence/xiaoxi-action-stop-20261231/`。
+
 ## 1. 本次整合内容
 
 `Desktop/1` 过程素材中已有 4 套穿搭精灵图（sport / training / review / rest）、8 帧睡觉雪碧图和 4 条行动流（轻柔招呼 / 开心喜乐 / 认真提醒 / 低落难过），运行期已接入。此前 4 条行动流只在开发调试台可触发；本轮把它们接入用户可见的「互动与换装」面板：

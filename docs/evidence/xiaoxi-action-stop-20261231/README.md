@@ -12,14 +12,14 @@
 - `useXiaoXiPet` 的 `finishOneShot()` 仅在自动模式锁存完成态，让 `action` 回落 `idle`；显式帧预设不会被重置为 `auto`，也不在冷却期内反复触发。
 - `XiaoXiRigCanvas.vue` 自动模式以 `{ loop: false }` 取帧，播完调用 `finishOneShot` 并回到当前穿搭待机帧；静止状态不再走旧版 `/pet/actions/idle.png` 通用循环。
 - 自动悬停招手与固定预设的招手均改用**当前所选穿搭**的 8 帧透明底精灵图 `characters/xiaoxi/actions/wave_<pack>_8f.png`（1536×448、192×448 格，sport/training/review/rest 各一张），按行动流底部中心锚点绘制；不再加载/绘制通用 `/pet/actions/wave.png` 或旧 `/pet/wave/<pack>/wave-strip` 条图。详见 `docs/evidence/xiaoxi-wave-outfit-size-20261231/`。
-- 表情入口「招呼」走 `neutral_wave` 行动流（4 帧 336×756，fps 5，`loop: false`，800ms），播完自动回 `idle`。
+- 设置区「招呼」按钮改用按当前穿搭绑定的 `wave` 行动流（8 帧 192×448，**6fps**，`loop: false`，约 1.33s + 110ms 缓冲），播放一轮后自动回 `idle`；`neutral_wave` 4 帧轻柔招呼仍保留在行动流库（供对话/自动动作等内部调用）。
 
 ## 验收
 - 定向单测：`frontend/src/composables/__tests__/useXiaoXiPet.test.ts` 新增 2 项回归用例（自动悬停招手只播一次/持续悬停不重播/离开再进入可重播；显式帧预设「招手」保持固定循环），连同 `actions.test.ts`、`xiaoxiActionFlow.test.ts`、`xiaoxiActionFlowMachine.test.ts` 共 4 文件 43 项通过。
 - 实机 E2E：`tests/e2e/xiaoxi_action_stop_verify.mjs`（Edge headless 1280×720 + Vite dev + mock `/api`）`allOk=true`：
   - 初始待机仅绘制当前穿搭 Bitmap，不再出现旧版通用动作循环；
-  - 悬停自动招手：当前穿搭（默认 sport）的 `wave_sport_8f.png` 8 帧 `sx=0/192/384/576/768/960/1152/1344` 只播放一轮（约 945ms），随后回落穿搭待机，持续悬停内无重播；
-  - 表情「招呼」行动流：`neutral_wave_4f.png` 四帧播放一轮（绘制跨度约 768ms、state 约 785ms 回 `idle`），随后回到穿搭待机，无二次绘制；
+  - 悬停自动招手：当前穿搭（默认 sport）的 `wave_sport_8f.png` 8 帧 `sx=0/192/384/576/768/960/1152/1344` 只播放一轮（6fps×8 帧 + 110ms 缓冲，约 1.44s），随后回落穿搭待机，持续悬停内无重播；
+  - 设置区「招呼」按钮：`wave_sport_8f.png` 八帧 `sx=0/192/…/1344` 播放一轮（`wave` 行动流约 1.44s），随后回到穿搭待机，无二次绘制、无其他行动流素材串入；
   - 页面 0 error、0 失败请求。
 - 本目录产物：`report.json`、`after-action-stop.png`。
 

@@ -3,9 +3,9 @@
     "sport": {
       "walk": {
         "found": true,
-        "visible": 3177,
+        "visible": 3194,
         "rect": {
-          "x": 1099,
+          "x": 1105,
           "y": 616,
           "w": 96,
           "h": 96
@@ -14,22 +14,10 @@
         "patrolFrame": "walk_l_2",
         "outfit": "sport"
       },
-      "turn": {
-        "found": true,
-        "visible": 3573,
-        "rect": {
-          "x": 268,
-          "y": 616,
-          "w": 96,
-          "h": 96
-        },
-        "patrolState": "turn",
-        "patrolFrame": "bump_l_brake",
-        "outfit": "sport"
-      },
+      "turn": null,
       "idle": {
         "found": true,
-        "visible": 4207,
+        "visible": 4210,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -37,16 +25,16 @@
           "h": 96
         },
         "patrolState": "idle",
-        "patrolFrame": "idle",
+        "patrolFrame": "idle_1",
         "outfit": "sport"
       }
     },
     "casual": {
       "walk": {
         "found": true,
-        "visible": 3059,
+        "visible": 3071,
         "rect": {
-          "x": 1099,
+          "x": 1106,
           "y": 616,
           "w": 96,
           "h": 96
@@ -57,7 +45,7 @@
       },
       "turn": {
         "found": true,
-        "visible": 3409,
+        "visible": 3057,
         "rect": {
           "x": 268,
           "y": 616,
@@ -65,12 +53,12 @@
           "h": 96
         },
         "patrolState": "turn",
-        "patrolFrame": "bump_l_brake",
+        "patrolFrame": "turn_l2r_1",
         "outfit": "casual"
       },
       "idle": {
         "found": true,
-        "visible": 4165,
+        "visible": 4164,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -78,16 +66,16 @@
           "h": 96
         },
         "patrolState": "idle",
-        "patrolFrame": "idle",
+        "patrolFrame": "idle_1",
         "outfit": "casual"
       }
     },
     "study": {
       "walk": {
         "found": true,
-        "visible": 3103,
+        "visible": 3119,
         "rect": {
-          "x": 1099,
+          "x": 1106,
           "y": 616,
           "w": 96,
           "h": 96
@@ -98,20 +86,20 @@
       },
       "turn": {
         "found": true,
-        "visible": 3521,
+        "visible": 3151,
         "rect": {
-          "x": 268,
+          "x": 1172,
           "y": 616,
           "w": 96,
           "h": 96
         },
-        "patrolState": "turn",
-        "patrolFrame": "bump_l_brake",
+        "patrolState": "idle",
+        "patrolFrame": "turn_r2l_1",
         "outfit": "study"
       },
       "idle": {
         "found": true,
-        "visible": 4416,
+        "visible": 4419,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -119,16 +107,16 @@
           "h": 96
         },
         "patrolState": "idle",
-        "patrolFrame": "idle",
+        "patrolFrame": "idle_1",
         "outfit": "study"
       }
     },
     "rest": {
       "walk": {
         "found": true,
-        "visible": 3087,
+        "visible": 3104,
         "rect": {
-          "x": 1099,
+          "x": 1106,
           "y": 616,
           "w": 96,
           "h": 96
@@ -139,20 +127,20 @@
       },
       "turn": {
         "found": true,
-        "visible": 3476,
+        "visible": 3134,
         "rect": {
-          "x": 268,
+          "x": 1172,
           "y": 616,
           "w": 96,
           "h": 96
         },
         "patrolState": "turn",
-        "patrolFrame": "bump_l_brake",
+        "patrolFrame": "turn_r2l_1",
         "outfit": "rest"
       },
       "idle": {
         "found": true,
-        "visible": 4291,
+        "visible": 4300,
         "rect": {
           "x": 1184,
           "y": 612,
@@ -160,7 +148,7 @@
           "h": 96
         },
         "patrolState": "idle",
-        "patrolFrame": "idle",
+        "patrolFrame": "idle_1",
         "outfit": "rest"
       }
     }

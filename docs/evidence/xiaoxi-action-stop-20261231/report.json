@@ -3,7 +3,7 @@
   "checks": {
     "initialUsesOutfitBitmapNotLegacyIdle": true,
     "hoverWaveStopsAfterOnePass": true,
-    "actionFlowNeutralWaveStopsAfter800ms": true,
+    "actionFlowWaveButtonStopsAfterOnePass": true,
     "noPageErrors": true,
     "noFailedRequests": true
   },
@@ -18,8 +18,8 @@
       1152,
       1344
     ],
-    "waveDrawGroups": 58,
-    "waveDurationMs": 945,
+    "waveDrawGroups": 80,
+    "waveDurationMs": 1318,
     "wavePlayedOnceFrames": true,
     "waveSource": [
       "/characters/xiaoxi/actions/wave_sport_8f.png"
@@ -28,10 +28,10 @@
     "overlayWaveToIdle": true,
     "stillHoveringAtEnd": true,
     "noWaveRedrawAfterFinish": true,
-    "outfitDrawsAfterWave": 7,
+    "outfitDrawsAfterWave": 1,
     "samples": [
       {
-        "t": 4168,
+        "t": 11148,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -40,7 +40,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 4322,
+        "t": 11304,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -49,7 +49,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 4475,
+        "t": 11458,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -58,7 +58,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 4631,
+        "t": 11614,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -67,7 +67,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 4786,
+        "t": 11770,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -76,7 +76,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 4940,
+        "t": 11925,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -85,7 +85,34 @@
         "patrolState": "idle"
       },
       {
-        "t": 5095,
+        "t": 12081,
+        "preset": null,
+        "actionState": "idle",
+        "petAction": "idle",
+        "overlayAction": "wave",
+        "frame": "wave_happy",
+        "patrolState": "idle"
+      },
+      {
+        "t": 12236,
+        "preset": null,
+        "actionState": "idle",
+        "petAction": "idle",
+        "overlayAction": "wave",
+        "frame": "wave_happy",
+        "patrolState": "idle"
+      },
+      {
+        "t": 12391,
+        "preset": null,
+        "actionState": "idle",
+        "petAction": "idle",
+        "overlayAction": "wave",
+        "frame": "wave_happy",
+        "patrolState": "idle"
+      },
+      {
+        "t": 12547,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -94,7 +121,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 5252,
+        "t": 12702,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -103,7 +130,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 5405,
+        "t": 12858,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -112,7 +139,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 5559,
+        "t": 13013,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -121,7 +148,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 5714,
+        "t": 13170,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -130,7 +157,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 5868,
+        "t": 13325,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -139,7 +166,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 6023,
+        "t": 13480,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -148,7 +175,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 6178,
+        "t": 13623,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -157,34 +184,7 @@
         "patrolState": "idle"
       },
       {
-        "t": 6334,
-        "preset": null,
-        "actionState": "idle",
-        "petAction": "idle",
-        "overlayAction": "idle",
-        "frame": "wave_happy",
-        "patrolState": "idle"
-      },
-      {
-        "t": 6488,
-        "preset": null,
-        "actionState": "idle",
-        "petAction": "idle",
-        "overlayAction": "idle",
-        "frame": "wave_happy",
-        "patrolState": "idle"
-      },
-      {
-        "t": 6642,
-        "preset": null,
-        "actionState": "idle",
-        "petAction": "idle",
-        "overlayAction": "idle",
-        "frame": "wave_happy",
-        "patrolState": "idle"
-      },
-      {
-        "t": 6794,
+        "t": 13777,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
@@ -197,407 +197,561 @@
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4021,
-        "lastT": 4021,
+        "firstT": 11113,
+        "lastT": 11113,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4042,
-        "lastT": 4042,
+        "firstT": 11129,
+        "lastT": 11129,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4048,
-        "lastT": 4048,
+        "firstT": 11146,
+        "lastT": 11146,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4064,
-        "lastT": 4064,
+        "firstT": 11162,
+        "lastT": 11162,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4081,
-        "lastT": 4081,
+        "firstT": 11179,
+        "lastT": 11179,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4098,
-        "lastT": 4098,
+        "firstT": 11196,
+        "lastT": 11196,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4114,
-        "lastT": 4114,
+        "firstT": 11212,
+        "lastT": 11212,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 4131,
-        "lastT": 4131,
+        "firstT": 11229,
+        "lastT": 11229,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 0,
+        "firstT": 11246,
+        "lastT": 11246,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 0,
+        "firstT": 11262,
+        "lastT": 11262,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4148,
-        "lastT": 4148,
+        "firstT": 11279,
+        "lastT": 11279,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4164,
-        "lastT": 4164,
+        "firstT": 11296,
+        "lastT": 11296,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4181,
-        "lastT": 4181,
+        "firstT": 11312,
+        "lastT": 11312,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4198,
-        "lastT": 4198,
+        "firstT": 11329,
+        "lastT": 11329,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4215,
-        "lastT": 4215,
+        "firstT": 11346,
+        "lastT": 11346,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4231,
-        "lastT": 4231,
+        "firstT": 11363,
+        "lastT": 11363,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 192,
-        "firstT": 4248,
-        "lastT": 4248,
+        "firstT": 11379,
+        "lastT": 11379,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 11397,
+        "lastT": 11397,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 11413,
+        "lastT": 11413,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 11429,
+        "lastT": 11429,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4265,
-        "lastT": 4265,
+        "firstT": 11446,
+        "lastT": 11446,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4282,
-        "lastT": 4282,
+        "firstT": 11462,
+        "lastT": 11462,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4298,
-        "lastT": 4298,
+        "firstT": 11479,
+        "lastT": 11479,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4315,
-        "lastT": 4315,
+        "firstT": 11496,
+        "lastT": 11496,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4331,
-        "lastT": 4331,
+        "firstT": 11513,
+        "lastT": 11513,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4348,
-        "lastT": 4348,
+        "firstT": 11529,
+        "lastT": 11529,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 384,
-        "firstT": 4365,
-        "lastT": 4365,
+        "firstT": 11546,
+        "lastT": 11546,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 11563,
+        "lastT": 11563,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 11579,
+        "lastT": 11579,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 11596,
+        "lastT": 11596,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4382,
-        "lastT": 4382,
+        "firstT": 11613,
+        "lastT": 11613,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4398,
-        "lastT": 4398,
+        "firstT": 11630,
+        "lastT": 11630,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4415,
-        "lastT": 4415,
+        "firstT": 11646,
+        "lastT": 11646,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4432,
-        "lastT": 4432,
+        "firstT": 11663,
+        "lastT": 11663,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4448,
-        "lastT": 4448,
+        "firstT": 11679,
+        "lastT": 11679,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4465,
-        "lastT": 4465,
+        "firstT": 11696,
+        "lastT": 11696,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 576,
-        "firstT": 4482,
-        "lastT": 4482,
+        "firstT": 11713,
+        "lastT": 11713,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 11730,
+        "lastT": 11730,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 11746,
+        "lastT": 11746,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 11763,
+        "lastT": 11763,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4498,
-        "lastT": 4498,
+        "firstT": 11780,
+        "lastT": 11780,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4515,
-        "lastT": 4515,
+        "firstT": 11797,
+        "lastT": 11797,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4532,
-        "lastT": 4532,
+        "firstT": 11813,
+        "lastT": 11813,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4548,
-        "lastT": 4548,
+        "firstT": 11830,
+        "lastT": 11830,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4565,
-        "lastT": 4565,
+        "firstT": 11846,
+        "lastT": 11846,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4582,
-        "lastT": 4582,
+        "firstT": 11863,
+        "lastT": 11863,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 768,
-        "firstT": 4599,
-        "lastT": 4599,
+        "firstT": 11880,
+        "lastT": 11880,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 11897,
+        "lastT": 11897,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 11914,
+        "lastT": 11914,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 11930,
+        "lastT": 11930,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4616,
-        "lastT": 4616,
+        "firstT": 11947,
+        "lastT": 11947,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4632,
-        "lastT": 4632,
+        "firstT": 11963,
+        "lastT": 11963,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4649,
-        "lastT": 4649,
+        "firstT": 11980,
+        "lastT": 11980,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4665,
-        "lastT": 4665,
+        "firstT": 11997,
+        "lastT": 11997,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4682,
-        "lastT": 4682,
+        "firstT": 12013,
+        "lastT": 12013,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4699,
-        "lastT": 4699,
+        "firstT": 12030,
+        "lastT": 12030,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4715,
-        "lastT": 4715,
+        "firstT": 12047,
+        "lastT": 12047,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 960,
-        "firstT": 4732,
-        "lastT": 4732,
+        "firstT": 12064,
+        "lastT": 12064,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 12080,
+        "lastT": 12080,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 12097,
+        "lastT": 12097,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4749,
-        "lastT": 4749,
+        "firstT": 12114,
+        "lastT": 12114,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4766,
-        "lastT": 4766,
+        "firstT": 12130,
+        "lastT": 12130,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4782,
-        "lastT": 4782,
+        "firstT": 12147,
+        "lastT": 12147,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4799,
-        "lastT": 4799,
+        "firstT": 12164,
+        "lastT": 12164,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4816,
-        "lastT": 4816,
+        "firstT": 12181,
+        "lastT": 12181,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4832,
-        "lastT": 4832,
+        "firstT": 12197,
+        "lastT": 12197,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1152,
-        "firstT": 4849,
-        "lastT": 4849,
+        "firstT": 12214,
+        "lastT": 12214,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 12230,
+        "lastT": 12230,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 12247,
+        "lastT": 12247,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 12264,
+        "lastT": 12264,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4866,
-        "lastT": 4866,
+        "firstT": 12281,
+        "lastT": 12281,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4882,
-        "lastT": 4882,
+        "firstT": 12297,
+        "lastT": 12297,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4899,
-        "lastT": 4899,
+        "firstT": 12314,
+        "lastT": 12314,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4916,
-        "lastT": 4916,
+        "firstT": 12331,
+        "lastT": 12331,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4932,
-        "lastT": 4932,
+        "firstT": 12347,
+        "lastT": 12347,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4949,
-        "lastT": 4949,
+        "firstT": 12364,
+        "lastT": 12364,
         "n": 1
       },
       {
         "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 1344,
-        "firstT": 4966,
-        "lastT": 4966,
+        "firstT": 12381,
+        "lastT": 12381,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 12398,
+        "lastT": 12398,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 12415,
+        "lastT": 12415,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 12431,
+        "lastT": 12431,
         "n": 1
       }
     ],
@@ -606,512 +760,815 @@
   "emotionWave": {
     "started": true,
     "ended": true,
-    "durationMs": 754,
-    "drawSpanMs": 767,
-    "neutralWaveSx": [
+    "durationMs": 1414,
+    "drawSpanMs": 1453,
+    "waveSx": [
       0,
-      336,
-      672,
-      1008
+      192,
+      384,
+      576,
+      768,
+      960,
+      1152,
+      1344
     ],
     "playedOnceFrames": true,
     "noRedrawAfterFinish": true,
     "finalActionState": "idle",
     "finalPetAction": "idle",
-    "outfitDrawsAfterFinish": 5,
+    "outfitDrawsAfterFinish": 1,
     "noUnexpectedSource": true,
     "samples": [
       {
-        "t": 2664,
+        "t": 6920,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 2771,
+        "t": 7029,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 2879,
+        "t": 7139,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 2985,
+        "t": 7246,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3093,
+        "t": 7355,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3200,
+        "t": 7464,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3311,
+        "t": 7573,
         "preset": null,
-        "actionState": "neutral_wave",
-        "petAction": "neutral_wave",
+        "actionState": "wave",
+        "petAction": "wave",
         "overlayAction": "wave",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3418,
+        "t": 7681,
+        "preset": null,
+        "actionState": "wave",
+        "petAction": "wave",
+        "overlayAction": "wave",
+        "frame": "greet_talk",
+        "patrolState": "idle"
+      },
+      {
+        "t": 7790,
+        "preset": null,
+        "actionState": "wave",
+        "petAction": "wave",
+        "overlayAction": "wave",
+        "frame": "greet_talk",
+        "patrolState": "idle"
+      },
+      {
+        "t": 7899,
+        "preset": null,
+        "actionState": "wave",
+        "petAction": "wave",
+        "overlayAction": "wave",
+        "frame": "greet_talk",
+        "patrolState": "idle"
+      },
+      {
+        "t": 8007,
+        "preset": null,
+        "actionState": "wave",
+        "petAction": "wave",
+        "overlayAction": "wave",
+        "frame": "greet_talk",
+        "patrolState": "idle"
+      },
+      {
+        "t": 8116,
+        "preset": null,
+        "actionState": "wave",
+        "petAction": "wave",
+        "overlayAction": "wave",
+        "frame": "greet_talk",
+        "patrolState": "idle"
+      },
+      {
+        "t": 8227,
+        "preset": null,
+        "actionState": "wave",
+        "petAction": "wave",
+        "overlayAction": "wave",
+        "frame": "greet_talk",
+        "patrolState": "idle"
+      },
+      {
+        "t": 8334,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3526,
+        "t": 8443,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3633,
+        "t": 8552,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3741,
+        "t": 8659,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3846,
+        "t": 8768,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 3952,
+        "t": 8877,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 4062,
+        "t": 8986,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 4167,
+        "t": 9095,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 4278,
+        "t": 9203,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 4384,
+        "t": 9312,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       },
       {
-        "t": 4493,
+        "t": 9421,
         "preset": null,
         "actionState": "idle",
         "petAction": "idle",
         "overlayAction": "idle",
-        "frame": "idle",
+        "frame": "greet_talk",
         "patrolState": "idle"
       }
     ],
     "actionDraws": [
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 6791,
+        "lastT": 6791,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 6808,
+        "lastT": 6808,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2557,
-        "lastT": 2557,
+        "firstT": 6925,
+        "lastT": 6925,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2573,
-        "lastT": 2573,
+        "firstT": 6941,
+        "lastT": 6941,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2590,
-        "lastT": 2590,
+        "firstT": 6958,
+        "lastT": 6958,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2606,
-        "lastT": 2606,
+        "firstT": 6975,
+        "lastT": 6975,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2623,
-        "lastT": 2623,
+        "firstT": 6992,
+        "lastT": 6992,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2640,
-        "lastT": 2640,
+        "firstT": 7008,
+        "lastT": 7008,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2657,
-        "lastT": 2657,
+        "firstT": 7025,
+        "lastT": 7025,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2673,
-        "lastT": 2673,
+        "firstT": 7042,
+        "lastT": 7042,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2690,
-        "lastT": 2690,
+        "firstT": 7058,
+        "lastT": 7058,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
         "sx": 0,
-        "firstT": 2707,
-        "lastT": 2707,
+        "firstT": 7075,
+        "lastT": 7075,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 0,
-        "firstT": 2723,
-        "lastT": 2723,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7092,
+        "lastT": 7092,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2740,
-        "lastT": 2740,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7108,
+        "lastT": 7108,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2757,
-        "lastT": 2757,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7125,
+        "lastT": 7125,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2773,
-        "lastT": 2773,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7142,
+        "lastT": 7142,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2790,
-        "lastT": 2790,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7159,
+        "lastT": 7159,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2807,
-        "lastT": 2807,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7175,
+        "lastT": 7175,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2823,
-        "lastT": 2823,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7192,
+        "lastT": 7192,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2840,
-        "lastT": 2840,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7209,
+        "lastT": 7209,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2857,
-        "lastT": 2857,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7225,
+        "lastT": 7225,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2874,
-        "lastT": 2874,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 192,
+        "firstT": 7242,
+        "lastT": 7242,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2890,
-        "lastT": 2890,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7259,
+        "lastT": 7259,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2907,
-        "lastT": 2907,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7275,
+        "lastT": 7275,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 336,
-        "firstT": 2924,
-        "lastT": 2924,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7292,
+        "lastT": 7292,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 2940,
-        "lastT": 2940,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7309,
+        "lastT": 7309,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 2957,
-        "lastT": 2957,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7325,
+        "lastT": 7325,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 2974,
-        "lastT": 2974,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7342,
+        "lastT": 7342,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 2990,
-        "lastT": 2990,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7359,
+        "lastT": 7359,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3007,
-        "lastT": 3007,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7376,
+        "lastT": 7376,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3024,
-        "lastT": 3024,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7392,
+        "lastT": 7392,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3041,
-        "lastT": 3041,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 384,
+        "firstT": 7409,
+        "lastT": 7409,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3057,
-        "lastT": 3057,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7426,
+        "lastT": 7426,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3074,
-        "lastT": 3074,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7442,
+        "lastT": 7442,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3091,
-        "lastT": 3091,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7459,
+        "lastT": 7459,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3107,
-        "lastT": 3107,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7476,
+        "lastT": 7476,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 672,
-        "firstT": 3124,
-        "lastT": 3124,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7492,
+        "lastT": 7492,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3141,
-        "lastT": 3141,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7509,
+        "lastT": 7509,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3157,
-        "lastT": 3157,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7526,
+        "lastT": 7526,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3175,
-        "lastT": 3175,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7542,
+        "lastT": 7542,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3191,
-        "lastT": 3191,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7559,
+        "lastT": 7559,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3207,
-        "lastT": 3207,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 576,
+        "firstT": 7576,
+        "lastT": 7576,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3224,
-        "lastT": 3224,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7593,
+        "lastT": 7593,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3241,
-        "lastT": 3241,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7609,
+        "lastT": 7609,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3258,
-        "lastT": 3258,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7626,
+        "lastT": 7626,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3274,
-        "lastT": 3274,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7643,
+        "lastT": 7643,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3291,
-        "lastT": 3291,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7659,
+        "lastT": 7659,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3308,
-        "lastT": 3308,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7676,
+        "lastT": 7676,
         "n": 1
       },
       {
-        "src": "/characters/xiaoxi/actions/neutral_wave_4f.png",
-        "sx": 1008,
-        "firstT": 3324,
-        "lastT": 3324,
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7693,
+        "lastT": 7693,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7709,
+        "lastT": 7709,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7726,
+        "lastT": 7726,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 768,
+        "firstT": 7743,
+        "lastT": 7743,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7760,
+        "lastT": 7760,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7776,
+        "lastT": 7776,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7793,
+        "lastT": 7793,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7810,
+        "lastT": 7810,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7826,
+        "lastT": 7826,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7843,
+        "lastT": 7843,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7860,
+        "lastT": 7860,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7877,
+        "lastT": 7877,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7893,
+        "lastT": 7893,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 960,
+        "firstT": 7910,
+        "lastT": 7910,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 7927,
+        "lastT": 7927,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 7943,
+        "lastT": 7943,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 7960,
+        "lastT": 7960,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 7977,
+        "lastT": 7977,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 7993,
+        "lastT": 7993,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 8010,
+        "lastT": 8010,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 8027,
+        "lastT": 8027,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 8044,
+        "lastT": 8044,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 8060,
+        "lastT": 8060,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1152,
+        "firstT": 8077,
+        "lastT": 8077,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8094,
+        "lastT": 8094,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8110,
+        "lastT": 8110,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8127,
+        "lastT": 8127,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8144,
+        "lastT": 8144,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8160,
+        "lastT": 8160,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8177,
+        "lastT": 8177,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8194,
+        "lastT": 8194,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8211,
+        "lastT": 8211,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8228,
+        "lastT": 8228,
+        "n": 1
+      },
+      {
+        "src": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "sx": 1344,
+        "firstT": 8244,
+        "lastT": 8244,
         "n": 1
       }
     ]
@@ -1119,45 +1576,45 @@
   "initialDraws": [
     {
       "src": "bitmap",
-      "sx": 600,
-      "firstT": 1128,
-      "lastT": 1152,
-      "n": 3
-    },
-    {
-      "src": "bitmap",
       "sx": 0,
-      "firstT": 1352,
-      "lastT": 1359,
-      "n": 2
-    },
-    {
-      "src": "bitmap",
-      "sx": 200,
-      "firstT": 1477,
-      "lastT": 1710,
-      "n": 14
+      "firstT": 966,
+      "lastT": 1300,
+      "n": 5
     },
     {
       "src": "bitmap",
       "sx": 400,
-      "firstT": 1726,
-      "lastT": 1993,
-      "n": 17
-    },
-    {
-      "src": "bitmap",
-      "sx": 600,
-      "firstT": 2010,
-      "lastT": 2277,
-      "n": 17
+      "firstT": 1392,
+      "lastT": 1444,
+      "n": 2
     },
     {
       "src": "bitmap",
       "sx": 0,
-      "firstT": 2294,
-      "lastT": 2561,
-      "n": 17
+      "firstT": 1460,
+      "lastT": 5518,
+      "n": 244
+    },
+    {
+      "src": "bitmap",
+      "sx": 400,
+      "firstT": 5534,
+      "lastT": 5635,
+      "n": 7
+    },
+    {
+      "src": "bitmap",
+      "sx": 0,
+      "firstT": 5653,
+      "lastT": 9910,
+      "n": 253
+    },
+    {
+      "src": "bitmap",
+      "sx": 200,
+      "firstT": 9927,
+      "lastT": 10026,
+      "n": 7
     }
   ],
   "pageErrors": [],

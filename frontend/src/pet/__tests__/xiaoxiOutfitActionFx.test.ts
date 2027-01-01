@@ -116,12 +116,16 @@ describe('小析交互动作与当前穿搭一致性（固定素材服装匹配�
       spriteId: 'wave',
       frameCount: 8,
     })
-    expect(resolveXiaoXiFixedActionSource('sport', 'focus')).toBeNull()
+    expect(resolveXiaoXiFixedActionSource('sport', 'focus')).toEqual({
+      type: 'actionSprite',
+      spriteId: 'focus',
+      frameCount: 8,
+    })
     expect(resolveXiaoXiFixedActionSource('sport', 'relax')).toBeNull()
     expect(resolveXiaoXiFixedActionSource('sport', 'sleep')).toBeNull()
   })
 
-  it('休息装只使用休息装整段图/睡眠/放松固定图，生气/难过回退当前穿搭程序化', () => {
+  it('休息装沿用休息装整段图/睡眠/放松固定图，生气/难过改用阶段 2 新 4 帧图集', () => {
     expect(resolveXiaoXiFixedActionSource('rest', 'neutral_wave')).toEqual({
       type: 'legacySheet',
       sheet: 'wave',
@@ -150,11 +154,19 @@ describe('小析交互动作与当前穿搭一致性（固定素材服装匹配�
       type: 'fixedSheet',
       sheet: 'sleep',
     })
-    expect(resolveXiaoXiFixedActionSource('rest', 'angry_pout')).toBeNull()
-    expect(resolveXiaoXiFixedActionSource('rest', 'sad')).toBeNull()
+    expect(resolveXiaoXiFixedActionSource('rest', 'angry_pout')).toEqual({
+      type: 'actionSprite',
+      spriteId: 'angry_pout',
+      frameCount: 4,
+    })
+    expect(resolveXiaoXiFixedActionSource('rest', 'sad')).toEqual({
+      type: 'actionSprite',
+      spriteId: 'sad',
+      frameCount: 4,
+    })
   })
 
-  it('训练装与复习装除 wave（服装专属 8 帧变体）外没有固定素材，其余走当前穿搭程序化姿态', () => {
+  it('训练装与复习装：四组情绪用阶段 2 新图集、专注/应援用阶段 3 新图集，放松/睡眠仍走当前穿搭程序化姿态', () => {
     for (const packId of ['training', 'review'] as const) {
       // wave 使用行动流库 wave.outfitSprites 中对应服装的 8 帧变体
       expect(resolveXiaoXiFixedActionSource(packId, 'wave')).toEqual({
@@ -162,10 +174,22 @@ describe('小析交互动作与当前穿搭一致性（固定素材服装匹配�
         spriteId: 'wave',
         frameCount: 8,
       })
-      for (const kind of ALL_KINDS) {
-        if (kind === 'wave') continue
-        expect(resolveXiaoXiFixedActionSource(packId, kind)).toBeNull()
+      for (const kind of ['neutral_wave', 'happy', 'angry_pout', 'sad'] as const) {
+        expect(resolveXiaoXiFixedActionSource(packId, kind)).toEqual({
+          type: 'actionSprite',
+          spriteId: kind,
+          frameCount: 4,
+        })
       }
+      for (const kind of ['cheer', 'focus'] as const) {
+        expect(resolveXiaoXiFixedActionSource(packId, kind)).toEqual({
+          type: 'actionSprite',
+          spriteId: kind,
+          frameCount: 8,
+        })
+      }
+      expect(resolveXiaoXiFixedActionSource(packId, 'relax')).toBeNull()
+      expect(resolveXiaoXiFixedActionSource(packId, 'sleep')).toBeNull()
     }
   })
 

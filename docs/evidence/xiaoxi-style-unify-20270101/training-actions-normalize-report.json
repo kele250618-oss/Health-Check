@@ -1,0 +1,150 @@
+{
+  "idleTarget": {
+    "mean": [
+      182.07,
+      186.83,
+      175.84
+    ],
+    "std": [
+      72.16,
+      54.64,
+      49.93
+    ]
+  },
+  "items": {
+    "wave": {
+      "file": "frontend/public/characters/xiaoxi/actions/wave_training_8f.png",
+      "scale": {
+        "kx": 1.1086,
+        "ky": 1.016
+      },
+      "targets": {
+        "upperW": 165.0,
+        "standingHeight": 317
+      },
+      "before": {
+        "upperWMean": 148.9,
+        "standingHeightMin": 312.0,
+        "heightRange": [
+          312,
+          314
+        ],
+        "meanRGB": [
+          175.4,
+          177.9,
+          166.6
+        ],
+        "footCx": [
+          94.7,
+          95.5,
+          94.9,
+          95.7,
+          95.1,
+          95.4,
+          95.4,
+          96.5
+        ]
+      },
+      "after": {
+        "upperWMean": 165.0,
+        "standingHeightMin": 317.0,
+        "heightRange": [
+          317,
+          319
+        ],
+        "meanRGB": [
+          181.6,
+          186.3,
+          175.3
+        ],
+        "footCx": [
+          93.9,
+          94.8,
+          94.2,
+          95.2,
+          94.5,
+          94.7,
+          94.8,
+          96.0
+        ],
+        "footCxMaxDrift": 0.77,
+        "bottomInvariant": true
+      }
+    },
+    "headpat": {
+      "file": "frontend/public/characters/xiaoxi/headpats/headpat_training.png",
+      "scale": {
+        "kx": 1.0976,
+        "ky": 1.0064
+      },
+      "targets": {
+        "upperW": 139.6,
+        "standingHeight": 316
+      },
+      "before": {
+        "upperWMean": 127.2,
+        "standingHeightMin": 314.0,
+        "heightRange": [
+          314,
+          357
+        ],
+        "meanRGB": [
+          180.1,
+          180.0,
+          168.1
+        ],
+        "footCx": [
+          94.7,
+          94.0,
+          92.3,
+          92.0,
+          92.0,
+          92.3,
+          92.0,
+          92.0,
+          92.3,
+          92.0,
+          92.0,
+          95.3,
+          95.3,
+          94.0,
+          94.7,
+          94.7
+        ]
+      },
+      "after": {
+        "upperWMean": 140.1,
+        "standingHeightMin": 316.0,
+        "heightRange": [
+          316,
+          359
+        ],
+        "meanRGB": [
+          181.6,
+          186.3,
+          175.3
+        ],
+        "footCx": [
+          94.1,
+          93.1,
+          91.5,
+          91.8,
+          91.8,
+          91.5,
+          91.8,
+          91.8,
+          91.5,
+          91.8,
+          91.8,
+          94.5,
+          94.5,
+          93.1,
+          94.1,
+          94.1
+        ],
+        "footCxMaxDrift": 0.9,
+        "bottomInvariant": true
+      }
+    }
+  }
+}

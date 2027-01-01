@@ -11,7 +11,7 @@ import {
  * 小析桌宠的紧凑换装/散步控件（嵌入右键互动弹层）：
  * - 4 套预设：运动装 / 训练装 / 复习装 / 休息装（点击即换装并持久化）
  * - 配饰开关：头带、眼镜、睡帽、道具等轻量 SVG 叠加
- * - 桌面散步开关：默认宽屏安全停靠栏内散步，窄屏默认停在右下角安全区
+ * - 桌面散步开关：宽屏默认在页面任意站位自由散步，窄屏默认停在页面右侧（不自动散步）
  * - 停靠到角落 / 隐藏小析
  * 仅操作前端偏好，不触碰业务数据与接口。
  */
@@ -51,11 +51,11 @@ const activeOutfitId = computed(() => activeOutfit.value.id)
 const patrolNote = computed(() => {
   if (props.patrol) {
     if (props.reducedMotion) return '散步中 · 已按系统“减少动态效果”简化动态'
-    return props.patrolPreference === true ? '底部安全停靠栏内散步' : '自动散步 · 沿底部持续往返'
+    return props.patrolPreference === true ? '页面任意位置自由散步' : '自动散步 · 页面任意位置均可'
   }
   if (props.reducedMotion) return '系统“减少动态效果”默认关闭，点击仍可手动开启散步'
-  if (props.patrolPreference === false) return '已关闭 · 停在右下角安全区'
-  return '小屏默认停在右下角安全区'
+  if (props.patrolPreference === false) return '已关闭 · 停在当前位置'
+  return '小屏默认停在页面右侧，可随时开启散步'
 })
 </script>
 

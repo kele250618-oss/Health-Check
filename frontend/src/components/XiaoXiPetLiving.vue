@@ -51,6 +51,13 @@ interface DebugStats extends Omit<PetDebugSnapshot, 'state'> {
   syncErrors: number
   lastInteraction: string
   autoNote: string
+  /** 自主行为七态调试（来自 useMascotPet 单一事实源，而非旧引擎快照）。 */
+  autonomyState?: string
+  autonomyAction?: string
+  autonomyFrame?: string
+  autonomyIdleRemaining?: number
+  autonomyWalkRemaining?: number
+  autonomyTurnRemaining?: number
 }
 
 function emptyStats(): DebugStats {
@@ -104,6 +111,12 @@ function emptyStats(): DebugStats {
     syncErrors: 0,
     lastInteraction: '—',
     autoNote: '',
+    autonomyState: 'IDLE',
+    autonomyAction: 'idle',
+    autonomyFrame: 'idle_1',
+    autonomyIdleRemaining: 0,
+    autonomyWalkRemaining: 0,
+    autonomyTurnRemaining: 0,
   }
 }
 const stats = reactive<DebugStats>(emptyStats())
@@ -193,6 +206,12 @@ function refreshStats(): void {
     syncErrors,
     lastInteraction,
     autoNote: snapshot.restored ? '已从后端恢复被子/睡眠' : '',
+    autonomyState: props.pet.autonomyState?.value ?? 'IDLE',
+    autonomyAction: props.pet.autonomyAction?.value ?? 'idle',
+    autonomyFrame: props.pet.autonomyFrameKey?.value ?? 'idle_1',
+    autonomyIdleRemaining: props.pet.patrolIdleRemainingMs?.value ?? 0,
+    autonomyWalkRemaining: props.pet.autonomyWalkRemainingMs?.value ?? 0,
+    autonomyTurnRemaining: props.pet.patrolTurnRemainingMs?.value ?? 0,
   })
 }
 
@@ -227,6 +246,7 @@ function exposeDebugGlobal(): void {
     get targetX() { return props.pet.patrolTargetX.value },
     get walkPhase() { return props.pet.walkPhase.value },
     get turnFrame() { return props.pet.turnPause.value ? props.pet.walkFrameKey.value : null },
+    get autonomy() { return props.pet.getAutonomySnapshot() },
     triggerSleep: debugSleep,
     triggerWake: debugWake,
     triggerFall: debugFall,
@@ -486,6 +506,15 @@ const patrolPlanSummary = computed(() => {
             :data-turn-remaining="stats.patrolTurnRemainingMs"
             :data-idle-remaining="stats.patrolIdleRemainingMs"
           >{{ patrolPlanSummary }}</small>
+          <small
+            data-testid="pet-debug-autonomy"
+            :data-autonomy-state="stats.autonomyState"
+            :data-autonomy-action="stats.autonomyAction"
+            :data-autonomy-frame="stats.autonomyFrame"
+            :data-idle-remaining="stats.autonomyIdleRemaining"
+            :data-walk-remaining="stats.autonomyWalkRemaining"
+            :data-turn-remaining="stats.autonomyTurnRemaining"
+          >自主 {{ stats.autonomyState }} · {{ stats.autonomyAction }} · {{ stats.autonomyFrame }} · 待机 {{ Math.round(stats.autonomyIdleRemaining ?? 0) }}ms / 散步 {{ Math.round(stats.autonomyWalkRemaining ?? 0) }}ms / 转身 {{ Math.round(stats.autonomyTurnRemaining ?? 0) }}ms</small>
         </div>
         <div class="xiaoxi-pet-debug__cell xiaoxi-pet-debug__cell--wide">
           <label>被子场景</label>

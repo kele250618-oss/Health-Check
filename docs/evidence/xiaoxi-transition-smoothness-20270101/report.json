@@ -1,0 +1,183 @@
+{
+  "checks": {
+    "headpatWaitsForAsset": true,
+    "headpatStartsAtFrame0": true,
+    "headpatAll16Frames": true,
+    "headpatExitFade": true,
+    "liftSwayActiveBeforeRelease": true,
+    "liftSwayDecaysAfterRelease": true,
+    "dirtyClearNotFullDuringMove": true,
+    "noGhostAtOldPosition": true,
+    "waveHandoffAccepted": true,
+    "waveHandoffPlayed": true,
+    "waveHandoffNoTransitionReplay": true,
+    "waveHandoffNoSmoothingReset": true,
+    "relaxPlacementFourSteps": true,
+    "relaxPlacementFootAligned": true,
+    "relaxBottleFadeIn": true,
+    "relaxBottleFadeOut": true,
+    "relaxDirtyClearOnly": true,
+    "sleepWakeFramesPlayed": true,
+    "sleepWakeNoSettlePulse": true,
+    "sleepWakeReturnsToOutfit": true
+  },
+  "details": {
+    "headpat": {
+      "beforeDraws": 39,
+      "beforeHeadpatDraws": 0,
+      "firstHpSx": 0,
+      "headpatDrawCount": 128,
+      "frames": 16,
+      "fadeCount": 7,
+      "fadeAlphas": [
+        0.86,
+        0.72,
+        0.58,
+        0.44,
+        0.3,
+        0.16,
+        0.03
+      ]
+    },
+    "lift": {
+      "holdRotates": 14,
+      "releaseDraws": 47,
+      "releaseNonZeroRotations": 21,
+      "maxReleaseRotation": 0.04496802626885094,
+      "firstReleaseRotations": [
+        0.0421,
+        0.0432,
+        0.0441,
+        0.0447,
+        0.045,
+        0.045,
+        0.0447,
+        0.0441,
+        0.0432,
+        0.042,
+        0.0406,
+        0.0389
+      ],
+      "clearCount": 47,
+      "maxClearArea": 132714,
+      "fullClears": 0,
+      "bbox": {
+        "minX": 882,
+        "minY": 556,
+        "maxX": 940,
+        "maxY": 669,
+        "w": 1280,
+        "h": 720
+      },
+      "fab": {
+        "x": 864,
+        "y": 572
+      }
+    },
+    "waveHandoff": {
+      "playOk": true,
+      "waveDraws": 60,
+      "firstSx": 0,
+      "idleBetweenWaveDraws": 0,
+      "resets": 0,
+      "distinctSx": [
+        0,
+        192,
+        384,
+        576,
+        768,
+        960,
+        1152,
+        1344
+      ]
+    },
+    "relax": {
+      "placeDraws": 36,
+      "placeSteps": [
+        39,
+        361,
+        670,
+        976
+      ],
+      "overlayDraws": 153,
+      "overlayEarlyAlphas": [
+        0.03,
+        0.12,
+        0.22,
+        0.31,
+        0.4,
+        0.5,
+        0.59,
+        0.68,
+        0.77,
+        0.87,
+        0.96,
+        1,
+        1,
+        1
+      ],
+      "overlayLateAlphas": [
+        1,
+        0.96,
+        0.87,
+        0.78,
+        0.68,
+        0.59,
+        0.5,
+        0.41,
+        0.31,
+        0.22,
+        0.13,
+        0.03
+      ],
+      "foot": {
+        "beforePlace": {
+          "n": 12,
+          "avg": 1231.6006755394233,
+          "min": 1231.448275862069,
+          "max": 1231.877192982456
+        },
+        "duringPlace": {
+          "n": 35,
+          "avg": 1231.6100600949228,
+          "min": 1231.2777777777778,
+          "max": 1231.88
+        },
+        "afterPlace": {
+          "n": 13,
+          "avg": 1231.3260869565217,
+          "min": 1231.3260869565217,
+          "max": 1231.3260869565217
+        },
+        "spread": 0.283973138401052
+      },
+      "fullClears": 0,
+      "maxClearArea": 70221
+    },
+    "sleep": {
+      "sleepDraws": 113,
+      "wakeCells": [
+        "672/1134",
+        "1008/756",
+        "672/756",
+        "336/756",
+        "0/756",
+        "1008/378",
+        "672/378",
+        "336/378",
+        "0/378",
+        "1008/0",
+        "672/0",
+        "336/0",
+        "0/0"
+      ],
+      "scaleMin": 1,
+      "scaleMax": 1.0007473230361938,
+      "outfitBack": true
+    }
+  },
+  "errors": [],
+  "badResponses": [],
+  "allOk": true,
+  "failed": []
+}

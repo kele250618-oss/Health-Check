@@ -1,0 +1,270 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "checks": {
+    "headpatAll16FramesWhileHovering": true,
+    "headpatExitFadeWhileHovering": true,
+    "noWaveReplayAfterHeadpat": true,
+    "headpatReturnsToIdle": true,
+    "secondHeadpatStillPlays": true,
+    "secondHeadpatNoWaveReplay": true,
+    "rehoverStillWavesOnce": true,
+    "dragSuppressesHoverWave": true,
+    "noWaveAfterDrop": true,
+    "releaseSwayDecaysToZero": true,
+    "noGhostAtOldPosition": true,
+    "dragRehoverStillWavesOnce": true,
+    "headpatClearedOnDrag": true,
+    "headpatInterruptNoWaveAfterDrop": true,
+    "headpatInterruptSwayDecays": true,
+    "headpatInterruptNoGhost": true
+  },
+  "details": {
+    "headpatWhileHover": {
+      "beforePatAction": "wave",
+      "headpat": {
+        "count": 129,
+        "frames": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344,
+          1536,
+          1728,
+          1920,
+          2112,
+          2304,
+          2496,
+          2688,
+          2880
+        ],
+        "spanMs": 2138.9,
+        "fades": {
+          "count": 7,
+          "alphas": [
+            0.86,
+            0.72,
+            0.58,
+            0.44,
+            0.3,
+            0.17,
+            0.03
+          ]
+        }
+      },
+      "waveBeforePat": 0,
+      "waveAfterPat": 0,
+      "afterPat": {
+        "overlayAction": "idle",
+        "petAction": "idle",
+        "preset": null
+      },
+      "secondPat": {
+        "headpatCount": 129,
+        "frames": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344,
+          1536,
+          1728,
+          1920,
+          2112,
+          2304,
+          2496,
+          2688,
+          2880
+        ],
+        "fades": {
+          "count": 7,
+          "alphas": [
+            0.86,
+            0.72,
+            0.58,
+            0.44,
+            0.3,
+            0.16,
+            0.03
+          ]
+        },
+        "waveAfterPat": 0,
+        "finalState": {
+          "t": 10006,
+          "overlayAction": "idle",
+          "petAction": "idle",
+          "preset": null
+        }
+      },
+      "rehover": {
+        "waveFrames": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344
+        ],
+        "waveCount": 80,
+        "headpatCount": 0,
+        "spanMs": 1319,
+        "after": {
+          "overlayAction": "idle",
+          "petAction": "idle"
+        }
+      },
+      "samplesTail": [
+        {
+          "t": 6119,
+          "overlayAction": "idle",
+          "petAction": "idle",
+          "preset": null
+        },
+        {
+          "t": 6230,
+          "overlayAction": "idle",
+          "petAction": "idle",
+          "preset": null
+        },
+        {
+          "t": 6339,
+          "overlayAction": "idle",
+          "petAction": "idle",
+          "preset": null
+        },
+        {
+          "t": 6449,
+          "overlayAction": "idle",
+          "petAction": "idle",
+          "preset": null
+        }
+      ]
+    },
+    "dragDuringHoverWave": {
+      "beforeDrag": "wave",
+      "duringDrag": "idle",
+      "waveDuringDrag": 0,
+      "headpatDuringDrag": 0,
+      "dropState": {
+        "overlayAction": "idle",
+        "petAction": "idle"
+      },
+      "postDraws": {
+        "outfit": 109,
+        "wave": 0,
+        "headpat": 0
+      },
+      "postWaveSx": [],
+      "rotations": {
+        "nonzero": 7,
+        "first": [
+          0.0356,
+          0.0273,
+          0.02,
+          0.0139,
+          0.0089,
+          0.005,
+          0.0022,
+          0.0006,
+          0,
+          0
+        ],
+        "last": 0
+      },
+      "bbox": {
+        "w": 1280,
+        "h": 720,
+        "count": 4363,
+        "minX": 942,
+        "minY": 557,
+        "maxX": 1000,
+        "maxY": 669
+      },
+      "dropped": {
+        "x": 924,
+        "y": 572,
+        "w": 96,
+        "h": 96
+      },
+      "nearDrop": true,
+      "rehover": {
+        "waveFrames": [
+          0,
+          192,
+          384,
+          576,
+          768,
+          960,
+          1152,
+          1344
+        ],
+        "waveCount": 80,
+        "after": "idle"
+      },
+      "finalSample": {
+        "t": 4902,
+        "overlayAction": "idle",
+        "petAction": "idle",
+        "preset": null
+      }
+    },
+    "headpatInterruptedByDrag": {
+      "beforeDrag": "wave",
+      "headpatFramesBeforeDrag": 4,
+      "headpatDuringDrag": 0,
+      "waveDuringDrag": 0,
+      "duringDrag": "idle",
+      "dropState": {
+        "overlayAction": "idle",
+        "petAction": "idle"
+      },
+      "postDraws": {
+        "outfit": 95,
+        "wave": 0,
+        "headpat": 0
+      },
+      "rotations": {
+        "nonzero": 7,
+        "first": [
+          0.0349,
+          0.0267,
+          0.0196,
+          0.0136,
+          0.0087,
+          0.0049,
+          0.0022,
+          0.0005
+        ],
+        "last": 0
+      },
+      "bbox": {
+        "w": 1280,
+        "h": 720,
+        "count": 4362,
+        "minX": 952,
+        "minY": 547,
+        "maxX": 1010,
+        "maxY": 659
+      },
+      "dropped": {
+        "x": 934,
+        "y": 562,
+        "w": 96,
+        "h": 96
+      },
+      "nearDrop": true
+    }
+  },
+  "errors": [],
+  "badResponses": [],
+  "allOk": true,
+  "failed": []
+}

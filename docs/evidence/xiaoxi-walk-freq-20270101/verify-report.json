@@ -1,0 +1,1509 @@
+{
+  "generatedAt": "2027-01-01T14:41:42.303Z",
+  "edge": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "checks": {
+    "sport forward 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "l",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2"
+        ]
+      }
+    },
+    "sport forward 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 125.5,
+        "minMs": "116.9",
+        "maxMs": "135.9"
+      }
+    },
+    "sport forward 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "sport forward 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 99.9,
+        "pxPerCycle": 50.1,
+        "pxPerStep": 25.1,
+        "cycleMs": 502
+      }
+    },
+    "sport forward 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "sport 触边后反向进入 walk": {
+      "ok": true,
+      "detail": {
+        "fromDir": "l"
+      }
+    },
+    "sport reverse 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "r",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1"
+        ]
+      }
+    },
+    "sport reverse 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 124.3,
+        "minMs": "116.2",
+        "maxMs": "134.2"
+      }
+    },
+    "sport reverse 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "sport reverse 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 49.7,
+        "pxPerStep": 24.9,
+        "cycleMs": 497.1
+      }
+    },
+    "sport reverse 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "sport 普通散步不再请求阶段4补间/起停图集": {
+      "ok": true,
+      "detail": {
+        "staleRequests": []
+      }
+    },
+    "training forward 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "r",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2"
+        ]
+      }
+    },
+    "training forward 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 125.2,
+        "minMs": "116.5",
+        "maxMs": "133.9"
+      }
+    },
+    "training forward 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "training forward 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 50.1,
+        "pxPerStep": 25,
+        "cycleMs": 500.9
+      }
+    },
+    "training forward 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "training 触边后反向进入 walk": {
+      "ok": true,
+      "detail": {
+        "fromDir": "r"
+      }
+    },
+    "training reverse 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "l",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1"
+        ]
+      }
+    },
+    "training reverse 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 124.3,
+        "minMs": "116.7",
+        "maxMs": "133.5"
+      }
+    },
+    "training reverse 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "training reverse 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 49.7,
+        "pxPerStep": 24.9,
+        "cycleMs": 497.2
+      }
+    },
+    "training reverse 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "training 普通散步不再请求阶段4补间/起停图集": {
+      "ok": true,
+      "detail": {
+        "staleRequests": []
+      }
+    },
+    "review forward 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "l",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2"
+        ]
+      }
+    },
+    "review forward 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 125.3,
+        "minMs": "116.8",
+        "maxMs": "134.2"
+      }
+    },
+    "review forward 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "review forward 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 50.1,
+        "pxPerStep": 25.1,
+        "cycleMs": 501.3
+      }
+    },
+    "review forward 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "review 触边后反向进入 walk": {
+      "ok": true,
+      "detail": {
+        "fromDir": "l"
+      }
+    },
+    "review reverse 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "r",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1"
+        ]
+      }
+    },
+    "review reverse 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 124.3,
+        "minMs": "116.5",
+        "maxMs": "133.9"
+      }
+    },
+    "review reverse 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "review reverse 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 49.7,
+        "pxPerStep": 24.9,
+        "cycleMs": 497.2
+      }
+    },
+    "review reverse 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "review 普通散步不再请求阶段4补间/起停图集": {
+      "ok": true,
+      "detail": {
+        "staleRequests": []
+      }
+    },
+    "rest forward 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "r",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2",
+          "walk_r_3",
+          "walk_r_4",
+          "walk_r_1",
+          "walk_r_2"
+        ]
+      }
+    },
+    "rest forward 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 125.3,
+        "minMs": "116.7",
+        "maxMs": "133.8"
+      }
+    },
+    "rest forward 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "rest forward 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 50.1,
+        "pxPerStep": 25.1,
+        "cycleMs": 501
+      }
+    },
+    "rest forward 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "rest 触边后反向进入 walk": {
+      "ok": true,
+      "detail": {
+        "fromDir": "r"
+      }
+    },
+    "rest reverse 使用完整 spritesheet 四帧且升序循环": {
+      "ok": true,
+      "detail": {
+        "dir": "l",
+        "ordered": true,
+        "dirMatched": true,
+        "keys": [
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1",
+          "walk_l_2",
+          "walk_l_3",
+          "walk_l_4",
+          "walk_l_1"
+        ]
+      }
+    },
+    "rest reverse 帧间隔均值约 125ms（8fps）": {
+      "ok": true,
+      "detail": {
+        "meanMs": 124.3,
+        "minMs": "116.5",
+        "maxMs": "133.7"
+      }
+    },
+    "rest reverse 脚底基线稳定": {
+      "ok": true,
+      "detail": {
+        "topSpreadPx": 0
+      }
+    },
+    "rest reverse 位移与步频匹配（每周期≈50px / 两步）": {
+      "ok": true,
+      "detail": {
+        "speed": 100,
+        "pxPerCycle": 49.7,
+        "pxPerStep": 24.9,
+        "cycleMs": 497.2
+      }
+    },
+    "rest reverse 无控制台报错": {
+      "ok": true,
+      "detail": []
+    },
+    "rest 普通散步不再请求阶段4补间/起停图集": {
+      "ok": true,
+      "detail": {
+        "staleRequests": []
+      }
+    }
+  },
+  "cases": {
+    "sport-forward": {
+      "label": "forward",
+      "dir": "l",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 10240,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 702.2
+        },
+        {
+          "t": 10274,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 698.8
+        },
+        {
+          "t": 10407,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 685.5
+        },
+        {
+          "t": 10524,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 673.8
+        },
+        {
+          "t": 10658,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 660.5
+        },
+        {
+          "t": 10775,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 648.8
+        },
+        {
+          "t": 10908,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 635.4
+        },
+        {
+          "t": 11025,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 623.7
+        },
+        {
+          "t": 11159,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 610.4
+        },
+        {
+          "t": 11276,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 598.7
+        },
+        {
+          "t": 11409,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 585.3
+        },
+        {
+          "t": 11526,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 573.6
+        },
+        {
+          "t": 11662,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 560.2
+        }
+      ],
+      "intervals": [
+        33.7,
+        133.3,
+        117,
+        133.4,
+        116.9,
+        133.6,
+        117.1,
+        133.4,
+        117.1,
+        133.3,
+        117.2,
+        135.9
+      ],
+      "steadyIntervals": [
+        117,
+        133.4,
+        116.9,
+        133.6,
+        117.1,
+        133.4,
+        117.1,
+        133.3,
+        117.2,
+        135.9
+      ],
+      "perFrameMs": 125.5,
+      "perFrameSpreadMs": 19,
+      "cycleMs": 502,
+      "speedPxPerSec": 99.9,
+      "pxPerCycle": 50.1,
+      "pxPerStep": 25.1,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2"
+      ],
+      "drawCount": 88,
+      "errors": []
+    },
+    "sport-reverse": {
+      "label": "reverse",
+      "dir": "r",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 13714,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 828.8
+        },
+        {
+          "t": 13797,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 837.2
+        },
+        {
+          "t": 13931,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 850.5
+        },
+        {
+          "t": 14047,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 862.2
+        },
+        {
+          "t": 14181,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 875.6
+        },
+        {
+          "t": 14298,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 887.3
+        },
+        {
+          "t": 14432,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 900.6
+        },
+        {
+          "t": 14548,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 912.3
+        },
+        {
+          "t": 14682,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 925.7
+        },
+        {
+          "t": 14799,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 937.3
+        },
+        {
+          "t": 14932,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 950.7
+        },
+        {
+          "t": 15049,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 962.4
+        }
+      ],
+      "intervals": [
+        83.2,
+        133.8,
+        116.2,
+        134.2,
+        117.1,
+        133.2,
+        116.8,
+        133.7,
+        116.7,
+        133.6,
+        117
+      ],
+      "steadyIntervals": [
+        116.2,
+        134.2,
+        117.1,
+        133.2,
+        116.8,
+        133.7,
+        116.7,
+        133.6,
+        117
+      ],
+      "perFrameMs": 124.3,
+      "perFrameSpreadMs": 18,
+      "cycleMs": 497.1,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 49.7,
+      "pxPerStep": 24.9,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1"
+      ],
+      "drawCount": 87,
+      "errors": []
+    },
+    "training-forward": {
+      "label": "forward",
+      "dir": "r",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 10174,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 835.5
+        },
+        {
+          "t": 10190,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 837.1
+        },
+        {
+          "t": 10324,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 850.5
+        },
+        {
+          "t": 10441,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 862.2
+        },
+        {
+          "t": 10574,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 875.5
+        },
+        {
+          "t": 10691,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 887.2
+        },
+        {
+          "t": 10825,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 900.6
+        },
+        {
+          "t": 10942,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 912.3
+        },
+        {
+          "t": 11075,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 925.6
+        },
+        {
+          "t": 11192,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 937.3
+        },
+        {
+          "t": 11325,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 950.7
+        },
+        {
+          "t": 11443,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 962.4
+        },
+        {
+          "t": 11576,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 975.7
+        }
+      ],
+      "intervals": [
+        16.2,
+        133.6,
+        116.9,
+        133.4,
+        117.1,
+        133.9,
+        116.5,
+        133.6,
+        117.2,
+        133,
+        117.1,
+        133.5
+      ],
+      "steadyIntervals": [
+        116.9,
+        133.4,
+        117.1,
+        133.9,
+        116.5,
+        133.6,
+        117.2,
+        133,
+        117.1,
+        133.5
+      ],
+      "perFrameMs": 125.2,
+      "perFrameSpreadMs": 17.4,
+      "cycleMs": 500.9,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 50.1,
+      "pxPerStep": 25,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2"
+      ],
+      "drawCount": 88,
+      "errors": []
+    },
+    "training-reverse": {
+      "label": "reverse",
+      "dir": "l",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 13630,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 707.2
+        },
+        {
+          "t": 13714,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 698.8
+        },
+        {
+          "t": 13847,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 685.5
+        },
+        {
+          "t": 13964,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 673.8
+        },
+        {
+          "t": 14097,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 660.5
+        },
+        {
+          "t": 14215,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 648.8
+        },
+        {
+          "t": 14348,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 635.4
+        },
+        {
+          "t": 14465,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 623.7
+        },
+        {
+          "t": 14598,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 610.3
+        },
+        {
+          "t": 14716,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 598.7
+        },
+        {
+          "t": 14849,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 585.3
+        },
+        {
+          "t": 14966,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 573.6
+        }
+      ],
+      "intervals": [
+        83.8,
+        133.7,
+        116.7,
+        133.4,
+        117.4,
+        133.1,
+        117.1,
+        133.5,
+        117.2,
+        133.3,
+        117.1
+      ],
+      "steadyIntervals": [
+        116.7,
+        133.4,
+        117.4,
+        133.1,
+        117.1,
+        133.5,
+        117.2,
+        133.3,
+        117.1
+      ],
+      "perFrameMs": 124.3,
+      "perFrameSpreadMs": 16.8,
+      "cycleMs": 497.2,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 49.7,
+      "pxPerStep": 24.9,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1"
+      ],
+      "drawCount": 88,
+      "errors": []
+    },
+    "review-forward": {
+      "label": "forward",
+      "dir": "l",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 8683,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 702.2
+        },
+        {
+          "t": 8717,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 698.8
+        },
+        {
+          "t": 8850,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 685.5
+        },
+        {
+          "t": 8967,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 673.8
+        },
+        {
+          "t": 9100,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 660.5
+        },
+        {
+          "t": 9217,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 648.8
+        },
+        {
+          "t": 9351,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 635.4
+        },
+        {
+          "t": 9468,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 623.7
+        },
+        {
+          "t": 9601,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 610.4
+        },
+        {
+          "t": 9719,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 598.7
+        },
+        {
+          "t": 9852,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 585.3
+        },
+        {
+          "t": 9969,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 573.6
+        },
+        {
+          "t": 10103,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 560.2
+        }
+      ],
+      "intervals": [
+        33.7,
+        133,
+        117.1,
+        133.4,
+        116.8,
+        133.8,
+        116.8,
+        133.6,
+        117.5,
+        132.8,
+        117.2,
+        134.2
+      ],
+      "steadyIntervals": [
+        117.1,
+        133.4,
+        116.8,
+        133.8,
+        116.8,
+        133.6,
+        117.5,
+        132.8,
+        117.2,
+        134.2
+      ],
+      "perFrameMs": 125.3,
+      "perFrameSpreadMs": 17.4,
+      "cycleMs": 501.3,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 50.1,
+      "pxPerStep": 25.1,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2"
+      ],
+      "drawCount": 88,
+      "errors": []
+    },
+    "review-reverse": {
+      "label": "reverse",
+      "dir": "r",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 12139,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 828.8
+        },
+        {
+          "t": 12223,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 837.2
+        },
+        {
+          "t": 12357,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 850.5
+        },
+        {
+          "t": 12473,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 862.2
+        },
+        {
+          "t": 12607,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 875.6
+        },
+        {
+          "t": 12724,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 887.3
+        },
+        {
+          "t": 12858,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 900.6
+        },
+        {
+          "t": 12975,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 912.3
+        },
+        {
+          "t": 13108,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 925.7
+        },
+        {
+          "t": 13225,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 937.3
+        },
+        {
+          "t": 13359,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 950.7
+        },
+        {
+          "t": 13475,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 962.4
+        }
+      ],
+      "intervals": [
+        83.7,
+        133.5,
+        116.8,
+        133.9,
+        116.9,
+        133.5,
+        116.9,
+        133.7,
+        116.5,
+        133.8,
+        116.6
+      ],
+      "steadyIntervals": [
+        116.8,
+        133.9,
+        116.9,
+        133.5,
+        116.9,
+        133.7,
+        116.5,
+        133.8,
+        116.6
+      ],
+      "perFrameMs": 124.3,
+      "perFrameSpreadMs": 17.4,
+      "cycleMs": 497.2,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 49.7,
+      "pxPerStep": 24.9,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1"
+      ],
+      "drawCount": 88,
+      "errors": []
+    },
+    "rest-forward": {
+      "label": "forward",
+      "dir": "r",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 11152,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 833.8
+        },
+        {
+          "t": 11186,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 837.2
+        },
+        {
+          "t": 11319,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 850.5
+        },
+        {
+          "t": 11436,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 862.2
+        },
+        {
+          "t": 11569,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 875.5
+        },
+        {
+          "t": 11686,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 887.2
+        },
+        {
+          "t": 11820,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 900.6
+        },
+        {
+          "t": 11937,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 912.3
+        },
+        {
+          "t": 12070,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 925.6
+        },
+        {
+          "t": 12187,
+          "key": "walk_r_3",
+          "topY": 591,
+          "cx": 937.3
+        },
+        {
+          "t": 12321,
+          "key": "walk_r_4",
+          "topY": 591,
+          "cx": 950.7
+        },
+        {
+          "t": 12438,
+          "key": "walk_r_1",
+          "topY": 591,
+          "cx": 962.4
+        },
+        {
+          "t": 12571,
+          "key": "walk_r_2",
+          "topY": 591,
+          "cx": 975.7
+        }
+      ],
+      "intervals": [
+        33.4,
+        133.2,
+        117,
+        133.5,
+        117,
+        133.7,
+        117,
+        133.2,
+        116.9,
+        133.8,
+        116.7,
+        133.7
+      ],
+      "steadyIntervals": [
+        117,
+        133.5,
+        117,
+        133.7,
+        117,
+        133.2,
+        116.9,
+        133.8,
+        116.7,
+        133.7
+      ],
+      "perFrameMs": 125.3,
+      "perFrameSpreadMs": 17.1,
+      "cycleMs": 501,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 50.1,
+      "pxPerStep": 25.1,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2",
+        "walk_r_3",
+        "walk_r_4",
+        "walk_r_1",
+        "walk_r_2"
+      ],
+      "drawCount": 88,
+      "errors": []
+    },
+    "rest-reverse": {
+      "label": "reverse",
+      "dir": "l",
+      "dirMatched": true,
+      "frames": [
+        {
+          "t": 14608,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 707.2
+        },
+        {
+          "t": 14692,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 698.9
+        },
+        {
+          "t": 14826,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 685.5
+        },
+        {
+          "t": 14942,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 673.8
+        },
+        {
+          "t": 15076,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 660.5
+        },
+        {
+          "t": 15193,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 648.8
+        },
+        {
+          "t": 15327,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 635.4
+        },
+        {
+          "t": 15443,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 623.7
+        },
+        {
+          "t": 15577,
+          "key": "walk_l_2",
+          "topY": 591,
+          "cx": 610.4
+        },
+        {
+          "t": 15694,
+          "key": "walk_l_3",
+          "topY": 591,
+          "cx": 598.7
+        },
+        {
+          "t": 15828,
+          "key": "walk_l_4",
+          "topY": 591,
+          "cx": 585.3
+        },
+        {
+          "t": 15944,
+          "key": "walk_l_1",
+          "topY": 591,
+          "cx": 573.6
+        }
+      ],
+      "intervals": [
+        83.5,
+        133.7,
+        116.8,
+        133.7,
+        117.1,
+        133.5,
+        116.5,
+        133.6,
+        117,
+        133.7,
+        116.8
+      ],
+      "steadyIntervals": [
+        116.8,
+        133.7,
+        117.1,
+        133.5,
+        116.5,
+        133.6,
+        117,
+        133.7,
+        116.8
+      ],
+      "perFrameMs": 124.3,
+      "perFrameSpreadMs": 17.2,
+      "cycleMs": 497.2,
+      "speedPxPerSec": 100,
+      "pxPerCycle": 49.7,
+      "pxPerStep": 24.9,
+      "topSpreadPx": 0,
+      "ordered": true,
+      "domChanges": [
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1",
+        "walk_l_2",
+        "walk_l_3",
+        "walk_l_4",
+        "walk_l_1"
+      ],
+      "drawCount": 88,
+      "errors": []
+    }
+  },
+  "summary": {
+    "pass": 48,
+    "fail": 0,
+    "total": 48
+  }
+}

@@ -1,0 +1,696 @@
+{
+  "generatedAt": "2027-01-01T12:36:29.889Z",
+  "base": "http://127.0.0.1:5173",
+  "outfits": {
+    "sport": {
+      "assets": {
+        "remind_sport_8f.png": 200,
+        "wave_transition_sport_2f.png": 200,
+        "neutral_wave_4f.png": 200,
+        "happy_4f.png": 200,
+        "sad_4f.png": 200,
+        "angry_pout_4f.png": 200,
+        "wave_sport_8f.png": 200,
+        "wave_8f.png": 200,
+        "wave_training_8f.png": 200,
+        "wave_review_8f.png": 200,
+        "wave_rest_8f.png": 200,
+        "cheer_8f.png": 200
+      },
+      "consoleErrors": [],
+      "badResponses": [],
+      "requests404": [],
+      "remind": {
+        "ok": true,
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "dwellMs": [
+          100,
+          117,
+          100,
+          217,
+          117,
+          117,
+          117,
+          100
+        ],
+        "draws": 59,
+        "footBaseline": [
+          708,
+          708
+        ],
+        "footCenterX": [
+          1232,
+          1232
+        ],
+        "drawHSet": [
+          "125.229"
+        ],
+        "visualHeight": [
+          "112.64"
+        ],
+        "squash": [
+          "0.8889"
+        ],
+        "shadowFrames": 59
+      },
+      "wave": {
+        "ok": true,
+        "phases": [
+          "in",
+          "main",
+          "out"
+        ],
+        "inDur": 100,
+        "outDur": 116,
+        "mainFrames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "totalMs": 1662,
+        "draws": 93,
+        "baselineSpan": 0.63958740234375,
+        "visualHeightSpan": 0.6756545901298523,
+        "squashSpan": 0,
+        "shadowFrames": 93,
+        "baselineValues": [
+          708,
+          708.6395874023438
+        ]
+      },
+      "outfitNow": null
+    },
+    "training": {
+      "assets": {
+        "remind_training_8f.png": 200,
+        "wave_transition_training_2f.png": 200,
+        "neutral_wave_4f.png": 200,
+        "happy_4f.png": 200,
+        "angry_pout_4f.png": 200,
+        "sad_4f.png": 200,
+        "wave_8f.png": 200,
+        "wave_sport_8f.png": 200,
+        "wave_training_8f.png": 200,
+        "wave_review_8f.png": 200,
+        "wave_rest_8f.png": 200,
+        "cheer_8f.png": 200
+      },
+      "consoleErrors": [],
+      "badResponses": [],
+      "requests404": [],
+      "remind": {
+        "ok": true,
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "dwellMs": [
+          100,
+          117,
+          100,
+          217,
+          117,
+          117,
+          117,
+          100
+        ],
+        "draws": 59,
+        "footBaseline": [
+          708,
+          708
+        ],
+        "footCenterX": [
+          1232,
+          1232
+        ],
+        "drawHSet": [
+          "125.229"
+        ],
+        "visualHeight": [
+          "112.64"
+        ],
+        "squash": [
+          "0.8889"
+        ],
+        "shadowFrames": 59
+      },
+      "wave": {
+        "ok": true,
+        "phases": [
+          "in",
+          "main",
+          "out"
+        ],
+        "inDur": 99,
+        "outDur": 116,
+        "mainFrames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "totalMs": 1695,
+        "draws": 93,
+        "baselineSpan": 0.63958740234375,
+        "visualHeightSpan": 0.6757963001728058,
+        "squashSpan": 0,
+        "shadowFrames": 93,
+        "baselineValues": [
+          708,
+          708.6395874023438
+        ]
+      },
+      "outfitNow": null
+    },
+    "review": {
+      "assets": {
+        "remind_review_8f.png": 200,
+        "wave_transition_review_2f.png": 200,
+        "neutral_wave_4f.png": 200,
+        "happy_4f.png": 200,
+        "angry_pout_4f.png": 200,
+        "sad_4f.png": 200,
+        "wave_8f.png": 200,
+        "wave_training_8f.png": 200,
+        "wave_sport_8f.png": 200,
+        "wave_review_8f.png": 200,
+        "wave_rest_8f.png": 200,
+        "cheer_8f.png": 200
+      },
+      "consoleErrors": [],
+      "badResponses": [],
+      "requests404": [],
+      "remind": {
+        "ok": true,
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "dwellMs": [
+          100,
+          117,
+          100,
+          217,
+          117,
+          117,
+          117,
+          99
+        ],
+        "draws": 59,
+        "footBaseline": [
+          708,
+          708
+        ],
+        "footCenterX": [
+          1232,
+          1232
+        ],
+        "drawHSet": [
+          "125.229"
+        ],
+        "visualHeight": [
+          "112.64"
+        ],
+        "squash": [
+          "0.8889"
+        ],
+        "shadowFrames": 59
+      },
+      "wave": {
+        "ok": true,
+        "phases": [
+          "in",
+          "main",
+          "out"
+        ],
+        "inDur": 99,
+        "outDur": 116,
+        "mainFrames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "totalMs": 1696,
+        "draws": 93,
+        "baselineSpan": 0.63958740234375,
+        "visualHeightSpan": 0.6757963001728058,
+        "squashSpan": 0,
+        "shadowFrames": 93,
+        "baselineValues": [
+          708,
+          708.6395874023438
+        ]
+      },
+      "outfitNow": null
+    },
+    "rest": {
+      "assets": {
+        "remind_rest_8f.png": 200,
+        "wave_transition_rest_2f.png": 200,
+        "neutral_wave_4f.png": 200,
+        "happy_4f.png": 200,
+        "sad_4f.png": 200,
+        "wave_8f.png": 200,
+        "wave_sport_8f.png": 200,
+        "angry_pout_4f.png": 200,
+        "wave_training_8f.png": 200,
+        "wave_review_8f.png": 200,
+        "wave_rest_8f.png": 200,
+        "cheer_8f.png": 200
+      },
+      "consoleErrors": [],
+      "badResponses": [],
+      "requests404": [],
+      "remind": {
+        "ok": true,
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "dwellMs": [
+          100,
+          117,
+          100,
+          217,
+          117,
+          117,
+          117,
+          100
+        ],
+        "draws": 59,
+        "footBaseline": [
+          708,
+          708
+        ],
+        "footCenterX": [
+          1232,
+          1232
+        ],
+        "drawHSet": [
+          "125.229"
+        ],
+        "visualHeight": [
+          "112.64"
+        ],
+        "squash": [
+          "0.8889"
+        ],
+        "shadowFrames": 59
+      },
+      "wave": {
+        "ok": true,
+        "phases": [
+          "in",
+          "main",
+          "out"
+        ],
+        "inDur": 99,
+        "outDur": 116,
+        "mainFrames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "totalMs": 1691,
+        "draws": 93,
+        "baselineSpan": 0.63958740234375,
+        "visualHeightSpan": 0.6756356954574585,
+        "squashSpan": 0,
+        "shadowFrames": 93,
+        "baselineValues": [
+          708,
+          708.6395874023438
+        ]
+      },
+      "outfitNow": null
+    }
+  },
+  "checks": {
+    "remind_sport_loaded": {
+      "ok": true,
+      "detail": 200
+    },
+    "remind_sport_slice_4x2": {
+      "ok": true,
+      "detail": "59 draws / order 0,1,2,3,4,5,6,7"
+    },
+    "remind_sport_order_all_8": {
+      "ok": true,
+      "detail": "order=0,1,2,3,4,5,6,7 wrong="
+    },
+    "remind_sport_f3_longer_hold": {
+      "ok": true,
+      "detail": "F3=217ms others=100/117/100/117/117/117/100"
+    },
+    "remind_sport_anchor_no_jump": {
+      "ok": true,
+      "detail": "baseline[708.00,708.00] footX[1232.00,1232.00]"
+    },
+    "remind_sport_no_scale_jump": {
+      "ok": true,
+      "detail": "drawH=125.229 ratio=0.8889 visualH=112.64px"
+    },
+    "remind_sport_alpha_composite": {
+      "ok": true,
+      "detail": "59 draws alpha=1 source-over"
+    },
+    "remind_sport_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "59 cleared frames single action draw"
+    },
+    "remind_sport_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "59/59 frames have shadow ellipse; first={\"t\":1690.199999988079,\"x\":1232,\"y\":706,\"rx\":26.88,\"ry\":3.84,\"canvasW\":1280,\"canvasH\":720,\"clearSeq\":32}"
+    },
+    "wave_sport_assets_loaded": {
+      "ok": true,
+      "detail": "200 / 200"
+    },
+    "wave_sport_phase_order": {
+      "ok": true,
+      "detail": "phases=in>main>out wrong="
+    },
+    "wave_sport_transition_f0_f1": {
+      "ok": true,
+      "detail": "in=6 out=7"
+    },
+    "wave_sport_transition_windows": {
+      "ok": true,
+      "detail": "in=100ms out=116ms total=1662ms"
+    },
+    "wave_sport_main_all_8_frames": {
+      "ok": true,
+      "detail": "frames=0,1,2,3,4,5,6,7"
+    },
+    "wave_sport_anchor_no_jump": {
+      "ok": true,
+      "detail": "footBaseline span=0.64px values=708.00..708.64"
+    },
+    "wave_sport_no_scale_jump": {
+      "ok": true,
+      "detail": "visualH=112.31..112.98px ratio=0.4286..0.4286"
+    },
+    "wave_sport_alpha_composite": {
+      "ok": true,
+      "detail": "93 draws alpha=1 source-over"
+    },
+    "wave_sport_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "93 cleared frames single action draw"
+    },
+    "wave_sport_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "93/93 frames have shadow ellipse"
+    },
+    "remind_training_loaded": {
+      "ok": true,
+      "detail": 200
+    },
+    "remind_training_slice_4x2": {
+      "ok": true,
+      "detail": "59 draws / order 0,1,2,3,4,5,6,7"
+    },
+    "remind_training_order_all_8": {
+      "ok": true,
+      "detail": "order=0,1,2,3,4,5,6,7 wrong="
+    },
+    "remind_training_f3_longer_hold": {
+      "ok": true,
+      "detail": "F3=217ms others=100/117/100/117/117/117/100"
+    },
+    "remind_training_anchor_no_jump": {
+      "ok": true,
+      "detail": "baseline[708.00,708.00] footX[1232.00,1232.00]"
+    },
+    "remind_training_no_scale_jump": {
+      "ok": true,
+      "detail": "drawH=125.229 ratio=0.8889 visualH=112.64px"
+    },
+    "remind_training_alpha_composite": {
+      "ok": true,
+      "detail": "59 draws alpha=1 source-over"
+    },
+    "remind_training_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "59 cleared frames single action draw"
+    },
+    "remind_training_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "59/59 frames have shadow ellipse; first={\"t\":1582.2999999970198,\"x\":1232,\"y\":706,\"rx\":26.88,\"ry\":3.84,\"canvasW\":1280,\"canvasH\":720,\"clearSeq\":61}"
+    },
+    "wave_training_assets_loaded": {
+      "ok": true,
+      "detail": "200 / 200"
+    },
+    "wave_training_phase_order": {
+      "ok": true,
+      "detail": "phases=in>main>out wrong="
+    },
+    "wave_training_transition_f0_f1": {
+      "ok": true,
+      "detail": "in=6 out=7"
+    },
+    "wave_training_transition_windows": {
+      "ok": true,
+      "detail": "in=99ms out=116ms total=1695ms"
+    },
+    "wave_training_main_all_8_frames": {
+      "ok": true,
+      "detail": "frames=0,1,2,3,4,5,6,7"
+    },
+    "wave_training_anchor_no_jump": {
+      "ok": true,
+      "detail": "footBaseline span=0.64px values=708.00..708.64"
+    },
+    "wave_training_no_scale_jump": {
+      "ok": true,
+      "detail": "visualH=112.31..112.98px ratio=0.4286..0.4286"
+    },
+    "wave_training_alpha_composite": {
+      "ok": true,
+      "detail": "93 draws alpha=1 source-over"
+    },
+    "wave_training_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "93 cleared frames single action draw"
+    },
+    "wave_training_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "93/93 frames have shadow ellipse"
+    },
+    "remind_review_loaded": {
+      "ok": true,
+      "detail": 200
+    },
+    "remind_review_slice_4x2": {
+      "ok": true,
+      "detail": "59 draws / order 0,1,2,3,4,5,6,7"
+    },
+    "remind_review_order_all_8": {
+      "ok": true,
+      "detail": "order=0,1,2,3,4,5,6,7 wrong="
+    },
+    "remind_review_f3_longer_hold": {
+      "ok": true,
+      "detail": "F3=217ms others=100/117/100/117/117/117/99"
+    },
+    "remind_review_anchor_no_jump": {
+      "ok": true,
+      "detail": "baseline[708.00,708.00] footX[1232.00,1232.00]"
+    },
+    "remind_review_no_scale_jump": {
+      "ok": true,
+      "detail": "drawH=125.229 ratio=0.8889 visualH=112.64px"
+    },
+    "remind_review_alpha_composite": {
+      "ok": true,
+      "detail": "59 draws alpha=1 source-over"
+    },
+    "remind_review_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "59 cleared frames single action draw"
+    },
+    "remind_review_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "59/59 frames have shadow ellipse; first={\"t\":1584.4000000059605,\"x\":1232,\"y\":706,\"rx\":26.88,\"ry\":3.84,\"canvasW\":1280,\"canvasH\":720,\"clearSeq\":65}"
+    },
+    "wave_review_assets_loaded": {
+      "ok": true,
+      "detail": "200 / 200"
+    },
+    "wave_review_phase_order": {
+      "ok": true,
+      "detail": "phases=in>main>out wrong="
+    },
+    "wave_review_transition_f0_f1": {
+      "ok": true,
+      "detail": "in=6 out=7"
+    },
+    "wave_review_transition_windows": {
+      "ok": true,
+      "detail": "in=99ms out=116ms total=1696ms"
+    },
+    "wave_review_main_all_8_frames": {
+      "ok": true,
+      "detail": "frames=0,1,2,3,4,5,6,7"
+    },
+    "wave_review_anchor_no_jump": {
+      "ok": true,
+      "detail": "footBaseline span=0.64px values=708.00..708.64"
+    },
+    "wave_review_no_scale_jump": {
+      "ok": true,
+      "detail": "visualH=112.31..112.98px ratio=0.4286..0.4286"
+    },
+    "wave_review_alpha_composite": {
+      "ok": true,
+      "detail": "93 draws alpha=1 source-over"
+    },
+    "wave_review_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "93 cleared frames single action draw"
+    },
+    "wave_review_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "93/93 frames have shadow ellipse"
+    },
+    "remind_rest_loaded": {
+      "ok": true,
+      "detail": 200
+    },
+    "remind_rest_slice_4x2": {
+      "ok": true,
+      "detail": "59 draws / order 0,1,2,3,4,5,6,7"
+    },
+    "remind_rest_order_all_8": {
+      "ok": true,
+      "detail": "order=0,1,2,3,4,5,6,7 wrong="
+    },
+    "remind_rest_f3_longer_hold": {
+      "ok": true,
+      "detail": "F3=217ms others=100/117/100/117/117/117/100"
+    },
+    "remind_rest_anchor_no_jump": {
+      "ok": true,
+      "detail": "baseline[708.00,708.00] footX[1232.00,1232.00]"
+    },
+    "remind_rest_no_scale_jump": {
+      "ok": true,
+      "detail": "drawH=125.229 ratio=0.8889 visualH=112.64px"
+    },
+    "remind_rest_alpha_composite": {
+      "ok": true,
+      "detail": "59 draws alpha=1 source-over"
+    },
+    "remind_rest_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "59 cleared frames single action draw"
+    },
+    "remind_rest_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "59/59 frames have shadow ellipse; first={\"t\":1566.0999999940395,\"x\":1232,\"y\":706,\"rx\":26.88,\"ry\":3.84,\"canvasW\":1280,\"canvasH\":720,\"clearSeq\":64}"
+    },
+    "wave_rest_assets_loaded": {
+      "ok": true,
+      "detail": "200 / 200"
+    },
+    "wave_rest_phase_order": {
+      "ok": true,
+      "detail": "phases=in>main>out wrong="
+    },
+    "wave_rest_transition_f0_f1": {
+      "ok": true,
+      "detail": "in=6 out=7"
+    },
+    "wave_rest_transition_windows": {
+      "ok": true,
+      "detail": "in=99ms out=116ms total=1691ms"
+    },
+    "wave_rest_main_all_8_frames": {
+      "ok": true,
+      "detail": "frames=0,1,2,3,4,5,6,7"
+    },
+    "wave_rest_anchor_no_jump": {
+      "ok": true,
+      "detail": "footBaseline span=0.64px values=708.00..708.64"
+    },
+    "wave_rest_no_scale_jump": {
+      "ok": true,
+      "detail": "visualH=112.31..112.98px ratio=0.4286..0.4286"
+    },
+    "wave_rest_alpha_composite": {
+      "ok": true,
+      "detail": "93 draws alpha=1 source-over"
+    },
+    "wave_rest_single_draw_no_ghost": {
+      "ok": true,
+      "detail": "93 cleared frames single action draw"
+    },
+    "wave_rest_single_shadow_each_frame": {
+      "ok": true,
+      "detail": "93/93 frames have shadow ellipse"
+    },
+    "no_console_errors": {
+      "ok": true,
+      "detail": "[]"
+    },
+    "no_bad_responses": {
+      "ok": true,
+      "detail": "[]"
+    },
+    "no_404": {
+      "ok": true,
+      "detail": "[]"
+    }
+  },
+  "consoleErrors": [],
+  "badResponses": [],
+  "requests404": [],
+  "allPass": true
+}

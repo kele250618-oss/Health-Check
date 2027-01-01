@@ -36,7 +36,7 @@ function setup(options: SetupOptions = {}) {
 function usePetTimers() {
   vi.useFakeTimers({
     now: new Date('2026-12-30T10:00:00'),
-    toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
+    toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
   })
 }
 
@@ -55,35 +55,65 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     window.localStorage.clear()
   })
 
-  it('宽屏默认在安全停靠栏内散步，帧/坐标始终在轨道内且脚底基线不跳动', async () => {
+  it('宽屏默认在自由高度待机-散步循环：IDLE 等待 2–5s 后起步，帧/坐标始终在轨道内且脚底基线不跳动', async () => {
     active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet } = active
-    // 轨道：minX=max(12, 0+12)=12，maxX=1440-96-12=1332，y=900-96-8=796
+    // 轨道：minX=max(12, 0+12)=12，maxX=1440-96-12=1332；默认自由高度 y=466（不锁死底部停靠栏）
     expect(pet.patrolMode.value).toBe(true)
     expect(pet.walking.value).toBe(true)
-    expect(pet.state.value).toBe('walk')
-    expect(pet.track.value).toEqual({ left: 12, right: 1332, y: 796 })
+    // 自主行为：先进入 IDLE 随机等待（random=0.5 → 2000+3000*0.5=3500ms），期间不位移
+    expect(pet.state.value).toBe('idle')
+    expect(pet.autonomyState.value).toBe('IDLE')
+    expect(pet.track.value).toEqual({ left: 12, right: 1332, y: 466 })
     expect(pet.patrolBounds.value).toEqual({ minX: 12, maxX: 1332, trackWidth: 1320, sidebarRight: 0 })
     expect(pet.x.value).toBe(1332)
-    expect(pet.y.value).toBe(796)
-    expect(pet.direction.value).toBe(-1)
+    expect(pet.y.value).toBe(466)
 
     await vi.advanceTimersByTimeAsync(600)
-    expect(pet.x.value).toBeLessThan(1332)
-    expect(pet.x.value).toBeGreaterThanOrEqual(12)
-    expect(pet.y.value).toBe(796)
-    expect(pet.state.value).toBe('walk')
+    expect(pet.x.value).toBe(1332)
+    expect(pet.state.value).toBe('idle')
+    expect(pet.patrolIdleRemainingMs.value).toBeGreaterThan(2000)
+    expect(pet.patrolIdleRemainingMs.value).toBeLessThanOrEqual(3500)
+
+    // 3500ms 起步：随机方向朝右(+1)但已贴右边界 → 直接朝轨道内侧(-1)起步，避免朝墙迈步后瞬间切 TURN 闪烁
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(pet.autonomyState.value).toBe('WALK_LEFT')
+    expect(pet.turnPause.value).toBe(false)
+    expect(pet.direction.value).toBe(-1)
     expect(pet.patrolState.value).toBe('walk')
-    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[123]$/)
+    // 起步先走 3 帧半程转身过渡（正面 → 3/4 左 → 左侧身），不再从正面待机硬切侧身走路
+    expect(pet.autonomyAction.value).toBe('turnLeft')
+    expect(pet.walkFrameKey.value).toBe('turn_r2l_3')
+    const startedX = pet.x.value
+    expect(startedX).toBeLessThanOrEqual(1332)
+    expect(startedX).toBeGreaterThanOrEqual(12)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(pet.x.value).toBeLessThan(startedX)
+    expect(pet.x.value).toBeGreaterThanOrEqual(12)
+    expect(pet.y.value).toBe(466)
+    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
     expect(pet.walkFrameKey.value).not.toMatch(/bump_|turn_/)
 
-    await vi.advanceTimersByTimeAsync(3000)
+    // 散步时长 3–7s（random=0.5 → 5000ms）从原地转身完成后开始计，结束后先播 3 帧停步转身过渡再回 idle 待机
+    await vi.advanceTimersByTimeAsync(4400)
+    expect(pet.autonomyState.value).toBe('IDLE')
+    expect(pet.state.value).toBe('idle')
+    expect(pet.patrolState.value).toBe('idle')
+    expect(pet.autonomyAction.value).toBe('turnRight')
+    expect(pet.walkFrameKey.value).toBe('turn_l2r_1')
     expect(pet.x.value).toBeGreaterThanOrEqual(12)
     expect(pet.x.value).toBeLessThanOrEqual(1332)
-    expect(pet.y.value).toBe(796)
+    expect(pet.y.value).toBe(466)
+    // 停步转身过渡完整播放约 420ms，不会被每帧外部状态同步截断
+    await vi.advanceTimersByTimeAsync(200)
+    expect(pet.autonomyAction.value).toBe('turnRight')
+    expect(pet.walkFrameKey.value).toBe('turn_l2r_2')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(pet.autonomyAction.value).toBe('idle')
+    expect(pet.walkFrameKey.value).toBe('idle_1')
   })
 
-  it('窄屏默认安全停靠（不自动散步）；显式开启后仍受安全停靠栏约束', async () => {
+  it('窄屏默认不自动散步；显式开启后在自由高度范围内自主散步', async () => {
     active = setup({ width: 1024, height: 768 })
     const { pet } = active
     expect(pet.patrolMode.value).toBe(false)
@@ -98,15 +128,15 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
     expect(pet.patrolMode.value).toBe(true)
     expect(pet.walking.value).toBe(true)
-    // 1024-96-12=916，y=768-96-8=664
+    // 1024-96-12=916；默认自由高度 y=390
     await vi.advanceTimersByTimeAsync(500)
     expect(pet.x.value).toBeLessThanOrEqual(916)
     expect(pet.x.value).toBeGreaterThanOrEqual(12)
-    expect(pet.y.value).toBe(664)
+    expect(pet.y.value).toBe(390)
   })
 
-  it('悬停/拖动/抽屉暂停散步，恢复后从原位置继续；思考态暂停并显示 thinking', async () => {
-    active = setup({ width: 1440, height: 900 })
+  it('悬停/拖动/抽屉进入 INTERACT 暂停巡逻并冻结计时，关闭后回 IDLE 重新等待；思考态暂停并显示 thinking', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet, paused, thinking } = active
     await vi.advanceTimersByTimeAsync(300)
     expect(pet.walking.value).toBe(true)
@@ -115,14 +145,29 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     paused.value = true // 抽屉打开/拖动/悬停统一由组件 paused 提供
     await vi.advanceTimersByTimeAsync(0)
     expect(pet.walking.value).toBe(false)
+    expect(pet.autonomyState.value).toBe('INTERACT')
     expect(pet.state.value).toBe('idle')
     await vi.advanceTimersByTimeAsync(1000)
     expect(pet.x.value).toBe(beforePause)
+    expect(pet.autonomyState.value).toBe('INTERACT')
 
+    // 交互关闭：回 IDLE 重新随机等待（3500ms），不瞬移、不强制回侧边栏
     paused.value = false
     await vi.advanceTimersByTimeAsync(300)
     expect(pet.walking.value).toBe(true)
-    expect(pet.x.value).toBeLessThan(beforePause)
+    expect(pet.autonomyState.value).toBe('IDLE')
+    expect(pet.x.value).toBe(beforePause)
+    // IDLE 等待结束：已贴右边界，随机朝右被收敛为直接朝内侧 WALK_LEFT，不原地触发 TURN 闪烁
+    await vi.advanceTimersByTimeAsync(3600)
+    expect(pet.turnPause.value).toBe(false)
+    expect(pet.autonomyState.value).toBe('WALK_LEFT')
+    expect(pet.patrolState.value).toBe('walk')
+    expect(pet.direction.value).toBe(-1)
+    expect(pet.walkFrameKey.value).toMatch(/^(?:walk_l_[1-4]|turn_r2l_[3-5])$/)
+    const walkStartX = pet.x.value
+    await vi.advanceTimersByTimeAsync(400)
+    expect(pet.x.value).toBeLessThan(walkStartX)
+    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
 
     thinking.value = true
     await vi.advanceTimersByTimeAsync(0)
@@ -132,7 +177,7 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     await vi.advanceTimersByTimeAsync(800)
     expect(pet.x.value).toBe(thinkingX)
     thinking.value = false
-    await vi.advanceTimersByTimeAsync(200)
+    await vi.advanceTimersByTimeAsync(3600)
     expect(pet.state.value).toBe('walk')
   })
 
@@ -162,6 +207,10 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     reduced.value = false
     await vi.advanceTimersByTimeAsync(500)
     expect(pet.walking.value).toBe(true)
+    // 恢复后先回 IDLE 等待（3500ms），再触边转身反向散步
+    expect(pet.x.value).toBe(x)
+    await vi.advanceTimersByTimeAsync(3600)
+    await vi.advanceTimersByTimeAsync(700)
     expect(pet.x.value).not.toBe(x)
 
     pet.togglePatrol()
@@ -256,7 +305,7 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(active.pet.patrolMode.value).toBe(true)
   })
 
-  it('隐藏/恢复：隐藏时停止散步并持久化，恢复后回到停靠栏继续', async () => {
+  it('隐藏/恢复：隐藏时停止散步并持久化，恢复后回到当前自由高度继续', async () => {
     active = setup({ width: 1440, height: 900 })
     const { pet } = active
     await vi.advanceTimersByTimeAsync(300)
@@ -276,7 +325,11 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(window.localStorage.getItem(ASSISTANT_HIDDEN_STORAGE_KEY)).toBeNull()
     expect(pet.patrolMode.value).toBe(true)
     expect(pet.walking.value).toBe(true)
+    // 恢复后先回 IDLE 等待（3500ms）再起步，不瞬移
     await vi.advanceTimersByTimeAsync(400)
+    expect(pet.x.value).toBe(hiddenX)
+    await vi.advanceTimersByTimeAsync(3600)
+    await vi.advanceTimersByTimeAsync(1000)
     expect(pet.x.value).not.toBe(hiddenX)
   })
 
@@ -324,7 +377,8 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
 
     active.pet.dispose()
     active = setup({ width: 1440, height: 900, sleepAfterMs: 5000, random: () => 0.1 })
-    await vi.advanceTimersByTimeAsync(8000)
+    // random=0.1：IDLE 等待 2300ms + 散步 3400ms + IDLE 2300ms 循环
+    await vi.advanceTimersByTimeAsync(8600)
     expect(active.pet.patrolMode.value).toBe(true)
     expect(active.pet.patrolState.value).toBe('walk')
     expect(active.pet.patrolIdleRemainingMs.value).toBe(0)
@@ -333,8 +387,8 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(active.pet.patrolState.value).toBe('walk')
   })
 
-  it('触边立即停步：540ms 四段碰边转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
-    // 轨道宽 120（minX=12, maxX=132）：x=55 朝右、random=1 → 步距 78 被钳到边界 132（剩余 77px）
+  it('触边立即停步：IDLE 等待后起步，720ms 五帧转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
+    // 轨道宽 120（minX=12, maxX=132）：从 x=55 朝右出发（random=1 → IDLE 5000ms 后方向 +1），剩余 77px 触右边界
     active = setup({ width: 240, height: 900, speed: 64, random: () => 1 })
     const { pet } = active
     pet.togglePatrol()
@@ -343,46 +397,48 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     pet.setPatrolAnchor(55)
     await vi.advanceTimersByTimeAsync(0)
     expect(pet.x.value).toBe(55)
-    expect(pet.direction.value).toBe(1)
+    expect(pet.autonomyState.value).toBe('IDLE')
 
-    // 77px 经 180ms ease-out 起步 + 近边界 36px 减速至 35% 后触右边界
+    // IDLE 随机等待（5000ms）后起步：77px 经 180ms ease-out 起步 + 近边界 36px 减速至 35% 后触右边界
     let elapsedToTurn = 0
-    while (!pet.turnPause.value && elapsedToTurn < 4000) {
+    while (!pet.turnPause.value && elapsedToTurn < 12000) {
       await vi.advanceTimersByTimeAsync(16)
       elapsedToTurn += 16
     }
+    expect(elapsedToTurn).toBeGreaterThanOrEqual(5000)
+    expect(elapsedToTurn).toBeLessThan(7500)
     expect(pet.turnPause.value).toBe(true)
     expect(pet.x.value).toBe(132)
     expect(pet.direction.value).toBe(1)
     expect(pet.patrolState.value).toBe('turn')
-    expect(pet.walkFrameKey.value).toBe('bump_r_brake')
-    expect(pet.y.value).toBe(796)
+    expect(pet.walkFrameKey.value).toBe('turn_r2l_1')
+    expect(pet.y.value).toBe(466)
     const xDuringTurn = pet.x.value
 
-    // 约 +200ms（turn≈200..216ms）：进入 130ms 的 bump_r_pivot 段，期间 x 不变、不翻面
-    await vi.advanceTimersByTimeAsync(200)
+    // +160ms：进入第 2 帧（逐帧时长 160/140/120/140/160ms），期间 x 不变、不翻面
+    await vi.advanceTimersByTimeAsync(160)
     expect(pet.turnPause.value).toBe(true)
     expect(pet.x.value).toBe(xDuringTurn)
     expect(pet.direction.value).toBe(1)
-    expect(pet.walkFrameKey.value).toBe('bump_r_pivot')
+    expect(pet.walkFrameKey.value).toBe('turn_r2l_2')
 
-    // 继续 140ms（turn≈340..356ms）：进入 110ms 的 turn_front 段，仍不位移
+    // +140ms（turn≈300ms）：进入第 3 帧正面，仍不位移
     await vi.advanceTimersByTimeAsync(140)
     expect(pet.patrolState.value).toBe('turn')
-    expect(pet.walkFrameKey.value).toBe('turn_front')
+    expect(pet.walkFrameKey.value).toBe('turn_r2l_3')
     expect(pet.x.value).toBe(xDuringTurn)
 
-    // 再 250ms（转身总时长 540ms 已满）：翻面朝左开始行走，脚底基线不变
-    await vi.advanceTimersByTimeAsync(250)
+    // 再 +460ms（转身总时长 720ms 已满）：翻面朝左开始行走，脚底基线不变
+    await vi.advanceTimersByTimeAsync(460)
     expect(pet.turnPause.value).toBe(false)
     expect(pet.direction.value).toBe(-1)
     expect(pet.patrolState.value).toBe('walk')
-    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[123]$/)
+    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
     expect(pet.x.value).toBeLessThan(132)
-    expect(pet.y.value).toBe(796)
+    expect(pet.y.value).toBe(466)
   })
 
-  it('安全停靠栏左边界随侧栏宽度更新并按公式留 12px 安全边距；窄屏忽略侧栏', async () => {
+  it('自由移动轨道左边界随侧栏宽度更新并按公式留 12px 安全边距；窄屏忽略侧栏且高度不锁底', async () => {
     active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet } = active
     pet.refreshBounds(260)
@@ -398,7 +454,7 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.track.value.right).toBe(1000 - 96 - 12)
     expect(pet.x.value).toBeLessThanOrEqual(1000 - 96 - 12)
     expect(pet.x.value).toBeGreaterThanOrEqual(272)
-    expect(pet.y.value).toBe(700 - 96 - 8)
+    expect(pet.y.value).toBe(350)
     // 窄屏 <768：即使缓存过侧栏宽度，sidebarRight 也按 0 处理 → minX=12
     active.viewport.value = { width: 720, height: 700 }
     pet.refreshBounds(260)
@@ -406,30 +462,119 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.patrolBounds.value.sidebarRight).toBe(0)
     expect(pet.track.value.left).toBe(12)
     expect(pet.track.value.right).toBe(720 - 96 - 12)
-    expect(pet.y.value).toBe(700 - 96 - 8)
+    expect(pet.y.value).toBe(350)
   })
 
-  it('巡逻支持被拖到任意高度悬浮：保留落点高度继续水平散步，贴底时仍吸附回默认停靠栏', async () => {
+  it('拖拽进入 DRAG 冻结步频；松手先回 IDLE、保持松手 x 并 180ms 平滑吸附当前巡逻高度线（不强制回侧边栏）', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
+    const { pet } = active
+    const railY = 466
+    expect(pet.patrolAtBottom?.value).toBe(false)
+    expect(pet.y.value).toBe(railY)
+    expect(pet.autonomyState.value).toBe('IDLE')
+
+    // 模拟拖拽：beginDrag 立即进入 DRAG，期间不发生位移/步频推进
+    pet.beginDrag()
+    expect(pet.autonomyState.value).toBe('DRAG')
+    const draggedX = pet.x.value
+    const draggedFrame = pet.walkFrameKey.value
+    await vi.advanceTimersByTimeAsync(400)
+    expect(pet.x.value).toBe(draggedX)
+    expect(pet.walkFrameKey.value).toBe(draggedFrame)
+    expect(pet.walkFrameKey.value).not.toMatch(/^walk_/)
+    // 拖拽移动中 moveDrag 只同步位置（不推进速度/步频/动画帧）
+    pet.moveDrag(360, 260)
+    expect(pet.autonomyState.value).toBe('DRAG')
+    expect(pet.x.value).toBe(360)
+    expect(pet.y.value).toBe(260)
+    expect(pet.walkFrameKey.value).toBe(draggedFrame)
+    expect(pet.getAutonomySnapshot()?.motion.vx).toBe(0)
+
+    // 松手：保持落点 x=400、y=220，先回 IDLE，再 cubic ease-out 吸附到当前巡逻高度线 466（不吸回页面底部）
+    pet.endDrag(400, 220, { snapToGround: true })
+    expect(pet.autonomyState.value).toBe('IDLE')
+    expect(pet.x.value).toBe(400)
+    expect(pet.y.value).toBe(220)
+    expect(pet.patrolAtBottom?.value).toBe(false)
+    await vi.advanceTimersByTimeAsync(96)
+    expect(pet.y.value).toBeGreaterThan(220)
+    expect(pet.y.value).toBeLessThan(railY)
+    await vi.advanceTimersByTimeAsync(160)
+    expect(pet.y.value).toBe(railY)
+    expect(pet.track.value.y).toBe(railY)
+    expect(pet.patrolAtBottom?.value).toBe(false)
+    // x 保持在松手位置（不强制回侧边栏），IDLE 等待结束后才自行起步
+    expect(pet.x.value).toBe(400)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(pet.x.value).not.toBe(400)
+  })
+
+  it('巡逻拖拽落点保留任意自由高度：不吸附回底部停靠线，并沿当前高度持续自主散步', async () => {
     active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet } = active
     const bottomY = 900 - 96 - 8
-    expect(pet.patrolAtBottom?.value).toBe(true)
-    expect(pet.y.value).toBe(bottomY)
 
-    pet.setPatrolAnchor(400, 220)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(pet.y.value).toBe(220)
-    expect(pet.track.value.y).toBe(220)
+    // 拖到上方自由高度：立即锁定自由落点，不播放吸附回底部的缓动
+    pet.beginDrag()
+    pet.moveDrag(420, 260)
+    pet.endDrag(420, 260, { snapToGround: false })
+    pet.setPatrolAnchor(420, 260)
+    expect(pet.y.value).toBe(260)
     expect(pet.patrolAtBottom?.value).toBe(false)
-    await vi.advanceTimersByTimeAsync(1200)
-    expect(pet.y.value).toBe(220)
-    expect(pet.x.value).not.toBe(400)
+    expect(pet.track.value.y).toBe(260)
+    expect(pet.x.value).toBe(420)
+    // 等待 IDLE 结束并自主散步：先原地播放起步半程转身（约 420ms，不位移），再开始位移；y 始终保持在 260，不吸回底部
+    await vi.advanceTimersByTimeAsync(3600)
+    expect(['WALK_LEFT', 'WALK_RIGHT']).toContain(pet.autonomyState.value)
+    expect(pet.y.value).toBe(260)
+    expect(pet.autonomyAction.value === 'turnLeft' || pet.autonomyAction.value === 'turnRight').toBe(true)
+    expect(pet.x.value).toBe(420)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(pet.x.value).not.toBe(420)
+    expect(pet.y.value).toBe(260)
+    await vi.advanceTimersByTimeAsync(800)
+    expect(pet.y.value).toBe(260)
 
-    // 落在默认底部停靠线附近（±24px 内）→ 重新吸附到底部停靠栏
-    pet.setPatrolAnchor(400, bottomY - 10)
+    // 即使贴近底部安全线，也保留拖拽高度（仅视口下限兜底），不再强制贴底
+    pet.setPatrolAnchor(500, bottomY - 12)
+    expect(pet.y.value).toBe(bottomY - 12)
+    expect(pet.track.value.y).toBe(bottomY - 12)
+  })
+
+  it('休息模式：paused+resting 同时成立时进入 REST（不被压成 INTERACT 冻结），rest 帧持续推进且不位移；退出恢复待机-散步', async () => {
+    const resting = ref(false)
+    active = setup({ width: 1440, height: 900, random: () => 0.5, resting: () => resting.value })
+    const { pet, paused } = active
+    await vi.advanceTimersByTimeAsync(4400)
+    expect(pet.autonomyState.value).toBe('WALK_LEFT')
+
+    // 与 useXiaoXiPet 真实接线一致：activityMode 同时令 paused=true 与 resting=true。
+    paused.value = true
+    resting.value = true
     await vi.advanceTimersByTimeAsync(0)
-    expect(pet.y.value).toBe(bottomY)
-    expect(pet.track.value.y).toBe(bottomY)
-    expect(pet.patrolAtBottom?.value).toBe(true)
+    expect(pet.autonomyState.value).toBe('REST')
+    const restSnap = pet.getAutonomySnapshot()
+    expect(restSnap?.state).toBe('REST')
+    expect(restSnap?.animation.action).toBe('rest')
+    expect(restSnap?.animation.paused).toBe(false)
+    const restX = pet.x.value
+    const restFrame = pet.walkFrameKey.value
+    expect(restFrame).toMatch(/^sleep_\d+$/)
+    await vi.advanceTimersByTimeAsync(600)
+    expect(pet.x.value).toBe(restX)
+    expect(pet.walkFrameKey.value).not.toBe(restFrame)
+    expect(pet.walkFrameKey.value).toMatch(/^sleep_\d+$/)
+
+    paused.value = false
+    resting.value = false
+    await vi.advanceTimersByTimeAsync(0)
+    expect(pet.autonomyState.value).toBe('IDLE')
+    // 重新等待 3500ms 后起步（右侧近边界会很快触边转身再反向散步），最终 x 离开休息前位置。
+    await vi.advanceTimersByTimeAsync(3600)
+    expect(['WALK_LEFT', 'WALK_RIGHT', 'TURN']).toContain(pet.autonomyState.value)
+    for (let i = 0; i < 20 && Math.abs(pet.x.value - restX) < 1; i += 1) {
+      await vi.advanceTimersByTimeAsync(60)
+    }
+    expect(pet.x.value).not.toBe(restX)
   })
 })

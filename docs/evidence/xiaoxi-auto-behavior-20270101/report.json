@@ -1,59 +1,73 @@
 {
-  "generatedAt": "2026-12-31T16:55:05.911Z",
+  "generatedAt": "2027-01-01T09:11:24.803Z",
   "base": "http://127.0.0.1:5173",
   "allOk": true,
   "observed": {
     "walkedBeforeAction": true,
     "walkRange": [
-      273,
-      1324
+      485,
+      1329
     ],
     "actionStatesSeen": [
-      "happy"
+      "neutral_wave"
     ],
-    "actionDurationMs": 746,
+    "actionDurationMs": 966,
     "duringActionPatrolIdle": true,
     "actionPauseStable": true,
-    "actionCanvasFrames": 3,
+    "actionCanvasFrames": 7,
     "restoredWalkAndResumed": true,
-    "resumedWalkX": 274,
+    "resumedWalkX": 530,
     "pageErrors": []
   },
   "actionSamples": [
     {
-      "t": 15742,
-      "x": 268,
+      "t": 22697,
+      "x": 536,
       "patrolState": "idle",
       "state": "idle",
-      "canvasHash": "c2a11d96"
+      "canvasHash": "4211a9de"
     },
     {
-      "t": 15864,
-      "x": 268,
+      "t": 22822,
+      "x": 536,
       "patrolState": "idle",
       "state": "idle",
-      "canvasHash": "c2a11d96"
+      "canvasHash": "cfcabc43"
     },
     {
-      "t": 16001,
-      "x": 268,
+      "t": 22946,
+      "x": 536,
       "patrolState": "idle",
       "state": "idle",
-      "canvasHash": "d3c8cf2d"
+      "canvasHash": "779462fa"
     },
     {
-      "t": 16231,
-      "x": 268,
+      "t": 23164,
+      "x": 536,
       "patrolState": "idle",
       "state": "idle",
-      "canvasHash": "f1a06dc5"
+      "canvasHash": "bad11341"
     },
     {
-      "t": 16367,
-      "x": 268,
+      "t": 23290,
+      "x": 536,
       "patrolState": "idle",
       "state": "idle",
-      "canvasHash": "f1a06dc5"
+      "canvasHash": "58e35744"
+    },
+    {
+      "t": 23414,
+      "x": 536,
+      "patrolState": "idle",
+      "state": "idle",
+      "canvasHash": "f14b218b"
+    },
+    {
+      "t": 23538,
+      "x": 536,
+      "patrolState": "idle",
+      "state": "idle",
+      "canvasHash": "e2eb6544"
     }
   ],
   "timeline": [
@@ -63,487 +77,663 @@
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "df6e2ba1"
+      "canvasHash": "c25c98b8"
     },
     {
-      "t": 444,
+      "t": 265,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "df6e2ba1"
+      "canvasHash": "7d22b195"
     },
     {
-      "t": 723,
+      "t": 516,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "904bc1ab"
+      "canvasHash": "16b1d53f"
     },
     {
-      "t": 1004,
+      "t": 767,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "f99a9a50"
+      "canvasHash": "4e3612d1"
     },
     {
-      "t": 1276,
+      "t": 1017,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "61988f25"
+      "canvasHash": "55c4f34e"
     },
     {
-      "t": 1554,
+      "t": 1390,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "9232e590"
+      "canvasHash": "438f88e4"
     },
     {
-      "t": 1816,
+      "t": 1873,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "904bc1ab"
+      "canvasHash": "94473772"
     },
     {
-      "t": 2106,
+      "t": 2170,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "f99a9a50"
+      "canvasHash": "2be5975f"
     },
     {
-      "t": 2401,
+      "t": 2544,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "61988f25"
+      "canvasHash": "37ae2e54"
     },
     {
-      "t": 2662,
+      "t": 2902,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "9232e590"
+      "canvasHash": "f95ff6b3"
     },
     {
-      "t": 2952,
+      "t": 3275,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "904bc1ab"
+      "canvasHash": "91696a55"
     },
     {
-      "t": 3229,
+      "t": 3651,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "f99a9a50"
+      "canvasHash": "7cd670f6"
     },
     {
-      "t": 3538,
+      "t": 3979,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "61988f25"
+      "canvasHash": "dea62136"
     },
     {
-      "t": 3861,
+      "t": 4275,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "9232e590"
+      "canvasHash": "dcc68166"
     },
     {
-      "t": 4123,
+      "t": 4556,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "904bc1ab"
+      "canvasHash": "bb6ba16d"
     },
     {
-      "t": 4447,
+      "t": 4929,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "f99a9a50"
+      "canvasHash": "dec7a50b"
     },
     {
-      "t": 4727,
+      "t": 5194,
       "action": "idle",
       "state": "idle",
       "patrolState": "idle",
       "x": 1332,
-      "canvasHash": "61988f25"
+      "canvasHash": "c131f648"
     },
     {
-      "t": 4992,
+      "t": 5444,
       "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1324,
-      "canvasHash": "9a5c93c3"
-    },
-    {
-      "t": 5346,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1289,
-      "canvasHash": "386366ce"
-    },
-    {
-      "t": 5623,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1260,
-      "canvasHash": "3773901c"
-    },
-    {
-      "t": 5901,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1234,
-      "canvasHash": "9fb74460"
-    },
-    {
-      "t": 6177,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1205,
-      "canvasHash": "49e3c41d"
-    },
-    {
-      "t": 6452,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1178,
-      "canvasHash": "e95dfcaf"
-    },
-    {
-      "t": 6728,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1150,
-      "canvasHash": "c17307a5"
-    },
-    {
-      "t": 7037,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1120,
-      "canvasHash": "25fce66d"
-    },
-    {
-      "t": 7316,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1092,
-      "canvasHash": "4809bc42"
-    },
-    {
-      "t": 7581,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1065,
-      "canvasHash": "d0e588c5"
-    },
-    {
-      "t": 7843,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1038,
-      "canvasHash": "c04f975d"
-    },
-    {
-      "t": 8116,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 1011,
-      "canvasHash": "04745a29"
-    },
-    {
-      "t": 8381,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 985,
-      "canvasHash": "d6fc2751"
-    },
-    {
-      "t": 8646,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 958,
-      "canvasHash": "266db817"
-    },
-    {
-      "t": 8944,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 928,
-      "canvasHash": "c065a172"
-    },
-    {
-      "t": 9220,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 901,
-      "canvasHash": "d003c65a"
-    },
-    {
-      "t": 9500,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 873,
-      "canvasHash": "b23b6891"
-    },
-    {
-      "t": 9767,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 846,
-      "canvasHash": "86087cca"
-    },
-    {
-      "t": 10056,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 818,
-      "canvasHash": "8b5d5c9b"
-    },
-    {
-      "t": 10317,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 791,
-      "canvasHash": "c963b623"
-    },
-    {
-      "t": 10580,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 764,
-      "canvasHash": "ea9ca181"
-    },
-    {
-      "t": 10844,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 739,
-      "canvasHash": "5fdeb34a"
-    },
-    {
-      "t": 11106,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 713,
-      "canvasHash": "0c11d871"
-    },
-    {
-      "t": 11369,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 686,
-      "canvasHash": "180f68a1"
-    },
-    {
-      "t": 11742,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 649,
-      "canvasHash": "c6f15a1c"
-    },
-    {
-      "t": 12003,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 622,
-      "canvasHash": "8d7abfbc"
-    },
-    {
-      "t": 12374,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 586,
-      "canvasHash": "38ee605b"
-    },
-    {
-      "t": 12626,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 561,
-      "canvasHash": "84b4249b"
-    },
-    {
-      "t": 12886,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 534,
-      "canvasHash": "f7107115"
-    },
-    {
-      "t": 13163,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 507,
-      "canvasHash": "9c1b21b6"
-    },
-    {
-      "t": 13413,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 482,
-      "canvasHash": "60e9dcb7"
-    },
-    {
-      "t": 13664,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 457,
-      "canvasHash": "8b5e000c"
-    },
-    {
-      "t": 13923,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 430,
-      "canvasHash": "8a76c007"
-    },
-    {
-      "t": 14307,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 392,
-      "canvasHash": "cb07bd94"
-    },
-    {
-      "t": 14580,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 365,
-      "canvasHash": "c539b85a"
-    },
-    {
-      "t": 14839,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 339,
-      "canvasHash": "214aa7ab"
-    },
-    {
-      "t": 15099,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 313,
-      "canvasHash": "fabb9771"
-    },
-    {
-      "t": 15377,
-      "action": "idle",
-      "state": "walk",
-      "patrolState": "walk",
-      "x": 285,
-      "canvasHash": "78d0e1aa"
-    },
-    {
-      "t": 15742,
-      "action": "happy",
       "state": "idle",
       "patrolState": "idle",
-      "x": 268,
-      "canvasHash": "c2a11d96"
+      "x": 1332,
+      "canvasHash": "00b04b79"
     },
     {
-      "t": 16001,
-      "action": "happy",
+      "t": 5820,
+      "action": "idle",
       "state": "idle",
       "patrolState": "idle",
-      "x": 268,
-      "canvasHash": "d3c8cf2d"
+      "x": 1332,
+      "canvasHash": "b4bc2e99"
     },
     {
-      "t": 16367,
-      "action": "happy",
+      "t": 6115,
+      "action": "idle",
       "state": "idle",
       "patrolState": "idle",
-      "x": 268,
-      "canvasHash": "f1a06dc5"
+      "x": 1332,
+      "canvasHash": "2e0bb6d9"
     },
     {
-      "t": 16735,
+      "t": 6395,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1332,
+      "canvasHash": "5308439e"
+    },
+    {
+      "t": 6770,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1332,
+      "canvasHash": "029672d2"
+    },
+    {
+      "t": 7050,
       "action": "idle",
       "state": "walk",
       "patrolState": "turn",
-      "x": 268,
-      "canvasHash": "a37f67e2"
+      "x": 1332,
+      "canvasHash": "397d5e26"
     },
     {
-      "t": 17009,
+      "t": 7424,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "turn",
+      "x": 1332,
+      "canvasHash": "7dfd0e35"
+    },
+    {
+      "t": 7796,
       "action": "idle",
       "state": "walk",
       "patrolState": "walk",
-      "x": 274,
-      "canvasHash": "1d60b845"
+      "x": 1329,
+      "canvasHash": "dd3a88e4"
     },
     {
-      "t": 17286,
+      "t": 8046,
       "action": "idle",
       "state": "walk",
       "patrolState": "walk",
-      "x": 301,
-      "canvasHash": "d19718c6"
+      "x": 1305,
+      "canvasHash": "92dc0363"
+    },
+    {
+      "t": 8420,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1266,
+      "canvasHash": "8bdda158"
+    },
+    {
+      "t": 8670,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1241,
+      "canvasHash": "c4ca3ba5"
+    },
+    {
+      "t": 9043,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1204,
+      "canvasHash": "8da91899"
+    },
+    {
+      "t": 9416,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1168,
+      "canvasHash": "08708d67"
+    },
+    {
+      "t": 9789,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1129,
+      "canvasHash": "ab5682b0"
+    },
+    {
+      "t": 10161,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1093,
+      "canvasHash": "6adf79f5"
+    },
+    {
+      "t": 10411,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1067,
+      "canvasHash": "ac425818"
+    },
+    {
+      "t": 10784,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1031,
+      "canvasHash": "f3ce201d"
+    },
+    {
+      "t": 11157,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "02c0a8fe"
+    },
+    {
+      "t": 11531,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "889e5368"
+    },
+    {
+      "t": 11904,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "e43f5815"
+    },
+    {
+      "t": 12154,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "85e0054d"
+    },
+    {
+      "t": 12527,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "d59a3914"
+    },
+    {
+      "t": 12899,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "7c55d65b"
+    },
+    {
+      "t": 13272,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "e1cfafb6"
+    },
+    {
+      "t": 13645,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 1011,
+      "canvasHash": "1b7c5607"
+    },
+    {
+      "t": 14019,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 1005,
+      "canvasHash": "25d8f605"
+    },
+    {
+      "t": 14393,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 969,
+      "canvasHash": "8368be3d"
+    },
+    {
+      "t": 14766,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 931,
+      "canvasHash": "c81ea3a4"
+    },
+    {
+      "t": 15016,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 906,
+      "canvasHash": "2e1f977c"
+    },
+    {
+      "t": 15388,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 869,
+      "canvasHash": "0fce8462"
+    },
+    {
+      "t": 15638,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 844,
+      "canvasHash": "3a37cd9a"
+    },
+    {
+      "t": 16012,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 807,
+      "canvasHash": "1cc99592"
+    },
+    {
+      "t": 16262,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 782,
+      "canvasHash": "066bc327"
+    },
+    {
+      "t": 16623,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 745,
+      "canvasHash": "43bb50c8"
+    },
+    {
+      "t": 16982,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 710,
+      "canvasHash": "d2b80276"
+    },
+    {
+      "t": 17232,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 685,
+      "canvasHash": "f7dd5e63"
+    },
+    {
+      "t": 17605,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 647,
+      "canvasHash": "c7c5e3b0"
+    },
+    {
+      "t": 17964,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 612,
+      "canvasHash": "b85f90d9"
+    },
+    {
+      "t": 18338,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 573,
+      "canvasHash": "3311bd3c"
+    },
+    {
+      "t": 18710,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 537,
+      "canvasHash": "2f887c01"
+    },
+    {
+      "t": 18960,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 512,
+      "canvasHash": "dee170ce"
+    },
+    {
+      "t": 19333,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "abeb97ee"
+    },
+    {
+      "t": 19583,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "2c17edfc"
+    },
+    {
+      "t": 19955,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "7a5d4244"
+    },
+    {
+      "t": 20330,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "7fb2eac2"
+    },
+    {
+      "t": 20580,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "8d66b3e9"
+    },
+    {
+      "t": 20830,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "51e8bea8"
+    },
+    {
+      "t": 21202,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "bf91fc9d"
+    },
+    {
+      "t": 21575,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "6d47db94"
+    },
+    {
+      "t": 21825,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 485,
+      "canvasHash": "6d7b8a44"
+    },
+    {
+      "t": 22199,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 494,
+      "canvasHash": "0431127d"
+    },
+    {
+      "t": 22449,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 519,
+      "canvasHash": "7920a37a"
+    },
+    {
+      "t": 22822,
+      "action": "neutral_wave",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "cfcabc43"
+    },
+    {
+      "t": 23164,
+      "action": "neutral_wave",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "bad11341"
+    },
+    {
+      "t": 23414,
+      "action": "neutral_wave",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "f14b218b"
+    },
+    {
+      "t": 23787,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "e672ee0a"
+    },
+    {
+      "t": 24037,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "c1c26f87"
+    },
+    {
+      "t": 24410,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "88abb1e8"
+    },
+    {
+      "t": 24660,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "a689718c"
+    },
+    {
+      "t": 24911,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "d3c8b094"
+    },
+    {
+      "t": 25162,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "c581505b"
+    },
+    {
+      "t": 25536,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "174c7244"
+    },
+    {
+      "t": 25907,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "99783561"
+    },
+    {
+      "t": 26157,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "c356a3b2"
+    },
+    {
+      "t": 26422,
+      "action": "idle",
+      "state": "idle",
+      "patrolState": "idle",
+      "x": 536,
+      "canvasHash": "bfa39dc7"
+    },
+    {
+      "t": 26672,
+      "action": "idle",
+      "state": "walk",
+      "patrolState": "walk",
+      "x": 530,
+      "canvasHash": "1553a9de"
     }
   ]
 }

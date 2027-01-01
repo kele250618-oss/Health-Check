@@ -26,7 +26,9 @@ import {
   resolveXiaoXiOutfitIdleBlink,
   resolveXiaoXiOutfitIdleIndex,
   resolveXiaoXiOutfitLiftSway,
+  resolveXiaoXiOutfitLiftSwayRelease,
   resolveXiaoXiOutfitLiftedState,
+  XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS,
   resolveXiaoXiOutfitPackId,
   resolveXiaoXiOutfitTurnFrameKey,
   resolveXiaoXiOutfitWalkColumnByDistance,
@@ -212,11 +214,14 @@ describe('小析 4 套穿搭资源清单（public/assets/outfits）', () => {
     expect(resolveXiaoXiOutfitWalkFrameKey(-1, 5)).toBe('walk_l_2')
   })
 
-  it('掉头帧键仅接受 bump_*/turn_*；帧缺失时按动画首帧回退；待机索引与呼吸系数有界', () => {
-    for (const key of ['bump_r_brake', 'bump_r_pivot', 'bump_l_brake', 'bump_l_pivot', 'turn_front', 'turn_l', 'turn_r']) {
+  it('掉头帧键接受 bump_*/turn_* 与自主行为 turn_r2l_1..5 / turn_l2r_1..5；帧缺失时按动画首帧回退；待机索引与呼吸系数有界', () => {
+    for (const key of [
+      'bump_r_brake', 'bump_r_pivot', 'bump_l_brake', 'bump_l_pivot', 'turn_front', 'turn_l', 'turn_r',
+      'turn_r2l_1', 'turn_r2l_5', 'turn_l2r_1', 'turn_l2r_5',
+    ]) {
       expect(resolveXiaoXiOutfitTurnFrameKey(key)).toBe(key)
     }
-    for (const key of ['walk_r_1', 'walk_l_3', 'idle_1', 'turn_r2l_1', '', null, undefined]) {
+    for (const key of ['walk_r_1', 'walk_l_3', 'idle_1', 'turn_r2l_6', 'turn_l2r_0', '', null, undefined]) {
       expect(resolveXiaoXiOutfitTurnFrameKey(key as string | null | undefined)).toBeNull()
     }
     const manifest = readOutfitManifest('sport')
@@ -494,6 +499,18 @@ describe('小析 4 套穿搭资源清单（public/assets/outfits）', () => {
     }
     expect(resolveXiaoXiOutfitLiftSway(325, true)).toEqual({ offsetXRatio: 0, rotation: 0 })
     expect(resolveXiaoXiOutfitLiftSway(Number.NaN)).toEqual({ offsetXRatio: 0, rotation: 0 })
+
+    // 拎起→松手收尾：150ms 内缓动回正，首帧保留原偏移，末帧归零，单调收敛
+    const releaseFrom = { offsetXRatio: 0.024, rotation: 0.036 }
+    expect(XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS).toBe(150)
+    expect(resolveXiaoXiOutfitLiftSwayRelease(0, releaseFrom)).toEqual(releaseFrom)
+    const mid = resolveXiaoXiOutfitLiftSwayRelease(75, releaseFrom)
+    expect(mid.offsetXRatio).toBeCloseTo(0.006, 6)
+    expect(mid.rotation).toBeCloseTo(0.009, 6)
+    expect(resolveXiaoXiOutfitLiftSwayRelease(150, releaseFrom)).toEqual({ offsetXRatio: 0, rotation: 0 })
+    expect(resolveXiaoXiOutfitLiftSwayRelease(400, releaseFrom)).toEqual({ offsetXRatio: 0, rotation: 0 })
+    expect(resolveXiaoXiOutfitLiftSwayRelease(Number.NaN, releaseFrom)).toEqual(releaseFrom)
+    expect(resolveXiaoXiOutfitLiftSwayRelease(50, { offsetXRatio: Number.NaN, rotation: 0.02 }).offsetXRatio).toBe(0)
   })
 
   it('显示帧决策：lifted 分支使用拎起帧与顶部锚点；地面/行走/待机仍使用底部中心锚点', () => {

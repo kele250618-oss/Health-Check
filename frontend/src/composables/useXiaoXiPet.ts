@@ -1,3 +1,4 @@
+import { XIAO_XI_SPORT_RELAX_TOTAL_MS } from '@/config/xiaoxiSportRelax'
 import { isOneShot, resolveAction, XIAO_XI_WAVE_FRAME_MS, XIAO_XI_CHEER_FRAME_MS, type Action } from '@/pet/actions'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { useMascotPet, type MascotPetApi } from '@/composables/useMascotPet'
@@ -55,7 +56,6 @@ import {
   isXiaoXiPatrolFrameKey,
   xiaoXiPatrolAnchorOffsetX,
   xiaoXiPatrolBakedFacing,
-  xiaoXiPatrolFallbackTurnPose,
   xiaoXiPatrolFallbackWalkPoseByIndex,
   xiaoXiPatrolFrameUrl,
   xiaoXiPatrolOutfitSupportsPack,
@@ -156,6 +156,8 @@ export interface XiaoXiPetOptions {
   onPatrolEnabled?: () => void
   onAlarmFire?: (alarm: AssistantPetAlarm) => void
   now?: () => number
+  /** 可注入随机数（自主行为 IDLE 等待、散步时长与方向；单测用于确定性推进）。 */
+  random?: () => number
 }
 
 export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfig' | 'outfits' | 'setOutfit'> {
@@ -173,7 +175,7 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   patrolIdle: Ref<boolean>
   fabStyle: Ref<Record<string, string>>
   fabDocked: Ref<boolean>
-  /** 当前巡逻是否位于默认底部停靠栏（拖到任意高度悬浮巡逻时为 false）。 */
+  /** @deprecated 已取消底部停靠栏与停靠态，保留字段恒为 false 以兼容旧调用方。 */
   patrolDockedAtBottom: ComputedRef<boolean>
   fabClassNames: Ref<Record<string, boolean>>
   blushing: Ref<boolean>
@@ -270,6 +272,8 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
   registerPoke: () => boolean
   triggerDizzySpin: (message?: string) => void
   activityMode: Ref<XiaoXiPetActivityMode>
+  autoExercise: Ref<'off' | 'brisk' | 'relax'>
+  finishAutoExercise: () => void
   sprintMode: Ref<boolean>
   setActivityMode: (mode: XiaoXiPetActivityMode | string, options?: { silent?: boolean }) => void
   toggleLeisureMode: () => void
@@ -371,7 +375,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   const homePosition = ref<AssistantPosition>({ ...position.value })
   /** 侧边箭头最近一次停留的高度；独立于小析本体站位记忆。 */
   const dragging = ref(false)
-  /** 松手后的重力落到底部停靠栏动画中（含回弹）。 */
+  /** 松手后的落点定格/微回弹中（不再坠回底部停靠栏）。 */
   const settling = ref(false)
   const pressed = ref(false)
   const hovering = ref(false)
@@ -449,12 +453,14 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     }, durationMs)
   }
   /** 行动流播放期间暂停散步位移：原地做完动作再自然继续巡逻，避免边滑步边播动作。 */
+  const autoExercise = ref<'off' | 'brisk' | 'relax'>('off')
   const autoActionHold = ref(false)
   /** 散步节奏：短巡逻后自然停步（idle 呼吸），再继续巡逻；交互/菜单/抽屉期间不推进。 */
   /** 交互/外部浮层造成的暂停（不含自然停步）。 */
   const interactionPaused = computed(
     () =>
       Boolean(options.drawerOpen?.()) ||
+      autoExercise.value === 'relax' ||
       autoActionHold.value ||
       dragging.value ||
       settling.value ||
@@ -494,13 +500,15 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     viewport,
     size,
     paused: () => interactionPaused.value,
+    resting: () => activityMode.value !== null,
     thinking: options.thinking,
     sidebarRight: petTrackLeft,
     speed: ASSISTANT_PET_WALK_SPEED,
-    speedMultiplier: () => (sprintMode.value ? 1.45 : 1),
+    speedMultiplier: () => (sprintMode.value ? 1.45 : autoExercise.value === 'brisk' ? 1.25 : 1),
     sleepAfterMs: ASSISTANT_PET_SLEEP_AFTER_MS,
     patCooldownMs: ASSISTANT_PAT_COOLDOWN_MS,
     patBubbleMs: ASSISTANT_PAT_BUBBLE_MS,
+    random: options.random,
   })
 
   // ---------------------------------------------------------------- 4 套穿搭（sport / casual / study / rest）
@@ -540,7 +548,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       const meta = xiaoXiWardrobeOutfitMeta(normalized)
       sayWithCooldown(`outfit-${normalized}`, 'info', `小析换上了${meta.label}～${meta.description}`, 2200, 2500)
     }
-    options.onInteract?.()
+    if (outfitOptions.manual !== false) options.onInteract?.()
   }
   const setOutfit = setWardrobeOutfit
   function suggestWardrobeOutfit(
@@ -620,7 +628,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     restoreHomeStaging,
     setLastEdgeY,
     setScale,
-    togglePatrolMode,
+    togglePatrolMode: togglePlacementPatrolMode,
     exitPatrolForSession,
     collapseToEdge,
     returnFromEdge,
@@ -870,7 +878,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     behaviorMachine,
     behaviorForceAuto,
     behaviorSnapshot,
-    interruptReminder,
+    interruptReminder: requestReminder,
   } = behavior
   // ---------------------------------------------------------------- 拖拽 / 指针 / 悬停 / 双击 / 落栏回弹（pet/pointer.ts）
   pointerApi = createPetPointer({
@@ -947,6 +955,31 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     },
   })
 
+  function interruptReminder(payload: Parameters<typeof requestReminder>[0]) {
+    const directive = requestReminder(payload)
+    if (directive && !base.reducedMotion.value && !pageHidden.value && !dragging.value && !lifted.value) {
+      if (autoActionFallbackTimer !== undefined) {
+        clearAutoActionFallbackTimer()
+        actionMachine.cancel()
+      }
+      // 常规表情结束后的冷却不应吞掉高优先级的天气或待办提醒。
+      if (actionState.value === 'idle') actionMachine.reset()
+      playAction('remind')
+    }
+    return directive
+  }
+
+  /**
+   * 右键显式模式（散步/运动休闲/休息/固定帧预设）切换时立即收回行动流：
+   * 清掉自主动作兜底定时器和动作锁，防止残留行动流在 Canvas 中压住用户刚选的模式。
+   */
+  function cancelActiveActionFlowForUserMode(): void {
+    clearAutoActionFallbackTimer()
+    actionMachine.cancel()
+    autoActionHold.value = false
+    finishAutoExercise()
+  }
+
   function playAction(actionId: string): boolean {
     if (disposed || base.hidden.value || edgeTab.value) {
       actionRejectReason.value = 'locked'
@@ -962,10 +995,30 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       return false
     }
     const ok = actionMachine.play(actionId)
-    if (ok) actionRejectReason.value = null
+    if (ok) {
+      actionRejectReason.value = null
+      // 手动表情也参与下一次自主抽取的冷却，用户主动点同一动作仍然允许。
+      autoActionRecent.push(actionId)
+      while (autoActionRecent.length > XIAO_XI_AUTO_ACTION_HISTORY_SIZE) autoActionRecent.shift()
+    }
     return ok
   }
 
+  // 画布在面板展开或后台可能暂停，避免提醒持有巡逻锁。
+  let reminderTimer: number | undefined
+  watch(actionState, state => {
+    if (reminderTimer !== undefined) window.clearTimeout(reminderTimer)
+    reminderTimer = undefined
+    if (state === 'remind' && typeof window !== 'undefined') {
+      const flow = getXiaoXiActionFlow('remind')!
+      reminderTimer = window.setTimeout(() => {
+        if (!disposed && actionState.value === 'remind') actionMachine.cancel()
+      }, (resolveXiaoXiActionTotalDurationMs(flow) ?? 1000) + 600)
+    }
+  }, { flush: 'sync' })
+  watch(wardrobeOutfit, () => {
+    if (actionState.value === 'remind' || actionState.value === 'wave') actionMachine.cancel()
+  })
   function tickActionFlow(rawDtMs: number): XiaoXiActionFlowSnapshot {
     return actionMachine.update(rawDtMs)
   }
@@ -984,7 +1037,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   let autoActionTimer: number | undefined
   /** 兜底结束定时器：Canvas 不可见/未挂载导致 tickActionFlow 未推进时，到点自动收回行动流并恢复散步。 */
   let autoActionFallbackTimer: number | undefined
-  const autoActionEligible = computed(
+  const autoContextFree = computed(
     () =>
       !disposed &&
       !pageHidden.value &&
@@ -1000,15 +1053,60 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       !alarmDialogOpen.value &&
       !waking.value &&
       activityMode.value === null &&
-      framePreset.value === 'auto' &&
+      // 「散步循环」预设与自动模式共用同一套巡逻，不能静默关闭自主动作；
+      // 仅显式固定演示预设（站立/招手/应援/专注/放松/睡觉）才暂停自动行为。
+      (framePreset.value === 'auto' || framePreset.value === 'walking') &&
       base.patrolMode.value &&
-      base.state.value === 'walk' &&
-      actionState.value === 'idle' &&
+      // 新自主行为按 IDLE(2–5s) ↔ WALK(3–7s) 循环，单次散步不足 8–20s 安静期：
+      // 自动行动流只在自动巡逻的待机/散步阶段累计安静期，不能因一次 IDLE 切换清空计时。
+      !sprintMode.value &&
+      !lifted.value &&
+      !behaviorAction.value &&
       !activeCue.value &&
       !chatSubmitActive.value &&
       !(options.drawerOpen?.() ?? false) &&
       !(options.panelOpen?.() ?? false),
   )
+  // 仅取消自主发起的行动流，手动动作仍由原有动作锁管理。
+  watch(autoContextFree, free => {
+    if (!free && autoActionFallbackTimer !== undefined) {
+      clearAutoActionFallbackTimer()
+      actionMachine.cancel()
+    }
+  })
+  const autoActionEligible = computed(() => autoContextFree.value && actionState.value === 'idle' && autoExercise.value === 'off' &&
+    (base.state.value === 'walk' || base.state.value === 'idle'))
+  // 起步/停步的半程转身过渡（以及边界转身）期间不能发起自主动作流，否则行动流会把 FSM 压成 INTERACT
+  // 并清空 gaitTransition，导致转身帧图只播 1 帧就被打断/跳回正面。
+  const gaitTurnActive = computed(() => base.autonomyAction.value === 'turnLeft' || base.autonomyAction.value === 'turnRight')
+
+  // 自主运动不写入用户的冲刺、休息或预设偏好。每两到三次表情后安排一次。
+  let flowsUntilExercise = 2
+  let deferCount = 0
+  let exerciseTimer: number | undefined
+  function finishAutoExercise() {
+    if (exerciseTimer !== undefined) window.clearTimeout(exerciseTimer)
+    exerciseTimer = undefined
+    autoExercise.value = 'off'
+  }
+  function startAutoExercise(): boolean {
+    if (!autoActionEligible.value || base.turnPause.value || gaitTurnActive.value || framePreset.value !== 'auto' ||
+        base.patrolState.value !== 'walk' || (base.getAutonomySnapshot()?.walkRemainingMs ?? 0) < 1300) return false
+    flowsUntilExercise = 2 + Number(Math.random() >= 0.5)
+    autoExercise.value = 'brisk'
+    exerciseTimer = window.setTimeout(() => {
+      if (disposed || !autoContextFree.value || base.turnPause.value) return finishAutoExercise()
+      autoExercise.value = 'relax'
+      // 正常收尾由 Canvas 发出。低帧率或无画布页面也不能永久锁住巡逻。
+      exerciseTimer = window.setTimeout(finishAutoExercise, XIAO_XI_SPORT_RELAX_TOTAL_MS + 1500)
+    }, 1200)
+    return true
+  }
+  watch(() => [autoContextFree.value && actionState.value === 'idle', framePreset.value, base.turnPause.value, base.patrolState.value,
+    wardrobeOutfit.value] as const, ([free, preset, turning, motion, outfit], old) => {
+    if (autoExercise.value !== 'off' && (!free || preset !== 'auto' || turning || outfit !== old[4] ||
+        (autoExercise.value === 'brisk' && motion !== 'walk'))) finishAutoExercise()
+  })
   function clearAutoActionTimer(): void {
     if (autoActionTimer !== undefined && typeof window !== 'undefined') {
       window.clearTimeout(autoActionTimer)
@@ -1022,11 +1120,10 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     autoActionFallbackTimer = undefined
   }
   function runAutoAction(): XiaoXiActionFlowId | null {
-    if (disposed || !autoActionEligible.value) return null
+    if (disposed || !autoActionEligible.value || base.turnPause.value || gaitTurnActive.value) return null
     const next = nextXiaoXiAutoAction(autoActionRecent)
     if (!next || !playAction(next)) return null
-    autoActionRecent.push(next)
-    while (autoActionRecent.length > XIAO_XI_AUTO_ACTION_HISTORY_SIZE) autoActionRecent.shift()
+    flowsUntilExercise = Math.max(0, flowsUntilExercise - 1)
     lastAutoAction.value = next
     clearAutoActionFallbackTimer()
     if (typeof window !== 'undefined') {
@@ -1045,18 +1142,30 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
   }
   watch(actionState, (state) => {
     if (state === 'idle') clearAutoActionFallbackTimer()
-  })
+  }, { flush: 'sync' })
+  function dispatchAutoAction(): void {
+    autoActionTimer = undefined
+    if (disposed || !autoActionEligible.value) return
+    const due = flowsUntilExercise === 0 && framePreset.value === 'auto'
+    if (due && deferCount === 0 && base.patrolState.value === 'idle' && !wardrobeManual.value &&
+        wardrobeOutfit.value !== 'sport' && wardrobeOutfit.value !== 'casual') {
+      // 只在驻留时按运动场景选装，不在移动中换衣，也不改变手动锁。
+      setWardrobeOutfit(Math.random() < 0.5 ? 'sport' : 'casual', { manual: false, silent: true })
+    }
+    if (due && startAutoExercise()) return
+    // 保留已经等完的安静期。等转身结束或下一段散步，最多额外等待 8 秒寻找快走机会。
+    if (base.turnPause.value || gaitTurnActive.value || (due && deferCount < 32)) {
+      deferCount++
+      autoActionTimer = window.setTimeout(dispatchAutoAction, 250)
+      return
+    }
+    if (!runAutoAction() && autoActionEligible.value) scheduleAutoAction()
+  }
   function scheduleAutoAction(): void {
     clearAutoActionTimer()
     if (disposed || !autoActionEligible.value || typeof window === 'undefined') return
-    const delay = nextXiaoXiAutoActionQuietMs()
-    autoActionTimer = window.setTimeout(() => {
-      autoActionTimer = undefined
-      if (disposed) return
-      const played = runAutoAction()
-      // 抽取失败（动作锁/冷却异常兜底）时重新排下一次，避免自动行为永久停摆。
-      if (!played && autoActionEligible.value) scheduleAutoAction()
-    }, delay)
+    deferCount = 0
+    autoActionTimer = window.setTimeout(dispatchAutoAction, nextXiaoXiAutoActionQuietMs())
   }
   watch(
     autoActionEligible,
@@ -1067,6 +1176,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     { immediate: true },
   )
   function autoActionSnapshot(): {
+    exercise: string
     eligible: boolean
     scheduled: boolean
     lastAction: XiaoXiActionFlowId | null
@@ -1074,6 +1184,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     actionState: XiaoXiActionState
   } {
     return {
+      exercise: autoExercise.value,
       eligible: autoActionEligible.value,
       scheduled: autoActionTimer !== undefined,
       lastAction: lastAutoAction.value,
@@ -1243,7 +1354,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
         const runFrames = resolveLoopFrames('run')
         return runFrames[loopIndex.value % runFrames.length] ?? 'run_1'
       }
-      // 散步/转身帧由 WalkController 唯一驱动：直接消费其 frameKey（含新运动装巡逻帧与 440ms 转身四段）。
+      // 直接消费自主控制器的散步与五帧转身帧键。
       // 非边界静默驻留时控制器 state=idle，此时回落到 idle，而不是反复播放 walk 首帧。
       if (base.patrolState.value === 'walk' || base.patrolState.value === 'turn') {
         return base.walkFrameKey.value as unknown as XiaoXiPetFrame
@@ -1271,37 +1382,61 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     xiaoXiWardrobeFrame(wardrobeOutfit.value, wardrobeAction.value),
   )
 
-  /** 当前是否处于由 WalkController 驱动的实际巡逻（行走或转身，不含非边界静默驻留）。 */
+  /**
+   * 自主行为帧键 → 旧版 13 帧巡逻条图键（仅 DOM 降级层兼容使用；可见 Canvas 直接消费穿搭帧键）。
+   * - 4 帧闭环步态 walk_r_1..4 / walk_l_1..4 收敛为旧四拍 walk_1→2→3→2；
+   * - 5 帧转身 turn_r2l_1..5 / turn_l2r_1..5 复用两侧原图 brake→pivot→front→反向 pivot→反向 brake。
+   */
+  const PATROL_LEGACY_WALK_BEAT = [1, 2, 3, 2] as const
+  function toLegacyPatrolFrameKey(frameKey: string): string {
+    const walkMatch = /^walk_([rl])_(\d+)$/.exec(frameKey)
+    if (walkMatch) {
+      const col = Math.max(1, Number(walkMatch[2]) || 1)
+      const beat = PATROL_LEGACY_WALK_BEAT[(col - 1) % PATROL_LEGACY_WALK_BEAT.length]
+      return `walk_${walkMatch[1]}_${beat}`
+    }
+    const turnMatch = /^turn_([rl]2[rl])_(\d+)$/.exec(frameKey)
+    if (turnMatch) {
+      const steps = turnMatch[1] === 'r2l'
+        ? ['bump_r_brake', 'bump_r_pivot', 'turn_front', 'bump_l_pivot', 'bump_l_brake']
+        : ['bump_l_brake', 'bump_l_pivot', 'turn_front', 'bump_r_pivot', 'bump_r_brake']
+      const index = Math.min(steps.length - 1, Math.max(0, (Number(turnMatch[2]) || 1) - 1))
+      return steps[index]!
+    }
+    return frameKey
+  }
+  /** 当前是否处于由自主行为状态机驱动的实际巡逻（行走或转身，不含 IDLE 等待）。 */
   const patrolFrameActive = computed<boolean>(() => {
     if (base.state.value !== 'walk' || (sprintMode.value && !base.turnPause.value)) return false
     if (dragging.value || settling.value || chatSubmitActive.value) return false
     if ((framePreset.value !== 'auto' && framePreset.value !== 'walking') || activityMode.value !== null) return false
     return base.patrolState.value === 'walk' || base.patrolState.value === 'turn'
   })
+  /** DOM 降级层使用的旧版 13 帧巡逻条图键（由自主行为帧键映射）。 */
+  const patrolFrameKey = computed<string>(() => (patrolFrameActive.value ? toLegacyPatrolFrameKey(base.walkFrameKey.value) : ''))
   /**
-   * DOM 回退层：运动装直接走 200×200 独立巡逻帧 URL（无需 background-position）；
-   * 其余穿搭行走回退既有 Q 版 walk_a/b，转身按阶段镜像旧朝向 → 正面 → 新朝向（turn_front 才用 idle）。
+   * DOM 回退层：支持独立巡逻条图的穿搭走 200×200 巡逻帧 URL；
+   * 其余穿搭行走回退旧 Q 版走姿，无独立转身帧时回退该穿搭 idle 正面帧（不跨穿搭串素材）。
    */
-  const patrolFrameKey = computed<string>(() => (patrolFrameActive.value ? base.walkFrameKey.value : ''))
   const patrolDomFrameSrc = computed<string>(() => {
     if (!patrolFrameActive.value) return ''
-    const key = base.walkFrameKey.value
+    const key = patrolFrameKey.value
     if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return ''
     return xiaoXiPatrolFrameUrl(wardrobeOutfit.value, key, 'webp')
   })
   const patrolDomBakedFacing = computed<XiaoxiPatrolBakedFacing | null>(() => {
     if (!patrolFrameActive.value) return null
     if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return null
-    return xiaoXiPatrolBakedFacing(base.walkFrameKey.value)
+    return xiaoXiPatrolBakedFacing(patrolFrameKey.value)
   })
   const patrolDomAnchorOffsetX = computed<number>(() => {
     if (!patrolFrameActive.value) return 0
     if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return 0
-    return xiaoXiPatrolAnchorOffsetX(base.walkFrameKey.value)
+    return xiaoXiPatrolAnchorOffsetX(patrolFrameKey.value)
   })
   const patrolDomFrame = computed<XiaoXiPetFrame>(() => {
     if (!patrolFrameActive.value) return rawFrame.value
-    const key = base.walkFrameKey.value
+    const key = patrolFrameKey.value
     if (xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value) && isXiaoXiPatrolFrameKey(key)) {
       return 'idle'
     }
@@ -1309,23 +1444,21 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       return (xiaoXiPatrolFallbackWalkPoseByIndex(base.walkFrameIndex.value, key) ??
         XIAOXI_PATROL_FALLBACK_WALK_POSES[0]) as XiaoXiPetFrame
     }
-    // 无独立巡逻帧的穿搭：转身也用旧 Q 版走姿做“旧朝向 → 正面 → 新朝向”过渡（与 Canvas 解析一致）。
-    const turnPose = xiaoXiPatrolFallbackTurnPose(key)
-    if (turnPose) return turnPose.pose as XiaoXiPetFrame
+    // 当前穿搭无独立转身帧：回退该穿搭 idle 正面帧（不再镜像旧走姿做分阶段转身）。
     return 'idle'
   })
   /**
-   * DOM 回退层的镜像方向：不能直接用 pet.direction——控制器要到整段转身结束才翻面，
-   * 最后 120ms 的新朝向出步（turn_l/turn_r）会被反向镜像。原生 13 帧自带朝向，无需 CSS 翻转。
+   * DOM 回退层的镜像方向：原生巡逻帧已预烘焙朝向，恒为 null；
+   * 其余穿搭仅在行走态按移动方向单次镜像（转身回退 idle 正面帧，不镜像）。
    */
   const patrolDomDirection = computed<'left' | 'right' | null>(() => {
     if (!patrolFrameActive.value) return null
-    const key = base.walkFrameKey.value
+    const key = patrolFrameKey.value
     if (xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value) && isXiaoXiPatrolFrameKey(key)) return null
-    if (key.startsWith('walk_')) return base.direction.value < 0 ? 'left' : 'right'
-    const turnPose = xiaoXiPatrolFallbackTurnPose(key)
-    if (!turnPose || turnPose.pose === 'idle') return null
-    return turnPose.mirror ? 'right' : 'left'
+    if (base.patrolState.value === 'walk' && key.startsWith('walk_')) {
+      return base.direction.value < 0 ? 'left' : 'right'
+    }
+    return null
   })
 
   function clearWakeTimer(): void {
@@ -1443,7 +1576,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     const frameMs = 8 * (preset === 'wave' ? XIAO_XI_WAVE_FRAME_MS : XIAO_XI_CHEER_FRAME_MS)
     // wave 入场缓冲与 Canvas 时钟对齐（reducedMotion 下跳过缓冲），避免兜底定时器提前截断末帧。
     const transitionMs = preset === 'wave' && !base.reducedMotion.value
-      ? resolveXiaoXiActionTransitionMs(getXiaoXiActionFlow('wave'))
+      ? 2 * resolveXiaoXiActionTransitionMs(getXiaoXiActionFlow('wave'))
       : 0
     const settle = (): void => {
       // 真实页面挂载了可见 Canvas 时，由 Canvas 在最后一帧播完后调用 finishOneShot 为主；
@@ -1482,6 +1615,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
 
   function setFramePreset(preset: XiaoXiFramePresetId | string, presetOptions: { silent?: boolean } = {}): void {
     const normalized = normalizeXiaoXiFramePreset(preset)
+    cancelActiveActionFlowForUserMode()
     completed.value = undefined
     if (normalized !== 'auto' && activityMode.value !== null) {
       // 帧预设与「运动休闲/休息模式」互斥：演示预设优先，走统一出口以正确解除睡觉打断。
@@ -1504,12 +1638,47 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     options.onInteract?.()
   }
 
+  /**
+   * 右键菜单/换装面板的「散步模式」开关。
+   * 固定帧预设（安静陪伴、专注分析、休息睡眠等）以及「运动休闲/休息模式」都会压住巡逻位移；
+   * 若只切换 patrolMode，菜单会显示「开」但小人被预设/活动模式压住不走，看起来像散步模式消失。
+   * 因此点击开启时先恢复跟随状态（auto）并退出活动模式，取消残留行动流，再确保巡逻开启；
+   * 当前确实处于可走动的巡逻态时，点击仍按原行为退出并停在当前位置。
+   */
+  function togglePatrolMode(): void {
+    const fixedPresetBlocking = framePreset.value !== 'auto' && framePreset.value !== 'walking'
+    const activityBlocking = activityMode.value !== null
+    if (base.patrolMode.value && !fixedPresetBlocking && !activityBlocking) {
+      togglePlacementPatrolMode()
+      return
+    }
+    cancelActiveActionFlowForUserMode()
+    hoverPatrolHold.value = false
+    if (fixedPresetBlocking) {
+      completed.value = undefined
+      clearOneShotPresetTimer()
+      framePreset.value = 'auto'
+      saveXiaoXiFramePreset('auto')
+    }
+    if (activityBlocking) {
+      setActivityMode(null, { silent: true })
+    }
+    if (!base.patrolMode.value) {
+      togglePlacementPatrolMode()
+    } else {
+      // 巡逻开关原本就是开的，只是被固定预设/活动模式暂停；清掉拦截后刷新轨道并继续散步。
+      base.refreshBounds(petTrackLeft())
+      base.touch()
+    }
+  }
+
   function setActivityMode(
     mode: XiaoXiPetActivityMode | string,
     modeOptions: { silent?: boolean } = {},
   ): void {
     const previousMode = activityMode.value
     const normalized = normalizeXiaoXiPetActivityMode(mode)
+    if (normalized !== null) cancelActiveActionFlowForUserMode()
     activityMode.value = normalized
     saveXiaoXiPetActivityMode(normalized)
     // 休息模式 = 睡眠高优先级打断（70）：进入时接管自动动作；退出时解除并重新进入安静期。
@@ -1841,6 +2010,11 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
       ;(window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTO__ = {
         snapshot: () => autoActionSnapshot(),
         force: () => runAutoAction(),
+        exercise: () => startAutoExercise(),
+      }
+      // 开发/自动化验收钩子：自主行为七态快照（状态/朝向/运动/动画，只读）。
+      ;(window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTONOMY__ = {
+        snapshot: () => base.getAutonomySnapshot(),
       }
     }
   }
@@ -1862,6 +2036,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     clearWakeTimer()
     clearPantingTimer()
     clearOneShotPresetTimer()
+    finishAutoExercise()
+    if (reminderTimer !== undefined) window.clearTimeout(reminderTimer)
     actionMachine.reset()
     reminders.dispose()
     if (typeof window !== 'undefined') {
@@ -1872,6 +2048,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_BEHAVIOR__
         delete (window as unknown as Record<string, unknown>).__XIAOXI_ACTION_FLOW__
         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTO__
+        delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTONOMY__
       }
     }
     base.dispose()
@@ -1949,6 +2126,8 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
     registerPoke,
     triggerDizzySpin,
     activityMode,
+    autoExercise,
+    finishAutoExercise,
     sprintMode,
     setActivityMode,
     toggleLeisureMode,

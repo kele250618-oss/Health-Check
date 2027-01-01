@@ -1,0 +1,270 @@
+
+ neutral_wave ratio 1.096
+ f00: main bbox 320x607 (rendH 112.64 = 1.000x idle) headW ~51.77 runs=[238, 264, 294, 280] area=107687
+ f01: main bbox 317x598 (rendH 110.97 = 0.985x idle) headW ~51.22 runs=[235, 261, 291, 286] area=105914
+ f02: main bbox 316x614 (rendH 113.94 = 1.012x idle) headW ~50.75 runs=[236, 261, 286, 289] area=108703
+ f03: main bbox 320x607 (rendH 112.64 = 1.000x idle) headW ~51.68 runs=[237, 264, 293, 289] area=107980
+
+ happy ratio 1.165
+ f00: main bbox 315x571 (rendH 112.63 = 1.000x idle) headW ~53.95 runs=[230, 256, 291, 288] area=99696
+ f01: main bbox 315x560 (rendH 110.46 = 0.981x idle) headW ~53.55 runs=[228, 254, 289, 284] area=99693
+ f02: main bbox 316x582 (rendH 114.8 = 1.019x idle) headW ~54.14 runs=[233, 258, 291, 293] area=102185
+ f03: main bbox 316x571 (rendH 112.63 = 1.000x idle) headW ~54.14 runs=[230, 257, 292, 289] area=99735
+
+ angry_pout ratio 1.044
+ f00: main bbox 326x636 (rendH 112.42 = 0.998x idle) headW ~50.11 runs=[243, 269, 298, 309] area=117105
+ f01: main bbox 325x637 (rendH 112.6 = 1.000x idle) headW ~49.94 runs=[242, 268, 297, 308] area=117107
+ f02: main bbox 323x627 (rendH 110.83 = 0.984x idle) headW ~49.94 runs=[241, 268, 297, 304] area=114738
+ f03: main bbox 325x637 (rendH 112.6 = 1.000x idle) headW ~49.94 runs=[242, 269, 296, 308] area=117180
+
+ sad ratio 1.016
+ f00: main bbox 318x655 (rendH 112.67 = 1.000x idle) headW ~48.51 runs=[240, 278, 286, 306] area=116759
+ f01: main bbox 315x649 (rendH 111.64 = 0.991x idle) headW ~48.25 runs=[238, 276, 285, 303] area=113454
+ f02: main bbox 314x618 (rendH 106.31 = 0.944x idle) headW ~47.82 runs=[248, 268, 288, 306] area=109368
+ f03: main bbox 317x655 (rendH 112.67 = 1.000x idle) headW ~48.34 runs=[239, 277, 285, 305] area=116680
+
+ wave_sport ratio 1.2437
+ f00: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.66 runs=[128, 142, 160, 159] area=30973
+ f01: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[129, 143, 161, 159] area=31138
+ f02: main bbox 174x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[128, 143, 161, 159] area=31364
+ f03: main bbox 174x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[129, 143, 161, 160] area=31565
+ f04: main bbox 172x318 (rendH 113.0 = 1.003x idle) headW ~53.66 runs=[129, 143, 159, 161] area=31195
+ f05: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 158] area=31713
+ f06: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 159] area=31118
+ f07: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 159] area=30992
+
+ wave_training ratio 1.2437
+ f00: main bbox 174x319 (rendH 113.35 = 1.006x idle) headW ~54.19 runs=[128, 145, 160, 158] area=30701
+ f01: main bbox 173x319 (rendH 113.35 = 1.006x idle) headW ~53.83 runs=[128, 144, 159, 158] area=30664
+ f02: main bbox 172x319 (rendH 113.35 = 1.006x idle) headW ~54.01 runs=[128, 145, 159, 158] area=30497
+ f03: main bbox 173x319 (rendH 113.35 = 1.006x idle) headW ~54.19 runs=[129, 146, 159, 158] area=30574
+ f04: main bbox 183x319 (rendH 113.35 = 1.006x idle) headW ~54.72 runs=[126, 153, 155, 174] area=30203
+ f05: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.66 runs=[127, 145, 157, 159] area=30474
+ f06: main bbox 185x317 (rendH 112.64 = 1.000x idle) headW ~55.61 runs=[128, 155, 158, 158] area=31246
+ f07: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~54.19 runs=[128, 146, 159, 160] area=30669
+
+ wave_review ratio 1.2437
+ f00: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.66 runs=[128, 142, 160, 159] area=31582
+ f01: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 159] area=31696
+ f02: main bbox 174x318 (rendH 113.0 = 1.003x idle) headW ~54.01 runs=[128, 143, 161, 159] area=31951
+ f03: main bbox 174x318 (rendH 113.0 = 1.003x idle) headW ~54.01 runs=[128, 143, 161, 160] area=32226
+ f04: main bbox 172x319 (rendH 113.35 = 1.006x idle) headW ~53.66 runs=[129, 143, 159, 160] area=31955
+ f05: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[128, 143, 161, 159] area=32261
+ f06: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 158] area=31657
+ f07: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 159] area=31574
+
+ wave_rest ratio 1.2437
+ f00: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.66 runs=[128, 142, 160, 159] area=31536
+ f01: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[128, 143, 161, 160] area=31693
+ f02: main bbox 173x318 (rendH 113.0 = 1.003x idle) headW ~54.01 runs=[128, 143, 161, 159] area=31958
+ f03: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[129, 143, 161, 160] area=32146
+ f04: main bbox 172x318 (rendH 113.0 = 1.003x idle) headW ~53.66 runs=[129, 143, 159, 160] area=31803
+ f05: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~54.01 runs=[129, 143, 161, 160] area=32262
+ f06: main bbox 173x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 159] area=31664
+ f07: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.83 runs=[128, 142, 161, 159] area=31526
+
+ cheer ratio 1.146
+ f00: main bbox 178x344 (rendH 112.64 = 1.000x idle) headW ~50.92 runs=[132, 147, 164, 166] area=36998
+ f01: main bbox 179x333 (rendH 109.03 = 0.968x idle) headW ~52.72 runs=[131, 146, 176, 171] area=36338
+ f02: main bbox 188x332 (rendH 108.71 = 0.965x idle) headW ~54.03 runs=[130, 142, 188, 188] area=32658
+ f03: main bbox 179x344 (rendH 112.64 = 1.000x idle) headW ~51.57 runs=[132, 147, 168, 173] area=35158
+ f04: main bbox 177x344 (rendH 112.64 = 1.000x idle) headW ~50.59 runs=[132, 147, 162, 167] area=35457
+ f05: main bbox 177x344 (rendH 112.64 = 1.000x idle) headW ~50.59 runs=[131, 146, 163, 166] area=35502
+ f06: main bbox 183x348 (rendH 113.95 = 1.012x idle) headW ~49.93 runs=[130, 152, 153, 169] area=35397
+ f07: main bbox 178x344 (rendH 112.64 = 1.000x idle) headW ~50.92 runs=[132, 147, 164, 168] area=34869
+
+ headpat_sport ratio 1.2476
+ f00: main bbox 172x316 (rendH 112.64 = 1.000x idle) headW ~53.29 runs=[128, 140, 159, 158] area=30634
+ f01: main bbox 172x317 (rendH 113.0 = 1.003x idle) headW ~53.29 runs=[127, 140, 159, 159] area=30658
+ f02: main bbox 172x341 (rendH 121.55 = 1.079x idle) headW ~47.59 runs=[94, 126, 141, 158] area=32505
+ f03: main bbox 173x336 (rendH 119.77 = 1.063x idle) headW ~47.59 runs=[94, 127, 140, 157] area=32265
+ f04: main bbox 171x318 (rendH 113.35 = 1.006x idle) headW ~53.29 runs=[128, 140, 159, 159] area=30763
+ f05: main bbox 176x333 (rendH 118.7 = 1.054x idle) headW ~50.26 runs=[107, 133, 149, 160] area=32532
+ f06: main bbox 172x341 (rendH 121.55 = 1.079x idle) headW ~47.59 runs=[94, 127, 140, 159] area=32422
+ f07: main bbox 172x341 (rendH 121.55 = 1.079x idle) headW ~47.41 runs=[93, 126, 140, 159] area=32462
+ f08: main bbox 171x339 (rendH 120.84 = 1.073x idle) headW ~47.94 runs=[96, 128, 141, 157] area=32192
+ f09: main bbox 172x338 (rendH 120.48 = 1.070x idle) headW ~48.48 runs=[98, 129, 143, 157] area=32445
+ f10: main bbox 171x351 (rendH 125.12 = 1.111x idle) headW ~44.38 runs=[63, 114, 135, 160] area=33270
+ f11: main bbox 173x371 (rendH 132.25 = 1.174x idle) headW ~35.29 runs=[14, 77, 121, 140] area=33525
+ f12: main bbox 171x318 (rendH 113.35 = 1.006x idle) headW ~53.29 runs=[128, 140, 159, 158] area=30736
+ f13: main bbox 175x317 (rendH 113.0 = 1.003x idle) headW ~54.72 runs=[128, 149, 158, 162] area=30688
+ f14: main bbox 172x317 (rendH 113.0 = 1.003x idle) headW ~53.29 runs=[126, 140, 159, 158] area=30682
+ f15: main bbox 172x318 (rendH 113.35 = 1.006x idle) headW ~53.29 runs=[126, 140, 159, 157] area=30727
+
+ headpat_training ratio 1.2476
+ f00: main bbox 172x316 (rendH 112.64 = 1.000x idle) headW ~53.82 runs=[126, 144, 158, 156] area=30052
+ f01: main bbox 172x313 (rendH 111.57 = 0.991x idle) headW ~57.03 runs=[128, 164, 156, 159] area=30209
+ f02: main bbox 179x346 (rendH 123.33 = 1.095x idle) headW ~47.41 runs=[89, 124, 142, 159] area=33302
+ f03: main bbox 176x341 (rendH 121.55 = 1.079x idle) headW ~50.44 runs=[94, 127, 156, 157] area=32987
+ f04: main bbox 176x341 (rendH 121.55 = 1.079x idle) headW ~50.44 runs=[94, 127, 156, 157] area=32987
+ f05: main bbox 179x346 (rendH 123.33 = 1.095x idle) headW ~47.41 runs=[89, 124, 142, 159] area=33302
+ f06: main bbox 176x341 (rendH 121.55 = 1.079x idle) headW ~50.44 runs=[94, 127, 156, 157] area=32987
+ f07: main bbox 176x341 (rendH 121.55 = 1.079x idle) headW ~50.44 runs=[94, 127, 156, 157] area=32987
+ f08: main bbox 179x346 (rendH 123.33 = 1.095x idle) headW ~47.41 runs=[89, 124, 142, 159] area=33304
+ f09: main bbox 176x341 (rendH 121.55 = 1.079x idle) headW ~50.44 runs=[94, 127, 156, 157] area=32988
+ f10: main bbox 176x341 (rendH 121.55 = 1.079x idle) headW ~50.44 runs=[94, 127, 156, 157] area=32984
+ f11: main bbox 181x358 (rendH 127.61 = 1.133x idle) headW ~43.67 runs=[10, 109, 136, 164] area=33568
+ f12: main bbox 181x358 (rendH 127.61 = 1.133x idle) headW ~43.67 runs=[10, 109, 136, 164] area=33568
+ f13: main bbox 172x313 (rendH 111.57 = 0.991x idle) headW ~57.03 runs=[128, 164, 156, 159] area=30209
+ f14: main bbox 172x316 (rendH 112.64 = 1.000x idle) headW ~53.82 runs=[126, 144, 158, 156] area=30053
+ f15: main bbox 172x316 (rendH 112.64 = 1.000x idle) headW ~53.82 runs=[126, 144, 158, 156] area=30054
+
+ headpat_review ratio 1.2437
+ f00: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[127, 140, 159, 159] area=31098
+ f01: main bbox 172x316 (rendH 112.28 = 0.997x idle) headW ~53.3 runs=[128, 141, 159, 159] area=31167
+ f02: main bbox 171x339 (rendH 120.46 = 1.069x idle) headW ~47.61 runs=[94, 127, 141, 158] area=32855
+ f03: main bbox 172x336 (rendH 119.39 = 1.060x idle) headW ~47.44 runs=[94, 127, 140, 158] area=32636
+ f04: main bbox 171x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[128, 140, 159, 158] area=31196
+ f05: main bbox 176x332 (rendH 117.97 = 1.047x idle) headW ~49.92 runs=[109, 133, 148, 160] area=32980
+ f06: main bbox 172x342 (rendH 121.52 = 1.079x idle) headW ~47.61 runs=[93, 127, 141, 159] area=32946
+ f07: main bbox 172x342 (rendH 121.52 = 1.079x idle) headW ~47.26 runs=[93, 126, 140, 159] area=32978
+ f08: main bbox 171x338 (rendH 120.1 = 1.066x idle) headW ~47.61 runs=[96, 127, 141, 157] area=32607
+ f09: main bbox 172x337 (rendH 119.75 = 1.063x idle) headW ~48.15 runs=[98, 129, 142, 157] area=32840
+ f10: main bbox 171x350 (rendH 124.37 = 1.104x idle) headW ~44.24 runs=[62, 114, 135, 159] area=33619
+ f11: main bbox 172x312 (rendH 110.86 = 0.984x idle) headW ~53.12 runs=[126, 140, 159, 158] area=30758
+ f12: main bbox 171x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[127, 140, 159, 158] area=31143
+ f13: main bbox 175x317 (rendH 112.64 = 1.000x idle) headW ~54.54 runs=[128, 149, 158, 162] area=31228
+ f14: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[126, 140, 159, 158] area=31126
+ f15: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[126, 140, 159, 156] area=31138
+
+ headpat_rest ratio 1.2437
+ f00: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[126, 140, 159, 159] area=30077
+ f01: main bbox 172x315 (rendH 111.93 = 0.994x idle) headW ~53.12 runs=[128, 140, 159, 159] area=30111
+ f02: main bbox 172x339 (rendH 120.46 = 1.069x idle) headW ~47.61 runs=[94, 127, 141, 158] area=31862
+ f03: main bbox 173x336 (rendH 119.39 = 1.060x idle) headW ~47.44 runs=[94, 127, 140, 158] area=31624
+ f04: main bbox 171x316 (rendH 112.28 = 0.997x idle) headW ~53.12 runs=[128, 140, 159, 157] area=30116
+ f05: main bbox 176x331 (rendH 117.61 = 1.044x idle) headW ~49.92 runs=[109, 133, 148, 160] area=31963
+ f06: main bbox 172x341 (rendH 121.17 = 1.076x idle) headW ~47.44 runs=[93, 127, 140, 159] area=31885
+ f07: main bbox 172x342 (rendH 121.52 = 1.079x idle) headW ~47.44 runs=[93, 126, 141, 159] area=31940
+ f08: main bbox 171x338 (rendH 120.1 = 1.066x idle) headW ~47.61 runs=[96, 127, 141, 157] area=31590
+ f09: main bbox 172x337 (rendH 119.75 = 1.063x idle) headW ~48.15 runs=[98, 129, 142, 157] area=31829
+ f10: main bbox 171x350 (rendH 124.37 = 1.104x idle) headW ~44.24 runs=[62, 114, 135, 159] area=32595
+ f11: main bbox 172x312 (rendH 110.86 = 0.984x idle) headW ~53.3 runs=[126, 140, 160, 159] area=29772
+ f12: main bbox 171x316 (rendH 112.28 = 0.997x idle) headW ~53.12 runs=[127, 140, 159, 156] area=30102
+ f13: main bbox 175x315 (rendH 111.93 = 0.994x idle) headW ~54.9 runs=[126, 149, 160, 161] area=30114
+ f14: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~53.12 runs=[127, 140, 159, 159] area=30137
+ f15: main bbox 172x317 (rendH 112.64 = 1.000x idle) headW ~52.94 runs=[126, 140, 158, 157] area=30116
+
+ sleep_sport ratio 1.0627
+ f00: main bbox 216x313 (rendH 112.64 = 1.000x idle) headW ~69.46 runs=[171, 185, 201, 198] area=45658
+ f01: main bbox 215x311 (rendH 111.92 = 0.994x idle) headW ~71.97 runs=[172, 198, 202, 200] area=46636
+ f02: main bbox 212x312 (rendH 112.28 = 0.997x idle) headW ~71.61 runs=[170, 194, 204, 200] area=45123
+ f03: main bbox 317x266 (rendH 95.73 = 0.850x idle) headW ~66.4 runs=[158, 173, 196, 192] area=51011
+ f04: main bbox 213x289 (rendH 104.0 = 0.923x idle) headW ~69.46 runs=[166, 193, 193, 197] area=48169
+ f05: main bbox 277x278 (rendH 100.04 = 0.888x idle) headW ~66.76 runs=[159, 174, 197, 189] area=52180
+ f06: main bbox 225x287 (rendH 103.28 = 0.917x idle) headW ~68.2 runs=[164, 178, 201, 197] area=48116
+ f07: main bbox 239x296 (rendH 106.52 = 0.946x idle) headW ~67.66 runs=[166, 179, 197, 194] area=52932
+ f08: main bbox 292x285 (rendH 102.56 = 0.910x idle) headW ~65.5 runs=[160, 178, 186, 203] area=50976
+ f09: main bbox 324x263 (rendH 94.65 = 0.840x idle) headW ~71.79 runs=[162, 179, 220, 248] area=51136
+ f10: main bbox 316x282 (rendH 101.48 = 0.901x idle) headW ~74.85 runs=[157, 178, 238, 246] area=53751
+ f11: main bbox 314x285 (rendH 102.56 = 0.910x idle) headW ~73.95 runs=[158, 176, 235, 244] area=54177
+ f12: main bbox 310x280 (rendH 100.76 = 0.894x idle) headW ~73.05 runs=[155, 175, 231, 242] area=52578
+ f13: main bbox 310x279 (rendH 100.4 = 0.891x idle) headW ~71.43 runs=[155, 173, 224, 243] area=52428
+ f14: main bbox 310x280 (rendH 100.76 = 0.894x idle) headW ~71.79 runs=[155, 176, 223, 243] area=52566
+ f15: main bbox 313x279 (rendH 100.4 = 0.891x idle) headW ~71.97 runs=[155, 176, 224, 244] area=52631
+
+ sleep_review ratio 0.9387
+ f00: main bbox 123x210 (rendH 112.64 = 1.000x idle) headW ~56.86 runs=[90, 100, 112, 112] area=15635
+ f01: main bbox 130x209 (rendH 112.1 = 0.995x idle) headW ~60.07 runs=[94, 105, 119, 116] area=15935
+ f02: main bbox 132x211 (rendH 113.18 = 1.005x idle) headW ~59.0 runs=[94, 104, 116, 115] area=16104
+ f03: main bbox 130x203 (rendH 108.89 = 0.967x idle) headW ~61.42 runs=[98, 109, 120, 118] area=15685
+ f04: main bbox 178x186 (rendH 99.77 = 0.886x idle) headW ~55.78 runs=[93, 101, 107, 117] area=17700
+ f05: main bbox 123x209 (rendH 112.1 = 0.995x idle) headW ~57.12 runs=[89, 101, 112, 111] area=15399
+ f06: main bbox 123x207 (rendH 111.03 = 0.986x idle) headW ~57.12 runs=[90, 101, 112, 111] area=15410
+ f07: main bbox 123x209 (rendH 112.1 = 0.995x idle) headW ~56.86 runs=[89, 100, 112, 111] area=15509
+ f08: main bbox 125x210 (rendH 112.64 = 1.000x idle) headW ~57.93 runs=[91, 102, 114, 113] area=15793
+ f09: main bbox 175x199 (rendH 106.74 = 0.948x idle) headW ~56.86 runs=[89, 100, 112, 110] area=17433
+ f10: main bbox 140x208 (rendH 111.57 = 0.991x idle) headW ~56.59 runs=[90, 103, 108, 111] area=16547
+ f11: main bbox 179x192 (rendH 102.99 = 0.914x idle) headW ~55.52 runs=[89, 98, 109, 113] area=18813
+ f12: main bbox 163x206 (rendH 110.49 = 0.981x idle) headW ~57.66 runs=[92, 106, 109, 111] area=20441
+ f13: main bbox 171x203 (rendH 108.89 = 0.967x idle) headW ~56.86 runs=[89, 101, 111, 110] area=20218
+ f14: main bbox 206x208 (rendH 111.57 = 0.991x idle) headW ~70.53 runs=[89, 116, 147, 148] area=25051
+ f15: main bbox 216x191 (rendH 102.45 = 0.909x idle) headW ~67.85 runs=[93, 111, 142, 142] area=22465
+ f16: main bbox 215x193 (rendH 103.52 = 0.919x idle) headW ~71.07 runs=[96, 116, 149, 148] area=23333
+ f17: main bbox 214x192 (rendH 102.99 = 0.914x idle) headW ~71.61 runs=[95, 118, 149, 149] area=23350
+ f18: main bbox 208x192 (rendH 102.99 = 0.914x idle) headW ~70.0 runs=[94, 115, 146, 156] area=23163
+ f19: main bbox 211x198 (rendH 106.2 = 0.943x idle) headW ~72.95 runs=[96, 122, 150, 151] area=24407
+
+ sleep_rest ratio 0.9064
+ f00: main bbox 186x367 (rendH 112.64 = 1.000x idle) headW ~49.72 runs=[138, 153, 171, 171] area=38804
+ f01: main bbox 235x363 (rendH 111.41 = 0.989x idle) headW ~49.87 runs=[138, 154, 171, 170] area=47124
+ f02: main bbox 240x333 (rendH 102.2 = 0.907x idle) headW ~50.64 runs=[135, 153, 177, 173] area=48168
+ f03: main bbox 241x340 (rendH 104.35 = 0.926x idle) headW ~51.1 runs=[137, 155, 178, 175] area=49438
+ f04: main bbox 297x290 (rendH 89.01 = 0.790x idle) headW ~50.03 runs=[143, 154, 172, 186] area=47038
+ f05: main bbox 302x274 (rendH 84.1 = 0.747x idle) headW ~51.1 runs=[133, 156, 177, 192] area=47095
+ f06: main bbox 302x274 (rendH 84.1 = 0.747x idle) headW ~51.41 runs=[133, 157, 178, 192] area=47087
+ f07: main bbox 302x274 (rendH 84.1 = 0.747x idle) headW ~50.95 runs=[133, 156, 176, 191] area=46963
+
+ sleep_training ratio 1.0171
+ f00: main bbox 226x444 (rendH 112.89 = 1.002x idle) headW ~50.22 runs=[161, 184, 211, 204] area=57252
+ f01: main bbox 276x444 (rendH 112.89 = 1.002x idle) headW ~50.73 runs=[162, 186, 213, 209] area=68998
+ f02: main bbox 292x424 (rendH 107.81 = 0.957x idle) headW ~51.49 runs=[160, 185, 220, 212] area=73615
+ f03: main bbox 294x425 (rendH 108.06 = 0.959x idle) headW ~52.0 runs=[159, 186, 223, 213] area=74311
+ f04: main bbox 351x396 (rendH 100.69 = 0.894x idle) headW ~51.87 runs=[156, 192, 216, 233] area=74030
+ f05: main bbox 360x364 (rendH 92.55 = 0.822x idle) headW ~52.38 runs=[158, 195, 217, 239] area=74675
+ f06: main bbox 357x364 (rendH 92.55 = 0.822x idle) headW ~52.38 runs=[158, 195, 217, 237] area=74174
+ f07: main bbox 356x365 (rendH 92.81 = 0.824x idle) headW ~52.38 runs=[157, 195, 217, 238] area=74422
+
+relax ratio 0.9784
+ f0: main bbox 183x340 (rendH 112.64 = 1.0x idle) headW ~52.01 runs=[131, 147, 167, 164] area=34574
+ f1: main bbox 184x340 (rendH 112.64 = 1.0x idle) headW ~53.67 runs=[135, 153, 171, 165] area=35587
+ f2: main bbox 184x341 (rendH 112.97 = 1.003x idle) headW ~53.17 runs=[136, 150, 171, 164] area=35030
+ f3: main bbox 185x341 (rendH 112.97 = 1.003x idle) headW ~52.84 runs=[135, 150, 169, 164] area=37637
+ f4: main bbox 201x341 (rendH 112.97 = 1.003x idle) headW ~58.8 runs=[133, 157, 198, 178] area=35343
+ f5: main bbox 192x317 (rendH 105.02 = 0.932x idle) headW ~55.82 runs=[145, 158, 179, 177] area=35450
+ f6: main bbox 192x317 (rendH 105.02 = 0.932x idle) headW ~56.32 runs=[146, 160, 180, 168] area=35665
+ f7: main bbox 185x338 (rendH 111.98 = 0.994x idle) headW ~52.51 runs=[131, 147, 170, 166] area=36328
+
+outfit sport
+ idle_1      : main 92x175 headW~80.0 runs=[68, 75, 85, 86] area=9691
+ idle_3      : main 92x173 headW~80.0 runs=[67, 75, 85, 85] area=9542
+ lifted_1    : main 99x176 headW~86.0 runs=[72, 81, 91, 91] area=9829
+ lifted_2    : main 105x175 headW~87.5 runs=[73, 85, 90, 94] area=10465
+ lifted_3    : main 104x175 headW~87.5 runs=[73, 85, 90, 94] area=10535
+ lifted_4    : main 99x176 headW~86.0 runs=[73, 81, 91, 91] area=10268
+ walk_r_1    : main 78x174 headW~67.0 runs=[63, 68, 66, 67] area=7954
+ walk_r_2    : main 75x175 headW~67.0 runs=[63, 68, 66, 68] area=7041
+ walk_r_3    : main 77x174 headW~68.0 runs=[63, 68, 68, 67] area=7693
+ walk_r_4    : main 75x176 headW~67.0 runs=[63, 68, 66, 69] area=7472
+ turn_front  : main 86x176 headW~78.5 runs=[65, 81, 76, 84] area=8876
+
+outfit training
+ idle_1      : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=9583
+ idle_3      : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=9583
+ lifted_1    : main 91x176 headW~79.5 runs=[68, 75, 84, 84] area=9110
+ lifted_2    : main 92x174 headW~80.5 runs=[69, 79, 82, 85] area=9296
+ lifted_3    : main 92x175 headW~80.5 runs=[68, 79, 82, 84] area=9297
+ lifted_4    : main 93x175 headW~81.0 runs=[69, 76, 86, 86] area=9268
+ walk_r_1    : main 78x174 headW~67.0 runs=[63, 68, 66, 67] area=7657
+ walk_r_2    : main 75x175 headW~67.0 runs=[62, 68, 66, 68] area=6824
+ walk_r_3    : main 77x174 headW~66.5 runs=[63, 68, 65, 67] area=7495
+ walk_r_4    : main 75x176 headW~67.5 runs=[63, 68, 67, 69] area=7383
+ turn_front  : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=9583
+
+outfit review
+ idle_1      : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=10185
+ idle_3      : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=10185
+ lifted_1    : main 95x176 headW~83.0 runs=[70, 78, 88, 87] area=9685
+ lifted_2    : main 94x175 headW~83.0 runs=[70, 81, 85, 89] area=9606
+ lifted_3    : main 94x176 headW~85.0 runs=[70, 83, 87, 87] area=9703
+ lifted_4    : main 96x176 headW~83.0 runs=[70, 78, 88, 88] area=9602
+ walk_r_1    : main 78x174 headW~67.0 runs=[63, 68, 66, 69] area=7931
+ walk_r_2    : main 75x174 headW~66.5 runs=[63, 68, 65, 69] area=6935
+ walk_r_3    : main 77x174 headW~66.5 runs=[63, 68, 65, 69] area=7676
+ walk_r_4    : main 75x176 headW~67.0 runs=[63, 68, 66, 69] area=7508
+ turn_front  : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=10185
+
+outfit rest
+ idle_1      : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=9917
+ idle_3      : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=9917
+ lifted_1    : main 92x176 headW~83.5 runs=[69, 81, 86, 85] area=9182
+ lifted_2    : main 91x173 headW~81.0 runs=[69, 79, 83, 86] area=9321
+ lifted_3    : main 91x174 headW~81.0 runs=[69, 80, 82, 85] area=9370
+ lifted_4    : main 96x176 headW~83.5 runs=[71, 79, 88, 88] area=9571
+ walk_r_1    : main 79x174 headW~67.0 runs=[63, 68, 66, 67] area=7838
+ walk_r_2    : main 75x174 headW~67.0 runs=[62, 68, 66, 67] area=6919
+ walk_r_3    : main 78x174 headW~66.5 runs=[63, 68, 65, 67] area=7606
+ walk_r_4    : main 75x176 headW~67.0 runs=[63, 68, 66, 68] area=7510
+ turn_front  : main 98x176 headW~85.0 runs=[72, 80, 90, 90] area=9917
+
+Saved contact sheets to C:\Users\ASUS\AppData\Local\Temp\xiaoxi_scale_audit

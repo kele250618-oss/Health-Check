@@ -68,16 +68,13 @@
       },
       "idle": {
         "keys": [
-          "idle_1",
-          "idle_2",
-          "idle_3",
-          "idle_4"
+          "idle_1"
         ],
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 1386,
-        "visible": 4297
+        "durationMs": 1402,
+        "visible": 4292
       },
       "walk": {
         "keys": [
@@ -89,8 +86,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 901,
-        "visible": 3274
+        "durationMs": 886,
+        "visible": 3291
       },
       "lifted": {
         "keys": [
@@ -102,8 +99,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 567,
-        "visible": 4311
+        "durationMs": 549,
+        "visible": 4322
       }
     },
     "casual": {
@@ -182,8 +179,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 1386,
-        "visible": 4213
+        "durationMs": 1402,
+        "visible": 4228
       },
       "walk": {
         "keys": [
@@ -195,8 +192,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 885,
-        "visible": 3334
+        "durationMs": 886,
+        "visible": 3350
       },
       "lifted": {
         "keys": [
@@ -208,8 +205,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 584,
-        "visible": 3884
+        "durationMs": 582,
+        "visible": 3895
       }
     },
     "study": {
@@ -289,7 +286,7 @@
           "Bitmap:1600x800"
         ],
         "durationMs": 1403,
-        "visible": 4476
+        "visible": 4487
       },
       "walk": {
         "keys": [
@@ -301,8 +298,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 902,
-        "visible": 3388
+        "durationMs": 885,
+        "visible": 3392
       },
       "lifted": {
         "keys": [
@@ -314,8 +311,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 567,
-        "visible": 4019
+        "durationMs": 583,
+        "visible": 4028
       }
     },
     "rest": {
@@ -394,8 +391,8 @@
         "sources": [
           "Bitmap:1600x800"
         ],
-        "durationMs": 1403,
-        "visible": 4350
+        "durationMs": 1386,
+        "visible": 4360
       },
       "walk": {
         "keys": [
@@ -408,7 +405,7 @@
           "Bitmap:1600x800"
         ],
         "durationMs": 885,
-        "visible": 3374
+        "visible": 3385
       },
       "lifted": {
         "keys": [
@@ -421,7 +418,7 @@
           "Bitmap:1600x800"
         ],
         "durationMs": 583,
-        "visible": 4003
+        "visible": 4019
       }
     }
   },
@@ -432,8 +429,8 @@
     "/assets/outfits/review/manifest.json": 200,
     "/assets/outfits/rest/manifest.json": 200,
     "/assets/outfits/sport/spritesheet_all.png": 200,
-    "/assets/outfits/review/spritesheet_all.png": 200,
     "/assets/outfits/training/spritesheet_all.png": 200,
+    "/assets/outfits/review/spritesheet_all.png": 200,
     "/assets/outfits/rest/spritesheet_all.png": 200
   },
   "badResponses": [],

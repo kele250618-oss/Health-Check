@@ -1,0 +1,349 @@
+{
+  "generatedAt": "2027-01-01T14:58:33.574Z",
+  "checks": {
+    "initial-patrol-on": {
+      "ok": true,
+      "detail": {
+        "x": 1172,
+        "y": 362,
+        "visualX": 1172,
+        "visualY": 362,
+        "patrol": true,
+        "state": "idle",
+        "autonomy": "INTERACT",
+        "anchorY": 362,
+        "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 1172px), var(--xiaoxi-pet-y, 362px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 1172px; --xiaoxi-pet-y: 362px;",
+        "dock": false,
+        "bodyClass": false,
+        "mainPaddingBottom": "0px",
+        "saved": null,
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        }
+      }
+    },
+    "initial-free-height-not-bottom": {
+      "ok": true,
+      "detail": {
+        "y": 362,
+        "expected": 362,
+        "bottomBaseline": 612
+      }
+    },
+    "initial-no-bottom-dock": {
+      "ok": true,
+      "detail": {
+        "dock": false,
+        "bodyClass": false,
+        "mainPaddingBottom": "0px"
+      }
+    },
+    "top-drop-keeps-y": {
+      "ok": true,
+      "detail": {
+        "targetY": 36,
+        "y": 36,
+        "x": 520
+      }
+    },
+    "top-no-dock": {
+      "ok": true,
+      "detail": {
+        "dock": false,
+        "bodyClass": false
+      }
+    },
+    "top-walks-horizontally": {
+      "ok": true,
+      "detail": {
+        "start": {
+          "x": 520,
+          "y": 36,
+          "state": "walk",
+          "autonomy": "WALK_RIGHT"
+        },
+        "endX": 585.8000000000005
+      }
+    },
+    "top-walk-keeps-height": {
+      "ok": true,
+      "detail": {
+        "targetY": 36,
+        "y": 36,
+        "visualY": 36
+      }
+    },
+    "middle-drop-keeps-y": {
+      "ok": true,
+      "detail": {
+        "targetY": 240,
+        "y": 240,
+        "x": 521.6900195315486
+      }
+    },
+    "middle-no-dock": {
+      "ok": true,
+      "detail": {
+        "dock": false,
+        "bodyClass": false
+      }
+    },
+    "middle-walks-horizontally": {
+      "ok": true,
+      "detail": {
+        "start": {
+          "x": 521.6900195315486,
+          "y": 240,
+          "state": "walk",
+          "autonomy": "WALK_LEFT"
+        },
+        "endX": 455.8900195315483
+      }
+    },
+    "middle-walk-keeps-height": {
+      "ok": true,
+      "detail": {
+        "targetY": 240,
+        "y": 240,
+        "visualY": 240
+      }
+    },
+    "near-bottom-drop-keeps-y": {
+      "ok": true,
+      "detail": {
+        "targetY": 600,
+        "y": 600,
+        "x": 518.3100146487358
+      }
+    },
+    "near-bottom-no-dock": {
+      "ok": true,
+      "detail": {
+        "dock": false,
+        "bodyClass": false
+      }
+    },
+    "near-bottom-walks-horizontally": {
+      "ok": true,
+      "detail": {
+        "start": {
+          "x": 518.3100146487358,
+          "y": 600,
+          "state": "walk",
+          "autonomy": "WALK_RIGHT"
+        },
+        "endX": 584.1100146487361
+      }
+    },
+    "near-bottom-walk-keeps-height": {
+      "ok": true,
+      "detail": {
+        "targetY": 600,
+        "y": 600,
+        "visualY": 600
+      }
+    },
+    "reload-keeps-free-position": {
+      "ok": true,
+      "detail": {
+        "y": 600,
+        "patrol": true
+      }
+    },
+    "reload-no-dock": {
+      "ok": true,
+      "detail": {
+        "dock": false,
+        "bodyClass": false
+      }
+    },
+    "no-console-errors": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "errors": [],
+  "positions": {
+    "initial": {
+      "x": 1172,
+      "y": 362,
+      "visualX": 1172,
+      "visualY": 362,
+      "patrol": true,
+      "state": "idle",
+      "autonomy": "INTERACT",
+      "anchorY": 362,
+      "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 1172px), var(--xiaoxi-pet-y, 362px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 1172px; --xiaoxi-pet-y: 362px;",
+      "dock": false,
+      "bodyClass": false,
+      "mainPaddingBottom": "0px",
+      "saved": null,
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "top": {
+      "x": 520,
+      "y": 36,
+      "visualX": 520,
+      "visualY": 36,
+      "patrol": true,
+      "state": "idle",
+      "autonomy": "IDLE",
+      "anchorY": 36,
+      "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 520px), var(--xiaoxi-pet-y, 36px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 520px; --xiaoxi-pet-y: 36px;",
+      "dock": false,
+      "bodyClass": false,
+      "mainPaddingBottom": "0px",
+      "saved": "{\"x\":520,\"y\":36}",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "top-walk": {
+      "start": {
+        "x": 520,
+        "y": 36,
+        "state": "walk",
+        "autonomy": "WALK_RIGHT"
+      },
+      "end": {
+        "x": 585.8000000000005,
+        "y": 36,
+        "visualX": 585.8000000000005,
+        "visualY": 36,
+        "patrol": true,
+        "state": "walk",
+        "autonomy": "WALK_RIGHT",
+        "anchorY": 36,
+        "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 520px), var(--xiaoxi-pet-y, 36px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 585.8000000000005px; --xiaoxi-pet-y: 36px;",
+        "dock": false,
+        "bodyClass": false,
+        "mainPaddingBottom": "0px",
+        "saved": "{\"x\":520,\"y\":36}",
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        }
+      }
+    },
+    "middle": {
+      "x": 521.6900195315486,
+      "y": 240,
+      "visualX": 521.6900195315486,
+      "visualY": 240,
+      "patrol": true,
+      "state": "idle",
+      "autonomy": "IDLE",
+      "anchorY": 240,
+      "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 521.6900195315486px), var(--xiaoxi-pet-y, 240px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 521.6900195315486px; --xiaoxi-pet-y: 240px;",
+      "dock": false,
+      "bodyClass": false,
+      "mainPaddingBottom": "0px",
+      "saved": "{\"x\":522,\"y\":240}",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "middle-walk": {
+      "start": {
+        "x": 521.6900195315486,
+        "y": 240,
+        "state": "walk",
+        "autonomy": "WALK_LEFT"
+      },
+      "end": {
+        "x": 455.8900195315483,
+        "y": 240,
+        "visualX": 455.8900195315483,
+        "visualY": 240,
+        "patrol": true,
+        "state": "walk",
+        "autonomy": "WALK_LEFT",
+        "anchorY": 240,
+        "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 521.6900195315486px), var(--xiaoxi-pet-y, 240px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 455.8900195315483px; --xiaoxi-pet-y: 240px;",
+        "dock": false,
+        "bodyClass": false,
+        "mainPaddingBottom": "0px",
+        "saved": "{\"x\":522,\"y\":240}",
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        }
+      }
+    },
+    "nearBottom": {
+      "x": 518.3100146487358,
+      "y": 600,
+      "visualX": 518.3100146487358,
+      "visualY": 600,
+      "patrol": true,
+      "state": "idle",
+      "autonomy": "IDLE",
+      "anchorY": 600,
+      "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 518.3100146487358px), var(--xiaoxi-pet-y, 600px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 518.3100146487358px; --xiaoxi-pet-y: 600px;",
+      "dock": false,
+      "bodyClass": false,
+      "mainPaddingBottom": "0px",
+      "saved": "{\"x\":518,\"y\":600}",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      }
+    },
+    "nearBottom-walk": {
+      "start": {
+        "x": 518.3100146487358,
+        "y": 600,
+        "state": "walk",
+        "autonomy": "WALK_RIGHT"
+      },
+      "end": {
+        "x": 584.1100146487361,
+        "y": 600,
+        "visualX": 584.1100146487361,
+        "visualY": 600,
+        "patrol": true,
+        "state": "walk",
+        "autonomy": "WALK_RIGHT",
+        "anchorY": 600,
+        "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 518.3100146487358px), var(--xiaoxi-pet-y, 600px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 584.1100146487361px; --xiaoxi-pet-y: 600px;",
+        "dock": false,
+        "bodyClass": false,
+        "mainPaddingBottom": "0px",
+        "saved": "{\"x\":518,\"y\":600}",
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        }
+      }
+    },
+    "reloaded": {
+      "x": 518,
+      "y": 600,
+      "visualX": 518,
+      "visualY": 600,
+      "patrol": true,
+      "state": "idle",
+      "autonomy": "INTERACT",
+      "anchorY": 600,
+      "transform": "left: 0px; top: 0px; transform: translate3d(var(--xiaoxi-pet-x, 518px), var(--xiaoxi-pet-y, 600px), 0) scale(1); transform-origin: left top; --xiaoxi-pet-x: 518px; --xiaoxi-pet-y: 600px;",
+      "dock": false,
+      "bodyClass": false,
+      "mainPaddingBottom": "0px",
+      "saved": "{\"x\":518,\"y\":600}",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      }
+    }
+  },
+  "summary": {
+    "pass": 18,
+    "fail": 0
+  }
+}

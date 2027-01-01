@@ -103,17 +103,25 @@ export const XIAOXI_PATROL_WALK_FRAME_KEYS = ['walk_r_1', 'walk_r_2', 'walk_r_3'
 export const XIAOXI_PATROL_BUMP_TURN_FRAME_KEYS = [
   'bump_r_brake', 'bump_r_pivot', 'bump_l_brake', 'bump_l_pivot', 'turn_front', 'turn_l', 'turn_r',
 ] as const
+/** 自主行为 5 帧转身键（右→左 turn_r2l_1..5 / 左→右 turn_l2r_1..5）。 */
+export const XIAOXI_AUTONOMY_TURN_FRAME_KEYS = [
+  'turn_r2l_1', 'turn_r2l_2', 'turn_r2l_3', 'turn_r2l_4', 'turn_r2l_5',
+  'turn_l2r_1', 'turn_l2r_2', 'turn_l2r_3', 'turn_l2r_4', 'turn_l2r_5',
+] as const
 
 export function isXiaoXiPatrolWalkFrameKey(value: unknown): value is XiaoxiPatrolFrameKey {
   return typeof value === 'string' && (XIAOXI_PATROL_WALK_FRAME_KEYS as readonly string[]).includes(value)
 }
 
 export function isXiaoXiPatrolBumpTurnFrameKey(value: unknown): value is XiaoxiPatrolFrameKey {
-  return typeof value === 'string' && (XIAOXI_PATROL_BUMP_TURN_FRAME_KEYS as readonly string[]).includes(value)
+  return typeof value === 'string' && (
+    (XIAOXI_PATROL_BUMP_TURN_FRAME_KEYS as readonly string[]).includes(value)
+    || (XIAOXI_AUTONOMY_TURN_FRAME_KEYS as readonly string[]).includes(value)
+  )
 }
 
 /**
- * 方案 B 唯一事实源：13 张巡逻 PNG 的实际像素朝向（已通过拆帧人工/像素核验）。
+ * 方案 B 唯一事实源：13 张巡逻 PNG 与 10 帧自主转身帧的实际像素朝向。
  * - 右向：walk_r_* / bump_r_* / turn_r（脸/脚尖/伸手朝屏幕右侧）；
  * - 左向：walk_l_* / bump_l_* / turn_l（脸/脚尖/伸手朝屏幕左侧）；
  * - 正面：turn_front。
@@ -135,9 +143,25 @@ export const XIAOXI_PATROL_BAKED_FACING: Readonly<Record<XiaoxiPatrolFrameKey, X
   turn_l: 'left',
   turn_r: 'right',
 }
+const XIAOXI_AUTONOMY_TURN_BAKED_FACING: Readonly<Record<string, XiaoxiPatrolBakedFacing>> = {
+  turn_r2l_1: 'right',
+  turn_r2l_2: 'right',
+  turn_r2l_3: 'front',
+  turn_r2l_4: 'left',
+  turn_r2l_5: 'left',
+  turn_l2r_1: 'left',
+  turn_l2r_2: 'left',
+  turn_l2r_3: 'front',
+  turn_l2r_4: 'right',
+  turn_l2r_5: 'right',
+}
 
 export function xiaoXiPatrolBakedFacing(frameKey: string | null | undefined): XiaoxiPatrolBakedFacing | null {
-  return isXiaoXiPatrolFrameKey(frameKey) ? XIAOXI_PATROL_BAKED_FACING[frameKey] : null
+  if (isXiaoXiPatrolFrameKey(frameKey)) return XIAOXI_PATROL_BAKED_FACING[frameKey]
+  if (typeof frameKey === 'string' && frameKey in XIAOXI_AUTONOMY_TURN_BAKED_FACING) {
+    return XIAOXI_AUTONOMY_TURN_BAKED_FACING[frameKey] ?? null
+  }
+  return null
 }
 
 export interface XiaoxiPatrolFrameConfig {
@@ -306,10 +330,10 @@ export interface XiaoxiPatrolFallbackTurnPose {
 
 export function xiaoXiPatrolFallbackTurnPose(frameKey: string): XiaoxiPatrolFallbackTurnPose | null {
   if (!isXiaoXiPatrolBumpTurnFrameKey(frameKey)) return null
-  const baked = XIAOXI_PATROL_BAKED_FACING[frameKey]
-  if (baked === 'front') return { pose: 'idle', mirror: false }
-  // brake 保留上一拍步态（walk_2），pivot 收步（walk_1），出步（turn_l/turn_r）接下一段 walk_1。
-  const pose = frameKey.endsWith('_brake') ? 'walk_2' : 'walk_1'
+  const baked = xiaoXiPatrolBakedFacing(frameKey)
+  if (!baked || baked === 'front') return { pose: 'idle', mirror: false }
+  // brake / 5 帧首帧保留上一拍步态（walk_2），pivot / 其余转身帧收步出步（walk_1）。
+  const pose = frameKey.endsWith('_brake') || frameKey.endsWith('_1') ? 'walk_2' : 'walk_1'
   return { pose, mirror: baked === 'right' }
 }
 

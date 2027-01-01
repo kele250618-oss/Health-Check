@@ -949,6 +949,25 @@ export class PetBehaviorMachine {
 
   /** 结束打断（拖拽松手 / 睡眠醒来 / 定时提醒到点）；结束后开启新的安静期。 */
   resolveInterrupt(kind?: PetBehaviorInterruptKind, now: number = this.nowFn()): boolean {
+    // 右键休息/活动模式下行为机处于 paused；退出模式时仍须能解除暂停前记录的打断（如 sleep），
+    // 否则 stale 的 behaviorDirective 会在苏醒过渡后把帧重新拉回睡眠。
+    if (this.state === 'paused') {
+      const paused = this.pausedFrom
+      if (!paused || paused.state !== 'interrupted' || !paused.interruptMeta) return false
+      if (kind && paused.interruptMeta.kind !== kind) return false
+      const quietMs = this.nextQuietMs()
+      this.pausedFrom = {
+        state: 'quiet',
+        directive: null,
+        interruptMeta: null,
+        remainingMs: quietMs,
+      }
+      this.directive = null
+      this.interruptMeta = null
+      this.timerDueAt = 0
+      this.onQuietScheduled?.(quietMs)
+      return true
+    }
     if (this.state !== 'interrupted' || !this.interruptMeta) return false
     if (kind && this.interruptMeta.kind !== kind) return false
     this.clearTimer()

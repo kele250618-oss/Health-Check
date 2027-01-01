@@ -1,0 +1,10 @@
+xiaoxi_preset_walk_verify|1|35s
+xiaoxi_chat_input_expand_verify|1|34s
+xiaoxi_assistant_edge_verify|1|52s
+xiaoxi_hover_pat_drag_verify|1|28s
+xiaoxi_relax_foot_fix_verify|1|36s
+xiaoxi_sport_relax_verify|1|35s
+xiaoxi_wardrobe_all_verify|1|15s
+xiaoxi_wave_calm_size_verify|1|23s
+xiaoxi_wave_outfit_size_verify|1|17s
+xiaoxi_walk_sync_verify|1|95s

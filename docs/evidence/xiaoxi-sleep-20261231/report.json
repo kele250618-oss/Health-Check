@@ -31,30 +31,31 @@
         5
       ],
       "dwellMs": [
-        417,
+        470,
         518,
         518,
-        517,
         518,
+        518,
+        801,
+        802,
         801,
         801,
         802,
-        802,
-        802,
-        802,
+        801,
         null
       ],
-      "startOffsetMs": 37
+      "startOffsetMs": 11
     },
     "enterMeans": {
-      "enter": 498,
-      "loop": 802
+      "enter": 508,
+      "loop": 801
     },
     "enterRect": [
       "-51.5,-113.54497354497354,103,116"
     ],
     "wake": {
       "allFrames": [
+        5,
         6,
         4,
         3,
@@ -71,12 +72,12 @@
       ],
       "dwellMs": [
         234,
-        251,
-        251,
+        250,
+        250,
         250,
         null
       ],
-      "meanMs": 247,
+      "meanMs": 246,
       "outfitBack": true
     },
     "rapid": [
@@ -86,6 +87,7 @@
       3,
       4,
       3,
+      2,
       0,
       1,
       2,
@@ -101,11 +103,11 @@
       "status": 200
     },
     {
-      "path": "/assets/sleep/rest/xiaoxi_sleep_sheet.png",
+      "path": "/assets/sleep/review/xiaoxi_sleep_review_sheet.png",
       "status": 200
     },
     {
-      "path": "/assets/sleep/review/xiaoxi_sleep_review_sheet.png",
+      "path": "/assets/sleep/rest/xiaoxi_sleep_sheet.png",
       "status": 200
     }
   ]

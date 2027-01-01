@@ -158,8 +158,8 @@ for (const [id, waitMs] of [['neutral_wave', 320], ['happy', 350], ['angry_pout'
       clip: { x: Math.max(0, fab.x - 80), y: Math.max(0, fab.y - 90), width: Math.min(1280, fab.width + 160), height: Math.min(720, fab.height + 180) },
     })
   }
-  // 截图落在 320ms 左右的播放中帧；cheer 8fps×8 帧=1s 亦在播放窗口内。
-  await page.waitForTimeout(1100)
+  // 截图落在 320ms 左右的播放中帧；wave 6fps×8 帧+110ms 过渡约 1.44s、cheer 8×180ms=1.44s，均仍在播放窗口内。
+  await page.waitForTimeout(1600)
 }
 
 await browser.close()

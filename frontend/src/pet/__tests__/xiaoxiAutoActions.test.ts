@@ -44,3 +44,13 @@ describe('小析自动散步自主动作调度规则', () => {
     expect(nextXiaoXiAutoActionQuietMs(() => 0.999999)).toBe(XIAO_XI_AUTO_ACTION_QUIET_MAX_MS)
   })
 })
+
+it('普通招手和招手共享两轮冷却，候选不足也不连续招手', () => {
+  for (const last of ['wave', 'neutral_wave']) {
+    for (const roll of [0, 0.2, 0.6, 0.9999]) {
+      expect(['wave', 'neutral_wave']).not.toContain(nextXiaoXiAutoAction([last, 'happy'], () => roll))
+    }
+    expect(nextXiaoXiAutoAction([last], () => 0, ['wave', 'neutral_wave'])).toBeNull()
+    expect(nextXiaoXiAutoAction(['happy', last], () => 0, ['happy', 'wave'])).toBe('happy')
+  }
+})

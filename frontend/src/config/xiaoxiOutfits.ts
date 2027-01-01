@@ -12,17 +12,17 @@
  *
  * 行走动画口径（与 WalkController 的 3 拍巡逻时钟解耦）：
  * - 新精灵图每套行走为 4 帧循环（walk_r_1..4 / walk_l_1..4，清单 fps.walk=8 → 125ms/帧，4 帧 = 2 步）；
- * - 帧相位由**真实位移**决定：每前进 12.5px 切下一帧（100px/s ÷ 8fps），一步 25px；
- *   起步/近边界减速时步伐随地面速度变慢，不会在减速段滑步或原地快倒腿；
+ * - 当前渲染统一按动画播放器的 `walkElapsedMs` 时间相位切帧（每 125ms 切下一帧），与位移/速度解耦，
+ *   避免减速/起步时步频随位移变化或滑步闪帧；每周期 500ms、按基础步速 100px/s 约移动 50px（25px/步）；
  * - 不再把 WalkController 的 3 拍（walk_r_1→2→3→2 @100ms）按 3→4 重映射（旧实现会出现
- *   75ms 不均匀停留与循环末尾倒帧闪烁）。
+ *   75ms 不均匀停留与循环末尾倒帧闪烁），也不再让阶段 4 补间图集接管普通散步。
  *
  * 三态统一口径（4 套穿搭完全一致，本文件只做清单类型、静态加载与纯映射，不持有任何渲染状态）：
  * - 待机 idle：不使用 3.5fps 低帧翻页（原实现会把闭眼 idle_3 当作循环第 3 帧，导致每 1.14s 闭眼 286ms、
  *   眨眼占空比 25% 且整身跳帧）。改为以睁眼 idle_1 为基准帧、由绘制层 60fps 连续补 ±1.2% 呼吸，
  *   眨眼由 resolveXiaoXiOutfitIdleBlink 纯函数按穿搭种子调度：2.8–5.6s 随机间隔、单次闭合约 120ms、
  *   偶发双眨（约 14%），只在闭合窗口切到同穿搭闭眼帧 idle_3，其余时间保持 idle_1；
- * - 散步 walk_r / walk_l：4 帧循环、8fps（清单 fps.walk=8 → 125ms/帧，位移驱动 12.5px/帧，两步一循环 25px）；
+ * - 散步 walk_r / walk_l：4 帧循环、8fps（清单 fps.walk=8 → 125ms/帧，两步一循环 500ms）；
  * - 拖拽 lifted：4 帧循环、8fps（frameMs 120/100/100/100，惊讶抓起 → 悬空左晃 → 悬空右晃 → 闭眼乖巧悬停）；
  * 全部帧统一 200×200 画布与脚底基线 y=189：地面状态（待机/散步/掉头/休息）采用底部中心锚点
  * {x:0.5,y:1.0}，拎起状态采用顶部抓取锚点 {x:0.5,y:0.14}；同态内换装、散步 ↔ 待机切换零跳动。
@@ -263,9 +263,19 @@ const TURN_FRAME_KEYS = new Set([
   'turn_front',
   'turn_l',
   'turn_r',
+  'turn_r2l_1',
+  'turn_r2l_2',
+  'turn_r2l_3',
+  'turn_r2l_4',
+  'turn_r2l_5',
+  'turn_l2r_1',
+  'turn_l2r_2',
+  'turn_l2r_3',
+  'turn_l2r_4',
+  'turn_l2r_5',
 ])
 
-/** 掉头/转身帧键校验：仅 WalkController 的 BUMP_TURN_* 区间帧可命中，散步帧返回 null。 */
+/** 掉头/转身帧键校验：兼容旧 4 帧 BUMP_TURN_* 与新 5 帧自主行为 turn_r2l_1..5 / turn_l2r_1..5，散步帧返回 null。 */
 export function resolveXiaoXiOutfitTurnFrameKey(frameKey: string | null | undefined): string | null {
   return typeof frameKey === 'string' && TURN_FRAME_KEYS.has(frameKey) ? frameKey : null
 }
@@ -507,6 +517,24 @@ export function resolveXiaoXiOutfitLiftSway(
   return { offsetXRatio: Math.sin(angle) * amp, rotation: Math.sin(angle) * 0.045 }
 }
 
+/** 拎起→松手收尾：把最后一帧悬停晃动在 150ms 内缓动回正，避免 offset/rotation 瞬间硬清零。 */
+export const XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS = 150
+
+export function resolveXiaoXiOutfitLiftSwayRelease(
+  elapsedMs: number,
+  from: XiaoXiOutfitLiftSway,
+  durationMs = XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS,
+): XiaoXiOutfitLiftSway {
+  const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS
+  const elapsed = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0
+  const t = Math.min(1, elapsed / duration)
+  // 二次缓出：前段保留大部分余摆，末段更快收敛，避免离手瞬间“啪”地回正。
+  const factor = (1 - t) * (1 - t)
+  const offsetXRatio = Number.isFinite(from.offsetXRatio) ? from.offsetXRatio * factor : 0
+  const rotation = Number.isFinite(from.rotation) ? from.rotation * factor : 0
+  return { offsetXRatio, rotation }
+}
+
 export interface XiaoXiOutfitDisplayFrameOptions {
   /** 当前是否处于掉头/转身过渡（WalkController 状态锁）。 */
   turning?: boolean
@@ -515,9 +543,9 @@ export interface XiaoXiOutfitDisplayFrameOptions {
   /** 是否处于行走步态；拖拽 / 休息 / 睡眠时应由调用方传 false。 */
   walking?: boolean
   direction?: 1 | -1
-  /** 当前这段散步的真实累计位移（px，WalkController.patrolDistanceAccumulated）：行走帧的唯一相位来源。 */
+  /** 旧版距离相位入口（保留兼容与单测）；当前渲染以 walkElapsedMs 时间相位为准。 */
   walkDistancePx?: number
-  /** 缺少位移快照时的时间兜底：进入 WALK 状态后的累计时长（ms）。 */
+  /** 行走帧相位主来源：进入 WALK 状态后的累计时长（ms），按 125ms/帧均分。 */
   walkElapsedMs?: number
   /** 当前穿搭行走授权帧率（manifest fps.walk，缺省 8）；用于换算每帧位移/时长。 */
   walkFps?: number
@@ -623,6 +651,16 @@ const TURN_FALLBACK_ANIMATION: Record<string, string> = {
   bump_l_brake: 'bump_turn_left',
   bump_l_pivot: 'bump_turn_left',
   turn_r: 'bump_turn_left',
+  turn_r2l_1: 'turn_right_to_left',
+  turn_r2l_2: 'turn_right_to_left',
+  turn_r2l_3: 'turn_right_to_left',
+  turn_r2l_4: 'turn_right_to_left',
+  turn_r2l_5: 'turn_right_to_left',
+  turn_l2r_1: 'turn_left_to_right',
+  turn_l2r_2: 'turn_left_to_right',
+  turn_l2r_3: 'turn_left_to_right',
+  turn_l2r_4: 'turn_left_to_right',
+  turn_l2r_5: 'turn_left_to_right',
 }
 
 /** 帧在清单中缺失时按所属动画取首帧兜底（保证换装/裁剪差异下不出现空帧或 404）。 */

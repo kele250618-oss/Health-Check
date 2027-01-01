@@ -120,20 +120,34 @@ describe('小析桌宠：套装、配饰与偏好存储', () => {
     expect(ASSISTANT_PET_TRACK_MARGIN).toBe(12)
   })
 
-  it('立绘资源解析：未配置套装专属图时回退默认套装对应状态；缺图不产生空地址', () => {
+  it('立绘资源解析：训练/复习/休息装绑定按穿搭 Q 版头像，运动装沿用既有默认头像；缺图回退默认套装', () => {
     for (const state of ['idle', 'happy', 'remind', 'rest'] as const) {
       expect(defaultAssistantMascotAsset(state)).toBe(ASSISTANT_MASCOT_ASSETS[state])
-      for (const outfit of ASSISTANT_OUTFIT_IDS) {
-        expect(assistantOutfitAsset(outfit, state)).toBe(ASSISTANT_MASCOT_ASSETS[state])
+      // 运动装（default-sport）沿用默认 Q 版头像（由运动装 4 帧行动流裁头肩）
+      expect(assistantOutfitAsset('default-sport', state)).toBe(ASSISTANT_MASCOT_ASSETS[state])
+      for (const outfit of ['training', 'review', 'rest'] as const) {
+        const src = assistantOutfitAsset(outfit, state)
+        expect(src).toContain('/static/assistant/outfits/')
+        expect(src).toContain(`/outfits/${outfit}/xiaoxi-${state}.png?v=`)
       }
     }
-    // 套装专属图（如后续补充）优先于默认套装
+    // 训练/复习/休息装分别生成当前穿搭头像，不再共用运动装默认图
+    expect(assistantOutfitAsset('default-sport', 'idle')).not.toBe(assistantOutfitAsset('training', 'idle'))
+    expect(assistantOutfitAsset('training', 'idle')).toContain('/outfits/training/')
+    expect(assistantOutfitAsset('review', 'idle')).toContain('/outfits/review/')
+    expect(assistantOutfitAsset('rest', 'idle')).toContain('/outfits/rest/')
+    // 套装专属图缺失时回退默认套装对应状态（保留旧兼容路径）
     const training = assistantOutfit('training')
+    const originalAssets = training.assets
     training.assets = { happy: '/static/assistant/outfits/training-happy.png' }
     expect(assistantOutfitAsset('training', 'happy')).toBe('/static/assistant/outfits/training-happy.png')
     expect(assistantOutfitAsset('training', 'idle')).toBe(ASSISTANT_MASCOT_ASSETS.idle)
+    const review = assistantOutfit('review')
+    const originalReviewAssets = review.assets
+    review.assets = undefined
     expect(assistantOutfitAsset('review', 'happy')).toBe(ASSISTANT_MASCOT_ASSETS.happy)
-    delete training.assets
+    review.assets = originalReviewAssets
+    training.assets = originalAssets
   })
 
   it('行为状态 → 四态立绘：react/happy 映射 happy；thinking/sleep 仅数据为 idle 时接管', () => {

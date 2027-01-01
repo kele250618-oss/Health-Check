@@ -73,7 +73,7 @@ report.checks.initialUsesOutfitBitmapNotLegacyIdle = initialDraws.length > 0 &&
   !initialDraws.some((d) => d.src.includes('/pet/actions/'))
 report.initialDraws = initialDraws.slice(0, 6)
 
-// 2) 悬停触发自动招手：只播当前穿搭 8 帧招手条图一轮（200×200/格），随后回穿搭帧；持续悬停 2.6s 不重播
+// 2) 悬停触发自动招手：只播当前穿搭 8 帧招手条图一轮（192×448/格，6fps，加 110ms 缓冲），随后回穿搭帧；持续悬停 2.6s 不重播
 // 四套穿搭的 wave 均取 characters/xiaoxi/actions/wave_<outfit>_8f.png（1536×448，8 格 192×448），
 // 默认运动装；sx 依次 0/192/.../1344。自动悬停仍只播放一轮。
 const HOVER_WAVE_SOURCE = '/characters/xiaoxi/actions/wave_sport_8f.png'
@@ -117,54 +117,64 @@ report.checks.hoverWaveStopsAfterOnePass =
 await page.mouse.move(10, 10)
 await page.waitForTimeout(400)
 
-// 重新加载得到全新问候气泡，固定验证表情「招呼」行动流 neutral_wave。
+// 重新加载得到全新问候气泡，固定验证设置区「招呼」按钮已改用当前穿搭的 wave 8 帧行动流。
 await page.reload({ waitUntil: 'domcontentloaded' })
 await page.waitForFunction(() => (window.__visibleDraws?.length ?? 0) >= 5, null, { timeout: 12000 })
 await page.waitForTimeout(400)
 await page.evaluate(() => { window.__visibleDraws = [] })
 
-// 3) 表情「招呼」行动流 neutral_wave：800ms 后回 idle，不循环
+// 3) 设置区「招呼」→ wave 行动流：当前穿搭（默认 sport）6fps×8 帧（+110ms 入场缓冲）一轮后回 idle，不压缩/不循环
 const more = page.locator('[data-testid="xiaoxi-greeting-more"]')
-if (await more.count()) { await more.click(); await page.waitForTimeout(250) }
-if (!(await page.locator('[data-testid="xiaoxi-emotion-neutral_wave"]').count())) {
-  await page.locator('.xiaoxi-fab').click({ button: 'right' }).catch(() => {})
-  await page.waitForTimeout(150)
-  await page.keyboard.press('Escape').catch(() => {})
-  await page.waitForTimeout(150)
+if (await more.count()) { await more.first().click(); await page.waitForTimeout(250) }
+const waveButton = page.locator('[data-testid="xiaoxi-emotion-wave"]')
+if (!(await waveButton.count())) {
+  // 问候气泡可能尚未出现/已折叠：通过右键菜单「互动与换装」直接展开设置区，避免依赖气泡出现时机。
+  const fab = page.locator('.xiaoxi-fab')
+  const box = await fab.boundingBox().catch(() => null)
+  if (box) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' })
+    await page.waitForTimeout(200)
+    const companion = page.locator('.xiaoxi-pet-menu [data-action="companion"]')
+    if (await companion.count()) {
+      await companion.click()
+      await page.waitForTimeout(350)
+    }
+  }
 }
+await waveButton.waitFor({ state: 'visible', timeout: 5000 })
 await page.evaluate(() => { window.__visibleDraws = [] })
-await page.locator('[data-testid="xiaoxi-emotion-neutral_wave"]').click()
+await waveButton.click()
 const emotionSamples = []
-for (let i = 0; i < 18; i += 1) {
+for (let i = 0; i < 24; i += 1) {
   await page.waitForTimeout(100)
   emotionSamples.push(await readState())
 }
 const emotionDraws = await page.evaluate(() => window.__visibleDraws)
-const neutralWaveDraws = emotionDraws.filter((d) => d.src.endsWith('/characters/xiaoxi/actions/neutral_wave_4f.png'))
-const neutralWaveSx = [...new Set(neutralWaveDraws.map((d) => d.sx))]
-const neutralWaveLastT = neutralWaveDraws.length ? neutralWaveDraws[neutralWaveDraws.length - 1].lastT : null
-const emotionStarted = emotionSamples.find((s) => s.actionState === 'neutral_wave')
+const waveButtonDraws = emotionDraws.filter((d) => d.src.endsWith('/characters/xiaoxi/actions/wave_sport_8f.png'))
+const waveButtonSx = [...new Set(waveButtonDraws.map((d) => d.sx))].sort((a, b) => a - b)
+const waveButtonLastT = waveButtonDraws.length ? waveButtonDraws[waveButtonDraws.length - 1].lastT : null
+const emotionStarted = emotionSamples.find((s) => s.actionState === 'wave')
 const emotionEnded = emotionSamples.find((s) => emotionStarted && s.t > emotionStarted.t && s.actionState === 'idle')
 const emotionLastSampleT = emotionSamples[emotionSamples.length - 1].t
-const outfitAfterEmotion = emotionDraws.filter((d) => d.src === 'bitmap' && d.firstT > (neutralWaveLastT ?? 0))
-const emotionDrawSpanMs = neutralWaveDraws.length ? neutralWaveLastT - neutralWaveDraws[0].firstT : null
+const outfitAfterEmotion = emotionDraws.filter((d) => d.src === 'bitmap' && d.firstT > (waveButtonLastT ?? 0))
+const emotionDrawSpanMs = waveButtonDraws.length ? waveButtonLastT - waveButtonDraws[0].firstT : null
 report.emotionWave = {
   started: Boolean(emotionStarted),
   ended: Boolean(emotionEnded),
   durationMs: emotionStarted && emotionEnded ? emotionEnded.t - emotionStarted.t : null,
   drawSpanMs: emotionDrawSpanMs,
-  neutralWaveSx,
-  playedOnceFrames: JSON.stringify(neutralWaveSx) === JSON.stringify([0, 336, 672, 1008]),
-  noRedrawAfterFinish: neutralWaveLastT !== null && neutralWaveLastT < emotionLastSampleT - 800,
+  waveSx: waveButtonSx,
+  playedOnceFrames: JSON.stringify(waveButtonSx) === JSON.stringify(EXPECTED_WAVE_SX),
+  noRedrawAfterFinish: waveButtonLastT !== null && waveButtonLastT < emotionLastSampleT - 800,
   finalActionState: emotionSamples[emotionSamples.length - 1]?.actionState,
   finalPetAction: emotionSamples[emotionSamples.length - 1]?.petAction,
   outfitDrawsAfterFinish: outfitAfterEmotion.length,
-  noUnexpectedSource: !emotionDraws.some((d) => d.src !== 'bitmap' && !d.src.endsWith('/characters/xiaoxi/actions/neutral_wave_4f.png')),
+  noUnexpectedSource: !emotionDraws.some((d) => d.src !== 'bitmap' && !d.src.endsWith('/characters/xiaoxi/actions/wave_sport_8f.png')),
   samples: emotionSamples,
-  actionDraws: neutralWaveDraws,
+  actionDraws: waveButtonDraws,
 }
-report.checks.actionFlowNeutralWaveStopsAfter800ms =
-  report.emotionWave.started && report.emotionWave.ended && report.emotionWave.drawSpanMs >= 700 && report.emotionWave.drawSpanMs <= 950 &&
+report.checks.actionFlowWaveButtonStopsAfterOnePass =
+  report.emotionWave.started && report.emotionWave.ended && report.emotionWave.drawSpanMs >= 1100 && report.emotionWave.drawSpanMs <= 1600 &&
   report.emotionWave.playedOnceFrames && report.emotionWave.noRedrawAfterFinish &&
   report.emotionWave.finalActionState === 'idle' && report.emotionWave.finalPetAction === 'idle' &&
   report.emotionWave.outfitDrawsAfterFinish > 0 && report.emotionWave.noUnexpectedSource

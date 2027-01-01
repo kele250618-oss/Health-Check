@@ -158,7 +158,7 @@ const pose = (nowMs = lastNowMs): string => {
     waveStartKey = key
     waveStartMs = now
   }
-  const index = Math.floor(Math.max(0, now - waveStartMs) / XIAO_XI_WAVE_FRAME_MS) % XIAO_XI_WAVE_FRAME_COUNT
+  const index = Math.floor(Math.max(0, now - waveStartMs) / XIAO_XI_WAVE_FRAME_MS + 1e-9) % XIAO_XI_WAVE_FRAME_COUNT
   return xiaoXiWavePose(index)
 }
 // 朝向唯一来源是 pet.direction（WalkController 在 turn 缓冲结束后才翻面），不读取 FSM 自己比较边界得到的 facing。
@@ -171,8 +171,8 @@ const signal = (type: PetEngineEventType) => emit('action', { type, payload: { x
 function anchor() {
   const { x, y } = pet.visualPosition.value
   const { width, height } = pet.size.value
-  // 脚底锚点跟随命中层当前坐标的底边，支持任意区域悬浮与浮空巡逻；
-  // 仅限制不超过视口底部安全地面线（默认停靠栏/自由落点贴底时仍自动对齐）。
+  // 脚底锚点跟随命中层当前坐标的底边，支持任意区域悬浮与任意高度散步；
+  // 仅限制不超过视口底部安全地面线，不强制贴底。
   const anchorY = Math.min(ground, y + height)
   return { x: (pet.canvasMotion.patrolX ?? x) + width / 2, y: anchorY }
 }
@@ -289,7 +289,7 @@ function finishLiftExternal() {
  * 还原服务端状态。
  *
  * 只恢复服务端独有的睡着/被子状态；x / y / facing / scale 有意以本地为准：
- * - x / y 由本地已保存位置、当前视口、停靠栏/巡逻轨道与命中层共同约束，直接套用服务端坐标
+ * - x / y 由本地已保存位置、当前视口、自由移动轨道与命中层共同约束，直接套用服务端坐标
  *   可能越界、脱离巡逻轨道或与命中层脱节；
  * - facing 由本地 WalkController 的实时朝向驱动，旧朝向回放会造成转向抽动；
  * - scale 以用户本地偏好（localStorage）为最高优先级，服务端旧值不得覆盖；

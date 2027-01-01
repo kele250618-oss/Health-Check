@@ -116,7 +116,7 @@ export const XIAO_XI_WARDROBE_BASELINE_Y = 300
 
 /** 8 帧「招手」动作：与 4 套穿搭同源换色，Canvas 用 8×1 条图，DOM 降级用逐帧 320 图。 */
 export const XIAO_XI_WAVE_FRAME_COUNT = 8
-export const XIAO_XI_WAVE_FRAME_MS = 140
+export const XIAO_XI_WAVE_FRAME_MS = 1000 / 6
 export const XIAO_XI_WAVE_CELL_SIZE = 200
 export const XIAO_XI_WAVE_STRIP_WIDTH = XIAO_XI_WAVE_CELL_SIZE * XIAO_XI_WAVE_FRAME_COUNT
 export const XIAO_XI_WAVE_STRIP_HEIGHT = XIAO_XI_WAVE_CELL_SIZE

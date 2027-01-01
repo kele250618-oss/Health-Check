@@ -2,15 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowDown, ArrowRight, Brush, Calendar, Close, Pointer, Promotion, Refresh, Sunny, Trophy } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowRight, Brush, Calendar, Check, Close, Pointer, Promotion, Refresh, Search, Sunny, Timer, Trophy } from '@element-plus/icons-vue'
 import { useAssistantCompanion } from '@/composables/useAssistantCompanion'
 import { useAssistantSkin } from '@/composables/useAssistantSkin'
 import { useXiaoXiPet } from '@/composables/useXiaoXiPet'
 import type { CompanionTopic } from '@/utils/assistantCompanion'
-import {
-  ASSISTANT_PET_DOCK_HEIGHT,
-  resolvePetMascotState,
-} from '@/utils/assistantWardrobe'
+import { resolvePetMascotState } from '@/utils/assistantWardrobe'
 import { ApiError } from '@/api/http'
 import {
   ASSISTANT_CHAT_DISCLAIMER,
@@ -37,7 +34,7 @@ import { chatExpression, type ChatExpression } from '@/pet/chatExpression'
 import type { XiaoXiActionFlowId } from '@/config/xiaoxiActionFlow'
 import { onXiaoXiPetEvent, type XiaoXiPetExternalEvent } from '@/utils/xiaoXiPetBus'
 import {
-  ASSISTANT_AUTO_COLLAPSE_MS,
+  ASSISTANT_COLLAPSE_DELAY_OPTIONS,
   ASSISTANT_GREETING_DND_STORAGE_KEY,
   ASSISTANT_GREETING_DURATION,
   assistantSourceLabel,
@@ -48,14 +45,26 @@ import {
   currentDateKey,
   formatAssistantTime,
   isAssistantGreetingMutedToday,
+  loadAssistantCollapseDelay,
   muteAssistantGreetingToday,
+  normalizeAssistantCollapseDelay,
   preloadAssistantMascots,
   preloadAssistantPetMascots,
+  resolveAssistantCollapseDelayMs,
   resolveAssistantMascotState,
+  saveAssistantCollapseDelay,
+  type AssistantCollapseDelay,
   type AssistantMascotState,
   type AssistantSummaryStatus,
   type AssistantWeatherStatus,
 } from '@/utils/assistant'
+import {
+  geolocationPermissionGranted,
+  getUserLocationFix,
+  onUserLocationFix,
+  readBrowserLocationFix,
+  setUserLocationFix,
+} from '@/utils/userLocation'
 
 const route = useRoute()
 const router = useRouter()
@@ -75,7 +84,67 @@ interface ChatMessage {
   safetyGuidance?: string | null
 }
 
+/** 单条历史对话记录（一轮问答），保存在本机用于在标题栏横向查看、搜索与单条删除。 */
+interface ChatHistoryRecord {
+  id: string
+  question: string
+  answer: string
+  createdAt: number
+  expression?: ChatExpression
+  source?: string
+  aiGenerated?: boolean
+  disclaimer?: string
+  safetyGuidance?: string | null
+}
+
 const CHAT_HISTORY_MESSAGES = 16
+const CHAT_HISTORY_STORAGE_KEY = 'xiaoxi.chat.history.v1'
+const CHAT_HISTORY_MAX_RECORDS = 30
+const CHAT_HISTORY_DRAG_THRESHOLD = 4
+const CHAT_EMOTIONS = ['neutral', 'happy', 'angry', 'sad', 'surprised'] as const
+
+function normalizeChatHistoryRecord(value: unknown): ChatHistoryRecord | null {
+  if (!value || typeof value !== 'object') return null
+  const item = value as Record<string, unknown>
+  if (typeof item.id !== 'string' || !item.id.trim()) return null
+  if (typeof item.question !== 'string' || !item.question.trim()) return null
+  if (typeof item.answer !== 'string' || !item.answer.trim()) return null
+  const createdAt = typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) ? item.createdAt : 0
+  let expression: ChatExpression | undefined
+  if (item.expression && typeof item.expression === 'object') {
+    const raw = item.expression as Record<string, unknown>
+    if (CHAT_EMOTIONS.includes(raw.emotion as (typeof CHAT_EMOTIONS)[number])
+      && (raw.intensity === 1 || raw.intensity === 2 || raw.intensity === 3)) {
+      expression = { emotion: raw.emotion as ChatExpression['emotion'], intensity: raw.intensity }
+    }
+  }
+  return {
+    id: item.id.slice(0, 80),
+    question: item.question.trim().slice(0, 500),
+    answer: item.answer.slice(0, 8000),
+    createdAt,
+    expression,
+    source: typeof item.source === 'string' ? item.source.slice(0, 32) : undefined,
+    aiGenerated: typeof item.aiGenerated === 'boolean' ? item.aiGenerated : undefined,
+    disclaimer: typeof item.disclaimer === 'string' ? item.disclaimer.slice(0, 200) : undefined,
+    safetyGuidance: typeof item.safetyGuidance === 'string' ? item.safetyGuidance.slice(0, 1000) : null,
+  }
+}
+
+function readChatHistoryRecords(): ChatHistoryRecord[] {
+  try {
+    const raw = window.localStorage.getItem(CHAT_HISTORY_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .map((item) => normalizeChatHistoryRecord(item))
+      .filter((item): item is ChatHistoryRecord => item !== null)
+      .slice(0, CHAT_HISTORY_MAX_RECORDS)
+  } catch {
+    return []
+  }
+}
 
 const visible = ref(false)
 const weather = ref<AssistantWeatherView | null>(null)
@@ -89,7 +158,33 @@ const moodLoading = ref(false)
 const moodError = ref('')
 const selectedMood = ref<AssistantMoodTag | null>(null)
 const chatMessages = ref<ChatMessage[]>([])
+const chatHistoryRecords = ref<ChatHistoryRecord[]>(readChatHistoryRecords())
+const chatHistoryQuery = ref('')
+const chatHistoryStripRef = ref<HTMLElement | null>(null)
+const chatHistoryDragging = ref(false)
+const activeHistoryRecordId = ref<string | null>(null)
+const filteredChatHistory = computed(() => {
+  const keyword = chatHistoryQuery.value.trim().toLowerCase()
+  if (!keyword) return chatHistoryRecords.value
+  return chatHistoryRecords.value.filter((record) =>
+    record.question.toLowerCase().includes(keyword) || record.answer.toLowerCase().includes(keyword),
+  )
+})
+let chatHistoryDragState: {
+  pointerId: number
+  startX: number
+  startScrollLeft: number
+  moved: boolean
+} | null = null
+let chatHistorySuppressClick = false
+let chatHistoryRecordSeq = 0
 const chatDraft = ref('')
+/** 示例问题区块隐藏后，底部对话容器向上接管的高度（首帧兜底，渲染后会读取真实高度）。 */
+const CHAT_SAMPLES_SLOT_FALLBACK_HEIGHT = 89
+/** 示例问题是否展开：本次打开抽屉尚未提问时默认展开（含本地存有历史记录但当前无对话的场景），可由标题旁箭头手动收起。 */
+const chatSamplesOpen = ref(true)
+/** 示例问题区块实测高度：隐藏后由下方对话容器接管，保证容器顶边不回退到原示例条下方。 */
+const chatSamplesSlotHeight = ref(CHAT_SAMPLES_SLOT_FALLBACK_HEIGHT)
 const chatLoading = ref(false)
 const chatError = ref('')
 const chatPendingText = ref('')
@@ -98,13 +193,14 @@ const chatMessagesRef = ref<HTMLElement | null>(null)
 const chatStreamRef = ref<HTMLElement | null>(null)
 const chatInputRef = ref<HTMLTextAreaElement | null>(null)
 const chatDockRef = ref<HTMLElement | null>(null)
+const chatSamplesRef = ref<HTMLElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
-/** 对话输入框：默认单行（rows=1），随输入字数/换行自动增高，超过上限后在框内滚动。 */
+/** 输入框：默认单行（rows=1），随输入字数/换行自动增高，超过上限后在框内滚动。 */
 const CHAT_INPUT_MIN_HEIGHT = 34
 const CHAT_INPUT_MAX_HEIGHT = 132
-/** 「对话问答」容器（底部停靠区）：默认紧凑高度；有对话时自动弹开；可整体上下缩放。 */
+/** 「对话问答」容器（底部停靠区）：最小时保留紧凑标题/记录条 + 单行输入框，并给下移后的拖拽条留出空间。 */
 const CHAT_DOCK_MIN_HEIGHT = 104
-/** 默认空闲紧凑高度：刚好容纳标题 + 单行输入（内嵌发送按钮）+ 字数统计，避免输入区上方留白。 */
+/** 默认空闲紧凑高度：下移后的拖拽条 + 垂直居中的标题与历史记录条 + 单行输入框，收起后不留大段空白。 */
 const CHAT_DOCK_DEFAULT_HEIGHT = 112
 /** 输入文字（尚未发送）时小幅抬升到的高度，只显示一行小占位，不挤占其他功能卡片。 */
 const CHAT_DOCK_COMPOSE_HEIGHT = 220
@@ -114,8 +210,8 @@ const CHAT_DOCK_MAX_HEIGHT = 560
 const CHAT_DOCK_RESIZE_STEP = 16
 /** 收缩到该高度以下进入紧凑态：隐藏快捷推荐问题与提示语，只保留对话输入框。 */
 const CHAT_DOCK_COMPACT_THRESHOLD = 210
-/** 常规视口给功能卡片保留的最小高度，短屏按比例留出空间。 */
-const CHAT_BODY_MIN_HEIGHT = 120
+/** 常规视口留给上方滚动区的内容高度：只需露出顶部第一条动态问候，其余高度全部让给展开后的对话容器。 */
+const CHAT_BODY_MIN_HEIGHT = 76
 const CHAT_DOCK_STORAGE_KEY = 'xiaoxi.chat.dockHeight.v1'
 function readChatDockHeight(): number {
   try {
@@ -147,12 +243,23 @@ const chatComposing = computed(() => chatDraft.value.trim().length > 0)
 const chatDockComposing = computed(() => chatComposing.value && !hasConversation.value)
 /** 对话面板处于展开态：只有真正开始对话（发送/思考/回复）才展开并挤开其余功能。 */
 const chatDockActive = computed(() => hasConversation.value)
+/** 示例问题实际显隐：提问思考中立即隐藏，成功后继续保持隐藏；空会话/清空后可重新展开。 */
+const showChatSamples = computed(() => chatSamplesOpen.value && !chatLoading.value)
+/** 空闲态隐藏示例问题时，把示例问题让出的高度补给对话容器，使对话容器顶边停在原示例条上沿。 */
+const chatSamplesCompensation = computed(() =>
+  !showChatSamples.value && !chatDockActive.value ? chatSamplesSlotHeight.value : 0,
+)
 /** 面板处于输入/对话活跃态（用于暂停空闲收起、保留手动拖拽高度）。 */
 const chatDockEngaged = computed(() => chatDockActive.value || chatComposing.value)
 // 视口变化只限制当前显示高度，旋转回竖屏后恢复拖动设置。
-const chatDockBaseHeight = computed(() => Math.min(chatDockHeight.value, chatDockMaxHeight.value))
+const chatDockBaseHeight = computed(() => {
+  const maxBase = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value - chatSamplesCompensation.value)
+  return Math.min(chatDockHeight.value, maxBase)
+})
+/** 实际渲染高度：隐藏示例条后向上补足示例条原高度，避免对话容器停留在底部留下一块空白。 */
+const chatDockDisplayHeight = computed(() => chatDockBaseHeight.value + chatSamplesCompensation.value)
 const chatDockCompact = computed(() =>
-  chatDockBaseHeight.value < CHAT_DOCK_COMPACT_THRESHOLD
+  chatDockDisplayHeight.value < CHAT_DOCK_COMPACT_THRESHOLD
   || (chatDockActive.value && chatDockMaxHeight.value < CHAT_DOCK_EXPANDED_HEIGHT),
 )
 /** 输入文字触发自动弹开前的高度，清空草稿后恢复到用户原来的拖拽高度。 */
@@ -183,9 +290,19 @@ let greetingStartedAt = 0
 let greetingRemaining = ASSISTANT_GREETING_DURATION
 let autoCollapseTimer: number | undefined
 let loadingAll: Promise<void> | null = null
+let stopLocationListener: (() => void) | undefined
 let lastLoadedAt = 0
 const muted = ref(isAssistantGreetingMutedToday())
 let mutedInMemory = ''
+/** 自动收起时间偏好：10s（默认）/ 30s / 1min / 常驻桌面；本机持久化。 */
+const autoCollapseDelay = ref<AssistantCollapseDelay>(loadAssistantCollapseDelay())
+const collapseMenuOpen = ref(false)
+const collapseControlRef = ref<HTMLElement | null>(null)
+const autoCollapseDelayOption = computed(() =>
+  ASSISTANT_COLLAPSE_DELAY_OPTIONS.find((option) => option.value === autoCollapseDelay.value)
+  ?? ASSISTANT_COLLAPSE_DELAY_OPTIONS[0],
+)
+const autoCollapseDelayHint = computed(() => autoCollapseDelayOption.value.description)
 function remindersMuted(): boolean {
   return mutedInMemory === currentDateKey() || isAssistantGreetingMutedToday()
 }
@@ -196,7 +313,8 @@ const companionActions = [
   { topic: 'progress', label: '达标', icon: Trophy },
 ] as const
 /**
- * 用户可见的表情互动入口：复用行动流库的四条整段动画（轻柔招呼 / 开心喜乐 / 认真提醒 / 低落难过）。
+ * 用户可见的表情互动入口：复用行动流库的四条整段动画（招手 / 开心喜乐 / 认真提醒 / 低落难过）。
+ * 「招呼」使用按当前穿搭绑定 8 帧变体的 wave 行动流，避免 4 帧轻柔招呼固定素材在设置区产生服装/比例不一致。
  * 播放期间由行动流状态机锁定按钮，播完回到当前穿搭待机；不改变穿搭、位置与巡逻状态。
  */
 const emotionActions: ReadonlyArray<{
@@ -205,7 +323,7 @@ const emotionActions: ReadonlyArray<{
   icon: string
   hint: string
 }> = [
-  { id: 'neutral_wave', label: '招呼', icon: '👋', hint: '轻柔招呼' },
+  { id: 'wave', label: '招呼', icon: '👋', hint: '招手' },
   { id: 'happy', label: '开心', icon: '😄', hint: '开心喜乐' },
   { id: 'angry_pout', label: '生气', icon: '😤', hint: '认真提醒（可爱生气）' },
   { id: 'sad', label: '难过', icon: '😢', hint: '低落难过' },
@@ -328,7 +446,7 @@ const displayMascotState = computed<AssistantMascotState>(() =>
 const proactiveGreeting = computed(() =>
   buildAssistantProactiveGreeting({ weather: weather.value, summary: summary.value }),
 )
-/** 互动/提醒弹层锚定在桌宠当前位置（含安全停靠栏与归边箭头），并钳制在视口内。 */
+/** 互动/提醒弹层锚定在桌宠当前位置（任意高度与归边箭头），并钳制在视口内。 */
 const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, string> => {
   const viewport = pet.viewport.value
   const width = Math.min(292, Math.max(160, viewport.width - 12))
@@ -359,7 +477,7 @@ const greetingBubbleStyle = computed<Record<string, string>>((): Record<string, 
     width: `${width}px`,
   }
 })
-/** 仅问答请求进行中暂停空闲倒计时，避免思考过程被收起打断；仅聚焦或留有未发送草稿时，无交互满 10 秒仍会收回侧边栏。 */
+/** 仅问答请求进行中暂停空闲倒计时，避免思考过程被收起打断；仅聚焦或留有未发送草稿时，无交互满所选收起时间仍会收回侧边栏。 */
 const autoCollapsePaused = computed(() => chatLoading.value)
 const percent = computed(() => completionPercent(summary.value))
 const temperatureText = computed(() => (weather.value?.temperature ? `${weather.value.temperature}°` : '—'))
@@ -372,7 +490,7 @@ function clearAutoCollapseTimer(): void {
 }
 
 // 手动运动休闲/休息模式、正在播放的固定帧预设与任何进行中的行动流（如 loop:true 的元气应援）
-// 不因 10 秒空闲归边而中断；切回自动跟随、结束手动模式或行动流回 idle 后才恢复空闲归边计时。
+// 不因空闲归边而中断；切回自动跟随、结束手动模式或行动流回 idle 后才恢复空闲归边计时。
 const persistentLoopVisible = computed(() =>
   !visible.value && (
     pet.activityMode.value !== null
@@ -382,23 +500,49 @@ const persistentLoopVisible = computed(() =>
 )
 watch(persistentLoopVisible, () => scheduleAutoCollapse())
 
+function toggleCollapseMenu(): void {
+  collapseMenuOpen.value = !collapseMenuOpen.value
+  if (collapseMenuOpen.value) {
+    clearAutoCollapseTimer()
+  } else {
+    scheduleAutoCollapse()
+  }
+}
+
+function selectCollapseDelay(value: AssistantCollapseDelay): void {
+  const normalized = normalizeAssistantCollapseDelay(value)
+  autoCollapseDelay.value = normalized
+  saveAssistantCollapseDelay(normalized)
+  collapseMenuOpen.value = false
+  clearAutoCollapseTimer()
+  scheduleAutoCollapse()
+}
+
 function scheduleAutoCollapse(): void {
   clearAutoCollapseTimer()
+  const delayMs = resolveAssistantCollapseDelayMs(autoCollapseDelay.value)
+  // 「常驻桌面」不自动收起；展开收起时间选项时也暂停计时，等选择或关闭菜单后再重新计时。
+  if (delayMs <= 0 || collapseMenuOpen.value) {
+    return
+  }
   // 持续演示循环、自动/手动散步、右键菜单/闹钟打开、拖动或主动隐藏时不自动归边。
   if (persistentLoopVisible.value || pet.autoCollapseSuppressed.value || pet.hidden.value || pet.menuOpen.value || pet.alarmDialogOpen.value) {
     return
   }
-  // 悬停/聚焦问候气泡也属于互动，暂停 10 秒归边倒计时。
+  // 悬停/聚焦问候气泡也属于互动，暂停归边倒计时。
   if (pet.edgeTab.value || pet.dragging.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
     return
   }
   autoCollapseTimer = window.setTimeout(() => {
     autoCollapseTimer = undefined
+    if (collapseMenuOpen.value || resolveAssistantCollapseDelayMs(autoCollapseDelay.value) <= 0) {
+      return
+    }
     if (persistentLoopVisible.value || pet.dragging.value || pet.menuOpen.value || pet.alarmDialogOpen.value || (visible.value && autoCollapsePaused.value) || (greetingVisible.value && greetingPaused.value)) {
       return
     }
     collapseToEdge()
-  }, ASSISTANT_AUTO_COLLAPSE_MS)
+  }, delayMs)
 }
 
 /**
@@ -410,13 +554,6 @@ function syncDockedBodyClass(open: boolean): void {
     return
   }
   document.body.classList.toggle('assistant-docked-open', open)
-}
-/** 散步模式：给主内容底部让出安全停靠栏高度，避免桌宠与分数/表格/主按钮重叠。 */
-function syncPetDockClass(active: boolean): void {
-  if (typeof document === 'undefined') {
-    return
-  }
-  document.body.classList.toggle('assistant-patrol-on', active)
 }
 const weekText = computed(() => summary.value?.weekProgress?.completionRateText || '暂无到期任务')
 const trainingLoadText = computed(() => {
@@ -435,15 +572,43 @@ function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback
 }
 
-async function loadWeather(): Promise<void> {
+let weatherRequestSeq = 0
+
+/**
+ * 天气查询中心：优先使用已授权的浏览器实时定位（仅内存保存，不写入本地存储），
+ * 否则复用附近运动场所页刚定位到的坐标；没有可用定位时回退默认校园城市 adcode。
+ */
+async function resolveWeatherLocation(refreshLocation: boolean) {
+  const existing = getUserLocationFix()
+  if (!refreshLocation && existing) return existing
+  if (await geolocationPermissionGranted()) {
+    const fresh = await readBrowserLocationFix()
+    if (fresh) {
+      if (!existing || existing.longitude !== fresh.longitude || existing.latitude !== fresh.latitude) {
+        setUserLocationFix(fresh, { notify: false })
+      }
+      return fresh
+    }
+  }
+  return existing
+}
+
+async function loadWeather(refreshLocation = false): Promise<void> {
+  const seq = ++weatherRequestSeq
   weatherLoading.value = true
   weatherError.value = ''
   try {
-    weather.value = await fetchAssistantWeather(ASSISTANT_DEFAULT_ADCODE)
+    const location = await resolveWeatherLocation(refreshLocation)
+    const next = location
+      ? await fetchAssistantWeather(ASSISTANT_DEFAULT_ADCODE, location)
+      : await fetchAssistantWeather(ASSISTANT_DEFAULT_ADCODE)
+    if (seq !== weatherRequestSeq) return
+    weather.value = next
   } catch (error) {
+    if (seq !== weatherRequestSeq) return
     weatherError.value = errorMessage(error, '天气加载失败，请稍后重试')
   } finally {
-    weatherLoading.value = false
+    if (seq === weatherRequestSeq) weatherLoading.value = false
   }
 }
 
@@ -485,7 +650,7 @@ async function refreshAll(force = false): Promise<void> {
   if (!force && lastLoadedAt > 0 && Date.now() - lastLoadedAt < 30_000) {
     return
   }
-  loadingAll = Promise.all([loadWeather(), loadSummary()]).then(() => {
+  loadingAll = Promise.all([loadWeather(force), loadSummary()]).then(() => {
     lastLoadedAt = Date.now()
   }).finally(() => { loadingAll = null })
   return loadingAll
@@ -539,9 +704,10 @@ function togglePanel(): void {
   visible.value = !visible.value
 }
 
-/** 空闲倒计时结束或需要彻底贴边时：收为右侧边缘箭头（散步时停在当前停靠带高度）。 */
+/** 空闲倒计时结束或需要彻底贴边时：收为右侧边缘箭头（按桌宠当前脚底高度对齐）。 */
 function collapseToEdge(): void {
   clearAutoCollapseTimer()
+  collapseMenuOpen.value = false
   dismissGreeting()
   pet.collapseToEdge()
   visible.value = false
@@ -549,11 +715,12 @@ function collapseToEdge(): void {
 
 /**
  * 手动关闭（关闭按钮 / 点击面板外 / Esc / 路由跳转）：
- * 普通模式下回到用户放置的原始站位；开启散步时回到安全停靠栏原横坐标继续散步；
- * 关闭后保留可拖动、可互动的动画角色精灵并重新开始 10 秒空闲计时（散步时不归边）。
+ * 普通模式下回到用户放置的原始站位；开启散步时回到当前巡逻点继续散步；
+ * 关闭后保留可拖动、可互动的动画角色精灵并重新开始空闲计时（常驻桌面时不自动归边）。
  */
 function closePanel(): void {
   clearAutoCollapseTimer()
+  collapseMenuOpen.value = false
   dismissGreeting()
   pet.touch()
   pet.returnFromEdge()
@@ -562,10 +729,18 @@ function closePanel(): void {
 
 /** 点击面板外任意位置（含键盘触发的 click）关闭面板；面板内部点击不受影响。 */
 function handleOutsidePanelInteract(event: Event): void {
+  const target = event.target
+  // 收起时间菜单独立于面板：点击菜单外任意位置先关闭菜单并恢复倒计时，再按原逻辑判断是否关闭面板。
+  if (
+    collapseMenuOpen.value
+    && !(collapseControlRef.value && target instanceof Node && collapseControlRef.value.contains(target))
+  ) {
+    collapseMenuOpen.value = false
+    scheduleAutoCollapse()
+  }
   if (!visible.value) {
     return
   }
-  const target = event.target
   if (panelRef.value && target instanceof Node && panelRef.value.contains(target)) {
     return
   }
@@ -791,6 +966,141 @@ function onChatDockTransitionEnd(event: TransitionEvent): void {
   }
 }
 
+function persistChatHistoryRecords(): void {
+  try {
+    window.localStorage.setItem(CHAT_HISTORY_STORAGE_KEY, JSON.stringify(chatHistoryRecords.value))
+  } catch {
+    /* 忽略存储异常，历史记录仍保留在当前会话内存中 */
+  }
+}
+
+function saveChatHistoryRecord(record: Omit<ChatHistoryRecord, 'id' | 'createdAt'>): void {
+  const entry: ChatHistoryRecord = {
+    ...record,
+    id: `chat-${Date.now().toString(36)}-${++chatHistoryRecordSeq}`,
+    createdAt: Date.now(),
+  }
+  chatHistoryRecords.value = [entry, ...chatHistoryRecords.value].slice(0, CHAT_HISTORY_MAX_RECORDS)
+  activeHistoryRecordId.value = entry.id
+  persistChatHistoryRecords()
+}
+
+function openChatHistoryRecord(record: ChatHistoryRecord): void {
+  if (chatLoading.value) return
+  chatRequestSeq += 1
+  pet.finishChatRequest()
+  resetChatCopyFeedback()
+  chatError.value = ''
+  chatPendingText.value = ''
+  chatRetryText.value = ''
+  chatMessageSeq += 2
+  chatSamplesOpen.value = false
+  chatMessages.value = [
+    {
+      id: chatMessageSeq - 1,
+      role: 'user',
+      content: record.question,
+    },
+    {
+      id: chatMessageSeq,
+      role: 'assistant',
+      content: record.answer,
+      expression: record.expression,
+      source: record.source,
+      aiGenerated: record.aiGenerated,
+      disclaimer: record.disclaimer || ASSISTANT_CHAT_DISCLAIMER,
+      safetyGuidance: record.safetyGuidance,
+    },
+  ]
+  activeHistoryRecordId.value = record.id
+  void nextTick(scrollChatToBottom)
+}
+
+function deleteChatHistoryRecord(recordId: string): void {
+  const next = chatHistoryRecords.value.filter((record) => record.id !== recordId)
+  if (next.length === chatHistoryRecords.value.length) return
+  chatHistoryRecords.value = next
+  persistChatHistoryRecords()
+  if (activeHistoryRecordId.value === recordId) {
+    resetChatConversation()
+  }
+}
+
+function onChatHistoryPointerDown(event: PointerEvent): void {
+  if (event.button > 0) return
+  const el = chatHistoryStripRef.value
+  if (!el) return
+  chatHistorySuppressClick = false
+  const pointerId = event.pointerId ?? 0
+  chatHistoryDragState = {
+    pointerId,
+    startX: event.clientX,
+    startScrollLeft: el.scrollLeft,
+    moved: false,
+  }
+  // 不在 pointerdown 时立即捕获指针：捕获后 mouseup/click 会重定向到记录条容器，导致点击记录按钮无法打开对话。
+  // 等 pointermove 超过拖动阈值、真正开始横向拖动时再 setPointerCapture。
+}
+
+function onChatHistoryPointerMove(event: PointerEvent): void {
+  const state = chatHistoryDragState
+  if (!state || (event.pointerId ?? 0) !== state.pointerId) return
+  const deltaX = event.clientX - state.startX
+  if (!state.moved && Math.abs(deltaX) > CHAT_HISTORY_DRAG_THRESHOLD) {
+    state.moved = true
+    chatHistoryDragging.value = true
+    const strip = chatHistoryStripRef.value
+    if (strip && typeof strip.setPointerCapture === 'function' && event.pointerId !== undefined) {
+      try {
+        strip.setPointerCapture(event.pointerId)
+      } catch {
+        /* 忽略不支持指针捕获的环境 */
+      }
+    }
+  }
+  if (!state.moved) return
+  if (event.cancelable) event.preventDefault()
+  const el = chatHistoryStripRef.value
+  if (el) {
+    el.scrollLeft = state.startScrollLeft - deltaX
+  }
+}
+
+function endChatHistoryDrag(event?: PointerEvent): void {
+  const state = chatHistoryDragState
+  if (!state) return
+  if (event && (event.pointerId ?? 0) !== state.pointerId) return
+  if (state.moved) {
+    chatHistorySuppressClick = true
+  }
+  const el = chatHistoryStripRef.value
+  if (el && typeof el.releasePointerCapture === 'function' && event?.pointerId !== undefined) {
+    try {
+      el.releasePointerCapture(event.pointerId)
+    } catch {
+      /* 忽略指针捕获释放异常 */
+    }
+  }
+  chatHistoryDragState = null
+  chatHistoryDragging.value = false
+}
+
+function onChatHistoryClickCapture(event: MouseEvent): void {
+  if (!chatHistorySuppressClick) return
+  chatHistorySuppressClick = false
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+function onChatHistoryWheel(event: WheelEvent): void {
+  const el = chatHistoryStripRef.value
+  if (!el || el.scrollWidth <= el.clientWidth) return
+  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+  if (!delta) return
+  el.scrollLeft += delta
+  event.preventDefault()
+}
+
 async function sendChatMessage(rawText: string): Promise<void> {
   const text = rawText.trim()
   if (!text || chatLoading.value) {
@@ -806,10 +1116,17 @@ async function sendChatMessage(rawText: string): Promise<void> {
   pet.triggerChatSubmit(text)
   void nextTick(scrollChatToBottom)
   try {
-    const response = await sendAssistantChat({ message: text, history })
+    const locatedAdcode = weather.value?.located ? weather.value.adcode : undefined
+    const response = await sendAssistantChat({
+      message: text,
+      history,
+      ...(locatedAdcode ? { adcode: locatedAdcode } : {}),
+    })
     if (seq !== chatRequestSeq) {
       return
     }
+    const expression = response.emotion || response.source === 'SAFETY' ? chatExpression(response) : undefined
+    const disclaimer = response.disclaimer || ASSISTANT_CHAT_DISCLAIMER
     chatMessages.value.push(
       {
         id: ++chatMessageSeq,
@@ -820,13 +1137,24 @@ async function sendChatMessage(rawText: string): Promise<void> {
         id: ++chatMessageSeq,
         role: 'assistant',
         content: response.reply,
-        expression: response.emotion || response.source === 'SAFETY' ? chatExpression(response) : undefined,
+        expression,
         source: response.source,
         aiGenerated: response.aiGenerated,
-        disclaimer: response.disclaimer || ASSISTANT_CHAT_DISCLAIMER,
+        disclaimer,
         safetyGuidance: response.safetyGuidance,
       },
     )
+    saveChatHistoryRecord({
+      question: text,
+      answer: response.reply,
+      expression,
+      source: response.source,
+      aiGenerated: response.aiGenerated,
+      disclaimer,
+      safetyGuidance: response.safetyGuidance,
+    })
+    // 提问完成后示例问题保持隐藏，仅保留对话框标题旁的折叠箭头按需再展开。
+    chatSamplesOpen.value = false
     // 对话时桌宠画布隐藏，表情在本条回复上播放，避免旧关键词逻辑把关心误播成应援。
     if (response.source === 'SAFETY' || !response.emotion) {
       pet.triggerChatResponse(response.reply, { source: response.source })
@@ -874,20 +1202,42 @@ function persistChatDockHeight(): void {
   }
 }
 
-/** 根据抽屉实际可用高度计算对话问答容器的最大高度。 */
+/** 在示例问题仍渲染时读取真实高度并缓存，隐藏后用于给对话容器补足高度。 */
+function measureChatSamplesSlot(): void {
+  const height = chatSamplesRef.value?.offsetHeight ?? 0
+  if (height > 0) {
+    chatSamplesSlotHeight.value = height
+  }
+}
+
+/** 标题旁的折叠箭头：展开/收起示例问题；示例问题让出的空间由对话容器自动补齐。 */
+function toggleChatSamples(): void {
+  if (chatLoading.value) return
+  measureChatSamplesSlot()
+  chatSamplesOpen.value = !chatSamplesOpen.value
+  void nextTick(() => {
+    measureChatSamplesSlot()
+    syncChatDockHeightBounds()
+    if (chatDockActive.value && !chatDockManualHeight) {
+      chatDockHeight.value = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value)
+    }
+    autoResizeChatInput()
+  })
+}
+
+/** 根据抽屉实际可用高度计算对话问答容器的最大高度（示例问题展开时一并扣除其占用）。 */
 function measureChatDockMaxHeight(): number {
   const dock = chatDockRef.value
   const panel = dock?.closest('.xiaoxi-panel') as HTMLElement | null
   if (panel && panel.clientHeight > 0) {
     const head = panel.querySelector<HTMLElement>('.xiaoxi-panel__head')
     const foot = panel.querySelector<HTMLElement>('.xiaoxi-panel__foot')
-    const chrome = (head?.offsetHeight ?? 0) + (foot?.offsetHeight ?? 0)
+    const samples = panel.querySelector<HTMLElement>('.xiaoxi-chat-samples')
+    const chrome = (head?.offsetHeight ?? 0) + (foot?.offsetHeight ?? 0) + (samples?.offsetHeight ?? 0)
     const bodyMin = Math.min(CHAT_BODY_MIN_HEIGHT, Math.floor(panel.clientHeight / 4))
     const available = panel.clientHeight - chrome - bodyMin
-    return Math.max(
-      CHAT_DOCK_MIN_HEIGHT,
-      Math.min(CHAT_DOCK_MAX_HEIGHT, Math.floor(available)),
-    )
+    // 真实布局可用高度超过 560 时不再截断：对话完成后容器占满问候区以下的抽屉空间。
+    return Math.max(CHAT_DOCK_MIN_HEIGHT, Math.floor(available))
   }
   return CHAT_DOCK_MAX_HEIGHT
 }
@@ -970,15 +1320,16 @@ function unbindChatViewport(): void {
 function normalizeIdleChatDockHeight(): void {
   if (!chatDockEngaged.value && chatDockHeight.value > CHAT_DOCK_DEFAULT_HEIGHT) {
     chatDockHeight.value = CHAT_DOCK_DEFAULT_HEIGHT
+    persistChatDockHeight()
   }
 }
 
-/** 有对话时展开为大面积对话面板；仅输入草稿时只小幅抬升。 */
+/** 有对话时展开为问候区以下全部可用高度；仅输入草稿时只小幅抬升。 */
 function expandChatDockForActive(): void {
   const max = measureChatDockMaxHeight()
   chatDockMaxHeight.value = max
   const target = chatDockActive.value
-    ? Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+    ? Math.max(CHAT_DOCK_MIN_HEIGHT, max)
     : Math.min(max, CHAT_DOCK_COMPOSE_HEIGHT)
   if (chatDockHeight.value < target) {
     chatDockHeight.value = target
@@ -1013,11 +1364,13 @@ function onChatDockResizeStart(event: PointerEvent): void {
   event.preventDefault()
   const maxHeight = measureChatDockMaxHeight()
   chatDockMaxHeight.value = maxHeight
-  const measured = chatDockRef.value?.getBoundingClientRect().height || chatDockHeight.value
+  const offset = chatSamplesCompensation.value
+  const maxLogical = Math.max(CHAT_DOCK_MIN_HEIGHT, maxHeight - offset)
+  const measured = chatDockRef.value?.getBoundingClientRect().height || chatDockDisplayHeight.value
   chatDockResizeState = {
     pointerId: event.pointerId ?? 0,
     startY: event.clientY,
-    startHeight: measured,
+    startHeight: Math.min(maxLogical, Math.max(CHAT_DOCK_MIN_HEIGHT, Math.round(measured - offset))),
     maxHeight,
   }
   chatDockResizing.value = true
@@ -1091,21 +1444,31 @@ function retryChat(): void {
   }
 }
 
-function clearChat(): void {
+function resetChatConversation(): void {
   chatRequestSeq += 1
   pet.finishChatRequest()
   resetChatCopyFeedback()
   chatMessages.value = []
+  activeHistoryRecordId.value = null
   chatDraft.value = ''
   chatError.value = ''
   chatPendingText.value = ''
   chatRetryText.value = ''
   chatLoading.value = false
+  // 当前没有进行中的对话时，重新打开抽屉回到“示例问题默认展开”的初始状态；有对话/查看历史记录时保持提问后的隐藏态。
+  chatSamplesOpen.value = !hasConversation.value && !activeHistoryRecordId.value
   void nextTick(() => {
     if (!hasConversation.value) {
       setChatDockHeight(CHAT_DOCK_DEFAULT_HEIGHT, measureChatDockMaxHeight())
     }
   })
+}
+
+function clearChat(): void {
+  chatHistoryRecords.value = []
+  chatHistoryQuery.value = ''
+  persistChatHistoryRecords()
+  resetChatConversation()
 }
 
 function clearGreetingTimer(): void {
@@ -1150,7 +1513,7 @@ function resumeGreetingCountdown(): void {
   startGreetingCountdown(greetingRemaining)
 }
 
-/** 悬停/聚焦问候气泡时暂停问候倒计时与 10 秒归边倒计时；移出/失焦后恢复。 */
+/** 悬停/聚焦问候气泡时暂停问候倒计时与空闲归边倒计时；移出/失焦后恢复。 */
 function onGreetingInteractStart(): void {
   pauseGreetingCountdown()
   clearAutoCollapseTimer()
@@ -1281,6 +1644,12 @@ function patPet(options: { inline?: boolean; closePanel?: boolean } = {}): { sho
 }
 
 function handleKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && collapseMenuOpen.value) {
+    event.preventDefault()
+    collapseMenuOpen.value = false
+    scheduleAutoCollapse()
+    return
+  }
   if (event.key === 'Escape' && greetingVisible.value) {
     if (greetingRef.value?.contains(document.activeElement)) pet.focusPet()
     dismissGreeting()
@@ -1295,14 +1664,22 @@ function handleKeydown(event: KeyboardEvent): void {
 watch(visible, (open) => {
   syncDockedBodyClass(open)
   pet.touch()
+  if (!open) {
+    collapseMenuOpen.value = false
+  }
   if (open) {
     cancelCompanionTimers()
     dismissGreeting()
     greetingNow.value = new Date()
     chatDockManualHeight = false
+    // 尚未提问（当前无对话/未在查看历史记录）时，打开抽屉始终恢复示例问题，不受本机旧历史记录或上次手动收起影响。
+    if (!hasConversation.value && !activeHistoryRecordId.value) {
+      chatSamplesOpen.value = true
+    }
     bindChatViewport()
     void refreshAll()
     void nextTick(() => {
+      measureChatSamplesSlot()
       syncChatDockHeightBounds()
       normalizeIdleChatDockHeight()
       if (chatDockActive.value) {
@@ -1336,7 +1713,7 @@ watch([hasConversation, chatComposing], ([conversation, composing], [wasConversa
       chatDockHeightBeforeCompose = null
     }
     if (!chatDockManualHeight) {
-      const target = Math.min(max, CHAT_DOCK_EXPANDED_HEIGHT)
+      const target = Math.max(CHAT_DOCK_MIN_HEIGHT, max)
       if (chatDockHeight.value < target) {
         chatDockHeight.value = target
       }
@@ -1377,6 +1754,25 @@ watch(autoCollapsePaused, (paused) => {
   }
 })
 
+/**
+ * 示例问题显隐后重新按真实布局计算对话容器上限与目标高度：
+ * 发送提问时示例条被卸载，需等 DOM 更新后再测最大高度（否则会沿用示例条仍占位时的偏小上限）；
+ * 展开态点击箭头展开示例问题时，同样为示例条让出高度，收起后再平滑回弹到展开高度。
+ */
+watch(showChatSamples, () => {
+  if (!visible.value) {
+    return
+  }
+  void nextTick(() => {
+    measureChatSamplesSlot()
+    syncChatDockHeightBounds()
+    if (chatDockActive.value && !chatDockManualHeight) {
+      chatDockHeight.value = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value)
+    }
+    autoResizeChatInput()
+  })
+})
+
 watch(() => route.fullPath, () => {
   dismissGreeting()
   if (visible.value) {
@@ -1393,14 +1789,11 @@ watch(assistantSkin, (skin, oldSkin) => {
 
 /**
  * 散步开关/自动切换（宽屏默认开、窄屏默认关、减少动态效果强制关）：
- * 开启时进入底部安全停靠栏并给主内容让出 112px 底部安全区；关闭时停在当前位置恢复自由拖动。
+ * 散步不再置底停靠，也不为桌宠给主内容底部让位；桌宠在用户放置的任意位置/高度自由行走。
  */
 watch(
-  [() => pet.patrolMode.value, pet.hidden, pet.edgeTab, () => pet.patrolDockedAtBottom?.value ?? true],
-  ([on, hidden, edge, docked]) => {
-    // 仅当桌宠真正位于默认底部停靠栏巡逻（未隐藏、未收回侧边标签、也未拖到其他高度悬浮）时才保留底部停靠栏与主内容让位；
-    // 收回侧边栏 / 隐藏 / 自由悬浮后释放 112px 占位，避免底部仍留空白条与轨道。
-    syncPetDockClass(on && !hidden && !edge && docked)
+  [() => pet.patrolMode.value, pet.hidden, pet.edgeTab, visible],
+  () => {
     scheduleAutoCollapse()
   },
   { immediate: true },
@@ -1440,6 +1833,7 @@ function handleExternalPetEvent(event: XiaoXiPetExternalEvent): void {
 
 function handleWindowResize(): void {
   if (!visible.value) return
+  measureChatSamplesSlot()
   syncChatDockHeightBounds()
   void nextTick(autoResizeChatInput)
 }
@@ -1450,13 +1844,14 @@ onMounted(() => {
     preloadAssistantPetMascots()
   }
   stopPetEventBridge = onXiaoXiPetEvent(handleExternalPetEvent)
+  // 场所页定位成功后同步刷新小析天气（使用内存中共享的定位坐标）
+  stopLocationListener = onUserLocationFix(() => {
+    void loadWeather()
+  })
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleWindowResize)
   document.addEventListener('pointerdown', handleOutsidePanelInteract, true)
   document.addEventListener('click', handleOutsidePanelInteract, true)
-  syncPetDockClass(
-    pet.patrolMode.value && !pet.hidden.value && !pet.edgeTab.value && (pet.patrolDockedAtBottom?.value ?? true),
-  )
   void refreshAll()
   maybeShowGreeting()
   scheduleAutoCollapse()
@@ -1465,6 +1860,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopPetEventBridge?.()
   stopPetEventBridge = undefined
+  stopLocationListener?.()
+  stopLocationListener = undefined
   cancelCompanionTimers()
   resetChatCopyFeedback()
   chatRequestSeq += 1
@@ -1477,7 +1874,6 @@ onBeforeUnmount(() => {
   clearGreetingTimer()
   clearAutoCollapseTimer()
   syncDockedBodyClass(false)
-  syncPetDockClass(false)
   if (reactionTimer) window.clearTimeout(reactionTimer)
 })
 </script>
@@ -1485,7 +1881,6 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="xiaoxi-root"
-    :style="{ '--xiaoxi-pet-dock-h': `${ASSISTANT_PET_DOCK_HEIGHT}px` }"
     :data-pet-state="pet.state.value"
     :data-pet-frame="pet.frame.value"
     :data-pet-outfit="pet.outfit.value"
@@ -1493,7 +1888,7 @@ onBeforeUnmount(() => {
     :data-pet-scale="pet.scale.value"
     :data-pet-action="pet.actionState.value"
   >
-    <!-- 桌宠悬浮层：无边框桌宠 + 安全停靠栏 + 悬停/摸摸头气泡 + 自定义右键菜单 + 闹钟 + 恢复入口。 -->
+    <!-- 桌宠悬浮层：无边框桌宠（任意位置悬浮/散步） + 悬停/摸摸头气泡 + 自定义右键菜单 + 闹钟 + 恢复入口。 -->
     <XiaoXiPetOverlay
       :pet="pet"
       :drawer-open="visible"
@@ -1547,9 +1942,54 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div class="xiaoxi-panel__actions">
+            <div ref="collapseControlRef" class="xiaoxi-collapse-control">
+              <button
+                type="button"
+                class="xiaoxi-icon-btn xiaoxi-collapse-toggle"
+                :class="{ 'is-open': collapseMenuOpen, 'is-pinned': autoCollapseDelay === 'always' }"
+                data-testid="xiaoxi-collapse-delay-toggle"
+                aria-haspopup="menu"
+                :aria-expanded="collapseMenuOpen"
+                aria-controls="xiaoxi-collapse-delay-menu"
+                :aria-label="`收起时间：${autoCollapseDelayOption.label}`"
+                :title="`收起时间：${autoCollapseDelayOption.label}`"
+                @click.stop="toggleCollapseMenu"
+              >
+                <el-icon aria-hidden="true"><Timer /></el-icon>
+              </button>
+              <Transition name="xiaoxi-collapse-menu">
+                <div
+                  v-if="collapseMenuOpen"
+                  id="xiaoxi-collapse-delay-menu"
+                  class="xiaoxi-collapse-menu"
+                  role="menu"
+                  aria-label="自动收起时间"
+                >
+                  <p class="xiaoxi-collapse-menu__title">收起时间</p>
+                  <button
+                    v-for="option in ASSISTANT_COLLAPSE_DELAY_OPTIONS"
+                    :key="option.value"
+                    type="button"
+                    class="xiaoxi-collapse-menu__option"
+                    :class="{ 'is-active': autoCollapseDelay === option.value }"
+                    role="menuitemradio"
+                    :aria-checked="autoCollapseDelay === option.value"
+                    :data-collapse-delay="option.value"
+                    @click="selectCollapseDelay(option.value)"
+                  >
+                    <span>{{ option.label }}</span>
+                    <el-icon v-if="autoCollapseDelay === option.value" class="xiaoxi-collapse-menu__check" aria-hidden="true">
+                      <Check />
+                    </el-icon>
+                  </button>
+                  <p class="xiaoxi-collapse-menu__hint">{{ autoCollapseDelayHint }}</p>
+                </div>
+              </Transition>
+            </div>
             <button
               type="button"
               class="xiaoxi-icon-btn xiaoxi-skin-toggle"
+              :class="{ 'is-cartoon': assistantSkin === 'cartoon' }"
               :aria-label="assistantSkin === 'default' ? '切换界面风格为卡通（当前默认）' : '切换界面风格为默认（当前卡通）'"
               :title="assistantSkin === 'default' ? '切换界面风格为卡通（当前默认）' : '切换界面风格为默认（当前卡通）'"
               @click="toggleAssistantSkin"
@@ -1609,7 +2049,7 @@ onBeforeUnmount(() => {
             </div>
             <div v-if="weatherError" class="xiaoxi-error" role="alert">
               <span>{{ weatherError }}</span>
-              <button type="button" class="xiaoxi-link-btn" @click="loadWeather">重试</button>
+              <button type="button" class="xiaoxi-link-btn" @click="loadWeather(true)">重试</button>
             </div>
             <div v-else-if="weatherLoading && !weather" class="xiaoxi-loading">正在获取天气…</div>
             <template v-else-if="weather">
@@ -1623,6 +2063,7 @@ onBeforeUnmount(() => {
                   {{ weather.demo ? '演示降级' : '天气降级' }}
                 </span>
                 <span v-else-if="weather.cacheHit" class="xiaoxi-chip">缓存</span>
+                <span v-if="weather.located && !weather.degraded" class="xiaoxi-chip">当前定位</span>
               </div>
               <p v-if="weather.degraded" class="xiaoxi-note">
                 {{ weather.degradedMessage || '天气暂不可用，请以现场天气为准。' }}
@@ -1846,9 +2287,29 @@ onBeforeUnmount(() => {
           <!-- 单滚动容器：仅放问候/天气/概览/状态等差异化信息卡片；页面入口已就近并入各卡片，不再重复单列快捷入口。 -->
         </div>
 
-        <!-- 对话框上级示例问题：单行小胶囊，不占对话容器空间，开始对话后自动隐藏。 -->
-        <section v-if="!hasConversation" class="xiaoxi-chat-samples" aria-label="示例问题">
-          <span class="xiaoxi-chat-samples__label">示例问题</span>
+        <!-- 示例问题：首次空会话默认展示；提问后隐藏，标题行内箭头可直接收起，隐藏后由对话容器标题旁箭头按需展开。 -->
+        <section
+          v-if="showChatSamples"
+          id="xiaoxi-chat-samples"
+          ref="chatSamplesRef"
+          class="xiaoxi-chat-samples"
+          aria-label="示例问题"
+        >
+          <div class="xiaoxi-chat-samples__head">
+            <span class="xiaoxi-chat-samples__label">示例问题</span>
+            <button
+              type="button"
+              class="xiaoxi-chat__samples-toggle xiaoxi-chat-samples__collapse is-open"
+              data-testid="xiaoxi-chat-samples-collapse"
+              aria-expanded="true"
+              aria-controls="xiaoxi-chat-samples"
+              aria-label="收起示例问题"
+              title="收起示例问题"
+              @click="toggleChatSamples"
+            >
+              <el-icon aria-hidden="true"><ArrowDown /></el-icon>
+            </button>
+          </div>
           <div class="xiaoxi-chat-samples__list">
             <button
               v-for="question in chatQuickQuestions"
@@ -1871,8 +2332,9 @@ onBeforeUnmount(() => {
             'xiaoxi-chat--compact': chatDockCompact,
             'xiaoxi-chat--active': chatDockActive,
             'xiaoxi-chat--composing': chatDockComposing,
+            'xiaoxi-chat--samples-hidden': !showChatSamples,
           }"
-          :style="{ height: `${chatDockBaseHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
+          :style="{ height: `${chatDockDisplayHeight}px`, maxHeight: `${chatDockMaxHeight}px` }"
           aria-label="历史对话"
           @transitionend="onChatDockTransitionEnd"
         >
@@ -1884,7 +2346,7 @@ onBeforeUnmount(() => {
             aria-label="拖动调整历史对话区高度"
             :aria-valuemin="CHAT_DOCK_MIN_HEIGHT"
             :aria-valuemax="chatDockMaxHeight"
-            :aria-valuenow="chatDockBaseHeight"
+            :aria-valuenow="chatDockDisplayHeight"
             tabindex="0"
             title="上下拖动调整历史对话区高度，双击恢复默认"
             @pointerdown="onChatDockResizeStart"
@@ -1897,11 +2359,86 @@ onBeforeUnmount(() => {
           <div class="xiaoxi-chat__head">
             <div class="xiaoxi-chat__heading">
               <h3>历史对话</h3>
+              <button
+                type="button"
+                class="xiaoxi-chat__samples-toggle"
+                :class="{ 'is-open': showChatSamples }"
+                data-testid="xiaoxi-chat-samples-toggle"
+                :aria-expanded="showChatSamples"
+                aria-controls="xiaoxi-chat-samples"
+                :aria-label="showChatSamples ? '收起示例问题' : '展开示例问题'"
+                :title="showChatSamples ? '收起示例问题' : '展开示例问题'"
+                :disabled="chatLoading"
+                @click="toggleChatSamples"
+              >
+                <el-icon aria-hidden="true"><ArrowDown /></el-icon>
+              </button>
+            </div>
+            <div class="xiaoxi-chat__history-bar">
+              <label class="xiaoxi-chat__history-search">
+                <el-icon aria-hidden="true"><Search /></el-icon>
+                <input
+                  v-model="chatHistoryQuery"
+                  type="search"
+                  class="xiaoxi-chat__history-search-input"
+                  maxlength="40"
+                  placeholder="搜索对话"
+                  aria-label="搜索历史对话"
+                  autocomplete="off"
+                  @keydown.esc="chatHistoryQuery = ''"
+                />
+                <button
+                  v-if="chatHistoryQuery"
+                  type="button"
+                  class="xiaoxi-chat__history-search-clear"
+                  aria-label="清除搜索关键词"
+                  @click.prevent="chatHistoryQuery = ''"
+                >×</button>
+              </label>
+              <div
+                v-if="filteredChatHistory.length"
+                ref="chatHistoryStripRef"
+                class="xiaoxi-chat__history-strip"
+                :class="{ 'xiaoxi-chat__history-strip--dragging': chatHistoryDragging }"
+                role="list"
+                aria-label="历史对话记录（可左右拖动查看）"
+                @pointerdown="onChatHistoryPointerDown"
+                @pointermove="onChatHistoryPointerMove"
+                @pointerup="endChatHistoryDrag"
+                @pointercancel="endChatHistoryDrag"
+                @click.capture="onChatHistoryClickCapture"
+                @wheel="onChatHistoryWheel"
+              >
+                <div
+                  v-for="record in filteredChatHistory"
+                  :key="record.id"
+                  class="xiaoxi-chat__history-item"
+                  :class="{ 'is-active': activeHistoryRecordId === record.id }"
+                  role="listitem"
+                >
+                  <button
+                    type="button"
+                    class="xiaoxi-chat__history-open"
+                    :title="`查看对话：${record.question}`"
+                    @click="openChatHistoryRecord(record)"
+                  >{{ record.question }}</button>
+                  <button
+                    type="button"
+                    class="xiaoxi-chat__history-delete"
+                    :aria-label="`删除对话记录：${record.question}`"
+                    title="删除这条记录"
+                    @click.stop="deleteChatHistoryRecord(record.id)"
+                  >×</button>
+                </div>
+              </div>
+              <span v-else class="xiaoxi-chat__history-empty">
+                {{ chatHistoryRecords.length ? '无匹配对话' : '暂无对话记录' }}
+              </span>
             </div>
             <button
               type="button"
               class="xiaoxi-link-btn"
-              :disabled="chatMessages.length === 0 && !chatLoading && !chatError"
+              :disabled="chatMessages.length === 0 && chatHistoryRecords.length === 0 && !chatLoading && !chatError"
               @click="clearChat"
             >
               清空对话
@@ -1927,7 +2464,7 @@ onBeforeUnmount(() => {
                   <span v-if="message.role === 'assistant'" class="xiaoxi-chat__avatar"
                         :class="{ 'xiaoxi-chat__avatar--flow': message.expression?.intensity === 3 }">
                     <XiaoXiReplyFace v-if="message.expression && (message.expression.emotion !== 'neutral' || message.expression.intensity > 1)"
-                      v-bind="message.expression" />
+                      v-bind="message.expression" :outfit="pet.outfit.value" />
                     <XiaoXiMascot v-else :state="message.expression ? 'idle' : displayMascotState"  :skin="assistantSkin" :outfit="pet.outfit.value"
                       :accessories="pet.accessoriesEnabled.value" />
                   </span>
@@ -2018,9 +2555,6 @@ onBeforeUnmount(() => {
                 <el-icon aria-hidden="true"><Promotion /></el-icon>
                 <span>{{ chatLoading ? '思考中…' : '发送' }}</span>
               </button>
-            </div>
-            <div class="xiaoxi-chat__foot">
-              <span class="xiaoxi-muted">{{ chatDraft.length }}/500</span>
             </div>
           </form>
         </section>
@@ -2151,7 +2685,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .xiaoxi-root {
-  --xiaoxi-pet-dock-h: 112px;
   position: fixed;
   inset: 0;
   z-index: 36;
@@ -2164,40 +2697,7 @@ onBeforeUnmount(() => {
   pointer-events: auto;
 }
 
-/*
- * 桌面散步安全停靠栏：固定底部 112px 的专属轨道，主内容通过 body.assistant-patrol-on
- * 让出同等底部空间；桌宠只在栏内水平移动，不覆盖分数卡、表格与主按钮。
- */
-.xiaoxi-pet-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--xiaoxi-pet-dock-h);
-  z-index: 0;
-  pointer-events: none;
-  /* 停靠栏只保留地面轨道线，背景保持透明：散步循环时角色直接叠在页面内容上方，不遮出底部色带。 */
-  background: transparent;
-}
-
-.xiaoxi-pet-dock__rail {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 7px;
-  height: 1px;
-  border-radius: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--color-border) 8%,
-    var(--color-border) 92%,
-    transparent 100%
-  );
-  opacity: 0.9;
-}
-
-/* 摸摸头气泡：同停靠带侧边 → 视口内钳制；不与正文抢位置。 */
+/* 摸摸头气泡：桌宠侧边 → 视口内钳制；不与正文抢位置。 */
 .xiaoxi-pet-bubble {
   position: fixed;
   z-index: 38;
@@ -2292,7 +2792,7 @@ onBeforeUnmount(() => {
   transition: none;
 }
 
-/* 散步模式：桌面端默认进入底部安全停靠栏；纵向落位用 top 过渡，横向由 rAF 连续更新。 */
+/* 散步模式：在用户放置的任意高度/位置水平行走，不再置底停靠。 */
 .xiaoxi-fab--patrol:not(.xiaoxi-fab--dragging):not(.xiaoxi-fab--edge) {
   transition:
     top 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -2465,12 +2965,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* 宽屏且高度充足时，抽屉从页面标题操作区下方开始，避免压住右上角主操作按钮 */
-@media (min-width: 1100px) and (min-height: 640px) {
-  .xiaoxi-panel {
-    --drawer-top: calc(var(--topbar-h, 0px) + 96px);
-  }
-}
+/* 宽屏统一与顶栏下沿对齐（顶部仅留 12px 安全间距），不再额外下移 96px 压缩抽屉高度。 */
 
 .xiaoxi-greeting {
   position: fixed;
@@ -2740,6 +3235,7 @@ onBeforeUnmount(() => {
 
 .xiaoxi-panel__head {
   position: relative;
+  z-index: 6;
   flex: none;
   display: flex;
   align-items: center;
@@ -2878,6 +3374,107 @@ onBeforeUnmount(() => {
   gap: var(--space-1);
 }
 
+.xiaoxi-collapse-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.xiaoxi-collapse-toggle.is-open,
+.xiaoxi-collapse-toggle.is-pinned {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.xiaoxi-collapse-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 176px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.xiaoxi-collapse-menu__title {
+  margin: 0;
+  padding: 2px 8px 6px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.xiaoxi-collapse-menu__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.xiaoxi-collapse-menu__option:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.xiaoxi-collapse-menu__option:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -1px;
+}
+
+.xiaoxi-collapse-menu__option.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.xiaoxi-collapse-menu__check {
+  flex: none;
+  font-size: 13px;
+}
+
+.xiaoxi-collapse-menu__hint {
+  margin: 4px 4px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-hairline-soft);
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.xiaoxi-collapse-menu-enter-active,
+.xiaoxi-collapse-menu-leave-active {
+  transition:
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.xiaoxi-collapse-menu-enter-from,
+.xiaoxi-collapse-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+}
+
 .xiaoxi-icon-btn {
   display: inline-flex;
   align-items: center;
@@ -2908,6 +3505,39 @@ onBeforeUnmount(() => {
 .xiaoxi-icon-btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+/* 风格切换按钮：卡通档高亮显示当前已启用，默认档保持中性线性图标。 */
+.xiaoxi-skin-toggle.is-cartoon {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* 1280 窄桌面抽屉（宽 360px）新增收起时间按钮后略收紧头部间距，保证品牌副标题完整显示。 */
+@media (max-width: 1360px) {
+  .xiaoxi-panel__head {
+    gap: 6px;
+    padding: 14px 12px;
+  }
+
+  .xiaoxi-brand {
+    gap: 8px;
+  }
+
+  .xiaoxi-brand__mascot {
+    width: 60px;
+    height: 60px;
+  }
+
+  .xiaoxi-panel__actions {
+    gap: 2px;
+  }
+
+  .xiaoxi-icon-btn {
+    width: 28px;
+    height: 30px;
+  }
 }
 
 .xiaoxi-spin {
@@ -3777,7 +4407,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-height: 0;
   box-sizing: border-box;
-  padding: 14px 12px 6px;
+  padding: 18px 12px 2px;
   border-top: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   box-shadow: 0 -6px 16px -12px rgba(0, 0, 0, 0.18);
@@ -3797,6 +4427,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -3846,6 +4477,14 @@ onBeforeUnmount(() => {
   padding: 6px 12px 7px;
   border-top: 1px solid var(--color-hairline-soft);
   background: var(--color-bg-surface);
+}
+
+.xiaoxi-chat-samples__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 18px;
 }
 
 .xiaoxi-chat-samples__label {
@@ -3912,13 +4551,31 @@ onBeforeUnmount(() => {
   animation: xiaoxi-stream-in 180ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-/* 紧凑态（用户把对话容器缩到阈值以下）：隐藏快捷推荐问题与提示语，只保留标题 + 输入框。 */
+/* 紧凑态（用户把对话容器缩到阈值以下）：隐藏快捷推荐问题与提示语，只保留标题/记录条 + 输入框。 */
 .xiaoxi-chat--compact {
-  padding-top: 10px;
+  padding-top: 18px;
 }
 
 .xiaoxi-chat--compact .xiaoxi-chat__head {
   margin-bottom: 6px;
+}
+
+/* 空闲紧凑态只有“历史对话”标题行：在拖拽条与输入区分隔线之间垂直居中，避免标题贴顶、下方留出空段。 */
+.xiaoxi-chat--compact:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__history {
+  justify-content: center;
+}
+
+.xiaoxi-chat--compact:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__head {
+  margin-bottom: 0;
+}
+
+/* 示例问题隐藏后的紧凑态：容器已向上接管原示例条高度，标题回到容器顶部，把留白留给会话区而不是悬在中间。 */
+.xiaoxi-chat--compact.xiaoxi-chat--samples-hidden:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__history {
+  justify-content: flex-start;
+}
+
+.xiaoxi-chat--compact.xiaoxi-chat--samples-hidden:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__head {
+  margin-bottom: 8px;
 }
 
 .xiaoxi-chat--compact .xiaoxi-chat__hint {
@@ -3930,7 +4587,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 6px;
   margin-bottom: 8px;
 }
 
@@ -3939,6 +4596,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: none;
 }
 
 .xiaoxi-chat__heading h3 {
@@ -3946,6 +4604,235 @@ onBeforeUnmount(() => {
   color: var(--color-text-primary);
   font-size: var(--text-base);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 「历史对话」标题旁的折叠箭头：展开/收起示例问题，替代展开态里常驻的大块示例条。 */
+.xiaoxi-chat__samples-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--color-border-light);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.xiaoxi-chat__samples-toggle:hover:not(:disabled) {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.xiaoxi-chat__samples-toggle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.xiaoxi-chat__samples-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.xiaoxi-chat__samples-toggle .el-icon {
+  font-size: 12px;
+  transition: transform var(--motion-fast);
+}
+
+.xiaoxi-chat__samples-toggle.is-open .el-icon {
+  transform: rotate(180deg);
+}
+
+/* 示例问题标题行内的收纳箭头：与标题文字同高的小圆钮，点击后收起整块示例问题。 */
+.xiaoxi-chat__samples-toggle.xiaoxi-chat-samples__collapse {
+  width: 18px;
+  height: 18px;
+  border-color: var(--color-border-light);
+}
+
+.xiaoxi-chat__samples-toggle.xiaoxi-chat-samples__collapse .el-icon {
+  font-size: 11px;
+}
+
+/* 标题与“清空对话”之间的蓝框区域：搜索 + 可左右拖动查看的历史对话记录条。 */
+.xiaoxi-chat__history-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.xiaoxi-chat__history-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 82px;
+  height: 26px;
+  padding: 0 4px 0 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-muted);
+  color: var(--color-text-tertiary);
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.xiaoxi-chat__history-search:focus-within {
+  border-color: var(--color-primary);
+  background: var(--color-bg-surface);
+}
+
+.xiaoxi-chat__history-search .el-icon {
+  flex: none;
+  font-size: 12px;
+}
+
+.xiaoxi-chat__history-search-input {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+}
+
+.xiaoxi-chat__history-search-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.xiaoxi-chat__history-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.xiaoxi-chat__history-search-clear {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-border-light);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xiaoxi-chat__history-strip {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-x;
+  cursor: grab;
+  user-select: none;
+}
+
+.xiaoxi-chat__history-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.xiaoxi-chat__history-strip--dragging {
+  cursor: grabbing;
+}
+
+.xiaoxi-chat__history-item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  max-width: 148px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 2px 0 8px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-2xs);
+  line-height: 1.3;
+}
+
+.xiaoxi-chat__history-item.is-active {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.xiaoxi-chat__history-open {
+  min-width: 0;
+  max-width: 116px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.xiaoxi-chat__history-open:hover {
+  color: var(--color-primary);
+}
+
+.xiaoxi-chat__history-delete {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xiaoxi-chat__history-delete:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.xiaoxi-chat__history-empty {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .xiaoxi-chat__empty {
@@ -4209,7 +5096,7 @@ onBeforeUnmount(() => {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
   /* 输入区始终吸附在对话容器底部：展开/抬升/收起时输入框与发送按钮位置保持稳定。 */
   margin-top: auto;
 }
@@ -4222,19 +5109,31 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-/* 对话问答容器顶部拖拽条：绝对定位压在容器上边框，不占用内部高度。 */
+/* 对话问答容器顶部拖拽条：收窄高度并贴近上边框，减少顶部留白，同时保留 16px 拖拽热区，不占用内部流式高度。 */
 .xiaoxi-chat__resize {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: 0;
   right: 0;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 14px;
+  height: 16px;
   cursor: row-resize;
   touch-action: none;
+}
+
+/* 拖拽条与下方“历史对话/记录”之间增加一条浅色分层线，明确顶部抽屉按钮与内容区的层级。 */
+.xiaoxi-chat__resize::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-border-light);
+  pointer-events: none;
 }
 
 .xiaoxi-chat__resize-grip {
@@ -4255,7 +5154,7 @@ onBeforeUnmount(() => {
 
 .xiaoxi-chat__resize:focus-visible {
   outline: 2px solid var(--color-focus-ring);
-  outline-offset: -4px;
+  outline-offset: -2px;
 }
 
 /* 输入框：默认单行，高度由 JS 按内容 scrollHeight 自动增长（34~132px），超过上限后框内滚动。 */
@@ -4290,14 +5189,6 @@ onBeforeUnmount(() => {
 .xiaoxi-chat__input:disabled {
   cursor: not-allowed;
   opacity: 0.7;
-}
-
-.xiaoxi-chat__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 .xiaoxi-chat__actions {
@@ -4495,11 +5386,6 @@ onBeforeUnmount(() => {
     min-width: 0;
     flex: 1;
   }
-
-  .xiaoxi-chat__foot {
-    flex: none;
-    flex-wrap: nowrap;
-  }
 }
 
 .xiaoxi-panel-enter-active {
@@ -4534,9 +5420,26 @@ onBeforeUnmount(() => {
 }
 
 /*
- * 默认档：去卡通化的克制几何标识形态。仅覆写头像容器、气泡与快捷问题的圆角/描边气质，
- * 不改宽高、padding、gap、字号、布局与停靠/拖拽逻辑；卡通档完全保持原有样式。
+ * 界面风格：默认档（克制利落的专业工具感）与卡通档（柔和圆润的陪伴感）。
+ * 两档统一使用 Q 版形象，只调整容器/卡片圆角、表面色与控件形态，不改宽高、padding、gap、字号、布局与停靠/拖拽逻辑。
  */
+#xiaoxi-panel.xiaoxi-skin--default {
+  border-color: var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-panel__head {
+  background: var(--color-bg-surface);
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-section {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
 #xiaoxi-panel.xiaoxi-skin--default .xiaoxi-brand__mascot,
 #xiaoxi-panel.xiaoxi-skin--default .xiaoxi-poke-bubble__avatar,
 #xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__avatar,
@@ -4561,12 +5464,60 @@ onBeforeUnmount(() => {
 }
 
 #xiaoxi-panel.xiaoxi-skin--default .xiaoxi-quick__item,
-#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__quick-item {
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__quick-item,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__input,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__send,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__history-search,
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__history-item {
   border-radius: 8px;
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__samples-toggle {
+  border-radius: 6px;
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat__resize-grip {
+  border-radius: 2px;
+}
+
+#xiaoxi-panel.xiaoxi-skin--default .xiaoxi-chat-samples {
+  background: var(--color-bg-surface);
 }
 
 .xiaoxi-greeting.xiaoxi-skin--default {
   border-radius: var(--radius-md);
+}
+
+/* 卡通档：更圆润的抽屉/卡片、顶部浅松绿晕染与胶囊化输入区，和默认档一眼可分。 */
+#xiaoxi-panel.xiaoxi-skin--cartoon {
+  border-color: var(--color-primary-border);
+  border-radius: 22px;
+}
+
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-panel__head {
+  background: linear-gradient(135deg, var(--color-primary-soft) 0%, transparent 72%);
+}
+
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-brand__text strong {
+  color: var(--color-primary);
+}
+
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-section {
+  border-radius: 16px;
+}
+
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-chat-samples {
+  background: linear-gradient(180deg, var(--color-primary-soft) 0%, var(--color-bg-surface) 78%);
+}
+
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-chat__input {
+  border-radius: 14px;
+}
+
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-chat__send,
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-chat__history-search,
+#xiaoxi-panel.xiaoxi-skin--cartoon .xiaoxi-chat__history-item {
+  border-radius: var(--radius-pill);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4581,6 +5532,8 @@ onBeforeUnmount(() => {
   .xiaoxi-greeting-leave-active,
   .xiaoxi-bubble-enter-active,
   .xiaoxi-bubble-leave-active,
+  .xiaoxi-collapse-menu-enter-active,
+  .xiaoxi-collapse-menu-leave-active,
   .xiaoxi-reply-enter-active,
   .xiaoxi-reply-leave-active,
   .xiaoxi-quick__item,
@@ -4617,6 +5570,19 @@ onBeforeUnmount(() => {
   .xiaoxi-fab:not(.xiaoxi-fab--edge) {
     width: 84px;
     height: 84px;
+  }
+
+  .xiaoxi-chat__history-search {
+    width: 66px;
+    padding: 0 3px 0 5px;
+  }
+
+  .xiaoxi-chat__history-item {
+    max-width: 122px;
+  }
+
+  .xiaoxi-chat__history-open {
+    max-width: 90px;
   }
 }
 

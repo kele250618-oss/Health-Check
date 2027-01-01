@@ -183,7 +183,9 @@ export function resolveXiaoXiSportRelaxMotion(
     default:
       break
   }
-  return { offsetX, offsetY, rotation, scaleX, scaleY }
+  // 将呼吸的两个方向合并为等比缩放，保持原画头身比例。
+  const uniform = Math.sqrt(scaleX * scaleY)
+  return { offsetX, offsetY, rotation, scaleX: uniform, scaleY: uniform }
 }
 
 /** 是否应显示运动休闲：手动「运动休闲」模式或运动休闲帧预设触发，睡眠/休息优先。 */

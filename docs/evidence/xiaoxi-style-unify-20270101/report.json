@@ -1,0 +1,197 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "outfits": {
+    "sport": {
+      "rootOutfit": "sport",
+      "greeting": {
+        "state": "remind",
+        "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "brand": {
+        "state": "remind",
+        "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "reply": {
+        "emotion": "angry",
+        "intensity": "2",
+        "src": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "expected": {
+        "greeting": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+        "brand": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+        "reply": "/static/assistant/xiaoxi-remind.png?v=q7-20261231"
+      },
+      "imageRequests": [
+        {
+          "path": "/static/assistant/xiaoxi-remind.png?v=q7-20261231",
+          "status": 200
+        }
+      ],
+      "ownPackRequests": 1,
+      "otherPackRequests": []
+    },
+    "training": {
+      "rootOutfit": "casual",
+      "greeting": {
+        "state": "remind",
+        "src": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "brand": {
+        "state": "remind",
+        "src": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "reply": {
+        "emotion": "angry",
+        "intensity": "2",
+        "src": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "expected": {
+        "greeting": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101",
+        "brand": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101",
+        "reply": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101"
+      },
+      "imageRequests": [
+        {
+          "path": "/static/assistant/outfits/training/xiaoxi-idle.png?v=q8-20270101",
+          "status": 200
+        },
+        {
+          "path": "/static/assistant/outfits/training/xiaoxi-remind.png?v=q8-20270101",
+          "status": 200
+        }
+      ],
+      "ownPackRequests": 2,
+      "otherPackRequests": []
+    },
+    "review": {
+      "rootOutfit": "study",
+      "greeting": {
+        "state": "remind",
+        "src": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "brand": {
+        "state": "remind",
+        "src": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "reply": {
+        "emotion": "angry",
+        "intensity": "2",
+        "src": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "expected": {
+        "greeting": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101",
+        "brand": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101",
+        "reply": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101"
+      },
+      "imageRequests": [
+        {
+          "path": "/static/assistant/outfits/review/xiaoxi-idle.png?v=q8-20270101",
+          "status": 200
+        },
+        {
+          "path": "/static/assistant/outfits/review/xiaoxi-remind.png?v=q8-20270101",
+          "status": 200
+        }
+      ],
+      "ownPackRequests": 2,
+      "otherPackRequests": []
+    },
+    "rest": {
+      "rootOutfit": "rest",
+      "greeting": {
+        "state": "remind",
+        "src": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "brand": {
+        "state": "remind",
+        "src": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "reply": {
+        "emotion": "angry",
+        "intensity": "2",
+        "src": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101",
+        "naturalWidth": 512,
+        "naturalHeight": 512
+      },
+      "expected": {
+        "greeting": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101",
+        "brand": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101",
+        "reply": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101"
+      },
+      "imageRequests": [
+        {
+          "path": "/static/assistant/outfits/rest/xiaoxi-idle.png?v=q8-20270101",
+          "status": 200
+        },
+        {
+          "path": "/static/assistant/outfits/rest/xiaoxi-remind.png?v=q8-20270101",
+          "status": 200
+        }
+      ],
+      "ownPackRequests": 2,
+      "otherPackRequests": []
+    }
+  },
+  "checks": {
+    "sport_greetingAvatar": true,
+    "sport_brandAvatar": true,
+    "sport_replyFace": true,
+    "sport_noOtherOutfitAvatarLeak": true,
+    "sport_ownAvatarRequested": true,
+    "training_greetingAvatar": true,
+    "training_brandAvatar": true,
+    "training_replyFace": true,
+    "training_noOtherOutfitAvatarLeak": true,
+    "training_ownAvatarRequested": true,
+    "review_greetingAvatar": true,
+    "review_brandAvatar": true,
+    "review_replyFace": true,
+    "review_noOtherOutfitAvatarLeak": true,
+    "review_ownAvatarRequested": true,
+    "rest_greetingAvatar": true,
+    "rest_brandAvatar": true,
+    "rest_replyFace": true,
+    "rest_noOtherOutfitAvatarLeak": true,
+    "rest_ownAvatarRequested": true,
+    "trainingWaveUsesOwnAsset": true,
+    "trainingHeadpatUsesOwnAsset": true
+  },
+  "errors": [],
+  "badResponses": [],
+  "trainingAssets": {
+    "waveTraining": true,
+    "waveOther": false,
+    "patTraining": true,
+    "patOther": false,
+    "waveSample": [
+      "/characters/xiaoxi/actions/wave_training_8f.png"
+    ],
+    "patSample": [
+      "/characters/xiaoxi/headpats/headpat_training.png"
+    ]
+  },
+  "allOk": true,
+  "failed": []
+}

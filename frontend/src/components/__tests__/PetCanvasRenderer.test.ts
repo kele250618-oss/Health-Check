@@ -4,7 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PetCanvasRenderer from '@/components/PetCanvasRenderer.vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { PET_ATLAS_META } from '@/pet/animationConfig'
-import { XIAO_XI_WAVE_ASSET_VERSION, xiaoXiWardrobeOutfitAtlasCandidates } from '@/config/xiaoxiWardrobe'
+import { XIAO_XI_WAVE_ASSET_VERSION, XIAO_XI_WAVE_FRAME_MS, xiaoXiWardrobeOutfitAtlasCandidates } from '@/config/xiaoxiWardrobe'
 import { xiaoXiPatrolAnchorOffsetX } from '@/config/xiaoxiPatrol'
 import type { PetStateView } from '@/pet/petStateSync'
 
@@ -781,7 +781,7 @@ describe('PetCanvasRenderer · pendingGrab / edgeTab / 首屏图集', () => {
 
     await advanceFrame(50)
     expect(instance.frames[instance.frames.length - 1]?.pose).toBe('wave_0')
-    await advanceFrame(140)
+    await advanceFrame(Math.ceil(XIAO_XI_WAVE_FRAME_MS))
     expect(instance.frames[instance.frames.length - 1]?.pose).toBe('wave_1')
 
     pet.framePreset.value = 'auto'

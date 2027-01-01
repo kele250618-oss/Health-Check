@@ -1,6 +1,7 @@
 import {
   ASSISTANT_MASCOT_ASSETS,
   ASSISTANT_PET_ASSETS,
+  assistantOutfitAvatarUrl,
   normalizeAssistantMascotState,
   type AssistantMascotState,
 } from './assistant'
@@ -24,7 +25,7 @@ export type AssistantAccessoryId =
 /** 桌宠状态机：行为状态（与四态立绘资源解耦，展示时再映射到四态 PNG/SVG）。 */
 export type MascotPetState = 'idle' | 'walk' | 'thinking' | 'happy' | 'sleep' | 'react'
 
-/** 用户对桌面散步的显式偏好；null 表示自动（宽屏默认散步、窄屏默认安全停靠）。 */
+/** 用户对桌面散步的显式偏好；null 表示自动（宽屏默认散步、窄屏默认停在右侧自由站位）。 */
 export type AssistantPatrolPreference = boolean | null
 
 export interface AssistantOutfit {
@@ -101,10 +102,12 @@ export const XIAOXI_PET_DEFAULT_SPRITE = ASSISTANT_PET_ASSETS.idle
 
 export const DEFAULT_ASSISTANT_OUTFIT: AssistantOutfitId = 'default-sport'
 
-/** 宽屏（≥1280）默认在底部安全停靠栏散步；窄屏默认安全停靠（不自动散步）。 */
+/** 宽屏（≥1280）默认在页面任意站位自由散步；窄屏默认停在页面右侧（不自动散步）。 */
 export const ASSISTANT_PET_DOCK_BREAKPOINT = 1280
-/** 安全停靠栏高度：桌宠 96 + 底部留白 8 + 顶部留白 8；开启散步时由 .main 底部让出。 */
+/** 兼容旧引用：已取消底部停靠栏与主内容底部让位，不再使用该高度。 */
 export const ASSISTANT_PET_DOCK_HEIGHT = 112
+/** 首次进入时的自由站位比例（页面可用高度 58% 处），避免默认贴底。 */
+export const ASSISTANT_PET_DEFAULT_Y_RATIO = 0.58
 /**
  * 小析运动装巡逻基础速度（px/s）：与 11px/帧 步距和 520ms 转身对齐——
  * 满速 11px / 100px/s = 110ms/帧，落在 100–120ms/帧目标区间。
@@ -117,6 +120,20 @@ export const ASSISTANT_PAT_COOLDOWN_MS = 4000
 export const ASSISTANT_PAT_BUBBLE_MS = 2600
 /** 无互动且未散步时，多久进入 sleep 状态（需页面可见、未打开面板、未悬停）。 */
 export const ASSISTANT_PET_SLEEP_AFTER_MS = 120_000
+
+/**
+ * 按当前穿搭生成的四态 Q 版头像（与桌宠同一素材族：图集 idle/lifted/idle_3 + 8 帧招手）。
+ * 运动装（default-sport）沿用既有 `xiaoxi-*.png`（由运动装 4 帧行动流素材裁头肩，表情更完整，
+ * 与运动装 4 帧「开心/生气/难过」行动流同源）；训练/复习/休息装分别使用各自穿搭生成的头像。
+ */
+function outfitAvatarAssets(pack: 'training' | 'review' | 'rest'): Record<AssistantMascotState, string> {
+  return {
+    idle: assistantOutfitAvatarUrl(pack, 'idle'),
+    happy: assistantOutfitAvatarUrl(pack, 'happy'),
+    remind: assistantOutfitAvatarUrl(pack, 'remind'),
+    rest: assistantOutfitAvatarUrl(pack, 'rest'),
+  }
+}
 
 export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
   {
@@ -136,6 +153,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     accent: '#C87A2B',
     accessories: ['headband', 'dumbbell'],
     accessoryText: '发带 · 哑铃',
+    assets: outfitAvatarAssets('training'),
   },
   {
     id: 'review',
@@ -145,6 +163,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     accent: '#4A78A8',
     accessories: ['glasses', 'clipboard'],
     accessoryText: '眼镜 · 记录板',
+    assets: outfitAvatarAssets('review'),
   },
   {
     id: 'rest',
@@ -154,6 +173,7 @@ export const ASSISTANT_OUTFITS: readonly AssistantOutfit[] = [
     accent: '#7D68B0',
     accessories: ['nightcap', 'moon'],
     accessoryText: '睡帽 · 月亮',
+    assets: outfitAvatarAssets('rest'),
   },
 ]
 
@@ -174,7 +194,7 @@ export const MASCOT_PET_STATES: MascotPetState[] = ['idle', 'walk', 'thinking', 
 
 export const MASCOT_PAT_LINES = [
   '嘿嘿，摸摸头～今天也一起把小目标完成吧！',
-  '收到摸摸头！小析会乖乖待在安全停靠栏里。',
+  '收到摸摸头！小析会乖乖待在页面里陪着你。',
   '被摸头啦，状态 +1！记得训练前热身、训练后拉伸。',
   '小析在这里，想看计划或天气时点我打开就好。',
 ] as const
@@ -279,7 +299,8 @@ export function defaultAssistantMascotAsset(state: AssistantMascotState): string
 
 /**
  * 按套装解析当前状态头像：优先套装专属资源，缺失时回退默认套装对应状态。
- * 当前四套头像统一为“新版 Q 版头肩圆形徽章四态图”（默认运动装造型），未配置 assets，天然回退默认图。
+ * 四套穿搭均配置了由当前穿搭 Q 版素材族生成的头像（`static/assistant/outfits/<pack>/`），
+ * 使问候/对话/品牌头像与当前穿搭桌宠保持同服装、同画风；未知穿搭回退默认运动装 Q 版头像。
  */
 export function assistantOutfitAsset(outfitId: AssistantOutfitId, state: AssistantMascotState): string {
   const outfit = assistantOutfit(outfitId)

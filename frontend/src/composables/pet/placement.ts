@@ -90,7 +90,7 @@ export interface PetPlacementApi {
   visualPosition: ComputedRef<AssistantPosition>
   visualSize: ComputedRef<AssistantSize>
   fabDocked: ComputedRef<boolean>
-  /** 当前巡逻是否处于默认底部停靠栏（拖到页面其他高度悬浮巡逻时为 false）。 */
+  /** @deprecated 已取消底部停靠栏与停靠态，保留字段恒为 false 以兼容旧调用方。 */
   patrolDockedAtBottom: ComputedRef<boolean>
   fabStyle: ComputedRef<Record<string, string>>
   fabClassNames: ComputedRef<Record<string, boolean>>
@@ -134,7 +134,8 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     return edgeTab.value ? { width: baseSize.value, height: EDGE_TAB.height } : size.value
   }
 
-  const patrolAtBottom = computed(() => base.patrolAtBottom?.value ?? true)
+  // 已取消底部停靠栏：不再区分“是否停在底部”，桌宠可放在页面任意位置并在该高度散步。
+  const patrolAtBottom = computed(() => false)
   const patrolStyleActive = computed(
     () => base.patrolMode.value && !dragging.value && !settling.value && !edgeTab.value && !base.hidden.value,
   )
@@ -198,7 +199,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     'xiaoxi-fab--hovering': hovering.value,
   }))
 
-  // 初始若处于巡逻模式：以已保存的站位（横坐标 + 高度）为锚点进入水平巡逻轨道
+  // 初始若处于巡逻模式：以已保存的横纵坐标锚定到自由移动轨道（保留任意高度，不默认贴底）。
   if (base.patrolMode.value) {
     base.refreshBounds(ctx.petTrackLeft())
     base.setPatrolAnchor(position.value.x, position.value.y)
@@ -320,7 +321,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
       options.onInteract?.()
     } else if (nowPatrolling) {
       pendingPatrolExitX = null
-      // 进入巡逻：取消可能残留的拎起/拖拽状态，以当前位置（含任意高度）刷新巡逻锚点。
+      // 进入巡逻：取消可能残留的拎起/拖拽状态；保持当前横纵坐标，在用户放置的高度直接散步。
       ctx.getPointer()?.cancelSettle()
       edgeTab.value = false
       ctx.suggestWardrobeOutfit('patrol', { silent: true })
@@ -363,8 +364,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
   }
   /**
    * 空闲归边：收为右侧边缘标签（侧边栏）。
-   * - 巡逻中：与当前巡逻落点脚底对齐（贴底时即右下底部安全线，悬浮巡逻时保持对应高度）；
-   * - 自由站位：与桌宠脚底（地面线）对齐，保留其垂直位置/箭头拖动记忆，不改写本体站位；
+   * - 任意高度：与桌宠当前脚底对齐（脚底高度决定箭头高度），不改写本体站位；
    * - 同时清理悬停态与气泡，避免收起后残留 hover 气泡/悬停动画。
    */
   function collapseToEdge(): void {
@@ -391,7 +391,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     )
     lastEdgeY = position.value.y
   }
-  /** 关闭抽屉后回到精灵形态：散步时回停靠栏，否则回到用户放置的原始站位。 */
+  /** 关闭抽屉后回到精灵形态：散步时回到当前巡逻点，否则回到用户放置的原始站位。 */
   function returnFromEdge(): void {
     restoreHomeStaging()
     saveAssistantPosition(position.value)
@@ -401,7 +401,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
     edgeTab.value = false
     ctx.closeMenu()
     ctx.closeAlarmDialog()
-    // 等 patrolMode 监听把位置同步到停靠栏后，再落到右下角安全区。
+    // 等 patrolMode 监听完成当前站位同步后，再落到用户主动选择的右下角位置。
     await nextTick()
     const corner = clampAssistantPosition(
       {

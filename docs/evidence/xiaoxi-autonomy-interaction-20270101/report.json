@@ -1,0 +1,201 @@
+{
+  "at": "2027-01-01T08:43:58.896Z",
+  "base": "http://127.0.0.1:5173",
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "启动后进入 IDLE 且底部停靠",
+      "pass": true,
+      "detail": "state=IDLE docked=true y=796 overlay=IDLE"
+    },
+    {
+      "name": "IDLE 等待在 2–5s 规则内且倒计时递减",
+      "pass": true,
+      "detail": "idle 1989ms → 1446ms"
+    },
+    {
+      "name": "IDLE 期间位置与步频静止",
+      "pass": true,
+      "detail": "x 1332 → 1332, vx=0"
+    },
+    {
+      "name": "主视觉 Canvas 与浮层状态属性可用",
+      "pass": true,
+      "detail": "canvas=true overlay=IDLE action=idle mirror=false"
+    },
+    {
+      "name": "拖拽立即进入 DRAG，vx=0 且仅更新位置",
+      "pass": true,
+      "detail": "state=DRAG vx=0 petState=idle"
+    },
+    {
+      "name": "DRAG 期间步频冻结（帧键不变）而位置随指针更新",
+      "pass": true,
+      "detail": "frame idle_3 → idle_3, x 378 → 414"
+    },
+    {
+      "name": "拖拽松手先回 IDLE 并保留落点 x",
+      "pass": true,
+      "detail": "state=IDLE x=414 (drop 414) y=610.010580601705"
+    },
+    {
+      "name": "松手后 180ms 平滑吸附地面线且 x 不回弹",
+      "pass": true,
+      "detail": "y 610.010580601705 → 796 (ground 796), settlingSamples=9, mono=true, xStable=true, samples=425,529,610,673,720,753,775,788,794,796,796,796,796,796,796,796,796,796,796,796,796,796"
+    },
+    {
+      "name": "松手落点未被强制拉回侧边栏",
+      "pass": true,
+      "detail": "startX=1332 dropX=414 settledX=414"
+    },
+    {
+      "name": "IDLE 2–5s 后自动进入随机散步（WALK_LEFT）",
+      "pass": true,
+      "detail": "state=WALK_LEFT frame=walk_l_1 facing=left"
+    },
+    {
+      "name": "起步 180ms ease-out 加速：初始慢速、随后达到满速",
+      "pass": true,
+      "detail": "earlyMin=0.177 fullMax=1.000 walkSamples=110"
+    },
+    {
+      "name": "距边界 36px 内减速至约 35%",
+      "pass": true,
+      "detail": "samples=41 first=1.000 last=0.351 dist=0.8"
+    },
+    {
+      "name": "到边界刹停（vx=0、x 停在 minX）并进入 TURN",
+      "pass": true,
+      "detail": "state=TURN vx=0 x=268 distLeft=0"
+    },
+    {
+      "name": "转身期间位置固定、vx=0，5 帧 turn_l2r 顺序播放且朝向按烘焙帧变化",
+      "pass": true,
+      "detail": "frames=[turn_l2r_1,turn_l2r_2,turn_l2r_3,turn_l2r_4,turn_l2r_5] fixedX=true bakedOk=true duration≈718ms"
+    },
+    {
+      "name": "转身结束后进入反向散步（WALK_RIGHT / walk_r_* / 朝右，无叠加镜像）",
+      "pass": true,
+      "detail": "firstFrame=walk_r_1 facing=right endX=582.6"
+    },
+    {
+      "name": "随机散步 3–7s 结束回 IDLE 且下次等待在 2–5s",
+      "pass": true,
+      "detail": "state=IDLE idleRemaining=2150ms"
+    },
+    {
+      "name": "全程未出现双重镜像（frameMirror 恒为 false / DOM mirror=false）",
+      "pass": true,
+      "detail": "samples=455 domMirrorTrue=0"
+    },
+    {
+      "name": "悬停立即暂停巡逻并冻结步频",
+      "pass": true,
+      "detail": "state=INTERACT x=582.4598527390642 → 582.4598527390642 frame=walk_l_1 → walk_l_1"
+    },
+    {
+      "name": "离开后 150ms 防抖内保持暂停",
+      "pass": true,
+      "detail": "elapsed=90ms state=INTERACT"
+    },
+    {
+      "name": "防抖结束回到 IDLE（不直接续走）且位置保持",
+      "pass": true,
+      "detail": "elapsed=182ms state=IDLE x=582.4598527390642"
+    },
+    {
+      "name": "悬停交互关闭后按当前站位恢复散步",
+      "pass": true,
+      "detail": "x 582.4598527390642 → 580.2814462664813 state=WALK_LEFT"
+    },
+    {
+      "name": "打开对话面板立即暂停巡逻（INTERACT、位置冻结）",
+      "pass": true,
+      "detail": "state=INTERACT x=579.1710704888516 → 579.1710704888516 vx=0"
+    },
+    {
+      "name": "输入框聚焦期间仍保持暂停",
+      "pass": true,
+      "detail": "state=INTERACT x=579.1710704888516"
+    },
+    {
+      "name": "快捷问题聚焦期间仍保持暂停",
+      "pass": true,
+      "detail": "state=INTERACT x=579.1710704888516"
+    },
+    {
+      "name": "关闭面板先回 IDLE 且保持当前站位",
+      "pass": true,
+      "detail": "state=IDLE x=579.1710704888516 (held 579.1710704888516) quick=state=INTERACT"
+    },
+    {
+      "name": "对话交互关闭后按当前站位恢复巡逻",
+      "pass": true,
+      "detail": "x 579.1710704888516 → 577.0107884892111 state=WALK_LEFT"
+    },
+    {
+      "name": "休息模式进入 REST（非 INTERACT）且位置冻结",
+      "pass": true,
+      "detail": "state=REST activity=rest x=575.8894230160257 → 575.8894230160257"
+    },
+    {
+      "name": "REST 状态播放休息帧（sleep_*）且动画继续推进不被冻结",
+      "pass": true,
+      "detail": "frame sleep_1 → sleep_3 paused=false"
+    },
+    {
+      "name": "退出休息模式回到 IDLE 并恢复巡逻",
+      "pass": true,
+      "detail": "exit=IDLE resume=WALK_LEFT x 575.8894230160257 → 572.6077755431998"
+    },
+    {
+      "name": "切换穿搭为训练装后控制器素材跟随（training 图集，不串运动装）",
+      "pass": true,
+      "detail": "outfit=training sheet=assets/outfits/training/spritesheet_all.png"
+    },
+    {
+      "name": "训练装散步帧使用 training 图集且帧键为 walk_*",
+      "pass": true,
+      "detail": "state=WALK_LEFT frame=walk_l_1 facing=left"
+    },
+    {
+      "name": "训练装 rest 帧待接入时回退同穿搭 idle 正面帧（不跨穿搭）",
+      "pass": true,
+      "detail": "action=rest fallback=true/pending-asset frame=idle_1 facing=front sheet=assets/outfits/training/spritesheet_all.png"
+    },
+    {
+      "name": "回退期间 idle 帧仍按独立时钟推进（不冻结）",
+      "pass": true,
+      "detail": "frame idle_1 → idle_3 x=570.7571552501055→570.7571552501055"
+    },
+    {
+      "name": "页面隐藏时冻结巡逻状态（INTERACT、位置不变、取消 rAF）",
+      "pass": true,
+      "detail": "state=INTERACT x=570.6070079897647 → 570.6070079897647 vx=0"
+    },
+    {
+      "name": "页面恢复可见后重置帧时钟、回到 IDLE 不跳帧",
+      "pass": true,
+      "detail": "state=IDLE x=570.6070079897647 → 570.6070079897647"
+    },
+    {
+      "name": "页面后台恢复后按当前站位继续巡逻",
+      "pass": true,
+      "detail": "x 570.6070079897647 → 567.3324893426454 state=WALK_LEFT"
+    },
+    {
+      "name": "页面无未捕获异常（console error / pageerror）",
+      "pass": true,
+      "detail": "0 errors"
+    }
+  ],
+  "notes": [
+    "dropY=300 → groundY=796, dropX=414, track=[268,1332]",
+    "sampled 455 frames; states=IDLE/WALK_LEFT/TURN/WALK_RIGHT; turnDuration≈718ms; domMismatch=none",
+    "hover heldX=582.4598527390642, resumeWalk=walk_l_1→walk_l_1",
+    "REST sport: outfit=sport sheet=assets/sleep/xiaoxi_sleep_sheet.png fallback=false"
+  ],
+  "pageErrors": []
+}

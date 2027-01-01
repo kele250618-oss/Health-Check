@@ -7,7 +7,7 @@ import {
   ASSISTANT_PET_ASSETS,
   preloadAssistantMascots,
 } from '@/utils/assistant'
-import { assistantOutfit } from '@/utils/assistantWardrobe'
+import { assistantOutfit, assistantOutfitAsset } from '@/utils/assistantWardrobe'
 
 const asset = (state: 'idle' | 'happy' | 'remind' | 'rest') =>
   `/static/assistant/xiaoxi-${state}.png?v=${ASSISTANT_MASCOT_ASSET_VERSION}`
@@ -147,7 +147,7 @@ describe('XiaoXiMascot 小析双形态吉祥物', () => {
     const root = wrapper.find('.xiaoxi-mascot')
     expect(root.attributes('data-outfit')).toBe('training')
     expect(root.attributes('data-accessories')).toBe('on')
-    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(asset('idle'))
+    expect(wrapper.find('img.xiaoxi-mascot__img').attributes('src')).toBe(assistantOutfitAsset('training', 'idle'))
     // 不再渲染圆形徽标、帽子/月亮/哑铃等叠层 SVG
     expect(wrapper.find('.xiaoxi-mascot__badge').exists()).toBe(false)
     expect(wrapper.find('.xiaoxi-mascot__accessory').exists()).toBe(false)

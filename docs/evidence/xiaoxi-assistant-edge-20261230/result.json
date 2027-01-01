@@ -1,0 +1,109 @@
+{
+  "ranAt": "2027-01-01T08:43:24.090Z",
+  "env": {
+    "base": "http://127.0.0.1:5173",
+    "account": "student_b"
+  },
+  "checks": [
+    {
+      "name": "1280 收回前：巡逻中保留 112px 停靠栏/占位且桌宠 Canvas 正常",
+      "ok": false,
+      "detail": "{\"body\":\"assistant-patrol-on\",\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"canvasPixels\":0}"
+    },
+    {
+      "name": "1280 空闲 10s 收回为右侧标签（30×56、right=0、无箭头裁切）",
+      "ok": false,
+      "detail": "{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":462.7,\"y\":616,\"w\":96,\"h\":96,\"right\":558.7,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}"
+    },
+    {
+      "name": "1280 收回后释放底部停靠栏与 112px 占位（不再留空白条/轨道）",
+      "ok": false,
+      "detail": "{\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"body\":\"assistant-patrol-on\"}"
+    },
+    {
+      "name": "1280 收回后箭头贴右下底部安全线（bottom=712=720-8）",
+      "ok": false,
+      "detail": "{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":462.7,\"y\":616,\"w\":96,\"h\":96,\"right\":558.7,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}"
+    },
+    {
+      "name": "1280 收回后 Canvas 清空、无宠物气泡/无悬停残留",
+      "ok": true,
+      "detail": "{\"pixels\":0,\"bubble\":null}"
+    },
+    {
+      "name": "1280 收回标签可见（实心卡片 + 细握把/箭头，非透明贴图）",
+      "ok": false,
+      "detail": "{\"bg\":\"rgba(0, 0, 0, 0)\",\"opacity\":\"1\",\"arrow\":null}"
+    },
+    {
+      "name": "1280 悬停收回标签：不弹桌宠 hover 气泡、不进入悬停动画态",
+      "ok": false,
+      "detail": "{\"bubble\":{\"text\":\"✦嗨，我是小析～今天也要记得补水哦。\",\"kind\":\"hover\"},\"hoverCls\":true,\"tooltip\":{\"content\":\"none\",\"display\":\"block\",\"opacity\":\"1\",\"right\":\"auto\",\"transform\":\"none\",\"background\":\"rgb(26, 29, 28)\",\"color\":\"rgb(255, 255, 255)\"}}"
+    },
+    {
+      "name": "1280 悬停 tooltip=“展开AI助手”，位于标签左侧且未被右缘裁切",
+      "ok": false,
+      "detail": "{\"content\":\"none\",\"display\":\"block\",\"opacity\":\"1\",\"right\":\"auto\",\"transform\":\"none\",\"background\":\"rgb(26, 29, 28)\",\"color\":\"rgb(255, 255, 255)\"}"
+    },
+    {
+      "name": "1280 悬停时标签高亮（白色/主色混合背景、opacity=1）",
+      "ok": false,
+      "detail": "{\"bg\":\"rgba(0, 0, 0, 0)\",\"opacity\":\"1\"}"
+    },
+    {
+      "name": "1280 点击收回标签：打开 AI 抽屉且不残留气泡",
+      "ok": false,
+      "detail": "{\"panel\":false,\"fabDisplay\":\"flex\",\"bubble\":{\"text\":\"✦嗨，我是小析～今天也要记得补水哦。\",\"kind\":\"hover\"}}"
+    }
+  ],
+  "scenarios": {},
+  "errors": [
+    {
+      "name": "1280 收回前：巡逻中保留 112px 停靠栏/占位且桌宠 Canvas 正常",
+      "detail": "{\"body\":\"assistant-patrol-on\",\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"canvasPixels\":0}"
+    },
+    {
+      "name": "1280 空闲 10s 收回为右侧标签（30×56、right=0、无箭头裁切）",
+      "detail": "{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":462.7,\"y\":616,\"w\":96,\"h\":96,\"right\":558.7,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}"
+    },
+    {
+      "name": "1280 收回后释放底部停靠栏与 112px 占位（不再留空白条/轨道）",
+      "detail": "{\"dock\":{\"h\":112,\"display\":\"block\"},\"pad\":\"112px\",\"body\":\"assistant-patrol-on\"}"
+    },
+    {
+      "name": "1280 收回后箭头贴右下底部安全线（bottom=712=720-8）",
+      "detail": "{\"cls\":\"xiaoxi-fab xiaoxi-fab--patrol xiaoxi-fab--pet xiaoxi-fab--living \",\"x\":462.7,\"y\":616,\"w\":96,\"h\":96,\"right\":558.7,\"bottom\":712,\"gapBottom\":8,\"display\":\"flex\",\"opacity\":\"1\",\"bg\":\"rgba(0, 0, 0, 0)\",\"top\":\"0px\",\"rightStyle\":\"\"}"
+    },
+    {
+      "name": "1280 收回标签可见（实心卡片 + 细握把/箭头，非透明贴图）",
+      "detail": "{\"bg\":\"rgba(0, 0, 0, 0)\",\"opacity\":\"1\",\"arrow\":null}"
+    },
+    {
+      "name": "1280 悬停收回标签：不弹桌宠 hover 气泡、不进入悬停动画态",
+      "detail": "{\"bubble\":{\"text\":\"✦嗨，我是小析～今天也要记得补水哦。\",\"kind\":\"hover\"},\"hoverCls\":true,\"tooltip\":{\"content\":\"none\",\"display\":\"block\",\"opacity\":\"1\",\"right\":\"auto\",\"transform\":\"none\",\"background\":\"rgb(26, 29, 28)\",\"color\":\"rgb(255, 255, 255)\"}}"
+    },
+    {
+      "name": "1280 悬停 tooltip=“展开AI助手”，位于标签左侧且未被右缘裁切",
+      "detail": "{\"content\":\"none\",\"display\":\"block\",\"opacity\":\"1\",\"right\":\"auto\",\"transform\":\"none\",\"background\":\"rgb(26, 29, 28)\",\"color\":\"rgb(255, 255, 255)\"}"
+    },
+    {
+      "name": "1280 悬停时标签高亮（白色/主色混合背景、opacity=1）",
+      "detail": "{\"bg\":\"rgba(0, 0, 0, 0)\",\"opacity\":\"1\"}"
+    },
+    {
+      "name": "1280 点击收回标签：打开 AI 抽屉且不残留气泡",
+      "detail": "{\"panel\":false,\"fabDisplay\":\"flex\",\"bubble\":{\"text\":\"✦嗨，我是小析～今天也要记得补水哦。\",\"kind\":\"hover\"}}"
+    },
+    {
+      "name": "FATAL",
+      "detail": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.xiaoxi-panel__actions .xiaoxi-icon-btn').last()\u001b[22m\n\n    at scenario1280 (C:\\Users\\ASUS\\Desktop\\Health Check\\tests\\e2e\\xiaoxi_assistant_edge_verify.mjs:207:72)\n    at async file:///C:/Users/ASUS/Desktop/Health%20Check/tests/e2e/xiaoxi_assistant_edge_verify.mjs:334:33"
+    }
+  ],
+  "finishedAt": "2027-01-01T08:44:16.239Z",
+  "summary": {
+    "total": 10,
+    "passed": 1,
+    "failed": 9,
+    "errors": 10
+  }
+}

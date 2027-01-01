@@ -35,6 +35,8 @@ export const XIAO_XI_AUTO_ACTION_WEIGHTS: Readonly<Record<XiaoXiActionFlowId, nu
   sad: 1,
   wave: 3,
   cheer: 0,
+  focus: 0,
+  remind: 0,
 }
 
 function clamp01(value: number): number {
@@ -55,7 +57,7 @@ export function listAutoPlayableActionIds(
 /**
  * 抽取下一条自主行动流：
  * - 最近 `historySize` 条权重为 0（窗口内不重复）；
- * - 全部被历史排除时退回完整候选池（避免冷却/历史枯竭导致一直不动作）；
+ * - 候选耗尽时先放开较早的记录，只有同类动作时本轮留空；
  * - 返回 null 表示没有可播放的动作（通常只有库配置异常时）。
  */
 export function nextXiaoXiAutoAction(
@@ -64,9 +66,13 @@ export function nextXiaoXiAutoAction(
   candidates: readonly XiaoXiActionFlowId[] = listAutoPlayableActionIds(),
 ): XiaoXiActionFlowId | null {
   if (candidates.length === 0) return null
-  const window = recent.slice(-XIAO_XI_AUTO_ACTION_HISTORY_SIZE)
-  const fresh = candidates.filter((id) => !window.includes(id))
-  const pool = fresh.length > 0 ? fresh : candidates
+  // 两个招手 ID 使用同一冷却组，候选缩小时也不连续复读。
+  const family = (id: string) => id === 'neutral_wave' ? 'wave' : id
+  const history = recent.slice(-XIAO_XI_AUTO_ACTION_HISTORY_SIZE).map(family)
+  const available = candidates.filter(id => family(id) !== history[history.length - 1])
+  if (!available.length) return null
+  const fresh = available.filter(id => !history.includes(family(id)))
+  const pool = fresh.length ? fresh : available
   const weighted = pool.map((id) => ({
     id,
     weight: Math.max(0.0001, XIAO_XI_AUTO_ACTION_WEIGHTS[id] ?? 1),

@@ -14,6 +14,7 @@
  */
 import { clampAssistantPosition, loadAssistantPosition, saveAssistantPosition, type AssistantPosition, type AssistantSize, type AssistantViewport } from '@/utils/assistant'
 import {
+  ASSISTANT_PET_DEFAULT_Y_RATIO,
   loadAssistantPetAlarm,
   loadAssistantPetLastX,
   loadAssistantPetScale,
@@ -55,14 +56,16 @@ export const LAST_X_SAVE_DEBOUNCE_MS = 350
 /**
  * 初始站位解析（与拆分前 useXiaoXiPet 初始化逻辑逐行一致）：
  * 1. 优先恢复上次保存的完整位置；
- * 2. 否则若存在 last-x 记忆，则 x 用 last-x、y 用右下安全角；
- * 3. 否则右下安全角；最终按当前尺寸/视口钳制。
+ * 2. 否则若存在 last-x 记忆，则 x 用 last-x、y 用页面中段的自由站位；
+ * 3. 否则页面右侧中段自由站位；最终按当前尺寸/视口钳制。
+ * 不再默认贴底或进入底部停靠栏：首次打开也处于可自由拖放的任意高度。
  */
 export function resolveInitialPetPosition(viewport: AssistantViewport, size: AssistantSize): AssistantPosition {
   const initialSaved = loadAssistantPosition()
+  const maxY = Math.max(0, viewport.height - size.height)
   const initialFallback: AssistantPosition = {
     x: viewport.width - size.width,
-    y: viewport.height - size.height - 12,
+    y: Math.round(maxY * ASSISTANT_PET_DEFAULT_Y_RATIO),
   }
   const persistedLastX = loadAssistantPetLastX()
   const initialPosition: AssistantPosition =

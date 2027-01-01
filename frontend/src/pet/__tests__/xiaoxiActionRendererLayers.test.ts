@@ -179,7 +179,7 @@ describe('行动流渲染：L0–L5 图层、整幅 DPR 清屏与逐帧基准校
 })
 
 describe('行动流状态机：idle→wave 入场过渡缓冲（110ms）', () => {
-  it('先进入 transition 阶段保持帧 0 110ms，再进入 playing；总时长 1110ms 后回落 idle', () => {
+  it('先进入 transition 阶段保持帧 0 110ms，再进入 playing；总时长约 1553ms 后回落 idle', () => {
     const machine = new XiaoXiActionFlowMachine()
     expect(machine.play('wave')).toBe(true)
     let snapshot = machine.snapshot
@@ -211,21 +211,29 @@ describe('行动流状态机：idle→wave 入场过渡缓冲（110ms）', () =>
     expect(snapshot.phase).toBe('playing')
     expect(snapshot.frameIndex).toBe(0)
 
-    // 有效播放 125ms 才切到第 1 帧（过渡时间不计入 8 帧节奏）；单次 dt 先经 ≤50ms 钳制
+    // 有效播放 125ms（总 235ms）仍为第 0 帧；6fps 每帧约 166.7ms，有效 175ms 才切到第 1 帧
     snapshot = machine.update(50)
     snapshot = machine.update(50)
     snapshot = machine.update(25)
     expect(snapshot.elapsedMs).toBe(235)
     expect(snapshot.phase).toBe('playing')
+    expect(snapshot.frameIndex).toBe(0)
+    snapshot = machine.update(50)
+    expect(snapshot.elapsedMs).toBe(285)
+    expect(snapshot.phase).toBe('playing')
     expect(snapshot.frameIndex).toBe(1)
 
-    // 推进到总时长前仍为 playing，到达 1110ms 完成一轮并回 idle + 冷却
-    for (let i = 0; i < 17; i++) snapshot = machine.update(50)
-    expect(snapshot.elapsedMs).toBe(1085)
+    // 推进到总时长前仍为 playing，到达约 1553ms（110ms 过渡 + 8×166.7ms）完成一轮并回 idle + 冷却
+    for (let i = 0; i < 23; i++) snapshot = machine.update(50)
+    expect(snapshot.elapsedMs).toBe(1435)
     expect(snapshot.playing).toBe(true)
     expect(snapshot.frameIndex).toBe(7)
 
-    snapshot = machine.update(25)
+    snapshot = machine.update(10)
+    expect(snapshot.playing).toBe(true)
+    machine.update(50)
+    machine.update(50)
+    snapshot = machine.update(10)
     // 完成后按既有语义重置 elapsed/frameIndex 并进入 cooldown
     expect(snapshot.elapsedMs).toBe(0)
     expect(snapshot.playing).toBe(false)
@@ -235,14 +243,14 @@ describe('行动流状态机：idle→wave 入场过渡缓冲（110ms）', () =>
     expect(snapshot.cooldownRemainingMs).toBeGreaterThan(0)
   })
 
-  it('无 transitionIn 的动作保持原有时钟（neutral_wave 800ms 完成）与 phase 语义', () => {
+  it('无 transitionIn 的动作保持原有时钟（neutral_wave 1000ms 完成）与 phase 语义', () => {
     const machine = new XiaoXiActionFlowMachine()
     expect(machine.play('neutral_wave')).toBe(true)
     let snapshot = machine.snapshot
     expect(snapshot.phase).toBe('playing')
     expect(snapshot.transitionMs).toBe(0)
-    for (let i = 0; i < 15; i++) snapshot = machine.update(50)
-    expect(snapshot.elapsedMs).toBe(750)
+    for (let i = 0; i < 19; i++) snapshot = machine.update(50)
+    expect(snapshot.elapsedMs).toBe(950)
     expect(snapshot.playing).toBe(true)
     snapshot = machine.update(50)
     expect(snapshot.playing).toBe(false)

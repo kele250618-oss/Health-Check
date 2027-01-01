@@ -1,0 +1,3119 @@
+diff --git a/frontend/src/components/XiaoXiAssistant.vue b/frontend/src/components/XiaoXiAssistant.vue
+index 46ad486..b7ecef0 100644
+--- a/frontend/src/components/XiaoXiAssistant.vue
++++ b/frontend/src/components/XiaoXiAssistant.vue
+@@ -196,7 +196,8 @@ const companionActions = [
+   { topic: 'progress', label: '达标', icon: Trophy },
+ ] as const
+ /**
+- * 用户可见的表情互动入口：复用行动流库的四条整段动画（轻柔招呼 / 开心喜乐 / 认真提醒 / 低落难过）。
++ * 用户可见的表情互动入口：复用行动流库的四条整段动画（招手 / 开心喜乐 / 认真提醒 / 低落难过）。
++ * 「招呼」使用按当前穿搭绑定 8 帧变体的 wave 行动流，避免 4 帧轻柔招呼固定素材在设置区产生服装/比例不一致。
+  * 播放期间由行动流状态机锁定按钮，播完回到当前穿搭待机；不改变穿搭、位置与巡逻状态。
+  */
+ const emotionActions: ReadonlyArray<{
+@@ -205,7 +206,7 @@ const emotionActions: ReadonlyArray<{
+   icon: string
+   hint: string
+ }> = [
+-  { id: 'neutral_wave', label: '招呼', icon: '👋', hint: '轻柔招呼' },
++  { id: 'wave', label: '招呼', icon: '👋', hint: '招手' },
+   { id: 'happy', label: '开心', icon: '😄', hint: '开心喜乐' },
+   { id: 'angry_pout', label: '生气', icon: '😤', hint: '认真提醒（可爱生气）' },
+   { id: 'sad', label: '难过', icon: '😢', hint: '低落难过' },
+diff --git a/frontend/src/components/XiaoXiPetLiving.vue b/frontend/src/components/XiaoXiPetLiving.vue
+index 0fa39dc..ab156ff 100644
+--- a/frontend/src/components/XiaoXiPetLiving.vue
++++ b/frontend/src/components/XiaoXiPetLiving.vue
+@@ -51,6 +51,13 @@ interface DebugStats extends Omit<PetDebugSnapshot, 'state'> {
+   syncErrors: number
+   lastInteraction: string
+   autoNote: string
++  /** 自主行为七态调试（来自 useMascotPet 单一事实源，而非旧引擎快照）。 */
++  autonomyState?: string
++  autonomyAction?: string
++  autonomyFrame?: string
++  autonomyIdleRemaining?: number
++  autonomyWalkRemaining?: number
++  autonomyTurnRemaining?: number
+ }
+ 
+ function emptyStats(): DebugStats {
+@@ -104,6 +111,12 @@ function emptyStats(): DebugStats {
+     syncErrors: 0,
+     lastInteraction: '—',
+     autoNote: '',
++    autonomyState: 'IDLE',
++    autonomyAction: 'idle',
++    autonomyFrame: 'idle_1',
++    autonomyIdleRemaining: 0,
++    autonomyWalkRemaining: 0,
++    autonomyTurnRemaining: 0,
+   }
+ }
+ const stats = reactive<DebugStats>(emptyStats())
+@@ -193,6 +206,12 @@ function refreshStats(): void {
+     syncErrors,
+     lastInteraction,
+     autoNote: snapshot.restored ? '已从后端恢复被子/睡眠' : '',
++    autonomyState: props.pet.autonomyState?.value ?? 'IDLE',
++    autonomyAction: props.pet.autonomyAction?.value ?? 'idle',
++    autonomyFrame: props.pet.autonomyFrameKey?.value ?? 'idle_1',
++    autonomyIdleRemaining: props.pet.patrolIdleRemainingMs?.value ?? 0,
++    autonomyWalkRemaining: props.pet.autonomyWalkRemainingMs?.value ?? 0,
++    autonomyTurnRemaining: props.pet.patrolTurnRemainingMs?.value ?? 0,
+   })
+ }
+ 
+@@ -227,6 +246,7 @@ function exposeDebugGlobal(): void {
+     get targetX() { return props.pet.patrolTargetX.value },
+     get walkPhase() { return props.pet.walkPhase.value },
+     get turnFrame() { return props.pet.turnPause.value ? props.pet.walkFrameKey.value : null },
++    get autonomy() { return props.pet.getAutonomySnapshot() },
+     triggerSleep: debugSleep,
+     triggerWake: debugWake,
+     triggerFall: debugFall,
+@@ -486,6 +506,15 @@ const patrolPlanSummary = computed(() => {
+             :data-turn-remaining="stats.patrolTurnRemainingMs"
+             :data-idle-remaining="stats.patrolIdleRemainingMs"
+           >{{ patrolPlanSummary }}</small>
++          <small
++            data-testid="pet-debug-autonomy"
++            :data-autonomy-state="stats.autonomyState"
++            :data-autonomy-action="stats.autonomyAction"
++            :data-autonomy-frame="stats.autonomyFrame"
++            :data-idle-remaining="stats.autonomyIdleRemaining"
++            :data-walk-remaining="stats.autonomyWalkRemaining"
++            :data-turn-remaining="stats.autonomyTurnRemaining"
++          >自主 {{ stats.autonomyState }} · {{ stats.autonomyAction }} · {{ stats.autonomyFrame }} · 待机 {{ Math.round(stats.autonomyIdleRemaining ?? 0) }}ms / 散步 {{ Math.round(stats.autonomyWalkRemaining ?? 0) }}ms / 转身 {{ Math.round(stats.autonomyTurnRemaining ?? 0) }}ms</small>
+         </div>
+         <div class="xiaoxi-pet-debug__cell xiaoxi-pet-debug__cell--wide">
+           <label>被子场景</label>
+diff --git a/frontend/src/components/XiaoXiPetOverlay.vue b/frontend/src/components/XiaoXiPetOverlay.vue
+index 2b82e4c..a433f84 100644
+--- a/frontend/src/components/XiaoXiPetOverlay.vue
++++ b/frontend/src/components/XiaoXiPetOverlay.vue
+@@ -257,8 +257,11 @@ function onClick(event: MouseEvent): void {
+     :data-pet-frame="pet.frame.value"
+     :data-pet-sprite="pet.overlayState.value"
+     :data-activity-mode="pet.activityMode.value ?? 'none'"
++    :data-autonomy-state="pet.autonomyState.value"
++    :data-autonomy-action="pet.autonomyAction.value"
++    :data-autonomy-frame="pet.autonomyFrameKey.value"
+   >
+-    <!-- 桌面散步专属安全停靠栏：仅桌宠仍在默认底部停靠栏巡逻时出现；被拖到其他高度自由悬浮或收回侧边栏/隐藏后释放 -->
++    <!-- 桌面散步专属安全停靠栏：仅桌宠已锁定在底部停靠栏地面线时出现；拖拽吸附/收回侧边栏/隐藏后释放 -->
+     <div v-if="pet.patrolMode.value && pet.patrolDockedAtBottom?.value !== false && !pet.hidden.value && !pet.edgeTab.value" class="xiaoxi-pet-dock" aria-hidden="true">
+       <span class="xiaoxi-pet-dock__rail"></span>
+     </div>
+@@ -294,6 +297,17 @@ function onClick(event: MouseEvent): void {
+       :data-activity-mode="pet.activityMode.value ?? 'none'"
+       :data-behavior-state="pet.behaviorState.value"
+       :data-behavior-action="pet.behaviorAction.value ?? ''"
++      :data-autonomy-state="pet.autonomyState.value"
++      :data-autonomy-action="pet.autonomyAction.value"
++      :data-autonomy-frame="pet.autonomyFrameKey.value"
++      :data-autonomy-facing="pet.autonomyFrameFacing.value ?? ''"
++      :data-autonomy-mirror="pet.autonomyMirror.value ? 'true' : 'false'"
++      :data-autonomy-idle-remaining="Math.round(pet.patrolIdleRemainingMs.value)"
++      :data-autonomy-walk-remaining="Math.round(pet.autonomyWalkRemainingMs.value)"
++      :data-autonomy-turn-remaining="Math.round(pet.patrolTurnRemainingMs.value)"
++      :data-autonomy-vx="Math.round(pet.patrolVx.value)"
++      :data-autonomy-speed-factor="pet.patrolSpeedFactor.value.toFixed(3)"
++      :data-autonomy-docked="pet.patrolDockedAtBottom.value ? 'true' : 'false'"
+       :data-pet-outfit="pet.outfit.value"
+       :data-outfit-label="pet.outfitConfig.value.label"
+       :data-direction="pet.direction.value < 0 ? 'left' : 'right'"
+diff --git a/frontend/src/components/XiaoXiRigCanvas.vue b/frontend/src/components/XiaoXiRigCanvas.vue
+index c055768..688212c 100644
+--- a/frontend/src/components/XiaoXiRigCanvas.vue
++++ b/frontend/src/components/XiaoXiRigCanvas.vue
+@@ -10,9 +10,12 @@ import {
+   resolveXiaoXiOutfitDisplayFrame,
+   resolveXiaoXiOutfitFramePosWithFallback,
+   resolveXiaoXiOutfitLiftSway,
++  resolveXiaoXiOutfitLiftSwayRelease,
+   resolveXiaoXiOutfitPackId,
++  XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS,
+   type LoadedXiaoXiOutfits,
+   type LoadedXiaoXiOutfit,
++  type XiaoXiOutfitLiftSway,
+ } from '@/config/xiaoxiOutfits'
+ import { clampPetDeltaMs } from '@/pet/PetAnimationFSM'
+ import {
+@@ -93,10 +96,15 @@ let sportRelaxFinishHandled = false
+ const sheets = new Map<Action, HTMLImageElement>()
+ let previousAction: Action | undefined
+ let elapsed = 0
++/** 拎起→松手收尾：记录最后一帧悬停晃动并缓动回正（150ms），不瞬间清零。 */
++let liftSwayReleaseActive = false
++let liftSwayReleaseElapsedMs = 0
++let liftSwayReleaseFrom: XiaoXiOutfitLiftSway = { offsetXRatio: 0, rotation: 0 }
+ 
+ // 行动流帧间重心阻尼（消除触边/切帧式左右抽搐）：逐帧校准的 anchorOffsetX 在相邻帧间按 rAF dt 做指数平滑，
+ // 垂直基线 anchorOffsetY 始终立即锁定（不漂移）；动作首帧/切换动作时直接对齐目标，保证 idle↔wave 零错位。
+-const ACTION_ANCHOR_SMOOTH_TAU_MS = 38
++// 8fps 招手每帧 125ms：τ=80ms 时单帧收敛约 79%，重心过渡跨帧可见；原 τ=38ms 单帧收敛约 96%，缓动几乎不可感知。
++const ACTION_ANCHOR_SMOOTH_TAU_MS = 80
+ let actionSpriteKey = ''
+ let actionSpriteLastFrame = -1
+ let actionSpriteSmoothX = 0
+@@ -122,8 +130,10 @@ watch(() => props.pet.framePreset.value, () => {
+ // 换装后睡眠素材路由随之切换（sport 16 帧 / review 20 帧 / rest 8 帧 / training 程序化）：清空三套睡眠动画器与呼吸时钟，
+ // 避免沿用上一套穿搭的帧序或中途相位。
+ watch(() => props.pet.outfit?.value, () => {
+-  headpatActive = false
+-  headpatElapsedMs = 0
++  clearHeadpat()
++  liftSwayReleaseActive = false
++  liftSwayReleaseElapsedMs = 0
++  liftSwayReleaseFrom = { offsetXRatio: 0, rotation: 0 }
+   sleepAnimator.reset()
+   restSleepAnimator.reset()
+   reviewSleepAnimator.reset()
+@@ -140,6 +150,10 @@ const pageHidden = ref(typeof document !== 'undefined' ? document.hidden : false
+ let viewportWidth = 1
+ let viewportHeight = 1
+ let viewportDpr = 1
++/** 脏矩形清屏：记录上一帧绘制包围盒（物理像素）与需全屏清屏的时机（首帧/尺寸变化/挂起恢复）。 */
++interface CanvasDirtyRect { x0: number; y0: number; x1: number; y1: number }
++let lastDirtyRectPx: CanvasDirtyRect | null = null
++let dirtyFullClearPending = true
+ /** 可见画布复用的 2D 上下文（仅按 canvas 元素身份校验，避免每帧重复 getContext）。 */
+ let rigCtx: CanvasRenderingContext2D | null = null
+ 
+@@ -153,11 +167,54 @@ function resize() {
+   viewportHeight = h
+   viewportDpr = dpr
+   if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
++    // 画布尺寸变化/DPR 变化后旧包围盒失效：下一帧恢复全屏清屏。
+     el.width = Math.round(w * dpr)
+     el.height = Math.round(h * dpr)
+     el.style.width = `${w}px`
+     el.style.height = `${h}px`
++    lastDirtyRectPx = null
++    dirtyFullClearPending = true
++  }
++}
++
++/** 角色所有可见绘制（含阴影、水杯、摸摸头、侧倾/拎起晃动、放瓶补帧）的保守包围盒（物理像素）。 */
++function computeDirtyRectPx(x: number, y: number, visualSize: number, dpr: number, canvasWidth: number, canvasHeight: number): CanvasDirtyRect {
++  const pad = 14
++  return {
++    x0: Math.max(0, Math.floor((x - visualSize * 1.6 - pad) * dpr)),
++    y0: Math.max(0, Math.floor((y - visualSize * 1.85 - pad) * dpr)),
++    x1: Math.min(canvasWidth, Math.ceil((x + visualSize * 1.6 + pad) * dpr)),
++    y1: Math.min(canvasHeight, Math.ceil((y + visualSize * 0.35 + pad) * dpr)),
++  }
++}
++
++/** 清屏：优先清上一帧+当前帧保守包围盒；首帧/尺寸变化/挂起恢复仍全屏清，避免历史残留。 */
++function clearDirtyForFrame(
++  el: HTMLCanvasElement,
++  ctx: CanvasRenderingContext2D,
++  current: CanvasDirtyRect | null,
++): void {
++  ctx.setTransform(1, 0, 0, 1, 0, 0)
++  if (dirtyFullClearPending) {
++    ctx.clearRect(0, 0, el.width, el.height)
++    dirtyFullClearPending = false
++  } else {
++    let x0 = Number.POSITIVE_INFINITY
++    let y0 = Number.POSITIVE_INFINITY
++    let x1 = Number.NEGATIVE_INFINITY
++    let y1 = Number.NEGATIVE_INFINITY
++    for (const rect of [lastDirtyRectPx, current]) {
++      if (!rect) continue
++      x0 = Math.min(x0, rect.x0)
++      y0 = Math.min(y0, rect.y0)
++      x1 = Math.max(x1, rect.x1)
++      y1 = Math.max(y1, rect.y1)
++    }
++    if (Number.isFinite(x0) && x1 > x0 && y1 > y0) {
++      ctx.clearRect(Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0), Math.ceil(y1 - y0))
++    }
+   }
++  lastDirtyRectPx = current
+ }
+ 
+ interface OutfitSpriteRenderOptions {
+@@ -231,7 +288,11 @@ function drawOutfitSprite(
+   ctx.restore()
+ 
+   ctx.save()
+-  ctx.translate(x, y)
++  // 地面态同样支持小幅晃动收尾（拎起→松手时绕脚底锚点回正，不改变脚底中心）。
++  const groundSwayX = typeof render.swayOffsetX === 'number' && Number.isFinite(render.swayOffsetX) ? render.swayOffsetX : 0
++  const groundSwayRot = typeof render.swayRotation === 'number' && Number.isFinite(render.swayRotation) ? render.swayRotation : 0
++  ctx.translate(x + groundSwayX, y)
++  if (groundSwayRot) ctx.rotate(groundSwayRot)
+   const uniformScale = typeof render.uniformScale === 'number' && Number.isFinite(render.uniformScale) && render.uniformScale > 0
+     ? render.uniformScale
+     : 1
+@@ -273,6 +334,8 @@ interface SleepFrameMotion {
+   breathingClockMs: number
+   sleeping: boolean
+   reducedMotion?: boolean
++  /** wake 帧默认不重复 0.985→1 的 settle（回退帧逐帧会重置 frameElapsedMs，避免唤醒时每帧轻微缩一下）。 */
++  settle?: boolean
+ }
+ 
+ /**
+@@ -308,7 +371,8 @@ function drawSleepFrame(
+ 
+   const still = Boolean(motion?.reducedMotion)
+   const elapsed = motion ? Math.max(0, motion.elapsedMs) : 0
+-  const settleT = still ? 1 : Math.max(0, Math.min(1, elapsed / 180))
++  // wake 帧沿用同一帧时钟，但不再每帧重播 settle，避免唤醒回退时出现 1.2% 的逐帧缩放脉冲。
++  const settleT = still || motion?.settle === false ? 1 : Math.max(0, Math.min(1, elapsed / 180))
+   const settle = 1 - Math.pow(1 - settleT, 3)
+   const breathPhase = motion && motion.sleeping && !still
+     ? (1 - Math.cos((motion.breathingClockMs / 2400) * Math.PI * 2)) * 0.5
+@@ -420,7 +484,8 @@ function drawWaveEntryBuffer(
+   reducedMotion: boolean,
+ ): boolean {
+   if (!outfit) return false
+-  resetActionSpriteSmoothing()
++  // 注意：入场缓冲期间不重置重心平滑；首帧正式精灵（frameIndex=0）才由 stale 分支对齐目标。
++  // 原先每帧 resetActionSpriteSmoothing() 会在 actionFlow→selected 交接时抹掉 X 轴阻尼，造成瞬间跳动。
+   const uniformScale = reducedMotion ? 1 : 1 + 0.012 * Math.sin(Math.PI * clamp01(progress))
+   return drawOutfitSprite(ctx, outfit, transitionFrameKey || 'idle_1', x, y, visualSize, 1, { uniformScale })
+ }
+@@ -506,6 +571,57 @@ function drawSportRelaxShadow(ctx: CanvasRenderingContext2D, x: number, y: numbe
+ let placement: HTMLImageElement | null = null
+ const placementBaseline = { sport: 313, training: 620, review: 928, rest: 1236 }
+ const placementCenter = [164, 486, 795, 1101]
++/** 水杯 overlay 进出淡入淡出时长（第 4 帧淡入，第 7 帧淡出，对称）。 */
++const RELAX_BOTTLE_FADE_MS = 180
++/**
++ * 运动休闲主图 8 帧逐穿搭脚底中心（base 336×378 坐标，alpha>24 底部约 12px 脚部带均值；
++ * 第 4–7 帧按主图裁掉右侧水瓶后的可见脚部测量）。
++ * 渲染时统一把实测脚底中心对齐到锚点 x，保证左右侧倾帧、放瓶补帧和相邻主帧脚底不横向跳位；
++ * 逐穿搭测量是因为运动/训练/学习/休息四套素材的站姿与脚位本身存在差异。
++ */
++const RELAX_MAIN_FOOT_X: Record<string, readonly number[]> = {
++  sport: [165.9, 164.4, 163.9, 163.5, 166.0, 181.4, 150.0, 162.1],
++  training: [165.7, 164.5, 163.5, 163.9, 166.8, 180.6, 151.1, 165.0],
++  review: [165.9, 164.8, 163.9, 164.1, 167.9, 181.6, 151.3, 164.7],
++  rest: [165.7, 165.1, 164.1, 164.8, 164.9, 181.8, 148.5, 164.1],
++}
++/**
++ * 放瓶补帧（place.png，250×305/格）逐穿搭四步脚底中心 x（源像素，与 placementCenter 同一坐标系）。
++ * 实测口径：alpha>24，底部约 11 源 px 脚部带均值（排除左侧水瓶像素簇）；绘制时以脚底对齐锚点 x，与主帧共享同一呼吸/侧倾变换。
++ */
++const RELAX_PLACEMENT_FOOT_X: Record<string, readonly number[]> = {
++  sport: [164.6, 486.3, 798.0, 1100.9],
++  training: [163.2, 485.6, 798.1, 1101.2],
++  review: [164.6, 486.5, 798.2, 1101.5],
++  rest: [163.9, 486.6, 798.9, 1102.9],
++}
++
++function drawRelaxBottleOverlay(
++  ctx: CanvasRenderingContext2D,
++  sheet: LoadedXiaoXiSportRelaxSheet,
++  x: number,
++  y: number,
++  unit: number,
++  height: number,
++  alpha: number,
++): void {
++  if (!(alpha > 0)) return
++  const ratio = sheet.image.width / XIAO_XI_SPORT_RELAX_SHEET.width
++  ctx.save()
++  ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
++  ctx.drawImage(
++    sheet.image,
++    218 * ratio,
++    670 * ratio,
++    48 * ratio,
++    86 * ratio,
++    x - 103 * unit,
++    y - (78 * height) / 378,
++    48 * unit,
++    (86 * height) / 378,
++  )
++  ctx.restore()
++}
+ 
+ function drawSportRelaxFrame(
+   ctx: CanvasRenderingContext2D,
+@@ -534,19 +650,43 @@ function drawSportRelaxFrame(
+   const ratio = sheet.image.width / XIAO_XI_SPORT_RELAX_SHEET.width
+   const still = props.pet.reducedMotion?.value
+   const unit = width / 336
++  const relaxPackId = resolveXiaoXiOutfitPackId(props.pet.outfit?.value)
++  const mainFootX = RELAX_MAIN_FOOT_X[relaxPackId] ?? RELAX_MAIN_FOOT_X.sport
+   const step = resolveBottlePlacementStep(frameIndex, animator.frameElapsedMs)
+   if (placement && step !== null) {
+-    const id = resolveXiaoXiOutfitPackId(props.pet.outfit?.value)
+-    const bottom = placementBaseline[id]
++    // 放瓶补帧不再裸画：与相邻主帧共用“脚底对齐锚点 x + 呼吸/侧倾”变换，避免切入切出时横向/姿态跳变。
++    const bottom = placementBaseline[relaxPackId as keyof typeof placementBaseline] ?? placementBaseline.sport
+     const scale = visualSize * 0.88 / 300
+-    ctx.drawImage(placement, placementCenter[step] - 125, bottom - 303, 250, 305,
+-      x - 125 * scale, y - 303 * scale, 250 * scale, 305 * scale)
++    const placeFoot = RELAX_PLACEMENT_FOOT_X[relaxPackId]?.[step] ?? placementCenter[step]
++    const center = placementCenter[step]
++    // 主帧与放瓶帧都统一把实测脚底中心对齐到锚点 x，跨帧脚底不横向跳位。
++    ctx.translate(x, y)
++    if (!still) {
++      ctx.rotate(motion.rotation)
++      ctx.scale(motion.scaleX, motion.scaleY)
++    }
++    ctx.drawImage(
++      placement,
++      center - 125,
++      bottom - 303,
++      250,
++      305,
++      -(placeFoot - center + 125) * scale,
++      -303 * scale,
++      250 * scale,
++      305 * scale,
++    )
+     ctx.restore()
++    if (frameIndex === 4) {
++      // 第 4 帧前 180ms 正由 place.png 最后一步接管；同时让独立水瓶从 0→1 淡入，
++      // 180ms 后主图第 4 帧接管时 alpha 已到 1，与第 7 帧 180ms 淡出对称。
++      const fade = still ? 1 : clamp01(animator.frameElapsedMs / RELAX_BOTTLE_FADE_MS)
++      drawRelaxBottleOverlay(ctx, sheet, x, y, unit, height, fade)
++    }
+     return
+   }
+-  // 按双脚中心校正侧倾帧，脚底保持贴地。水杯从第 5 格起独立绘制。
+-  const footX = [165, 165, 165, 165, 166, 181, 151, 164][frameIndex]
+-  ctx.translate(x + (168 - footX) * unit, y)
++  // 按各帧实测脚底中心对齐锚点 x（侧倾帧/换帧脚底不横向跳位），脚底保持贴地。水杯从第 5 格起独立绘制。
++  ctx.translate(x + (168 - (mainFootX[frameIndex] ?? 168)) * unit, y)
+   if (!still) {
+     ctx.rotate(motion.rotation)
+     ctx.scale(motion.scaleX, motion.scaleY)
+@@ -572,11 +712,12 @@ function drawSportRelaxFrame(
+   )
+   ctx.restore()
+   if (frameIndex >= 4) {
+-    ctx.save()
+-    if (!still && frameIndex === 7) ctx.globalAlpha = Math.min(1, Math.max(0, (animator.frameDurationMs - animator.frameElapsedMs) / 180))
+-    ctx.drawImage(sheet.image, 218 * ratio, 670 * ratio, 48 * ratio, 86 * ratio,
+-      x - 103 * unit, y - 78 * height / 378, 48 * unit, 86 * height / 378)
+-    ctx.restore()
++    let alpha = 1
++    if (!still) {
++      if (frameIndex === 4) alpha = clamp01(animator.frameElapsedMs / RELAX_BOTTLE_FADE_MS)
++      else if (frameIndex === 7) alpha = clamp01((animator.frameDurationMs - animator.frameElapsedMs) / RELAX_BOTTLE_FADE_MS)
++    }
++    drawRelaxBottleOverlay(ctx, sheet, x, y, unit, height, alpha)
+   }
+ }
+ 
+@@ -585,7 +726,16 @@ let lastFrameTs = 0
+ let swayClockMs = 0
+ let lastLiftFrameKey = ''
+ 
+-function drawFrame(nowMs: number) {
++/** 统一帧时钟：优先 performance.now()（与 rAF 时间戳同一时间原点），缺失时回退 rAF 回调时间。 */
++function resolveFrameNowMs(rAFTimeMs: number): number {
++  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
++    const value = performance.now()
++    if (Number.isFinite(value)) return value
++  }
++  return Number.isFinite(rAFTimeMs) ? rAFTimeMs : Date.now()
++}
++
++function drawFrame(rAFTimeMs: number) {
+   raf = 0
+   if (disposed) return
+   // 抽屉打开 / 收起为侧边箭头 / 隐藏 / 后台标签页：不进入绘制热路径，直接挂起 rAF 并只清屏一次。
+@@ -609,20 +759,9 @@ function drawFrame(nowMs: number) {
+   raf = requestAnimationFrame(drawFrame)
+ 
+   const dpr = viewportDpr
+-  // 每帧整幅物理像素清屏（不依赖当前 transform），并显式复位 globalAlpha / globalCompositeOperation / 阴影 / filter，
+-  // 避免上一帧或上一图层的半透明/混合状态残留造成重影。
+-  ctx.setTransform(1, 0, 0, 1, 0, 0)
+-  ctx.clearRect(0, 0, el.width, el.height)
+-  ctx.globalAlpha = 1
+-  ctx.globalCompositeOperation = 'source-over'
+-  ctx.shadowBlur = 0
+-  ctx.shadowColor = 'rgba(0, 0, 0, 0)'
+-  ctx.filter = 'none'
+-  ctx.imageSmoothingEnabled = true
+-  ctx.imageSmoothingQuality = 'high'
+-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+ 
+   // 所有状态统一使用 ≤50ms 的钳制 dt：后台切回/掉帧后单步最多推进 50ms，不跨多帧、不跳位移、不跳帧。
++  const nowMs = resolveFrameNowMs(rAFTimeMs)
+   const rawDeltaMs = lastFrameTs ? Math.max(0, nowMs - lastFrameTs) : 0
+   const dtMs = Math.min(rawDeltaMs, 50)
+   const actionDtMs = dtMs
+@@ -651,9 +790,25 @@ function drawFrame(nowMs: number) {
+     viewportWidth,
+     viewportHeight,
+   })
+-  if (!anchor.visible) return
++  if (!anchor.visible) {
++    // 角色暂时不可见：清掉上一帧包围盒（或按时机全屏清屏），不保留残影。
++    clearDirtyForFrame(el, ctx, null)
++    return
++  }
+   const x = anchor.centerX
+   const y = anchor.footY
++  // 局部清屏：只清上一帧/当前帧角色保守包围盒（含阴影、水杯、摸摸头、侧倾/晃动）；
++  // 首帧、尺寸/DPR 变化、挂起恢复仍全屏清屏。随后复位绘制状态，避免上一帧 alpha/composite/阴影/filter 残留。
++  clearDirtyForFrame(el, ctx, computeDirtyRectPx(x, y, visualSize, dpr, el.width, el.height))
++  ctx.globalAlpha = 1
++  ctx.globalCompositeOperation = 'source-over'
++  ctx.shadowBlur = 0
++  ctx.shadowColor = 'rgba(0, 0, 0, 0)'
++  ctx.filter = 'none'
++  ctx.imageSmoothingEnabled = true
++  ctx.imageSmoothingQuality = 'high'
++  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
++
+   const packId = resolveXiaoXiOutfitPackId(props.pet.outfit?.value)
+   const outfit = outfitPack?.outfits[packId] ?? null
+   const reducedMotion = Boolean(props.pet.reducedMotion?.value)
+@@ -663,16 +818,32 @@ function drawFrame(nowMs: number) {
+   // 服装一致优先：仅当固定动作素材与当前穿搭完全匹配时才直接用固定图——
+   //   wave → 四套穿搭各自 8 帧变体（characters/xiaoxi/actions/wave_{sport,training,review,rest}_8f.png）；
+   //   sport/rest 的其它固定动作按各自素材；training / review 的其它动作回退当前穿搭程序化姿态。
+-  const actionFrame = !lifted && !liftFalling && !isDragging && props.pet.tickActionFlow ? props.pet.tickActionFlow(dtMs) : null
+-  if (isDragging || lifted || liftFalling || actionFrame?.actionId ||
++  const dragOrLift = isDragging || lifted || liftFalling
++  const actionFrame = !dragOrLift && props.pet.tickActionFlow ? props.pet.tickActionFlow(dtMs) : null
++  if (dragOrLift || actionFrame?.actionId ||
+       props.pet.activityMode?.value === 'leisure' || props.pet.activityMode?.value === 'rest') {
+-    headpatActive = false
+-    headpatElapsedMs = 0
++    if (headpatActive) clearHeadpat()
++  }
++  // 拎起/拖拽打断悬停触发的单次招手：直接标记该次招手已完成，落点后不再从头补播一整轮；
++  // 这样松手回正收尾始终完整可见，且“是否补播”不再取决于拖拽途中 mouseleave 是否恰好触发。
++  // 显式选择「招手」帧预设时不取消；鼠标离开后重新悬停仍会正常触发新的招手。
++  if (dragOrLift && (props.pet.action?.value ?? 'idle') === 'wave' && props.pet.framePreset?.value === 'auto') {
++    props.pet.finishOneShot?.('wave')
+   }
+   if (actionFrame && actionFrame.actionId) {
+     const actionKind = actionFrame.actionId as XiaoXiOutfitActionKind
+     const flow: XiaoXiActionFlowConfig = XIAO_XI_ACTION_LIBRARY[actionFrame.actionId] as XiaoXiActionFlowConfig
+     const transitionMs = resolveXiaoXiActionTransitionMs(flow)
++    // 行动流与 selectedActionKind 共用同一套 wave/cheer 精灵图与时间线：
++    // 若结束瞬间 selected 仍是同一动作（例如悬停/点击触发的 wave/cheer），下一帧直接延续 elapsed 与重心阻尼，
++    // 不再从 0 重播入场缓冲/首帧。neutral_wave/happy 等 4 帧旧素材与 selected 不是同一套图，保持独立起播。
++    if (actionKind === 'wave' || actionKind === 'cheer') {
++      previousAction = actionKind
++      elapsed = actionFrame.elapsedMs
++    } else {
++      previousAction = undefined
++      elapsed = 0
++    }
+     // 入场过渡缓冲（idle → wave）：先画当前穿搭同源 idle_1 110ms，避免站姿直接跳到抬手高点。
+     if (
+       flow?.transitionIn
+@@ -771,11 +942,15 @@ function drawFrame(nowMs: number) {
+   const activeSleepConfig = profile?.sheet ?? XIAO_XI_REST_SLEEP_SHEET
+   const activeSleepHeightRatio = profile?.drawHeightRatio ?? XIAO_XI_REST_SLEEP_DRAW_HEIGHT_RATIO
+   if (isDragging || lifted || liftFalling || walking || turning) {
++    // 强制中断（拖拽/拎起/行走/转身）保留硬重置：优先保证不拖影、不把睡姿带到移动/坠落帧；
++    // 常规退出（sleepRequested 变 false）走下方 wake 回落，不在这里重置。
+     sleepAnimator.reset()
+     restSleepAnimator.reset()
+     reviewSleepAnimator.reset()
+     sleepMotionClockMs = 0
+   } else if (sleepRequested) {
++    // 睡眠/休息接管时结束未完成的摸摸头，避免睡醒后残留旧摸头计时。
++    if (headpatActive) clearHeadpat()
+     activeSleepAnimator.activate()
+     const sleepFrame = activeSleepAnimator.advance(dtMs)
+     if (activeSleepAnimator.currentPhase !== 'idle' && activeSleepAnimator.currentPhase !== 'wake') {
+@@ -805,6 +980,7 @@ function drawFrame(nowMs: number) {
+           breathingClockMs: sleepMotionClockMs,
+           sleeping: false,
+           reducedMotion,
++          settle: false,
+         })
+         return
+       }
+@@ -819,6 +995,7 @@ function drawFrame(nowMs: number) {
+     framePreset: props.pet.framePreset?.value,
+     sleeping: sleepRequested,
+   })
++  if (sportRelaxRequested && headpatActive) clearHeadpat()
+   if (isDragging || lifted || liftFalling || walking || turning || !sportRelaxRequested) {
+     sportRelaxAnimator.reset()
+     sportRelaxFinishHandled = false
+@@ -861,27 +1038,54 @@ function drawFrame(nowMs: number) {
+   //   training / review → 除 wave 外走当前穿搭程序化交互动作；固定图缺失时一律回退当前穿搭，绝不跨穿搭套用。
+   if (headpatActive) {
+     if (isDragging || lifted || liftFalling || sleepRequested || sportRelaxRequested) {
+-      headpatActive = false
+-      headpatElapsedMs = 0
++      clearHeadpat()
+     } else {
+       const hpSheet = headpatSheets.get(packId)
+-      if (!hpSheet && headpatElapsedMs < 500 && outfit) {
+-        headpatElapsedMs += dtMs
+-        drawOutfitSprite(ctx, outfit, 'idle_1', x, y, visualSize)
+-        return
+-      }
+-      if (hpSheet && headpatElapsedMs < HEADPAT_DURATION_MS) {
++      const selectedNow = props.pet.action?.value ?? 'idle'
++      if (!hpSheet) {
++        // 素材未就绪：不提前消耗 2s 播放进度，只维持当前穿搭 idle_1 占位；
++        // 超时仍未来则取消本次摸头并自然回到待机/巡逻，避免卡在静态占位帧。
++        headpatWaitMs += dtMs
++        if (headpatWaitMs >= HEADPAT_LOAD_WAIT_MAX_MS) {
++          clearHeadpat()
++        } else {
++          previousAction = undefined
++          elapsed = 0
++          if (outfit) drawOutfitSprite(ctx, outfit, 'idle_1', x, y, visualSize)
++          return
++        }
++      } else if (headpatElapsedMs < HEADPAT_DURATION_MS) {
+         previousAction = undefined
+         elapsed = 0
+         const hpFrame = reducedMotion
+           ? 0
+           : Math.min(HEADPAT_FRAME_COUNT - 1, Math.floor((headpatElapsedMs / 1000) * HEADPAT_FPS))
+-        headpatElapsedMs += dtMs
++        headpatElapsedMs = Math.min(HEADPAT_DURATION_MS, headpatElapsedMs + dtMs)
+         drawHeadpatFrame(ctx, hpSheet, hpFrame, x, y, visualSize, resolveXiaoXiHeadpatVisualHeightRatio(packId))
+         return
++      } else {
++        // 播完末帧：仅当接下来是原地待机时进入淡出收尾（底图正常待机帧 + 摸头末帧 alpha 1→0）；
++        // 若接下来是行走/转身/其他动作，直接硬切到对应动作，避免叠在移动帧上产生重影。
++        // 双击桌宠时鼠标通常仍停在角色上：悬停会把 requestedAction 映射为 wave，
++        // 若不处理，摸头结束后会从 0 补播一整轮招手，且走不到淡出收尾。
++        // 这里把被摸头打断的自动模式单次招手直接标记为已完成，摸头自然收尾回待机/巡逻；
++        // 显式选择「招手」帧预设时不取消，保持预设本身的重播语义。
++        let selectedAfterHeadpat = selectedNow
++        if (selectedAfterHeadpat === 'wave' && props.pet.framePreset?.value === 'auto') {
++          props.pet.finishOneShot?.('wave')
++          selectedAfterHeadpat = props.pet.action?.value ?? 'idle'
++        }
++        const canExitFade = !reducedMotion && !walking && !turning && selectedAfterHeadpat === 'idle'
++        if (canExitFade) {
++          if (!headpatExiting) {
++            headpatExiting = true
++            headpatExitElapsedMs = 0
++          }
++          // 不 return：继续走下方待机/散步绘制，并在末尾叠加淡出末帧。
++        } else {
++          clearHeadpat()
++        }
+       }
+-      headpatActive = false
+-      headpatElapsedMs = 0
+     }
+   }
+   const selected = props.pet.action?.value
+@@ -1005,13 +1209,14 @@ function drawFrame(nowMs: number) {
+   // 换装只切换绘制的 outfit 贴图，不触碰巡逻状态 / 位置 / 朝向 / 拎起帧进度，实现无感换装。
+   if (!outfit) return
+ 
+-  const display = resolveXiaoXiOutfitDisplayFrame({
++  const rawWalkFrameKey = props.pet.walkFrameKey?.value ?? ''
++  let display = resolveXiaoXiOutfitDisplayFrame({
+     turning,
+-    walkFrameKey: props.pet.walkFrameKey?.value ?? '',
++    walkFrameKey: rawWalkFrameKey,
+     walking,
+     direction: facing,
+-    // 行走帧相位只认真实位移：12.5px/帧（100px/s ÷ 8fps），减速/起步自动随步速变慢，不滑步不闪帧。
+-    walkDistancePx: props.pet.patrolDistanceAccumulated?.value,
++    // 行走帧相位只认动画播放器的独立时间累加器 walkElapsedMs（与位移/速度解耦）：
++    // 不再传 walkDistancePx，避免减速/起步时步频随位移变化或滑步闪帧。
+     walkElapsedMs: props.pet.walkElapsedMs?.value,
+     walkFps: outfit.manifest.animations?.walk_r?.fps ?? outfit.manifest.fps?.walk,
+     // 拎起悬空优先于行走/掉头/拖拽兜底：帧索引只由指针层 liftFrameKey 决定，与位移/朝向解耦。
+@@ -1028,16 +1233,50 @@ function drawFrame(nowMs: number) {
+     // 四套穿搭的待机自然眨眼与呼吸节奏都按穿搭 id 种子独立调度（睁眼 idle_1 + 偶发短闭眼 idle_3）。
+     outfitId: packId,
+   })
++  // 自主行为转身帧（turn_r2l_1..5 / turn_l2r_1..5，帧内已烘焙分阶段朝向）：
++  // 直接按当前穿搭图集取帧，不叠加任何镜像；图集缺失该帧时 drawOutfitSprite 的 fallback 回退同穿搭 idle 首帧（禁止跨穿搭）。
++  if (
++    turning
++    && display.frameKey === 'turn_front'
++    && /^turn_(?:r2l|l2r)_\d+$/.test(rawWalkFrameKey)
++  ) {
++    display = { ...display, frameKey: rawWalkFrameKey }
++  }
+ 
+   if (display.frameKey !== lastLiftFrameKey) {
+     if (display.frameKey === 'lifted_4') swayClockMs = 0
+     lastLiftFrameKey = display.frameKey
+   }
+-  const sway = display.lifted && display.sway && !liftFalling
+-    ? resolveXiaoXiOutfitLiftSway(swayClockMs, Boolean(props.pet.reducedMotion?.value))
+-    : { offsetXRatio: 0, rotation: 0 }
+-  if (display.lifted) swayClockMs += dtMs
+-  else swayClockMs = 0
++  let sway: XiaoXiOutfitLiftSway = { offsetXRatio: 0, rotation: 0 }
++  if (display.lifted) {
++    if (display.sway && !liftFalling && !reducedMotion) {
++      sway = resolveXiaoXiOutfitLiftSway(swayClockMs, false)
++      // 记录当前晃动幅度；松手/落地离开 lifted 后作为回正起始值。
++      liftSwayReleaseFrom = sway
++      liftSwayReleaseActive = true
++      liftSwayReleaseElapsedMs = 0
++    } else {
++      liftSwayReleaseActive = false
++      liftSwayReleaseElapsedMs = 0
++    }
++    swayClockMs += dtMs
++  } else {
++    swayClockMs = 0
++    if (liftSwayReleaseActive && !reducedMotion) {
++      liftSwayReleaseElapsedMs += dtMs
++      sway = resolveXiaoXiOutfitLiftSwayRelease(liftSwayReleaseElapsedMs, liftSwayReleaseFrom)
++      if (liftSwayReleaseElapsedMs >= XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS) {
++        liftSwayReleaseActive = false
++        liftSwayReleaseElapsedMs = 0
++        liftSwayReleaseFrom = { offsetXRatio: 0, rotation: 0 }
++        sway = { offsetXRatio: 0, rotation: 0 }
++      }
++    } else if (liftSwayReleaseActive) {
++      liftSwayReleaseActive = false
++      liftSwayReleaseElapsedMs = 0
++      liftSwayReleaseFrom = { offsetXRatio: 0, rotation: 0 }
++    }
++  }
+ 
+   drawOutfitSprite(ctx, outfit, display.frameKey, x, y, visualSize, display.scaleY, {
+     lifted: display.lifted,
+@@ -1045,6 +1284,29 @@ function drawFrame(nowMs: number) {
+     swayOffsetX: sway.offsetXRatio * visualSize,
+     swayRotation: sway.rotation,
+   })
++
++  // 摸摸头收尾：底图已切回待机帧，叠加末帧 alpha 1→0 淡出，避免末帧→idle 硬切。
++  if (headpatExiting && !display.lifted && !walking && !turning) {
++    const exitHpSheet = headpatSheets.get(packId)
++    if (exitHpSheet) {
++      const progress = clamp01(headpatExitElapsedMs / HEADPAT_EXIT_MS)
++      drawHeadpatFrame(
++        ctx,
++        exitHpSheet,
++        HEADPAT_FRAME_COUNT - 1,
++        x,
++        y,
++        visualSize,
++        resolveXiaoXiHeadpatVisualHeightRatio(packId),
++        1 - progress,
++        false,
++      )
++      headpatExitElapsedMs += dtMs
++      if (headpatExitElapsedMs >= HEADPAT_EXIT_MS) clearHeadpat()
++    } else {
++      clearHeadpat()
++    }
++  }
+ }
+ 
+ /** 当前是否应继续可见画布 rAF：抽屉/收起为侧边箭头/隐藏/后台标签页期间完全停止绘制。 */
+@@ -1071,6 +1333,9 @@ function clearCanvasSurface(): void {
+   ctx.shadowBlur = 0
+   ctx.shadowColor = 'rgba(0, 0, 0, 0)'
+   ctx.filter = 'none'
++  // 挂起/隐藏时已全屏清空：恢复后的首帧也走全屏清屏，避免任何历史残留。
++  lastDirtyRectPx = null
++  dirtyFullClearPending = true
+ }
+ 
+ /** 挂起可见画布：取消 rAF、清空一次画布并重置时间基准，恢复时不会累计时间跳帧。 */
+@@ -1124,9 +1389,24 @@ const HEADPAT_FRAME_H = 448
+ const HEADPAT_FRAME_COUNT = 16
+ const HEADPAT_FPS = 8
+ const HEADPAT_DURATION_MS = (HEADPAT_FRAME_COUNT / HEADPAT_FPS) * 1000
++/** 素材未就绪时最长等待：等待期间不提前消耗 2s 播放进度；超时则放弃本次摸头，避免僵在静态 idle。 */
++const HEADPAT_LOAD_WAIT_MAX_MS = 800
++/** 播完末帧后的收尾淡出时长（叠加在正常待机/散步帧之上，仅原地待机时生效）。 */
++const HEADPAT_EXIT_MS = 120
+ const headpatSheets = new Map<string, HTMLImageElement>()
+ let headpatElapsedMs = 0
++let headpatWaitMs = 0
+ let headpatActive = false
++let headpatExiting = false
++let headpatExitElapsedMs = 0
++
++function clearHeadpat(): void {
++  headpatActive = false
++  headpatExiting = false
++  headpatElapsedMs = 0
++  headpatWaitMs = 0
++  headpatExitElapsedMs = 0
++}
+ 
+ function drawHeadpatFrame(
+   ctx: CanvasRenderingContext2D,
+@@ -1136,21 +1416,27 @@ function drawHeadpatFrame(
+   y: number,
+   visualSize: number,
+   visualHeightRatio = 1,
++  alpha = 1,
++  drawShadow = true,
+ ): void {
+   const sx = (frameIndex % HEADPAT_FRAME_COUNT) * HEADPAT_FRAME_W
+   // 绘制高度 = visualSize × visualHeightRatio：补偿摸摸头素材站立帧内容占比（316–317/448），
+   // 使可见站立身高与 idle（0.88 × visualSize）完全一致；宽高共用同一 scale，等比不变形。
+   const safeRatio = Number.isFinite(visualHeightRatio) && visualHeightRatio > 0 ? visualHeightRatio : 1
+   const scale = (visualSize * safeRatio) / HEADPAT_FRAME_H
+-  ctx.globalAlpha = 1
++  const safeAlpha = Math.max(0, Math.min(1, alpha))
++  ctx.globalAlpha = safeAlpha
+   ctx.globalCompositeOperation = 'source-over'
+   // 贴地柔和阴影：与 idle/walk/wave/sleep/relax 保持一致，避免切入摸摸头时阴影闪断。
+-  ctx.save()
+-  ctx.fillStyle = 'rgba(20, 60, 56, 0.16)'
+-  ctx.beginPath()
+-  ctx.ellipse(x, y - 2, visualSize * 0.21, visualSize * 0.03, 0, 0, Math.PI * 2)
+-  ctx.fill()
+-  ctx.restore()
++  // 收尾淡出叠加层不再重复画阴影，避免双层阴影变深。
++  if (drawShadow) {
++    ctx.save()
++    ctx.fillStyle = 'rgba(20, 60, 56, 0.16)'
++    ctx.beginPath()
++    ctx.ellipse(x, y - 2, visualSize * 0.21, visualSize * 0.03, 0, 0, Math.PI * 2)
++    ctx.fill()
++    ctx.restore()
++  }
+ 
+   ctx.save()
+   ctx.translate(x, y)
+@@ -1173,7 +1459,7 @@ watch(
+   () => props.pet.blinkSignal?.value,
+   (next, prev) => {
+     if (next == null || next === prev) return
+-    headpatElapsedMs = 0
++    clearHeadpat()
+     headpatActive = true
+     ensureRenderLoop()
+   },
+@@ -1183,8 +1469,7 @@ watch(
+   () => props.pet.action?.value,
+   (next) => {
+     if (next && next !== 'idle') {
+-      headpatActive = false
+-      headpatElapsedMs = 0
++      clearHeadpat()
+     }
+   },
+ )
+@@ -1231,7 +1516,13 @@ onMounted(() => {
+         if (disposed) return
+         if (hpImg.naturalWidth !== expectedHpWidth || hpImg.naturalHeight !== HEADPAT_FRAME_H) return
+         headpatSheets.set(outfit, hpImg)
+-        if (headpatActive && resolveXiaoXiOutfitPackId(props.pet.outfit?.value) === outfit) headpatElapsedMs = 0
++        // 素材晚到：等待期间未消耗播放进度，从第 0 帧重新开始播放本次摸头。
++        if (headpatActive && resolveXiaoXiOutfitPackId(props.pet.outfit?.value) === outfit) {
++          headpatElapsedMs = 0
++          headpatWaitMs = 0
++          headpatExiting = false
++          headpatExitElapsedMs = 0
++        }
+         ensureRenderLoop()
+       }
+       hpImg.src = `${baseUrl}/characters/xiaoxi/headpats/headpat_${outfit}.png`
+@@ -1272,8 +1563,7 @@ onBeforeUnmount(() => {
+   lastFrameTs = 0
+   swayClockMs = 0
+   lastLiftFrameKey = ''
+-  headpatActive = false
+-  headpatElapsedMs = 0
++  clearHeadpat()
+   headpatSheets.clear()
+   sleepAnimator.reset()
+   restSleepAnimator.reset()
+diff --git a/frontend/src/components/__tests__/XiaoXiAssistant.test.ts b/frontend/src/components/__tests__/XiaoXiAssistant.test.ts
+index ca3e689..0ad001f 100644
+--- a/frontend/src/components/__tests__/XiaoXiAssistant.test.ts
++++ b/frontend/src/components/__tests__/XiaoXiAssistant.test.ts
+@@ -29,7 +29,7 @@ import {
+   xiaoXiWardrobeFrame,
+ } from '@/config/xiaoxiWardrobe'
+ import { pendingNote, scheduleNote, weatherNote } from '@/utils/assistantCompanion'
+-import { XIAO_XI_CHEER_FRAME_MS } from '@/pet/actions'
++import { XIAO_XI_CHEER_FRAME_MS, XIAO_XI_WAVE_FRAME_MS } from '@/pet/actions'
+ 
+ function petX(node: { attributes: (name: string) => string | undefined }): number {
+   return Number(node.attributes('data-pet-x'))
+@@ -184,7 +184,7 @@ const chatReply: AssistantChatView = {
+ function useCompanionClock(time = '18:44:00') {
+   vi.useFakeTimers({
+     now: new Date(`2026-12-29T${time}`),
+-    toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
++    toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+   })
+ }
+ 
+@@ -1326,7 +1326,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
+     wrapper.unmount()
+   })
+ 
+-  it('散步模式下拖到任意高度松手：保留落点高度继续水平散步，不再强制落回底部停靠栏', async () => {
++  it('散步模式拖到任意高度松手：保持松手 x、先回 IDLE 并 180ms 平滑吸附底部地面线，不强制回侧边栏', async () => {
+     const originalWidth = window.innerWidth
+     const originalHeight = window.innerHeight
+     try {
+@@ -1345,7 +1345,6 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
+       const fab = wrapper.get('.xiaoxi-fab')
+       expect(fab.classes()).toContain('xiaoxi-fab--patrol')
+       expect(petY(fab)).toBe(900 - 96 - 8)
+-      const beforeX = petX(fab)
+       const beforeY = petY(fab)
+       const dropY = 320
+ 
+@@ -1364,24 +1363,39 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
+       }))
+       await nextTick()
+ 
+-      // 松手保留悬浮高度 320，不坠回底部；并切换为悬浮巡逻（释放底部停靠栏与 112px 占位）。
++      // 松手：保持落点 x、先进入 IDLE，y 从落点开始向底部停靠栏地面线平滑吸附。
+       expect(fab.attributes('data-lifted')).toBe('false')
+       expect(fab.attributes('data-lift-falling')).toBe('false')
+-      expect(petY(fab)).toBe(dropY)
+-      expect(JSON.parse(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)!)).toMatchObject({
+-        y: dropY,
+-      })
+       expect(fab.classes()).toContain('xiaoxi-fab--patrol')
+-      expect(wrapper.find('.xiaoxi-pet-dock').exists()).toBe(false)
+-      expect(document.body.classList.contains('assistant-patrol-on')).toBe(false)
++      expect(petY(fab)).toBe(dropY)
++      const droppedX = petX(fab)
++      expect(window.localStorage.getItem(ASSISTANT_POSITION_STORAGE_KEY)).not.toBeNull()
+ 
+-      // 之后继续在 y=320 高度水平散步，不再回到底部。
+-      const settledX = petX(fab)
+-      await vi.advanceTimersByTimeAsync(1800)
++      // 吸附过程中尚未贴底：x 保持松手位置，停靠栏与底部让位暂不显示。
++      await vi.advanceTimersByTimeAsync(96)
+       await nextTick()
+-      expect(petY(fab)).toBe(dropY)
+-      expect(petX(fab)).not.toBe(settledX)
+-      expect(petX(fab)).not.toBe(beforeX)
++      const midY = petY(fab)
++      expect(midY).toBeLessThan(beforeY)
++      expect(midY).toBeGreaterThan(dropY)
++      expect(petX(fab)).toBe(droppedX)
++
++      // 180ms 内落回地面线：恢复底部停靠栏占位，x 仍为松手位置（不回侧边栏、不强制改 x）。
++      await vi.advanceTimersByTimeAsync(160)
++      await nextTick()
++      expect(petY(fab)).toBe(beforeY)
++      expect(petX(fab)).toBe(droppedX)
++      expect(wrapper.find('.xiaoxi-pet-dock').exists()).toBe(true)
++      expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
++
++      // 随后按当前站位待机 2–5s 再恢复水平散步：x 离开松手位置，y 继续锁定地面线。
++      let guard = 0
++      while (petX(fab) === droppedX && guard < 600) {
++        await vi.advanceTimersByTimeAsync(16)
++        await nextTick()
++        guard += 1
++      }
++      expect(petX(fab)).not.toBe(droppedX)
++      expect(petY(fab)).toBe(beforeY)
+       wrapper.unmount()
+     } finally {
+       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+@@ -1546,7 +1560,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
+     const buttons = wrapper.findAll('.xiaoxi-emotion__action')
+     expect(buttons).toHaveLength(4)
+     expect(buttons.map((button) => button.attributes('data-emotion'))).toEqual([
+-      'neutral_wave',
++      'wave',
+       'happy',
+       'angry_pout',
+       'sad',
+@@ -2481,7 +2495,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+   const fakeTimers = () =>
+     vi.useFakeTimers({
+       now: new Date('2026-12-30T10:00:00'),
+-      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
++      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+     })
+ 
+   beforeEach(() => {
+@@ -2505,6 +2519,8 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+ 
+   it('窄屏默认安全停靠右下角；右键弹层可换装/配饰/散步/停靠/隐藏恢复', async () => {
+     fakeTimers()
++    // random=0.2：开启散步后先 IDLE 待机 2600ms，再向左起步（不触边）。
++    vi.spyOn(Math, 'random').mockReturnValue(0.2)
+     const wrapper = mountAssistant()
+     await flushPromises()
+     await nextTick()
+@@ -2544,10 +2560,15 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+     expect(window.localStorage.getItem(ASSISTANT_PATROL_STORAGE_KEY)).toBe('on')
+     expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--patrol')
+     expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
+-    // 互动弹层打开时桌宠暂停；关闭弹层后恢复散步
++    // 互动弹层关闭后恢复自主巡逻：先经过 IDLE 随机等待（random=0.2 → 2600ms）再向左起步。
+     await wrapper.find('.xiaoxi-greeting__close').trigger('click')
+     await nextTick()
+     await vi.advanceTimersByTimeAsync(0)
++    let walkGuard = 0
++    while (!wrapper.find('.xiaoxi-fab').classes().includes('xiaoxi-fab--walking') && walkGuard < 400) {
++      await vi.advanceTimersByTimeAsync(16)
++      walkGuard += 1
++    }
+     expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--walking')
+     expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('walk')
+     const startLeft = petX(wrapper.find('.xiaoxi-fab'))
+@@ -2622,6 +2643,8 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 })
+       fakeTimers()
++      // random=0.2：IDLE 待机 2600ms 后向左起步（不触边），便于断言“待机不位移→散步位移”。
++      vi.spyOn(Math, 'random').mockReturnValue(0.2)
+       const wrapper = mountAssistant()
+       await flushPromises()
+       await nextTick()
+@@ -2636,9 +2659,9 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+         const el = wrapper.find('.xiaoxi-fab')
+         return { left: petX(el), top: petY(el) }
+       }
++      // 宽屏默认进入底部安全停靠栏：先 IDLE 待机（2–5s），期间不位移。
+       expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--patrol')
+-      expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--walking')
+-      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('walk')
++      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('idle')
+       expect(document.body.classList.contains('assistant-patrol-on')).toBe(true)
+       const initial = readStyle()
+       // 轨道：left=12，right=1440-96-12=1332，y=900-96-8=796
+@@ -2646,9 +2669,17 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+       expect(initial.left).toBeGreaterThanOrEqual(12)
+       expect(initial.left).toBeLessThanOrEqual(1440 - 96 - 12)
+ 
++      let guard = 0
++      while (!wrapper.find('.xiaoxi-fab').classes().includes('xiaoxi-fab--walking') && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
++      expect(wrapper.find('.xiaoxi-fab').classes()).toContain('xiaoxi-fab--walking')
++      expect(wrapper.find('.xiaoxi-fab').attributes('data-pet-state')).toBe('walk')
++      const walkStart = readStyle()
+       await vi.advanceTimersByTimeAsync(500)
+       const walked = readStyle()
+-      expect(walked.left).toBeLessThan(initial.left)
++      expect(walked.left).toBeLessThan(walkStart.left)
+       expect(walked.left).toBeGreaterThanOrEqual(12)
+ 
+       // 悬停：暂停 + 名称 tooltip 数据；不足 550ms 不弹互动卡
+@@ -2663,9 +2694,17 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+ 
+       await wrapper.find('.xiaoxi-fab').trigger('mouseleave')
+       await nextTick()
++      // 离开后 150ms 防抖结束退出交互：按新规则先回 IDLE 待机，不立刻迈步。
++      await vi.advanceTimersByTimeAsync(300)
++      expect(readStyle().left).toBe(hovered.left)
++      guard = 0
++      while (!wrapper.find('.xiaoxi-fab').classes().includes('xiaoxi-fab--walking') && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
+       await vi.advanceTimersByTimeAsync(300)
+-      expect(readStyle().left).toBeLessThan(hovered.left)
+       const beforeOpen = readStyle().left
++      expect(beforeOpen).toBeLessThan(hovered.left)
+ 
+       // 散步中点击小人按新交互直接退出散步；打开抽屉走右键菜单“打开对话”，
+       // 验证抽屉打开时桌宠隐藏、散步暂停，关闭后恢复（不把点击退出与抽屉暂停混在一起）。
+@@ -2683,9 +2722,16 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+       const restored = readStyle()
+       expect(restored.top).toBe(900 - 96 - 8)
+       expect(Math.abs(restored.left - beforeOpen)).toBeLessThanOrEqual(1)
+-      // Transition 离场动画结束后面板从 DOM 移除；桌宠在关闭后立即恢复散步
++      // Transition 离场动画结束后面板从 DOM 移除；桌宠先回 IDLE 待机（x 不变），等待后恢复散步。
+       await vi.advanceTimersByTimeAsync(350)
+       expect(wrapper.find('#xiaoxi-panel').exists()).toBe(false)
++      expect(readStyle().left).toBe(restored.left)
++      guard = 0
++      while (!wrapper.find('.xiaoxi-fab').classes().includes('xiaoxi-fab--walking') && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
++      await vi.advanceTimersByTimeAsync(300)
+       expect(readStyle().left).toBeLessThan(restored.left)
+       wrapper.unmount()
+       expect(document.body.className).not.toContain('assistant-patrol-on')
+@@ -2861,7 +2907,7 @@ describe('XiaoXi 桌宠：安全停靠、约束散步、换装与摸摸头', ()
+     await vi.advanceTimersByTimeAsync(140)
+     await nextTick()
+     expect(overlay().attributes('data-pet-frame')).toBe('wave_happy')
+-    await vi.advanceTimersByTimeAsync(1200)
++    await vi.advanceTimersByTimeAsync(XIAO_XI_WAVE_FRAME_MS * 8 + 200)
+     await nextTick()
+     expect(window.localStorage.getItem('xiaoxi.pet.framePreset.v1')).toBeNull()
+     expect(overlay().attributes('data-pet-frame')).not.toBe('wave_happy')
+diff --git a/frontend/src/composables/__tests__/useMascotPet.test.ts b/frontend/src/composables/__tests__/useMascotPet.test.ts
+index c2477f6..07fb00e 100644
+--- a/frontend/src/composables/__tests__/useMascotPet.test.ts
++++ b/frontend/src/composables/__tests__/useMascotPet.test.ts
+@@ -36,7 +36,7 @@ function setup(options: SetupOptions = {}) {
+ function usePetTimers() {
+   vi.useFakeTimers({
+     now: new Date('2026-12-30T10:00:00'),
+-    toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
++    toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+   })
+ }
+ 
+@@ -55,29 +55,48 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     window.localStorage.clear()
+   })
+ 
+-  it('宽屏默认在安全停靠栏内散步，帧/坐标始终在轨道内且脚底基线不跳动', async () => {
++  it('宽屏默认在安全停靠栏内待机-散步循环：IDLE 等待 2–5s 后起步，帧/坐标始终在轨道内且脚底基线不跳动', async () => {
+     active = setup({ width: 1440, height: 900, random: () => 0.5 })
+     const { pet } = active
+     // 轨道：minX=max(12, 0+12)=12，maxX=1440-96-12=1332，y=900-96-8=796
+     expect(pet.patrolMode.value).toBe(true)
+     expect(pet.walking.value).toBe(true)
+-    expect(pet.state.value).toBe('walk')
++    // 自主行为：先进入 IDLE 随机等待（random=0.5 → 2000+3000*0.5=3500ms），期间不位移
++    expect(pet.state.value).toBe('idle')
++    expect(pet.autonomyState.value).toBe('IDLE')
+     expect(pet.track.value).toEqual({ left: 12, right: 1332, y: 796 })
+     expect(pet.patrolBounds.value).toEqual({ minX: 12, maxX: 1332, trackWidth: 1320, sidebarRight: 0 })
+     expect(pet.x.value).toBe(1332)
+     expect(pet.y.value).toBe(796)
+-    expect(pet.direction.value).toBe(-1)
+ 
+     await vi.advanceTimersByTimeAsync(600)
+-    expect(pet.x.value).toBeLessThan(1332)
+-    expect(pet.x.value).toBeGreaterThanOrEqual(12)
+-    expect(pet.y.value).toBe(796)
++    expect(pet.x.value).toBe(1332)
++    expect(pet.state.value).toBe('idle')
++    expect(pet.patrolIdleRemainingMs.value).toBeGreaterThan(2000)
++    expect(pet.patrolIdleRemainingMs.value).toBeLessThanOrEqual(3500)
++
++    // 3500ms 起步：随机方向朝右(+1)但在右边界 → 触边平滑刹停进入 TURN（720ms），转身后反向散步
++    await vi.advanceTimersByTimeAsync(3000)
++    expect(pet.autonomyState.value).toBe('TURN')
++    expect(pet.turnPause.value).toBe(true)
++    expect(pet.x.value).toBe(1332)
++    expect(pet.patrolVx.value).toBe(0)
++    await vi.advanceTimersByTimeAsync(900)
+     expect(pet.state.value).toBe('walk')
+     expect(pet.patrolState.value).toBe('walk')
+-    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[123]$/)
++    expect(pet.direction.value).toBe(-1)
++    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
+     expect(pet.walkFrameKey.value).not.toMatch(/bump_|turn_/)
++    await vi.advanceTimersByTimeAsync(1000)
++    expect(pet.x.value).toBeLessThan(1332)
++    expect(pet.x.value).toBeGreaterThanOrEqual(12)
++    expect(pet.y.value).toBe(796)
+ 
+-    await vi.advanceTimersByTimeAsync(3000)
++    // 散步时长 3–7s（random=0.5 → 5000ms）结束后回到 IDLE 待机
++    await vi.advanceTimersByTimeAsync(4000)
++    expect(pet.autonomyState.value).toBe('IDLE')
++    expect(pet.state.value).toBe('idle')
++    expect(pet.patrolState.value).toBe('idle')
+     expect(pet.x.value).toBeGreaterThanOrEqual(12)
+     expect(pet.x.value).toBeLessThanOrEqual(1332)
+     expect(pet.y.value).toBe(796)
+@@ -105,8 +124,8 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     expect(pet.y.value).toBe(664)
+   })
+ 
+-  it('悬停/拖动/抽屉暂停散步，恢复后从原位置继续；思考态暂停并显示 thinking', async () => {
+-    active = setup({ width: 1440, height: 900 })
++  it('悬停/拖动/抽屉进入 INTERACT 暂停巡逻并冻结计时，关闭后回 IDLE 重新等待；思考态暂停并显示 thinking', async () => {
++    active = setup({ width: 1440, height: 900, random: () => 0.5 })
+     const { pet, paused, thinking } = active
+     await vi.advanceTimersByTimeAsync(300)
+     expect(pet.walking.value).toBe(true)
+@@ -115,14 +134,27 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     paused.value = true // 抽屉打开/拖动/悬停统一由组件 paused 提供
+     await vi.advanceTimersByTimeAsync(0)
+     expect(pet.walking.value).toBe(false)
++    expect(pet.autonomyState.value).toBe('INTERACT')
+     expect(pet.state.value).toBe('idle')
+     await vi.advanceTimersByTimeAsync(1000)
+     expect(pet.x.value).toBe(beforePause)
++    expect(pet.autonomyState.value).toBe('INTERACT')
+ 
++    // 交互关闭：回 IDLE 重新随机等待（3500ms），不瞬移、不强制回侧边栏
+     paused.value = false
+     await vi.advanceTimersByTimeAsync(300)
+     expect(pet.walking.value).toBe(true)
+-    expect(pet.x.value).toBeLessThan(beforePause)
++    expect(pet.autonomyState.value).toBe('IDLE')
++    expect(pet.x.value).toBe(beforePause)
++    // IDLE 等待结束 → 朝右触边 TURN 720ms → 反向 WALK_LEFT
++    await vi.advanceTimersByTimeAsync(3600)
++    expect(pet.turnPause.value).toBe(true)
++    await vi.advanceTimersByTimeAsync(900)
++    expect(pet.patrolState.value).toBe('walk')
++    expect(pet.direction.value).toBe(-1)
++    const walkStartX = pet.x.value
++    await vi.advanceTimersByTimeAsync(400)
++    expect(pet.x.value).toBeLessThan(walkStartX)
+ 
+     thinking.value = true
+     await vi.advanceTimersByTimeAsync(0)
+@@ -132,7 +164,7 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     await vi.advanceTimersByTimeAsync(800)
+     expect(pet.x.value).toBe(thinkingX)
+     thinking.value = false
+-    await vi.advanceTimersByTimeAsync(200)
++    await vi.advanceTimersByTimeAsync(3600)
+     expect(pet.state.value).toBe('walk')
+   })
+ 
+@@ -162,6 +194,10 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     reduced.value = false
+     await vi.advanceTimersByTimeAsync(500)
+     expect(pet.walking.value).toBe(true)
++    // 恢复后先回 IDLE 等待（3500ms），再触边转身反向散步
++    expect(pet.x.value).toBe(x)
++    await vi.advanceTimersByTimeAsync(3600)
++    await vi.advanceTimersByTimeAsync(700)
+     expect(pet.x.value).not.toBe(x)
+ 
+     pet.togglePatrol()
+@@ -276,7 +312,11 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     expect(window.localStorage.getItem(ASSISTANT_HIDDEN_STORAGE_KEY)).toBeNull()
+     expect(pet.patrolMode.value).toBe(true)
+     expect(pet.walking.value).toBe(true)
++    // 恢复后先回 IDLE 等待（3500ms）再起步，不瞬移
+     await vi.advanceTimersByTimeAsync(400)
++    expect(pet.x.value).toBe(hiddenX)
++    await vi.advanceTimersByTimeAsync(3600)
++    await vi.advanceTimersByTimeAsync(700)
+     expect(pet.x.value).not.toBe(hiddenX)
+   })
+ 
+@@ -324,7 +364,8 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+ 
+     active.pet.dispose()
+     active = setup({ width: 1440, height: 900, sleepAfterMs: 5000, random: () => 0.1 })
+-    await vi.advanceTimersByTimeAsync(8000)
++    // random=0.1：IDLE 等待 2300ms + 散步 3400ms + IDLE 2300ms 循环
++    await vi.advanceTimersByTimeAsync(8600)
+     expect(active.pet.patrolMode.value).toBe(true)
+     expect(active.pet.patrolState.value).toBe('walk')
+     expect(active.pet.patrolIdleRemainingMs.value).toBe(0)
+@@ -333,8 +374,8 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     expect(active.pet.patrolState.value).toBe('walk')
+   })
+ 
+-  it('触边立即停步：540ms 四段碰边转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
+-    // 轨道宽 120（minX=12, maxX=132）：x=55 朝右、random=1 → 步距 78 被钳到边界 132（剩余 77px）
++  it('触边立即停步：IDLE 等待后起步，720ms 五帧转身期间 x/vx 不变、朝向不翻，结束后反向继续且不越界', async () => {
++    // 轨道宽 120（minX=12, maxX=132）：从 x=55 朝右出发（random=1 → IDLE 5000ms 后方向 +1），剩余 77px 触右边界
+     active = setup({ width: 240, height: 900, speed: 64, random: () => 1 })
+     const { pet } = active
+     pet.togglePatrol()
+@@ -343,41 +384,43 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     pet.setPatrolAnchor(55)
+     await vi.advanceTimersByTimeAsync(0)
+     expect(pet.x.value).toBe(55)
+-    expect(pet.direction.value).toBe(1)
++    expect(pet.autonomyState.value).toBe('IDLE')
+ 
+-    // 77px 经 180ms ease-out 起步 + 近边界 36px 减速至 35% 后触右边界
++    // IDLE 随机等待（5000ms）后起步：77px 经 180ms ease-out 起步 + 近边界 36px 减速至 35% 后触右边界
+     let elapsedToTurn = 0
+-    while (!pet.turnPause.value && elapsedToTurn < 4000) {
++    while (!pet.turnPause.value && elapsedToTurn < 12000) {
+       await vi.advanceTimersByTimeAsync(16)
+       elapsedToTurn += 16
+     }
++    expect(elapsedToTurn).toBeGreaterThanOrEqual(5000)
++    expect(elapsedToTurn).toBeLessThan(7500)
+     expect(pet.turnPause.value).toBe(true)
+     expect(pet.x.value).toBe(132)
+     expect(pet.direction.value).toBe(1)
+     expect(pet.patrolState.value).toBe('turn')
+-    expect(pet.walkFrameKey.value).toBe('bump_r_brake')
++    expect(pet.walkFrameKey.value).toBe('turn_r2l_1')
+     expect(pet.y.value).toBe(796)
+     const xDuringTurn = pet.x.value
+ 
+-    // 约 +200ms（turn≈200..216ms）：进入 130ms 的 bump_r_pivot 段，期间 x 不变、不翻面
+-    await vi.advanceTimersByTimeAsync(200)
++    // +160ms：进入第 2 帧（逐帧时长 160/140/120/140/160ms），期间 x 不变、不翻面
++    await vi.advanceTimersByTimeAsync(160)
+     expect(pet.turnPause.value).toBe(true)
+     expect(pet.x.value).toBe(xDuringTurn)
+     expect(pet.direction.value).toBe(1)
+-    expect(pet.walkFrameKey.value).toBe('bump_r_pivot')
++    expect(pet.walkFrameKey.value).toBe('turn_r2l_2')
+ 
+-    // 继续 140ms（turn≈340..356ms）：进入 110ms 的 turn_front 段，仍不位移
++    // +140ms（turn≈300ms）：进入第 3 帧正面，仍不位移
+     await vi.advanceTimersByTimeAsync(140)
+     expect(pet.patrolState.value).toBe('turn')
+-    expect(pet.walkFrameKey.value).toBe('turn_front')
++    expect(pet.walkFrameKey.value).toBe('turn_r2l_3')
+     expect(pet.x.value).toBe(xDuringTurn)
+ 
+-    // 再 250ms（转身总时长 540ms 已满）：翻面朝左开始行走，脚底基线不变
+-    await vi.advanceTimersByTimeAsync(250)
++    // 再 +460ms（转身总时长 720ms 已满）：翻面朝左开始行走，脚底基线不变
++    await vi.advanceTimersByTimeAsync(460)
+     expect(pet.turnPause.value).toBe(false)
+     expect(pet.direction.value).toBe(-1)
+     expect(pet.patrolState.value).toBe('walk')
+-    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[123]$/)
++    expect(pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
+     expect(pet.x.value).toBeLessThan(132)
+     expect(pet.y.value).toBe(796)
+   })
+@@ -409,27 +452,84 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
+     expect(pet.y.value).toBe(700 - 96 - 8)
+   })
+ 
+-  it('巡逻支持被拖到任意高度悬浮：保留落点高度继续水平散步，贴底时仍吸附回默认停靠栏', async () => {
++  it('拖拽进入 DRAG 冻结步频；松手先回 IDLE、保持松手 x 并 180ms 平滑吸附地面线（不强制回侧边栏）', async () => {
+     active = setup({ width: 1440, height: 900, random: () => 0.5 })
+     const { pet } = active
+     const bottomY = 900 - 96 - 8
+     expect(pet.patrolAtBottom?.value).toBe(true)
+     expect(pet.y.value).toBe(bottomY)
++    expect(pet.autonomyState.value).toBe('IDLE')
+ 
+-    pet.setPatrolAnchor(400, 220)
+-    await vi.advanceTimersByTimeAsync(0)
++    // 模拟拖拽：beginDrag 立即进入 DRAG，期间不发生位移/步频推进
++    pet.beginDrag()
++    expect(pet.autonomyState.value).toBe('DRAG')
++    const draggedX = pet.x.value
++    const draggedFrame = pet.walkFrameKey.value
++    await vi.advanceTimersByTimeAsync(400)
++    expect(pet.x.value).toBe(draggedX)
++    expect(pet.walkFrameKey.value).toBe(draggedFrame)
++    expect(pet.walkFrameKey.value).not.toMatch(/^walk_/)
++    // 拖拽移动中 moveDrag 只同步位置（不推进速度/步频/动画帧）
++    pet.moveDrag(360, 260)
++    expect(pet.autonomyState.value).toBe('DRAG')
++    expect(pet.x.value).toBe(360)
++    expect(pet.y.value).toBe(260)
++    expect(pet.walkFrameKey.value).toBe(draggedFrame)
++    expect(pet.getAutonomySnapshot()?.motion.vx).toBe(0)
++
++    // 松手：保持落点 x=400、y=220，先回 IDLE，再 cubic ease-out 吸附到底部地面线 796
++    pet.endDrag(400, 220, { snapToGround: true })
++    expect(pet.autonomyState.value).toBe('IDLE')
++    expect(pet.x.value).toBe(400)
+     expect(pet.y.value).toBe(220)
+-    expect(pet.track.value.y).toBe(220)
+     expect(pet.patrolAtBottom?.value).toBe(false)
+-    await vi.advanceTimersByTimeAsync(1200)
+-    expect(pet.y.value).toBe(220)
+-    expect(pet.x.value).not.toBe(400)
+-
+-    // 落在默认底部停靠线附近（±24px 内）→ 重新吸附到底部停靠栏
+-    pet.setPatrolAnchor(400, bottomY - 10)
+-    await vi.advanceTimersByTimeAsync(0)
++    await vi.advanceTimersByTimeAsync(96)
++    expect(pet.y.value).toBeGreaterThan(220)
++    expect(pet.y.value).toBeLessThan(bottomY)
++    await vi.advanceTimersByTimeAsync(160)
+     expect(pet.y.value).toBe(bottomY)
+     expect(pet.track.value.y).toBe(bottomY)
+     expect(pet.patrolAtBottom?.value).toBe(true)
++    // x 保持在松手位置（不强制回侧边栏），IDLE 等待结束后才自行起步
++    expect(pet.x.value).toBe(400)
++    await vi.advanceTimersByTimeAsync(5000)
++    expect(pet.x.value).not.toBe(400)
++  })
++
++  it('休息模式：paused+resting 同时成立时进入 REST（不被压成 INTERACT 冻结），rest 帧持续推进且不位移；退出恢复待机-散步', async () => {
++    const resting = ref(false)
++    active = setup({ width: 1440, height: 900, random: () => 0.5, resting: () => resting.value })
++    const { pet, paused } = active
++    await vi.advanceTimersByTimeAsync(4200)
++    expect(pet.autonomyState.value).toBe('WALK_LEFT')
++
++    // 与 useXiaoXiPet 真实接线一致：activityMode 同时令 paused=true 与 resting=true。
++    paused.value = true
++    resting.value = true
++    await vi.advanceTimersByTimeAsync(0)
++    expect(pet.autonomyState.value).toBe('REST')
++    const restSnap = pet.getAutonomySnapshot()
++    expect(restSnap?.state).toBe('REST')
++    expect(restSnap?.animation.action).toBe('rest')
++    expect(restSnap?.animation.paused).toBe(false)
++    const restX = pet.x.value
++    const restFrame = pet.walkFrameKey.value
++    expect(restFrame).toMatch(/^sleep_\d+$/)
++    await vi.advanceTimersByTimeAsync(600)
++    expect(pet.x.value).toBe(restX)
++    expect(pet.walkFrameKey.value).not.toBe(restFrame)
++    expect(pet.walkFrameKey.value).toMatch(/^sleep_\d+$/)
++
++    paused.value = false
++    resting.value = false
++    await vi.advanceTimersByTimeAsync(0)
++    expect(pet.autonomyState.value).toBe('IDLE')
++    // 重新等待 3500ms 后起步（右侧近边界会很快触边转身再反向散步），最终 x 离开休息前位置。
++    await vi.advanceTimersByTimeAsync(3600)
++    expect(['WALK_LEFT', 'WALK_RIGHT', 'TURN']).toContain(pet.autonomyState.value)
++    for (let i = 0; i < 20 && Math.abs(pet.x.value - restX) < 1; i += 1) {
++      await vi.advanceTimersByTimeAsync(60)
++    }
++    expect(pet.x.value).not.toBe(restX)
+   })
+ })
+diff --git a/frontend/src/composables/__tests__/useXiaoXiPet.test.ts b/frontend/src/composables/__tests__/useXiaoXiPet.test.ts
+index 507e6ac..43a1739 100644
+--- a/frontend/src/composables/__tests__/useXiaoXiPet.test.ts
++++ b/frontend/src/composables/__tests__/useXiaoXiPet.test.ts
+@@ -45,7 +45,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+   beforeEach(() => {
+     vi.useFakeTimers({
+       now: new Date('2026-12-30T10:00:00'),
+-      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
++      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+     })
+     window.localStorage.clear()
+   })
+@@ -204,7 +204,9 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+     restored.unmount()
+   })
+ 
+-  it('散步方向帧跟随控制器三拍（walk_r/l_1→2→3），冲刺切换 run_1..run_3，关闭后回到 idle', async () => {
++  it('散步方向帧跟随控制器四帧闭环（walk_l_1→2→3→4→1），冲刺切换 run_1..run_3，关闭后回到 idle', async () => {
++    // random=0.2：IDLE 等待 2600ms、第 1 步朝左（-1）、散步时长 3800ms（不触边）。
++    vi.spyOn(Math, 'random').mockReturnValue(0.2)
+     const originalWidth = window.innerWidth
+     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+     try {
+@@ -213,27 +215,40 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+       if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
+       await nextTick()
+       expect(vm.pet.patrolMode.value).toBe(true)
+-      await vi.advanceTimersByTimeAsync(64)
+-      const side = vm.pet.direction.value === 1 ? 'r' : 'l'
+-      // 新步态由独立时间时钟驱动（默认 100ms/帧、四拍循环）：逐步推进 rAF，按实际切帧收集严格 1→2→3 序列
+-      const seen: string[] = [frameOf(wrapper)]
++      expect(vm.pet.patrolState.value).toBe('idle')
++      // 先经过 IDLE 随机等待（2–5s），等状态机进入 WALK 后再采集步态帧
++      let guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
++      expect(vm.pet.patrolState.value).toBe('walk')
++      expect(vm.pet.direction.value).toBe(-1)
++      // 4 帧闭环步态由独立时间时钟驱动（125ms/帧，不再耦合位移）；DOM 降级层按旧四拍 1→2→3→2 收敛。
++      const legacyBeatKey = (key: string): string => {
++        const match = /^walk_([rl])_(\d+)$/.exec(key)
++        if (!match) return key
++        const beat = [1, 2, 3, 2][(Number(match[2]) - 1) % 4]
++        return `walk_${match[1]}_${beat}`
++      }
+       const verifyFrame = (key: string) => {
+-        expect(vm.pet.patrolDomFrameSrc.value).toContain('/' + key + '.webp')
+-        expect(vm.pet.patrolDomBakedFacing.value).toBe(side === 'r' ? 'right' : 'left')
+-        expect(vm.pet.patrolDomAnchorOffsetX.value).toBe(xiaoXiPatrolAnchorOffsetX(key))
++        const legacyKey = legacyBeatKey(key)
++        expect(vm.pet.patrolDomFrameSrc.value).toContain('/' + legacyKey + '.webp')
++        expect(vm.pet.patrolDomBakedFacing.value).toBe('left')
++        expect(vm.pet.patrolDomAnchorOffsetX.value).toBe(xiaoXiPatrolAnchorOffsetX(legacyKey))
+       }
+-      verifyFrame(seen[0])
+-      let previousKey = seen[0]
+-      for (let i = 0; i < 120 && seen.length < 5; i += 1) {
+-        await vi.advanceTimersByTimeAsync(16)
+-        const key = frameOf(wrapper)
++      const seen: string[] = []
++      let previousKey = ''
++      for (let i = 0; i < 240 && seen.length < 5; i += 1) {
++        const key = vm.pet.walkFrameKey.value
+         if (key !== previousKey) {
+-          seen.push(key)
+           previousKey = key
++          seen.push(key)
+           verifyFrame(key)
+         }
++        await vi.advanceTimersByTimeAsync(16)
+       }
+-      expect(seen).toEqual([1, 2, 3, 2, 1].map((n) => `walk_${side}_${n}`))
++      expect(seen).toEqual(['walk_l_1', 'walk_l_2', 'walk_l_3', 'walk_l_4', 'walk_l_1'])
+ 
+       vm.pet.setSprintMode(true)
+       await nextTick()
+@@ -292,7 +307,9 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+     }
+   })
+ 
+-  it('DOM 回退：无独立巡逻帧穿搭按阶段镜像转身（旧朝向→正面→新朝向），不再整段停在 idle', async () => {
++  it('DOM 回退：无独立巡逻帧穿搭转身回退该穿搭 idle 正面帧，不叠加镜像、不跨穿搭串素材', async () => {
++    // random=0.9：IDLE 等待 4700ms 后朝向随机取 +1；站位本就在轨道右缘，立即触边进入 TURN（r2l）。
++    vi.spyOn(Math, 'random').mockReturnValue(0.9)
+     const originalWidth = window.innerWidth
+     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 600 })
+     try {
+@@ -304,31 +321,34 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+       expect(vm.pet.patrolMode.value).toBe(true)
+       expect(vm.pet.wardrobeOutfit.value).toBe('study')
+ 
+-      // 初始站在轨道右侧朝左，持续走到左边界触发碰边转身（BUMP_TURN_LEFT）。
++      // 站在轨道右缘触边转身（BUMP_TURN_RIGHT → 5 帧 turn_r2l_*）
+       let guard = 0
+-      while (vm.pet.patrolState.value !== 'turn' && guard < 1400) {
++      while (vm.pet.patrolState.value !== 'turn' && guard < 400) {
+         await vi.advanceTimersByTimeAsync(16)
+         guard += 1
+       }
+       expect(vm.pet.patrolState.value).toBe('turn')
+-      const seen: string[] = []
++      const keys: string[] = []
+       let previousKey = ''
+       for (let i = 0; i < 60 && vm.pet.patrolState.value === 'turn'; i += 1) {
+         const key = vm.pet.walkFrameKey.value
+         if (key !== previousKey) {
+           previousKey = key
+-          // 回退层：DOM 帧键与镜像方向都必须取自帧键阶段，而不是等控制器转身结束才翻面的 pet.direction。
+-          seen.push(`${key}|${vm.pet.patrolDomFrame.value}|${vm.pet.patrolDomDirection.value ?? 'null'}`)
++          keys.push(key)
++          // 无独立转身帧穿搭：回退当前穿搭 idle 正面帧；不按旧走姿镜像，也不借用其他穿搭巡逻条图。
++          expect(vm.pet.patrolDomFrame.value).toBe('idle')
++          expect(vm.pet.patrolDomDirection.value).toBeNull()
++          expect(vm.pet.patrolDomFrameSrc.value).toBe('')
++          expect(vm.pet.patrolDomBakedFacing.value).toBeNull()
+         }
+         await vi.advanceTimersByTimeAsync(16)
+       }
+-      expect(seen).toEqual([
+-        'bump_l_brake|walk_2|left',
+-        'bump_l_pivot|walk_1|left',
+-        'turn_front|idle|null',
+-        'turn_r|walk_1|right',
+-      ])
+-      // 原生帧专用字段不参与无素材穿搭的镜像（否则会叠加两套朝向规则）。
++      expect(keys).toEqual(['turn_r2l_1', 'turn_r2l_2', 'turn_r2l_3', 'turn_r2l_4', 'turn_r2l_5'])
++      // 转身结束进入反向散步（向左）：DOM 回退层按移动方向单次镜像回退走姿（素材本身朝右，无双重镜像）。
++      expect(vm.pet.patrolState.value).toBe('walk')
++      expect(vm.pet.direction.value).toBe(-1)
++      expect(vm.pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
++      expect(vm.pet.patrolDomDirection.value).toBe('left')
+       expect(vm.pet.patrolDomFrameSrc.value).toBe('')
+       expect(vm.pet.patrolDomBakedFacing.value).toBeNull()
+       wrapper.unmount()
+@@ -337,7 +357,8 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+     }
+   })
+ 
+-  it('悬停/聚焦暂停巡逻，离开后延迟 150ms 才恢复，避免鼠标掠过边界抖动', async () => {
++  it('悬停/聚焦暂停巡逻，离开后延迟 150ms 退出交互，按新规则先回 IDLE 待机再恢复散步', async () => {
++    vi.spyOn(Math, 'random').mockReturnValue(0.2)
+     const originalWidth = window.innerWidth
+     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+     try {
+@@ -345,12 +366,25 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+       const vm = wrapper.vm as unknown as PetVm
+       if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
+       await nextTick()
++      expect(vm.pet.patrolMode.value).toBe(true)
++      // 初始为 IDLE 随机等待（2600ms），期间不位移；等到起步进入 WALK 再验证悬停暂停。
++      expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.autonomyState.value).toBe('IDLE')
++      let guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
+       expect(stateOf(wrapper)).toBe('walk')
++      await vi.advanceTimersByTimeAsync(300)
++      const walkingX = vm.pet.x.value
+ 
+       vm.pet.onHoverStart()
+       await nextTick()
+       expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.autonomyState.value).toBe('INTERACT')
+       const heldX = vm.pet.x.value
++      expect(heldX).toBeLessThanOrEqual(walkingX)
+       await vi.advanceTimersByTimeAsync(300)
+       expect(vm.pet.x.value).toBe(heldX)
+ 
+@@ -358,12 +392,24 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+       await nextTick()
+       // 离开 100ms 内仍保持暂停，不因鼠标轻微移出立刻恢复导致来回抽动。
+       await vi.advanceTimersByTimeAsync(100)
++      expect(vm.pet.autonomyState.value).toBe('INTERACT')
+       expect(stateOf(wrapper)).toBe('idle')
+       expect(vm.pet.x.value).toBe(heldX)
+ 
++      // 150ms 防抖结束后退出交互：按新规则先进入 IDLE 待机（不立刻迈步），随后再恢复散步。
+       await vi.advanceTimersByTimeAsync(80)
+       await nextTick()
++      expect(vm.pet.autonomyState.value).toBe('IDLE')
++      expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.x.value).toBe(heldX)
++      guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
+       expect(stateOf(wrapper)).toBe('walk')
++      await vi.advanceTimersByTimeAsync(300)
++      expect(vm.pet.x.value).not.toBe(heldX)
+       wrapper.unmount()
+     } finally {
+       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+@@ -488,30 +534,57 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+     const afterUnmount = Number(window.localStorage.getItem(ASSISTANT_PET_LAST_X_STORAGE_KEY))
+     expect(Number.isFinite(afterUnmount)).toBe(true)
+   })
+-  it('自动散步不中途驻留，悬停暂停、离开恢复', async () => {
+-    vi.spyOn(Math, 'random').mockReturnValue(0.99)
++  it('自动散步按 IDLE 驻留→WALK 循环，悬停暂停、离开后先回 IDLE 待机再恢复散步', async () => {
++    vi.spyOn(Math, 'random').mockReturnValue(0.2)
+     const originalWidth = window.innerWidth
+     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+     try {
+       const wrapper = mount(PetHarness)
+       const vm = wrapper.vm as unknown as PetVm
+-      expect(vm.pet.patrolPreference.value).toBeNull()
+-      for (let i = 0; i < 12; i++) {
+-        await vi.advanceTimersByTimeAsync(1000)
+-        expect(vm.pet.patrolIdle.value).toBe(false)
+-        expect(stateOf(wrapper)).toBe('walk')
++      if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
++      await nextTick()
++      expect(vm.pet.patrolMode.value).toBe(true)
++      const startX = vm.pet.x.value
++      // 挂载后先进入 IDLE 待机（random=0.2 → 2600ms），待机期间不位移、patrolIdle 为 true。
++      expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.patrolIdle.value).toBe(true)
++      await vi.advanceTimersByTimeAsync(1000)
++      expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.patrolIdle.value).toBe(true)
++      expect(vm.pet.x.value).toBe(startX)
++
++      let guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
+       }
++      expect(stateOf(wrapper)).toBe('walk')
++      expect(vm.pet.patrolIdle.value).toBe(false)
++      await vi.advanceTimersByTimeAsync(300)
++      expect(vm.pet.x.value).not.toBe(startX)
++
+       vm.pet.onHoverStart()
+       await nextTick()
+-      expect(vm.pet.patrolIdle.value).toBe(false)
+       expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.autonomyState.value).toBe('INTERACT')
+       const hoverX = vm.pet.x.value
+       await vi.advanceTimersByTimeAsync(300)
+       expect(vm.pet.x.value).toBe(hoverX)
+       vm.pet.onHoverEnd()
+       await vi.advanceTimersByTimeAsync(200)
+       await nextTick()
+-      expect(stateOf(wrapper)).toBe('walk')
++      // 防抖结束后退出 INTERACT，先回 IDLE 待机而不是原地立刻迈步。
++      expect(vm.pet.autonomyState.value).toBe('IDLE')
++      expect(vm.pet.patrolIdle.value).toBe(true)
++      expect(vm.pet.x.value).toBe(hoverX)
++      guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
++      expect(vm.pet.patrolIdle.value).toBe(false)
++      await vi.advanceTimersByTimeAsync(300)
++      expect(vm.pet.x.value).not.toBe(hoverX)
+       wrapper.unmount()
+     } finally {
+       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+@@ -762,8 +835,8 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+     expect(big.elapsedMs).toBe(50)
+     expect(vm.pet.actionState.value).toBe('neutral_wave')
+ 
+-    // 继续按 50ms 推进到 800ms 播完：自动回 idle 并进入 350ms 冷却
+-    for (let i = 0; i < 15; i += 1) vm.pet.tickActionFlow(50)
++    // 继续按 50ms 推进到 1000ms 播完：自动回 idle 并进入 350ms 冷却
++    for (let i = 0; i < 19; i += 1) vm.pet.tickActionFlow(50)
+     expect(vm.pet.actionState.value).toBe('idle')
+     expect(vm.pet.getActionFlowSnapshot()).toMatchObject({ playing: false, actionId: null, cooldownRemainingMs: 350 })
+     expect(vm.pet.playAction('happy')).toBe(false)
+@@ -845,7 +918,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+     wrapper.unmount()
+   })
+ 
+-  it('自动散步无需人工干预：安静期后自动播放单次行动流，播完恢复散步', async () => {
++  it('自动散步无需人工干预：IDLE 驻留→散步循环中安静期到点自动播放单次行动流，播完先回待机再散步', async () => {
+     vi.spyOn(Math, 'random').mockReturnValue(0)
+     const originalWidth = window.innerWidth
+     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+@@ -853,30 +926,52 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
+       const wrapper = mount(PetHarness)
+       const vm = wrapper.vm as unknown as PetVm
+       await nextTick()
++      const mountedAt = Date.now()
++      // 新规则：挂载先进入 IDLE 驻留（random=0 → 2000ms），不再一上来就 walk。
++      expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.autonomyState.value).toBe('IDLE')
++      expect(vm.pet.actionState.value).toBe('idle')
++
++      // 等 IDLE 结束自动起步散步；自动行动流在自动巡逻的待机/散步阶段累计安静期（8–20s）。
++      let guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
+       expect(stateOf(wrapper)).toBe('walk')
+       expect(vm.pet.actionState.value).toBe('idle')
+ 
+-      await vi.advanceTimersByTimeAsync(7999)
++      // 安静期下限 8000ms 前 1ms：仍在散步、尚未播放行动流。
++      const beforeQuiet = 8000 - (Date.now() - mountedAt) - 1
++      expect(beforeQuiet).toBeGreaterThan(0)
++      await vi.advanceTimersByTimeAsync(beforeQuiet)
+       await nextTick()
+       expect(vm.pet.actionState.value).toBe('idle')
+       expect(stateOf(wrapper)).toBe('walk')
+ 
+-      // 安静期下限 8000ms 到点：自动抽取并播放第一条行动流，原地暂停散步。
++      // 8000ms 到点：自动抽取并播放第一条行动流，暂停自主巡逻（INTERACT）。
+       await vi.advanceTimersByTimeAsync(1)
+       await nextTick()
+       expect(vm.pet.actionState.value).toBe('neutral_wave')
+       expect(stateOf(wrapper)).toBe('idle')
++      expect(vm.pet.autonomyState.value).toBe('INTERACT')
+       const xDuringAction = vm.pet.x.value
+       await vi.advanceTimersByTimeAsync(300)
+       expect(vm.pet.x.value).toBe(xDuringAction)
+ 
+-      // 渲染层按 dt 推进完单次 800ms 行动流 → 自动回 idle，散步自然继续。
++      // 渲染层按 dt 推进完单次 1000ms 行动流 → 回 idle，退出交互先回 IDLE 待机，等待后自然恢复散步。
+       for (let i = 0; i < 16; i += 1) vm.pet.tickActionFlow(50)
+       await nextTick()
+       expect(vm.pet.actionState.value).toBe('idle')
+-      await nextTick()
++      expect(vm.pet.autonomyState.value).toBe('IDLE')
++      expect(stateOf(wrapper)).toBe('idle')
++      guard = 0
++      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
++        await vi.advanceTimersByTimeAsync(16)
++        guard += 1
++      }
+       expect(stateOf(wrapper)).toBe('walk')
+-      await vi.advanceTimersByTimeAsync(200)
++      await vi.advanceTimersByTimeAsync(300)
+       expect(vm.pet.x.value).not.toBe(xDuringAction)
+       wrapper.unmount()
+     } finally {
+diff --git a/frontend/src/composables/pet/placement.ts b/frontend/src/composables/pet/placement.ts
+index d35c8c7..cfae0a4 100644
+--- a/frontend/src/composables/pet/placement.ts
++++ b/frontend/src/composables/pet/placement.ts
+@@ -90,7 +90,7 @@ export interface PetPlacementApi {
+   visualPosition: ComputedRef<AssistantPosition>
+   visualSize: ComputedRef<AssistantSize>
+   fabDocked: ComputedRef<boolean>
+-  /** 当前巡逻是否处于默认底部停靠栏（拖到页面其他高度悬浮巡逻时为 false）。 */
++  /** 当前巡逻是否位于默认底部停靠栏地面线（拖拽吸附/隐藏/归边期间为 false）。 */
+   patrolDockedAtBottom: ComputedRef<boolean>
+   fabStyle: ComputedRef<Record<string, string>>
+   fabClassNames: ComputedRef<Record<string, boolean>>
+@@ -198,10 +198,10 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
+     'xiaoxi-fab--hovering': hovering.value,
+   }))
+ 
+-  // 初始若处于巡逻模式：以已保存的站位（横坐标 + 高度）为锚点进入水平巡逻轨道
++  // 初始若处于巡逻模式：以已保存的横坐标锚定到轨道，并立即锁定底部停靠栏地面线。
+   if (base.patrolMode.value) {
+     base.refreshBounds(ctx.petTrackLeft())
+-    base.setPatrolAnchor(position.value.x, position.value.y)
++    base.setPatrolAnchor(position.value.x)
+     position.value = { x: base.x.value, y: base.y.value }
+   }
+   // 隐藏态（含刷新恢复）统一收进右侧侧边栏边缘标签，不再渲染独立的右下恢复胶囊。
+@@ -320,7 +320,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
+       options.onInteract?.()
+     } else if (nowPatrolling) {
+       pendingPatrolExitX = null
+-      // 进入巡逻：取消可能残留的拎起/拖拽状态，以当前位置（含任意高度）刷新巡逻锚点。
++      // 进入巡逻：取消可能残留的拎起/拖拽状态；保持当前横坐标并锁定底部停靠栏地面线。
+       ctx.getPointer()?.cancelSettle()
+       edgeTab.value = false
+       ctx.suggestWardrobeOutfit('patrol', { silent: true })
+@@ -363,7 +363,7 @@ export function createPetPlacement(ctx: PetPlacementContext): PetPlacementApi {
+   }
+   /**
+    * 空闲归边：收为右侧边缘标签（侧边栏）。
+-   * - 巡逻中：与当前巡逻落点脚底对齐（贴底时即右下底部安全线，悬浮巡逻时保持对应高度）；
++   * - 巡逻中：与当前停靠栏地面线（脚底）对齐；
+    * - 自由站位：与桌宠脚底（地面线）对齐，保留其垂直位置/箭头拖动记忆，不改写本体站位；
+    * - 同时清理悬停态与气泡，避免收起后残留 hover 气泡/悬停动画。
+    */
+diff --git a/frontend/src/composables/pet/pointer.ts b/frontend/src/composables/pet/pointer.ts
+index b33fc7d..7287b16 100644
+--- a/frontend/src/composables/pet/pointer.ts
++++ b/frontend/src/composables/pet/pointer.ts
+@@ -146,6 +146,9 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+   const landing = ref(false)
+   let landingTimer: number | undefined
+   let hoverLeaveTimer: number | undefined
++  /** 拖拽/拎起期间及松手瞬间抑制悬停暂停：指针仍停在桌宠上时不立即把拖拽结束态压成 INTERACT，
++   *  等指针真正离开（mouseleave）后再恢复悬停交互。 */
++  let suppressHoverUntilLeave = false
+   /** 拎起悬空帧状态（可见渲染层 XiaoXiRigCanvas 直接消费；PetCanvasRenderer 同步到旧 FSM）。 */
+   const lifted = ref(false)
+   /** 兼容保留：自由落点不再下坠，恒为 false。 */
+@@ -176,18 +179,22 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+     resetLiftState()
+   }
+   /**
+-   * 拎起松手后定格在当前落点（支持网页任意高度自由悬浮）：
++   * 拎起松手后定格在当前落点：
+    * - 钳制在当前视口内（含顶部与左右边界）；
+-   * - 巡逻模式把落点设为新的水平巡逻轨道高度，继续在落点高度水平散步；
+-   * - 自由模式 / 巡逻模式都同步本体站位记忆，刷新或退出散步后保留本次拖放位置；
+-   * - prefers-reduced-motion 仅跳过微回弹，不改变最终落点。
++   * - 巡逻模式：保持松手 x、先进入 IDLE，由控制器在 180ms 内平滑吸附回底部停靠栏地面线；
++   * - 自由模式：保持自由落点站位（不吸附地面线）；
++   * - 均同步本体站位记忆，刷新或退出散步后保留本次拖放位置 x。
+    */
+   function settleLiftedInPlace(): void {
+     const dropped = clampAssistantPosition(position.value, ctx.activeBounds(), viewport.value, 0)
+     position.value = dropped
+     if (base.patrolMode.value) {
+-      base.setPatrolAnchor(dropped.x, dropped.y)
++      // 拖拽结束：先进入 IDLE、保持松手 x（不强制回侧边栏），由控制器平滑吸附地面线（180ms ease-out）。
++      base.endDrag?.(dropped.x, dropped.y, { snapToGround: true })
+       position.value = { x: base.x.value, y: base.y.value }
++    } else {
++      // 非巡逻模式保持自由落点站位（既有规则），仅结束 DRAG 并回到 IDLE。
++      base.endDrag?.(dropped.x, dropped.y, { snapToGround: false })
+     }
+     ctx.savePosition(position.value)
+     ctx.setLastEdgeY(null)
+@@ -265,6 +272,10 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+     state.dragStarted = true
+     dragging.value = true
+     // 拖拽/拎起为最高优先级打断（100）：接管自动动作与提醒/睡眠打断，松手落地后重新进入安静期。
++    // 进入拖拽即清理悬停暂停并屏蔽「松手瞬间指针仍在桌宠上」触发的 hover 暂停，保证松手先回 IDLE 吸附地面线。
++    leaveHoverState()
++    suppressHoverUntilLeave = true
++    base.beginDrag?.()
+     behavior.interrupt({ kind: 'drag' })
+     options.onDragStart?.()
+     base.touch()
+@@ -305,6 +316,8 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+     dragState = null
+     dragging.value = false
+     pressed.value = false
++    // 兜底取消同样结束 DRAG 状态（保持当前站位、回 IDLE），避免状态机滞留在拖拽态。
++    base.endDrag?.()
+     resetLiftState()
+   }
+ 
+@@ -429,6 +442,8 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+       viewport.value,
+       0,
+     )
++    // 拖拽中只同步位置到自主行为控制器（DRAG 状态冻结速度/步频），供快照与恢复锚点使用。
++    if (state.dragStarted) base.moveDrag?.(position.value.x, position.value.y)
+   }
+ 
+   /** 拖拽结束事件的公共形态（真实 PointerEvent 或兜底合成的取消信号）。 */
+@@ -470,8 +485,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+     behavior.resolveInterrupt('drag')
+     base.touch()
+     if (wasLifted && !edgeTab.value) {
+-      // 松手 / pointercancel：停留在当前落点（网页任意高度自由悬浮），不坠回底部停靠栏；
+-      // 巡逻模式下把落点设为新的水平散步高度，自由模式直接写入站位记忆并恢复 idle。
++      // 松手 / pointercancel：停留在当前落点 x；巡逻模式下随后平滑吸附底部停靠栏地面线。
+       settleLiftedInPlace()
+       options.onDragEnd?.()
+       if (event.type === 'pointerup') {
+@@ -501,7 +515,8 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+         )
+         position.value = dropped
+         if (base.patrolMode.value) {
+-          base.setPatrolAnchor(dropped.x, dropped.y)
++          // 拖拽松手：保持落点 x，先进入 IDLE 并平滑吸附底部停靠栏地面线（不强制回侧边栏）。
++          base.endDrag?.(dropped.x, dropped.y, { snapToGround: true })
+           position.value = { x: base.x.value, y: base.y.value }
+         }
+         ctx.savePosition(position.value)
+@@ -735,6 +750,11 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+       hovering.value = false
+       return
+     }
++    // 拖拽刚结束、指针仍停留在桌宠上：保持 IDLE + 地面吸附，不立即进入悬停暂停；离开后恢复。
++    if (suppressHoverUntilLeave) {
++      hovering.value = false
++      return
++    }
+     hovering.value = true
+     // 悬停属于「点击互动」级高优先级打断：打断自动闲置动作与安静期，避免悬停期间抽动作。
+     behavior.interrupt({ kind: 'click' })
+@@ -747,6 +767,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+     if (hoverText !== null) bubbles.say('hover', hoverText, ASSISTANT_HOVER_BUBBLE_MS)
+   }
+   function onHoverEnd(): void {
++    suppressHoverUntilLeave = false
+     hovering.value = false
+     if (edgeTab.value) return
+     // 移开后结束互动打断，重新进入 8–20s 安静期。
+@@ -772,6 +793,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
+     hovering.value = false
+     clearHoverLeaveTimer()
+     hoverPatrolHold.value = false
++    suppressHoverUntilLeave = false
+   }
+ 
+   function dispose(): void {
+diff --git a/frontend/src/composables/useMascotPet.ts b/frontend/src/composables/useMascotPet.ts
+index 799b640..c458236 100644
+--- a/frontend/src/composables/useMascotPet.ts
++++ b/frontend/src/composables/useMascotPet.ts
+@@ -1,13 +1,17 @@
+ import { computed, effectScope, getCurrentInstance, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
+ import type { AssistantSize, AssistantViewport } from '@/utils/assistant'
+-import {
+-  WalkController,
+-  PATROL_TRACK_MIN_WIDTH,
+-  computePatrolTrack,
+-  type WalkMotionState,
+-} from '@/pet/walkController'
++import { PATROL_TRACK_MIN_WIDTH, computePatrolTrack, type WalkMotionState } from '@/pet/walkController'
+ import type { XiaoxiPatrolTurnKind } from '@/config/xiaoxiPatrol'
+ import { PET_PATROL_STATES, type PetPatrolStateId } from '@/pet/PetAnimationFSM'
++import {
++  XIAOXI_AUTONOMY_RULES,
++  XIAOXI_AUTONOMY_STATES,
++  XiaoxiAutonomyController,
++  type XiaoxiAutonomyAction,
++  type XiaoxiAutonomySnapshot,
++  type XiaoxiAutonomyState,
++  type XiaoxiBakedFacing,
++} from '@/composables/pet/xiaoxiAutonomy'
+ import {
+   ASSISTANT_PAT_BUBBLE_MS,
+   ASSISTANT_PAT_COOLDOWN_MS,
+@@ -42,6 +46,8 @@ export interface MascotPetOptions {
+   size: Ref<AssistantSize>
+   /** 外部暂停原因：抽屉打开、拖动、悬停、互动弹层打开、归边箭头等。 */
+   paused?: () => boolean
++  /** 休息/睡眠/休闲模式：进入 REST 状态（暂停巡逻，播 rest 帧）。 */
++  resting?: () => boolean
+   /** AI 思考中（聊天请求 / 状态参考生成）。 */
+   thinking?: () => boolean
+   /** 测试可注入减少动态效果；真实环境读取 prefers-reduced-motion。 */
+@@ -53,6 +59,7 @@ export interface MascotPetOptions {
+   sidebarRight?: () => number
+   /** @deprecated 兼容别名；语义与 sidebarRight 相同（原始 .main.left，不含安全边距）。 */
+   trackLeft?: () => number
++  /** 可注入时钟（历史兼容；rAF 帧时钟统一走 performance.now()）。 */
+   now?: () => number
+   speed?: number
+   /** 可选速度倍率（如慢跑/冲刺巡逻）：在基础速度上动态乘以倍率，用于 12 帧桌宠的 run 状态。 */
+@@ -62,11 +69,11 @@ export interface MascotPetOptions {
+   sleepAfterMs?: number
+   patCooldownMs?: number
+   patBubbleMs?: number
+-  /** 非边界到达 targetX 后的静默驻留时长（ms）；默认 6500ms。 */
++  /** 非边界静默驻留时长（ms）；兼容旧配置保留，自主行为以 IDLE 2–5s 随机等待为准。 */
+   patrolIdleMs?: number
+-  /** 散步单帧间隔（ms），默认 100；控制器会钳制在 [80, 200]ms。 */
++  /** 兼容旧配置保留：散步单帧间隔由自主行为帧配置（XIAOXI_AUTONOMY_ANIMATION_CONFIG）决定。 */
+   patrolWalkFrameMs?: number
+-  /** 可注入随机数（单测控制步距与驻留后的同向/反向选择）。 */
++  /** 可注入随机数（单测控制 IDLE 等待、散步时长与方向选择）。 */
+   random?: () => number
+ }
+ 
+@@ -86,34 +93,54 @@ export interface MascotPetApi {
+   x: Ref<number>
+   y: Ref<number>
+   direction: Ref<-1 | 1>
+-  /** 控制器是否处于 turn（边界四段 540ms 或驻留后 2 帧温和转身，期间 vx=0、x 不动）。 */
++  /** 自主行为七态：IDLE / WALK_LEFT / WALK_RIGHT / TURN / DRAG / INTERACT / REST。 */
++  autonomyState: Ref<XiaoxiAutonomyState>
++  /** 当前自主行为动作（idle/walkLeft/walkRight/turnLeft/turnRight/...），与帧配置一致。 */
++  autonomyAction: Ref<XiaoxiAutonomyAction>
++  /** 当前帧键（按 穿搭×动作 配置的帧序列，与位移解耦）。 */
++  autonomyFrameKey: Ref<string>
++  /** 当前帧烘焙朝向（left/right/front）；用于验证禁止二次镜像。 */
++  autonomyFrameFacing: Ref<XiaoxiBakedFacing | null>
++  /** 状态朝向与当前帧烘焙朝向是否相反（仅诊断；渲染层不得再叠加翻转）。 */
++  autonomyMirror: Ref<boolean>
++  /** 本次散步剩余时间（ms，诊断交互恢复节奏）。 */
++  autonomyWalkRemainingMs: Ref<number>
++  /** 读取上一次自主行为完整快照（诊断/单测；不触发响应式更新）。 */
++  getAutonomySnapshot: () => XiaoxiAutonomySnapshot | null
++  /** 进入拖拽（最高优先级 DRAG）：停止巡逻与步频推进，仅更新位置。 */
++  beginDrag: () => void
++  /** 拖拽移动中：只同步位置到控制器（DRAG 不推进速度与步频）。 */
++  moveDrag: (x: number, y: number) => void
++  /** 拖拽结束：先回 IDLE，保持松手位置，并按需平滑吸附地面线（不强制回侧边栏）。 */
++  endDrag: (x?: number, y?: number, options?: { snapToGround?: boolean }) => void
++  /** 控制器是否处于 turn（边界转身 540ms，期间 vx=0、x 不动）。 */
+   turnPause: Ref<boolean>
+   /** 控制器实时速度（px/s，带符号；起步加速/近边界减速时为非满速小数）。 */
+   patrolVx: Ref<number>
+-  /** 当前一次 walk 状态内累计真实位移（px，仅诊断；动画帧切换已与位移解耦）。 */
++  /** 当前一次 walk 状态内累计真实位移（px，仅诊断；动画帧切换与位移解耦）。 */
+   patrolDistanceAccumulated: Ref<number>
+   /** 当前实际速度 / 基础速度（0..1，用于诊断起步与近边界减速曲线）。 */
+   patrolSpeedFactor: Ref<number>
+-  /** 当前转身阶段内部进度 0..1（驱动 bump_brake 压扁 / bump_pivot 小跳微弹性）。 */
++  /** 当前转身内部进度 0..1（诊断/兼容）。 */
+   patrolTurnStageProgress: Ref<number>
+-  /** 控制器真实巡逻阶段（兼容旧值）：idle（含非边界静默驻留）/ walk / turn。 */
++  /** 控制器真实巡逻阶段（兼容旧值）：idle（含 IDLE 等待）/ walk / turn。 */
+   patrolState: Ref<WalkMotionState>
+-  /** 独立巡逻状态：IDLE / WALK_LEFT / WALK_RIGHT / BUMP_TURN_LEFT / BUMP_TURN_RIGHT（行走与碰边转身严格拆分）。 */
++  /** 独立巡逻状态：IDLE / WALK_LEFT / WALK_RIGHT / BUMP_TURN_LEFT / BUMP_TURN_RIGHT。 */
+   patrolStateId: Ref<PetPatrolStateId>
+-  /** 当前巡逻状态的帧累加器（ms）；状态切换时归零。 */
++  /** 当前行走帧的独立时间累加值（ms，由动画播放器按 dt 累计，与位移无关）。 */
+   walkElapsedMs: Ref<number>
+-  /** 当前散步帧在帧间隔内已播放时长（ms）。 */
++  /** 当前帧在帧时长内已播放时长（ms）。 */
+   patrolWalkFrameElapsedMs: Ref<number>
+-  /** 当前散步帧间隔（ms，默认 100，已钳制到 [80, 200]）。 */
++  /** 当前帧时长（ms，来自帧配置）。 */
+   patrolWalkFrameMs: Ref<number>
+-  /** WalkCycle 当前相位 [0, 1)；独立于组件渲染，暂停/拖拽/聊天/思考时归零。 */
++  /** WalkCycle 当前相位 [0, 1)；由帧序号与帧内进度计算，不读位移。 */
+   walkPhase: Ref<number>
+-  /** 当前行走循环帧索引（显式同朝向帧数组取模，不混入转向帧）。 */
++  /** 当前行走循环帧索引（显式同朝向帧数组，不混入转向帧）。 */
+   walkFrameIndex: Ref<number>
+-  /** 当前巡逻帧键（walk_r_* / walk_l_* / bump_* / turn_*；idle 时为 idle）。 */
++  /** 当前巡逻帧键（walk_r_* / walk_l_* / turn_* / idle_*；与动画播放器一致）。 */
+   walkFrameKey: Ref<string>
+   track: Ref<{ left: number; right: number; y: number }>
+-  /** 当前巡逻高度是否仍位于默认底部安全停靠栏（被拖到页面其他高度悬浮时为 false）。 */
++  /** 当前巡逻高度是否仍位于默认底部安全停靠栏（拖拽/吸附过程中为 false）。 */
+   patrolAtBottom?: ComputedRef<boolean>
+   /** 当前缓存边界：minX/maxX/trackWidth/sidebarRight（供调试台与测试读取）。 */
+   patrolBounds: Ref<{ minX: number; maxX: number; trackWidth: number; sidebarRight: number }>
+@@ -142,15 +169,28 @@ export interface MascotPetApi {
+   dispose: () => void
+ }
+ 
++/** rAF 帧时钟：优先 performance.now()（与 rAF 时间戳同一时间原点），缺失/非有限时回退回调时间戳。 */
++function resolveFrameNowMs(rAFTimeMs: number, fallbackNow: () => number): number {
++  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
++    const value = performance.now()
++    if (Number.isFinite(value)) return value
++  }
++  if (Number.isFinite(rAFTimeMs) && rAFTimeMs > 0) return rAFTimeMs
++  return fallbackNow()
++}
++
+ /**
+- * 小析桌宠状态机与约束巡逻（composable）。
++ * 小析桌宠状态机与自主行为（composable）。
++ *
++ * 分层（唯一事实源：composables/pet/xiaoxiAutonomy.ts）：
++ * - 行为状态机：IDLE（随机等待 2–5s）↔ WALK_LEFT/WALK_RIGHT（随机散步 3–7s）↔ TURN（540ms）；
++ *   拖拽 DRAG / 交互 INTERACT / 休息 REST 为高优先级覆盖，结束后回 IDLE；
++ * - 移动层：x / 速度 / 180ms ease-out 起步 / 距边界 36px 减速至 35% / 平滑刹停 / 地面线吸附；
++ * - 动画层：独立时间累加器按 穿搭×动作 帧配置推进（不使用 setInterval/setTimeout 切帧）；
++ * - rAF 统一使用 performance.now() 计算 dt，并钳制 ≤50ms；页面隐藏/组件卸载/停止时取消 rAF，恢复时重置 lastTime。
+  *
+- * - 状态：idle / walk / thinking / happy / sleep / react；展示时由组件映射到四态立绘。
+- * - 巡逻：仅在安全停靠栏内水平移动，到达左右边界自动反向；拖动/抽屉打开/悬停/弹层打开/页面隐藏时暂停。
+- * - 安全停靠：窄屏（<1280）默认不自动散步，停在右下角安全角落；宽屏默认在底部停靠栏散步。
+- * - 减少动态效果：prefers-reduced-motion 下强制不散步、不移动（偏好仍保留，系统恢复后可继续）。
+- * - 换装/配饰/散步/隐藏偏好写入 localStorage；摸摸头气泡带冷却，表情反馈不受冷却限制。
+- * - 仅前端偏好与定时器，不读写任何业务数据或接口。
++ * 该 composable 仍把状态映射到既有 MascotPetApi 的 ref 字段（x/y/direction/patrolStateId/walkFrameKey…），
++ * 供可见 Canvas / 降级立绘 / 调试台沿用，不改动业务数据与接口。
+  */
+ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+   const scope = effectScope()
+@@ -184,7 +224,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+     }
+     const reducedMotion = computed(() => (options.reducedMotion ? options.reducedMotion() : systemReduced.value))
+ 
+-    // ---- 页面可见性：隐藏时不移动、不进入睡眠 ----
++    // ---- 页面可见性：隐藏时不移动、不进入睡眠，并取消 rAF ----
+     const pageHidden = ref(typeof document !== 'undefined' ? document.hidden : false)
+     const onVisibilityChange = () => {
+       pageHidden.value = document.hidden
+@@ -192,7 +232,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+     }
+     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibilityChange)
+ 
+-    // ---- 安全停靠栏轨道与位置（sidebarRight 仅在挂载/resize/侧栏变化时刷新并缓存） ----
++    // ---- 安全停靠栏轨道（sidebarRight 仅在挂载/resize/侧栏变化时刷新并缓存；rAF 内不测 DOM） ----
+     const readSidebarRight = (): number => {
+       const source = options.sidebarRight ?? options.trackLeft
+       if (!source) return 0
+@@ -209,21 +249,18 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+         sidebarRight: sidebarRightValue.value,
+       })
+     })
++    /** 巡逻锁定底部停靠栏地面线（脚底基线）；拖拽松手后平滑吸附回该线。 */
+     const bottomTrackY = computed(() => {
+       const viewportHeight = Math.max(1, options.viewport.value.height)
+       return Math.max(ASSISTANT_PET_TRACK_MARGIN, viewportHeight - options.size.value.height - ASSISTANT_PET_TRACK_BOTTOM)
+     })
+-    /** 用户拖放后的自由巡逻高度；null 表示沿用默认底部安全停靠栏。 */
+-    const patrolY = ref<number | null>(null)
+-    const PATROL_DOCK_SNAP_PX = 24
+-    const clampPatrolY = (value: number): number =>
+-      Math.min(bottomTrackY.value, Math.max(ASSISTANT_PET_TRACK_MARGIN, value))
+-    const track = computed(() => {
+-      const bottomY = bottomTrackY.value
+-      const y = patrolY.value === null ? bottomY : clampPatrolY(patrolY.value)
+-      return { left: patrolBounds.value.minX, right: patrolBounds.value.maxX, y }
+-    })
+-    const patrolAtBottom = computed(() => track.value.y >= bottomTrackY.value - 0.5)
++    const track = computed(() => ({
++      left: patrolBounds.value.minX,
++      right: patrolBounds.value.maxX,
++      y: bottomTrackY.value,
++    }))
++    const patrolAtBottom = computed(() => y.value >= bottomTrackY.value - 0.5)
++
+     const x = ref(track.value.right)
+     const y = ref(track.value.y)
+     const direction = ref<-1 | 1>(-1)
+@@ -245,45 +282,115 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+     const patrolTurnKind = ref<XiaoxiPatrolTurnKind | null>(null)
+     const patrolTurnRemainingMs = ref(0)
+     const patrolIdleRemainingMs = ref(0)
+-    const walkController = new WalkController({
++    const autonomyState = ref<XiaoxiAutonomyState>(XIAOXI_AUTONOMY_STATES.IDLE)
++    const autonomyAction = ref<XiaoxiAutonomyAction>('idle')
++    const autonomyFrameKey = ref('idle_1')
++    const autonomyFrameFacing = ref<XiaoxiBakedFacing | null>(null)
++    const autonomyMirror = ref(false)
++    const autonomyWalkRemainingMs = ref(0)
++
++    // ---- 自主行为内核：状态机 + 移动 + 朝向门控 + 帧动画（纯 TS，唯一事实源） ----
++    const controller = new XiaoxiAutonomyController({
+       x: x.value,
+-      y: y.value,
+-      facing: direction.value,
+-      bounds: { left: track.value.left, right: track.value.right, y: track.value.y },
+-      speed,
+-      patrolIdleMs: options.patrolIdleMs,
+-      walkFrameMs: options.patrolWalkFrameMs,
++      groundY: track.value.y,
++      bounds: { minX: track.value.left, maxX: track.value.right },
++      outfit: outfit.value,
++      speedPxPerSec: speed,
+       random: options.random,
+     })
+-    /** 将纯控制器状态同步到 Vue ref（仅在值变化时写入，避免每帧无意义触发渲染）。 */
+-    function syncWalkView(snap = walkController.snapshot()): void {
+-      if (direction.value !== snap.facing) direction.value = snap.facing
+-      if (turnPause.value !== snap.turning) turnPause.value = snap.turning
+-      if (patrolState.value !== snap.state) patrolState.value = snap.state
+-      if (patrolStateId.value !== snap.patrolStateId) patrolStateId.value = snap.patrolStateId
+-      if (Math.abs(walkElapsedMs.value - snap.walkElapsedMs) > 1e-3) walkElapsedMs.value = snap.walkElapsedMs
+-      if (Math.abs(patrolWalkFrameElapsedMs.value - snap.walkFrameElapsedMs) > 1e-3) {
+-        patrolWalkFrameElapsedMs.value = snap.walkFrameElapsedMs
++    let lastSnapshot: XiaoxiAutonomySnapshot | null = null
++    let lastSnapX = controller.positionX
++    let distanceAccumulated = 0
++    let dragActive = false
++
++    function patrolStateIdFor(state: XiaoxiAutonomyState, facing: -1 | 1): PetPatrolStateId {
++      if (state === XIAOXI_AUTONOMY_STATES.WALK_RIGHT) return PET_PATROL_STATES.WALK_RIGHT
++      if (state === XIAOXI_AUTONOMY_STATES.WALK_LEFT) return PET_PATROL_STATES.WALK_LEFT
++      if (state === XIAOXI_AUTONOMY_STATES.TURN) {
++        // 转身期间 facing 仍为旧朝向：旧朝向右（+1）→ 右边界右转左；旧朝向左（-1）→ 左边界左转右。
++        return facing > 0 ? PET_PATROL_STATES.BUMP_TURN_RIGHT : PET_PATROL_STATES.BUMP_TURN_LEFT
++      }
++      return PET_PATROL_STATES.IDLE
++    }
++
++    /** 将纯控制器快照同步到 Vue ref（仅在值变化时写入，避免每帧无意义触发渲染）。 */
++    function syncAutonomyView(snap: XiaoxiAutonomySnapshot): void {
++      lastSnapshot = snap
++      const facing: -1 | 1 = snap.facing
++      const state = snap.state
++      const animation = snap.animation
++      const motion = snap.motion
++      if (autonomyState.value !== state) autonomyState.value = state
++      if (direction.value !== facing) direction.value = facing
++      const turning = state === XIAOXI_AUTONOMY_STATES.TURN
++      if (turnPause.value !== turning) turnPause.value = turning
++      const motionState: WalkMotionState =
++        state === XIAOXI_AUTONOMY_STATES.WALK_LEFT || state === XIAOXI_AUTONOMY_STATES.WALK_RIGHT
++          ? 'walk'
++          : turning
++            ? 'turn'
++            : 'idle'
++      if (patrolState.value !== motionState) patrolState.value = motionState
++      const stateId = patrolStateIdFor(state, facing)
++      if (patrolStateId.value !== stateId) patrolStateId.value = stateId
++      if (autonomyAction.value !== animation.action) autonomyAction.value = animation.action
++      if (autonomyFrameKey.value !== animation.frameKey) autonomyFrameKey.value = animation.frameKey
++      if (autonomyFrameFacing.value !== snap.frameFacing) autonomyFrameFacing.value = snap.frameFacing
++      if (autonomyMirror.value !== snap.frameMirror) autonomyMirror.value = snap.frameMirror
++      if (autonomyWalkRemainingMs.value !== snap.walkRemainingMs) {
++        autonomyWalkRemainingMs.value = snap.walkRemainingMs
+       }
+-      if (patrolWalkFrameMs.value !== snap.walkFrameMs) patrolWalkFrameMs.value = snap.walkFrameMs
+-      if (Math.abs(patrolVx.value - snap.vx) > 1e-3) patrolVx.value = snap.vx
+-      if (Math.abs(patrolDistanceAccumulated.value - snap.distanceAccumulated) > 1e-3) {
+-        patrolDistanceAccumulated.value = snap.distanceAccumulated
++      // 行走相位完全由独立帧时钟决定：frameIndex * frameMs + 帧内已播放时间，不读取位移。
++      const isWalkAction = animation.action === 'walkLeft' || animation.action === 'walkRight'
++      const elapsed = isWalkAction
++        ? animation.frameIndex * animation.frameMs + animation.elapsedInFrameMs
++        : animation.elapsedInFrameMs
++      if (Math.abs(walkElapsedMs.value - elapsed) > 1e-3) walkElapsedMs.value = elapsed
++      if (Math.abs(patrolWalkFrameElapsedMs.value - animation.elapsedInFrameMs) > 1e-3) {
++        patrolWalkFrameElapsedMs.value = animation.elapsedInFrameMs
+       }
+-      if (Math.abs(patrolSpeedFactor.value - snap.speedFactor) > 1e-3) patrolSpeedFactor.value = snap.speedFactor
+-      if (Math.abs(patrolTurnStageProgress.value - snap.turnStageProgress) > 1e-4) {
+-        patrolTurnStageProgress.value = snap.turnStageProgress
++      if (patrolWalkFrameMs.value !== animation.frameMs) patrolWalkFrameMs.value = animation.frameMs
++      const phase = ((animation.frameIndex + Math.min(1, animation.elapsedInFrameMs / Math.max(1, animation.frameMs)))
++        / Math.max(1, animation.frameCount)) % 1
++      if (Math.abs(walkPhase.value - phase) > 1e-4) walkPhase.value = phase
++      if (walkFrameIndex.value !== animation.frameIndex) walkFrameIndex.value = animation.frameIndex
++      if (walkFrameKey.value !== animation.frameKey) walkFrameKey.value = animation.frameKey
++      if (Math.abs(patrolVx.value - motion.vx) > 1e-3) patrolVx.value = motion.vx
++      const dx = Math.abs(motion.x - lastSnapX)
++      lastSnapX = motion.x
++      if (!isWalkAction) distanceAccumulated = 0
++      else distanceAccumulated += dx
++      if (Math.abs(patrolDistanceAccumulated.value - distanceAccumulated) > 1e-3) {
++        patrolDistanceAccumulated.value = distanceAccumulated
+       }
+-      if (walkPhase.value !== snap.phase) walkPhase.value = snap.phase
+-      if (walkFrameIndex.value !== snap.frameIndex) walkFrameIndex.value = snap.frameIndex
+-      if (walkFrameKey.value !== snap.frameKey) walkFrameKey.value = snap.frameKey
+-      if (patrolTargetX.value !== snap.targetX) patrolTargetX.value = snap.targetX
+-      if (patrolStep.value !== snap.stepDistance) patrolStep.value = snap.stepDistance
+-      if (patrolTurnKind.value !== snap.turnKind) patrolTurnKind.value = snap.turnKind
++      if (Math.abs(patrolSpeedFactor.value - motion.speedFactor) > 1e-3) patrolSpeedFactor.value = motion.speedFactor
++      const turnDurationMs = XIAOXI_AUTONOMY_RULES.turnDurationMs
++      const turnProgress = turning
++        ? Math.max(0, Math.min(1, 1 - snap.turnRemainingMs / Math.max(1, turnDurationMs)))
++        : 0
++      if (Math.abs(patrolTurnStageProgress.value - turnProgress) > 1e-4) patrolTurnStageProgress.value = turnProgress
++      const targetX =
++        state === XIAOXI_AUTONOMY_STATES.WALK_RIGHT
++          ? patrolBounds.value.maxX
++          : state === XIAOXI_AUTONOMY_STATES.WALK_LEFT
++            ? patrolBounds.value.minX
++            : null
++      if (patrolTargetX.value !== targetX) patrolTargetX.value = targetX
++      if (patrolStep.value !== 0) patrolStep.value = 0
++      const turnKind: XiaoxiPatrolTurnKind | null = turning
++        ? facing > 0 ? 'rightToLeft' : 'leftToRight'
++        : null
++      if (patrolTurnKind.value !== turnKind) patrolTurnKind.value = turnKind
+       if (patrolTurnRemainingMs.value !== snap.turnRemainingMs) patrolTurnRemainingMs.value = snap.turnRemainingMs
+       if (patrolIdleRemainingMs.value !== snap.idleRemainingMs) patrolIdleRemainingMs.value = snap.idleRemainingMs
+     }
+-    syncWalkView()
++
++    /** 不推进时间，仅从控制器同步当前视图（初始化/事件式更新使用）。 */
++    function syncFromController(): XiaoxiAutonomySnapshot {
++      const snap = controller.update(0)
++      syncAutonomyView(snap)
++      return snap
++    }
+ 
+     const patrolMode = computed(() =>
+       !hidden.value
+@@ -292,16 +399,38 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+     )
+     const thinkingActive = computed(() => Boolean(options.thinking?.()))
+     const externalPaused = computed(() => Boolean(options.paused?.()))
+-    const walking = computed(
++    /** 巡逻循环是否应运行（交互暂停期间仍保留 rAF，以便状态机进入 INTERACT / 松手后吸附地面线）。 */
++    const patrolLoopActive = computed(
+       () =>
+         patrolMode.value
+         && !reducedMotion.value
+         && !pageHidden.value
+-        && !thinkingActive.value
++        && !thinkingActive.value,
++    )
++    const walking = computed(
++      () =>
++        patrolLoopActive.value
+         && !externalPaused.value,
+     )
+     // 自动与手动巡逻都持续往返，关闭散步后才恢复空闲归边。
+     const autoCollapseSuppressed = computed(() => patrolMode.value)
++    const trackTooNarrow = computed(() => patrolBounds.value.trackWidth < PATROL_TRACK_MIN_WIDTH)
++
++    /** 外部交互/拖拽/休息/窄轨等原因统一同步进状态机（高优先级覆盖，不直接停表）。 */
++    function applyExternalState(): void {
++      // 休息/睡眠模式（REST）优先于普通交互暂停：避免 activityMode 同时触发 externalPaused
++      // 把状态压成 INTERACT 并冻结 rest 帧动画（REST 状态下动画应继续播放 rest 帧）。
++      const restingActive = Boolean(options.resting?.())
++      controller.setRest(restingActive)
++      const interacting =
++        !patrolMode.value
++        || pageHidden.value
++        || reducedMotion.value
++        || thinkingActive.value
++        || trackTooNarrow.value
++        || (externalPaused.value && !dragActive && !restingActive)
++      controller.setInteraction(interacting)
++    }
+ 
+     // ---- 行为状态与交互覆盖（react/happy） ----
+     const override = ref<'react' | 'happy' | null>(null)
+@@ -312,7 +441,14 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+     const state = computed<MascotPetState>(() => {
+       if (override.value) return override.value
+       if (thinkingActive.value) return 'thinking'
+-      if (walking.value && patrolIdleRemainingMs.value <= 0 && patrolBounds.value.trackWidth >= PATROL_TRACK_MIN_WIDTH) return 'walk'
++      if (
++        walking.value
++        && (autonomyState.value === XIAOXI_AUTONOMY_STATES.WALK_LEFT
++          || autonomyState.value === XIAOXI_AUTONOMY_STATES.WALK_RIGHT
++          || autonomyState.value === XIAOXI_AUTONOMY_STATES.TURN)
++      ) {
++        return 'walk'
++      }
+       if (sleeping.value) return 'sleep'
+       return 'idle'
+     })
+@@ -343,7 +479,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+       }
+     })
+ 
+-    // ---- 约束巡逻 rAF 循环 ----
++    // ---- 自主巡逻 rAF 循环（performance.now() + dt ≤ 50ms） ----
+     let rafId: number | undefined
+     let lastFrame = 0
+     let paintedX: number | undefined
+@@ -358,67 +494,63 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+         cancelAnimationFrame(rafId)
+         rafId = undefined
+       }
++      // 页面重新可见/恢复巡逻时重置 lastTime，避免跨隐藏区间累计大 dt。
+       lastFrame = 0
+-      // 进入暂停/悬停/拖拽/聊天/思考/隐藏时：立刻停步并清空步态累加器与转向候选，
+-      // 恢复时从 Contact 首帧重新开始，不残留半拍步频。
+-      walkController.pause()
+-      syncWalkView()
+     }
+-    function frame(timestamp: number) {
++    function scheduleFrame() {
++      if (rafId === undefined && patrolLoopActive.value) rafId = requestAnimationFrame(frame)
++    }
++    function frame(_timestamp: number) {
+       rafId = undefined
+-      if (!walking.value) {
++      if (!patrolLoopActive.value) {
+         lastFrame = 0
+         return
+       }
+-      // 某些测试/旧环境 rAF 时间戳从 0 开始或缺失，回退到可注入时钟，保证位移可推进。
+-      const stamp = Number.isFinite(timestamp) && timestamp > 0 ? timestamp : now()
++      const stamp = resolveFrameNowMs(_timestamp, now)
+       if (!lastFrame) lastFrame = stamp
+-      const deltaSeconds = Math.min(0.05, Math.max(0, (stamp - lastFrame) / 1000))
++      const rawDeltaMs = Math.max(0, stamp - lastFrame)
++      const dtMs = Math.min(rawDeltaMs, XIAOXI_AUTONOMY_RULES.maxDeltaMs)
+       lastFrame = stamp
+-      advance(deltaSeconds)
++      applyExternalState()
++      advance(dtMs)
+       scheduleFrame()
+     }
+-    function scheduleFrame() {
+-      if (rafId === undefined && walking.value) rafId = requestAnimationFrame(frame)
+-    }
+-    function advance(deltaSeconds: number) {
+-      if (deltaSeconds <= 0) return
++    function advance(dtMs: number) {
+       const multiplier = Math.min(2, Math.max(0.25, options.speedMultiplier?.() ?? 1))
+-      // 所有朝向、边缘缓冲、冷却、步态相位均由 WalkController 统一闭环处理；
+-      // 这里不再根据 next >= right / next <= left 比较直接翻转 facing。
+-      const result = walkController.step(deltaSeconds * 1000, {
+-        fullPatrol: true,
+-        speed,
+-        speedMultiplier: multiplier,
+-        active: walking.value,
+-        reducedMotion: reducedMotion.value,
+-      })
+-      syncWalkView(result)
+-      y.value = result.y
+-      if (options.paintPatrol?.(result.x, result.y)) {
+-        paintedX = result.x
++      controller.setSpeed(speed * multiplier)
++      const snap = controller.update(dtMs)
++      syncAutonomyView(snap)
++      y.value = snap.motion.y
++      if (options.paintPatrol?.(snap.motion.x, snap.motion.y)) {
++        paintedX = snap.motion.x
+         return
+       }
+       paintedX = undefined
+-      x.value = result.x
++      x.value = snap.motion.x
+     }
++
+     function clampToTrack() {
+       const { left, right, y: railY } = track.value
+-      // 刷新边界立即钳位；若轨道过窄控制器自动退回 idle；贴边由下一步碰边转身接管。
+-      const snap = walkController.setBounds({ left, right, y: railY })
+-      if (patrolMode.value && !externalPaused.value) options.paintPatrol?.(snap.x, railY)
+-      if (snap.x !== x.value) x.value = snap.x
+-      y.value = railY
+-      syncWalkView()
++      // 刷新边界立即钳位；y 回到/保持地面线（吸附进行中由控制器继续缓动）。
++      controller.setBounds({ minX: left, maxX: right }, railY)
++      const snap = syncFromController()
++      if (patrolMode.value && !externalPaused.value && !dragActive) options.paintPatrol?.(snap.motion.x, snap.motion.y)
++      if (snap.motion.x !== x.value) x.value = snap.motion.x
++      y.value = snap.motion.y
+     }
+     watch(
+-      walking,
++      patrolLoopActive,
+       (on) => {
+         if (on) {
++          lastFrame = 0
++          applyExternalState()
+           clampToTrack()
+           scheduleFrame()
+         } else {
+           cancelFrame()
++          applyExternalState()
++          // 页面隐藏/减少动态/停止巡逻时 rAF 已取消：立刻同步一次七态视图，保证交互态可观测一致。
++          if (!dragActive) syncFromController()
+         }
+       },
+       { immediate: true },
+@@ -434,6 +566,28 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+         refreshBounds()
+       },
+     )
++    watch(outfit, (next) => {
++      controller.setOutfit(next)
++      syncFromController()
++    })
++
++    watch(
++      [
++        externalPaused,
++        thinkingActive,
++        patrolMode,
++        reducedMotion,
++        trackTooNarrow,
++        () => Boolean(options.resting?.()),
++      ],
++      () => {
++        // 交互/暂停/休息/窄轨切换立即反映到七态状态机与响应式视图，不等下一次 rAF 帧。
++        applyExternalState()
++        if (!dragActive) syncFromController()
++        if (patrolLoopActive.value) scheduleFrame()
++      },
++      { flush: 'sync' },
++    )
+ 
+     function refreshBounds(left?: number) {
+       commitPatrol()
+@@ -442,35 +596,72 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+       const nextSidebarRight = typeof left === 'number' && Number.isFinite(left) ? Math.max(0, left) : readSidebarRight()
+       if (sidebarRightValue.value !== nextSidebarRight) sidebarRightValue.value = nextSidebarRight
+       clampToTrack()
+-      if (walking.value) scheduleFrame()
++      if (patrolLoopActive.value) scheduleFrame()
++    }
++
++    /** 拖拽开始：立即进入 DRAG（最高优先级），冻结步频与巡逻，只更新位置。 */
++    function beginDrag() {
++      commitPatrol()
++      dragActive = true
++      paintedX = undefined
++      controller.setInteraction(false)
++      controller.startDrag(x.value, y.value)
++      const snap = controller.update(0)
++      syncAutonomyView(snap)
++      y.value = snap.motion.y
++    }
++
++    /** 拖拽移动中：仅同步位置到控制器（DRAG 状态不推进速度、加速度与步频）。 */
++    function moveDrag(nextX: number, nextY: number) {
++      if (!dragActive) return
++      controller.moveDrag(nextX, nextY)
++      const snap = controller.update(0)
++      syncAutonomyView(snap)
++      x.value = snap.motion.x
++      y.value = snap.motion.y
+     }
+ 
+     /**
+-     * 以给定坐标进入/恢复巡逻：
+-     * - anchorY 省略或贴近底部停靠线 → 回到默认底部安全停靠栏；
+-     * - anchorY 远离底部 → 保持用户拖放后的自由悬浮高度，在该高度继续水平散步。
++     * 拖拽结束：先进入 IDLE、保持松手位置，并平滑吸附地面线（180ms ease-out）；不强制回侧边栏。
++     * snapToGround=false 用于非巡逻模式自由落点（位置交由 position 记忆，不吸附地面）。
+      */
+-    function setPatrolAnchor(anchorX?: number, anchorY?: number) {
++    function endDrag(nextX?: number, nextY?: number, endOptions: { snapToGround?: boolean } = {}) {
+       commitPatrol()
+-      if (typeof anchorY === 'number' && Number.isFinite(anchorY)) {
+-        patrolY.value = Math.abs(anchorY - bottomTrackY.value) <= PATROL_DOCK_SNAP_PX
+-          ? null
+-          : clampPatrolY(anchorY)
+-      }
+-      const nextX = typeof anchorX === 'number' && Number.isFinite(anchorX) ? anchorX : x.value
+-      const { left, right, y: railY } = track.value
+-      const clamped = Math.min(Math.max(nextX, left), right)
+-      let facing: -1 | 1
+-      if (clamped >= right - 0.5) facing = -1
+-      else if (clamped <= left + 0.5) facing = 1
+-      else facing = clamped > (left + right) / 2 ? -1 : 1
++      dragActive = false
+       paintedX = undefined
+-      const snap = walkController.setPosition(clamped, railY, facing)
+-      if (patrolMode.value) options.paintPatrol?.(snap.x, railY)
+-      x.value = snap.x
+-      y.value = snap.y
+-      syncWalkView()
+-      if (walking.value) scheduleFrame()
++      const groundY = track.value.y
++      const targetX = typeof nextX === 'number' && Number.isFinite(nextX) ? nextX : x.value
++      const targetY = typeof nextY === 'number' && Number.isFinite(nextY) ? nextY : y.value
++      controller.setInteraction(false)
++      controller.setPosition(targetX, targetY)
++      const snapToGround = endOptions.snapToGround !== false && Math.abs(targetY - groundY) > 0.5
++      controller.endDrag(targetX, targetY, { snapToGround })
++      const snap = syncFromController()
++      y.value = snap.motion.y
++      if (patrolMode.value) {
++        if (!externalPaused.value) options.paintPatrol?.(snap.motion.x, snap.motion.y)
++        x.value = snap.motion.x
++      }
++      if (patrolLoopActive.value) scheduleFrame()
++    }
++
++    /**
++     * 进入/恢复巡逻锚点（启动恢复、开启散步、缩放等非拖拽场景）：
++     * 保持锚点 x（钳制入轨道），y 立即锁定底部停靠栏地面线，不播放拖拽松手的 180ms 吸附动画。
++     */
++    function setPatrolAnchor(anchorX?: number) {
++      const targetX = typeof anchorX === 'number' && Number.isFinite(anchorX) ? anchorX : x.value
++      const groundY = track.value.y
++      controller.setInteraction(false)
++      controller.setPosition(targetX, groundY)
++      controller.endDrag(targetX, groundY, { snapToGround: false })
++      const snap = syncFromController()
++      y.value = snap.motion.y
++      if (patrolMode.value) {
++        if (!externalPaused.value) options.paintPatrol?.(snap.motion.x, snap.motion.y)
++        x.value = snap.motion.x
++      }
++      if (patrolLoopActive.value) scheduleFrame()
+     }
+ 
+     // ---- 换装 / 配饰 ----
+@@ -620,6 +811,16 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
+       x,
+       y,
+       direction,
++      autonomyState,
++      autonomyAction,
++      autonomyFrameKey,
++      autonomyFrameFacing,
++      autonomyMirror,
++      autonomyWalkRemainingMs,
++      getAutonomySnapshot: () => lastSnapshot,
++      beginDrag,
++      moveDrag,
++      endDrag,
+       turnPause,
+       patrolVx,
+       patrolDistanceAccumulated,
+diff --git a/frontend/src/composables/useXiaoXiPet.ts b/frontend/src/composables/useXiaoXiPet.ts
+index dd42f71..148ea09 100644
+--- a/frontend/src/composables/useXiaoXiPet.ts
++++ b/frontend/src/composables/useXiaoXiPet.ts
+@@ -55,7 +55,6 @@ import {
+   isXiaoXiPatrolFrameKey,
+   xiaoXiPatrolAnchorOffsetX,
+   xiaoXiPatrolBakedFacing,
+-  xiaoXiPatrolFallbackTurnPose,
+   xiaoXiPatrolFallbackWalkPoseByIndex,
+   xiaoXiPatrolFrameUrl,
+   xiaoXiPatrolOutfitSupportsPack,
+@@ -156,6 +155,8 @@ export interface XiaoXiPetOptions {
+   onPatrolEnabled?: () => void
+   onAlarmFire?: (alarm: AssistantPetAlarm) => void
+   now?: () => number
++  /** 可注入随机数（自主行为 IDLE 等待、散步时长与方向；单测用于确定性推进）。 */
++  random?: () => number
+ }
+ 
+ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfig' | 'outfits' | 'setOutfit'> {
+@@ -173,7 +174,7 @@ export interface XiaoXiPetApi extends Omit<MascotPetApi, 'outfit' | 'outfitConfi
+   patrolIdle: Ref<boolean>
+   fabStyle: Ref<Record<string, string>>
+   fabDocked: Ref<boolean>
+-  /** 当前巡逻是否位于默认底部停靠栏（拖到任意高度悬浮巡逻时为 false）。 */
++  /** 当前巡逻是否已锁定在默认底部停靠栏地面线（拖拽吸附/隐藏/归边期间为 false）。 */
+   patrolDockedAtBottom: ComputedRef<boolean>
+   fabClassNames: Ref<Record<string, boolean>>
+   blushing: Ref<boolean>
+@@ -494,6 +495,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+     viewport,
+     size,
+     paused: () => interactionPaused.value,
++    resting: () => activityMode.value !== null,
+     thinking: options.thinking,
+     sidebarRight: petTrackLeft,
+     speed: ASSISTANT_PET_WALK_SPEED,
+@@ -501,6 +503,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+     sleepAfterMs: ASSISTANT_PET_SLEEP_AFTER_MS,
+     patCooldownMs: ASSISTANT_PAT_COOLDOWN_MS,
+     patBubbleMs: ASSISTANT_PAT_BUBBLE_MS,
++    random: options.random,
+   })
+ 
+   // ---------------------------------------------------------------- 4 套穿搭（sport / casual / study / rest）
+@@ -1002,7 +1005,9 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+       activityMode.value === null &&
+       framePreset.value === 'auto' &&
+       base.patrolMode.value &&
+-      base.state.value === 'walk' &&
++      // 新自主行为按 IDLE(2–5s) ↔ WALK(3–7s) 循环，单次散步不足 8–20s 安静期：
++      // 自动行动流只在自动巡逻的待机/散步阶段累计安静期，不能因一次 IDLE 切换清空计时。
++      (base.state.value === 'walk' || base.state.value === 'idle') &&
+       actionState.value === 'idle' &&
+       !activeCue.value &&
+       !chatSubmitActive.value &&
+@@ -1271,37 +1276,61 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+     xiaoXiWardrobeFrame(wardrobeOutfit.value, wardrobeAction.value),
+   )
+ 
+-  /** 当前是否处于由 WalkController 驱动的实际巡逻（行走或转身，不含非边界静默驻留）。 */
++  /**
++   * 自主行为帧键 → 旧版 13 帧巡逻条图键（仅 DOM 降级层兼容使用；可见 Canvas 直接消费穿搭帧键）。
++   * - 4 帧闭环步态 walk_r_1..4 / walk_l_1..4 收敛为旧四拍 walk_1→2→3→2；
++   * - 5 帧转身 turn_r2l_1..5 / turn_l2r_1..5 收敛为旧四阶段 brake→pivot→front→出步。
++   */
++  const PATROL_LEGACY_WALK_BEAT = [1, 2, 3, 2] as const
++  function toLegacyPatrolFrameKey(frameKey: string): string {
++    const walkMatch = /^walk_([rl])_(\d+)$/.exec(frameKey)
++    if (walkMatch) {
++      const col = Math.max(1, Number(walkMatch[2]) || 1)
++      const beat = PATROL_LEGACY_WALK_BEAT[(col - 1) % PATROL_LEGACY_WALK_BEAT.length]
++      return `walk_${walkMatch[1]}_${beat}`
++    }
++    const turnMatch = /^turn_([rl]2[rl])_(\d+)$/.exec(frameKey)
++    if (turnMatch) {
++      const steps = turnMatch[1] === 'r2l'
++        ? ['bump_r_brake', 'bump_r_pivot', 'turn_front', 'turn_l', 'turn_l']
++        : ['bump_l_brake', 'bump_l_pivot', 'turn_front', 'turn_r', 'turn_r']
++      const index = Math.min(steps.length - 1, Math.max(0, (Number(turnMatch[2]) || 1) - 1))
++      return steps[index]!
++    }
++    return frameKey
++  }
++  /** 当前是否处于由自主行为状态机驱动的实际巡逻（行走或转身，不含 IDLE 等待）。 */
+   const patrolFrameActive = computed<boolean>(() => {
+     if (base.state.value !== 'walk' || (sprintMode.value && !base.turnPause.value)) return false
+     if (dragging.value || settling.value || chatSubmitActive.value) return false
+     if ((framePreset.value !== 'auto' && framePreset.value !== 'walking') || activityMode.value !== null) return false
+     return base.patrolState.value === 'walk' || base.patrolState.value === 'turn'
+   })
++  /** DOM 降级层使用的旧版 13 帧巡逻条图键（由自主行为帧键映射）。 */
++  const patrolFrameKey = computed<string>(() => (patrolFrameActive.value ? toLegacyPatrolFrameKey(base.walkFrameKey.value) : ''))
+   /**
+-   * DOM 回退层：运动装直接走 200×200 独立巡逻帧 URL（无需 background-position）；
+-   * 其余穿搭行走回退既有 Q 版 walk_a/b，转身按阶段镜像旧朝向 → 正面 → 新朝向（turn_front 才用 idle）。
++   * DOM 回退层：支持独立巡逻条图的穿搭走 200×200 巡逻帧 URL；
++   * 其余穿搭行走回退旧 Q 版走姿，无独立转身帧时回退该穿搭 idle 正面帧（不跨穿搭串素材）。
+    */
+-  const patrolFrameKey = computed<string>(() => (patrolFrameActive.value ? base.walkFrameKey.value : ''))
+   const patrolDomFrameSrc = computed<string>(() => {
+     if (!patrolFrameActive.value) return ''
+-    const key = base.walkFrameKey.value
++    const key = patrolFrameKey.value
+     if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return ''
+     return xiaoXiPatrolFrameUrl(wardrobeOutfit.value, key, 'webp')
+   })
+   const patrolDomBakedFacing = computed<XiaoxiPatrolBakedFacing | null>(() => {
+     if (!patrolFrameActive.value) return null
+     if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return null
+-    return xiaoXiPatrolBakedFacing(base.walkFrameKey.value)
++    return xiaoXiPatrolBakedFacing(patrolFrameKey.value)
+   })
+   const patrolDomAnchorOffsetX = computed<number>(() => {
+     if (!patrolFrameActive.value) return 0
+     if (!xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value)) return 0
+-    return xiaoXiPatrolAnchorOffsetX(base.walkFrameKey.value)
++    return xiaoXiPatrolAnchorOffsetX(patrolFrameKey.value)
+   })
+   const patrolDomFrame = computed<XiaoXiPetFrame>(() => {
+     if (!patrolFrameActive.value) return rawFrame.value
+-    const key = base.walkFrameKey.value
++    const key = patrolFrameKey.value
+     if (xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value) && isXiaoXiPatrolFrameKey(key)) {
+       return 'idle'
+     }
+@@ -1309,23 +1338,21 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+       return (xiaoXiPatrolFallbackWalkPoseByIndex(base.walkFrameIndex.value, key) ??
+         XIAOXI_PATROL_FALLBACK_WALK_POSES[0]) as XiaoXiPetFrame
+     }
+-    // 无独立巡逻帧的穿搭：转身也用旧 Q 版走姿做“旧朝向 → 正面 → 新朝向”过渡（与 Canvas 解析一致）。
+-    const turnPose = xiaoXiPatrolFallbackTurnPose(key)
+-    if (turnPose) return turnPose.pose as XiaoXiPetFrame
++    // 当前穿搭无独立转身帧：回退该穿搭 idle 正面帧（不再镜像旧走姿做分阶段转身）。
+     return 'idle'
+   })
+   /**
+-   * DOM 回退层的镜像方向：不能直接用 pet.direction——控制器要到整段转身结束才翻面，
+-   * 最后 120ms 的新朝向出步（turn_l/turn_r）会被反向镜像。原生 13 帧自带朝向，无需 CSS 翻转。
++   * DOM 回退层的镜像方向：原生巡逻帧已预烘焙朝向，恒为 null；
++   * 其余穿搭仅在行走态按移动方向单次镜像（转身回退 idle 正面帧，不镜像）。
+    */
+   const patrolDomDirection = computed<'left' | 'right' | null>(() => {
+     if (!patrolFrameActive.value) return null
+-    const key = base.walkFrameKey.value
++    const key = patrolFrameKey.value
+     if (xiaoXiPatrolOutfitSupportsPack(wardrobeOutfit.value) && isXiaoXiPatrolFrameKey(key)) return null
+-    if (key.startsWith('walk_')) return base.direction.value < 0 ? 'left' : 'right'
+-    const turnPose = xiaoXiPatrolFallbackTurnPose(key)
+-    if (!turnPose || turnPose.pose === 'idle') return null
+-    return turnPose.mirror ? 'right' : 'left'
++    if (base.patrolState.value === 'walk' && key.startsWith('walk_')) {
++      return base.direction.value < 0 ? 'left' : 'right'
++    }
++    return null
+   })
+ 
+   function clearWakeTimer(): void {
+@@ -1842,6 +1869,10 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+         snapshot: () => autoActionSnapshot(),
+         force: () => runAutoAction(),
+       }
++      // 开发/自动化验收钩子：自主行为七态快照（状态/朝向/运动/动画，只读）。
++      ;(window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTONOMY__ = {
++        snapshot: () => base.getAutonomySnapshot(),
++      }
+     }
+   }
+   reminders.init()
+@@ -1872,6 +1903,7 @@ export function useXiaoXiPet(options: XiaoXiPetOptions = {}): XiaoXiPetApi {
+         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_BEHAVIOR__
+         delete (window as unknown as Record<string, unknown>).__XIAOXI_ACTION_FLOW__
+         delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTO__
++        delete (window as unknown as Record<string, unknown>).__XIAOXI_PET_AUTONOMY__
+       }
+     }
+     base.dispose()
+diff --git a/frontend/src/config/__tests__/xiaoxiActionFlow.test.ts b/frontend/src/config/__tests__/xiaoxiActionFlow.test.ts
+index f7d8168..26573b2 100644
+--- a/frontend/src/config/__tests__/xiaoxiActionFlow.test.ts
++++ b/frontend/src/config/__tests__/xiaoxiActionFlow.test.ts
+@@ -70,7 +70,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+       frameWidth: 336,
+       frameHeight: 756,
+       frameCount: 4,
+-      fps: 5,
++      fps: 4,
+       loop: false,
+       anchor: { x: 0.5, y: 1.0 },
+       nextState: 'idle',
+@@ -90,7 +90,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+       frameWidth: 336,
+       frameHeight: 756,
+       frameCount: 4,
+-      fps: 6,
++      fps: 4,
+       loop: false,
+       anchor: { x: 0.5, y: 1.0 },
+       nextState: 'idle',
+@@ -110,7 +110,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+       frameWidth: 336,
+       frameHeight: 756,
+       frameCount: 4,
+-      fps: 5,
++      fps: 4,
+       loop: false,
+       anchor: { x: 0.5, y: 1.0 },
+       nextState: 'idle',
+@@ -156,7 +156,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+       frameWidth: 192,
+       frameHeight: 448,
+       frameCount: 8,
+-      fps: 8,
++      fps: 6,
+       loop: false,
+       anchor: { x: 0.5, y: 1.0 },
+       nextState: 'idle',
+@@ -196,7 +196,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+       frameWidth: 192,
+       frameHeight: 448,
+       frameCount: 8,
+-      fps: 8,
++      fps: 1000 / 180,
+       loop: false,
+       anchor: { x: 0.5, y: 1.0 },
+       nextState: 'idle',
+@@ -213,10 +213,12 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+     expect(isXiaoXiActionFlowId('wave')).toBe(true)
+     expect(isXiaoXiActionFlowId('cheer')).toBe(true)
+     expect(isXiaoXiActionFlowId('walk')).toBe(false)
+-    expect(getXiaoXiActionFlow('happy')?.fps).toBe(6)
++    expect(getXiaoXiActionFlow('happy')?.fps).toBe(4)
+     expect(getXiaoXiActionFlow('sad')?.fps).toBe(4)
+     expect(getXiaoXiActionFlow('wave')?.frameCount).toBe(8)
++    expect(getXiaoXiActionFlow('wave')?.fps).toBe(6)
+     expect(getXiaoXiActionFlow('cheer')?.frameCount).toBe(8)
++    expect(getXiaoXiActionFlow('cheer')?.fps).toBeCloseTo(1000 / 180, 10)
+     expect(getXiaoXiActionFlow('cheer')?.loop).toBe(false)
+     expect(getXiaoXiActionFlow('unknown')).toBeNull()
+     expect(validateXiaoXiActionLibrary()).toEqual([])
+@@ -327,53 +329,53 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+     }
+   })
+ 
+-  it('帧时长/帧序：neutral_wave 5fps→800ms、happy 6fps→666.7ms、angry_pout 5fps→800ms、sad 4fps→1000ms、wave 8fps×8→1000ms、cheer 8fps 单次，非循环夹紧末帧', () => {
+-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(800, 6)
+-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.happy)).toBeCloseTo(4000 / 6, 6)
+-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.angry_pout)).toBeCloseTo(800, 6)
++  it('帧时长/帧序：4 帧情绪动作均 4fps→1000ms、wave 6fps×8→约1333ms、cheer 180ms/帧→1440ms，非循环夹紧末帧', () => {
++    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(1000, 6)
++    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.happy)).toBeCloseTo(1000, 6)
++    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.angry_pout)).toBeCloseTo(1000, 6)
+     expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.sad)).toBeCloseTo(1000, 6)
+-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.wave)).toBeCloseTo(1000, 6)
+-    // cheer 8 帧播完结束
+-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.cheer)).toBe(1000)
++    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.wave)).toBeCloseTo(8000 / 6, 6)
++    // cheer 8 帧 × 180ms 播完结束
++    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.cheer)).toBeCloseTo(1440, 6)
+     expect(resolveXiaoXiActionDurationMs({ frameCount: 4, fps: 8, loop: true })).toBeNull()
+ 
++    // 4fps：每帧 250ms
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 0)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 199)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 200)).toBe(1)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 400)).toBe(2)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 600)).toBe(3)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 249)).toBe(0)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 250)).toBe(1)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 500)).toBe(2)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 750)).toBe(3)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 5000)).toBe(3)
+ 
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 0)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 166)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 167)).toBe(1)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 500)).toBe(3)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 666.7)).toBe(3)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 249)).toBe(0)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 250)).toBe(1)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 500)).toBe(2)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 750)).toBe(3)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 9999)).toBe(3)
+ 
+-    // sad 4fps：每帧 250ms
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 0)).toBe(0)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 249)).toBe(0)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 250)).toBe(1)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 750)).toBe(3)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 9999)).toBe(3)
+ 
+-    // wave 8fps：每帧 125ms，8 帧共 1000ms
++    // wave 6fps：每帧约 166.7ms，8 帧共约 1333ms
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 0)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 124)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 125)).toBe(1)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 875)).toBe(7)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1000)).toBe(7)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 166)).toBe(0)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 167)).toBe(1)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1166)).toBe(6)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1167)).toBe(7)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1333)).toBe(7)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 9999)).toBe(7)
+ 
+-    // cheer 8fps 单次：每帧 125ms，1000ms 后夹紧末帧
++    // cheer 180ms/帧 单次：180ms 切换，1440ms 后夹紧末帧
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 0)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 124)).toBe(0)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 125)).toBe(1)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 875)).toBe(7)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1000)).toBe(7)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1125)).toBe(7)
+-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1999)).toBe(7)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 179)).toBe(0)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 181)).toBe(1)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1259)).toBe(6)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1260)).toBe(7)
++    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1440)).toBe(7)
+     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 2000)).toBe(7)
+   })
+ 
+@@ -467,15 +469,15 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
+     expect(calibrated.footBaselineY - base.footBaselineY).toBeCloseTo(sport4.anchorOffsetY * base.scale, 8)
+   })
+ 
+-  it('idle→wave 过渡缓冲：110ms（90–120 区间）+ 8 帧 1000ms 总时长 1110ms', () => {
++  it('idle→wave 过渡缓冲：110ms（90–120 区间）+ 8 帧 6fps 约 1333ms 总时长约 1443ms', () => {
+     const wave = XIAO_XI_ACTION_LIBRARY.wave
+     expect(XIAO_XI_WAVE_TRANSITION_MS).toBe(110)
+     expect(resolveXiaoXiActionTransitionMs(wave)).toBe(110)
+-    expect(resolveXiaoXiActionDurationMs(wave)).toBeCloseTo(1000, 6)
+-    expect(resolveXiaoXiActionTotalDurationMs(wave)).toBeCloseTo(1110, 6)
++    expect(resolveXiaoXiActionDurationMs(wave)).toBeCloseTo(8000 / 6, 6)
++    expect(resolveXiaoXiActionTotalDurationMs(wave)).toBeCloseTo(8000 / 6 + 110, 6)
+     // 无过渡动作不受影响
+     expect(resolveXiaoXiActionTransitionMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBe(0)
+-    expect(resolveXiaoXiActionTotalDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(800, 6)
++    expect(resolveXiaoXiActionTotalDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(1000, 6)
+     // 配置校验拦截越界过渡时长与长度不匹配的逐帧校准
+     const bad = {
+       broken: {
+diff --git a/frontend/src/config/__tests__/xiaoxiOutfits.test.ts b/frontend/src/config/__tests__/xiaoxiOutfits.test.ts
+index 6fc321e..e8a37a6 100644
+--- a/frontend/src/config/__tests__/xiaoxiOutfits.test.ts
++++ b/frontend/src/config/__tests__/xiaoxiOutfits.test.ts
+@@ -26,7 +26,9 @@ import {
+   resolveXiaoXiOutfitIdleBlink,
+   resolveXiaoXiOutfitIdleIndex,
+   resolveXiaoXiOutfitLiftSway,
++  resolveXiaoXiOutfitLiftSwayRelease,
+   resolveXiaoXiOutfitLiftedState,
++  XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS,
+   resolveXiaoXiOutfitPackId,
+   resolveXiaoXiOutfitTurnFrameKey,
+   resolveXiaoXiOutfitWalkColumnByDistance,
+@@ -494,6 +496,18 @@ describe('小析 4 套穿搭资源清单（public/assets/outfits）', () => {
+     }
+     expect(resolveXiaoXiOutfitLiftSway(325, true)).toEqual({ offsetXRatio: 0, rotation: 0 })
+     expect(resolveXiaoXiOutfitLiftSway(Number.NaN)).toEqual({ offsetXRatio: 0, rotation: 0 })
++
++    // 拎起→松手收尾：150ms 内缓动回正，首帧保留原偏移，末帧归零，单调收敛
++    const releaseFrom = { offsetXRatio: 0.024, rotation: 0.036 }
++    expect(XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS).toBe(150)
++    expect(resolveXiaoXiOutfitLiftSwayRelease(0, releaseFrom)).toEqual(releaseFrom)
++    const mid = resolveXiaoXiOutfitLiftSwayRelease(75, releaseFrom)
++    expect(mid.offsetXRatio).toBeCloseTo(0.006, 6)
++    expect(mid.rotation).toBeCloseTo(0.009, 6)
++    expect(resolveXiaoXiOutfitLiftSwayRelease(150, releaseFrom)).toEqual({ offsetXRatio: 0, rotation: 0 })
++    expect(resolveXiaoXiOutfitLiftSwayRelease(400, releaseFrom)).toEqual({ offsetXRatio: 0, rotation: 0 })
++    expect(resolveXiaoXiOutfitLiftSwayRelease(Number.NaN, releaseFrom)).toEqual(releaseFrom)
++    expect(resolveXiaoXiOutfitLiftSwayRelease(50, { offsetXRatio: Number.NaN, rotation: 0.02 }).offsetXRatio).toBe(0)
+   })
+ 
+   it('显示帧决策：lifted 分支使用拎起帧与顶部锚点；地面/行走/待机仍使用底部中心锚点', () => {
+diff --git a/frontend/src/config/xiaoxiActionFlow.ts b/frontend/src/config/xiaoxiActionFlow.ts
+index 9d50350..37138f8 100644
+--- a/frontend/src/config/xiaoxiActionFlow.ts
++++ b/frontend/src/config/xiaoxiActionFlow.ts
+@@ -7,9 +7,13 @@
+  * - happy_4f.png：1344×756，横向 4 格等宽等高（336×756/格），情绪行动流「开心喜乐」；
+  * - angry_pout_4f.png：1344×756，横向 4 格等宽等高（336×756/格），情绪行动流「认真提醒（可爱生气）」；
+  * - sad_4f.png：1344×756，横向 4 格等宽等高（336×756/格），情绪行动流「低落难过」；
+- * - wave_8f.png：1536×448，横向 8 格等宽等高（192×448/格），招手指令（8 帧、8fps、单次播放）；
++ * - wave_8f.png：1536×448，横向 8 格等宽等高（192×448/格），招手指令（8 帧、6fps、单次播放）；
+  * - wave_{sport,training,review,rest}_8f.png：4 套服装各自的 8 帧招手变体（与 wave_8f.png 同规格，由 wave.outfitSprites 绑定）；
+- * - cheer_8f.png：1536×448，横向 8 格等宽等高（192×448/格），元气应援（花球、点赞、挥手，8 帧、8fps、单次）。
++ * - cheer_8f.png：1536×448，横向 8 格等宽等高（192×448/格），元气应援（花球、点赞、挥手，8 帧、180ms/帧、单次）。
++ *
++ * 节奏约定（2027-01-01 调整，避免动作帧过快/不自然）：4 帧情绪动作统一 4fps（每帧 250ms，1s）；
++ * 8 帧招手 6fps（每帧 166.7ms，约 1.33s，另加 110ms idle 入场缓冲）；8 帧元气应援 180ms/帧（约 1.44s），
++ * 与 actions.ts 的 XIAO_XI_WAVE_FRAME_MS / XIAO_XI_CHEER_FRAME_MS 及预设兜底计时保持一致。
+  *
+  * 字段约定（与仓库既有清单/状态机命名保持一致）：
+  * - id / label / sprite / layout / frameWidth / frameHeight / frameCount / fps / loop /
+@@ -167,7 +171,7 @@ export const XIAO_XI_ACTION_LIBRARY = {
+     frameWidth: 336,
+     frameHeight: 756,
+     frameCount: 4,
+-    fps: 5,
++    fps: 4,
+     loop: false,
+     anchor: { x: 0.5, y: 1.0 },
+     nextState: 'idle',
+@@ -188,7 +192,7 @@ export const XIAO_XI_ACTION_LIBRARY = {
+     frameWidth: 336,
+     frameHeight: 756,
+     frameCount: 4,
+-    fps: 6,
++    fps: 4,
+     loop: false,
+     anchor: { x: 0.5, y: 1.0 },
+     nextState: 'idle',
+@@ -209,7 +213,7 @@ export const XIAO_XI_ACTION_LIBRARY = {
+     frameWidth: 336,
+     frameHeight: 756,
+     frameCount: 4,
+-    fps: 5,
++    fps: 4,
+     loop: false,
+     anchor: { x: 0.5, y: 1.0 },
+     nextState: 'idle',
+@@ -314,7 +318,7 @@ export const XIAO_XI_ACTION_LIBRARY = {
+     frameWidth: 192,
+     frameHeight: 448,
+     frameCount: 8,
+-    fps: 8,
++    fps: 6,
+     loop: false,
+     anchor: { x: 0.5, y: 1.0 },
+     nextState: 'idle',
+@@ -335,7 +339,8 @@ export const XIAO_XI_ACTION_LIBRARY = {
+     frameWidth: 192,
+     frameHeight: 448,
+     frameCount: 8,
+-    fps: 8,
++    // 5.56fps × 8 帧 = 180ms/帧（约 1.44s），与 actions.ts 的 XIAO_XI_CHEER_FRAME_MS 及预设兜底对齐。
++    fps: 1000 / 180,
+     loop: false,
+     anchor: { x: 0.5, y: 1.0 },
+     nextState: 'idle',
+diff --git a/frontend/src/config/xiaoxiOutfits.ts b/frontend/src/config/xiaoxiOutfits.ts
+index 3e6676a..111b6ad 100644
+--- a/frontend/src/config/xiaoxiOutfits.ts
++++ b/frontend/src/config/xiaoxiOutfits.ts
+@@ -507,6 +507,24 @@ export function resolveXiaoXiOutfitLiftSway(
+   return { offsetXRatio: Math.sin(angle) * amp, rotation: Math.sin(angle) * 0.045 }
+ }
+ 
++/** 拎起→松手收尾：把最后一帧悬停晃动在 150ms 内缓动回正，避免 offset/rotation 瞬间硬清零。 */
++export const XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS = 150
++
++export function resolveXiaoXiOutfitLiftSwayRelease(
++  elapsedMs: number,
++  from: XiaoXiOutfitLiftSway,
++  durationMs = XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS,
++): XiaoXiOutfitLiftSway {
++  const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : XIAO_XI_OUTFIT_LIFT_SWAY_RELEASE_MS
++  const elapsed = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0
++  const t = Math.min(1, elapsed / duration)
++  // 二次缓出：前段保留大部分余摆，末段更快收敛，避免离手瞬间“啪”地回正。
++  const factor = (1 - t) * (1 - t)
++  const offsetXRatio = Number.isFinite(from.offsetXRatio) ? from.offsetXRatio * factor : 0
++  const rotation = Number.isFinite(from.rotation) ? from.rotation * factor : 0
++  return { offsetXRatio, rotation }
++}
++
+ export interface XiaoXiOutfitDisplayFrameOptions {
+   /** 当前是否处于掉头/转身过渡（WalkController 状态锁）。 */
+   turning?: boolean
+diff --git a/frontend/src/config/xiaoxiWardrobe.ts b/frontend/src/config/xiaoxiWardrobe.ts
+index b8d68fb..2aec980 100644
+--- a/frontend/src/config/xiaoxiWardrobe.ts
++++ b/frontend/src/config/xiaoxiWardrobe.ts
+@@ -116,7 +116,7 @@ export const XIAO_XI_WARDROBE_BASELINE_Y = 300
+ 
+ /** 8 帧「招手」动作：与 4 套穿搭同源换色，Canvas 用 8×1 条图，DOM 降级用逐帧 320 图。 */
+ export const XIAO_XI_WAVE_FRAME_COUNT = 8
+-export const XIAO_XI_WAVE_FRAME_MS = 140
++export const XIAO_XI_WAVE_FRAME_MS = 1000 / 6
+ export const XIAO_XI_WAVE_CELL_SIZE = 200
+ export const XIAO_XI_WAVE_STRIP_WIDTH = XIAO_XI_WAVE_CELL_SIZE * XIAO_XI_WAVE_FRAME_COUNT
+ export const XIAO_XI_WAVE_STRIP_HEIGHT = XIAO_XI_WAVE_CELL_SIZE
+diff --git a/frontend/src/pet/__tests__/xiaoxiActionFlowMachine.test.ts b/frontend/src/pet/__tests__/xiaoxiActionFlowMachine.test.ts
+index 348672e..c03d979 100644
+--- a/frontend/src/pet/__tests__/xiaoxiActionFlowMachine.test.ts
++++ b/frontend/src/pet/__tests__/xiaoxiActionFlowMachine.test.ts
+@@ -50,7 +50,7 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回
+   it('动作锁：播放中再次 play（同条或另一条）一律拒绝，不打断当前帧进度', () => {
+     const { machine, events } = createMachine()
+     expect(machine.play('neutral_wave')).toBe(true)
+-    stepFor(machine, 250) // 250ms → neutral_wave 5fps 第 1 帧
++    stepFor(machine, 250) // 250ms → neutral_wave 4fps 第 1 帧
+     expect(machine.currentFrameIndex).toBe(1)
+     expect(machine.play('neutral_wave')).toBe(false)
+     expect(machine.play('happy')).toBe(false)
+@@ -67,20 +67,20 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回
+     expect(machine.currentState).toBe('idle')
+   })
+ 
+-  it('neutral_wave（5fps×4 帧，800ms）：帧序 0→1→2→3，播完自动回 idle 并进入 350ms 冷却', () => {
++  it('neutral_wave（4fps×4 帧，1000ms）：帧序 0→1→2→3，播完自动回 idle 并进入 350ms 冷却', () => {
+     const { machine, events } = createMachine()
+     expect(machine.play('neutral_wave')).toBe(true)
+     const seen: number[] = []
+-    for (let elapsed = 0; elapsed < 800; elapsed += 50) {
++    for (let elapsed = 0; elapsed < 1000; elapsed += 50) {
+       seen.push(machine.update(50).frameIndex)
+     }
+-    // 每步 50ms：t=50..150 → 0，200..350 → 1，400..550 → 2，600..750 → 3，t=800 完成回 idle
+-    expect(seen).toHaveLength(16)
+-    expect(new Set(seen.slice(0, 3))).toEqual(new Set([0]))
+-    expect(new Set(seen.slice(3, 7))).toEqual(new Set([1]))
+-    expect(new Set(seen.slice(7, 11))).toEqual(new Set([2]))
+-    expect(new Set(seen.slice(11, 15))).toEqual(new Set([3]))
+-    // 16 × 50ms = 800ms，最后一步触发完成并回到 idle
++    // 每步 50ms：t=50..200 → 0，250..450 → 1，500..700 → 2，750..950 → 3，t=1000 完成回 idle
++    expect(seen).toHaveLength(20)
++    expect(new Set(seen.slice(0, 4))).toEqual(new Set([0]))
++    expect(new Set(seen.slice(4, 9))).toEqual(new Set([1]))
++    expect(new Set(seen.slice(9, 14))).toEqual(new Set([2]))
++    expect(new Set(seen.slice(14, 19))).toEqual(new Set([3]))
++    // 20 × 50ms = 1000ms，最后一步触发完成并回到 idle
+     const done = machine.snapshot
+     expect(done).toMatchObject({ state: 'idle', actionId: null, frameIndex: 0, playing: false, progress: 0 })
+     expect(done.cooldownRemainingMs).toBe(350)
+@@ -88,13 +88,13 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回
+     expect(events).toContain('state:neutral_wave->idle')
+   })
+ 
+-  it('happy（6fps×4 帧，666.7ms）：播放完回 idle，冷却期内拒绝再触发，冷却结束后可再次触发', () => {
++  it('happy（4fps×4 帧，1000ms）：播放完回 idle，冷却期内拒绝再触发，冷却结束后可再次触发', () => {
+     const { machine, events } = createMachine()
+     expect(machine.play('happy')).toBe(true)
+-    const mid = stepFor(machine, 350, 50)
++    const mid = stepFor(machine, 500, 50)
+     expect(mid.playing).toBe(true)
+-    expect(mid.frameIndex).toBe(2) // 350ms × 6fps = 2.1 → 第 2 帧
+-    const done = stepFor(machine, 350, 50) // 累计 700ms ≥ 666.7ms
++    expect(mid.frameIndex).toBe(2) // 500ms × 4fps = 2 → 第 2 帧
++    const done = stepFor(machine, 500, 50) // 累计 1000ms 完成
+     expect(done).toMatchObject({ state: 'idle', actionId: null, playing: false })
+     expect(done.cooldownRemainingMs).toBe(350)
+     expect(events).toContain('complete:happy->idle')
+@@ -112,7 +112,7 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回
+     expect(machine.currentState).toBe('neutral_wave')
+   })
+ 
+-  it('sad（4fps×4 帧，1000ms）：帧序 0→1→2→3 单调无倒帧，播完自动回 idle；angry_pout（5fps）同样播完回 idle', () => {
++  it('sad（4fps×4 帧，1000ms）：帧序 0→1→2→3 单调无倒帧，播完自动回 idle；angry_pout（4fps）同样播完回 idle', () => {
+     const { machine, events } = createMachine()
+     expect(machine.play('sad')).toBe(true)
+     const seen: number[] = []
+@@ -131,7 +131,7 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回
+ 
+     stepFor(machine, 350, 50) // 冷却结束
+     expect(machine.play('angry_pout')).toBe(true)
+-    const angryDone = stepFor(machine, 800, 50)
++    const angryDone = stepFor(machine, 1000, 50)
+     expect(angryDone).toMatchObject({ state: 'idle', actionId: null, playing: false })
+     expect(events).toContain('complete:angry_pout->idle')
+   })
+diff --git a/frontend/src/pet/actions.ts b/frontend/src/pet/actions.ts
+index a465d35..cdc2656 100644
+--- a/frontend/src/pet/actions.ts
++++ b/frontend/src/pet/actions.ts
+@@ -28,8 +28,12 @@ export function isOneShot(action: string): action is 'wave' | 'cheer' {
+   return action === 'wave' || action === 'cheer'
+ }
+ 
+-/** 8 帧招手 / 元气应援的逐帧时长（ms）；元气应援由 110ms 放慢至 180ms，单轮约 1.44s。 */
+-export const XIAO_XI_WAVE_FRAME_MS = 120
++/**
++ * 8 帧招手 / 元气应援的逐帧时长（ms）。
++ * 2027-01-01 放慢：招手由 120ms 调至 1000/6ms（6fps，单轮约 1.33s，另加 110ms 入场缓冲）；
++ * 元气应援保持 180ms（5.56fps，单轮 1.44s），与行动流库 fps / 预设兜底计时一致。
++ */
++export const XIAO_XI_WAVE_FRAME_MS = 1000 / 6
+ export const XIAO_XI_CHEER_FRAME_MS = 180
+ 
+ export interface ActionFrameOptions {

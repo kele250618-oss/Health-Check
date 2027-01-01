@@ -4,17 +4,15 @@
       "outfits": {
         "sport": {
           "lifted": [
-            "lifted_1",
             "lifted_2",
             "lifted_3",
             "lifted_4"
           ],
-          "liftedVisible": 4308,
+          "liftedVisible": 4309,
           "afterRelease": [
-            "idle_2",
-            "idle_3"
+            "idle_1"
           ],
-          "afterVisible": 4241
+          "afterVisible": 4320
         },
         "casual": {
           "lifted": [
@@ -23,88 +21,16 @@
             "lifted_3",
             "lifted_4"
           ],
-          "liftedVisible": 3883,
+          "liftedVisible": 3884,
           "afterRelease": [
             "idle_1",
             "idle_2",
-            "idle_3",
             "idle_4",
             "turn_front",
-            "turn_l2r_3"
+            "turn_l2r_3",
+            "turn_r2l_3"
           ],
-          "afterVisible": 4294
-        },
-        "study": {
-          "lifted": [
-            "lifted_1",
-            "lifted_2",
-            "lifted_3",
-            "lifted_4"
-          ],
-          "liftedVisible": 4019,
-          "afterRelease": [
-            "idle_1",
-            "idle_2",
-            "idle_3",
-            "idle_4",
-            "turn_front",
-            "turn_l2r_3"
-          ],
-          "afterVisible": 4558
-        },
-        "rest": {
-          "lifted": [
-            "lifted_1",
-            "lifted_2",
-            "lifted_3",
-            "lifted_4"
-          ],
-          "liftedVisible": 4002,
-          "afterRelease": [
-            "idle_1",
-            "idle_2",
-            "idle_3",
-            "idle_4",
-            "turn_front",
-            "turn_l2r_3"
-          ],
-          "afterVisible": 4433
-        }
-      }
-    },
-    "webkit": {
-      "outfits": {
-        "sport": {
-          "lifted": [
-            "lifted_1",
-            "lifted_2",
-            "lifted_3",
-            "lifted_4"
-          ],
-          "liftedVisible": 4297,
-          "afterRelease": [
-            "idle_3",
-            "idle_4"
-          ],
-          "afterVisible": 4295
-        },
-        "casual": {
-          "lifted": [
-            "lifted_1",
-            "lifted_2",
-            "lifted_3",
-            "lifted_4"
-          ],
-          "liftedVisible": 3882,
-          "afterRelease": [
-            "idle_1",
-            "idle_2",
-            "idle_3",
-            "idle_4",
-            "turn_front",
-            "turn_l2r_3"
-          ],
-          "afterVisible": 4284
+          "afterVisible": 4275
         },
         "study": {
           "lifted": [
@@ -117,12 +43,12 @@
           "afterRelease": [
             "idle_1",
             "idle_2",
-            "idle_3",
             "idle_4",
             "turn_front",
-            "turn_l2r_3"
+            "turn_l2r_3",
+            "turn_r2l_3"
           ],
-          "afterVisible": 4533
+          "afterVisible": 4525
         },
         "rest": {
           "lifted": [
@@ -131,16 +57,87 @@
             "lifted_3",
             "lifted_4"
           ],
-          "liftedVisible": 4004,
+          "liftedVisible": 3995,
           "afterRelease": [
             "idle_1",
             "idle_2",
-            "idle_3",
             "idle_4",
             "turn_front",
-            "turn_l2r_3"
+            "turn_l2r_3",
+            "turn_r2l_3"
           ],
-          "afterVisible": 4422
+          "afterVisible": 4396
+        }
+      }
+    },
+    "webkit": {
+      "outfits": {
+        "sport": {
+          "lifted": [
+            "lifted_1",
+            "lifted_2",
+            "lifted_3",
+            "lifted_4"
+          ],
+          "liftedVisible": 4265,
+          "afterRelease": [
+            "idle_1"
+          ],
+          "afterVisible": 4273
+        },
+        "casual": {
+          "lifted": [
+            "lifted_1",
+            "lifted_2",
+            "lifted_3",
+            "lifted_4"
+          ],
+          "liftedVisible": 3857,
+          "afterRelease": [
+            "idle_1",
+            "idle_2",
+            "idle_4",
+            "turn_front",
+            "turn_l2r_3",
+            "turn_r2l_3"
+          ],
+          "afterVisible": 4239
+        },
+        "study": {
+          "lifted": [
+            "lifted_1",
+            "lifted_2",
+            "lifted_3",
+            "lifted_4"
+          ],
+          "liftedVisible": 3985,
+          "afterRelease": [
+            "idle_1",
+            "idle_2",
+            "idle_4",
+            "turn_front",
+            "turn_l2r_3",
+            "turn_r2l_3"
+          ],
+          "afterVisible": 4477
+        },
+        "rest": {
+          "lifted": [
+            "lifted_1",
+            "lifted_2",
+            "lifted_3",
+            "lifted_4"
+          ],
+          "liftedVisible": 3972,
+          "afterRelease": [
+            "idle_1",
+            "idle_2",
+            "idle_4",
+            "turn_front",
+            "turn_l2r_3",
+            "turn_r2l_3"
+          ],
+          "afterVisible": 4350
         }
       }
     }

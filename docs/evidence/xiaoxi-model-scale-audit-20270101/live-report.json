@@ -1,0 +1,1029 @@
+{
+  "idle": {
+    "sport": {
+      "draws": 232,
+      "frames": {
+        "0,0": 224,
+        "400,0": 8
+      },
+      "scaleX": {
+        "min": 1,
+        "max": 1
+      },
+      "scaleY": {
+        "min": 0.988,
+        "max": 1.011999
+      },
+      "bboxW": {
+        "min": 59,
+        "max": 59
+      },
+      "bboxH": {
+        "min": 110,
+        "max": 114
+      },
+      "samples": 110
+    },
+    "training": {
+      "draws": 228,
+      "frames": {
+        "0,200": 214,
+        "200,200": 14
+      },
+      "scaleX": {
+        "min": 1,
+        "max": 1
+      },
+      "scaleY": {
+        "min": 0.988,
+        "max": 1.011999
+      },
+      "bboxW": {
+        "min": 63,
+        "max": 63
+      },
+      "bboxH": {
+        "min": 112,
+        "max": 114
+      },
+      "samples": 108
+    },
+    "review": {
+      "draws": 213,
+      "frames": {
+        "0,200": 213
+      },
+      "scaleX": {
+        "min": 1,
+        "max": 1
+      },
+      "scaleY": {
+        "min": 0.988007,
+        "max": 1.011999
+      },
+      "bboxW": {
+        "min": 63,
+        "max": 63
+      },
+      "bboxH": {
+        "min": 112,
+        "max": 114
+      },
+      "samples": 108
+    },
+    "rest": {
+      "draws": 222,
+      "frames": {
+        "0,200": 215,
+        "200,200": 7
+      },
+      "scaleX": {
+        "min": 1,
+        "max": 1
+      },
+      "scaleY": {
+        "min": 0.988,
+        "max": 1.012
+      },
+      "bboxW": {
+        "min": 62,
+        "max": 62
+      },
+      "bboxH": {
+        "min": 112,
+        "max": 114
+      },
+      "samples": 108
+    }
+  },
+  "sleep": {
+    "sport": {
+      "totalDraws": 526,
+      "alphaAllOne": true,
+      "compAllSourceOver": true,
+      "frames": {
+        "0": {
+          "draws": 13,
+          "scaleA": {
+            "min": 0.989246,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.989246,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 78,
+            "min": 76,
+            "max": 78
+          },
+          "bboxH": {
+            "median": 112,
+            "min": 111,
+            "max": 112
+          }
+        },
+        "1": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987207,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987207,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 77,
+            "min": 76,
+            "max": 77
+          },
+          "bboxH": {
+            "median": 111,
+            "min": 110,
+            "max": 112
+          }
+        },
+        "2": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987274,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987274,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 76,
+            "min": 76,
+            "max": 76
+          },
+          "bboxH": {
+            "median": 112,
+            "min": 110,
+            "max": 112
+          }
+        },
+        "3": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987364,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987364,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 105,
+            "min": 104,
+            "max": 105
+          },
+          "bboxH": {
+            "median": 95,
+            "min": 94,
+            "max": 95
+          }
+        },
+        "4": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987453,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987453,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 76,
+            "min": 76,
+            "max": 76
+          },
+          "bboxH": {
+            "median": 104,
+            "min": 103,
+            "max": 104
+          }
+        },
+        "5": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987585,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987585,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 97,
+            "min": 97,
+            "max": 97
+          },
+          "bboxH": {
+            "median": 99,
+            "min": 98,
+            "max": 99
+          }
+        },
+        "6": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987695,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987695,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 81,
+            "min": 80,
+            "max": 81
+          },
+          "bboxH": {
+            "median": 103,
+            "min": 102,
+            "max": 103
+          }
+        },
+        "7": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987761,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987761,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 86,
+            "min": 84,
+            "max": 86
+          },
+          "bboxH": {
+            "median": 106,
+            "min": 105,
+            "max": 106
+          }
+        },
+        "8": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.98787,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.98787,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 100,
+            "min": 100,
+            "max": 100
+          },
+          "bboxH": {
+            "median": 101,
+            "min": 100,
+            "max": 101
+          }
+        },
+        "9": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.987999,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.987999,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 106,
+            "min": 106,
+            "max": 106
+          },
+          "bboxH": {
+            "median": 94,
+            "min": 93,
+            "max": 94
+          }
+        },
+        "10": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.988085,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.988085,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 105,
+            "min": 104,
+            "max": 105
+          },
+          "bboxH": {
+            "median": 101,
+            "min": 100,
+            "max": 101
+          }
+        },
+        "11": {
+          "draws": 15,
+          "scaleA": {
+            "min": 0.988277,
+            "max": 1
+          },
+          "scaleD": {
+            "min": 0.988277,
+            "max": 1
+          },
+          "bboxW": {
+            "median": 104,
+            "min": 104,
+            "max": 104
+          },
+          "bboxH": {
+            "median": 102,
+            "min": 101,
+            "max": 102
+          }
+        },
+        "12": {
+          "draws": 97,
+          "scaleA": {
+            "min": 0.9924,
+            "max": 1.008
+          },
+          "scaleD": {
+            "min": 0.9924,
+            "max": 1.008
+          },
+          "bboxW": {
+            "median": 104,
+            "min": 103,
+            "max": 104
+          },
+          "bboxH": {
+            "median": 104,
+            "min": 102,
+            "max": 104
+          }
+        },
+        "13": {
+          "draws": 83,
+          "scaleA": {
+            "min": 0.990972,
+            "max": 1.007103
+          },
+          "scaleD": {
+            "min": 0.990972,
+            "max": 1.007103
+          },
+          "bboxW": {
+            "median": 104,
+            "min": 103,
+            "max": 104
+          },
+          "bboxH": {
+            "median": 103,
+            "min": 102,
+            "max": 103
+          }
+        },
+        "14": {
+          "draws": 84,
+          "scaleA": {
+            "min": 0.986381,
+            "max": 1.004934
+          },
+          "scaleD": {
+            "min": 0.986381,
+            "max": 1.004934
+          },
+          "bboxW": {
+            "median": 104,
+            "min": 103,
+            "max": 104
+          },
+          "bboxH": {
+            "median": 103,
+            "min": 102,
+            "max": 103
+          }
+        },
+        "15": {
+          "draws": 84,
+          "scaleA": {
+            "min": 0.986537,
+            "max": 1.007999
+          },
+          "scaleD": {
+            "min": 0.986537,
+            "max": 1.007999
+          },
+          "bboxW": {
+            "median": 104,
+            "min": 104,
+            "max": 104
+          },
+          "bboxH": {
+            "median": 102,
+            "min": 101,
+            "max": 102
+          }
+        }
+      }
+    }
+  },
+  "wake": {
+    "sport": {
+      "sequence": [
+        12,
+        11,
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "scales": [
+        {
+          "frame": 12,
+          "a": 1.005282,
+          "d": 1.005282
+        },
+        {
+          "frame": 11,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 10,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 9,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 8,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 7,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 6,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 5,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 4,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 3,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 2,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 1,
+          "a": 1,
+          "d": 1
+        },
+        {
+          "frame": 0,
+          "a": 1,
+          "d": 1
+        }
+      ],
+      "returnedToOutfit": true
+    }
+  },
+  "actions": {
+    "wave": {
+      "accepted": true,
+      "actionDrawCount": 80,
+      "nominalScale": 0.3553428571428571,
+      "frames": {
+        "wave_sport_8f.png@0,0": {
+          "count": 10,
+          "aMin": 1.0002114657875694,
+          "aMax": 1.0030003216209697,
+          "breathPctMin": 0.021146578756936485,
+          "breathPctMax": 0.3000321620969748
+        },
+        "wave_sport_8f.png@192,0": {
+          "count": 10,
+          "aMin": 0.9996514432741015,
+          "aMax": 1.0029524805017287,
+          "breathPctMin": -0.034855672589850784,
+          "breathPctMax": 0.29524805017286937
+        },
+        "wave_sport_8f.png@384,0": {
+          "count": 10,
+          "aMin": 0.9970061107984242,
+          "aMax": 0.9991589611642681,
+          "breathPctMin": -0.2993889201575839,
+          "breathPctMax": -0.08410388357319443
+        },
+        "wave_sport_8f.png@576,0": {
+          "count": 10,
+          "aMin": 0.9972284312937204,
+          "aMax": 1.0009909946128488,
+          "breathPctMin": -0.27715687062795924,
+          "breathPctMax": 0.09909946128487945
+        },
+        "wave_sport_8f.png@768,0": {
+          "count": 10,
+          "aMin": 1.0014412639704109,
+          "aMax": 1.0029946932540001,
+          "breathPctMin": 0.14412639704108887,
+          "breathPctMax": 0.2994693254000147
+        },
+        "wave_sport_8f.png@960,0": {
+          "count": 10,
+          "aMin": 0.9984357160086839,
+          "aMax": 1.0024599983918951,
+          "breathPctMin": -0.156428399131614,
+          "breathPctMax": 0.24599983918951462
+        },
+        "wave_sport_8f.png@1152,0": {
+          "count": 10,
+          "aMin": 0.9970004824314546,
+          "aMax": 0.9980304735868779,
+          "breathPctMin": -0.299951756854544,
+          "breathPctMax": -0.19695264131220913
+        },
+        "wave_sport_8f.png@1344,0": {
+          "count": 10,
+          "aMin": 0.9979685615502132,
+          "aMax": 1.0020800836214523,
+          "breathPctMin": -0.20314384497868154,
+          "breathPctMax": 0.2080083621452289
+        }
+      },
+      "entryUniformScale": {
+        "min": 1,
+        "max": 1.011883
+      },
+      "entryUniformPctMax": 1.1883000000000088
+    },
+    "happy": {
+      "accepted": true,
+      "actionDrawCount": 59,
+      "nominalScale": 0.19724867724867726,
+      "frames": {
+        "happy_4f.png@0,0": {
+          "count": 14,
+          "aMin": 1.0005035407725322,
+          "aMax": 1.002992784334764,
+          "breathPctMin": 0.05035407725322294,
+          "breathPctMax": 0.29927843347639094
+        },
+        "happy_4f.png@336,0": {
+          "count": 15,
+          "aMin": 0.9970003487124462,
+          "aMax": 1.0017557671673818,
+          "breathPctMin": -0.29996512875537507,
+          "breathPctMax": 0.17557671673817943
+        },
+        "happy_4f.png@672,0": {
+          "count": 15,
+          "aMin": 0.9971524409871244,
+          "aMax": 1.00267339055794,
+          "breathPctMin": -0.2847559012875589,
+          "breathPctMax": 0.2673390557939914
+        },
+        "happy_4f.png@1008,0": {
+          "count": 15,
+          "aMin": 0.9986226663090129,
+          "aMax": 1.002997854077253,
+          "breathPctMin": -0.1377333690987137,
+          "breathPctMax": 0.29978540772530593
+        }
+      },
+      "entryUniformScale": {
+        "min": 1,
+        "max": 1
+      },
+      "entryUniformPctMax": 0
+    },
+    "cheer": {
+      "accepted": true,
+      "actionDrawCount": 86,
+      "nominalScale": 0.3274285714285714,
+      "frames": {
+        "cheer_8f.png@0,0": {
+          "count": 10,
+          "aMin": 1.000499127399651,
+          "aMax": 1.0029943280977314,
+          "breathPctMin": 0.04991273996510781,
+          "breathPctMax": 0.2994328097731369
+        },
+        "cheer_8f.png@192,0": {
+          "count": 11,
+          "aMin": 0.9988773996509599,
+          "aMax": 1.0028874345549739,
+          "breathPctMin": -0.11226003490401038,
+          "breathPctMax": 0.28874345549738667
+        },
+        "cheer_8f.png@384,0": {
+          "count": 11,
+          "aMin": 0.9969991273996511,
+          "aMax": 0.9984284467713788,
+          "breathPctMin": -0.30008726003488695,
+          "breathPctMax": -0.15715532286212364
+        },
+        "cheer_8f.png@576,0": {
+          "count": 11,
+          "aMin": 0.9979672774869112,
+          "aMax": 1.002410994764398,
+          "breathPctMin": -0.2032722513088836,
+          "breathPctMax": 0.2410994764397989
+        },
+        "cheer_8f.png@768,0": {
+          "count": 10,
+          "aMin": 1.0015130890052357,
+          "aMax": 1.0029973821989528,
+          "breathPctMin": 0.15130890052357238,
+          "breathPctMax": 0.2997382198952847
+        },
+        "cheer_8f.png@960,0": {
+          "count": 11,
+          "aMin": 0.9970968586387435,
+          "aMax": 1.0010580279232113,
+          "breathPctMin": -0.2903141361256467,
+          "breathPctMax": 0.10580279232113021
+        },
+        "cheer_8f.png@1152,0": {
+          "count": 11,
+          "aMin": 0.9970113438045377,
+          "aMax": 1.0000654450261781,
+          "breathPctMin": -0.29886561954622914,
+          "breathPctMax": 0.006544502617811254
+        },
+        "cheer_8f.png@1344,0": {
+          "count": 11,
+          "aMin": 1.0005663176265271,
+          "aMax": 1.0029973821989528,
+          "breathPctMin": 0.056631762652714634,
+          "breathPctMax": 0.2997382198952847
+        }
+      },
+      "entryUniformScale": {
+        "min": 1,
+        "max": 1
+      },
+      "entryUniformPctMax": 0
+    },
+    "sad": {
+      "accepted": true,
+      "actionDrawCount": 59,
+      "nominalScale": 0.17202116402116402,
+      "frames": {
+        "sad_4f.png@0,0": {
+          "count": 15,
+          "aMin": 1.0004582923228347,
+          "aMax": 1.0029928641732284,
+          "breathPctMin": 0.04582923228346747,
+          "breathPctMax": 0.29928641732284156
+        },
+        "sad_4f.png@336,0": {
+          "count": 15,
+          "aMin": 0.9969994156003936,
+          "aMax": 1.001359344242126,
+          "breathPctMin": -0.30005843996063764,
+          "breathPctMax": 0.1359344242126026
+        },
+        "sad_4f.png@672,0": {
+          "count": 14,
+          "aMin": 0.9973365834153542,
+          "aMax": 1.0026615095964566,
+          "breathPctMin": -0.266341658464575,
+          "breathPctMax": 0.26615095964566127
+        },
+        "sad_4f.png@1008,0": {
+          "count": 15,
+          "aMin": 0.998656188484252,
+          "aMax": 1.0029986774114172,
+          "breathPctMin": -0.1343811515748028,
+          "breathPctMax": 0.2998677411417239
+        }
+      },
+      "entryUniformScale": {
+        "min": 1,
+        "max": 1
+      },
+      "entryUniformPctMax": 0
+    },
+    "neutral_wave": {
+      "accepted": true,
+      "actionDrawCount": 59,
+      "nominalScale": 0.18556613756613757,
+      "frames": {
+        "neutral_wave_4f.png@0,0": {
+          "count": 14,
+          "aMin": 1.0005004276916059,
+          "aMax": 1.002995494981752,
+          "breathPctMin": 0.050042769160585365,
+          "breathPctMax": 0.29954949817518894
+        },
+        "neutral_wave_4f.png@336,0": {
+          "count": 15,
+          "aMin": 0.996997633439781,
+          "aMax": 1.0017560447080291,
+          "breathPctMin": -0.30023665602190164,
+          "breathPctMax": 0.17560447080291475
+        },
+        "neutral_wave_4f.png@672,0": {
+          "count": 15,
+          "aMin": 0.9971539119525548,
+          "aMax": 1.0026775490419708,
+          "breathPctMin": -0.2846088047445239,
+          "breathPctMax": 0.2677549041970817
+        },
+        "neutral_wave_4f.png@1008,0": {
+          "count": 15,
+          "aMin": 0.9986143077098539,
+          "aMax": 1.002995494981752,
+          "breathPctMin": -0.13856922901460678,
+          "breathPctMax": 0.29954949817518894
+        }
+      },
+      "entryUniformScale": {
+        "min": 1,
+        "max": 1
+      },
+      "entryUniformPctMax": 0
+    }
+  },
+  "relax": {
+    "sport": {
+      "draws": 335,
+      "sources": [
+        "bitmap:2688x1512",
+        "/assets/relax/place.png"
+      ],
+      "frames": {
+        "main:2688x1512@f0": {
+          "count": 32,
+          "scaleX": {
+            "min": 0.981367,
+            "max": 1
+          },
+          "scaleY": {
+            "min": 0.982119,
+            "max": 1.007993
+          },
+          "pctX": [
+            -1.86,
+            0
+          ],
+          "pctY": [
+            -1.79,
+            0.8
+          ]
+        },
+        "main:2688x1512@f1": {
+          "count": 63,
+          "scaleX": {
+            "min": 0.999844,
+            "max": 1
+          },
+          "scaleY": {
+            "min": 1.000016,
+            "max": 1.005908
+          },
+          "pctX": [
+            -0.02,
+            0
+          ],
+          "pctY": [
+            0,
+            0.59
+          ]
+        },
+        "main:2688x1512@f2": {
+          "count": 45,
+          "scaleX": {
+            "min": 1.00013,
+            "max": 1.009998
+          },
+          "scaleY": {
+            "min": 1.00013,
+            "max": 1.009998
+          },
+          "pctX": [
+            0.01,
+            1
+          ],
+          "pctY": [
+            0.01,
+            1
+          ]
+        },
+        "main:2688x1512@f3": {
+          "count": 17,
+          "scaleX": {
+            "min": 0.999887,
+            "max": 1
+          },
+          "scaleY": {
+            "min": 0.999887,
+            "max": 1
+          },
+          "pctX": [
+            -0.01,
+            0
+          ],
+          "pctY": [
+            -0.01,
+            0
+          ]
+        },
+        "place:step0": {
+          "count": 8,
+          "scaleX": {
+            "min": 0.999872,
+            "max": 0.999882
+          },
+          "scaleY": {
+            "min": 0.999872,
+            "max": 0.999882
+          },
+          "pctX": [
+            -0.01,
+            -0.01
+          ],
+          "pctY": [
+            -0.01,
+            -0.01
+          ]
+        },
+        "place:step1": {
+          "count": 9,
+          "scaleX": {
+            "min": 0.999885,
+            "max": 0.999953
+          },
+          "scaleY": {
+            "min": 0.999885,
+            "max": 0.999953
+          },
+          "pctX": [
+            -0.01,
+            0
+          ],
+          "pctY": [
+            -0.01,
+            0
+          ]
+        },
+        "place:step2": {
+          "count": 8,
+          "scaleX": {
+            "min": 0.999962,
+            "max": 1
+          },
+          "scaleY": {
+            "min": 0.999962,
+            "max": 1
+          },
+          "pctX": [
+            0,
+            0
+          ],
+          "pctY": [
+            0,
+            0
+          ]
+        },
+        "place:step3": {
+          "count": 11,
+          "scaleX": {
+            "min": 0.995282,
+            "max": 0.999818
+          },
+          "scaleY": {
+            "min": 1.000486,
+            "max": 1.012581
+          },
+          "pctX": [
+            -0.47,
+            -0.02
+          ],
+          "pctY": [
+            0.05,
+            1.26
+          ]
+        },
+        "main:2688x1512@f4": {
+          "count": 25,
+          "scaleX": {
+            "min": 0.994003,
+            "max": 0.999702
+          },
+          "scaleY": {
+            "min": 1.000795,
+            "max": 1.015991
+          },
+          "pctX": [
+            -0.6,
+            -0.03
+          ],
+          "pctY": [
+            0.08,
+            1.6
+          ]
+        },
+        "main:2688x1512@f5": {
+          "count": 39,
+          "scaleX": {
+            "min": 0.999904,
+            "max": 1
+          },
+          "scaleY": {
+            "min": 0.999904,
+            "max": 1
+          },
+          "pctX": [
+            -0.01,
+            0
+          ],
+          "pctY": [
+            -0.01,
+            0
+          ]
+        },
+        "main:2688x1512@f6": {
+          "count": 42,
+          "scaleX": {
+            "min": 0.999904,
+            "max": 1
+          },
+          "scaleY": {
+            "min": 0.999904,
+            "max": 1
+          },
+          "pctX": [
+            -0.01,
+            0
+          ],
+          "pctY": [
+            -0.01,
+            0
+          ]
+        },
+        "main:2688x1512@f7": {
+          "count": 36,
+          "scaleX": {
+            "min": 1.000121,
+            "max": 1.003998
+          },
+          "scaleY": {
+            "min": 1.000304,
+            "max": 1.009994
+          },
+          "pctX": [
+            0.01,
+            0.4
+          ],
+          "pctY": [
+            0.03,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "errors": []
+}

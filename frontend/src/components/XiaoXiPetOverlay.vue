@@ -257,12 +257,10 @@ function onClick(event: MouseEvent): void {
     :data-pet-frame="pet.frame.value"
     :data-pet-sprite="pet.overlayState.value"
     :data-activity-mode="pet.activityMode.value ?? 'none'"
+    :data-autonomy-state="pet.autonomyState.value"
+    :data-autonomy-action="pet.autonomyAction.value"
+    :data-autonomy-frame="pet.autonomyFrameKey.value"
   >
-    <!-- 桌面散步专属安全停靠栏：仅桌宠仍在默认底部停靠栏巡逻时出现；被拖到其他高度自由悬浮或收回侧边栏/隐藏后释放 -->
-    <div v-if="pet.patrolMode.value && pet.patrolDockedAtBottom?.value !== false && !pet.hidden.value && !pet.edgeTab.value" class="xiaoxi-pet-dock" aria-hidden="true">
-      <span class="xiaoxi-pet-dock__rail"></span>
-    </div>
-
     <!-- 拟真交互动画系统：全视口透明 Canvas 主视觉（pointer-events:none；命中/菜单/气泡仍由下方既有 FAB 与浮层承担） -->
     <XiaoXiPetLiving :pet="pet" :drawer-open="drawerOpen" @visual-ready="onLivingReady" />
 
@@ -294,6 +292,16 @@ function onClick(event: MouseEvent): void {
       :data-activity-mode="pet.activityMode.value ?? 'none'"
       :data-behavior-state="pet.behaviorState.value"
       :data-behavior-action="pet.behaviorAction.value ?? ''"
+      :data-autonomy-state="pet.autonomyState.value"
+      :data-autonomy-action="pet.autonomyAction.value"
+      :data-autonomy-frame="pet.autonomyFrameKey.value"
+      :data-autonomy-facing="pet.autonomyFrameFacing.value ?? ''"
+      :data-autonomy-mirror="pet.autonomyMirror.value ? 'true' : 'false'"
+      :data-autonomy-idle-remaining="Math.round(pet.patrolIdleRemainingMs.value)"
+      :data-autonomy-walk-remaining="Math.round(pet.autonomyWalkRemainingMs.value)"
+      :data-autonomy-turn-remaining="Math.round(pet.patrolTurnRemainingMs.value)"
+      :data-autonomy-vx="Math.round(pet.patrolVx.value)"
+      :data-autonomy-speed-factor="pet.patrolSpeedFactor.value.toFixed(3)"
       :data-pet-outfit="pet.outfit.value"
       :data-outfit-label="pet.outfitConfig.value.label"
       :data-direction="pet.direction.value < 0 ? 'left' : 'right'"
@@ -342,7 +350,7 @@ function onClick(event: MouseEvent): void {
       <span class="xiaoxi-fab__label">小析</span>
     </button>
 
-    <!-- 悬停 / 摸摸头 / 闹钟语音气泡：固定在桌宠侧边/停靠带内，由 useXiaoXiPet 钳制在视口内，不随桌宠缩放裁切。 -->
+    <!-- 悬停 / 摸摸头 / 闹钟语音气泡：固定在桌宠侧边，由 useXiaoXiPet 钳制在视口内，不随桌宠缩放裁切。 -->
     <div
       v-if="!pet.edgeTab.value && pet.bubbleVisible.value && (!pet.hidden.value || (drawerOpen && ['chat', 'greet', 'pat'].includes(pet.bubbleKind.value)))"
       class="xiaoxi-pet-bubble"
@@ -656,7 +664,6 @@ function onClick(event: MouseEvent): void {
   pointer-events: none;
 }
 .xiaoxi-pet-overlay {
-  --xiaoxi-pet-dock-h: 112px;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -668,31 +675,7 @@ function onClick(event: MouseEvent): void {
   pointer-events: auto;
 }
 
-/* 桌面散步安全停靠栏：固定底部 112px，主内容通过 body.assistant-patrol-on 让出同等高度。 */
-.xiaoxi-pet-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--xiaoxi-pet-dock-h);
-  z-index: 0;
-  pointer-events: none;
-  /* 停靠栏只保留地面轨道线，背景保持透明：散步循环时角色直接叠在页面内容上方，不遮出底部色带。 */
-  background: transparent;
-}
-
-.xiaoxi-pet-dock__rail {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 7px;
-  height: 1px;
-  border-radius: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--color-border) 8%, var(--color-border) 92%, transparent 100%);
-  opacity: 0.9;
-}
-
-/* 无边框悬浮桌宠：translate3d(x,y,0) + scale 定位/缩放（GPU 合成）；底边对齐地面基线。 */
+/* 无边框悬浮桌宠：translate3d(x,y,0) + scale 定位/缩放（GPU 合成）；由用户放置的任意位置决定脚底。 */
 .xiaoxi-fab {
   position: fixed;
   z-index: 2;

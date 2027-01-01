@@ -28,8 +28,12 @@ export function isOneShot(action: string): action is 'wave' | 'cheer' {
   return action === 'wave' || action === 'cheer'
 }
 
-/** 8 帧招手 / 元气应援的逐帧时长（ms）；元气应援由 110ms 放慢至 180ms，单轮约 1.44s。 */
-export const XIAO_XI_WAVE_FRAME_MS = 120
+/**
+ * 8 帧招手 / 元气应援的逐帧时长（ms）。
+ * 2027-01-01 放慢：招手由 120ms 调至 1000/6ms（6fps，单轮约 1.33s，另加 110ms 入场缓冲）；
+ * 元气应援保持 180ms（5.56fps，单轮 1.44s），与行动流库 fps / 预设兜底计时一致。
+ */
+export const XIAO_XI_WAVE_FRAME_MS = 1000 / 6
 export const XIAO_XI_CHEER_FRAME_MS = 180
 
 export interface ActionFrameOptions {
@@ -46,12 +50,13 @@ export function actionFrame(action: Action, ms: number, options: ActionFrameOpti
   const loop = options.loop !== false
   if (isOneShot(action) && !loop) {
     const step = action === 'cheer' ? XIAO_XI_CHEER_FRAME_MS : XIAO_XI_WAVE_FRAME_MS
-    const index = Math.floor(ms / step)
+    // 帧边界容差：1000/6ms 等非整数帧长在 i*step 处可能落到 6.999999…，避免少计一帧。
+    const index = Math.floor(ms / step + 1e-9)
     return index < 8 ? index : null
   }
   if (action === 'sleep') return ms < 900 ? Math.floor(ms / 180) : 5 + Math.floor((ms - 900) / 400) % 3
-  if (action === 'wave') return Math.floor(ms / XIAO_XI_WAVE_FRAME_MS) % 8
-  if (action === 'cheer') return Math.floor(ms / XIAO_XI_CHEER_FRAME_MS) % 8
+  if (action === 'wave') return Math.floor(ms / XIAO_XI_WAVE_FRAME_MS + 1e-9) % 8
+  if (action === 'cheer') return Math.floor(ms / XIAO_XI_CHEER_FRAME_MS + 1e-9) % 8
   return Math.floor(ms / 145) % 8
 }
 

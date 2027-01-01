@@ -1,0 +1,1000 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "outfits": {
+    "sport": {
+      "calm": {
+        "canvasSize": {
+          "width": 1280,
+          "height": 720
+        },
+        "bboxA32": {
+          "minX": 1202,
+          "minY": 597,
+          "maxX": 1260,
+          "maxY": 708,
+          "width": 59,
+          "height": 112,
+          "count": 4180
+        },
+        "bboxA128": {
+          "minX": 1202,
+          "minY": 597,
+          "maxX": 1260,
+          "maxY": 708,
+          "width": 59,
+          "height": 112,
+          "count": 3819
+        },
+        "atlasPath": "/assets/outfits/sport/spritesheet_all.png",
+        "atlasLoaded": true,
+        "idleDrawCount": 17
+      },
+      "wave": {
+        "expectedSource": "/characters/xiaoxi/actions/wave_sport_8f.png",
+        "frameDrawCount": 3,
+        "frames": [
+          1344
+        ],
+        "otherActionSources": [],
+        "cellsOk": true,
+        "samples": [
+          {
+            "i": 0,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 597,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 112,
+              "count": 4163
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 3804
+            }
+          },
+          {
+            "i": 1,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 4165
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 3789
+            }
+          },
+          {
+            "i": 2,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 4170
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 3788
+            }
+          },
+          {
+            "i": 3,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 4169
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 3789
+            }
+          },
+          {
+            "i": 4,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 4172
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 3794
+            }
+          },
+          {
+            "i": 5,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 597,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 112,
+              "count": 4181
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 598,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 111,
+              "count": 3806
+            }
+          },
+          {
+            "i": 6,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 597,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 112,
+              "count": 4194
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 597,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 112,
+              "count": 3820
+            }
+          },
+          {
+            "i": 7,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1202,
+              "minY": 597,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 112,
+              "count": 4206
+            },
+            "bboxA128": {
+              "minX": 1202,
+              "minY": 597,
+              "maxX": 1260,
+              "maxY": 708,
+              "width": 59,
+              "height": 112,
+              "count": 3825
+            }
+          }
+        ]
+      },
+      "checks": {
+        "calmUsesOutfitAtlas": true,
+        "waveUsesOwn8fSprite": true,
+        "waveCellsOk": true,
+        "waveFramesComplete": false
+      }
+    },
+    "training": {
+      "calm": {
+        "canvasSize": {
+          "width": 1280,
+          "height": 720
+        },
+        "bboxA32": {
+          "minX": 1201,
+          "minY": 597,
+          "maxX": 1263,
+          "maxY": 708,
+          "width": 63,
+          "height": 112,
+          "count": 4142
+        },
+        "bboxA128": {
+          "minX": 1201,
+          "minY": 597,
+          "maxX": 1263,
+          "maxY": 708,
+          "width": 63,
+          "height": 112,
+          "count": 3773
+        },
+        "atlasPath": "/assets/outfits/training/spritesheet_all.png",
+        "atlasLoaded": true,
+        "idleDrawCount": 16
+      },
+      "wave": {
+        "expectedSource": "/characters/xiaoxi/actions/wave_training_8f.png",
+        "frameDrawCount": 5,
+        "frames": [
+          1344
+        ],
+        "otherActionSources": [],
+        "cellsOk": true,
+        "samples": [
+          {
+            "i": 0,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4138
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3772
+            }
+          },
+          {
+            "i": 1,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4127
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3769
+            }
+          },
+          {
+            "i": 2,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4127
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3765
+            }
+          },
+          {
+            "i": 3,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4127
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3760
+            }
+          },
+          {
+            "i": 4,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4128
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3765
+            }
+          },
+          {
+            "i": 5,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4133
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3772
+            }
+          },
+          {
+            "i": 6,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4146
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3771
+            }
+          },
+          {
+            "i": 7,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1201,
+              "minY": 596,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 113,
+              "count": 4165
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 597,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3776
+            }
+          }
+        ]
+      },
+      "checks": {
+        "calmUsesOutfitAtlas": true,
+        "waveUsesOwn8fSprite": true,
+        "waveCellsOk": true,
+        "waveFramesComplete": false
+      }
+    },
+    "review": {
+      "calm": {
+        "canvasSize": {
+          "width": 1280,
+          "height": 720
+        },
+        "bboxA32": {
+          "minX": 1200,
+          "minY": 597,
+          "maxX": 1262,
+          "maxY": 708,
+          "width": 63,
+          "height": 112,
+          "count": 4383
+        },
+        "bboxA128": {
+          "minX": 1200,
+          "minY": 597,
+          "maxX": 1262,
+          "maxY": 708,
+          "width": 63,
+          "height": 112,
+          "count": 3993
+        },
+        "atlasPath": "/assets/outfits/review/spritesheet_all.png",
+        "atlasLoaded": true,
+        "idleDrawCount": 17
+      },
+      "wave": {
+        "expectedSource": "/characters/xiaoxi/actions/wave_review_8f.png",
+        "frameDrawCount": 4,
+        "frames": [
+          1344
+        ],
+        "otherActionSources": [],
+        "cellsOk": true,
+        "samples": [
+          {
+            "i": 0,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4387
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3992
+            }
+          },
+          {
+            "i": 1,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4377
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3994
+            }
+          },
+          {
+            "i": 2,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4384
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3993
+            }
+          },
+          {
+            "i": 3,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4385
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3993
+            }
+          },
+          {
+            "i": 4,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4386
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3997
+            }
+          },
+          {
+            "i": 5,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4392
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3994
+            }
+          },
+          {
+            "i": 6,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4398
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 3995
+            }
+          },
+          {
+            "i": 7,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 596,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 113,
+              "count": 4416
+            },
+            "bboxA128": {
+              "minX": 1200,
+              "minY": 597,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 63,
+              "height": 112,
+              "count": 4003
+            }
+          }
+        ]
+      },
+      "checks": {
+        "calmUsesOutfitAtlas": true,
+        "waveUsesOwn8fSprite": true,
+        "waveCellsOk": true,
+        "waveFramesComplete": false
+      }
+    },
+    "rest": {
+      "calm": {
+        "canvasSize": {
+          "width": 1280,
+          "height": 720
+        },
+        "bboxA32": {
+          "minX": 1200,
+          "minY": 597,
+          "maxX": 1263,
+          "maxY": 708,
+          "width": 64,
+          "height": 112,
+          "count": 4270
+        },
+        "bboxA128": {
+          "minX": 1201,
+          "minY": 597,
+          "maxX": 1262,
+          "maxY": 708,
+          "width": 62,
+          "height": 112,
+          "count": 3881
+        },
+        "atlasPath": "/assets/outfits/rest/spritesheet_all.png",
+        "atlasLoaded": true,
+        "idleDrawCount": 13
+      },
+      "wave": {
+        "expectedSource": "/characters/xiaoxi/actions/wave_rest_8f.png",
+        "frameDrawCount": 5,
+        "frames": [
+          1344
+        ],
+        "otherActionSources": [],
+        "cellsOk": true,
+        "samples": [
+          {
+            "i": 0,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 595,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 114,
+              "count": 4346
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 595,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 114,
+              "count": 3956
+            }
+          },
+          {
+            "i": 1,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 594,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 115,
+              "count": 4354
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 595,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 114,
+              "count": 3968
+            }
+          },
+          {
+            "i": 2,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 594,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 115,
+              "count": 4362
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 595,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 114,
+              "count": 3969
+            }
+          },
+          {
+            "i": 3,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 595,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 114,
+              "count": 4357
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 595,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 114,
+              "count": 3961
+            }
+          },
+          {
+            "i": 4,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 595,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 114,
+              "count": 4346
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 595,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 114,
+              "count": 3948
+            }
+          },
+          {
+            "i": 5,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 595,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 114,
+              "count": 4337
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 595,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 114,
+              "count": 3944
+            }
+          },
+          {
+            "i": 6,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 596,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 113,
+              "count": 4319
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 596,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 113,
+              "count": 3937
+            }
+          },
+          {
+            "i": 7,
+            "canvasSize": {
+              "width": 1280,
+              "height": 720
+            },
+            "bboxA32": {
+              "minX": 1200,
+              "minY": 596,
+              "maxX": 1263,
+              "maxY": 708,
+              "width": 64,
+              "height": 113,
+              "count": 4313
+            },
+            "bboxA128": {
+              "minX": 1201,
+              "minY": 596,
+              "maxX": 1262,
+              "maxY": 708,
+              "width": 62,
+              "height": 113,
+              "count": 3915
+            }
+          }
+        ]
+      },
+      "checks": {
+        "calmUsesOutfitAtlas": true,
+        "waveUsesOwn8fSprite": true,
+        "waveCellsOk": true,
+        "waveFramesComplete": false
+      }
+    }
+  },
+  "badResponses": [],
+  "consoleErrors": [],
+  "checks": {
+    "allOutfitsCalmAtlas": true,
+    "allOutfitsWaveSource": true,
+    "allOutfitsWaveCells": true,
+    "allOutfitsWaveFrames": false,
+    "noBadResponses": true,
+    "noConsoleErrors": true
+  },
+  "allOk": false
+}

@@ -45,7 +45,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
   beforeEach(() => {
     vi.useFakeTimers({
       now: new Date('2026-12-30T10:00:00'),
-      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
+      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
     })
     window.localStorage.clear()
   })
@@ -204,7 +204,9 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     restored.unmount()
   })
 
-  it('散步方向帧跟随控制器三拍（walk_r/l_1→2→3），冲刺切换 run_1..run_3，关闭后回到 idle', async () => {
+  it('散步方向帧跟随控制器四帧闭环（walk_l_1→2→3→4→1），冲刺切换 run_1..run_3，关闭后回到 idle', async () => {
+    // random=0.2：IDLE 等待 2600ms、第 1 步朝左（-1）、散步时长 3800ms（不触边）。
+    vi.spyOn(Math, 'random').mockReturnValue(0.2)
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
     try {
@@ -213,27 +215,47 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
       await nextTick()
       expect(vm.pet.patrolMode.value).toBe(true)
-      await vi.advanceTimersByTimeAsync(64)
-      const side = vm.pet.direction.value === 1 ? 'r' : 'l'
-      // 新步态由独立时间时钟驱动（默认 100ms/帧、四拍循环）：逐步推进 rAF，按实际切帧收集严格 1→2→3 序列
-      const seen: string[] = [frameOf(wrapper)]
-      const verifyFrame = (key: string) => {
-        expect(vm.pet.patrolDomFrameSrc.value).toContain('/' + key + '.webp')
-        expect(vm.pet.patrolDomBakedFacing.value).toBe(side === 'r' ? 'right' : 'left')
-        expect(vm.pet.patrolDomAnchorOffsetX.value).toBe(xiaoXiPatrolAnchorOffsetX(key))
-      }
-      verifyFrame(seen[0])
-      let previousKey = seen[0]
-      for (let i = 0; i < 120 && seen.length < 5; i += 1) {
+      expect(vm.pet.patrolState.value).toBe('idle')
+      // 先经过 IDLE 随机等待（2–5s），等状态机进入 WALK 后再采集步态帧
+      let guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
         await vi.advanceTimersByTimeAsync(16)
-        const key = frameOf(wrapper)
+        guard += 1
+      }
+      expect(vm.pet.patrolState.value).toBe('walk')
+      expect(vm.pet.direction.value).toBe(-1)
+      // 先等起步半程转身过渡（正面→3/4 左→左侧身，约 420ms）播完，再采集侧身四帧闭环。
+      let transitionGuard = 0
+      while (!/^walk_l_[1-4]$/.test(vm.pet.walkFrameKey.value) && transitionGuard < 80) {
+        await vi.advanceTimersByTimeAsync(16)
+        transitionGuard += 1
+      }
+      expect(vm.pet.walkFrameKey.value).toMatch(/^walk_l_[1-4]$/)
+      // 4 帧闭环步态由独立时间时钟驱动（125ms/帧，不再耦合位移）；DOM 降级层按旧四拍 1→2→3→2 收敛。
+      const legacyBeatKey = (key: string): string => {
+        const match = /^walk_([rl])_(\d+)$/.exec(key)
+        if (!match) return key
+        const beat = [1, 2, 3, 2][(Number(match[2]) - 1) % 4]
+        return `walk_${match[1]}_${beat}`
+      }
+      const verifyFrame = (key: string) => {
+        const legacyKey = legacyBeatKey(key)
+        expect(vm.pet.patrolDomFrameSrc.value).toContain('/' + legacyKey + '.webp')
+        expect(vm.pet.patrolDomBakedFacing.value).toBe('left')
+        expect(vm.pet.patrolDomAnchorOffsetX.value).toBe(xiaoXiPatrolAnchorOffsetX(legacyKey))
+      }
+      const seen: string[] = []
+      let previousKey = ''
+      for (let i = 0; i < 240 && seen.length < 5; i += 1) {
+        const key = vm.pet.walkFrameKey.value
         if (key !== previousKey) {
-          seen.push(key)
           previousKey = key
+          seen.push(key)
           verifyFrame(key)
         }
+        await vi.advanceTimersByTimeAsync(16)
       }
-      expect(seen).toEqual([1, 2, 3, 2, 1].map((n) => `walk_${side}_${n}`))
+      expect(seen).toEqual(['walk_l_1', 'walk_l_2', 'walk_l_3', 'walk_l_4', 'walk_l_1'])
 
       vm.pet.setSprintMode(true)
       await nextTick()
@@ -292,7 +314,10 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     }
   })
 
-  it('DOM 回退：无独立巡逻帧穿搭按阶段镜像转身（旧朝向→正面→新朝向），不再整段停在 idle', async () => {
+  it('DOM 回退：无独立巡逻帧穿搭转身回退该穿搭 idle 正面帧，不叠加镜像、不跨穿搭串素材', async () => {
+    // random=0.9：初始在右缘，IDLE 4700ms 后直接朝内侧 WALK_LEFT；步行时长 6600ms 足够走到左缘，
+    // 触边进入 5 帧左转右（turn_l2r_1..5），验证该穿搭无独立转身帧时回退 idle 正面帧。
+    vi.spyOn(Math, 'random').mockReturnValue(0.9)
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 600 })
     try {
@@ -304,31 +329,34 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       expect(vm.pet.patrolMode.value).toBe(true)
       expect(vm.pet.wardrobeOutfit.value).toBe('study')
 
-      // 初始站在轨道右侧朝左，持续走到左边界触发碰边转身（BUMP_TURN_LEFT）。
+      // 向左散步至左缘触边转身（BUMP_TURN_LEFT → 5 帧 turn_l2r_*）
       let guard = 0
-      while (vm.pet.patrolState.value !== 'turn' && guard < 1400) {
+      while (vm.pet.patrolState.value !== 'turn' && guard < 900) {
         await vi.advanceTimersByTimeAsync(16)
         guard += 1
       }
       expect(vm.pet.patrolState.value).toBe('turn')
-      const seen: string[] = []
+      const keys: string[] = []
       let previousKey = ''
       for (let i = 0; i < 60 && vm.pet.patrolState.value === 'turn'; i += 1) {
         const key = vm.pet.walkFrameKey.value
         if (key !== previousKey) {
           previousKey = key
-          // 回退层：DOM 帧键与镜像方向都必须取自帧键阶段，而不是等控制器转身结束才翻面的 pet.direction。
-          seen.push(`${key}|${vm.pet.patrolDomFrame.value}|${vm.pet.patrolDomDirection.value ?? 'null'}`)
+          keys.push(key)
+          // 无独立转身帧穿搭：回退当前穿搭 idle 正面帧；不按旧走姿镜像，也不借用其他穿搭巡逻条图。
+          expect(vm.pet.patrolDomFrame.value).toBe('idle')
+          expect(vm.pet.patrolDomDirection.value).toBeNull()
+          expect(vm.pet.patrolDomFrameSrc.value).toBe('')
+          expect(vm.pet.patrolDomBakedFacing.value).toBeNull()
         }
         await vi.advanceTimersByTimeAsync(16)
       }
-      expect(seen).toEqual([
-        'bump_l_brake|walk_2|left',
-        'bump_l_pivot|walk_1|left',
-        'turn_front|idle|null',
-        'turn_r|walk_1|right',
-      ])
-      // 原生帧专用字段不参与无素材穿搭的镜像（否则会叠加两套朝向规则）。
+      expect(keys).toEqual(['turn_l2r_1', 'turn_l2r_2', 'turn_l2r_3', 'turn_l2r_4', 'turn_l2r_5'])
+      // 转身结束进入反向散步（向右）：DOM 回退层按移动方向单次镜像回退走姿（素材本身朝右，无双重镜像）。
+      expect(vm.pet.patrolState.value).toBe('walk')
+      expect(vm.pet.direction.value).toBe(1)
+      expect(vm.pet.walkFrameKey.value).toMatch(/^walk_r_[1-4]$/)
+      expect(vm.pet.patrolDomDirection.value).toBe('right')
       expect(vm.pet.patrolDomFrameSrc.value).toBe('')
       expect(vm.pet.patrolDomBakedFacing.value).toBeNull()
       wrapper.unmount()
@@ -337,7 +365,8 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     }
   })
 
-  it('悬停/聚焦暂停巡逻，离开后延迟 150ms 才恢复，避免鼠标掠过边界抖动', async () => {
+  it('悬停/聚焦暂停巡逻，离开后延迟 150ms 退出交互，按新规则先回 IDLE 待机再恢复散步', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2)
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
     try {
@@ -345,12 +374,25 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       const vm = wrapper.vm as unknown as PetVm
       if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
       await nextTick()
+      expect(vm.pet.patrolMode.value).toBe(true)
+      // 初始为 IDLE 随机等待（2600ms），期间不位移；等到起步进入 WALK 再验证悬停暂停。
+      expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.autonomyState.value).toBe('IDLE')
+      let guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
+      }
       expect(stateOf(wrapper)).toBe('walk')
+      await vi.advanceTimersByTimeAsync(300)
+      const walkingX = vm.pet.x.value
 
       vm.pet.onHoverStart()
       await nextTick()
       expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.autonomyState.value).toBe('INTERACT')
       const heldX = vm.pet.x.value
+      expect(heldX).toBeLessThanOrEqual(walkingX)
       await vi.advanceTimersByTimeAsync(300)
       expect(vm.pet.x.value).toBe(heldX)
 
@@ -358,12 +400,27 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       await nextTick()
       // 离开 100ms 内仍保持暂停，不因鼠标轻微移出立刻恢复导致来回抽动。
       await vi.advanceTimersByTimeAsync(100)
+      expect(vm.pet.autonomyState.value).toBe('INTERACT')
       expect(stateOf(wrapper)).toBe('idle')
       expect(vm.pet.x.value).toBe(heldX)
 
+      // 150ms 防抖结束后退出交互：按新规则先进入 IDLE 待机（不立刻迈步），随后再恢复散步。
       await vi.advanceTimersByTimeAsync(80)
       await nextTick()
+      expect(vm.pet.autonomyState.value).toBe('IDLE')
+      expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.x.value).toBe(heldX)
+      guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
+      }
       expect(stateOf(wrapper)).toBe('walk')
+      // 起步先原地播放半程转身过渡（约 420ms）：帧动画先走、位移后启动，避免人先动帧没跟上。
+      await vi.advanceTimersByTimeAsync(300)
+      expect(vm.pet.x.value).toBe(heldX)
+      await vi.advanceTimersByTimeAsync(250)
+      expect(vm.pet.x.value).not.toBe(heldX)
       wrapper.unmount()
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
@@ -488,30 +545,62 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     const afterUnmount = Number(window.localStorage.getItem(ASSISTANT_PET_LAST_X_STORAGE_KEY))
     expect(Number.isFinite(afterUnmount)).toBe(true)
   })
-  it('自动散步不中途驻留，悬停暂停、离开恢复', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+  it('自动散步按 IDLE 驻留→WALK 循环，悬停暂停、离开后先回 IDLE 待机再恢复散步', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2)
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
     try {
       const wrapper = mount(PetHarness)
       const vm = wrapper.vm as unknown as PetVm
-      expect(vm.pet.patrolPreference.value).toBeNull()
-      for (let i = 0; i < 12; i++) {
-        await vi.advanceTimersByTimeAsync(1000)
-        expect(vm.pet.patrolIdle.value).toBe(false)
-        expect(stateOf(wrapper)).toBe('walk')
+      if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
+      await nextTick()
+      expect(vm.pet.patrolMode.value).toBe(true)
+      const startX = vm.pet.x.value
+      // 挂载后先进入 IDLE 待机（random=0.2 → 2600ms），待机期间不位移、patrolIdle 为 true。
+      expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.patrolIdle.value).toBe(true)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.patrolIdle.value).toBe(true)
+      expect(vm.pet.x.value).toBe(startX)
+
+      let guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
       }
+      expect(stateOf(wrapper)).toBe('walk')
+      expect(vm.pet.patrolIdle.value).toBe(false)
+      // 起步半程转身先原地播完（约 420ms）再开始位移，避免“动画没展示角色先动了”。
+      await vi.advanceTimersByTimeAsync(300)
+      expect(vm.pet.x.value).toBe(startX)
+      await vi.advanceTimersByTimeAsync(250)
+      expect(vm.pet.x.value).not.toBe(startX)
+
       vm.pet.onHoverStart()
       await nextTick()
-      expect(vm.pet.patrolIdle.value).toBe(false)
       expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.autonomyState.value).toBe('INTERACT')
       const hoverX = vm.pet.x.value
       await vi.advanceTimersByTimeAsync(300)
       expect(vm.pet.x.value).toBe(hoverX)
       vm.pet.onHoverEnd()
       await vi.advanceTimersByTimeAsync(200)
       await nextTick()
-      expect(stateOf(wrapper)).toBe('walk')
+      // 防抖结束后退出 INTERACT，先回 IDLE 待机而不是原地立刻迈步。
+      expect(vm.pet.autonomyState.value).toBe('IDLE')
+      expect(vm.pet.patrolIdle.value).toBe(true)
+      expect(vm.pet.x.value).toBe(hoverX)
+      guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
+      }
+      expect(vm.pet.patrolIdle.value).toBe(false)
+      await vi.advanceTimersByTimeAsync(300)
+      expect(vm.pet.x.value).toBe(hoverX)
+      await vi.advanceTimersByTimeAsync(250)
+      expect(vm.pet.x.value).not.toBe(hoverX)
       wrapper.unmount()
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
@@ -653,7 +742,7 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     wrapper.unmount()
   })
 
-  it('行为大脑：天气/待办提醒打断自动动作并播报映射气泡；休息中提醒可唤醒接管；到点回归安静期', async () => {
+  it('行为大脑：天气/待办提醒打断自动动作并播报映射气泡；右键显式模式优先只提示气泡；到点回归安静期', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const wrapper = mount(PetHarness)
     const vm = wrapper.vm as unknown as PetVm
@@ -680,26 +769,38 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     expect(vm.pet.behaviorAction.value).toBeNull()
     expect(frameOf(wrapper)).toBe('idle')
 
-    // 休息模式（睡眠打断）中触发待办提醒：先唤醒、恢复行为机再接管，气泡使用业务文案。
+    // 休息模式（睡眠）中触发待办提醒：右键显式模式优先，不唤醒、不切帧，只用气泡轻提示。
     vm.pet.setActivityMode('rest', { silent: true })
     await nextTick()
     await vi.advanceTimersByTimeAsync(200)
     await nextTick()
     expect(vm.pet.behaviorState.value).toBe('paused')
+    expect(vm.pet.activityMode.value).toBe('rest')
+    expect(vm.pet.action.value).toBe('sleep')
     const todo = vm.pet.interruptReminder({ kind: 'reminder-todo', todoCount: 3, message: '今天还有 3 项训练待办' })
     await nextTick()
-    expect(todo?.bubble).toEqual({ kind: 'todo', text: '今天还有 3 项训练待办' })
-    expect(vm.pet.behaviorState.value).toBe('interrupted')
-    expect(vm.pet.behaviorAction.value).toBe('point_tip')
-    // 从休息/睡眠唤醒会先播 520ms 苏醒哈欠过渡，之后才展示提醒帧。
-    expect(frameOf(wrapper)).toBe('yawn_stretch')
-    await vi.advanceTimersByTimeAsync(600)
+    expect(todo).toBeNull()
+    expect(vm.pet.behaviorState.value).toBe('paused')
+    expect(vm.pet.behaviorAction.value).not.toBe('point_tip')
+    expect(vm.pet.activityMode.value).toBe('rest')
+    expect(vm.pet.action.value).toBe('sleep')
+    expect(wrapper.find('.bubble').text()).toContain('今天还有 3 项训练待办')
+    await vi.advanceTimersByTimeAsync(4200)
     await nextTick()
-    expect(frameOf(wrapper)).toBe('chart_pitch')
-    expect(vm.pet.activityMode.value).toBeNull()
-    await vi.advanceTimersByTimeAsync(3600)
+    expect(vm.pet.activityMode.value).toBe('rest')
+    expect(vm.pet.behaviorState.value).toBe('paused')
+
+    // 固定帧预设同样优先：提醒只更新气泡，不替换预设帧。
+    vm.pet.setActivityMode(null, { silent: true })
+    vm.pet.setFramePreset('calm', { silent: true })
     await nextTick()
-    expect(vm.pet.behaviorState.value).toBe('quiet')
+    const weatherInPreset = vm.pet.interruptReminder({ kind: 'reminder-weather', weather: '小雨' })
+    await nextTick()
+    expect(weatherInPreset).toBeNull()
+    expect(vm.pet.framePreset.value).toBe('calm')
+    expect(vm.pet.action.value).toBe('idle')
+    expect(vm.pet.behaviorState.value).toBe('paused')
+    expect(wrapper.find('.bubble').text()).toMatch(/雨|伞|湿滑|雨具/)
     wrapper.unmount()
   })
 
@@ -762,8 +863,8 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     expect(big.elapsedMs).toBe(50)
     expect(vm.pet.actionState.value).toBe('neutral_wave')
 
-    // 继续按 50ms 推进到 800ms 播完：自动回 idle 并进入 350ms 冷却
-    for (let i = 0; i < 15; i += 1) vm.pet.tickActionFlow(50)
+    // 继续按 50ms 推进到 1000ms 播完：自动回 idle 并进入 350ms 冷却
+    for (let i = 0; i < 19; i += 1) vm.pet.tickActionFlow(50)
     expect(vm.pet.actionState.value).toBe('idle')
     expect(vm.pet.getActionFlowSnapshot()).toMatchObject({ playing: false, actionId: null, cooldownRemainingMs: 350 })
     expect(vm.pet.playAction('happy')).toBe(false)
@@ -845,7 +946,74 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
     wrapper.unmount()
   })
 
-  it('自动散步无需人工干预：安静期后自动播放单次行动流，播完恢复散步', async () => {
+  it('固定帧预设暂停散步时，点击「散步模式」会恢复跟随状态并继续巡逻，而不是把开关关掉', async () => {
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    try {
+      vi.spyOn(Math, 'random').mockReturnValue(0)
+      const wrapper = mount(PetHarness)
+      const vm = wrapper.vm as unknown as PetVm
+      await nextTick()
+      if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
+      await nextTick()
+      vm.pet.setFramePreset('calm', { silent: true })
+      await nextTick()
+      expect(vm.pet.framePreset.value).toBe('calm')
+      await vi.advanceTimersByTimeAsync(6000)
+      expect(vm.pet.patrolState.value).toBe('idle')
+
+      // 菜单此时显示巡逻开，但固定预设压住了位移；再次点击应真正恢复散步。
+      vm.pet.togglePatrolMode()
+      await nextTick()
+      expect(vm.pet.patrolMode.value).toBe(true)
+      expect(vm.pet.framePreset.value).toBe('auto')
+      const startX = vm.pet.x.value
+      let sawWalking = false
+      for (let i = 0; i < 60; i += 1) {
+        await vi.advanceTimersByTimeAsync(100)
+        if (vm.pet.patrolState.value === 'walk' || vm.pet.patrolState.value === 'turn') sawWalking = true
+      }
+      expect(sawWalking).toBe(true)
+      expect(vm.pet.x.value).not.toBe(startX)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
+  })
+
+  it('切换右键活动模式或固定帧预设会立即取消进行中的行动流，动作机不抢占显式模式', async () => {
+    const wrapper = mount(PetHarness)
+    const vm = wrapper.vm as unknown as PetVm
+    await nextTick()
+
+    // 进行中的行动流遇到「休息模式」→ 立即回 idle，画面切睡眠。
+    expect(vm.pet.playAction('focus')).toBe(true)
+    expect(vm.pet.actionState.value).toBe('focus')
+    vm.pet.setActivityMode('rest', { silent: true })
+    expect(vm.pet.actionState.value).toBe('idle')
+    expect(vm.pet.activityMode.value).toBe('rest')
+    expect(vm.pet.action.value).toBe('sleep')
+
+    // 「休息模式」→「固定帧预设」也会取消残留行动流，预设帧直接接管。
+    vm.pet.setActivityMode(null, { silent: true })
+    await nextTick()
+    expect(vm.pet.playAction('happy')).toBe(true)
+    vm.pet.setFramePreset('focus', { silent: true })
+    expect(vm.pet.actionState.value).toBe('idle')
+    expect(vm.pet.framePreset.value).toBe('focus')
+    expect(vm.pet.action.value).toBe('analyze')
+
+    // 固定预设期间用户手动点表情仍可单次预览，播完回到预设本身，不改变模式。
+    expect(vm.pet.playAction('happy')).toBe(true)
+    expect(vm.pet.actionState.value).toBe('happy')
+    for (let i = 0; i < 20; i += 1) vm.pet.tickActionFlow(50)
+    expect(vm.pet.actionState.value).toBe('idle')
+    expect(vm.pet.framePreset.value).toBe('focus')
+    expect(vm.pet.action.value).toBe('analyze')
+    wrapper.unmount()
+  })
+
+  it('运动休闲/休息模式中点击「散步模式」会退出活动模式并恢复可走动巡逻', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const originalWidth = window.innerWidth
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
@@ -853,32 +1021,262 @@ describe('useXiaoXiPet 64 帧动作图状态机与业务触发', () => {
       const wrapper = mount(PetHarness)
       const vm = wrapper.vm as unknown as PetVm
       await nextTick()
+      if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
+      await nextTick()
+      vm.pet.setActivityMode('rest', { silent: true })
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(6000)
+      expect(vm.pet.activityMode.value).toBe('rest')
+      expect(vm.pet.patrolState.value).toBe('idle')
+
+      vm.pet.togglePatrolMode()
+      await nextTick()
+      expect(vm.pet.activityMode.value).toBeNull()
+      expect(vm.pet.patrolMode.value).toBe(true)
+      // 退出休息后不能残留 sleep 行为指令，苏醒过渡结束应回到 idle/散步而不是再次闭眼。
+      await vi.advanceTimersByTimeAsync(700)
+      await nextTick()
+      expect(vm.pet.action.value).not.toBe('sleep')
+      expect(vm.pet.frame.value).not.toBe('sleep_pillow')
+      const startX = vm.pet.x.value
+      let sawWalking = false
+      for (let i = 0; i < 60; i += 1) {
+        await vi.advanceTimersByTimeAsync(100)
+        if (vm.pet.patrolState.value === 'walk' || vm.pet.patrolState.value === 'turn') sawWalking = true
+      }
+      expect(sawWalking).toBe(true)
+      expect(vm.pet.x.value).not.toBe(startX)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
+  })
+
+  it('运动休闲切回散步：先原地播放起步半程转身再位移，停步时逐帧同步不截断过渡', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    try {
+      const wrapper = mount(PetHarness)
+      const vm = wrapper.vm as unknown as PetVm
+      await nextTick()
+      if (!vm.pet.patrolMode.value) vm.pet.togglePatrolMode()
+      await nextTick()
+      vm.pet.setActivityMode('leisure', { silent: true })
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(600)
+      expect(vm.pet.activityMode.value).toBe('leisure')
+      expect(vm.pet.action.value).toBe('sport_relax')
+      expect(vm.pet.patrolState.value).toBe('idle')
+
+      vm.pet.togglePatrolMode()
+      await nextTick()
+      expect(vm.pet.activityMode.value).toBeNull()
+      expect(vm.pet.patrolMode.value).toBe(true)
+
+      let guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
+      }
+      expect(vm.pet.patrolState.value).toBe('walk')
+      expect(vm.pet.autonomyAction.value).toMatch(/^turn(Left|Right)$/)
+      expect(vm.pet.walkFrameKey.value).toMatch(/^turn_/)
+      const startX = vm.pet.x.value
+      // 300ms 仍处于 3 帧原地转身过渡：帧图在变，位置不提前滑动。
+      await vi.advanceTimersByTimeAsync(300)
+      expect(vm.pet.x.value).toBe(startX)
+      expect(vm.pet.autonomyAction.value).toMatch(/^turn(Left|Right)$/)
+      // 过渡约 420ms 结束后才开始真正的散步位移。
+      await vi.advanceTimersByTimeAsync(250)
+      expect(vm.pet.x.value).not.toBe(startX)
+      expect(vm.pet.autonomyAction.value).toMatch(/^walk(Left|Right)$/)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
+  })
+
+  it('自然调度两次表情后进入快走和放松，手动选装不变，休息立即打断', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const width = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    const wrapper = mount(PetHarness)
+    try {
+      const { pet } = wrapper.vm as unknown as PetVm
+      pet.setOutfit('study', { silent: true })
+      const actions = new Set<string>()
+      let brisk = false
+      for (let i = 0; i < 400 && pet.autoExercise.value !== 'relax'; i++) {
+        await vi.advanceTimersByTimeAsync(100)
+        if (pet.actionState.value !== 'idle') actions.add(pet.actionState.value)
+        if (pet.autoExercise.value === 'brisk') brisk = true
+      }
+      expect(actions.size).toBeGreaterThanOrEqual(2)
+      expect(brisk).toBe(true)
+      expect(pet.autoExercise.value).toBe('relax')
+      expect(pet.wardrobeOutfit.value).toBe('study')
+      pet.setActivityMode('rest', { silent: true })
+      await nextTick()
+      expect(pet.autoExercise.value).toBe('off')
+      await vi.advanceTimersByTimeAsync(8000)
+      expect(pet.activityMode.value).toBe('rest')
+    } finally {
+      wrapper.unmount()
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
+    }
+  })
+
+  it('自动散步无需人工干预：IDLE 驻留→散步循环中安静期到点自动播放单次行动流，播完先回待机再散步', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    try {
+      const wrapper = mount(PetHarness)
+      const vm = wrapper.vm as unknown as PetVm
+      await nextTick()
+      const mountedAt = Date.now()
+      // 新规则：挂载先进入 IDLE 驻留（random=0 → 2000ms），不再一上来就 walk。
+      expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.autonomyState.value).toBe('IDLE')
+      expect(vm.pet.actionState.value).toBe('idle')
+
+      // 等 IDLE 结束自动起步散步；自动行动流在自动巡逻的待机/散步阶段累计安静期（8–20s）。
+      let guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
+      }
       expect(stateOf(wrapper)).toBe('walk')
       expect(vm.pet.actionState.value).toBe('idle')
 
-      await vi.advanceTimersByTimeAsync(7999)
+      // 安静期下限 8000ms 前 1ms：仍在散步、尚未播放行动流。
+      const beforeQuiet = 8000 - (Date.now() - mountedAt) - 1
+      expect(beforeQuiet).toBeGreaterThan(0)
+      await vi.advanceTimersByTimeAsync(beforeQuiet)
       await nextTick()
       expect(vm.pet.actionState.value).toBe('idle')
       expect(stateOf(wrapper)).toBe('walk')
 
-      // 安静期下限 8000ms 到点：自动抽取并播放第一条行动流，原地暂停散步。
+      // 8000ms 到点：自动抽取并播放第一条行动流，暂停自主巡逻（INTERACT）。
       await vi.advanceTimersByTimeAsync(1)
       await nextTick()
       expect(vm.pet.actionState.value).toBe('neutral_wave')
       expect(stateOf(wrapper)).toBe('idle')
+      expect(vm.pet.autonomyState.value).toBe('INTERACT')
       const xDuringAction = vm.pet.x.value
       await vi.advanceTimersByTimeAsync(300)
       expect(vm.pet.x.value).toBe(xDuringAction)
 
-      // 渲染层按 dt 推进完单次 800ms 行动流 → 自动回 idle，散步自然继续。
-      for (let i = 0; i < 16; i += 1) vm.pet.tickActionFlow(50)
+      // 渲染层按 dt 推进完单次 1000ms 行动流 → 回 idle，退出交互先回 IDLE 待机，等待后自然恢复散步。
+      for (let i = 0; i < 20; i += 1) vm.pet.tickActionFlow(50)
       await nextTick()
       expect(vm.pet.actionState.value).toBe('idle')
-      await nextTick()
+      expect(vm.pet.autonomyState.value).toBe('IDLE')
+      expect(stateOf(wrapper)).toBe('idle')
+      guard = 0
+      while (vm.pet.patrolState.value !== 'walk' && guard < 400) {
+        await vi.advanceTimersByTimeAsync(16)
+        guard += 1
+      }
       expect(stateOf(wrapper)).toBe('walk')
-      await vi.advanceTimersByTimeAsync(200)
+      await vi.advanceTimersByTimeAsync(300)
+      expect(vm.pet.x.value).toBe(xDuringAction)
+      await vi.advanceTimersByTimeAsync(250)
       expect(vm.pet.x.value).not.toBe(xDuringAction)
       wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
+  })
+
+  it('自主动作安静期到点若撞上停步转身过渡，会等 3 帧转身完整播完再播放，不截断成 INTERACT', async () => {
+    // pickRange 每次区间抽样消费 2 次 rng：
+    // 初始 idle(0,0→2000ms)、初始 walk(0.05,0.9→6600ms 未用) → 安静期 0.25→11000ms
+    // → 首次起步方向 0→左、首段散步(0.9,0→3000ms) → 回待机(0,0→2000ms)
+    // → 二次起步方向 0→左、二段散步(0,0→3000ms)，其停步转身窗口约 10840–11260ms 正好覆盖安静期到点 11000ms。
+    const seq = [0, 0, 0.05, 0.9, 0.25, 0, 0.9]
+    vi.spyOn(Math, 'random').mockImplementation(() => (seq.length ? seq.shift()! : 0))
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    try {
+      const wrapper = mount(PetHarness)
+      const vm = wrapper.vm as unknown as PetVm
+      const pet = vm.pet
+      await nextTick()
+      const mountedAt = Date.now()
+      let dueSnapshot: { t: number; actionState: string; autonomyAction: string; frameKey: string; autonomyState: string; x: number } | null = null
+      let actionStart: { t: number; actionState: string; turnKeys: string[]; movedDuringTurn: boolean } | null = null
+      const turnKeys: string[] = []
+      let turnX: number | null = null
+      let movedDuringTurn = false
+      for (let i = 0; i < 900; i += 1) {
+        await vi.advanceTimersByTimeAsync(16)
+        const t = Date.now() - mountedAt
+        const actionState = pet.actionState.value
+        const autonomyAction = pet.autonomyAction.value
+        const frameKey = pet.autonomyFrameKey.value
+        const isTurn = autonomyAction === 'turnLeft' || autonomyAction === 'turnRight'
+        if (t >= 11000 && !dueSnapshot) {
+          dueSnapshot = { t, actionState, autonomyAction, frameKey, autonomyState: pet.autonomyState.value, x: pet.x.value }
+        }
+        if (t > 10000 && actionState === 'idle' && isTurn) {
+          if (!turnKeys.includes(frameKey)) turnKeys.push(frameKey)
+          if (turnX === null) turnX = pet.x.value
+          else if (pet.x.value !== turnX) movedDuringTurn = true
+        }
+        if (actionState !== 'idle') {
+          actionStart = { t, actionState, turnKeys: [...turnKeys], movedDuringTurn }
+          break
+        }
+      }
+      expect(dueSnapshot).not.toBeNull()
+      // 安静期到点 11000ms：正处于停步半程转身中，自主动作被顺延而不是把 FSM 压成 INTERACT。
+      expect(dueSnapshot!.t).toBeGreaterThanOrEqual(11000)
+      expect(dueSnapshot!.t).toBeLessThan(11280)
+      expect(dueSnapshot!.actionState).toBe('idle')
+      expect(dueSnapshot!.autonomyAction).toBe('turnRight')
+      expect(dueSnapshot!.autonomyState).toBe('IDLE')
+      // 停步转身 3 帧完整播放、原地 x 不变，之后才进入自主动作。
+      expect(actionStart).not.toBeNull()
+      expect(actionStart!.t).toBeGreaterThanOrEqual(11280)
+      expect(actionStart!.actionState).not.toBe('idle')
+      expect(actionStart!.turnKeys).toEqual(['turn_l2r_1', 'turn_l2r_2', 'turn_l2r_3'])
+      expect(actionStart!.movedDuringTurn).toBe(false)
+      wrapper.unmount()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
+  })
+
+  it('「散步循环」帧预设保留自主动作；显式固定演示预设（专注等）暂停自主动作', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+    try {
+      // 1) 散步循环预设与自动模式共用巡逻：安静期到点仍自动播放行动流（旧实现会因 framePreset !== 'auto' 永久停摆）。
+      const wrapper = mount(PetHarness)
+      const vm = wrapper.vm as unknown as PetVm
+      await nextTick()
+      vm.pet.setFramePreset('walking', { silent: true })
+      await nextTick()
+      expect(vm.pet.framePreset.value).toBe('walking')
+      expect(vm.pet.patrolMode.value).toBe(true)
+      await vi.advanceTimersByTimeAsync(8000)
+      await nextTick()
+      expect(vm.pet.actionState.value).toBe('neutral_wave')
+      wrapper.unmount()
+
+      // 2) 显式固定演示预设（专注）：不参与自动散步自主动作。
+      const wrapper2 = mount(PetHarness)
+      const vm2 = wrapper2.vm as unknown as PetVm
+      await nextTick()
+      vm2.pet.setFramePreset('focus', { silent: true })
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(30000)
+      await nextTick()
+      expect(vm2.pet.actionState.value).toBe('idle')
+      wrapper2.unmount()
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
     }

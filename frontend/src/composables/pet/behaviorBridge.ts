@@ -15,6 +15,8 @@ import type { MascotPetApi } from '@/composables/useMascotPet'
 import {
   PET_BEHAVIOR_INTERRUPTS,
   createPetBehaviorMachine,
+  petTodoReminderText,
+  petWeatherReminderText,
   type PetBehaviorActionId,
   type PetBehaviorDirective,
   type PetBehaviorMachine,
@@ -93,7 +95,8 @@ export function createPetBehaviorBridge(ctx: PetBehaviorContext): PetBehaviorBri
       !menuOpen.value &&
       !alarmDialogOpen.value &&
       activityMode.value === null &&
-      framePreset.value === 'auto' &&
+      // 「散步循环」预设仍属于自动巡逻，与自动模式一致保留行为大脑（仅显式固定演示预设暂停）。
+      (framePreset.value === 'auto' || framePreset.value === 'walking') &&
       base.state.value === 'idle' &&
       !(options.drawerOpen?.() ?? false) &&
       !(options.panelOpen?.() ?? false),
@@ -126,12 +129,25 @@ export function createPetBehaviorBridge(ctx: PetBehaviorContext): PetBehaviorBri
   }
   /**
    * 天气 / 待办提醒：高优先级打断当前自动动作或安静期，播报提醒气泡并播放对应提醒帧。
-   * 休息模式会让行为机暂停，先唤醒并恢复后打断，确保提醒能接管画面与气泡。
+   * 右键显式模式（运动休闲 / 休息模式 / 固定帧预设）优先：只轻提示气泡，不唤醒休息模式、
+   * 不切帧、不启动提醒行动流，避免动作机抢占用户手动选择的模式。
    */
   function interruptReminder(payload: PetReminderInterruptPayload): PetBehaviorDirective | null {
     const machine = behaviorMachine
     if (!machine) return null
-    ctx.wakeFromRestMode()
+    const explicitUserMode =
+      activityMode.value !== null || (framePreset.value !== 'auto' && framePreset.value !== 'walking')
+    if (explicitUserMode) {
+      const text =
+        (typeof payload.message === 'string' ? payload.message.trim() : '') ||
+        (payload.kind === 'reminder-weather'
+          ? petWeatherReminderText(payload.weather ?? null)
+          : petTodoReminderText(payload.todoCount ?? 0))
+      if (text) {
+        ctx.say('info', text, PET_BEHAVIOR_INTERRUPTS[payload.kind].bubbleDurationMs || 4200)
+      }
+      return null
+    }
     if (machine.stateValue === 'paused') machine.resume()
     const directive = machine.interrupt({
       kind: payload.kind,

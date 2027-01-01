@@ -1,0 +1,2 @@
+?? frontend/src/composables/pet/__tests__/
+?? frontend/src/composables/pet/xiaoxiAutonomy.ts

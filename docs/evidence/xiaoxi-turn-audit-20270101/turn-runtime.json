@@ -1,0 +1,864 @@
+{
+  "generatedAt": "2027-01-01T15:05:53.164Z",
+  "results": [
+    {
+      "outfit": "sport",
+      "transitions": [
+        {
+          "t": 2.3,
+          "state": "INTERACT",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 4376.4,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 4660.3,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 4944,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 5227.7,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 5511.8,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 5795.5,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6079.4,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6363.1,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6663.7,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6947.6,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 7231.7,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 7515.6,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 7799.4,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8083,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8367.1,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8651,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8952.5,
+          "state": "WALK_RIGHT",
+          "action": "turnRight",
+          "frame": "turn_l2r_3",
+          "walkFrame": "turn_l2r_3",
+          "direction": 1,
+          "x": 1150.09,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 9068.5,
+          "state": "WALK_RIGHT",
+          "action": "turnRight",
+          "frame": "turn_l2r_4",
+          "walkFrame": "turn_l2r_4",
+          "direction": 1,
+          "x": 1154.14,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9202.1,
+          "state": "WALK_RIGHT",
+          "action": "turnRight",
+          "frame": "turn_l2r_5",
+          "walkFrame": "turn_l2r_5",
+          "direction": 1,
+          "x": 1160.31,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9369.2,
+          "state": "WALK_RIGHT",
+          "action": "walkRight",
+          "frame": "walk_r_1",
+          "walkFrame": "walk_r_1",
+          "direction": 1,
+          "x": 1166.81,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9486.2,
+          "state": "WALK_RIGHT",
+          "action": "walkRight",
+          "frame": "walk_r_2",
+          "walkFrame": "walk_r_2",
+          "direction": 1,
+          "x": 1170.98,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9502.9,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_1",
+          "walkFrame": "turn_r2l_1",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0,
+          "remaining": 720,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9653,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_2",
+          "walkFrame": "turn_r2l_2",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.209,
+          "remaining": 570,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9786.5,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_3",
+          "walkFrame": "turn_r2l_3",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.394,
+          "remaining": 436,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 9920,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_4",
+          "walkFrame": "turn_r2l_4",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.58,
+          "remaining": 303,
+          "mirror": false,
+          "facing": "left"
+        },
+        {
+          "t": 10053.7,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_5",
+          "walkFrame": "turn_r2l_5",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.765,
+          "remaining": 169,
+          "mirror": false,
+          "facing": "left"
+        },
+        {
+          "t": 10237.7,
+          "state": "WALK_LEFT",
+          "action": "walkLeft",
+          "frame": "walk_l_1",
+          "walkFrame": "walk_l_1",
+          "direction": -1,
+          "x": 1171.85,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "left"
+        }
+      ],
+      "durations": [
+        {
+          "frame": "turn_l2r_3",
+          "ms": 116,
+          "action": "turnRight"
+        },
+        {
+          "frame": "turn_l2r_4",
+          "ms": 133.6,
+          "action": "turnRight"
+        },
+        {
+          "frame": "turn_l2r_5",
+          "ms": 167.1,
+          "action": "turnRight"
+        },
+        {
+          "frame": "turn_r2l_1",
+          "ms": 150.1,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_2",
+          "ms": 133.5,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_3",
+          "ms": 133.5,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_4",
+          "ms": 133.7,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_5",
+          "ms": 184,
+          "action": "turnLeft"
+        }
+      ],
+      "baseline": {
+        "x": 1150,
+        "y": 300,
+        "visualX": "1150",
+        "visualY": "300",
+        "bounds": {
+          "minX": 268,
+          "maxX": 1172,
+          "trackWidth": 904,
+          "sidebarRight": 256
+        },
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "sampleCount": 615,
+      "errors": []
+    },
+    {
+      "outfit": "rest",
+      "transitions": [
+        {
+          "t": 8.7,
+          "state": "INTERACT",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 4384.1,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 4667.4,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 4951.5,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 5235.1,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 5519.2,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 5803,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6086.8,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6370.6,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6671.3,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 6955.9,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 7238.9,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 7522.8,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 7806.7,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_1",
+          "walkFrame": "idle_1",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8090.6,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_2",
+          "walkFrame": "idle_2",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8374.6,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_3",
+          "walkFrame": "idle_3",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8658.4,
+          "state": "IDLE",
+          "action": "idle",
+          "frame": "idle_4",
+          "walkFrame": "idle_4",
+          "direction": 1,
+          "x": 1150,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 8959.8,
+          "state": "WALK_RIGHT",
+          "action": "turnRight",
+          "frame": "turn_l2r_3",
+          "walkFrame": "turn_l2r_3",
+          "direction": 1,
+          "x": 1150.09,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 9075.9,
+          "state": "WALK_RIGHT",
+          "action": "turnRight",
+          "frame": "turn_l2r_4",
+          "walkFrame": "turn_l2r_4",
+          "direction": 1,
+          "x": 1154.14,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9210.1,
+          "state": "WALK_RIGHT",
+          "action": "turnRight",
+          "frame": "turn_l2r_5",
+          "walkFrame": "turn_l2r_5",
+          "direction": 1,
+          "x": 1160.31,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9376.8,
+          "state": "WALK_RIGHT",
+          "action": "walkRight",
+          "frame": "walk_r_1",
+          "walkFrame": "walk_r_1",
+          "direction": 1,
+          "x": 1166.82,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9493.4,
+          "state": "WALK_RIGHT",
+          "action": "walkRight",
+          "frame": "walk_r_2",
+          "walkFrame": "walk_r_2",
+          "direction": 1,
+          "x": 1170.98,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9510.1,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_1",
+          "walkFrame": "turn_r2l_1",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0,
+          "remaining": 720,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9660.3,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_2",
+          "walkFrame": "turn_r2l_2",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.209,
+          "remaining": 570,
+          "mirror": false,
+          "facing": "right"
+        },
+        {
+          "t": 9794,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_3",
+          "walkFrame": "turn_r2l_3",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.394,
+          "remaining": 436,
+          "mirror": false,
+          "facing": "front"
+        },
+        {
+          "t": 9927.4,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_4",
+          "walkFrame": "turn_r2l_4",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.58,
+          "remaining": 303,
+          "mirror": false,
+          "facing": "left"
+        },
+        {
+          "t": 10061.1,
+          "state": "TURN",
+          "action": "turnLeft",
+          "frame": "turn_r2l_5",
+          "walkFrame": "turn_r2l_5",
+          "direction": 1,
+          "x": 1172,
+          "progress": 0.765,
+          "remaining": 169,
+          "mirror": false,
+          "facing": "left"
+        },
+        {
+          "t": 10245,
+          "state": "WALK_LEFT",
+          "action": "walkLeft",
+          "frame": "walk_l_1",
+          "walkFrame": "walk_l_1",
+          "direction": -1,
+          "x": 1171.85,
+          "progress": 0,
+          "remaining": 0,
+          "mirror": false,
+          "facing": "left"
+        }
+      ],
+      "durations": [
+        {
+          "frame": "turn_l2r_3",
+          "ms": 116.1,
+          "action": "turnRight"
+        },
+        {
+          "frame": "turn_l2r_4",
+          "ms": 134.2,
+          "action": "turnRight"
+        },
+        {
+          "frame": "turn_l2r_5",
+          "ms": 166.7,
+          "action": "turnRight"
+        },
+        {
+          "frame": "turn_r2l_1",
+          "ms": 150.2,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_2",
+          "ms": 133.7,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_3",
+          "ms": 133.4,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_4",
+          "ms": 133.7,
+          "action": "turnLeft"
+        },
+        {
+          "frame": "turn_r2l_5",
+          "ms": 183.9,
+          "action": "turnLeft"
+        }
+      ],
+      "baseline": {
+        "x": 1150,
+        "y": 300,
+        "visualX": "1150",
+        "visualY": "300",
+        "bounds": {
+          "minX": 268,
+          "maxX": 1172,
+          "trackWidth": 904,
+          "sidebarRight": 256
+        },
+        "viewport": {
+          "w": 1280,
+          "h": 720
+        }
+      },
+      "sampleCount": 614,
+      "errors": []
+    }
+  ],
+  "errors": []
+}

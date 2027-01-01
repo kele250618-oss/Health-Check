@@ -146,6 +146,9 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
   const landing = ref(false)
   let landingTimer: number | undefined
   let hoverLeaveTimer: number | undefined
+  /** 拖拽/拎起期间及松手瞬间抑制悬停暂停：指针仍停在桌宠上时不立即把拖拽结束态压成 INTERACT，
+   *  等指针真正离开（mouseleave）后再恢复悬停交互。 */
+  let suppressHoverUntilLeave = false
   /** 拎起悬空帧状态（可见渲染层 XiaoXiRigCanvas 直接消费；PetCanvasRenderer 同步到旧 FSM）。 */
   const lifted = ref(false)
   /** 兼容保留：自由落点不再下坠，恒为 false。 */
@@ -176,18 +179,25 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     resetLiftState()
   }
   /**
-   * 拎起松手后定格在当前落点（支持网页任意高度自由悬浮）：
+   * 拎起松手后定格在当前落点：
    * - 钳制在当前视口内（含顶部与左右边界）；
-   * - 巡逻模式把落点设为新的水平巡逻轨道高度，继续在落点高度水平散步；
-   * - 自由模式 / 巡逻模式都同步本体站位记忆，刷新或退出散步后保留本次拖放位置；
-   * - prefers-reduced-motion 仅跳过微回弹，不改变最终落点。
+   * - 巡逻模式：保持松手 x/y，进入 IDLE 后在该位置继续自主散步（页面任意高度均可，不吸回底部）；
+   * - 自由模式：保持自由落点站位（不吸附地面线）；
+   * - 均同步本体站位记忆，刷新或退出散步后保留本次拖放位置。
    */
   function settleLiftedInPlace(): void {
     const dropped = clampAssistantPosition(position.value, ctx.activeBounds(), viewport.value, 0)
     position.value = dropped
     if (base.patrolMode.value) {
-      base.setPatrolAnchor(dropped.x, dropped.y)
+      // 拖拽结束：保持松手 x 与任意高度，在当前位置继续散步，不吸回页面底部。
+      if (base.setPatrolAnchor) base.setPatrolAnchor(dropped.x, dropped.y)
+      else base.endDrag?.(dropped.x, dropped.y, { snapToGround: false })
       position.value = { x: base.x.value, y: base.y.value }
+    } else {
+      // 非巡逻模式保持自由落点站位（既有规则），仅结束 DRAG 并回到 IDLE；
+      // 自由站位允许贴视口边缘，不套用巡逻轨道的 12px 安全边距，因此保留 dropped 原值。
+      base.endDrag?.(dropped.x, dropped.y, { snapToGround: false })
+      position.value = dropped
     }
     ctx.savePosition(position.value)
     ctx.setLastEdgeY(null)
@@ -265,6 +275,10 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     state.dragStarted = true
     dragging.value = true
     // 拖拽/拎起为最高优先级打断（100）：接管自动动作与提醒/睡眠打断，松手落地后重新进入安静期。
+    // 进入拖拽即清理悬停暂停并屏蔽「松手瞬间指针仍在桌宠上」触发的 hover 暂停，保证松手先回 IDLE 吸附地面线。
+    leaveHoverState()
+    suppressHoverUntilLeave = true
+    base.beginDrag?.()
     behavior.interrupt({ kind: 'drag' })
     options.onDragStart?.()
     base.touch()
@@ -305,6 +319,8 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     dragState = null
     dragging.value = false
     pressed.value = false
+    // 兜底取消同样结束 DRAG 状态（保持当前站位、回 IDLE），避免状态机滞留在拖拽态。
+    base.endDrag?.()
     resetLiftState()
   }
 
@@ -429,6 +445,8 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
       viewport.value,
       0,
     )
+    // 拖拽中只同步位置到自主行为控制器（DRAG 状态冻结速度/步频），供快照与恢复锚点使用。
+    if (state.dragStarted) base.moveDrag?.(position.value.x, position.value.y)
   }
 
   /** 拖拽结束事件的公共形态（真实 PointerEvent 或兜底合成的取消信号）。 */
@@ -470,8 +488,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     behavior.resolveInterrupt('drag')
     base.touch()
     if (wasLifted && !edgeTab.value) {
-      // 松手 / pointercancel：停留在当前落点（网页任意高度自由悬浮），不坠回底部停靠栏；
-      // 巡逻模式下把落点设为新的水平散步高度，自由模式直接写入站位记忆并恢复 idle。
+      // 松手 / pointercancel：停留在当前落点 x/y，不吸附任何底部轨道。
       settleLiftedInPlace()
       options.onDragEnd?.()
       if (event.type === 'pointerup') {
@@ -501,7 +518,13 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
         )
         position.value = dropped
         if (base.patrolMode.value) {
-          base.setPatrolAnchor(dropped.x, dropped.y)
+          // 拖拽松手：保持落点 x/y，在任意高度继续自主散步，不贴底。
+          if (base.setPatrolAnchor) base.setPatrolAnchor(dropped.x, dropped.y)
+          else base.endDrag?.(dropped.x, dropped.y, { snapToGround: false })
+          position.value = { x: base.x.value, y: base.y.value }
+        } else {
+          // 非巡逻模式同样需要结束控制器 DRAG 状态并回到 IDLE。
+          base.endDrag?.(dropped.x, dropped.y, { snapToGround: false })
           position.value = { x: base.x.value, y: base.y.value }
         }
         ctx.savePosition(position.value)
@@ -735,6 +758,11 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
       hovering.value = false
       return
     }
+    // 拖拽刚结束、指针仍停留在桌宠上：保持 IDLE + 地面吸附，不立即进入悬停暂停；离开后恢复。
+    if (suppressHoverUntilLeave) {
+      hovering.value = false
+      return
+    }
     hovering.value = true
     // 悬停属于「点击互动」级高优先级打断：打断自动闲置动作与安静期，避免悬停期间抽动作。
     behavior.interrupt({ kind: 'click' })
@@ -747,6 +775,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     if (hoverText !== null) bubbles.say('hover', hoverText, ASSISTANT_HOVER_BUBBLE_MS)
   }
   function onHoverEnd(): void {
+    suppressHoverUntilLeave = false
     hovering.value = false
     if (edgeTab.value) return
     // 移开后结束互动打断，重新进入 8–20s 安静期。
@@ -772,6 +801,7 @@ export function createPetPointer(ctx: PetPointerContext): PetPointerApi {
     hovering.value = false
     clearHoverLeaveTimer()
     hoverPatrolHold.value = false
+    suppressHoverUntilLeave = false
   }
 
   function dispose(): void {

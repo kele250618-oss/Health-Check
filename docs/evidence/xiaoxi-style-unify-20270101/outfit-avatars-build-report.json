@@ -1,0 +1,320 @@
+{
+  "canvas": 512,
+  "maskDiameter": 464,
+  "packs": {
+    "sport": {
+      "idle": {
+        "headWidth": 86,
+        "contentHeight": 175,
+        "cropSide": 117,
+        "cropTop": 4,
+        "cropLeft": 40,
+        "opaquePixels": 117452,
+        "opaqueRatioInDisc": 0.6938,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_1 正面睁眼",
+        "bytes": 242636,
+        "sha256_12": "0d4dc0cddac1"
+      },
+      "happy": {
+        "headWidth": 162,
+        "contentHeight": 318,
+        "cropSide": 220,
+        "cropTop": 110,
+        "cropLeft": -5,
+        "opaquePixels": 122649,
+        "opaqueRatioInDisc": 0.7245,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit wave_8f f4 挥手开心",
+        "bytes": 278937,
+        "sha256_12": "66031fca3752"
+      },
+      "remind": {
+        "headWidth": 92,
+        "contentHeight": 176,
+        "cropSide": 125,
+        "cropTop": 3,
+        "cropLeft": 38,
+        "opaquePixels": 119625,
+        "opaqueRatioInDisc": 0.7067,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas lifted_1 抬头警觉",
+        "bytes": 257279,
+        "sha256_12": "f2cf0ccb36bb"
+      },
+      "rest": {
+        "headWidth": 85,
+        "contentHeight": 173,
+        "cropSide": 116,
+        "cropTop": 7,
+        "cropLeft": 40,
+        "opaquePixels": 117549,
+        "opaqueRatioInDisc": 0.6944,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_3 闭眼休息",
+        "bytes": 232866,
+        "sha256_12": "7b67ed191694"
+      }
+    },
+    "training": {
+      "idle": {
+        "headWidth": 91,
+        "contentHeight": 176,
+        "cropSide": 124,
+        "cropTop": 3,
+        "cropLeft": 38,
+        "opaquePixels": 116266,
+        "opaqueRatioInDisc": 0.6868,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_1 正面睁眼",
+        "bytes": 242556,
+        "sha256_12": "f7472c333680"
+      },
+      "happy": {
+        "headWidth": 161,
+        "contentHeight": 317,
+        "cropSide": 219,
+        "cropTop": 110,
+        "cropLeft": -11,
+        "opaquePixels": 114764,
+        "opaqueRatioInDisc": 0.678,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit wave_8f f4 挥手开心",
+        "bytes": 249541,
+        "sha256_12": "9c9bb2ab5a5a"
+      },
+      "remind": {
+        "headWidth": 85,
+        "contentHeight": 176,
+        "cropSide": 116,
+        "cropTop": 4,
+        "cropLeft": 42,
+        "opaquePixels": 120316,
+        "opaqueRatioInDisc": 0.7108,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas lifted_1 抬头警觉",
+        "bytes": 248528,
+        "sha256_12": "d2e760f401c8"
+      },
+      "rest": {
+        "headWidth": 91,
+        "contentHeight": 176,
+        "cropSide": 124,
+        "cropTop": 3,
+        "cropLeft": 38,
+        "opaquePixels": 116266,
+        "opaqueRatioInDisc": 0.6868,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_3 闭眼休息",
+        "bytes": 232950,
+        "sha256_12": "fc11586631b9"
+      }
+    },
+    "review": {
+      "idle": {
+        "headWidth": 91,
+        "contentHeight": 176,
+        "cropSide": 124,
+        "cropTop": 3,
+        "cropLeft": 36,
+        "opaquePixels": 116194,
+        "opaqueRatioInDisc": 0.6864,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_1 正面睁眼",
+        "bytes": 247820,
+        "sha256_12": "144ee007e7e2"
+      },
+      "happy": {
+        "headWidth": 162,
+        "contentHeight": 319,
+        "cropSide": 220,
+        "cropTop": 109,
+        "cropLeft": -5,
+        "opaquePixels": 122578,
+        "opaqueRatioInDisc": 0.7241,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit wave_8f f4 挥手开心",
+        "bytes": 288245,
+        "sha256_12": "661181fb5eba"
+      },
+      "remind": {
+        "headWidth": 89,
+        "contentHeight": 176,
+        "cropSide": 121,
+        "cropTop": 3,
+        "cropLeft": 39,
+        "opaquePixels": 122277,
+        "opaqueRatioInDisc": 0.7223,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas lifted_1 抬头警觉",
+        "bytes": 260736,
+        "sha256_12": "56b5e460a60d"
+      },
+      "rest": {
+        "headWidth": 91,
+        "contentHeight": 176,
+        "cropSide": 124,
+        "cropTop": 3,
+        "cropLeft": 36,
+        "opaquePixels": 116194,
+        "opaqueRatioInDisc": 0.6864,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_3 闭眼休息",
+        "bytes": 241107,
+        "sha256_12": "dbb391dfb5ed"
+      }
+    },
+    "rest": {
+      "idle": {
+        "headWidth": 91,
+        "contentHeight": 176,
+        "cropSide": 124,
+        "cropTop": 3,
+        "cropLeft": 38,
+        "opaquePixels": 116361,
+        "opaqueRatioInDisc": 0.6874,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_1 正面睁眼",
+        "bytes": 240428,
+        "sha256_12": "8353cac5f7f6"
+      },
+      "happy": {
+        "headWidth": 162,
+        "contentHeight": 318,
+        "cropSide": 220,
+        "cropTop": 110,
+        "cropLeft": -5,
+        "opaquePixels": 122644,
+        "opaqueRatioInDisc": 0.7245,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit wave_8f f4 挥手开心",
+        "bytes": 277740,
+        "sha256_12": "7721a114cdb7"
+      },
+      "remind": {
+        "headWidth": 86,
+        "contentHeight": 176,
+        "cropSide": 117,
+        "cropTop": 3,
+        "cropLeft": 42,
+        "opaquePixels": 119950,
+        "opaqueRatioInDisc": 0.7086,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas lifted_1 抬头警觉",
+        "bytes": 246701,
+        "sha256_12": "94fc78aa9463"
+      },
+      "rest": {
+        "headWidth": 91,
+        "contentHeight": 176,
+        "cropSide": 124,
+        "cropTop": 3,
+        "cropLeft": 38,
+        "opaquePixels": 116361,
+        "opaqueRatioInDisc": 0.6874,
+        "outsideMaxAlpha": 0,
+        "cornersAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "source": "outfit atlas idle_3 闭眼休息",
+        "bytes": 231031,
+        "sha256_12": "4f11af3c014d"
+      }
+    }
+  },
+  "sources": "outfit atlas idle_1/lifted_1/idle_3 + wave_<pack>_8f f4",
+  "preview": "outfit-avatars-preview.png"
+}

@@ -569,6 +569,30 @@ describe('PetBehaviorMachine：页面不可见暂停（pause / resume）', () =>
     machine.stop()
   })
 
+  it('打断期间暂停时可直接 resolve 对应打断并清除旧指令，恢复后进入安静期', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+    const { machine, actions } = createMachine({ rng: () => 0 })
+    machine.start()
+    machine.interrupt({ kind: 'sleep' })
+    expect(machine.currentDirective?.frame).toBe('sleep_pillow')
+    expect(actions).toHaveLength(1)
+    expect(machine.pause()).toBe(true)
+    expect(machine.resolveInterrupt('sleep')).toBe(true)
+    expect(machine.stateValue).toBe('paused')
+    expect(machine.currentDirective).toBeNull()
+    expect(machine.currentInterruptKind).toBeNull()
+    expect(machine.resolveInterrupt('sleep')).toBe(false)
+    // 暂停期间不补播旧打断；恢复后只进入安静期再抽新动作。
+    vi.advanceTimersByTime(30_000)
+    expect(actions).toHaveLength(1)
+    expect(machine.resume()).toBe(true)
+    expect(machine.stateValue).toBe('quiet')
+    vi.advanceTimersByTime(PET_BEHAVIOR_QUIET_MIN_MS)
+    expect(actions).toHaveLength(2)
+    machine.stop()
+  })
+
   it('停止后不触发任何动作，start 可重新开始安静期', () => {
     vi.useFakeTimers()
     vi.setSystemTime(0)

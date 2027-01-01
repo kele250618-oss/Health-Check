@@ -1,10 +1,12 @@
 import {
   XIAO_XI_ACTION_FLOW_IDS,
+  preferredXiaoXiSheet,
   XIAO_XI_ACTION_LIBRARY,
   computeXiaoXiActionDrawRect,
   resolveXiaoXiActionFrameCalibration,
   resolveXiaoXiActionFrameRect,
   resolveXiaoXiActionSpriteUrl,
+  resolveXiaoXiActionVariant,
   type ResolvedXiaoXiActionFrameCalibration,
   type XiaoXiActionFlowConfig,
   type XiaoXiActionFlowId,
@@ -89,6 +91,7 @@ export interface XiaoXiActionRenderOptions {
       XiaoXiActionFlowConfig,
       | 'id'
       | 'visualHeightRatio'
+      | 'baselineY'
       | 'anchorOffsetX'
       | 'anchorOffsetY'
       | 'contentHeight'
@@ -97,6 +100,7 @@ export interface XiaoXiActionRenderOptions {
       | 'headCenterOffsetX'
       | 'frameCalibration'
       | 'outfitFrameCalibration'
+      | 'outfitVariants'
     >>
   frameIndex: number
   /** 场景落点（CSS px）：脚底锚点所在位置。 */
@@ -166,12 +170,12 @@ let actionImagesPromise: Promise<LoadedXiaoXiActionImages | null> | null = null
  */
 async function loadValidatedActionImage(
   sprite: string,
-  action: Pick<XiaoXiActionFlowConfig, 'frameWidth' | 'frameHeight' | 'frameCount'>,
+  action: Pick<XiaoXiActionFlowConfig, 'frameWidth' | 'frameHeight' | 'frameCount' | 'cols' | 'rows'>,
 ): Promise<HTMLImageElement | null> {
   const img = await loadHtmlImage(resolveXiaoXiActionSpriteUrl(sprite))
   if (!img) return null
-  const expectedWidth = action.frameWidth * action.frameCount
-  const expectedHeight = action.frameHeight
+  const expectedWidth = action.frameWidth * (action.cols ?? action.frameCount)
+  const expectedHeight = action.frameHeight * (action.rows ?? 1)
   if (img.naturalWidth !== expectedWidth || img.naturalHeight !== expectedHeight) return null
   if (typeof img.decode === 'function') {
     try {
@@ -183,6 +187,23 @@ async function loadValidatedActionImage(
   return img
 }
 
+const sheetCache = new Map<string, Promise<HTMLImageElement | null>>()
+export function loadOutfitActionSheet(
+  sheet: Pick<XiaoXiActionFlowConfig, 'frameWidth' | 'frameHeight' | 'frameCount' | 'cols' | 'rows'>,
+  sprite: string,
+): Promise<HTMLImageElement | null> {
+  if (import.meta.env.MODE === 'test') return Promise.resolve(null)
+  let pending = sheetCache.get(sprite)
+  if (!pending) {
+    const preferred = preferredXiaoXiSheet(sprite)
+    pending = loadValidatedActionImage(preferred, sheet).catch(() => null).then(image =>
+      image || preferred === sprite ? image : loadValidatedActionImage(sprite, sheet).catch(() => null),
+    )
+    sheetCache.set(sprite, pending)
+  }
+  return pending
+}
+
 export function loadXiaoXiActionImages(): Promise<LoadedXiaoXiActionImages | null> {
   if (import.meta.env.MODE === 'test') return Promise.resolve(null)
   if (actionImagesPromise) return actionImagesPromise
@@ -192,18 +213,30 @@ export function loadXiaoXiActionImages(): Promise<LoadedXiaoXiActionImages | nul
 
     await Promise.all(
       XIAO_XI_ACTION_FLOW_IDS.map(async (id) => {
+        // 多行提醒图随当前穿搭单独加载，不阻塞原有动作库。
+        if (id === 'remind') return
         const action = XIAO_XI_ACTION_LIBRARY[id] as XiaoXiActionFlowConfig
-        const [baseImage, loadedVariants] = await Promise.all([
-          loadValidatedActionImage(action.sprite, action),
+        const outfitSpriteEntries = Object.entries(action.outfitSprites ?? {}) as Array<[XiaoXiOutfitPackId, string]>
+        const outfitVariantEntries = Object.entries(action.outfitVariants ?? {}) as Array<[XiaoXiOutfitPackId, NonNullable<XiaoXiActionFlowConfig['outfitVariants']>[XiaoXiOutfitPackId]]>
+        const [baseImage, loadedLegacyVariants, loadedGeometryVariants] = await Promise.all([
+          loadOutfitActionSheet(action, action.sprite),
           Promise.all(
-            (Object.entries(action.outfitSprites ?? {}) as Array<[XiaoXiOutfitPackId, string]>).map(
+            outfitSpriteEntries.map(
               async ([outfitId, sprite]) => [outfitId, await loadValidatedActionImage(sprite, action)] as const,
             ),
+          ),
+          Promise.all(
+            outfitVariantEntries.map(async ([outfitId, variant]) => {
+              if (!variant) return [outfitId, null] as const
+              // 阶段 2/3 变体可能是不同格型（如 cheer 192×448 → 336×378），必须用合并后的几何校验尺寸。
+              const resolved = resolveXiaoXiActionVariant(action, outfitId)
+              return [outfitId, await loadOutfitActionSheet(resolved, variant.sprite)] as const
+            }),
           ),
         ])
         if (baseImage) images[id] = baseImage
         const variants: Partial<Record<XiaoXiOutfitPackId, HTMLImageElement>> = {}
-        for (const [outfitId, image] of loadedVariants) {
+        for (const [outfitId, image] of [...loadedLegacyVariants, ...loadedGeometryVariants]) {
           if (image) variants[outfitId] = image
         }
         if (Object.keys(variants).length) outfitImages[id] = variants
@@ -233,6 +266,27 @@ export function resolveLoadedXiaoXiActionImage(
     if (variant) return variant
   }
   return loaded.images?.[actionId] ?? null
+}
+
+/**
+ * 按行动流配置解析当前穿搭图片：
+ * 声明了 outfitVariants[outfitId]（阶段 2/3 新图集）或 wave 四套专图时，只接受该穿搭变体，
+ * 缺图返回 null 由画布回退同穿搭程序姿态/旧资源，绝不回退到其他穿搭的基础图造成串装。
+ */
+export function resolveLoadedXiaoXiActionImageForAction(
+  loaded: LoadedXiaoXiActionImages | null | undefined,
+  actionId: XiaoXiActionFlowId,
+  action: Pick<XiaoXiActionFlowConfig, 'outfitVariants'>,
+  outfitId?: string | null,
+): HTMLImageElement | null {
+  if (!loaded) return null
+  if (outfitId) {
+    const requiresOwnVariant = Boolean(action.outfitVariants?.[outfitId as XiaoXiOutfitPackId])
+    if (requiresOwnVariant || actionId === 'wave') {
+      return loaded.outfitImages?.[actionId]?.[outfitId as XiaoXiOutfitPackId] ?? null
+    }
+  }
+  return resolveLoadedXiaoXiActionImage(loaded, actionId, outfitId)
 }
 
 /** 仅测试使用：清空行动流图片加载缓存。 */
@@ -265,7 +319,10 @@ export function drawXiaoXiActionFrame(
   ctx: CanvasRenderingContext2D,
   options: XiaoXiActionRenderOptions,
 ): XiaoXiActionRenderResult {
-  const { image, action, frameIndex, anchor, visualSize, canvasPixelWidth, canvasPixelHeight, dpr } = options
+  const { image, frameIndex, anchor, visualSize, canvasPixelWidth, canvasPixelHeight, dpr } = options
+  const action = options.action.outfitVariants
+    ? resolveXiaoXiActionVariant(options.action as XiaoXiActionFlowConfig, options.outfitId)
+    : options.action as XiaoXiActionFlowConfig
   const pixelW = Math.max(1, Math.round(Number.isFinite(canvasPixelWidth) ? canvasPixelWidth : 0))
   const pixelH = Math.max(1, Math.round(Number.isFinite(canvasPixelHeight) ? canvasPixelHeight : 0))
   const safeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1
@@ -312,6 +369,10 @@ export function drawXiaoXiActionFrame(
   const ay = action.anchor?.y ?? 1
   const calibratedAnchorX = anchor.x + calibration.anchorOffsetX * scale
   const calibratedAnchorY = anchor.y + calibration.anchorOffsetY * scale
+  const hasExplicitBaseline = typeof action.baselineY === 'number' && Number.isFinite(action.baselineY) && action.baselineY > 0
+  const sourceFootY = hasExplicitBaseline
+    ? Math.min(action.frameHeight, action.baselineY as number)
+    : action.frameHeight * ay
 
   // L0 地面接触阴影：源素材为无阴影真透明 PNG，由 Canvas 补贴地接触阴影，与 4 套穿搭观感一致。
   if (shadowActive) {
@@ -338,7 +399,7 @@ export function drawXiaoXiActionFrame(
     source.sw,
     source.sh,
     -action.frameWidth * ax,
-    -action.frameHeight * ay,
+    -sourceFootY,
     action.frameWidth,
     action.frameHeight,
   )
@@ -370,5 +431,60 @@ export function drawXiaoXiActionFrame(
     appliedScale,
     calibration,
     layers: layerPlan,
+  }
+}
+
+/** 训练装招手透明区有零散低 alpha 像素。逐格保留与主体相连的抗锯齿边缘。 */
+export function clearDetachedWaveNoise(data: Uint8ClampedArray, width: number, height: number, cell: number): void {
+  // 源图存在 alpha=1 的底噪，会把游离点连接到主体。与素材验收使用同一阈值。
+  for (let i = 3; i < data.length; i += 4) if (data[i]! <= 10) data[i] = 0
+  const queue = new Uint32Array(cell * height)
+  const seen = new Uint8Array(width * height)
+  for (let left = 0; left < width; left += cell) {
+    const right = Math.min(left + cell, width)
+    for (let y = 0; y < height; y++) for (let x = left; x < right; x++) {
+      const p = y * width + x
+      const alpha = data[p * 4 + 3]!
+      if (!alpha || alpha > 64 || seen[p]) continue
+      let attached = false
+      let count = 1
+      queue[0] = p
+      seen[p] = 1
+      for (let head = 0; head < count; head++) {
+        const index = queue[head]!
+        const cx = index % width
+        const cy = Math.floor(index / width)
+        for (let row = Math.max(0, cy - 1); row <= Math.min(height - 1, cy + 1); row++) {
+          for (let col = Math.max(left, cx - 1); col <= Math.min(right - 1, cx + 1); col++) {
+            const n = row * width + col
+            const a = data[n * 4 + 3]!
+            if (a > 64) attached = true
+            else if (a && !seen[n]) {
+              seen[n] = 1
+              queue[count++] = n
+            }
+          }
+        }
+      }
+      if (!attached) for (let k = 0; k < count; k++) data[queue[k]! * 4 + 3] = 0
+    }
+  }
+}
+
+export function prepareTrainingWave(image: HTMLImageElement, cell: number): CanvasImageSource {
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return image
+    ctx.drawImage(image, 0, 0)
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    clearDetachedWaveNoise(pixels.data, canvas.width, canvas.height, cell)
+    ctx.putImageData(pixels, 0, 0)
+    return canvas
+  } catch {
+    // 跨域部署可能禁用像素读取，保留原图。
+    return image
   }
 }

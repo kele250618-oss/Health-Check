@@ -50,7 +50,7 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回 
   it('动作锁：播放中再次 play（同条或另一条）一律拒绝，不打断当前帧进度', () => {
     const { machine, events } = createMachine()
     expect(machine.play('neutral_wave')).toBe(true)
-    stepFor(machine, 250) // 250ms → neutral_wave 5fps 第 1 帧
+    stepFor(machine, 250) // 250ms → neutral_wave 4fps 第 1 帧
     expect(machine.currentFrameIndex).toBe(1)
     expect(machine.play('neutral_wave')).toBe(false)
     expect(machine.play('happy')).toBe(false)
@@ -67,20 +67,20 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回 
     expect(machine.currentState).toBe('idle')
   })
 
-  it('neutral_wave（5fps×4 帧，800ms）：帧序 0→1→2→3，播完自动回 idle 并进入 350ms 冷却', () => {
+  it('neutral_wave（4fps×4 帧，1000ms）：帧序 0→1→2→3，播完自动回 idle 并进入 350ms 冷却', () => {
     const { machine, events } = createMachine()
     expect(machine.play('neutral_wave')).toBe(true)
     const seen: number[] = []
-    for (let elapsed = 0; elapsed < 800; elapsed += 50) {
+    for (let elapsed = 0; elapsed < 1000; elapsed += 50) {
       seen.push(machine.update(50).frameIndex)
     }
-    // 每步 50ms：t=50..150 → 0，200..350 → 1，400..550 → 2，600..750 → 3，t=800 完成回 idle
-    expect(seen).toHaveLength(16)
-    expect(new Set(seen.slice(0, 3))).toEqual(new Set([0]))
-    expect(new Set(seen.slice(3, 7))).toEqual(new Set([1]))
-    expect(new Set(seen.slice(7, 11))).toEqual(new Set([2]))
-    expect(new Set(seen.slice(11, 15))).toEqual(new Set([3]))
-    // 16 × 50ms = 800ms，最后一步触发完成并回到 idle
+    // 每步 50ms：t=50..200 → 0，250..450 → 1，500..700 → 2，750..950 → 3，t=1000 完成回 idle
+    expect(seen).toHaveLength(20)
+    expect(new Set(seen.slice(0, 4))).toEqual(new Set([0]))
+    expect(new Set(seen.slice(4, 9))).toEqual(new Set([1]))
+    expect(new Set(seen.slice(9, 14))).toEqual(new Set([2]))
+    expect(new Set(seen.slice(14, 19))).toEqual(new Set([3]))
+    // 20 × 50ms = 1000ms，最后一步触发完成并回到 idle
     const done = machine.snapshot
     expect(done).toMatchObject({ state: 'idle', actionId: null, frameIndex: 0, playing: false, progress: 0 })
     expect(done.cooldownRemainingMs).toBe(350)
@@ -88,13 +88,13 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回 
     expect(events).toContain('state:neutral_wave->idle')
   })
 
-  it('happy（6fps×4 帧，666.7ms）：播放完回 idle，冷却期内拒绝再触发，冷却结束后可再次触发', () => {
+  it('happy（4fps×4 帧，1000ms）：播放完回 idle，冷却期内拒绝再触发，冷却结束后可再次触发', () => {
     const { machine, events } = createMachine()
     expect(machine.play('happy')).toBe(true)
-    const mid = stepFor(machine, 350, 50)
+    const mid = stepFor(machine, 500, 50)
     expect(mid.playing).toBe(true)
-    expect(mid.frameIndex).toBe(2) // 350ms × 6fps = 2.1 → 第 2 帧
-    const done = stepFor(machine, 350, 50) // 累计 700ms ≥ 666.7ms
+    expect(mid.frameIndex).toBe(2) // 500ms × 4fps = 2 → 第 2 帧
+    const done = stepFor(machine, 500, 50) // 累计 1000ms 完成
     expect(done).toMatchObject({ state: 'idle', actionId: null, playing: false })
     expect(done.cooldownRemainingMs).toBe(350)
     expect(events).toContain('complete:happy->idle')
@@ -112,7 +112,7 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回 
     expect(machine.currentState).toBe('neutral_wave')
   })
 
-  it('sad（4fps×4 帧，1000ms）：帧序 0→1→2→3 单调无倒帧，播完自动回 idle；angry_pout（5fps）同样播完回 idle', () => {
+  it('sad（4fps×4 帧，1000ms）：帧序 0→1→2→3 单调无倒帧，播完自动回 idle；angry_pout（4fps）同样播完回 idle', () => {
     const { machine, events } = createMachine()
     expect(machine.play('sad')).toBe(true)
     const seen: number[] = []
@@ -131,7 +131,7 @@ describe('小析行动流状态机（动作锁 / 冷却 / dt 钳制 / 播完回 
 
     stepFor(machine, 350, 50) // 冷却结束
     expect(machine.play('angry_pout')).toBe(true)
-    const angryDone = stepFor(machine, 800, 50)
+    const angryDone = stepFor(machine, 1000, 50)
     expect(angryDone).toMatchObject({ state: 'idle', actionId: null, playing: false })
     expect(events).toContain('complete:angry_pout->idle')
   })

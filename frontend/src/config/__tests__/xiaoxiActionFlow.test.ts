@@ -1,3 +1,4 @@
+import { XIAO_XI_REMIND, XIAO_XI_WAVE_TRANSITION, waveTransitionFrame } from '@/config/xiaoxiActionFlow'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -28,6 +29,7 @@ import {
   resolveXiaoXiActionSpriteUrl,
   resolveXiaoXiActionTotalDurationMs,
   resolveXiaoXiActionTransitionMs,
+  resolveXiaoXiActionVariant,
   resolveXiaoXiActionVisualHeightRatio,
   resolveXiaoXiHeadpatVisualHeightRatio,
   validateXiaoXiActionLibrary,
@@ -49,15 +51,15 @@ function readPngIhdr(path: string): { width: number; height: number; bitDepth: n
 }
 
 function resolveSpritePath(sprite: string): string {
-  return resolve(PUBLIC_ROOT, sprite.replace(/^\.\//, ''))
+  return resolve(PUBLIC_ROOT, sprite.replace(/^\.?\//, ''))
 }
 
 describe('小析行动流库：动作配置与角色资源清单', () => {
-  it('注册六条行动流 neutral_wave / happy / angry_pout / sad / wave / cheer，字段与需求完全一致', () => {
-    expect(XIAO_XI_ACTION_FLOW_IDS).toEqual(['neutral_wave', 'happy', 'angry_pout', 'sad', 'wave', 'cheer'])
-    expect(XIAO_XI_ACTION_LIBRARY_LIST.map((item) => item.id)).toEqual(['neutral_wave', 'happy', 'angry_pout', 'sad', 'wave', 'cheer'])
+  it('注册七条行动流 neutral_wave / happy / angry_pout / sad / wave / focus / cheer 与 remind，字段与需求完全一致', () => {
+    expect(XIAO_XI_ACTION_FLOW_IDS).toEqual(['neutral_wave', 'happy', 'angry_pout', 'sad', 'wave', 'focus', 'cheer', 'remind'])
+    expect(XIAO_XI_ACTION_LIBRARY_LIST.map((item) => item.id)).toEqual(['neutral_wave', 'happy', 'angry_pout', 'sad', 'wave', 'focus', 'cheer', 'remind'])
 
-    expect(XIAO_XI_ACTION_LIBRARY.neutral_wave).toEqual({
+    expect(XIAO_XI_ACTION_LIBRARY.neutral_wave).toMatchObject({
       id: 'neutral_wave',
       label: '轻柔招呼',
       sprite: './characters/xiaoxi/actions/neutral_wave_4f.png',
@@ -70,14 +72,14 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       frameWidth: 336,
       frameHeight: 756,
       frameCount: 4,
-      fps: 5,
+      fps: 4,
       loop: false,
       anchor: { x: 0.5, y: 1.0 },
       nextState: 'idle',
       tags: ['idle', 'wave', 'joy'],
     })
 
-    expect(XIAO_XI_ACTION_LIBRARY.happy).toEqual({
+    expect(XIAO_XI_ACTION_LIBRARY.happy).toMatchObject({
       id: 'happy',
       label: '开心喜乐',
       sprite: './characters/xiaoxi/actions/happy_4f.png',
@@ -90,14 +92,14 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       frameWidth: 336,
       frameHeight: 756,
       frameCount: 4,
-      fps: 6,
+      fps: 4,
       loop: false,
       anchor: { x: 0.5, y: 1.0 },
       nextState: 'idle',
       tags: ['emotion', 'happy', 'joy', 'cheer', '喜', '乐'],
     })
 
-    expect(XIAO_XI_ACTION_LIBRARY.angry_pout).toEqual({
+    expect(XIAO_XI_ACTION_LIBRARY.angry_pout).toMatchObject({
       id: 'angry_pout',
       label: '认真提醒（可爱生气）',
       sprite: './characters/xiaoxi/actions/angry_pout_4f.png',
@@ -110,14 +112,14 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       frameWidth: 336,
       frameHeight: 756,
       frameCount: 4,
-      fps: 5,
+      fps: 4,
       loop: false,
       anchor: { x: 0.5, y: 1.0 },
       nextState: 'idle',
       tags: ['emotion', 'angry', 'remind', 'pout', '怒'],
     })
 
-    expect(XIAO_XI_ACTION_LIBRARY.sad).toEqual({
+    expect(XIAO_XI_ACTION_LIBRARY.sad).toMatchObject({
       id: 'sad',
       label: '低落难过',
       sprite: './characters/xiaoxi/actions/sad_4f.png',
@@ -156,7 +158,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       frameWidth: 192,
       frameHeight: 448,
       frameCount: 8,
-      fps: 8,
+      fps: 6,
       loop: false,
       anchor: { x: 0.5, y: 1.0 },
       nextState: 'idle',
@@ -183,7 +185,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       }
     }
 
-    expect(XIAO_XI_ACTION_LIBRARY.cheer).toEqual({
+    expect(XIAO_XI_ACTION_LIBRARY.cheer).toMatchObject({
       id: 'cheer',
       label: '元气应援',
       sprite: './characters/xiaoxi/actions/cheer_8f.png',
@@ -196,7 +198,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       frameWidth: 192,
       frameHeight: 448,
       frameCount: 8,
-      fps: 8,
+      fps: 1000 / 180,
       loop: false,
       anchor: { x: 0.5, y: 1.0 },
       nextState: 'idle',
@@ -213,10 +215,12 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
     expect(isXiaoXiActionFlowId('wave')).toBe(true)
     expect(isXiaoXiActionFlowId('cheer')).toBe(true)
     expect(isXiaoXiActionFlowId('walk')).toBe(false)
-    expect(getXiaoXiActionFlow('happy')?.fps).toBe(6)
+    expect(getXiaoXiActionFlow('happy')?.fps).toBe(4)
     expect(getXiaoXiActionFlow('sad')?.fps).toBe(4)
     expect(getXiaoXiActionFlow('wave')?.frameCount).toBe(8)
+    expect(getXiaoXiActionFlow('wave')?.fps).toBe(6)
     expect(getXiaoXiActionFlow('cheer')?.frameCount).toBe(8)
+    expect(getXiaoXiActionFlow('cheer')?.fps).toBeCloseTo(1000 / 180, 10)
     expect(getXiaoXiActionFlow('cheer')?.loop).toBe(false)
     expect(getXiaoXiActionFlow('unknown')).toBeNull()
     expect(validateXiaoXiActionLibrary()).toEqual([])
@@ -246,9 +250,22 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       // PNG color type 6 = 真透明 RGBA（非索引色/无 alpha 假透明）
       expect(ihdr.colorType).toBe(6)
       // 整图 = 横向 frameCount 格等宽等高，无多余边距/跨格混排
-      expect(ihdr.width).toBe(action.frameWidth * action.frameCount)
-      expect(ihdr.height).toBe(action.frameHeight)
-      expect(ihdr.width / action.frameCount).toBe(action.frameWidth)
+      expect(ihdr.width).toBe(action.frameWidth * (action.cols ?? action.frameCount))
+      expect(ihdr.height).toBe(action.frameHeight * (action.rows ?? 1))
+      expect(ihdr.width / (action.cols ?? action.frameCount)).toBe(action.frameWidth)
+
+      // 阶段 2/3 穿搭专属变体：存在、8bit RGBA，尺寸与合并后的有效几何一致。
+      for (const [outfitId, variant] of Object.entries(action.outfitVariants ?? {})) {
+        if (!variant) continue
+        const variantPath = resolveSpritePath(variant.sprite)
+        expect(existsSync(variantPath), `${action.id}.${outfitId} sprite missing`).toBe(true)
+        const variantIhdr = readPngIhdr(variantPath)
+        expect(variantIhdr.bitDepth).toBe(8)
+        expect(variantIhdr.colorType).toBe(6)
+        const effective = resolveXiaoXiActionVariant(action, outfitId)
+        expect(variantIhdr.width).toBe(effective.frameWidth * (effective.cols ?? effective.frameCount))
+        expect(variantIhdr.height).toBe(effective.frameHeight * (effective.rows ?? 1))
+      }
     }
 
     // 行动流按服装变体（outfitSprites）：必须与基础 sprite 同规格（8 帧 192×448 RGBA）
@@ -278,12 +295,13 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       './characters/xiaoxi/actions/wave_training_8f.png',
       './characters/xiaoxi/actions/wave_review_8f.png',
       './characters/xiaoxi/actions/wave_rest_8f.png',
+      ...Object.values(XIAO_XI_WAVE_TRANSITION.outfitSprites),
     ])
   })
 
-  it('严格按单格横向切片：每格 sx = 帧号 × frameWidth，越界夹紧不跨格', () => {
+  it('按行优先切片，越界夹紧不跨格', () => {
     for (const action of XIAO_XI_ACTION_LIBRARY_LIST) {
-      const expectedSx = Array.from({ length: action.frameCount }, (_, index) => index * action.frameWidth)
+      const expectedSx = Array.from({ length: action.frameCount }, (_, index) => (index % (action.cols ?? action.frameCount)) * action.frameWidth)
       const rects = Array.from({ length: action.frameCount }, (_, index) =>
         resolveXiaoXiActionFrameRect(action, index),
       )
@@ -292,7 +310,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
         expectedSx.map((sx) => sx + action.frameWidth / 2),
       )
       for (const rect of rects) {
-        expect(rect.sy).toBe(0)
+        expect(rect.sy).toBe(Math.floor(rect.frameIndex / (action.cols ?? action.frameCount)) * action.frameHeight)
         expect(rect.sw).toBe(action.frameWidth)
         expect(rect.sh).toBe(action.frameHeight)
         expect(rect.sx + rect.sw).toBeLessThanOrEqual(action.frameWidth * action.frameCount)
@@ -300,7 +318,7 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       // 越界下标夹紧到首/末帧，绝不采样到相邻格或画布外
       expect(resolveXiaoXiActionFrameRect(action, -3).frameIndex).toBe(0)
       expect(resolveXiaoXiActionFrameRect(action, 99)).toMatchObject({
-        sx: (action.frameCount - 1) * action.frameWidth,
+        sx: ((action.cols ?? action.frameCount) - 1) * action.frameWidth,
         sw: action.frameWidth,
         frameIndex: action.frameCount - 1,
       })
@@ -316,9 +334,12 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       const ratio = action.visualHeightRatio ?? XIAO_XI_ACTION_VISUAL_HEIGHT_RATIO
       expect(draw.height).toBeCloseTo(visualSize * ratio, 6)
       expect(draw.width / draw.height).toBeCloseTo(action.frameWidth / action.frameHeight, 10)
-      // 底边中心 = 场景落点（脚底对齐地面基线）
+      // 底边中心 = 场景落点（脚底对齐地面基线）；显式 baselineY（如 714 / 369）时按基线行对齐。
       expect(draw.left + draw.width * 0.5).toBeCloseTo(anchor.x, 6)
-      expect(draw.top + draw.height * 1.0).toBeCloseTo(anchor.y, 6)
+      expect(draw.top + (action.baselineY ?? action.frameHeight) * draw.scale).toBeCloseTo(anchor.y, 6)
+      if (action.baselineY === undefined) {
+        expect(draw.top + draw.height * 1.0).toBeCloseTo(anchor.y, 6)
+      }
       expect(draw.footBaselineY).toBeCloseTo(anchor.y, 6)
       // 同比例：scale 同时作用于源格宽高
       expect(draw.scale).toBeCloseTo(draw.width / action.frameWidth, 10)
@@ -327,53 +348,53 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
     }
   })
 
-  it('帧时长/帧序：neutral_wave 5fps→800ms、happy 6fps→666.7ms、angry_pout 5fps→800ms、sad 4fps→1000ms、wave 8fps×8→1000ms、cheer 8fps 单次，非循环夹紧末帧', () => {
-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(800, 6)
-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.happy)).toBeCloseTo(4000 / 6, 6)
-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.angry_pout)).toBeCloseTo(800, 6)
+  it('帧时长/帧序：4 帧情绪动作均 4fps→1000ms、wave 6fps×8→约1333ms、cheer 180ms/帧→1440ms，非循环夹紧末帧', () => {
+    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(1000, 6)
+    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.happy)).toBeCloseTo(1000, 6)
+    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.angry_pout)).toBeCloseTo(1000, 6)
     expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.sad)).toBeCloseTo(1000, 6)
-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.wave)).toBeCloseTo(1000, 6)
-    // cheer 8 帧播完结束
-    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.cheer)).toBe(1000)
+    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.wave)).toBeCloseTo(8000 / 6, 6)
+    // cheer 8 帧 × 180ms 播完结束
+    expect(resolveXiaoXiActionDurationMs(XIAO_XI_ACTION_LIBRARY.cheer)).toBeCloseTo(1440, 6)
     expect(resolveXiaoXiActionDurationMs({ frameCount: 4, fps: 8, loop: true })).toBeNull()
 
+    // 4fps：每帧 250ms
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 0)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 199)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 200)).toBe(1)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 400)).toBe(2)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 600)).toBe(3)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 249)).toBe(0)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 250)).toBe(1)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 500)).toBe(2)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 750)).toBe(3)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.neutral_wave, 5000)).toBe(3)
 
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 0)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 166)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 167)).toBe(1)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 500)).toBe(3)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 666.7)).toBe(3)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 249)).toBe(0)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 250)).toBe(1)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 500)).toBe(2)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 750)).toBe(3)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.happy, 9999)).toBe(3)
 
-    // sad 4fps：每帧 250ms
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 0)).toBe(0)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 249)).toBe(0)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 250)).toBe(1)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 750)).toBe(3)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.sad, 9999)).toBe(3)
 
-    // wave 8fps：每帧 125ms，8 帧共 1000ms
+    // wave 6fps：每帧约 166.7ms，8 帧共约 1333ms
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 0)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 124)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 125)).toBe(1)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 875)).toBe(7)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1000)).toBe(7)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 166)).toBe(0)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 167)).toBe(1)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1166)).toBe(6)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1167)).toBe(7)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 1333)).toBe(7)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.wave, 9999)).toBe(7)
 
-    // cheer 8fps 单次：每帧 125ms，1000ms 后夹紧末帧
+    // cheer 180ms/帧 单次：180ms 切换，1440ms 后夹紧末帧
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 0)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 124)).toBe(0)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 125)).toBe(1)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 875)).toBe(7)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1000)).toBe(7)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1125)).toBe(7)
-    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1999)).toBe(7)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 179)).toBe(0)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 181)).toBe(1)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1259)).toBe(6)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1260)).toBe(7)
+    expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 1440)).toBe(7)
     expect(resolveXiaoXiActionFrameIndex(XIAO_XI_ACTION_LIBRARY.cheer, 2000)).toBe(7)
   })
 
@@ -387,7 +408,9 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
       angry_pout: 637,
       sad: 655,
       wave: 317,
+      focus: 340,
       cheer: 344,
+      remind: 340,
     }
     for (const action of XIAO_XI_ACTION_LIBRARY_LIST) {
       const contentH = standingContentHeight[action.id]
@@ -467,15 +490,15 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
     expect(calibrated.footBaselineY - base.footBaselineY).toBeCloseTo(sport4.anchorOffsetY * base.scale, 8)
   })
 
-  it('idle→wave 过渡缓冲：110ms（90–120 区间）+ 8 帧 1000ms 总时长 1110ms', () => {
+  it('idle→wave 过渡缓冲：110ms（90–120 区间）+ 8 帧 6fps 约 1333ms 加收手共约 1553ms', () => {
     const wave = XIAO_XI_ACTION_LIBRARY.wave
     expect(XIAO_XI_WAVE_TRANSITION_MS).toBe(110)
     expect(resolveXiaoXiActionTransitionMs(wave)).toBe(110)
-    expect(resolveXiaoXiActionDurationMs(wave)).toBeCloseTo(1000, 6)
-    expect(resolveXiaoXiActionTotalDurationMs(wave)).toBeCloseTo(1110, 6)
+    expect(resolveXiaoXiActionDurationMs(wave)).toBeCloseTo(8000 / 6, 6)
+    expect(resolveXiaoXiActionTotalDurationMs(wave)).toBeCloseTo(8000 / 6 + 220, 6)
     // 无过渡动作不受影响
     expect(resolveXiaoXiActionTransitionMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBe(0)
-    expect(resolveXiaoXiActionTotalDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(800, 6)
+    expect(resolveXiaoXiActionTotalDurationMs(XIAO_XI_ACTION_LIBRARY.neutral_wave)).toBeCloseTo(1000, 6)
     // 配置校验拦截越界过渡时长与长度不匹配的逐帧校准
     const bad = {
       broken: {
@@ -523,4 +546,19 @@ describe('小析行动流库：动作配置与角色资源清单', () => {
     expect(errors.some((msg) => msg.includes('nextState'))).toBe(true)
     expect(errors.some((msg) => msg.includes('layout'))).toBe(true)
   })
+})
+
+it('四套提醒与招手过渡 PNG 的网格、透明通道和两段时序正确', () => {
+  for (const sheet of [XIAO_XI_REMIND, XIAO_XI_WAVE_TRANSITION]) {
+    expect(Object.keys(sheet.outfitSprites).sort()).toEqual(['rest', 'review', 'sport', 'training'])
+    for (const sprite of Object.values(sheet.outfitSprites)) {
+      expect(readPngIhdr(resolveSpritePath(sprite))).toEqual({
+        width: sheet.cols * sheet.cellWidth, height: sheet.rows * sheet.cellHeight, bitDepth: 8, colorType: 6,
+      })
+    }
+  }
+  expect(resolveXiaoXiActionFrameRect(XIAO_XI_REMIND, 4)).toMatchObject({ sx: 0, sy: 378 })
+  expect(resolveXiaoXiActionFrameRect(XIAO_XI_REMIND, 7)).toMatchObject({ sx: 1008, sy: 378 })
+  expect([329, 330, 549, 550].map(ms => resolveXiaoXiActionFrameIndex(XIAO_XI_REMIND, ms))).toEqual([2, 3, 3, 4])
+  expect([0, 109, 110, 1443, 1444, 1553, 1554].map(waveTransitionFrame)).toEqual([0, 0, null, null, 1, 1, null])
 })
