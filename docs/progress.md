@@ -4756,3 +4756,49 @@ Edge 虚构会话实测手动模式与预设都在约 10 秒自动归边。XiaoX
 - **需求**：训练计划页顶部「当前已有生效中的训练计划…」「已按教师审核通过的训练指南自动带入…」以及计划卡片内「训练指南来源」等大块黄/蓝说明条与右上角「页面说明」的简洁问号下划线链接风格不一致。
 - **实现**：`StudentGrowthPlan.vue` 将上述非报错说明改为 `PageHelpTip` 同款组件：顶部新增右对齐 `.plan-help-bar`，显示「当前计划说明」「指南预填说明」两个带 `?` 的下划线帮助链接；计划卡片标题下改为「训练指南来源 #N」帮助链接；预览结果内「已按训练指南 #N 生成预览」同样改为帮助链接，悬浮显示复核教师、运动类型/强度/安全提示或预填摘要。原有预填拦截错误、关注项目不可用警示、计划状态警示/冲突提示等仍需显性提醒的条目保留警示条。`PageHelpTip.vue` 设置 `inheritAttrs: false` 将外部 class 合并到按钮，并为多行悬浮内容增加 `white-space: pre-line`。同步更新 `StudentGrowthPlan.test.ts` 断言改为校验帮助链接文本与 `aria-label` 悬浮全文。
 - **测试与验收**：typecheck 通过；`StudentGrowthPlan.test.ts`、`StudentExtTraining.test.ts`、`StudentGrowthProfile.test.ts`、`PageHeader.test.ts` 共 42/42 通过；`npm run build` 通过。Edge headless 真实登录 student_a 在周计划页实测：顶部已无黄/蓝说明大块，`页面说明` 下方右对齐显示同款「当前计划说明」「指南预填说明」；悬浮「指南预填说明」显示两段预填/自动排期说明；打开带指南来源的 2027-02-08 计划后卡片显示「训练指南来源 #10」，悬浮显示复核教师、训练类型/强度与安全提示多行内容；无控制台报错。截图 `docs/evidence/student-plan-help-style-top-20270102.png`、`student-plan-help-style-prefill-tip-20270102.png`、`student-plan-help-style-source-tip-20270102.png`。未改后端/数据库，未提交、未推送。
+## 2027-01-02 小析助手示例问题收纳不再拉伸对话容器（未提交）
+
+- **成因**：空闲态点击示例问题收纳箭头后，`XiaoXiAssistant.vue` 通过 `chatSamplesCompensation` 把示例条实测高度（约 89px）补给底部对话容器，`chatDockDisplayHeight = 112 + 89 = 201px`，导致容器被拉高，历史对话标题与输入框之间出现大块空白。
+- **实现**：移除 `chatSamplesCompensation`、`chatSamplesSlotHeight`、`measureChatSamplesSlot` 及拖拽高度中的示例条补偿；`chatDockDisplayHeight` 只取受最大高度约束后的 `chatDockBaseHeight`。空闲态点击示例问题标题行或历史对话标题旁的折叠箭头，只切换 `.xiaoxi-chat-samples` 显隐，对话容器保持原高度（默认 112px）；删除 `.xiaoxi-chat--compact.xiaoxi-chat--samples-hidden` 的顶部对齐覆盖，让收纳前后标题都保持紧凑垂直居中。对话展开态（提问/思考/回复/回看历史）仍按可用空间占满问候区以下区域，展开态切换示例条时照常让出/回收高度。
+- **测试与验收**：`XiaoXiAssistant.test.ts` 更新收纳用例断言收起后仍为 112px（`aria-valuenow=112`）、再次展开和从标题旁箭头收起均保持 112px，95/95 通过；`npm run typecheck`、`npm run build` 通过。启动本地项目后用 Edge headless 真实登录 `student_a` 在 1440×900、1280×720 实测：收纳前后及重新展开后对话容器均 112px，`body.bottom` 与 `dock.top` 间距 0px，无布局空白；截图 `docs/evidence/xiaoxi-samples-collapse-no-stretch-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 外出就餐食材列表每页 5 条且右侧餐盘容器与左侧等高滚动（未提交）
+
+- **需求**：外出就餐页左侧食材列表固定展示 5 条食材信息；右侧「这一餐（校外 / 自选）」容器高度与左侧一致，已选食物过多时在右侧容器内部滚动。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 将外出食材分页默认每页条数由 6 调整为 5（可选 5/10/20 条/页）；`.outside-grid` 改为 `align-items: stretch`，由左侧 `.outside-list`（5 张食物卡片 + 分页条）决定网格行高；右侧 `.outside-tray` 移除 `hc-card--padded` 与 sticky，新增绝对定位铺满卡片的内部滚动容器 `.outside-tray__scroll`（内边距 20px 24px、`overflow-y: auto`、独立 8px 滚动条、聚焦描边，内容含标题、已选食物、合计与提示），使其不撑高网格且超长时在卡片内部滚动；≤960px 堆叠布局改为 `position: static` 并限制最大高度 520px 内部滚动，≤768px 内边距降为 16px。
+- **测试与验收**：`StudentGrowthMeals.test.ts` 新增「每页展示 5 条、右侧使用独立滚动容器且分页后剩 2 条」用例，文件 **7/7 通过**；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 在 1440×900、1280×720 实测：首页 5 条食物、分页显示「5条/页」；空餐盘与加入 8 项食物后，左侧 `.outside-list` 与右侧 `.outside-tray` 高度均严格相等（861.1px = 861.1px）；加满 8 项后滚动容器 `overflowY=auto`，1440 下 `clientHeight=859 / scrollHeight=1328` 可滚至底部 `scrollTop=469`，1280 下 `scrollHeight=1482 / scrollTop=623`；截图 `docs/evidence/meals-outside-5-per-page-20270102.png`、`meals-outside-tray-scroll-20270102.png`、`meals-outside-tray-scroll-bottom-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 外出就餐右侧餐盘热量合计改为悬底固定（未提交）
+
+- **需求**：外出就餐页右侧「这一餐（校外 / 自选）」中「本餐合计」热量统计需固定在卡片底部，不随已选食物列表的滚动条滚走。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 将右侧 `.outside-tray__scroll` 拆为 `.outside-tray__inner`（绝对定位铺满卡片、纵向 flex）：`.outside-tray__head` 固定顶部，`.outside-tray__body` 承载已选食物列表/空状态并单独纵向滚动（`flex: 1 1 0; min-height: 0; overflow-y: auto`），`.outside-tray__footer` 固定在底部，包含本餐合计热量、过敏原警示、用自由查询核对按钮与说明；≤960px 堆叠时 inner 改静态定位并限制最大高度 520px、body 改 `flex: 1 1 auto`，≤768px 三区左右内边距改为 16px。同步更新 `StudentGrowthMeals.test.ts` 断言已选食物位于滚动区内部、热量合计与操作位于底部 footer。
+- **测试与验收**：`StudentGrowthMeals.test.ts` 7/7 通过；`npm run typecheck`、`npm run build` 通过。Edge headless 真实登录 `student_a` 加满 8 项食物后实测：左右容器仍等高 861.1px，列表滚动区 `overflowY=auto`，滚动前/滚到底部时头部、footer 与本餐合计的 top/bottom 坐标完全不变（1440×900 下 footer top=743.4 / bottom=898.6，1280×720 下 footer 随页面位置但滚动前后一致），1440 下列表区 `clientHeight=646 / scrollHeight=1115` 可滚动 469px；截图 `docs/evidence/meals-outside-tray-scroll-20270102.png`、`meals-outside-tray-scroll-bottom-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 本餐合计改为标题/内容双行布局（未提交）
+
+- **需求**：右侧餐盘底部「本餐合计：」作为单独标题行，能量、蛋白质、脂肪、碳水、钠等营养数值另起一行展示。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 将 `.outside-totals` 改为纵向 flex 布局，标题独立为 `.outside-totals__title`（加粗显示「本餐合计：」），营养数值放入 `.outside-totals__items` 单独一行并保留自动换行；`.outside-tray__footer` 悬底固定逻辑不变。`StudentGrowthMeals.test.ts` 增补标题与数值容器断言，7/7 通过。
+- **验证**：`npm run typecheck`、`npm run build` 通过；Edge headless 真实登录实测 1440×900、1280×720 下标题独占一行、营养内容换行展示且滚动态 footer 坐标保持不变，截图更新 `docs/evidence/meals-outside-tray-scroll-20270102.png`、`meals-outside-tray-scroll-bottom-20270102.png`。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 外出就餐右侧餐盘与左侧食材卡片区底边对齐（未提交）
+
+- **需求**：右侧「这一餐」容器底边要与左侧最后一张食材卡片底边对齐，不再延伸到左侧分页条底部。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 将 `.pagination-bar` 从 `.outside-list` 移出为 `.outside-grid` 直接子元素；网格显式分区：`.outside-list` 占第 1 行第 1 列、`.outside-tray` 占第 1 行第 2 列、`.pagination-bar` 占第 2 行第 1 列，使第 1 行高度仅由 5 张食材卡片决定；≤960px 单列时显式排为列表→分页条→餐盘。`StudentGrowthMeals.test.ts` 增补分页条位于 `.outside-grid` 下而非 `.outside-list` 内的结构断言，7/7 通过。
+- **验证**：`npm run typecheck`、`npm run build` 通过；Edge headless 1440×900 / 1280×720 实测初始与加入 8 项食物后 `.outside-list` 与 `.outside-tray` 均为 823.1px 且底边完全重合（误差 0），分页条位于餐盘底边下方 14px，内部滚动与底部本餐合计固定仍成立；截图已更新 `docs/evidence/meals-outside-5-per-page-20270102.png` 等。未改后端/数据库，未提交、未推送。
+
+## 2027-01-02 外出就餐左右容器位置互换（未提交）
+
+- **需求**：将外出就餐页左右两栏容器位置互换——「这一餐」餐盘放左侧，食材列表与分页条放右侧。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 调整 `.outside-grid` 列宽为 `minmax(320px, 1fr) minmax(0, 1.25fr)`，餐盘 `.outside-tray` 占第 1 列第 1 行、食材列表 `.outside-list` 与下方 `.pagination-bar` 占第 2 列；两容器各自保持原宽度，右侧食材卡片与左侧餐盘底边继续对齐；空餐盘提示文案同步改为「从右侧点『加入这一餐』」。≤960px 仍按食材列表→分页条→餐盘顺序堆叠。
+- **验证**：`StudentGrowthMeals.test.ts` 7/7、`npm run typecheck`、`npm run build` 通过；Edge headless 1440×900 / 1280×720 实测餐盘在左（left 280）、食材列表与分页条在右（1440 下 left 793.8），两容器等高 823.1px 且底边重合，加入 8 项食物后内部滚动与本餐合计悬底固定仍成立；截图已更新 `docs/evidence/meals-outside-5-per-page-20270102.png` 等。未提交、未推送。
+
+## 2027-01-02 系统治理台规则显示最近 2 条、审计动态同步为最近 5 条（未提交）
+
+- **需求**：系统治理台评分规则版本卡片只显示最近 2 条，最近审计动态显示最近 5 条，并同步相关文案与请求条数。
+- **实现**：frontend/src/views/admin/AdminHome.vue 将规则列表由 slice(0, 5) 改为 slice(0, 2)；listAuditLogs(8) 改为 listAuditLogs(5)，审计动态说明文案由「最近 8 条」改为「最近 5 条」。
+- **测试与验收**：npm run typecheck、npm run build 通过；Edge headless 真实登录 admin 核验规则列表 2 行（共 3 个版本、2 个已启用）、审计动态 5 条；`.home-grid` 改为 `align-items: stretch` 后左右卡片等高，并为左侧规则卡增加 `.home-rule-card` 纵向 flex 与 `.rule-list`/`.rule-row` 自适应均分，两条规则在容器内上下均匀分布、等高；截图 docs/evidence/admin-home-recent-2-5-20270102.png。未提交、未推送。
+## 2027-01-02 外出就餐餐盘折算说明改为页面说明同款链接并缩小整体容器高度（未提交）
+
+- **需求**：右侧红框处的营养折算说明改为与页面说明同款的展示方式，并降低整体容器高度。
+- **实现**：`frontend/src/views/student/StudentGrowthMeals.vue` 删除底部两行 `.outside-tray__note` 段落，改为在 `.outside-tray__actions` 左侧放 `PageHelpTip label="数值说明"`（问号图标 + 下划线短标签，悬停显示完整折算说明），核对按钮放同一行右侧；同时把 `.outside-food` 上下内边距 11px→7px、`.outside-list` 卡片间距 8px→6px，左右两栏等高与底边对齐保持不变。`StudentGrowthMeals.test.ts` 增补断言：不存在 `.outside-tray__note`、actions 内存在含「数值说明」与完整折算说明 aria-label 的 `.page-help`，7/7 通过。
+- **验证**：`npm run typecheck`、`npm run build` 通过；Edge headless 1440×900 / 1280×720 实测整体容器高度 823.1px→775.1px（-48px），底栏高度 179.4px→134.2px，正文滚动区 581px 仍可滚动 8 项食物且本餐合计悬底固定，左右底边继续重合；截图已更新。未提交、未推送。
