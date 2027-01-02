@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { drawGaitProp, drawSportRunProfile } from '@/pet/xiaoxiGaitProps'
+import { prepareWardrobeLayer, type WardrobeLayer } from '@/pet/xiaoxiWardrobe'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { XiaoXiPetApi } from '@/composables/useXiaoXiPet'
 import { resolveXiaoXiRigAnchor } from '@/pet/live2d/xiaoxiRigLayout'
@@ -126,6 +128,11 @@ let liftSwayReleaseFrom: XiaoXiOutfitLiftSway = { offsetXRatio: 0, rotation: 0 }
 // 8fps 招手每帧 125ms：τ=80ms 时单帧收敛约 79%，重心过渡跨帧可见；原 τ=38ms 单帧收敛约 96%，缓动几乎不可感知。
 const ACTION_ANCHOR_SMOOTH_TAU_MS = 80
 let actionSpriteKey = ''
+// 仅在一轮开始时决定过渡图和帧序，迟到的图从下一轮生效。
+let waveEdgesReady = false
+let waveWardrobeReady = false
+let reminderLayer: CanvasImageSource | undefined
+let lastReminderMs = -1
 let actionSpriteLastFrame = -1
 let actionSpriteSmoothX = 0
 let actionSpriteLastDrawTs = 0
@@ -157,6 +164,9 @@ watch(() => props.pet.outfit?.value, () => {
   sleepAnimator.reset()
   restSleepAnimator.reset()
   reviewSleepAnimator.reset()
+  reminderLayer = undefined
+  lastReminderMs = -1
+  waveWardrobeReady = false
   sleepMotionClockMs = 0
   // remind / waveTransition 图以穿搭 URL 为键缓存（见 prepareExtraSheets），换装后 packId 直接取新穿搭资源；
   // 这里清空动作计时与重心平滑，避免旧穿搭的 wave 起手/收手 110ms 过渡窗口或旧动作帧延续造成串图。
@@ -335,6 +345,10 @@ function drawOutfitSprite(
     drawSize,
     drawSize,
   )
+  const step = /^(walk_[lr]|turn_[lr]2[lr])_([1-5])$/.exec(frameKey)
+  if (step && outfit.manifest.frames[frameKey]) {
+    drawGaitProp(ctx, outfit, step[1], Number(step[2]) - 1, 0, 0, drawSize, outfit.fixedGait)
+  }
   ctx.restore()
   return true
 }
@@ -456,6 +470,30 @@ function drawLegacyRestSheetFrame(
  * 优先使用连续 progress（0..1），避免整数映射 `round(i / 4 * 8)` 跳过奇数帧导致 4 帧抽帧卡顿。
  */
 type ActionPack = ReturnType<typeof resolveXiaoXiOutfitPackId>
+
+const wardrobeLayers = new Map<WardrobeLayer, CanvasImageSource>()
+function beginWave(pack: ActionPack) {
+  waveEdgesReady = extraSheets.has(XIAO_XI_WAVE_TRANSITION.outfitSprites[pack])
+  waveWardrobeReady = pack === 'sport'
+    ? wardrobeLayers.has('sportWave') && wardrobeLayers.has('sportEdge')
+    : pack === 'training' && wardrobeLayers.has('trainingEdge')
+}
+
+function prepareWardrobe(pack: ActionPack) {
+  const reminder = extraSheets.get(XIAO_XI_REMIND.outfitSprites[pack])
+  const edge = extraSheets.get(XIAO_XI_WAVE_TRANSITION.outfitSprites[pack])
+  if (!reminder || !edge) return
+  function cache(key: WardrobeLayer, base: HTMLImageElement, donor: HTMLImageElement) {
+    if (!wardrobeLayers.has(key)) wardrobeLayers.set(key, prepareWardrobeLayer(key, base, donor))
+  }
+  if (pack === 'sport') {
+    cache('sportEdge', edge, reminder)
+    const wave = actionImages?.outfitImages.wave?.sport
+    if (wave) cache('sportWave', wave, reminder)
+  } else if (pack === 'training') cache('trainingEdge', edge, reminder)
+  else if (pack === 'rest') cache('restReminder', reminder, edge)
+}
+
 type ExtraSheet = 'remind' | 'waveTransition'
 const extraSheets = new Map<string, HTMLImageElement>()
 function prepareExtraSheets() {
@@ -466,6 +504,7 @@ function prepareExtraSheets() {
     void loadOutfitActionSheet(sheet, url).then(image => {
       if (disposed || !image) return
       extraSheets.set(url, image)
+      prepareWardrobe(pack)
       ensureRenderLoop()
     })
   }
@@ -480,10 +519,12 @@ function drawExtraSheet(ctx: CanvasRenderingContext2D, kind: ExtraSheet, pack: A
   if (!image) return false
   const { sx, sy, sw, sh, frameIndex } = resolveXiaoXiActionFrameRect(sheet, index)
   const scale = size * sheet.visualHeightRatio / sh
-  const upgraded = kind === 'remind' && image.src.includes('_v2_')
+  const restV3 = kind === 'remind' && image.src.includes('remind_rest_v3_')
+  const upgraded = kind === 'remind' && (restV3 || image.src.includes('_v2_'))
   const feet = upgraded ? XIAO_XI_REMIND_V2_FEET : XIAO_XI_REMIND
-  const center = (kind === 'remind' ? feet : sheet).footCenters[pack][frameIndex] ?? sw * sheet.anchor.x
-  const baseline = sheet.baselineY - Number(kind === 'remind' && feet.raisedFeet[pack].includes(frameIndex))
+  const center = restV3 ? [168.5,168,168,168,168.5,167.5,168.5,168][frameIndex]
+    : (kind === 'remind' ? feet : sheet).footCenters[pack][frameIndex] ?? sw * sheet.anchor.x
+  const baseline = restV3 ? 368 : sheet.baselineY - Number(kind === 'remind' && feet.raisedFeet[pack].includes(frameIndex))
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
   // 与 idle / walk / wave / sleep / relax / 摸摸头一致的贴地柔和阴影：
@@ -496,7 +537,11 @@ function drawExtraSheet(ctx: CanvasRenderingContext2D, kind: ExtraSheet, pack: A
   ctx.restore()
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
-  ctx.drawImage(image, sx, sy, sw, sh, x - center * scale, y - baseline * scale, sw * scale, sh * scale)
+  const layer = kind === 'remind'
+    ? reminderLayer
+    : !waveWardrobeReady ? undefined
+    : pack === 'sport' ? wardrobeLayers.get('sportEdge') : pack === 'training' && wardrobeLayers.get('trainingEdge')
+  ctx.drawImage(layer || image, sx, sy, sw, sh, x - center * scale, y - baseline * scale, sw * scale, sh * scale)
   if (upgraded && frameIndex === 3) {
     // v2 未烘焙提示符。放在发梢外侧，随人物等比缩放，不覆盖手指。
     ctx.save()
@@ -591,7 +636,21 @@ function drawStageAtlasFrame(
   ctx.restore()
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
-  ctx.drawImage(image, rect.sx, rect.sy, rect.sw, rect.sh, left, top, drawW, drawH)
+  const fixed = image instanceof HTMLImageElement && image.src.includes('_fixed_')
+  const upgraded = image instanceof HTMLImageElement && image.src.includes('_v2_')
+  if (atlas.id === 'run_r_sport_8f' && upgraded && rect.sx !== 0) {
+    drawSportRunProfile(ctx, image, rect.sx, rect.sy, left, top, scale)
+  } else {
+    ctx.drawImage(image, rect.sx, rect.sy, rect.sw, rect.sh, left, top, drawW, drawH)
+  }
+  const outfit = outfitPack?.outfits[atlas.outfit]
+  if (outfit && (atlas.kind === 'run' || atlas.kind === 'start_stop')) {
+    const track = atlas.kind === 'run' ? atlas.id.slice(0, 5) : atlas.kind
+    // 运动装旧版跑姿的手腕位置不同，不能套用 v2 握点。
+    if (outfit.id !== 'sport' || upgraded || fixed) {
+      drawGaitProp(ctx, outfit, track, sourceFrameIndex, x, y, size, fixed)
+    }
+  }
   return true
 }
 
@@ -749,11 +808,11 @@ interface CalibratedActionSpriteInput {
 
 /** 统一行动流片绘制：逐帧基准校准 + 帧间 X 轴重心阻尼 + 脚底基线即时锁定 + 无 alpha 交叉淡化。 */
 function drawCalibratedActionSprite(input: CalibratedActionSpriteInput): void {
-  if (input.action.id === 'wave' && !input.reducedMotion &&
-      extraSheets.has(XIAO_XI_WAVE_TRANSITION.outfitSprites[input.packId as ActionPack])) {
-    input = { ...input, frameIndex: XIAO_XI_WAVE_WITH_EDGES[input.frameIndex] ?? input.frameIndex }
-  }
-  const target = resolveXiaoXiActionFrameCalibration(input.action, input.frameIndex, input.packId)
+  // 贴图索引会倒序回到 F0。阻尼重置只看时间线索引，校准和裁剪才读取贴图索引。
+  const sourceIndex = input.action.id === 'wave' && waveEdgesReady && !input.reducedMotion
+    ? XIAO_XI_WAVE_WITH_EDGES[input.frameIndex] ?? input.frameIndex
+    : input.frameIndex
+  const target = resolveXiaoXiActionFrameCalibration(input.action, sourceIndex, input.packId)
   const key = `${input.action.id}:${input.packId}`
   const stale = actionSpriteKey !== key
     || actionSpriteLastFrame < 0
@@ -774,9 +833,11 @@ function drawCalibratedActionSprite(input: CalibratedActionSpriteInput): void {
     ? 1
     : 1 + 0.003 * Math.sin((Math.max(0, input.elapsedMs) / 1000) * Math.PI * 2 * 1.6)
   drawXiaoXiActionFrame(input.ctx, {
-    image: input.packId === 'training' && input.action.id === 'wave' ? trainingWave ?? input.image : input.image,
+    image: input.action.id !== 'wave' ? input.image
+      : input.packId === 'sport' && waveWardrobeReady ? wardrobeLayers.get('sportWave') ?? input.image
+      : input.packId === 'training' ? trainingWave ?? input.image : input.image,
     action: input.action,
-    frameIndex: input.frameIndex,
+    frameIndex: sourceIndex,
     anchor: { x: input.x, y: input.y },
     visualSize: input.visualSize,
     canvasPixelWidth: input.canvasPixelWidth,
@@ -1072,7 +1133,12 @@ function drawFrame(rAFTimeMs: number) {
   if (dragOrLift && (props.pet.action?.value ?? 'idle') === 'wave' && props.pet.framePreset?.value === 'auto') {
     props.pet.finishOneShot?.('wave')
   }
+  if (actionFrame?.actionId !== 'remind') lastReminderMs = -1
   if (actionFrame?.actionId === 'remind') {
+    if (lastReminderMs < 0 || actionFrame.elapsedMs < lastReminderMs) {
+      reminderLayer = packId === 'rest' ? wardrobeLayers.get('restReminder') : undefined
+    }
+    lastReminderMs = actionFrame.elapsedMs
     previousAction = undefined
     elapsed = 0
     resetActionSpriteSmoothing()
@@ -1091,6 +1157,9 @@ function drawFrame(rAFTimeMs: number) {
     // 若结束瞬间 selected 仍是同一动作（例如悬停/点击触发的 wave/cheer），下一帧直接延续 elapsed 与重心阻尼，
     // 不再从 0 重播入场缓冲/首帧。neutral_wave/happy 等 4 帧旧素材与 selected 不是同一套图，保持独立起播。
     if (actionKind === 'wave' || actionKind === 'cheer') {
+      if (actionKind === 'wave' && (previousAction !== 'wave' || actionFrame.elapsedMs < elapsed)) {
+        beginWave(packId)
+      }
       previousAction = actionKind
       elapsed = actionFrame.elapsedMs
     } else {
@@ -1099,7 +1168,7 @@ function drawFrame(rAFTimeMs: number) {
     }
     if (actionKind === 'wave' && !reducedMotion) {
       const edge = waveTransitionFrame(actionFrame.elapsedMs)
-      if (edge !== null && drawExtraSheet(ctx, 'waveTransition', packId, edge, x, y, visualSize)) return
+      if (waveEdgesReady && edge !== null && drawExtraSheet(ctx, 'waveTransition', packId, edge, x, y, visualSize)) return
     }
     // 过渡图未就绪时保留原待机缓冲。
     if (
@@ -1373,6 +1442,9 @@ function drawFrame(rAFTimeMs: number) {
       if (outfit) drawOutfitSprite(ctx, outfit, 'idle_1', x, y, visualSize, 1, { uniformScale: 1 })
       return
     }
+    if (selected === 'wave' && previousAction !== 'wave') {
+      beginWave(packId)
+    }
     elapsed = previousAction === selected ? elapsed + dtMs : 0
     previousAction = selected
     const waveFlow: XiaoXiActionFlowConfig | null = selected === 'wave'
@@ -1381,7 +1453,7 @@ function drawFrame(rAFTimeMs: number) {
     const waveTransitionMs = waveFlow && !reducedMotion ? resolveXiaoXiActionTransitionMs(waveFlow) : 0
     if (waveFlow && !reducedMotion) {
       const edge = waveTransitionFrame(elapsed)
-      if (edge !== null && drawExtraSheet(ctx, 'waveTransition', packId, edge, x, y, visualSize)) return
+      if (waveEdgesReady && edge !== null && drawExtraSheet(ctx, 'waveTransition', packId, edge, x, y, visualSize)) return
     }
     if (
       waveFlow?.transitionIn
@@ -1842,6 +1914,7 @@ onMounted(() => {
   void loadXiaoXiActionImages().then((loaded) => {
     if (disposed || !loaded) return
     actionImages = loaded
+    prepareWardrobe('sport')
     const training = loaded.outfitImages.wave?.training
     if (training) trainingWave = prepareTrainingWave(training, XIAO_XI_ACTION_LIBRARY.wave.frameWidth)
     ensureRenderLoop()
@@ -1882,6 +1955,7 @@ onBeforeUnmount(() => {
   sportRelaxFinishHandled = false
   placement = null
   extraSheets.clear()
+  wardrobeLayers.clear()
   relaxSheets.clear()
   sheets.clear()
   sleepSheets.clear()

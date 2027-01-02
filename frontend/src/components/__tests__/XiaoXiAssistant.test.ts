@@ -627,7 +627,7 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     wrapper.unmount()
   })
 
-  it('示例问题标题行自带收纳箭头：可直接收起并隐藏示例条，由对话容器向上补位；隐藏后标题旁箭头可再次展开', async () => {
+  it('示例问题标题行自带收纳箭头：收起只隐藏示例条、不拉伸对话容器；隐藏后标题旁箭头可再次展开', async () => {
     window.localStorage.removeItem('xiaoxi.chat.dockHeight.v1')
     window.localStorage.removeItem('xiaoxi.chat.history.v1')
     const wrapper = mountAssistant()
@@ -655,9 +655,10 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(panel.find('.xiaoxi-chat-samples').exists()).toBe(false)
     expect(toggle.attributes('aria-expanded')).toBe('false')
     expect(toggle.attributes('aria-label')).toBe('展开示例问题')
-    // 示例条消失后，对话框容器接管其高度（112 + 89 = 201），顶边对齐到原示例条上沿。
-    expect(dock.attributes('style')).toContain('height: 201px')
-    expect(panel.get('.xiaoxi-chat__resize').attributes('aria-valuenow')).toBe('201')
+    // 空闲态收纳示例条只隐藏示例问题，对话容器保持原紧凑高度（112px），不会被拉伸出一块空白。
+    expect(dock.attributes('style')).toContain('height: 112px')
+    expect(panel.get('.xiaoxi-chat__resize').attributes('aria-valuenow')).toBe('112')
+    expect(dock.classes()).toContain('xiaoxi-chat--compact')
 
     await toggle.trigger('click')
     await flushPromises()
@@ -666,6 +667,14 @@ describe('XiaoXiAssistant Web 端嵌入助手', () => {
     expect(toggle.attributes('aria-expanded')).toBe('true')
     expect(panel.find('.xiaoxi-chat-samples__head [data-testid="xiaoxi-chat-samples-collapse"]').exists()).toBe(true)
     expect(dock.attributes('style')).toContain('height: 112px')
+
+    // 从历史对话标题旁箭头再次收起同样不拉伸容器。
+    await toggle.trigger('click')
+    await flushPromises()
+    await nextTick()
+    expect(panel.find('.xiaoxi-chat-samples').exists()).toBe(false)
+    expect(dock.attributes('style')).toContain('height: 112px')
+    expect(panel.get('.xiaoxi-chat__resize').attributes('aria-valuenow')).toBe('112')
     wrapper.unmount()
   })
 

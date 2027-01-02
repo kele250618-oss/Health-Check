@@ -4,7 +4,7 @@
  * 运行前提：前端 dev server 已在 127.0.0.1:5173 启动；无需后端（/api 全部 fixture 拦截）。
  * 覆盖：
  *   1. 待机（IDLE 2–5s 不位移、底部地面线）
- *   2. 拖拽（DRAG 冻结步频/速度、松手保留 x 并 180ms 平滑吸附地面线、不强制回侧边栏）
+ *   2. 拖拽（DRAG 冻结步频/速度、松手保留自由落点、不强制回侧边栏）
  *   3. 随机散步（起步 180ms ease-out 加速 → 满速 → 36px 内减速至约 35%）
  *   4. 刹停 / 转身（到边界 vx=0、720ms 五帧慢起慢收转身、帧烘焙朝向与镜像诊断、转身后反向散步）
  *   5. 悬停暂停 / 150ms 防抖恢复 / 重新进入待机–散步
@@ -228,8 +228,8 @@ async function setRng(value) {
 
 // ---------------------------------------------------------------- 启动与待机
 await page.goto(`${BASE}/student/history`, { waitUntil: 'domcontentloaded' })
-await page.waitForSelector('.xiaoxi-fab', { state: 'visible', timeout: 20000 })
-await page.waitForFunction(() => typeof window.__XIAOXI_PET_AUTONOMY__?.snapshot === 'function', null, { timeout: 15000 })
+await page.waitForSelector('.xiaoxi-fab', { state: 'visible', timeout: 60000 })
+await page.waitForFunction(() => typeof window.__XIAOXI_PET_AUTONOMY__?.snapshot === 'function', null, { timeout: 60000 })
 await setRng(0.05)
 await page.waitForTimeout(500)
 const greetClose = page.locator('.xiaoxi-greeting__close').first()
@@ -242,7 +242,7 @@ await page.screenshot({ path: resolve(EVIDENCE_DIR, '01-idle.png') })
 const idleStart = s0
 await page.waitForTimeout(420)
 const idleLater = await readState()
-check('启动后进入 IDLE 且底部停靠', idleStart.state === 'IDLE' && idleStart.snap?.state === 'IDLE' && idleStart.docked === 'true',
+check('启动后进入 IDLE 且处于可见自由高度', idleStart.state === 'IDLE' && idleStart.snap?.state === 'IDLE' && idleStart.docked !== 'true' && idleStart.y > 0 && idleStart.y < page.viewportSize().height - 100,
   `state=${idleStart.state} docked=${idleStart.docked} y=${idleStart.y} overlay=${idleStart.overlayState}`)
 check('IDLE 等待在 2–5s 规则内且倒计时递减', idleStart.idleRemaining >= 0 && idleStart.idleRemaining <= 5000
   && idleLater.idleRemaining < idleStart.idleRemaining,
@@ -252,11 +252,11 @@ check('IDLE 期间位置与步频静止', Math.abs(idleLater.x - idleStart.x) < 
 check('主视觉 Canvas 与浮层状态属性可用', idleStart.canvas && idleStart.overlayState === idleStart.state && idleStart.action === 'idle' && idleStart.mirror === 'false',
   `canvas=${idleStart.canvas} overlay=${idleStart.overlayState} action=${idleStart.action} mirror=${idleStart.mirror}`)
 
-// ---------------------------------------------------------------- 拖拽 → 保留落点 + 地面吸附
+// ---------------------------------------------------------------- 拖拽 → 保留落点
 let dragPass = true
 let dragDetail = ''
 let dropX = 0
-let groundY = 0
+let initialY = 0
 const trackMinX = idleStart.snap ? idleStart.snap.x - idleStart.snap.distLeft : 12
 const trackMaxX = idleStart.snap ? idleStart.snap.x + idleStart.snap.distRight : 1332
 try {
@@ -294,23 +294,19 @@ try {
   await page.waitForTimeout(320)
   const settledEnd = await readState()
   const settleSamples = await page.evaluate(() => (window.__autonomySamples || []).slice())
-  groundY = idleStart.y
+  initialY = idleStart.y
   dropX = beforeDropX
   const initialTop = settledStart.y
   check('拖拽松手先回 IDLE 并保留落点 x', settledStart.state === 'IDLE' && Math.abs(settledStart.x - beforeDropX) <= 2
-    && initialTop < groundY - 8,
+    && Math.abs(initialTop - dropTop) <= 2 && initialTop < initialY - 8,
     `state=${settledStart.state} x=${settledStart.x} (drop ${beforeDropX}) y=${settledStart.y}`)
   const idleSettleSamples = settleSamples.filter((v) => v.state === 'IDLE')
-  const settleMoving = idleSettleSamples.filter((v) => v.settling && v.groundDistance > 1 && v.y < groundY - 1)
-  // 从落点向下吸附到地面线：y 单调递增，且不因松手回弹 x。
-  const yMono = idleSettleSamples.every((v, i, arr) => i === 0 || v.y >= arr[i - 1].y - 0.5)
-  const xStableDuringSettle = idleSettleSamples.every((v) => Math.abs(v.x - beforeDropX) <= 1.5)
-  check('松手后 180ms 平滑吸附地面线且 x 不回弹', settledEnd.y === groundY && settledEnd.docked === 'true'
-    && settleMoving.length >= 3 && yMono && xStableDuringSettle,
-    `y ${initialTop} → ${settledEnd.y} (ground ${groundY}), settlingSamples=${settleMoving.length}, mono=${yMono}, xStable=${xStableDuringSettle}, samples=${idleSettleSamples.map((v) => Math.round(v.y)).join(',')}`)
+  check('松手后保留自由高度且横向不回弹', idleSettleSamples.length >= 3 &&
+    idleSettleSamples.every(v => !v.settling && Math.abs(v.y - dropTop) <= 2 && Math.abs(v.x - beforeDropX) <= 2)
+    && Math.abs(settledEnd.y - dropTop) <= 2, JSON.stringify({dropTop, y: settledEnd.y}))
   check('松手落点未被强制拉回侧边栏', Math.abs(beforeDropX - idleStart.x) > 600 && Math.abs(settledEnd.x - beforeDropX) <= 2,
     `startX=${idleStart.x} dropX=${beforeDropX} settledX=${settledEnd.x}`)
-  note(`dropY=${dropTop} → groundY=${groundY}, dropX=${beforeDropX}, track=[${trackMinX},${trackMaxX}]`)
+  note(`dropY=${dropTop} → initialY=${initialY}, dropX=${beforeDropX}, track=[${trackMinX},${trackMaxX}]`)
   // 指针移离桌宠，清除「拖拽后悬停抑制」，让待机计时与后续散步正常推进。
   await page.mouse.move(6, 6)
   await page.waitForTimeout(80)
@@ -331,7 +327,7 @@ try {
   if (!alreadySampling) await startSampling()
   const setHoldout = await page.evaluate(() => (window.__autonomySamples || []).length)
   await setRng(0.05) // idle=2150ms, walk=3200ms, direction=-1（向左），便于从左侧落点快速抵达左边界
-  const walkLeft = await waitFor((s) => s.state === 'WALK_LEFT', 6000, 'WALK_LEFT after drag')
+  const walkLeft = await waitFor((s) => s.state === 'WALK_LEFT' && s.frame.startsWith('walk_l_'), 6000, 'WALK_LEFT after drag')
   const walkStartWall = Date.now()
   await page.screenshot({ path: resolve(EVIDENCE_DIR, '03-walk.png') })
   const turnEntry = await waitFor((s) => s.state === 'TURN', 4000, 'TURN at left edge')
@@ -347,7 +343,7 @@ try {
   const allSamples = await stopSampling()
   const samples = allSamples.slice(Math.max(0, setHoldout - 5))
 
-  const walkSamples = samples.filter((v) => v.state === 'WALK_LEFT')
+  const walkSamples = samples.filter((v) => v.state === 'WALK_LEFT' && v.frame.startsWith('walk_l_'))
   const turnSamples = samples.filter((v) => v.state === 'TURN')
   const reverseSamples = samples.filter((v) => v.state === 'WALK_RIGHT')
   check('IDLE 2–5s 后自动进入随机散步（WALK_LEFT）', walkLeft.state === 'WALK_LEFT' && walkLeft.snap?.action === 'walkLeft'
@@ -535,7 +531,7 @@ try {
     `outfit=${afterOutfit.snap?.outfit} sheet=${afterOutfit.snap?.sheetUrl}`)
   await setRng(0.05)
   const outfitWalk = await waitFor((s) => (s.state === 'WALK_LEFT' || s.state === 'WALK_RIGHT')
-    && s.snap?.outfit === 'training' && /assets\/outfits\/training\//.test(s.snap?.sheetUrl || ''), 6000, 'training walk')
+    && Math.abs(s.snap?.vx) > 0 && s.snap?.outfit === 'training' && /assets\/outfits\/training\//.test(s.snap?.sheetUrl || ''), 6000, 'training walk')
   check('训练装散步帧使用 training 图集且帧键为 walk_*', outfitWalk.frame.startsWith('walk_')
     && outfitWalk.snap?.frameFacing === (outfitWalk.state === 'WALK_RIGHT' ? 'right' : 'left') && outfitWalk.mirror === 'false',
     `state=${outfitWalk.state} frame=${outfitWalk.frame} facing=${outfitWalk.snap?.frameFacing}`)

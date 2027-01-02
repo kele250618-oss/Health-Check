@@ -509,6 +509,25 @@ describe('useMascotPet 桌宠状态机与约束巡逻', () => {
     expect(pet.x.value).not.toBe(400)
   })
 
+  it('通过自由锚点直接结束拖拽后，悬停仍能暂停散步', async () => {
+    active = setup({ width: 1440, height: 900, random: () => 0.5 })
+    const { pet, paused } = active
+    pet.beginDrag()
+    pet.moveDrag(420, 260)
+    pet.setPatrolAnchor(420, 260)
+    await vi.advanceTimersByTimeAsync(4200)
+    expect(pet.x.value).not.toBe(420)
+    paused.value = true
+    const heldX = pet.x.value
+    await vi.advanceTimersByTimeAsync(400)
+    expect(pet.autonomyState.value).toBe('INTERACT')
+    expect(pet.x.value).toBe(heldX)
+    expect(pet.y.value).toBe(260)
+    paused.value = false
+    await vi.advanceTimersByTimeAsync(30)
+    expect(pet.autonomyState.value).toBe('IDLE')
+  })
+
   it('巡逻拖拽落点保留任意自由高度：不吸附回底部停靠线，并沿当前高度持续自主散步', async () => {
     active = setup({ width: 1440, height: 900, random: () => 0.5 })
     const { pet } = active

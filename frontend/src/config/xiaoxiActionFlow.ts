@@ -217,6 +217,26 @@ export function preferredXiaoXiSheet(path: string): string {
   return path.replace(/_(?=(?:inbetween_)?[48]f\.png$)/, '_v2_')
 }
 
+// 新返图与旧图共用动作 ID。逐层校验，保留 v2 和原图以便解码失败时回退。
+const returnedSheets: Record<string, string> = {
+  'run_l_sport_8f.png': 'run_l_sport_fixed_8f.png',
+  'run_r_sport_8f.png': 'run_r_sport_fixed_8f.png',
+  'run_r_review_8f.png': 'run_r_review_fixed_8f.png',
+  'run_l_rest_8f.png': 'run_l_rest_fixed_8f.png',
+  'run_r_rest_8f.png': 'run_r_rest_fixed_8f.png',
+  'remind_rest_8f.png': 'remind_rest_v3_8f.png',
+  'wave_sport_8f.png': 'wave_sport_8f_unified.png',
+  'wave_transition_sport_2f.png': 'wave_transition_sport_2f_unified.png',
+  'wave_transition_training_2f.png': 'wave_transition_training_2f_unified.png',
+}
+
+export function xiaoXiSheetCandidates(path: string): string[] {
+  const offset = path.lastIndexOf('/') + 1
+  const returned = returnedSheets[path.slice(offset)]
+  const candidates = returned ? [path.slice(0, offset) + returned] : []
+  return [...new Set([...candidates, preferredXiaoXiSheet(path), path])]
+}
+
 // v2 各格鞋底位置，原版继续使用原有校准表。
 export const XIAO_XI_REMIND_V2_FEET = {
   footCenters: {

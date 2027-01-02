@@ -150,6 +150,8 @@ export interface LoadedXiaoXiOutfit {
   image: CanvasImageSource & { width: number; height: number }
   /** 该套 idle_1/idle_2 是否指向同一单元格（true 时由绘制层补呼吸感；idle_3 仍为独立闭眼眨眼帧）。 */
   staticIdle: boolean
+  /** 返图已包含步态道具，仅缺图格需要运行时补偿。 */
+  fixedGait?: boolean
 }
 
 export interface LoadedXiaoXiOutfits {
@@ -753,14 +755,19 @@ export function loadXiaoXiOutfits(): Promise<LoadedXiaoXiOutfits | null> {
         )
         if (!manifest || !manifest.frames) return [id, null]
         const sheetUrl = withAssetVersion(resolveAgainst(manifestUrl, entry.spritesheet), assetVersion)
-        const image = await decodeImage(sheetUrl)
+        const fixed = id === 'training' ? null : await decodeImage(
+          withAssetVersion(resolveAgainst(manifestUrl, entry.spritesheet.replace('spritesheet_all.png', 'spritesheet_all_fixed.png')), assetVersion),
+        )
+        const fixedGait = fixed?.width === manifest.columns * manifest.cellWidth &&
+          fixed.height === manifest.rows * manifest.cellHeight
+        const image = fixedGait ? fixed : await decodeImage(sheetUrl)
         if (!image || !image.width || !image.height) return [id, null]
         const idleFirst = manifest.frames[manifest.animations?.idle?.frames?.[0] ?? 'idle_1']
         const idleSecond = manifest.frames[manifest.animations?.idle?.frames?.[1] ?? 'idle_2']
         const staticIdle = Boolean(
           idleFirst && idleSecond && idleFirst.col === idleSecond.col && idleFirst.row === idleSecond.row,
         )
-        return [id, { id, manifest, image, staticIdle }]
+        return [id, { id, manifest, image, staticIdle, fixedGait }]
       }),
     )
     const outfits: Partial<Record<XiaoXiOutfitPackId, LoadedXiaoXiOutfit>> = {}

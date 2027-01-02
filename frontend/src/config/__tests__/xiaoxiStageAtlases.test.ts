@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   XIAO_XI_ACTION_LIBRARY,
   preferredXiaoXiSheet,
+  xiaoXiSheetCandidates,
   XIAO_XI_WAVE_WITH_EDGES,
   XIAO_XI_RUN_FRAME_LABELS,
   XIAO_XI_STAGE_ATLASES,
@@ -411,4 +412,16 @@ it('升级表只选择实际交付的 24 个同格型变体，保持旧路径可
   expect(preferredXiaoXiSheet('wave_training_8f.png')).toBe('wave_training_8f.png')
   expect(preferredXiaoXiSheet('focus_rest_8f.png')).toBe('focus_rest_8f.png')
   expect([...XIAO_XI_WAVE_WITH_EDGES].sort()).toEqual([0,1,2,3,4,5,6,7])
+})
+
+it('返图优先，保留各自的 v2 与原版回退链', () => {
+  for (const name of ['run_l_sport_8f','run_r_sport_8f','run_r_review_8f','run_l_rest_8f','run_r_rest_8f',
+    'wave_transition_training_2f','wave_transition_sport_2f','wave_sport_8f','remind_rest_8f']) {
+    const path = './characters/xiaoxi/actions/' + name + '.png'
+    const variants = xiaoXiSheetCandidates(path)
+    expect(variants[0]).toMatch(/_fixed_|_unified|_v3_/)
+    expect(variants[variants.length - 1]).toBe(path)
+    expect(variants).toContain(preferredXiaoXiSheet(path))
+    expect(readPngIhdr(spritePath(variants[0]))).toEqual(readPngIhdr(spritePath(path)))
+  }
 })

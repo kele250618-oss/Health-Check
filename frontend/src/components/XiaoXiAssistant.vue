@@ -179,12 +179,8 @@ let chatHistoryDragState: {
 let chatHistorySuppressClick = false
 let chatHistoryRecordSeq = 0
 const chatDraft = ref('')
-/** 示例问题区块隐藏后，底部对话容器向上接管的高度（首帧兜底，渲染后会读取真实高度）。 */
-const CHAT_SAMPLES_SLOT_FALLBACK_HEIGHT = 89
 /** 示例问题是否展开：本次打开抽屉尚未提问时默认展开（含本地存有历史记录但当前无对话的场景），可由标题旁箭头手动收起。 */
 const chatSamplesOpen = ref(true)
-/** 示例问题区块实测高度：隐藏后由下方对话容器接管，保证容器顶边不回退到原示例条下方。 */
-const chatSamplesSlotHeight = ref(CHAT_SAMPLES_SLOT_FALLBACK_HEIGHT)
 const chatLoading = ref(false)
 const chatError = ref('')
 const chatPendingText = ref('')
@@ -193,7 +189,6 @@ const chatMessagesRef = ref<HTMLElement | null>(null)
 const chatStreamRef = ref<HTMLElement | null>(null)
 const chatInputRef = ref<HTMLTextAreaElement | null>(null)
 const chatDockRef = ref<HTMLElement | null>(null)
-const chatSamplesRef = ref<HTMLElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
 /** 输入框：默认单行（rows=1），随输入字数/换行自动增高，超过上限后在框内滚动。 */
 const CHAT_INPUT_MIN_HEIGHT = 34
@@ -245,19 +240,15 @@ const chatDockComposing = computed(() => chatComposing.value && !hasConversation
 const chatDockActive = computed(() => hasConversation.value)
 /** 示例问题实际显隐：提问思考中立即隐藏，成功后继续保持隐藏；空会话/清空后可重新展开。 */
 const showChatSamples = computed(() => chatSamplesOpen.value && !chatLoading.value)
-/** 空闲态隐藏示例问题时，把示例问题让出的高度补给对话容器，使对话容器顶边停在原示例条上沿。 */
-const chatSamplesCompensation = computed(() =>
-  !showChatSamples.value && !chatDockActive.value ? chatSamplesSlotHeight.value : 0,
-)
 /** 面板处于输入/对话活跃态（用于暂停空闲收起、保留手动拖拽高度）。 */
 const chatDockEngaged = computed(() => chatDockActive.value || chatComposing.value)
 // 视口变化只限制当前显示高度，旋转回竖屏后恢复拖动设置。
 const chatDockBaseHeight = computed(() => {
-  const maxBase = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value - chatSamplesCompensation.value)
+  const maxBase = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value)
   return Math.min(chatDockHeight.value, maxBase)
 })
-/** 实际渲染高度：隐藏示例条后向上补足示例条原高度，避免对话容器停留在底部留下一块空白。 */
-const chatDockDisplayHeight = computed(() => chatDockBaseHeight.value + chatSamplesCompensation.value)
+/** 实际渲染高度：空闲态收纳示例条只隐藏示例问题，不拉伸对话容器；对话展开态再按可用空间占满。 */
+const chatDockDisplayHeight = computed(() => chatDockBaseHeight.value)
 const chatDockCompact = computed(() =>
   chatDockDisplayHeight.value < CHAT_DOCK_COMPACT_THRESHOLD
   || (chatDockActive.value && chatDockMaxHeight.value < CHAT_DOCK_EXPANDED_HEIGHT),
@@ -1202,21 +1193,11 @@ function persistChatDockHeight(): void {
   }
 }
 
-/** 在示例问题仍渲染时读取真实高度并缓存，隐藏后用于给对话容器补足高度。 */
-function measureChatSamplesSlot(): void {
-  const height = chatSamplesRef.value?.offsetHeight ?? 0
-  if (height > 0) {
-    chatSamplesSlotHeight.value = height
-  }
-}
-
-/** 标题旁的折叠箭头：展开/收起示例问题；示例问题让出的空间由对话容器自动补齐。 */
+/** 示例问题折叠箭头：只切换示例条显隐。空闲态保持对话容器原高度，不因收纳而拉伸；对话展开态才按可用空间调整。 */
 function toggleChatSamples(): void {
   if (chatLoading.value) return
-  measureChatSamplesSlot()
   chatSamplesOpen.value = !chatSamplesOpen.value
   void nextTick(() => {
-    measureChatSamplesSlot()
     syncChatDockHeightBounds()
     if (chatDockActive.value && !chatDockManualHeight) {
       chatDockHeight.value = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value)
@@ -1364,13 +1345,11 @@ function onChatDockResizeStart(event: PointerEvent): void {
   event.preventDefault()
   const maxHeight = measureChatDockMaxHeight()
   chatDockMaxHeight.value = maxHeight
-  const offset = chatSamplesCompensation.value
-  const maxLogical = Math.max(CHAT_DOCK_MIN_HEIGHT, maxHeight - offset)
   const measured = chatDockRef.value?.getBoundingClientRect().height || chatDockDisplayHeight.value
   chatDockResizeState = {
     pointerId: event.pointerId ?? 0,
     startY: event.clientY,
-    startHeight: Math.min(maxLogical, Math.max(CHAT_DOCK_MIN_HEIGHT, Math.round(measured - offset))),
+    startHeight: Math.min(maxHeight, Math.max(CHAT_DOCK_MIN_HEIGHT, Math.round(measured))),
     maxHeight,
   }
   chatDockResizing.value = true
@@ -1679,7 +1658,6 @@ watch(visible, (open) => {
     bindChatViewport()
     void refreshAll()
     void nextTick(() => {
-      measureChatSamplesSlot()
       syncChatDockHeightBounds()
       normalizeIdleChatDockHeight()
       if (chatDockActive.value) {
@@ -1755,16 +1733,15 @@ watch(autoCollapsePaused, (paused) => {
 })
 
 /**
- * 示例问题显隐后重新按真实布局计算对话容器上限与目标高度：
- * 发送提问时示例条被卸载，需等 DOM 更新后再测最大高度（否则会沿用示例条仍占位时的偏小上限）；
- * 展开态点击箭头展开示例问题时，同样为示例条让出高度，收起后再平滑回弹到展开高度。
+ * 示例问题显隐后按真实布局重算对话容器上限：
+ * 发送提问（进入对话态）时示例条卸载，需等 DOM 更新后再测最大高度；
+ * 对话展开态切换示例条时随之让出/回收高度；空闲态只隐藏/显示示例条，不拉伸对话容器。
  */
 watch(showChatSamples, () => {
   if (!visible.value) {
     return
   }
   void nextTick(() => {
-    measureChatSamplesSlot()
     syncChatDockHeightBounds()
     if (chatDockActive.value && !chatDockManualHeight) {
       chatDockHeight.value = Math.max(CHAT_DOCK_MIN_HEIGHT, chatDockMaxHeight.value)
@@ -1833,7 +1810,6 @@ function handleExternalPetEvent(event: XiaoXiPetExternalEvent): void {
 
 function handleWindowResize(): void {
   if (!visible.value) return
-  measureChatSamplesSlot()
   syncChatDockHeightBounds()
   void nextTick(autoResizeChatInput)
 }
@@ -2291,7 +2267,6 @@ onBeforeUnmount(() => {
         <section
           v-if="showChatSamples"
           id="xiaoxi-chat-samples"
-          ref="chatSamplesRef"
           class="xiaoxi-chat-samples"
           aria-label="示例问题"
         >
@@ -4567,15 +4542,6 @@ onBeforeUnmount(() => {
 
 .xiaoxi-chat--compact:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__head {
   margin-bottom: 0;
-}
-
-/* 示例问题隐藏后的紧凑态：容器已向上接管原示例条高度，标题回到容器顶部，把留白留给会话区而不是悬在中间。 */
-.xiaoxi-chat--compact.xiaoxi-chat--samples-hidden:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__history {
-  justify-content: flex-start;
-}
-
-.xiaoxi-chat--compact.xiaoxi-chat--samples-hidden:not(.xiaoxi-chat--active):not(.xiaoxi-chat--composing) .xiaoxi-chat__head {
-  margin-bottom: 8px;
 }
 
 .xiaoxi-chat--compact .xiaoxi-chat__hint {

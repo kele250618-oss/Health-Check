@@ -675,6 +675,7 @@ export function useMascotPet(options: MascotPetOptions): MascotPetApi {
       controller.setInteraction(false)
       controller.setBounds({ minX: left, maxX: right }, groundY)
       controller.setPosition(targetX, groundY)
+      dragActive = false // 自由落点也会结束拖拽，恢复后续悬停与面板暂停。
       controller.endDrag(targetX, groundY, { snapToGround: false })
       const snap = syncFromController()
       x.value = snap.motion.x

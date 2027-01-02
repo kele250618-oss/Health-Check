@@ -18,11 +18,22 @@ const EDGE = process.env.XIAOXI_TRANSITION_EDGE || 'C:/Program Files (x86)/Micro
 const report = { checks: {}, details: {}, errors: [], badResponses: [] }
 const browser = await chromium.launch({ executablePath: EDGE, headless: true })
 
-async function openPage({ outfit = 'sport', holdHeadpat = false } = {}) {
+async function openPage({ outfit = 'sport', holdReminder = false, holdHeadpat = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-CN' })
   const page = await context.newPage()
   let releaseHeadpat = null
   const headpatHeld = new Promise((resolveGate) => { releaseHeadpat = resolveGate })
+  let releaseReminder
+  const reminderGate = new Promise(resolve => { releaseReminder = resolve })
+  if (holdReminder) {
+    // 强制返图解码失败，覆盖旧图的延迟补偿路径。
+    await page.route('**/actions/*sport*unified.png', route =>
+      route.fulfill({status: 200, contentType: 'image/png', body: 'invalid'}))
+    await page.route('**/actions/remind_sport_v2_8f.png', async route => {
+      await reminderGate
+      await route.continue()
+    })
+  }
   if (holdHeadpat) {
     await page.route('**/characters/xiaoxi/headpats/headpat_sport.png', async (route) => {
       await headpatHeld
@@ -58,7 +69,7 @@ async function openPage({ outfit = 'sport', holdHeadpat = false } = {}) {
       try {
         if ((this.canvas?.className || '').includes('xiaoxi-rig-canvas')) {
           const img = args[0]
-          const src = img && (img.currentSrc || img.src) ? String(img.currentSrc || img.src) : ''
+          const src = img && (img.currentSrc || img.src) ? String(img.currentSrc || img.src) : img?.dataset?.source || ''
           const imageLabel = src ? src.split('/').pop() : `bitmap:${img?.width}x${img?.height}`
           const m = this.getTransform()
           const nine = args.length >= 9
@@ -71,7 +82,7 @@ async function openPage({ outfit = 'sport', holdHeadpat = false } = {}) {
           const dw = nine ? args[7] : args[3]
           const dh = nine ? args[8] : args[4]
           window.__trace.draws.push({
-            t: performance.now(), img: imageLabel, src,
+            t: performance.now(), img: imageLabel, src, wardrobe: Boolean(img?.dataset?.source),
             w: img?.width, h: img?.height,
             sx, sy, sw, sh, dx, dy, dw, dh,
             alpha: this.globalAlpha,
@@ -109,7 +120,7 @@ async function openPage({ outfit = 'sport', holdHeadpat = false } = {}) {
   if (await close.isVisible().catch(() => false)) await close.click().catch(() => {})
   await page.waitForSelector('.xiaoxi-fab--living', { timeout: 25000 })
   await page.waitForTimeout(1400)
-  return { context, page, releaseHeadpat }
+  return { context, page, releaseHeadpat, releaseReminder }
 }
 
 const fabBox = (page) => page.locator('.xiaoxi-fab').first().boundingBox()
@@ -313,6 +324,8 @@ async function sampleFootDuring(page, durationMs, stepMs = 16) {
     resets,
     distinctSx: [...new Set(waveDraws.map((d) => Math.round(d.sx)))].sort((a, b) => a - b),
   }
+  report.checks.unifiedSportWave = waveDraws.length > 0 &&
+    waveDraws.every(d => d.img === 'wave_sport_8f_unified.png' && !d.wardrobe)
   report.checks.waveHandoffAccepted = playOk
   report.checks.waveHandoffPlayed = seenFrames.join(',') === sequence.join(',')
   report.checks.waveHandoffNoTransitionReplay = idleBetween === 0
@@ -416,7 +429,18 @@ async function sampleFootDuring(page, durationMs, stepMs = 16) {
   await page.waitForTimeout(300)
   await rightClickMenu(page, 'rest')
   await page.waitForTimeout(4300)
-  await resetTrace(page)
+  // 打开菜单期间仍在播放睡眠呼吸。从唤醒点击的捕获阶段开始记录，保留首帧。
+  await page.evaluate(() => {
+    function startWake(event) {
+      if (!event.target.closest?.('.xiaoxi-pet-menu__item[data-action="rest"]')) return
+      document.removeEventListener('click', startWake, true)
+      window.__trace.draws = []
+      window.__trace.clears = []
+      window.__trace.rotates = []
+      window.__trace.wakeClicked = true
+    }
+    document.addEventListener('click', startWake, true)
+  })
   await rightClickMenu(page, 'rest')
   await page.waitForTimeout(2400)
   const after = await trace(page)
@@ -431,9 +455,26 @@ async function sampleFootDuring(page, durationMs, stepMs = 16) {
     scaleMax: wakeScales.length ? Math.max(...wakeScales) : null,
     outfitBack,
   }
-  report.checks.sleepWakeFramesPlayed = sleepDraws.length >= 4
+  report.checks.sleepWakeFramesPlayed = after.wakeClicked === true && sleepDraws.length >= 4
   report.checks.sleepWakeNoSettlePulse = wakeScales.length > 0 && Math.min(...wakeScales) >= 0.999 && Math.max(...wakeScales) <= 1.001
   report.checks.sleepWakeReturnsToOutfit = outfitBack
+  await context.close()
+}
+
+// 同套装素材晚到时不能在一轮招手中途改变持物状态。
+{
+  const { context, page, releaseReminder } = await openPage({ holdReminder: true })
+  for (const ready of [false, true]) {
+    await resetTrace(page)
+    await page.evaluate(() => window.__XIAOXI_ACTION_FLOW__.play('wave'))
+    await page.waitForFunction(() => window.__trace.draws.some(d => d.img === 'wave_sport_8f.png'), null, {timeout: 3500})
+    if (!ready) releaseReminder()
+    await page.waitForFunction(() => window.__XIAOXI_ACTION_FLOW__.snapshot().state === 'idle')
+    const frames = (await trace(page)).draws.filter(d => d.sw === 192 && d.sh === 448)
+    report.checks[ready ? 'tabletNextWave' : 'noMidWaveSwap'] =
+      new Set(frames.map(d => d.img + d.sx)).size === 10 && frames.every(d => d.wardrobe === ready)
+    await page.waitForTimeout(550)
+  }
   await context.close()
 }
 

@@ -1,6 +1,6 @@
 import {
   XIAO_XI_ACTION_FLOW_IDS,
-  preferredXiaoXiSheet,
+  xiaoXiSheetCandidates,
   XIAO_XI_ACTION_LIBRARY,
   computeXiaoXiActionDrawRect,
   resolveXiaoXiActionFrameCalibration,
@@ -195,10 +195,13 @@ export function loadOutfitActionSheet(
   if (import.meta.env.MODE === 'test') return Promise.resolve(null)
   let pending = sheetCache.get(sprite)
   if (!pending) {
-    const preferred = preferredXiaoXiSheet(sprite)
-    pending = loadValidatedActionImage(preferred, sheet).catch(() => null).then(image =>
-      image || preferred === sprite ? image : loadValidatedActionImage(sprite, sheet).catch(() => null),
-    )
+    pending = (async () => {
+      for (const candidate of xiaoXiSheetCandidates(sprite)) {
+        const image = await loadValidatedActionImage(candidate, sheet).catch(() => null)
+        if (image) return image
+      }
+      return null
+    })()
     sheetCache.set(sprite, pending)
   }
   return pending
@@ -222,7 +225,7 @@ export function loadXiaoXiActionImages(): Promise<LoadedXiaoXiActionImages | nul
           loadOutfitActionSheet(action, action.sprite),
           Promise.all(
             outfitSpriteEntries.map(
-              async ([outfitId, sprite]) => [outfitId, await loadValidatedActionImage(sprite, action)] as const,
+              async ([outfitId, sprite]) => [outfitId, await loadOutfitActionSheet(action, sprite)] as const,
             ),
           ),
           Promise.all(
