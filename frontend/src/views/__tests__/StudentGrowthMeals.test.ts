@@ -236,6 +236,48 @@ describe('StudentGrowthMeals 外出就餐一等场景', () => {
     expect(text).toContain('默认 500 克（一碗）')
   })
 
+  it('外出就餐左侧默认每页展示 5 条食材，右侧餐盘列表独立滚动且热量合计悬底固定', async () => {
+    wrapper.unmount()
+    mocks.listNutritionFoods.mockResolvedValue(
+      Array.from({ length: 7 }, (_, index) => food({ id: 300 + index, name: `食材${index + 1}` })),
+    )
+    wrapper = mountPage()
+    await flushPromises()
+    await nextTick()
+
+    expect(wrapper.findAll('.outside-food')).toHaveLength(5)
+    // 分页条移出左侧食材列表，餐盘只与左侧食材卡片等高对齐，分页条单独位于其下方。
+    expect(wrapper.find('.outside-list .pagination-bar').exists()).toBe(false)
+    expect(wrapper.find('.outside-grid > .pagination-bar').exists()).toBe(true)
+    expect(wrapper.find('.outside-tray .outside-tray__inner').exists()).toBe(true)
+    const body = wrapper.find('.outside-tray__body')
+    expect(body.exists()).toBe(true)
+    expect(body.find('.el-empty, .state-panel').exists() || body.text().includes('还没有添加食物')).toBe(true)
+    expect(wrapper.find('.outside-tray__footer').exists()).toBe(false)
+    expect(wrapper.find('.outside-tray').classes()).not.toContain('hc-card--padded')
+
+    const add = wrapper.findAll('button').find((b) => b.text().replace(/\s+/g, '') === '加入这一餐')!
+    await add.trigger('click')
+    await nextTick()
+    // 已选食物在滚动区，热量合计与操作固定在底部 footer，不随列表滚动。
+    expect(body.find('.tray-item').exists()).toBe(true)
+    expect(body.find('.outside-totals').exists()).toBe(false)
+    expect(wrapper.find('.outside-tray__footer .outside-totals').exists()).toBe(true)
+    expect(wrapper.find('.outside-tray__footer .outside-totals__title').text()).toBe('本餐合计：')
+    expect(wrapper.find('.outside-tray__footer .outside-totals__items').text()).toContain('能量')
+    expect(wrapper.find('.outside-tray__footer .outside-tray__actions').exists()).toBe(true)
+    // 底部数值折算说明改用与页面说明同款 PageHelpTip 链接，不再占用整段文字高度。
+    expect(wrapper.find('.outside-tray__note').exists()).toBe(false)
+    const actions = wrapper.find('.outside-tray__footer .outside-tray__actions')
+    expect(actions.find('.page-help').exists()).toBe(true)
+    expect(actions.find('.page-help').text()).toContain('数值说明')
+    expect(actions.find('.page-help').attributes('aria-label')).toContain('数值按后台食物营养库「每 100 克」折算')
+
+    await wrapper.find('.el-pagination .btn-next').trigger('click')
+    await nextTick()
+    expect(wrapper.findAll('.outside-food')).toHaveLength(2)
+  })
+
   it('外出就餐搜索与忌口过敏原合并为左右工具栏：左搜索、右过敏原', async () => {
     const toolbar = wrapper.find('.outside-toolbar')
     expect(toolbar.exists()).toBe(true)

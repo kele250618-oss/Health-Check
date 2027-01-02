@@ -30,7 +30,7 @@ async function loadAll() {
   loading.value = true
   loadError.value = ''
   try {
-    const [dash, rules, logs] = await Promise.all([fetchDashboard(), listRuleSets(false), listAuditLogs(8)])
+    const [dash, rules, logs] = await Promise.all([fetchDashboard(), listRuleSets(false), listAuditLogs(5)])
     metrics.value = dash.metrics
     ruleSets.value = rules
     audits.value = logs
@@ -128,7 +128,7 @@ onMounted(loadAll)
       </div>
 
       <div class="home-grid">
-        <section class="hc-card hc-card--padded">
+        <section class="hc-card hc-card--padded home-rule-card">
           <div class="section-head">
             <div>
               <h2>评分规则版本</h2>
@@ -145,7 +145,7 @@ onMounted(loadAll)
           </StatePanel>
 
           <div v-else class="rule-list">
-            <article v-for="rule in ruleSets.slice(0, 5)" :key="rule.id" class="rule-row">
+            <article v-for="rule in ruleSets.slice(0, 2)" :key="rule.id" class="rule-row">
               <div class="rule-row__main">
                 <div class="rule-row__tags">
                   <StatusTag :status="rule.status" />
@@ -170,7 +170,7 @@ onMounted(loadAll)
               <h2>最近审计动态</h2>
             </div>
             <div class="section-head__side">
-              <PageHelpTip label="审计动态说明" content="展示最近 8 条关键操作，完整日志可在审计页筛选。" />
+              <PageHelpTip label="审计动态说明" content="展示最近 5 条关键操作，完整日志可在审计页筛选。" />
               <el-button text type="primary" @click="router.push('/admin/audit')">全部日志</el-button>
             </div>
           </div>
@@ -260,15 +260,22 @@ onMounted(loadAll)
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.home-rule-card {
+  display: flex;
+  flex-direction: column;
 }
 
 .rule-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 .rule-row {
+  flex: 1 1 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 14px;

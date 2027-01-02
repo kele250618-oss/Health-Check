@@ -276,10 +276,10 @@ const outsideAvoidAllergens = ref<string[]>([])
 const outsidePicks = ref<OutsidePick[]>([])
 let outsideSeq = 0
 
-// 与「账号与角色」页一致的分页范式：食物卡片客户端分页，避免整页长滚动
-const OUTSIDE_PAGE_SIZES = [6, 12, 24]
+// 与「账号与角色」页一致的分页范式：食物卡片客户端分页，避免整页长滚动；食材列表每页固定展示 5 条食材卡片
+const OUTSIDE_PAGE_SIZES = [5, 10, 20]
 const outsidePage = ref(1)
-const outsideSize = ref(6)
+const outsideSize = ref(5)
 const pagedOutsideFoods = computed(() =>
   outsideFoods.value.slice((outsidePage.value - 1) * outsideSize.value, outsidePage.value * outsideSize.value),
 )
@@ -613,100 +613,110 @@ onMounted(async () => {
                 </el-tag>
               </p>
             </article>
-            <div class="pagination-bar">
-              <el-pagination
-                v-model:current-page="outsidePage"
-                v-model:page-size="outsideSize"
-                :page-sizes="OUTSIDE_PAGE_SIZES"
-                :total="outsideFoods.length"
-                background
-                size="small"
-                layout="total, sizes, prev, pager, next"
-              />
-            </div>
           </div>
 
-          <aside class="outside-tray hc-card hc-card--padded">
-            <div class="outside-tray__head">
-              <div>
-                <h3>这一餐（校外 / 自选）</h3>
+          <aside class="outside-tray hc-card">
+            <div class="outside-tray__inner">
+              <div class="outside-tray__head">
+                <div>
+                  <h3>这一餐（校外 / 自选）</h3>
+                </div>
+                <div class="section-head__side">
+                  <PageHelpTip
+                    label="餐盘说明"
+                    content="加入食物后调整份量即可看到合计营养与过敏原提醒；组合不保存，离开页面即清空。"
+                  />
+                  <el-button v-if="outsidePicks.length" size="small" text :icon="Delete" @click="clearOutsidePicks">清空</el-button>
+                </div>
               </div>
-              <div class="section-head__side">
-                <PageHelpTip
-                  label="餐盘说明"
-                  content="加入食物后调整份量即可看到合计营养与过敏原提醒；组合不保存，离开页面即清空。"
+              <div class="outside-tray__body" tabindex="0" aria-label="已选食物列表">
+                <StatePanel
+                  v-if="!outsideRows.length"
+                  type="empty"
+                  title="还没有添加食物"
+                  description="从右侧点「加入这一餐」，例如：螺蛳粉一碗 + 珍珠奶茶一杯 + 卤蛋一个。"
                 />
-                <el-button v-if="outsidePicks.length" size="small" text :icon="Delete" @click="clearOutsidePicks">清空</el-button>
+                <template v-else>
+                  <div v-for="row in outsideRows" :key="row.key" class="tray-item">
+                    <div class="tray-item__head">
+                      <strong>{{ row.name }}</strong>
+                      <el-button size="small" text :icon="Delete" @click="removeOutsidePick(row.key)">移除</el-button>
+                    </div>
+                    <div class="tray-item__control">
+                      <el-select
+                        :model-value="row.pick.servingIndex"
+                        size="small"
+                        style="width: 150px"
+                        @change="onServingChange(row.pick, $event)"
+                      >
+                        <el-option
+                          v-for="(s, idx) in row.pick.food.servings"
+                          :key="idx"
+                          :label="`${s.label}（${s.grams} 克）`"
+                          :value="idx"
+                        />
+                        <el-option label="自定义克数" :value="-1" />
+                      </el-select>
+                      <el-input-number
+                        v-if="row.pick.servingIndex === -1"
+                        v-model="row.pick.customGrams"
+                        size="small"
+                        :min="1"
+                        :max="2000"
+                        :step="50"
+                      />
+                      <span class="tray-item__grams num">{{ row.grams }} 克</span>
+                    </div>
+                    <p class="tray-item__nutrition">
+                      能量 {{ fmtNum(row.energyKcal) }} 千卡 · 蛋白质 {{ fmtGram(row.proteinG) }} · 脂肪 {{ fmtGram(row.fatG) }} · 碳水 {{ fmtGram(row.carbG) }} · 钠 {{ fmtSodium(row.sodiumMg) }}
+                    </p>
+                    <p class="tray-item__allergen">
+                      <el-tag size="small" :type="row.allergenInfoComplete ? 'info' : 'warning'" effect="plain">
+                        过敏原：{{ row.allergenLabels.length ? row.allergenLabels.join('、') : '未标注' }}{{ row.allergenInfoComplete ? '' : '（信息不完整）' }}
+                      </el-tag>
+                    </p>
+                  </div>
+                </template>
+              </div>
+              <div v-if="outsideRows.length" class="outside-tray__footer">
+                <div class="nutrition-result__totals outside-totals">
+                  <div class="outside-totals__title">本餐合计：</div>
+                  <div class="outside-totals__items">
+                    <span>能量 <strong>{{ fmtKcal(outsideTotals.energy) }}</strong></span>
+                    <span>蛋白质 <strong>{{ fmtGram(outsideTotals.protein) }}</strong></span>
+                    <span>脂肪 <strong>{{ fmtGram(outsideTotals.fat) }}</strong></span>
+                    <span>碳水 <strong>{{ fmtGram(outsideTotals.carb) }}</strong></span>
+                    <span>钠 <strong>{{ fmtSodium(outsideTotals.sodium) }}</strong></span>
+                  </div>
+                </div>
+                <div v-if="outsideAllergenSummary.hit.length" class="outside-warn outside-warn--danger">
+                  含你标记忌口的过敏原：<strong>{{ outsideAllergenSummary.hit.map((h) => `${h.label}（${h.foods.join('、')}）`).join('；') }}</strong>。请勿食用，或向商家确认配料后再决定。
+                </div>
+                <p v-if="outsideAllergenSummary.incomplete.length" class="outside-warn outside-warn--warning">
+                  以下食物过敏原未标注或信息不完整：{{ outsideAllergenSummary.incomplete.join('、') }}。这不代表不含过敏原，请以商家或包装配料表为准。
+                </p>
+                <div class="outside-tray__actions">
+                  <PageHelpTip
+                    label="数值说明"
+                    content="数值按后台食物营养库「每 100 克」折算，实际用油、用盐与商家份量会造成差异；组合仅保存在当前页面。"
+                  />
+                  <el-button size="small" plain @click="verifyOutsideInLookup">用自由查询核对这一餐</el-button>
+                </div>
               </div>
             </div>
-            <StatePanel
-              v-if="!outsideRows.length"
-              type="empty"
-              title="还没有添加食物"
-              description="从左侧点「加入这一餐」，例如：螺蛳粉一碗 + 珍珠奶茶一杯 + 卤蛋一个。"
-            />
-            <template v-else>
-              <div v-for="row in outsideRows" :key="row.key" class="tray-item">
-                <div class="tray-item__head">
-                  <strong>{{ row.name }}</strong>
-                  <el-button size="small" text :icon="Delete" @click="removeOutsidePick(row.key)">移除</el-button>
-                </div>
-                <div class="tray-item__control">
-                  <el-select
-                    :model-value="row.pick.servingIndex"
-                    size="small"
-                    style="width: 150px"
-                    @change="onServingChange(row.pick, $event)"
-                  >
-                    <el-option
-                      v-for="(s, idx) in row.pick.food.servings"
-                      :key="idx"
-                      :label="`${s.label}（${s.grams} 克）`"
-                      :value="idx"
-                    />
-                    <el-option label="自定义克数" :value="-1" />
-                  </el-select>
-                  <el-input-number
-                    v-if="row.pick.servingIndex === -1"
-                    v-model="row.pick.customGrams"
-                    size="small"
-                    :min="1"
-                    :max="2000"
-                    :step="50"
-                  />
-                  <span class="tray-item__grams num">{{ row.grams }} 克</span>
-                </div>
-                <p class="tray-item__nutrition">
-                  能量 {{ fmtNum(row.energyKcal) }} 千卡 · 蛋白质 {{ fmtGram(row.proteinG) }} · 脂肪 {{ fmtGram(row.fatG) }} · 碳水 {{ fmtGram(row.carbG) }} · 钠 {{ fmtSodium(row.sodiumMg) }}
-                </p>
-                <p class="tray-item__allergen">
-                  <el-tag size="small" :type="row.allergenInfoComplete ? 'info' : 'warning'" effect="plain">
-                    过敏原：{{ row.allergenLabels.length ? row.allergenLabels.join('、') : '未标注' }}{{ row.allergenInfoComplete ? '' : '（信息不完整）' }}
-                  </el-tag>
-                </p>
-              </div>
-
-              <div class="nutrition-result__totals outside-totals">
-                <span>本餐合计：能量 <strong>{{ fmtKcal(outsideTotals.energy) }}</strong></span>
-                <span>蛋白质 <strong>{{ fmtGram(outsideTotals.protein) }}</strong></span>
-                <span>脂肪 <strong>{{ fmtGram(outsideTotals.fat) }}</strong></span>
-                <span>碳水 <strong>{{ fmtGram(outsideTotals.carb) }}</strong></span>
-                <span>钠 <strong>{{ fmtSodium(outsideTotals.sodium) }}</strong></span>
-              </div>
-              <div v-if="outsideAllergenSummary.hit.length" class="outside-warn outside-warn--danger">
-                含你标记忌口的过敏原：<strong>{{ outsideAllergenSummary.hit.map((h) => `${h.label}（${h.foods.join('、')}）`).join('；') }}</strong>。请勿食用，或向商家确认配料后再决定。
-              </div>
-              <p v-if="outsideAllergenSummary.incomplete.length" class="outside-warn outside-warn--warning">
-                以下食物过敏原未标注或信息不完整：{{ outsideAllergenSummary.incomplete.join('、') }}。这不代表不含过敏原，请以商家或包装配料表为准。
-              </p>
-              <div class="outside-tray__actions">
-                <el-button size="small" plain @click="verifyOutsideInLookup">用自由查询核对这一餐</el-button>
-              </div>
-              <p class="muted outside-tray__note">
-                数值按后台食物营养库「每 100 克」折算，实际用油、用盐与商家份量会造成差异；组合仅保存在当前页面。
-              </p>
-            </template>
           </aside>
+
+          <div class="pagination-bar">
+            <el-pagination
+              v-model:current-page="outsidePage"
+              v-model:page-size="outsideSize"
+              :page-sizes="OUTSIDE_PAGE_SIZES"
+              :total="outsideFoods.length"
+              background
+              size="small"
+              layout="total, sizes, prev, pager, next"
+            />
+          </div>
         </div>
       </section>
     </template>
@@ -1569,16 +1579,22 @@ onMounted(async () => {
 }
 .outside-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
-  gap: var(--space-4);
-  align-items: start;
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 1.25fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--space-4);
+  row-gap: 8px;
+  align-items: stretch;
 }
 .outside-list {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .pagination-bar {
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
   justify-content: flex-end;
   margin-top: 6px;
@@ -1590,7 +1606,7 @@ onMounted(async () => {
   row-gap: 8px;
 }
 .outside-food {
-  padding: 11px 14px;
+  padding: 7px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1629,19 +1645,67 @@ onMounted(async () => {
 .tray-item__allergen {
   margin: 0;
 }
+/* 左侧餐盘高度跟随右侧食材卡片列表（由右列第 1 行定义网格行高，分页条在右列第 2 行）：头部固定、已选食物列表内部滚动、底部热量合计悬底固定。 */
 .outside-tray {
-  position: sticky;
-  top: 12px;
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.outside-tray__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.outside-tray__body {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 0 24px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.outside-tray__body:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.outside-tray__body::-webkit-scrollbar {
+  width: 8px;
+}
+.outside-tray__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.outside-tray__body::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--color-bg-surface);
+}
+.outside-tray__body::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
 }
 .outside-tray__head {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
   flex-wrap: wrap;
+  padding: 20px 24px 10px;
+}
+.outside-tray__footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 24px 20px;
 }
 .outside-tray__head h3 {
   margin: 0 0 4px;
@@ -1683,8 +1747,22 @@ onMounted(async () => {
   font-variant-numeric: tabular-nums;
 }
 .outside-totals {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
   border-top: 1px dashed var(--color-border);
   padding-top: 10px;
+}
+.outside-totals__title {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.outside-totals__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
 }
 .outside-warn {
   margin: 0;
@@ -1705,12 +1783,10 @@ onMounted(async () => {
 }
 .outside-tray__actions {
   display: flex;
-  justify-content: flex-end;
-}
-.outside-tray__note {
-  margin: 0;
-  font-size: var(--text-2xs);
-  line-height: 1.6;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 @media (max-width: 960px) {
   .outside-toolbar {
@@ -1726,9 +1802,41 @@ onMounted(async () => {
   }
   .outside-grid {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    row-gap: var(--space-4);
+  }
+  .outside-list {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pagination-bar {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0;
   }
   .outside-tray {
+    grid-column: 1;
+    grid-row: 3;
     position: static;
+    overflow: visible;
+  }
+  .outside-tray__inner {
+    position: static;
+    max-height: 520px;
+  }
+  .outside-tray__body {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 768px) {
+  .outside-tray__head {
+    padding: var(--space-4) var(--space-4) 10px;
+  }
+  .outside-tray__body {
+    padding: 0 var(--space-4) 10px;
+  }
+  .outside-tray__footer {
+    padding: 0 var(--space-4) var(--space-4);
   }
 }
 @media (max-width: 860px) {
